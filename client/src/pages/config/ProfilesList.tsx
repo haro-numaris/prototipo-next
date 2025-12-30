@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { 
-  Table, Tabs, Input, Button, Tag, Space, Typography, Badge, Pagination 
+  Table, Input, Button, Space, Typography, Badge
 } from 'antd';
-import { SearchOutlined, PlusOutlined, MoreOutlined, SettingOutlined } from '@ant-design/icons';
+import { SearchOutlined, PlusOutlined, MoreOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { INITIAL_DATA, Profile } from '../../lib/mockData';
 
@@ -10,19 +10,12 @@ const { Title } = Typography;
 
 const ProfilesList: React.FC = () => {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('my-profiles');
   const [profiles] = useState<Profile[]>(INITIAL_DATA.profiles);
   const [searchText, setSearchText] = useState('');
 
-  // Filter profiles based on tab and search
+  // Filter profiles based on search
   const filteredProfiles = profiles.filter(profile => {
-    const matchesTab = activeTab === 'system' 
-      ? profile.type === 'system'
-      : profile.type === 'custom'; // "My Profiles" shows custom ones
-    
-    const matchesSearch = profile.name.toLowerCase().includes(searchText.toLowerCase());
-    
-    return matchesTab && matchesSearch;
+    return profile.name.toLowerCase().includes(searchText.toLowerCase());
   });
 
   const columns = [
@@ -106,16 +99,6 @@ const ProfilesList: React.FC = () => {
           </Button>
         </Space>
       </div>
-
-      <Tabs 
-        activeKey={activeTab} 
-        onChange={setActiveTab}
-        items={[
-          { key: 'my-profiles', label: 'Mis perfiles' },
-          { key: 'system', label: 'Perfiles del sistema' },
-        ]}
-        style={{ marginBottom: 16 }}
-      />
 
       <Table 
         columns={columns} 
