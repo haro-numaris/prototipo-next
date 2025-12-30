@@ -23,53 +23,57 @@ const ProfilesList: React.FC = () => {
       title: 'Nombre',
       dataIndex: 'name',
       key: 'name',
-      width: '25%',
-      render: (text: string, record: Profile) => (
-        <a 
-          onClick={(e) => {
-            e.stopPropagation();
-            navigate(`/config/perfiles/${record.id}`);
-          }}
-          style={{ fontWeight: 500 }}
-        >
-          {text}
-        </a>
-      ),
+      width: '20%',
+      render: (text: string) => <span style={{ fontWeight: 500 }}>{text}</span>,
     },
     {
       title: 'Descripción',
       dataIndex: 'description',
       key: 'description',
-      width: '35%',
-      render: (text: string) => <span style={{ color: '#6b7280' }}>{text || '-'}</span>,
+      width: '30%',
+      render: (text: string) => <span style={{ color: '#666' }}>{text}</span>,
     },
     {
-      title: 'Usuarios asignados',
-      dataIndex: 'userCount',
-      key: 'userCount',
-      width: '20%',
-      render: (count: number) => <span style={{ color: '#374151' }}>{count}</span>,
+      title: 'Permisos',
+      key: 'permissions',
+      width: '15%',
+      render: (_: any, record: Profile) => (
+        <Space direction="vertical" size={0}>
+          <span style={{ fontSize: 13 }}>
+            {record.id === 'sys-admin' ? 'Acceso completo' : 'Acceso limitado'}
+          </span>
+          <a style={{ fontSize: 12 }}>Ver permisos</a>
+        </Space>
+      ),
     },
     {
       title: 'Estado',
       dataIndex: 'status',
       key: 'status',
-      width: '15%',
+      width: '10%',
       render: (status: string) => (
-        <span style={{ color: status === 'active' ? '#10b981' : '#9ca3af', fontWeight: 500 }}>
-          {status === 'active' ? 'Activo' : 'Desactivado'}
-        </span>
+        <Badge 
+          status={status === 'active' ? 'success' : 'default'} 
+          text={status === 'active' ? 'Activo' : 'Desactivado'} 
+          style={{ color: status === 'active' ? undefined : '#999' }}
+        />
       ),
+    },
+    {
+      title: 'Usuarios asignados',
+      dataIndex: 'userCount',
+      key: 'userCount',
+      width: '15%',
     },
     {
       title: '',
       key: 'actions',
-      width: '5%',
+      width: '10%',
       align: 'right' as const,
       render: (_: any, record: Profile) => (
         <Button 
           type="text" 
-          icon={<MoreOutlined style={{ fontSize: 18, color: '#9ca3af' }} />} 
+          icon={<MoreOutlined />} 
           onClick={(e) => {
             e.stopPropagation();
             navigate(`/config/perfiles/${record.id}`);
@@ -80,50 +84,37 @@ const ProfilesList: React.FC = () => {
   ];
 
   return (
-    <div style={{ minHeight: '100%' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <Title level={3} style={{ margin: 0, fontWeight: 600, color: '#111827' }}>Perfiles</Title>
-        <Button 
-          type="primary" 
-          size="large"
-          onClick={() => navigate('/config/perfiles/new')}
-          style={{ paddingLeft: 24, paddingRight: 24 }}
-        >
-          Crear perfil
-        </Button>
-      </div>
-
-      <div style={{ background: '#fff', borderRadius: 12, padding: 0, border: '1px solid #e5e7eb', overflow: 'hidden' }}>
-        <div style={{ padding: '16px 24px', borderBottom: '1px solid #e5e7eb' }}>
+    <div style={{ background: '#fff', padding: 24, borderRadius: 8, minHeight: '100%' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+        <Title level={4} style={{ margin: 0 }}>Perfiles</Title>
+        <Space>
           <Input 
-            placeholder="Buscar..." 
-            prefix={<SearchOutlined style={{ color: '#9ca3af' }} />} 
-            style={{ width: 300 }}
-            bordered={false}
+            placeholder="Buscar perfil" 
+            prefix={<SearchOutlined style={{ color: '#ccc' }} />} 
+            style={{ width: 250 }}
             onChange={e => setSearchText(e.target.value)}
           />
-        </div>
-        <Table 
-          columns={columns} 
-          dataSource={filteredProfiles} 
-          rowKey="id"
-          pagination={{ 
-            position: ['bottomRight'], 
-            defaultPageSize: 10,
-            showSizeChanger: false,
-            showTotal: (total, range) => <span style={{ color: '#6b7280' }}>{range[0]}-{range[1]} de {total} Perfiles</span>,
-            itemRender: (page, type, originalElement) => {
-              if (type === 'prev') return <Button type="text" size="small">Anterior</Button>;
-              if (type === 'next') return <Button type="text" size="small">Siguiente</Button>;
-              return originalElement;
-            }
-          }}
-          onRow={(record) => ({
-            onClick: () => navigate(`/config/perfiles/${record.id}`),
-            style: { cursor: 'pointer' }
-          })}
-        />
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/config/perfiles/new')}>
+            Crear perfil
+          </Button>
+        </Space>
       </div>
+
+      <Table 
+        columns={columns} 
+        dataSource={filteredProfiles} 
+        rowKey="id"
+        pagination={{ 
+          position: ['bottomCenter'], 
+          defaultPageSize: 10,
+          showSizeChanger: false,
+          showTotal: (total, range) => `${range[0]}-${range[1]} de ${total} Perfiles`
+        }}
+        onRow={(record) => ({
+          onClick: () => navigate(`/config/perfiles/${record.id}`),
+          style: { cursor: 'pointer' }
+        })}
+      />
     </div>
   );
 };
