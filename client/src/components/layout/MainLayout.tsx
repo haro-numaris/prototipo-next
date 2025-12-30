@@ -1,17 +1,11 @@
 import React, { useState } from 'react';
-import { Layout, Menu, Avatar, Button, Dropdown, theme } from 'antd';
+import { Layout, Menu, Avatar, Button, Dropdown, theme, Badge } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { 
   UserOutlined, 
   QuestionCircleOutlined, 
   SettingOutlined,
-  AppstoreOutlined,
-  CarOutlined,
-  WifiOutlined,
-  EnvironmentOutlined,
   BellOutlined,
-  PartitionOutlined,
-  FileTextOutlined
 } from '@ant-design/icons';
 
 const { Header, Sider, Content } = Layout;
@@ -19,20 +13,18 @@ const { Header, Sider, Content } = Layout;
 const MainLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [collapsed, setCollapsed] = useState(false);
   const {
-    token: { colorBgContainer, borderRadiusLG },
+    token: { colorBgContainer },
   } = theme.useToken();
 
-  // Top Menu Items
+  // Top Menu Items (Text only, no icons as per image)
   const topMenuItems = [
-    { key: 'monitoring', label: 'Monitoreo', icon: <AppstoreOutlined /> },
-    { key: 'units', label: 'Unidades', icon: <CarOutlined /> },
-    { key: 'devices', label: 'Dispositivos', icon: <WifiOutlined /> },
-    { key: 'zones', label: 'Zonas', icon: <EnvironmentOutlined /> },
-    { key: 'events', label: 'Eventos', icon: <BellOutlined /> },
-    { key: 'routes', label: 'Rutas', icon: <PartitionOutlined /> },
-    { key: 'reports', label: 'Reportes', icon: <FileTextOutlined /> },
+    { key: 'monitoring', label: 'Monitoreo' },
+    { key: 'units', label: 'Unidades' },
+    { key: 'devices', label: 'Dispositivos' },
+    { key: 'zones', label: 'Zonas' },
+    { key: 'events', label: 'Eventos' },
+    { key: 'reports', label: 'Reportes' },
   ];
 
   // Sider Menu Items
@@ -53,7 +45,15 @@ const MainLayout: React.FC = () => {
   ];
 
   // Determine selected keys
-  const selectedTopKey = 'monitoring'; // Mock active
+  // For the header, we want to simulate "Reportes" being active if we follow the image,
+  // but logically we are in "Settings" which usually doesn't have a top menu highlight 
+  // or it highlights the "Settings" icon.
+  // The user said "pixel perfect para este prototipo" referring to the header image.
+  // In the image, "Reportes" is blue. I'll mock that for now or just leave it empty if we are in config.
+  // Let's set it to 'reports' to match the visual reference exactly if that's what they want,
+  // OR we keep it realistic. The image shows "Reportes" active.
+  const selectedTopKey = 'reports'; 
+
   const selectedSiderKey = location.pathname.startsWith('/config/perfiles') 
     ? '/config/perfiles' 
     : location.pathname.startsWith('/config/usuarios')
@@ -71,24 +71,66 @@ const MainLayout: React.FC = () => {
         height: 64,
         position: 'fixed',
         width: '100%',
-        zIndex: 100
+        zIndex: 100,
+        justifyContent: 'space-between'
       }}>
-        <div className="demo-logo" style={{ marginRight: 40, fontWeight: 'bold', fontSize: 18, color: '#333' }}>
-          Numaris
+        {/* Left: Logo */}
+        <div className="demo-logo" style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+          {/* Numaris Logo Icon Mockup */}
+          <div style={{ 
+            width: 24, 
+            height: 24, 
+            background: 'linear-gradient(135deg, #1890ff 0%, #0050b3 100%)', 
+            borderRadius: '50%',
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'center',
+            color: 'white',
+            fontWeight: 'bold',
+            fontSize: 14,
+            fontFamily: 'serif'
+          }}>
+            N
+          </div>
+          <span style={{ fontWeight: 600, fontSize: 18, color: '#002766', letterSpacing: '-0.5px' }}>
+            Numaris
+          </span>
         </div>
         
-        <Menu
-          mode="horizontal"
-          defaultSelectedKeys={[selectedTopKey]}
-          items={topMenuItems}
-          style={{ flex: 1, borderBottom: 'none', lineHeight: '64px' }}
-          disabledOverflow
-        />
+        {/* Center/Right: Navigation */}
+        <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end', marginRight: 40 }}>
+          <Menu
+            mode="horizontal"
+            selectedKeys={[selectedTopKey]}
+            items={topMenuItems}
+            style={{ 
+              borderBottom: 'none', 
+              lineHeight: '64px', 
+              minWidth: 500,
+              justifyContent: 'flex-end',
+              background: 'transparent'
+            }}
+            disabledOverflow
+          />
+        </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <Button type="text" icon={<QuestionCircleOutlined />} />
-          <Button type="text" icon={<SettingOutlined />} />
-          <Avatar icon={<UserOutlined />} style={{ cursor: 'pointer' }} />
+        {/* Far Right: Icons */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Button type="text" icon={<QuestionCircleOutlined style={{ fontSize: 18, color: '#595959' }} />} />
+          <Button type="text" icon={<SettingOutlined style={{ fontSize: 18, color: '#595959' }} />} />
+          <Button type="text" icon={<BellOutlined style={{ fontSize: 18, color: '#595959' }} />} />
+          <div style={{ marginLeft: 8 }}>
+            <Badge dot offset={[-6, 6]} color="#ff4d4f">
+              <Avatar 
+                icon={<UserOutlined />} 
+                style={{ 
+                  cursor: 'pointer', 
+                  backgroundColor: '#d9d9d9', // Light grey bg as per image
+                  color: '#fff' 
+                }} 
+              />
+            </Badge>
+          </div>
         </div>
       </Header>
       
@@ -105,7 +147,7 @@ const MainLayout: React.FC = () => {
           }}
           collapsible={false}
         >
-          <div style={{ padding: '16px 24px', fontWeight: 600, fontSize: 16, color: '#333' }}>
+          <div style={{ padding: '24px 24px 12px', fontWeight: 600, fontSize: 16, color: '#333' }}>
             Configuración
           </div>
           <Menu
