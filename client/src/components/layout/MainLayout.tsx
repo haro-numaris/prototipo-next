@@ -19,13 +19,27 @@ const MainLayout: React.FC = () => {
   } = theme.useToken();
 
   // Top Menu Items (Text only, no icons as per image)
-  const topMenuItems = [
+  const allTopMenuItems = [
     { key: 'monitoring', label: 'Monitoreo' },
     { key: 'units', label: 'Unidades' },
     { key: 'devices', label: 'Dispositivos' },
     { key: 'zones', label: 'Zonas' },
     { key: 'events', label: 'Eventos' },
     { key: 'reports', label: 'Reportes' },
+    { key: 'users', label: 'Usuarios' },
+  ];
+
+  // Logic to show only first 5 items, rest in "Menú" dropdown
+  const visibleItems = allTopMenuItems.slice(0, 5);
+  const overflowItems = allTopMenuItems.slice(5);
+
+  const topMenuItems = [
+    ...visibleItems,
+    ...(overflowItems.length > 0 ? [{
+      key: 'more-menu',
+      label: 'Menú',
+      children: overflowItems
+    }] : [])
   ];
 
   // Sider Menu Items
