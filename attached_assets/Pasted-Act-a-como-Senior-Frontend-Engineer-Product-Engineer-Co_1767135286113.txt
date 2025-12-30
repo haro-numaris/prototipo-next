@@ -1,0 +1,205 @@
+Actúa como Senior Frontend Engineer + Product Engineer. Construye una app web en React (Vite) con TypeScript y Ant Design (antd). La app debe replicar de forma pixel-perfect (layout, spacing, jerarquía visual, navegación, tablas, tabs y formularios) las pantallas de referencia (módulo de configuración -> Perfiles/Usuarios) y debe ser funcional con datos mock (sin backend real).
+
+OBJETIVO
+Implementar el módulo de Configuración > Usuarios para la plataforma NEXT:
+- Listado de Perfiles (con tabs: “Mis perfiles” y “Perfiles del sistema”)
+- Detalle de Perfil (ver permisos por módulo, usuarios asignados)
+- Creación/Edición de Perfil (matriz de permisos)
+- Listado de Usuarios
+- Detalle de Usuario (asignación de perfil, estado, alcance de visibilidad)
+- Invitación de usuarios a la organización
+- Configuración de “Alcance de visibilidad” bajo ReBAC con “Acceso abierto por defecto”
+
+STACK / LIBRERÍAS
+- React + Vite + TypeScript
+- Ant Design (Layout, Menu, Table, Tabs, Form, Input, Button, Select, Switch, Tag, Badge, Card, Drawer, Modal, Dropdown, Tooltip, Popover, Tree/Checkbox groups, Segmented/Radio, Divider, message)
+- React Router v6
+- Estado local con hooks (useState/useMemo). No Redux.
+- Estilo: usar tokens de Antd + CSS Modules o styled-components (elige 1). Mantener look & feel minimalista: blanco, bordes suaves, tablas con líneas sutiles, tipografía estándar.
+
+REQUISITOS DE UI (PIXEL PERFECT basados en referencia)
+1) Layout global:
+- Header superior blanco con:
+  - logo a la izquierda
+  - menú superior horizontal con items: Monitoreo, Unidades, Dispositivos, Zonas, Eventos, Rutas, Reportes
+  - íconos a la derecha: ayuda (?) + engrane (config) + avatar usuario
+- Sección Configuración con layout de 2 columnas:
+  - Sidebar izquierda (Sider) con título “Configuración”
+  - Secciones colapsables: General, Usuarios (expandido), Módulos, Avanzado
+  - Bajo Usuarios: “Usuarios”, “Perfiles”, (Roles opcional, puede estar visible pero sin páginas)
+- Content a la derecha: páginas.
+
+2) Listado de Perfiles (como referencia):
+- Encabezado “Perfiles”
+- Tabs: “Mis perfiles” (default) y “Perfiles del sistema”
+- Barra superior derecha: Search “Buscar perfil” y botón primario “Crear perfil”
+- Tabla con columnas:
+  - Nombre
+  - Descripción
+  - Permisos (texto: “Acceso limitado” o “Acceso completo” + botón/link “Ver permisos”)
+  - Estado (Activo / Desactivado)
+  - Usuarios asignados (número)
+  - Columna acciones (icono settings/ajustes o kebab)
+- Row hover, spacing y densidad similar al mock.
+- Paginación inferior.
+
+3) Detalle de Perfil:
+- Breadcrumb/back “←” y título del perfil
+- Botón “Editar” y menú de 3 puntos (acciones)
+- Sección “Información general”: Nombre del Perfil, Descripción
+- Sección “Permisos por módulo” con tabs internos:
+  - “Módulos principales”
+  - “Funcionalidad de módulos”
+  - “Módulos del sistema”
+- Cada módulo como card/row con:
+  - toggle habilitar módulo
+  - dropdown nivel (p.ej. “Leer”, “Leer y editar”, “Acceso completo”)
+  - al expandir: checkboxes CRUD (Leer/Crear/Editar/Eliminar) y acciones específicas
+- Sección “Usuarios asignados” con tabla (Nombre, Email, Perfil, Estado) y acciones mínimas.
+- Toasts (message.success) al guardar, y al asignar usuarios (mock).
+
+4) Crear/Editar Perfil (como referencia):
+- Header “Crear perfil” con botones Cancelar y Guardar (Guardar primary)
+- Form:
+  - Información general: Nombre del Perfil (required), Descripción (opcional)
+  - Bloque “Permisos del sistema” (Cuenta, Log del sistema) con toggle + dropdown “Leer, crear y editar”
+  - Bloque “Permisos por módulo” (Unidades, Dispositivos, Usuarios, Monitoreo, Zonas, Eventos, Reportes, Reglas, Domicilios/Geocodificación, Plantillas)
+  - Bloque “Permisos por funcionalidades de módulos” (Etiquetas, Notas, Comandos) separados del resto
+- Debe existir un panel lateral (Popover/Popover+Tree) que muestre la descomposición de permisos (CRUD) cuando el usuario interactúa con el dropdown, similar a la referencia.
+- Guardar crea perfil y regresa al listado con toast.
+
+MODELO DE PRODUCTO (PRD) A IMPLEMENTAR
+A) Perfiles por defecto (V1) — “Perfiles del sistema”
+Existen exactamente 4 perfiles del sistema (no editables, no eliminables):
+1) Administrador
+   - Control total sobre usuarios y activos (unidades/dispositivos)
+   - Acceso total automático (relación global explícita; no requiere configuración)
+2) Configurador
+   - Puede crear/editar/activar Reglas de Eventos, Zonas/Geocercas y Alertas (donde aplique)
+   - NO puede borrar usuarios ni modificar estructura de cuenta (no puede invitar, desactivar, asignar perfiles, configurar visibilidad)
+3) Operador
+   - Monitoreo en tiempo real, reconocer/cerrar eventos/alertas, bitácora/seguimiento (notas)
+   - Solo lectura en configuración (reglas/zonas/domicilios)
+4) Auditor
+   - Solo lectura de toda la plataforma + generar reportes
+   - Sin acciones (sin crear/editar/eliminar/cerrar/ejecutar)
+
+B) ReBAC + Acceso abierto por defecto (Alcance de visibilidad)
+- Reemplazar “scopes” por término UI: “Alcance de visibilidad”
+- Default del modal: opción seleccionada “Vincular todo excepto seleccionados”
+- Si el admin guarda sin seleccionar etiquetas en ese modo:
+  - Interpretar: “Acceso total, 0 excepciones”
+- Acceso total = relación global explícita (no por omisión)
+- Soportar también modo alternativo:
+  - “Vincular solo seleccionados” (para restringir por inclusión)
+- Si NO hay relación global y NO hay etiquetas seleccionadas:
+  - Acceso efectivo = 0 (mostrar warning/estado vacío claro)
+
+C) Separación de entidades globales (gobierno) vs permisos contextuales:
+- Etiquetas, Notas y Comandos deben existir como “Funcionalidades de módulos” (sección global)
+- En cada módulo principal solo existe permiso contextual:
+  - “VerEtiquetas” y “VerNotas” (y en Dispositivos “VerComandos”)
+- En el módulo global de Etiquetas se controla:
+  - Ver catálogo, Crear, Editar, Eliminar, Asignar/Desasignar
+- En Comandos global:
+  - Ver catálogo, Crear/Editar/Eliminar plantillas, Autorizar ejecución (opcional)
+- En Notas global:
+  - Ver global (opcional), Crear, Editar propias, Eliminar propias, Admin editar/eliminar cualquiera
+- La UI debe reflejar claramente esa separación (copy/tooltips):
+  - “Ver etiquetas en Unidades” ≠ “Administrar etiquetas del sistema”
+
+PÁGINAS / RUTAS A IMPLEMENTAR
+- /config/perfiles
+- /config/perfiles/new
+- /config/perfiles/:id
+- /config/perfiles/:id/edit
+- /config/usuarios
+- /config/usuarios/invite
+- /config/usuarios/:id
+
+LISTADO DE USUARIOS (requerimientos)
+- Tabla con: Nombre, Email, Perfil, Estado (Activo/Pendiente/Desactivado), Último acceso, Alcance de visibilidad (Acceso total / Restringido), Acciones
+- Barra superior: Search “Buscar usuario” + botón “Invitar usuario”
+- Filtros rápidos: Perfil, Estado
+- Acciones por fila: Ver detalle, Desactivar/Activar
+
+INVITACIÓN DE USUARIOS
+- Modal o página /invite con formulario:
+  - Email(s) (permitir múltiples separados por coma)
+  - Perfil (select)
+  - Alcance de visibilidad:
+    - Por defecto “Vincular todo excepto seleccionados”
+    - Selector de Etiquetas (multi-select con búsqueda)
+  - Botón Enviar invitación
+- Al invitar:
+  - crear usuario con estado “Pendiente”
+  - enviar toast “Invitación enviada” (mock)
+
+DETALLE DE USUARIO
+- Header con nombre + acciones (Editar, Desactivar)
+- Secciones en Cards:
+  1) Información general (nombre, email, estado, último acceso)
+  2) Perfil asignado (Select editable si el actor tiene permiso Usuarios:AsignarPerfil)
+  3) Alcance de visibilidad (Card con resumen + botón “Editar alcance”)
+     - Resumen:
+       - “Acceso total (0 excepciones)” o “Acceso por etiquetas: X” o “Acceso total excepto: X”
+  4) Actividad / Logs (tabla simple mock, opcional V1)
+- Modal “Editar alcance de visibilidad”:
+  - Radio/Segmented:
+    - “Vincular todo excepto seleccionados” (default)
+    - “Vincular solo seleccionados”
+  - Multi-select de etiquetas
+  - Preview textual del resultado (ej. “Acceso total, 0 excepciones”)
+  - Validaciones:
+    - si modo inclusión y sin etiquetas => acceso 0 (mostrar warning)
+    - si modo exclusión y sin etiquetas => acceso total
+  - Guardar actualiza el resumen (y toast)
+
+DATOS MOCK (en memoria)
+- profiles:
+  - 4 system profiles (locked)
+  - algunos custom profiles de ejemplo (editable/eliminable)
+- users:
+  - 20+ usuarios mock con distintos perfiles y estados
+- tags:
+  - catálogo de etiquetas (cliente, zona, flota)
+- permissions catalog:
+  - Definir catálogo de permisos por módulo con niveles (None/Read/Read+Write/Full) + checkboxes CRUD
+  - Incluir módulos principales V1: Monitoreo, Unidades, Dispositivos, Zonas, Eventos, Reportes, Reglas, Domicilios, Plantillas, Usuarios, Logs
+  - Incluir funcionalidades globales: Etiquetas, Notas, Comandos
+
+CONTROL DE EDICIÓN (guardrails)
+- Perfiles del sistema:
+  - no se pueden editar ni eliminar
+- Configurador:
+  - no puede invitar/desactivar/asignar perfil/configurar alcance
+- Operador y Auditor:
+  - solo lectura en configuración (Reglas/Zonas/Domicilios), sin accesos destructivos
+- Administrador:
+  - acceso total
+
+IMPLEMENTACIÓN
+- Crear un “PermissionEngine” simple en frontend para:
+  - habilitar/deshabilitar botones y rutas según perfil actual (mocked currentUser)
+  - NO es backend security, es solo para demo UI
+- Añadir un selector en la UI (dev only) para cambiar “usuario actual” y probar permisos.
+- Todo debe funcionar sin backend: CRUD simulado con arrays y local state.
+
+ENTREGABLE
+- App navegable y usable con Ant Design
+- Componentes reutilizables:
+  - PermissionMatrix
+  - VisibilityScopeModal (Alcance de visibilidad)
+  - ProfileForm
+  - ProfilesTable
+  - UsersTable
+- Cuidar microcopy en español:
+  - “Alcance de visibilidad”
+  - “Vincular todo excepto seleccionados”
+  - “Acceso total (0 excepciones)”
+  - Tooltips para explicar diferencia entre “Ver etiquetas” vs “Administrar etiquetas”
+
+IMPORTANTE
+- Mantén UI minimalista, similar a las pantallas de referencia.
+- No inventes estilos extravagantes.
+- Prioriza consistencia y claridad.
