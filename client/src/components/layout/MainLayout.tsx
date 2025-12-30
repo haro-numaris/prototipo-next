@@ -7,6 +7,7 @@ import {
   SettingOutlined,
   BellOutlined,
 } from '@ant-design/icons';
+import logoImage from '@assets/image_1767136106168.png';
 
 const { Header, Sider, Content } = Layout;
 
@@ -75,26 +76,8 @@ const MainLayout: React.FC = () => {
         justifyContent: 'space-between'
       }}>
         {/* Left: Logo */}
-        <div className="demo-logo" style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-          {/* Numaris Logo Icon Mockup */}
-          <div style={{ 
-            width: 24, 
-            height: 24, 
-            background: 'linear-gradient(135deg, #1890ff 0%, #0050b3 100%)', 
-            borderRadius: '50%',
-            display: 'flex', 
-            alignItems: 'center', 
-            justifyContent: 'center',
-            color: 'white',
-            fontWeight: 'bold',
-            fontSize: 14,
-            fontFamily: 'serif'
-          }}>
-            N
-          </div>
-          <span style={{ fontWeight: 600, fontSize: 18, color: '#002766', letterSpacing: '-0.5px' }}>
-            Numaris
-          </span>
+        <div className="demo-logo" style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
+          <img src={logoImage} alt="Numaris Logo" style={{ height: 32 }} />
         </div>
         
         {/* Center/Right: Navigation */}
