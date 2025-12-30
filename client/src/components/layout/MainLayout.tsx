@@ -144,7 +144,7 @@ const MainLayout: React.FC = () => {
           }}
           collapsible={false}
         >
-          <div style={{ padding: '24px 24px 12px', fontWeight: 600, fontSize: 16, color: '#333' }}>
+          <div style={{ padding: '24px 24px 12px', fontWeight: 700, fontSize: 18, color: '#111827' }}>
             Configuración
           </div>
           <Menu

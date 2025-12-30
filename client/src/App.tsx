@@ -18,23 +18,43 @@ function App() {
       locale={esES}
       theme={{
         token: {
-          colorPrimary: '#1890ff',
+          colorPrimary: '#2563eb', // Vibrant Blue from reference
+          colorLink: '#2563eb',
           fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-          borderRadius: 6,
+          borderRadius: 8,
+          colorTextHeading: '#1f2937', // Darker gray for headings
         },
         components: {
           Layout: {
             siderBg: '#ffffff',
             headerBg: '#ffffff',
-            bodyBg: '#fafafa',
+            bodyBg: '#f8fafc', // Very light cool gray
           },
           Menu: {
-            itemSelectedBg: '#e6f7ff',
-            itemSelectedColor: '#1890ff',
+            itemSelectedBg: '#f1f5f9', // Light gray/slate for selected item (sidebar)
+            itemSelectedColor: '#0f172a', // Dark slate for text of selected item
+            itemHoverBg: '#f8fafc',
+            groupTitleColor: '#111827', // Bold black for group titles like "Contenido"
+            groupTitleFontSize: 15,
+            itemHeight: 40,
+            itemMarginInline: 8,
+            borderRadius: 6,
           },
           Table: {
-            headerBg: '#fafafa',
-            rowHoverBg: '#fafafa',
+            headerBg: '#f9fafb', // Very light gray header
+            headerColor: '#4b5563', // Gray text for headers
+            headerSplitColor: 'transparent',
+            rowHoverBg: '#f8fafc',
+            borderColor: '#e5e7eb',
+            headerBorderRadius: 0,
+          },
+          Button: {
+            fontWeight: 500,
+            primaryShadow: 'none',
+          },
+          Card: {
+            colorBgContainer: '#ffffff',
+            borderRadiusLG: 12,
           }
         }
       }}
