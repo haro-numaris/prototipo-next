@@ -3,7 +3,6 @@ import { Layout } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import TopNavigation from './TopNavigation';
 import { ModuleSidebar } from '../common/ModuleComponents';
-import { IdcardOutlined, BankOutlined, UserOutlined, SecurityScanOutlined, ToolOutlined } from '@ant-design/icons';
 
 const { Content } = Layout;
 
@@ -12,43 +11,16 @@ const UsersModuleLayout: React.FC = () => {
   const location = useLocation();
 
   const sidebarItems = [
-    { 
-      key: 'my-role', 
-      label: 'Mi Rol', 
-      onClick: () => {} 
-    },
-    { 
-      key: 'org-profile', 
-      label: 'Perfil de Organización', 
-      onClick: () => {} 
-    },
-    { 
-      key: 'users-group', 
-      label: 'Usuarios', 
-      children: [
-        { key: '/usuarios', label: 'Usuarios', onClick: () => navigate('/usuarios') },
-        { key: '/usuarios/perfiles', label: 'Perfiles', onClick: () => navigate('/usuarios/perfiles') },
-        { key: '/usuarios/alcance', label: 'Alcance', onClick: () => navigate('/usuarios/alcance') },
-      ]
-    },
-    { 
-      key: 'permissions', 
-      label: 'Permisos', 
-      onClick: () => {} 
-    },
-    { 
-      key: 'advanced', 
-      label: 'Avanzados', 
-      children: [
-        { key: 'commands', label: 'Comandos', onClick: () => {} },
-        { key: 'sensors', label: 'Sensores', onClick: () => {} },
-        { key: 'geocoding', label: 'Geocoding', onClick: () => {} },
-      ]
-    },
+    { key: '/usuarios', label: 'Usuarios', onClick: () => navigate('/usuarios') },
+    { key: '/usuarios/perfiles', label: 'Perfiles', onClick: () => navigate('/usuarios/perfiles') },
+    { key: '/usuarios/alcance', label: 'Alcance de visibilidad', onClick: () => navigate('/usuarios/alcance') },
   ];
 
   // Determine active key
-  const activeKey = location.pathname;
+  const activeKey = sidebarItems.find(item => 
+    location.pathname === item.key || 
+    (item.key !== '/usuarios' && location.pathname.startsWith(item.key))
+  )?.key || '/usuarios';
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -56,7 +28,7 @@ const UsersModuleLayout: React.FC = () => {
       
       <Layout style={{ marginTop: 64 }}>
         <ModuleSidebar 
-          title="Configuración de Numaris" 
+          title="Contenido" 
           items={sidebarItems} 
           activeKey={activeKey} 
         />

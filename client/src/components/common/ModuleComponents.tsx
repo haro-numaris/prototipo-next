@@ -1,6 +1,6 @@
-import React, { ReactNode, useState } from 'react';
-import { Layout, Typography, Button, Space, Input, Select, Menu } from 'antd';
-import { SearchOutlined, SettingOutlined, UserOutlined, BankOutlined, TeamOutlined, DownOutlined, UpOutlined, RightOutlined } from '@ant-design/icons';
+import React, { ReactNode } from 'react';
+import { Layout, Typography, Button, Space, Input, Select } from 'antd';
+import { SearchOutlined } from '@ant-design/icons';
 import '../../styles/moduleTable.css'; // Import the CSS we just created
 
 const { Title } = Typography;
@@ -8,96 +8,44 @@ const { Option } = Select;
 
 // --- SHARED COMPONENTS ---
 
-interface SidebarItem {
-  key: string;
-  label: string;
-  icon?: ReactNode;
-  onClick?: () => void;
-  children?: SidebarItem[];
-}
-
 interface ModuleSidebarProps {
   title?: string;
-  items: SidebarItem[];
+  items: { key: string; label: string; onClick?: () => void }[];
   activeKey: string;
 }
 
 export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido', items, activeKey }) => {
-  const [openKeys, setOpenKeys] = useState<string[]>(items.filter(i => i.children).map(i => i.key));
-
-  const toggleOpen = (key: string) => {
-    setOpenKeys(prev => 
-      prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]
-    );
-  };
-
-  const renderItem = (item: SidebarItem, level = 0) => {
-    const hasChildren = item.children && item.children.length > 0;
-    const isActive = activeKey === item.key;
-    const isOpen = openKeys.includes(item.key);
-    
-    // Check if any child is active to highlight parent or expand
-    const isChildActive = item.children?.some(child => child.key === activeKey);
-
-    return (
-      <div key={item.key}>
-        <div
-          onClick={() => {
-            if (hasChildren) {
-              toggleOpen(item.key);
-            } else if (item.onClick) {
-              item.onClick();
-            }
-          }}
-          style={{
-            padding: `10px 16px 10px ${16 + level * 20}px`,
-            marginBottom: 4,
-            cursor: 'pointer',
-            borderRadius: 6,
-            fontSize: 14,
-            color: isActive || isChildActive ? '#1890ff' : '#333',
-            background: isActive ? '#e6f7ff' : 'transparent',
-            fontWeight: isActive || isChildActive ? 500 : 400,
-            transition: 'all 0.2s',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between'
-          }}
-          className="sidebar-item-hover"
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            {item.icon && <span style={{ fontSize: 16 }}>{item.icon}</span>}
-            <span>{item.label}</span>
-          </div>
-          {hasChildren && (
-            <span style={{ fontSize: 10, color: '#999' }}>
-              {isOpen ? <UpOutlined /> : <DownOutlined />}
-            </span>
-          )}
-        </div>
-        
-        {hasChildren && isOpen && (
-          <div style={{ overflow: 'hidden' }}>
-            {item.children!.map(child => renderItem(child, level + 1))}
-          </div>
-        )}
-      </div>
-    );
-  };
-
   return (
     <div style={{ width: 250, background: '#fafafa', borderRight: '1px solid #f0f0f0', height: '100%', position: 'fixed', left: 0, top: 64, overflowY: 'auto', paddingTop: 24 }}>
-      <div style={{ padding: '0 24px 12px', fontWeight: 600, fontSize: 12, color: '#1890ff', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'flex', alignItems: 'center', gap: 8 }}>
-        <SettingOutlined />
+      <div style={{ padding: '0 24px 12px', fontWeight: 600, fontSize: 16, color: '#333' }}>
         {title}
       </div>
       <div style={{ padding: '0 12px' }}>
-        {items.map(item => renderItem(item))}
+        {items.map(item => (
+          <div
+            key={item.key}
+            onClick={item.onClick}
+            style={{
+              padding: '10px 16px',
+              marginBottom: 4,
+              cursor: 'pointer',
+              borderRadius: 6,
+              fontSize: 14,
+              color: activeKey === item.key ? '#333' : '#666',
+              background: activeKey === item.key ? '#f5f5f5' : 'transparent',
+              fontWeight: activeKey === item.key ? 500 : 400,
+              transition: 'all 0.2s',
+            }}
+            className="sidebar-item-hover"
+          >
+            {item.label}
+          </div>
+        ))}
       </div>
       <style>{`
         .sidebar-item-hover:hover {
-          background: #f5f5f5;
-          color: #1890ff !important;
+          background: #fafafa !important;
+          color: #333 !important;
         }
       `}</style>
     </div>
