@@ -33,12 +33,13 @@ const UsersModuleLayout: React.FC = () => {
           activeKey={activeKey} 
         />
         
-        <Layout style={{ marginLeft: 250, padding: '0' }}>
+        <Layout style={{ marginLeft: 250, height: 'calc(100vh - 64px)', overflow: 'hidden' }}>
           <Content
             style={{
               padding: 24,
               margin: 0,
-              minHeight: 280,
+              height: '100%',
+              overflowY: 'auto',
               background: '#ffffff', // Changed to white as requested
             }}
           >
