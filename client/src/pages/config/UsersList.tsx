@@ -149,49 +149,57 @@ const UsersList: React.FC = () => {
   ];
 
   return (
-    <div className="module-page">
-      <ModulePageHeader 
-        title="Usuarios" 
-        searchBar={
-          <Input 
-            placeholder="Buscar..." 
-            prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
-            style={{ width: 240 }}
-            onChange={e => setSearchText(e.target.value)}
-          />
-        }
-        primaryAction={{
-          label: 'Invitar usuario',
-          onClick: () => navigate('/usuarios/invite'),
-          icon: <UserAddOutlined />
-        }}
-      />
-      <ModulePanel padding="0">
-        <Table 
-          className="module-table"
-          columns={columns} 
-          dataSource={paginatedUsers} 
-          rowKey="id"
-          pagination={false}
-          scroll={{ x: 'max-content', y: 'calc(100vh - 300px)' }} // Enable scrolling
-          onRow={(record) => ({
-            onClick: () => navigate(`/usuarios/${record.id}`),
-            style: { cursor: 'pointer' }
-          })}
-        />
-      </ModulePanel>
-      <div style={{ marginTop: 16, display: 'flex', justifyContent: 'flex-end' }}>
-        <Pagination
-          current={currentPage}
-          pageSize={pageSize}
-          total={filteredUsers.length}
-          onChange={(page, size) => {
-            setCurrentPage(page);
-            setPageSize(size);
+    <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ padding: '24px 24px 0 24px' }}>
+        <ModulePageHeader 
+          title="Usuarios" 
+          searchBar={
+            <Input 
+              placeholder="Buscar..." 
+              prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
+              style={{ width: 240 }}
+              onChange={e => setSearchText(e.target.value)}
+            />
+          }
+          primaryAction={{
+            label: 'Invitar usuario',
+            onClick: () => navigate('/usuarios/invite'),
+            icon: <UserAddOutlined />
           }}
-          showTotal={(total, range) => `${range[0]}-${range[1]} de ${total} Usuarios`}
-          showSizeChanger={false}
         />
+      </div>
+      
+      <div style={{ flex: 1, padding: '0 24px 24px 24px', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        <ModulePanel padding="0">
+          <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <Table 
+              className="module-table"
+              columns={columns} 
+              dataSource={paginatedUsers} 
+              rowKey="id"
+              pagination={false}
+              scroll={{ y: 'calc(100vh - 280px)' }} // Adjust based on header height
+              style={{ flex: 1, overflow: 'hidden' }}
+              onRow={(record) => ({
+                onClick: () => navigate(`/usuarios/${record.id}`),
+                style: { cursor: 'pointer' }
+              })}
+            />
+          </div>
+        </ModulePanel>
+        <div style={{ marginTop: 16, display: 'flex', justifyContent: 'flex-end', flexShrink: 0 }}>
+          <Pagination
+            current={currentPage}
+            pageSize={pageSize}
+            total={filteredUsers.length}
+            onChange={(page, size) => {
+              setCurrentPage(page);
+              setPageSize(size);
+            }}
+            showTotal={(total, range) => `${range[0]}-${range[1]} de ${total} Usuarios`}
+            showSizeChanger={false}
+          />
+        </div>
       </div>
     </div>
   );

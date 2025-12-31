@@ -36,10 +36,11 @@ const UsersModuleLayout: React.FC = () => {
         <Layout style={{ marginLeft: 250, height: 'calc(100vh - 64px)', overflow: 'hidden' }}>
           <Content
             style={{
-              padding: 24,
+              padding: 0,
               margin: 0,
               height: '100%',
-              overflowY: 'auto',
+              display: 'flex',
+              flexDirection: 'column',
               background: '#ffffff', // Changed to white as requested
             }}
           >

@@ -128,7 +128,10 @@ export const ModulePanel: React.FC<ModulePanelProps> = ({ children, padding = 24
       borderRadius: 8, 
       border: '1px solid #f0f0f0', 
       padding: padding,
-      minHeight: 'calc(100vh - 180px)' // Adjusted min-height calculation
+      height: '100%', // Take full height of parent
+      overflow: 'hidden', // Contain table scroll
+      display: 'flex',
+      flexDirection: 'column'
     }}>
       {children}
     </div>
