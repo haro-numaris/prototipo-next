@@ -65,7 +65,19 @@ interface ModulePageHeaderProps {
 export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, primaryAction, children }) => {
   return (
     <div style={{ marginBottom: 20 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+      {/* White Header Panel for Title and Action */}
+      <div style={{ 
+        background: '#fff', 
+        padding: '16px 24px', 
+        marginBottom: 20, 
+        borderBottom: '1px solid #f0f0f0',
+        display: 'flex', 
+        justifyContent: 'space-between', 
+        alignItems: 'center',
+        marginLeft: -24, // Negative margin to stretch to edges of content area
+        marginRight: -24,
+        marginTop: -24 // Negative margin to go to top
+      }}>
         <Title level={4} style={{ margin: 0, fontWeight: 600 }}>{title}</Title>
         {primaryAction && (
           <Button 
@@ -85,8 +97,10 @@ export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, prima
           </Button>
         )}
       </div>
+      
+      {/* Filters Area (below white header, above panel) */}
       {children && (
-        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 16 }}>
           {children}
         </div>
       )}
@@ -105,7 +119,7 @@ export const ModulePanel: React.FC<ModulePanelProps> = ({ children }) => {
       borderRadius: 8, 
       border: '1px solid #f0f0f0', 
       padding: 24,
-      minHeight: 'calc(100vh - 120px)' // Adjust based on header/padding
+      minHeight: 'calc(100vh - 180px)' // Adjusted min-height calculation
     }}>
       {children}
     </div>
