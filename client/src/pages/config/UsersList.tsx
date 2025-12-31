@@ -151,31 +151,6 @@ const UsersList: React.FC = () => {
         }}
       />
       <ModulePanel>
-        {/* Filters Row */}
-        <Space size={16} wrap style={{ marginBottom: 16 }}>
-           <Select 
-              defaultValue="all" 
-              style={{ width: 160 }} 
-              onChange={setStatusFilter}
-              bordered={true}
-            >
-            <Option value="all">Todos los estados</Option>
-            <Option value="active">Activos</Option>
-            <Option value="pending">Pendientes</Option>
-            <Option value="inactive">Desactivados</Option>
-          </Select>
-          <Select 
-              defaultValue="all" 
-              style={{ width: 200 }} 
-              onChange={setProfileFilter}
-          >
-            <Option value="all">Todos los perfiles</Option>
-            {INITIAL_DATA.profiles.map(p => (
-              <Option key={p.id} value={p.id}>{p.name}</Option>
-            ))}
-          </Select>
-        </Space>
-
         <Table 
           className="module-table"
           columns={columns} 
