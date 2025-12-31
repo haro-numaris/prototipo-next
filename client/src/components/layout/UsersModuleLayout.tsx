@@ -15,19 +15,16 @@ const UsersModuleLayout: React.FC = () => {
     { 
       key: 'my-role', 
       label: 'Mi Rol', 
-      icon: <IdcardOutlined />, 
       onClick: () => {} 
     },
     { 
       key: 'org-profile', 
       label: 'Perfil de Organización', 
-      icon: <BankOutlined />,
       onClick: () => {} 
     },
     { 
       key: 'users-group', 
       label: 'Usuarios', 
-      icon: <UserOutlined />,
       children: [
         { key: '/usuarios', label: 'Usuarios', onClick: () => navigate('/usuarios') },
         { key: '/usuarios/perfiles', label: 'Perfiles', onClick: () => navigate('/usuarios/perfiles') },
@@ -37,13 +34,11 @@ const UsersModuleLayout: React.FC = () => {
     { 
       key: 'permissions', 
       label: 'Permisos', 
-      icon: <SecurityScanOutlined />,
       onClick: () => {} 
     },
     { 
       key: 'advanced', 
       label: 'Avanzados', 
-      icon: <ToolOutlined />,
       children: [
         { key: 'commands', label: 'Comandos', onClick: () => {} },
         { key: 'sensors', label: 'Sensores', onClick: () => {} },
