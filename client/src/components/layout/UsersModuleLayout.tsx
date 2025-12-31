@@ -61,18 +61,25 @@ const UsersModuleLayout: React.FC = () => {
     (item.key !== '/usuarios' && item.key !== '/config' && location.pathname.startsWith(item.key))
   )?.key || '/usuarios';
 
+  // Check if current page should be full width (no sidebar)
+  // applied to creation and invite pages
+  const isFullWidthPage = location.pathname.endsWith('/invite') || 
+                          location.pathname.endsWith('/new');
+
   return (
     <Layout style={{ minHeight: '100vh' }}>
       <TopNavigation />
       
       <Layout style={{ marginTop: 64 }}>
-        <ModuleSidebar 
-          title="Configuración" 
-          items={sidebarItems} 
-          activeKey={activeKey} 
-        />
+        {!isFullWidthPage && (
+          <ModuleSidebar 
+            title="Configuración" 
+            items={sidebarItems} 
+            activeKey={activeKey} 
+          />
+        )}
         
-        <Layout style={{ marginLeft: 250, height: 'calc(100vh - 64px)', overflow: 'hidden' }}>
+        <Layout style={{ marginLeft: isFullWidthPage ? 0 : 250, height: 'calc(100vh - 64px)', overflow: 'hidden' }}>
           <Content
             style={{
               padding: 0,
