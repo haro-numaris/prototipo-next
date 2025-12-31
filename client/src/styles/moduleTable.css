@@ -38,9 +38,17 @@
 /* Force remove margins/padding from table wrapper to fix spacing issues */
 .module-table.ant-table-wrapper,
 .module-table .ant-table,
-.module-table .ant-table-container {
+.module-table .ant-table-container,
+.module-table .ant-table-title,
+.module-table .ant-table-footer {
   margin: 0 !important;
   padding: 0 !important;
+  border-spacing: 0 !important;
+}
+
+/* Ensure no gap between header and body */
+.module-table table {
+  border-spacing: 0 !important;
 }
 
 /* Table Body Rows */
