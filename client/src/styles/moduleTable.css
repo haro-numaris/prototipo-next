@@ -7,8 +7,19 @@
   font-weight: 600 !important;
   font-size: 14px !important; /* Slightly larger */
   border-bottom: 1px solid #f0f0f0 !important;
-  padding: 16px 16px !important; /* More padding */
+  padding: 16px 16px 8px 16px !important; /* Reduced bottom padding */
   white-space: nowrap !important; /* Prevent header wrapping */
+}
+
+/* First Row cells - tighter to header */
+.module-table .ant-table-tbody > tr:first-child > td {
+  padding-top: 8px !important;
+}
+
+/* Last Row cells - no bottom border or space */
+.module-table .ant-table-tbody > tr:last-child > td {
+  border-bottom: none !important;
+  padding-bottom: 0 !important;
 }
 
 /* Sort Icon Styling */
