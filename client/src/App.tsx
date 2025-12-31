@@ -2,13 +2,16 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ConfigProvider } from 'antd';
 import esES from 'antd/locale/es_ES';
 
-import MainLayout from '@/components/layout/MainLayout';
+import MainLayout from '@/components/layout/MainLayout'; // Leaving original for other modules if needed, or remove if unused
+import UsersModuleLayout from '@/components/layout/UsersModuleLayout';
+
 import ProfilesList from '@/pages/config/ProfilesList';
 import ProfileDetail from '@/pages/config/ProfileDetail';
 import ProfileForm from '@/pages/config/ProfileForm';
 import UsersList from '@/pages/config/UsersList';
 import UserDetail from '@/pages/config/UserDetail';
 import UserInvite from '@/pages/config/UserInvite';
+import VisibilityScope from '@/pages/config/VisibilityScope';
 import NotFound from "@/pages/not-found";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -41,22 +44,25 @@ function App() {
     >
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Navigate to="/config/perfiles" replace />} />
+          <Route path="/" element={<Navigate to="/usuarios" replace />} />
           
-          <Route path="/config" element={<MainLayout />}>
-             <Route index element={<Navigate to="/config/perfiles" replace />} />
+          {/* New Users Module Layout */}
+          <Route path="/usuarios" element={<UsersModuleLayout />}>
+             <Route index element={<UsersList />} />
+             <Route path="invite" element={<UserInvite />} />
+             <Route path=":id" element={<UserDetail />} />
              
-             {/* Profiles */}
+             {/* Profiles Sub-routes */}
              <Route path="perfiles" element={<ProfilesList />} />
              <Route path="perfiles/new" element={<ProfileForm />} />
              <Route path="perfiles/:id" element={<ProfileDetail />} />
              <Route path="perfiles/:id/edit" element={<ProfileForm />} />
              
-             {/* Users */}
-             <Route path="usuarios" element={<UsersList />} />
-             <Route path="usuarios/invite" element={<UserInvite />} />
-             <Route path="usuarios/:id" element={<UserDetail />} />
+             <Route path="alcance" element={<VisibilityScope />} />
           </Route>
+
+          {/* Legacy/Config routes - redirecting to new structure for now or keeping as legacy reference */}
+          <Route path="/config/*" element={<Navigate to="/usuarios" replace />} />
 
           <Route path="*" element={<NotFound />} />
         </Routes>

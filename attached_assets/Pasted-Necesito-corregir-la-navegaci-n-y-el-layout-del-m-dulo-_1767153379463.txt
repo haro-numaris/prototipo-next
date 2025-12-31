@@ -1,0 +1,48 @@
+Necesito corregir la navegación y el layout del módulo “Usuarios” para que el sidebar NO sea el de Configuración global, sino un sidebar exclusivo del módulo “Usuarios”.
+
+CAMBIO PRINCIPAL (OBLIGATORIO)
+1) El sidebar izquierdo debe contener SOLO estas 3 opciones:
+   - Usuarios
+   - Perfiles
+   - Alcance de visibilidad
+2) Eliminar del sidebar cualquier otra sección: General, Roles, Módulos, Avanzado, etc.
+3) El sidebar debe ser del módulo (subnavegación), no un menú global de configuración.
+
+ARQUITECTURA DE NAVEGACIÓN
+- Mantener el header superior con el menú horizontal (Monitoreo, Unidades, Dispositivos, Zonas, Eventos, Reportes, Menú/Config).
+- Al entrar al área de Usuarios (por ejemplo desde “Menú” o “Config”), se muestra un layout de 2 columnas:
+  - Columna izquierda: Sidebar del módulo Usuarios (solo 3 items).
+  - Columna derecha: contenido (Users/Profiles/Visibility).
+- El header superior NO debe cambiar, solo se activa la sección actual (Usuarios/Menú).
+
+RUTAS (ACTUALIZAR)
+- /usuarios -> Listado de Usuarios
+- /usuarios/perfiles -> Listado de Perfiles
+- /usuarios/alcance -> Alcance de visibilidad (gestión/explicación o catálogo de etiquetas para visibilidad)
+- Mantener rutas existentes de detalle:
+  - /usuarios/:id
+  - /usuarios/perfiles/:id
+  - /usuarios/perfiles/new
+  - /usuarios/invite
+Pero todas deben renderizar dentro del layout de “UsuariosModuleLayout” (con este nuevo sidebar).
+
+UI / ESTILO (IGUAL A REFERENCIA)
+- Sidebar blanco, título “Usuarios” o “Gestión de usuarios”
+- Item activo con fondo suave (azul claro) como en referencia
+- No incluir “Configuración” como título general; ahora es el módulo Usuarios.
+- Mantener spacing y look & feel minimalista (antd).
+
+DETALLES IMPORTANTES
+- Si existe una página previa “Configuración”, se puede mantener, pero el módulo Usuarios debe tener su propio layout independiente.
+- No duplicar sidebars (no debe haber dos menús laterales).
+- Asegurar que al navegar entre Usuarios/Perfiles/Alcance, el sidebar se mantiene estable y solo cambia el contenido.
+
+ENTREGABLE
+- Refactoriza el layout creando un componente:
+  - UsersModuleLayout.tsx (Layout con Sider + Content)
+- Reemplaza el menú anterior “Configuración” por este menú del módulo.
+- Actualiza el router para que las rutas anteriores se aniden dentro de UsersModuleLayout.
+
+Validación final:
+- Sidebar muestra únicamente: Usuarios / Perfiles / Alcance de visibilidad.
+- El resto de items desaparecen completamente.
