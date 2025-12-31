@@ -115,15 +115,16 @@ export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, prima
 
 interface ModulePanelProps {
   children: ReactNode;
+  padding?: string | number;
 }
 
-export const ModulePanel: React.FC<ModulePanelProps> = ({ children }) => {
+export const ModulePanel: React.FC<ModulePanelProps> = ({ children, padding = 24 }) => {
   return (
     <div style={{ 
       background: '#fff', 
       borderRadius: 8, 
       border: '1px solid #f0f0f0', 
-      padding: 24,
+      padding: padding,
       minHeight: 'calc(100vh - 180px)' // Adjusted min-height calculation
     }}>
       {children}

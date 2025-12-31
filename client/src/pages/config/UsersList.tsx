@@ -150,7 +150,7 @@ const UsersList: React.FC = () => {
           icon: <UserAddOutlined />
         }}
       />
-      <ModulePanel>
+      <ModulePanel padding="0">
         <Table 
           className="module-table"
           columns={columns} 
