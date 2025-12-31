@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { 
-  Table, Input, Select, Tag, Button, Space, Avatar, Badge 
+  Table, Input, Select, Tag, Button, Space, Avatar, Badge, Pagination
 } from 'antd';
 import { 
   SearchOutlined, 
@@ -19,6 +19,8 @@ const UsersList: React.FC = () => {
   const [searchText, setSearchText] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [profileFilter, setProfileFilter] = useState<string>('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const filteredUsers = users.filter(user => {
     const matchSearch = user.name.toLowerCase().includes(searchText.toLowerCase()) || 
@@ -28,6 +30,8 @@ const UsersList: React.FC = () => {
     
     return matchSearch && matchStatus && matchProfile;
   });
+
+  const paginatedUsers = filteredUsers.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const columns = [
     {
@@ -166,14 +170,9 @@ const UsersList: React.FC = () => {
         <Table 
           className="module-table"
           columns={columns} 
-          dataSource={filteredUsers} 
+          dataSource={paginatedUsers} 
           rowKey="id"
-          pagination={{ 
-            position: ['bottomRight'], // Bottom Right per standard usually, or center
-            defaultPageSize: 10,
-            showSizeChanger: false,
-            showTotal: (total, range) => `${range[0]}-${range[1]} de ${total} Usuarios`
-          }}
+          pagination={false}
           scroll={{ x: 'max-content', y: 'calc(100vh - 300px)' }} // Enable scrolling
           onRow={(record) => ({
             onClick: () => navigate(`/usuarios/${record.id}`),
@@ -181,6 +180,19 @@ const UsersList: React.FC = () => {
           })}
         />
       </ModulePanel>
+      <div style={{ marginTop: 16, display: 'flex', justifyContent: 'flex-end' }}>
+        <Pagination
+          current={currentPage}
+          pageSize={pageSize}
+          total={filteredUsers.length}
+          onChange={(page, size) => {
+            setCurrentPage(page);
+            setPageSize(size);
+          }}
+          showTotal={(total, range) => `${range[0]}-${range[1]} de ${total} Usuarios`}
+          showSizeChanger={false}
+        />
+      </div>
     </div>
   );
 };
