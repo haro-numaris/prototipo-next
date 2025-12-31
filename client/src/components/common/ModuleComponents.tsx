@@ -31,8 +31,25 @@ interface ModuleSidebarProps {
 }
 
 export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido', items, activeKey }) => {
-  // Initialize with groups collapsed by default
-  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
+  // Helper to find the group containing the active key
+  const findActiveGroup = (items: SidebarEntry[], activeKey: string): string | undefined => {
+    for (const item of items) {
+      if (item.type === 'group') {
+        const group = item as SidebarGroup;
+        const hasActiveChild = group.children.some(child => child.key === activeKey);
+        if (hasActiveChild) {
+          return group.key;
+        }
+      }
+    }
+    return undefined;
+  };
+
+  // Initialize with groups collapsed by default, but expand the active one
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => {
+    const activeGroupKey = findActiveGroup(items, activeKey);
+    return activeGroupKey ? { [activeGroupKey]: true } : {};
+  });
 
   const toggleGroup = (key: string) => {
     setExpandedGroups(prev => ({
