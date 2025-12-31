@@ -137,3 +137,67 @@ export const ModulePanel: React.FC<ModulePanelProps> = ({ children, padding = 24
     </div>
   );
 };
+
+interface ModuleFormPageProps {
+  title: string;
+  secondaryTitle?: ReactNode;
+  onCancel: () => void;
+  onSave: () => void;
+  saveLabel?: string;
+  children: ReactNode;
+}
+
+export const ModuleFormPage: React.FC<ModuleFormPageProps> = ({ 
+  title, 
+  secondaryTitle, 
+  onCancel, 
+  onSave, 
+  saveLabel = 'Guardar', 
+  children 
+}) => {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      {/* Header */}
+      <div style={{ 
+        background: '#fff', 
+        padding: '16px 24px', 
+        borderBottom: '1px solid #f0f0f0',
+        display: 'flex', 
+        justifyContent: 'space-between', 
+        alignItems: 'center',
+        flexShrink: 0
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <Title level={4} style={{ margin: 0, fontWeight: 600 }}>{title}</Title>
+          {secondaryTitle}
+        </div>
+        
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Button onClick={onCancel}>Cancelar</Button>
+          <Button type="primary" onClick={onSave} style={{ background: '#2f54eb', borderColor: '#2f54eb' }}>
+            {saveLabel}
+          </Button>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div style={{ 
+        flex: 1, 
+        padding: 24, 
+        overflowY: 'auto',
+        background: '#fafafa' 
+      }}>
+        <div style={{ 
+          maxWidth: '100%', 
+          background: '#fff', 
+          borderRadius: 8, 
+          border: '1px solid #f0f0f0',
+          padding: 24,
+          boxShadow: '0 1px 2px rgba(0,0,0,0.03)'
+        }}>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+};
