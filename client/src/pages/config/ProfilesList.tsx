@@ -5,6 +5,7 @@ import {
 import { SearchOutlined, PlusOutlined, MoreOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { INITIAL_DATA, Profile } from '../../lib/mockData';
+import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 
 const { Title } = Typography;
 
@@ -42,7 +43,7 @@ const ProfilesList: React.FC = () => {
           <span style={{ fontSize: 13 }}>
             {record.id === 'sys-admin' ? 'Acceso completo' : 'Acceso limitado'}
           </span>
-          <a style={{ fontSize: 12 }}>Ver permisos</a>
+          <a style={{ fontSize: 12, color: '#1890ff' }}>Ver permisos</a>
         </Space>
       ),
     },
@@ -73,10 +74,10 @@ const ProfilesList: React.FC = () => {
       render: (_: any, record: Profile) => (
         <Button 
           type="text" 
-          icon={<MoreOutlined />} 
+          icon={<MoreOutlined style={{ color: '#8c8c8c' }} />} 
           onClick={(e) => {
             e.stopPropagation();
-            navigate(`/config/perfiles/${record.id}`);
+            navigate(`/usuarios/perfiles/${record.id}`);
           }}
         />
       ),
@@ -84,37 +85,41 @@ const ProfilesList: React.FC = () => {
   ];
 
   return (
-    <div style={{ background: '#fff', padding: 24, borderRadius: 8, minHeight: '100%' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <Title level={4} style={{ margin: 0 }}>Perfiles</Title>
-        <Space>
+    <div className="module-page">
+      <ModulePanel>
+        <ModulePageHeader 
+          title="Perfiles" 
+          primaryAction={{
+            label: 'Crear perfil',
+            onClick: () => navigate('/usuarios/perfiles/new'),
+            icon: <PlusOutlined />
+          }}
+        >
           <Input 
             placeholder="Buscar perfil" 
-            prefix={<SearchOutlined style={{ color: '#ccc' }} />} 
+            prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
             style={{ width: 250 }}
             onChange={e => setSearchText(e.target.value)}
           />
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/config/perfiles/new')}>
-            Crear perfil
-          </Button>
-        </Space>
-      </div>
+        </ModulePageHeader>
 
-      <Table 
-        columns={columns} 
-        dataSource={filteredProfiles} 
-        rowKey="id"
-        pagination={{ 
-          position: ['bottomCenter'], 
-          defaultPageSize: 10,
-          showSizeChanger: false,
-          showTotal: (total, range) => `${range[0]}-${range[1]} de ${total} Perfiles`
-        }}
-        onRow={(record) => ({
-          onClick: () => navigate(`/config/perfiles/${record.id}`),
-          style: { cursor: 'pointer' }
-        })}
-      />
+        <Table 
+          className="module-table"
+          columns={columns} 
+          dataSource={filteredProfiles} 
+          rowKey="id"
+          pagination={{ 
+            position: ['bottomRight'], 
+            defaultPageSize: 10,
+            showSizeChanger: false,
+            showTotal: (total, range) => `${range[0]}-${range[1]} de ${total} Perfiles`
+          }}
+          onRow={(record) => ({
+            onClick: () => navigate(`/usuarios/perfiles/${record.id}`),
+            style: { cursor: 'pointer' }
+          })}
+        />
+      </ModulePanel>
     </div>
   );
 };

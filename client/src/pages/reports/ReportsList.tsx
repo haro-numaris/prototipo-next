@@ -6,6 +6,7 @@ import {
   Search, Plus, Filter, Download, MoreHorizontal, FileText, Calendar 
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 
 // --- MOCK DATA ---
 const REPORTS_DATA = [
@@ -148,48 +149,41 @@ const ReportsList: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      {/* Page Header */}
-      <div className="flex justify-between items-start mb-8">
-        <div>
-          <h1 className="text-2xl font-semibold text-gray-900">Reportes Generados</h1>
-          <p className="text-gray-500 mt-1">Gestiona y descarga tus reportes de actividad de flota.</p>
-        </div>
-        <Button 
-          type="primary" 
-          icon={<Plus size={16} />} 
-          className="bg-blue-600 hover:bg-blue-700 h-10 px-4 flex items-center"
+    <div className="module-page p-6">
+       <ModulePanel>
+        <ModulePageHeader 
+          title="Reportes Generados" 
+          primaryAction={{
+            label: 'Nuevo Reporte',
+            onClick: () => {}, // Mock action
+            icon: <Plus size={16} />
+          }}
         >
-          Nuevo Reporte
-        </Button>
-      </div>
+          {/* Filters Bar */}
+          <div className="flex flex-wrap gap-4">
+            <Input 
+              prefix={<Search size={16} className="text-gray-400" />} 
+              placeholder="Buscar reporte..." 
+              className="w-64"
+            />
+            <Select 
+              placeholder="Tipo de Reporte" 
+              style={{ width: 160 }}
+              options={[{ label: 'PDF', value: 'pdf' }, { label: 'Excel', value: 'excel' }]}
+            />
+            <Select 
+              placeholder="Estado" 
+              style={{ width: 160 }}
+              options={[
+                { label: 'Completado', value: 'completed' }, 
+                { label: 'Procesando', value: 'processing' },
+                { label: 'Error', value: 'error' }
+              ]}
+            />
+            <DatePicker.RangePicker style={{ width: 240 }} />
+          </div>
+        </ModulePageHeader>
 
-      {/* Filters Bar */}
-      <div className="flex flex-wrap gap-4 mb-6">
-        <Input 
-          prefix={<Search size={16} className="text-gray-400" />} 
-          placeholder="Buscar reporte..." 
-          className="w-64"
-        />
-        <Select 
-          placeholder="Tipo de Reporte" 
-          style={{ width: 160 }}
-          options={[{ label: 'PDF', value: 'pdf' }, { label: 'Excel', value: 'excel' }]}
-        />
-        <Select 
-          placeholder="Estado" 
-          style={{ width: 160 }}
-          options={[
-            { label: 'Completado', value: 'completed' }, 
-            { label: 'Procesando', value: 'processing' },
-            { label: 'Error', value: 'error' }
-          ]}
-        />
-        <DatePicker.RangePicker style={{ width: 240 }} />
-      </div>
-
-      {/* Data Table */}
-      <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
         <Table 
           columns={columns} 
           dataSource={REPORTS_DATA} 
@@ -202,38 +196,12 @@ const ReportsList: React.FC = () => {
               if (type === 'prev') return <Button type="text">Anterior</Button>;
               if (type === 'next') return <Button type="text">Siguiente</Button>;
               return originalElement;
-            }
+            },
+            position: ['bottomRight']
           }}
-          className="ant-table-custom"
+          className="module-table"
         />
-      </div>
-
-      <style>{`
-        .ant-table-custom .ant-table-thead > tr > th {
-          background: #f9fafb !important;
-          color: #6b7280;
-          font-size: 0.75rem;
-          text-transform: uppercase;
-          font-weight: 500;
-          letter-spacing: 0.05em;
-          border-bottom: 1px solid #e5e7eb;
-        }
-        .ant-table-custom .ant-table-tbody > tr > td {
-          border-bottom: 1px solid #f3f4f6;
-          padding: 16px 16px;
-        }
-        .ant-table-custom .ant-table-tbody > tr:hover > td {
-          background: #f9fafb !important;
-        }
-        .ant-pagination {
-          padding: 16px;
-          border-top: 1px solid #e5e7eb;
-          margin: 0 !important;
-          display: flex;
-          align-items: center;
-          justify-content: flex-end;
-        }
-      `}</style>
+      </ModulePanel>
     </div>
   );
 };
