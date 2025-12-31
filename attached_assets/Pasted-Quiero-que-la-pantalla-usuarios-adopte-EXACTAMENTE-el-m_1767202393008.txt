@@ -1,0 +1,86 @@
+Quiero que la pantalla /usuarios adopte EXACTAMENTE el mismo estilo visual y layout que la pantalla /unidades (ver referencias). Mantén Ant Design, pero ajusta layout + estilos + componentes para hacer match “pixel-perfect” con Unidades.
+
+OBJETIVO
+- Usuarios debe verse como Unidades en:
+  1) Header del módulo (título, acciones, spacing)
+  2) Sidebar del módulo (menu lateral: look & feel igual a “Contenido” en Unidades)
+  3) Tabla (cabecera, separadores, padding, tipografía, filas, hover, paginación)
+
+REGLA CLAVE
+- No inventes un estilo nuevo: copia el patrón exacto de Unidades y aplícalo a Usuarios.
+- Reutiliza componentes/estilos comunes si ya existen (por ejemplo: PageHeader, ContentLayout, DataTable).
+
+CAMBIOS ESPECÍFICOS (OBLIGATORIOS)
+
+1) Layout del módulo Usuarios (igual a Unidades)
+- En Unidades, el contenido está en una tarjeta/contenedor blanco con bordes suaves y tabla dentro.
+- Replica ese contenedor para Usuarios:
+  - Un wrapper con background gris muy claro en el área content.
+  - Dentro: “panel” blanco con borde 1px #f0f0f0 (o token antd equivalente) y border-radius sutil.
+  - Padding igual que Unidades.
+
+2) Sidebar del módulo (igual a Unidades)
+- Cambiar el sidebar de Usuarios para que se vea como el sidebar “Contenido” en Unidades:
+  - Título superior: “Contenido” (o “Usuarios” si lo prefieres, pero usa el mismo estilo tipográfico que “Contenido”).
+  - Items como lista simple, sin íconos grandes, con background suave en activo.
+  - Item activo: fondo gris claro (no azul), con texto oscuro, como Unidades.
+- Estructura:
+  - Contenido
+    - Usuarios
+    - Perfiles
+    - Alcance de visibilidad
+  - (No agregar otras secciones)
+
+3) Header / Page top (igual a Unidades)
+- En Unidades: título a la izquierda y botón primario “Crear Unidad” arriba a la derecha.
+- En Usuarios:
+  - Título “Usuarios” a la izquierda, mismo tamaño/weight que “Unidades”.
+  - Botón primario “Invitar usuario” a la derecha, alineado al mismo nivel que “Crear Unidad”.
+  - No mostrar el buscador dentro del header superior como en la versión actual si eso no existe en Unidades.
+  - Coloca filtros/búsqueda en una fila debajo del título, igual que Unidades (si Unidades no tiene búsqueda visible, entonces ubica búsqueda como control secundario en la misma zona donde Unidades pone filtros).
+
+4) Tabla (igual a Unidades)
+- La tabla de Usuarios debe copiar:
+  - altura de filas
+  - padding horizontal de celdas
+  - estilo de header (fondo blanco, texto gris oscuro, separadores sutiles)
+  - líneas divisorias finas
+  - hover suave
+  - columna de acciones a la derecha con icono (similar al slider icon/ajustes de Unidades)
+- Cambios funcionales:
+  - La celda “Usuario” debe verse como un link en azul (como los nombres de unidades en Unidades).
+  - Mantén avatar + email, pero el nombre debe ser el elemento principal clickable estilo Unidades.
+  - “Perfil” como badge/tag gris suave, similar a “Tipo” en Unidades.
+  - “Estado” con punto de color + texto (igual que ya está) pero alineación/padding como Unidades.
+  - “Alcance” como tag/pill suave, sin colores saturados.
+
+5) Controles de filtros y búsqueda (alinear al patrón Unidades)
+- En Usuarios actualmente hay: filtros + search.
+- Reubicar para que quede como Unidades:
+  - Una fila de controles debajo del título, dentro del panel blanco.
+  - Usar Selects estilo “Todos los …” y un InputSearch alineado.
+  - Mantener mismo spacing/márgenes que en Unidades.
+
+6) Unificación de estilos (recomendado)
+- Crear un archivo de estilos común:
+  - src/styles/moduleTable.css (o .less/.module.css)
+  - src/components/ModulePanel.tsx (wrapper panel blanco)
+  - src/components/ModuleSidebar.tsx (sidebar con título “Contenido” y items)
+  - src/components/ModulePageHeader.tsx (título + acción primary)
+- Aplicar estos componentes a Usuarios y (si ya existe) a Unidades para garantizar consistencia.
+
+IMPLEMENTACIÓN TÉCNICA
+- Mantener Ant Design Table, pero sobreescribir estilos vía:
+  - CSS Modules o global override scoped por clase (ej. .moduleTable .ant-table-thead > tr > th { ... })
+- No usar estilos inline para todo; centraliza en estilos comunes.
+- No romper funcionalidades existentes: filtros, búsqueda, acciones, paginación.
+
+VALIDACIÓN VISUAL (CHECKLIST)
+- Sidebar de Usuarios se ve como sidebar de Unidades.
+- Header de Usuarios (título + botón) se ve como Unidades.
+- Tabla de Usuarios tiene el mismo look de Unidades (header, spacing, hover, separadores).
+- La pantalla entera “se siente” como el mismo sistema, sin inconsistencia.
+
+ENTREGABLE
+- Actualiza /usuarios para igualar el estilo de /unidades.
+- Ajusta componentes y estilos compartidos para mantener consistencia.

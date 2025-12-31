@@ -1,0 +1,113 @@
+import React, { ReactNode } from 'react';
+import { Layout, Typography, Button, Space, Input, Select } from 'antd';
+import { SearchOutlined } from '@ant-design/icons';
+import '../styles/moduleTable.css'; // Import the CSS we just created
+
+const { Title } = Typography;
+const { Option } = Select;
+
+// --- SHARED COMPONENTS ---
+
+interface ModuleSidebarProps {
+  title?: string;
+  items: { key: string; label: string; onClick?: () => void }[];
+  activeKey: string;
+}
+
+export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido', items, activeKey }) => {
+  return (
+    <div style={{ width: 250, background: '#fff', borderRight: '1px solid #f0f0f0', height: '100%', position: 'fixed', left: 0, top: 64, overflowY: 'auto', paddingTop: 24 }}>
+      <div style={{ padding: '0 24px 12px', fontWeight: 600, fontSize: 16, color: '#333' }}>
+        {title}
+      </div>
+      <div style={{ padding: '0 12px' }}>
+        {items.map(item => (
+          <div
+            key={item.key}
+            onClick={item.onClick}
+            style={{
+              padding: '10px 16px',
+              marginBottom: 4,
+              cursor: 'pointer',
+              borderRadius: 6,
+              fontSize: 14,
+              color: activeKey === item.key ? '#333' : '#666',
+              background: activeKey === item.key ? '#f5f5f5' : 'transparent',
+              fontWeight: activeKey === item.key ? 500 : 400,
+              transition: 'all 0.2s',
+            }}
+            className="sidebar-item-hover"
+          >
+            {item.label}
+          </div>
+        ))}
+      </div>
+      <style>{`
+        .sidebar-item-hover:hover {
+          background: #fafafa !important;
+          color: #333 !important;
+        }
+      `}</style>
+    </div>
+  );
+};
+
+interface ModulePageHeaderProps {
+  title: string;
+  primaryAction?: {
+    label: string;
+    onClick: () => void;
+    icon?: ReactNode;
+  };
+  children?: ReactNode; // For filters row
+}
+
+export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, primaryAction, children }) => {
+  return (
+    <div style={{ marginBottom: 20 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+        <Title level={4} style={{ margin: 0, fontWeight: 600 }}>{title}</Title>
+        {primaryAction && (
+          <Button 
+            type="primary" 
+            onClick={primaryAction.onClick} 
+            icon={primaryAction.icon}
+            style={{ 
+              borderRadius: 4, 
+              height: 32, 
+              padding: '0 16px', 
+              fontWeight: 500,
+              background: '#2f54eb', // Adjust to match the "Crear Unidad" blue exactly if needed (standard antd blue is #1890ff, screenshot looks slightly deeper blue or standard)
+              borderColor: '#2f54eb'
+            }}
+          >
+            {primaryAction.label}
+          </Button>
+        )}
+      </div>
+      {children && (
+        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+          {children}
+        </div>
+      )}
+    </div>
+  );
+};
+
+interface ModulePanelProps {
+  children: ReactNode;
+}
+
+export const ModulePanel: React.FC<ModulePanelProps> = ({ children }) => {
+  return (
+    <div style={{ 
+      background: '#fff', 
+      borderRadius: 8, 
+      border: '1px solid #f0f0f0', 
+      padding: 24,
+      minHeight: 'calc(100vh - 120px)' // Adjust based on header/padding
+    }}>
+      {children}
+    </div>
+  );
+};
