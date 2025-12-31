@@ -170,7 +170,7 @@ const UsersList: React.FC = () => {
       </div>
       
       <div style={{ flex: 1, padding: '0 24px 24px 24px', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-        <ModulePanel padding="0">
+        <ModulePanel padding={0}>
           <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
             <Table 
               className="module-table"
