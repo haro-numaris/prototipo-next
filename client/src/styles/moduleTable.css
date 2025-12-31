@@ -49,6 +49,24 @@
 /* Ensure no gap between header and body */
 .module-table table {
   border-spacing: 0 !important;
+  border-collapse: collapse !important;
+}
+
+/* Fix for Ant Design Table with scroll: y which creates separate tables for header and body */
+.module-table .ant-table-header {
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+  overflow: hidden !important; /* Ensure no scrollbar space affects layout if not needed */
+}
+
+.module-table .ant-table-body {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+/* Remove any potential top border or spacing on the first row of body */
+.module-table .ant-table-tbody > tr:first-child > td {
+  border-top: none !important;
 }
 
 /* Table Body Rows */
