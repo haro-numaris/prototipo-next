@@ -69,7 +69,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido
         borderRadius: 6,
         fontSize: 14,
         color: activeKey === item.key ? '#333' : 'rgba(0, 0, 0, .85)',
-        background: activeKey === item.key ? '#f5f5f5' : 'transparent',
+        background: activeKey === item.key ? '#f0f0f0' : 'transparent',
         fontWeight: activeKey === item.key ? 500 : 400,
         transition: 'all 0.2s',
       }}
