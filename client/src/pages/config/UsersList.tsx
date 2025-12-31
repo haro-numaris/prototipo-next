@@ -33,6 +33,7 @@ const UsersList: React.FC = () => {
     {
       title: 'Nombre',
       key: 'name',
+      width: '20%',
       sorter: (a: User, b: User) => a.name.localeCompare(b.name),
       render: (_: any, record: User) => (
         <a 
@@ -50,6 +51,7 @@ const UsersList: React.FC = () => {
       title: 'Email',
       dataIndex: 'email',
       key: 'email',
+      width: '25%',
       sorter: (a: User, b: User) => a.email.localeCompare(b.email),
       render: (text: string) => <span style={{ color: '#595959' }}>{text}</span>,
     },
@@ -57,6 +59,7 @@ const UsersList: React.FC = () => {
       title: 'Perfil',
       dataIndex: 'profileId',
       key: 'profile',
+      width: '15%',
       sorter: (a: User, b: User) => a.profileId.localeCompare(b.profileId),
       render: (profileId: string) => {
         const profile = INITIAL_DATA.profiles.find(p => p.id === profileId);
@@ -79,6 +82,7 @@ const UsersList: React.FC = () => {
       title: 'Estado',
       dataIndex: 'status',
       key: 'status',
+      width: '15%',
       sorter: (a: User, b: User) => a.status.localeCompare(b.status),
       render: (status: string) => {
         let color = '#d9d9d9';
@@ -100,6 +104,7 @@ const UsersList: React.FC = () => {
       title: 'Alcance',
       dataIndex: 'visibilityScope',
       key: 'scope',
+      width: '15%',
       sorter: (a: User, b: User) => a.visibilityScope.localeCompare(b.visibilityScope),
       render: (scope: string) => (
         <span style={{ 
@@ -117,6 +122,7 @@ const UsersList: React.FC = () => {
       title: 'Último acceso',
       dataIndex: 'lastAccess',
       key: 'lastAccess',
+      width: '15%',
       sorter: (a: User, b: User) => new Date(a.lastAccess).getTime() - new Date(b.lastAccess).getTime(),
       render: (date: string) => <span style={{ color: '#8c8c8c' }}>{new Date(date).toLocaleDateString()}</span>,
     },
