@@ -178,7 +178,7 @@ const UsersList: React.FC = () => {
               dataSource={paginatedUsers} 
               rowKey="id"
               pagination={false}
-              scroll={{ y: 'calc(100vh - 220px)' }} // Increased height
+              scroll={{ y: 'calc(100vh - 280px)' }} // Adjust based on header height
               style={{ flex: 1, overflow: 'hidden' }}
               onRow={(record) => ({
                 onClick: () => navigate(`/usuarios/${record.id}`),
