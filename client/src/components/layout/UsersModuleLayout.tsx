@@ -39,7 +39,7 @@ const UsersModuleLayout: React.FC = () => {
               padding: 24,
               margin: 0,
               minHeight: 280,
-              background: '#fafafa', // Light grey bg matching screenshot
+              background: '#ffffff', // Changed to white as requested
             }}
           >
             <Outlet />
