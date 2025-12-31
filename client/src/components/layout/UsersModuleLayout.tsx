@@ -3,6 +3,7 @@ import { Layout } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import TopNavigation from './TopNavigation';
 import { ModuleSidebar } from '../common/ModuleComponents';
+import { IdcardOutlined, BankOutlined, UserOutlined, SecurityScanOutlined, ToolOutlined } from '@ant-design/icons';
 
 const { Content } = Layout;
 
@@ -11,16 +12,48 @@ const UsersModuleLayout: React.FC = () => {
   const location = useLocation();
 
   const sidebarItems = [
-    { key: '/usuarios', label: 'Usuarios', onClick: () => navigate('/usuarios') },
-    { key: '/usuarios/perfiles', label: 'Perfiles', onClick: () => navigate('/usuarios/perfiles') },
-    { key: '/usuarios/alcance', label: 'Alcance de visibilidad', onClick: () => navigate('/usuarios/alcance') },
+    { 
+      key: 'my-role', 
+      label: 'Mi Rol', 
+      icon: <IdcardOutlined />, 
+      onClick: () => {} 
+    },
+    { 
+      key: 'org-profile', 
+      label: 'Perfil de Organización', 
+      icon: <BankOutlined />,
+      onClick: () => {} 
+    },
+    { 
+      key: 'users-group', 
+      label: 'Usuarios', 
+      icon: <UserOutlined />,
+      children: [
+        { key: '/usuarios', label: 'Usuarios', onClick: () => navigate('/usuarios') },
+        { key: '/usuarios/perfiles', label: 'Perfiles', onClick: () => navigate('/usuarios/perfiles') },
+        { key: '/usuarios/alcance', label: 'Alcance', onClick: () => navigate('/usuarios/alcance') },
+      ]
+    },
+    { 
+      key: 'permissions', 
+      label: 'Permisos', 
+      icon: <SecurityScanOutlined />,
+      onClick: () => {} 
+    },
+    { 
+      key: 'advanced', 
+      label: 'Avanzados', 
+      icon: <ToolOutlined />,
+      children: [
+        { key: 'commands', label: 'Comandos', onClick: () => {} },
+        { key: 'sensors', label: 'Sensores', onClick: () => {} },
+        { key: 'geocoding', label: 'Geocoding', onClick: () => {} },
+      ]
+    },
   ];
 
   // Determine active key
-  const activeKey = sidebarItems.find(item => 
-    location.pathname === item.key || 
-    (item.key !== '/usuarios' && location.pathname.startsWith(item.key))
-  )?.key || '/usuarios';
+  const activeKey = location.pathname;
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -28,7 +61,7 @@ const UsersModuleLayout: React.FC = () => {
       
       <Layout style={{ marginTop: 64 }}>
         <ModuleSidebar 
-          title="Contenido" 
+          title="Configuración de Numaris" 
           items={sidebarItems} 
           activeKey={activeKey} 
         />
