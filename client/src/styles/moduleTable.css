@@ -1,15 +1,46 @@
 /* Shared Module Table Styles to match Units view */
 
 /* Table Header */
-.module-table .ant-table-thead > tr > th {
+.module-table .ant-table-thead > tr > th,
+.module-table .ant-table-thead > tr > td {
   background: #FAFAFA !important;
-  color: #1a1a1a !important; /* Darker text */
+  color: #1a1a1a !important;
   font-weight: 600 !important;
-  font-size: 14px !important; /* Slightly larger */
+  font-size: 14px !important;
   border-bottom: 1px solid #f0f0f0 !important;
-  padding: 16px 16px !important; /* More padding */
-  white-space: nowrap !important; /* Prevent header wrapping */
+  padding: 12px 16px !important; /* Slightly reduced padding */
+  white-space: nowrap !important;
+  height: auto !important; /* Prevent fixed height issues */
+  vertical-align: middle !important;
 }
+
+/* Ensure background covers the entire cell including sort triggers */
+.module-table .ant-table-thead > tr > th.ant-table-column-has-sorters,
+.module-table .ant-table-thead > tr > th.ant-table-column-sort {
+  background: #FAFAFA !important;
+}
+
+.module-table .ant-table-column-sorters {
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  background: transparent !important;
+}
+
+/* Remove any pseudo-elements that might be creating white space or overlays */
+.module-table .ant-table-thead > tr > th::after {
+  display: none !important;
+}
+
+.module-table .ant-table-thead > tr {
+  background: #FAFAFA !important;
+}
+
+.module-table .ant-table-header {
+  background: #FAFAFA !important;
+}
+
 
 /* Sort Icon Styling */
 .module-table .ant-table-column-sorter {
