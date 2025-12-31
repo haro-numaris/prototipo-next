@@ -21,7 +21,7 @@ const UsersModuleLayout: React.FC = () => {
   const menuItems = [
     { 
       key: 'my-role', 
-      label: 'Mi Rol', 
+      label: 'Mi Perfil', 
       icon: <IdcardOutlined />,
       disabled: true // Placeholder
     },
