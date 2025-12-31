@@ -88,6 +88,14 @@ const ProfilesList: React.FC = () => {
     <div className="module-page">
       <ModulePageHeader 
         title="Perfiles" 
+        searchBar={
+          <Input 
+            placeholder="Buscar perfil" 
+            prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
+            style={{ width: 250 }}
+            onChange={e => setSearchText(e.target.value)}
+          />
+        }
         primaryAction={{
           label: 'Crear perfil',
           onClick: () => navigate('/usuarios/perfiles/new'),
@@ -95,15 +103,6 @@ const ProfilesList: React.FC = () => {
         }}
       />
       <ModulePanel>
-        <div style={{ marginBottom: 16 }}>
-          <Input 
-            placeholder="Buscar perfil" 
-            prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
-            style={{ width: 250 }}
-            onChange={e => setSearchText(e.target.value)}
-          />
-        </div>
-
         <Table 
           className="module-table"
           columns={columns} 

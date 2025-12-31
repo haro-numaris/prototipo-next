@@ -136,6 +136,14 @@ const UsersList: React.FC = () => {
     <div className="module-page">
       <ModulePageHeader 
         title="Usuarios" 
+        searchBar={
+          <Input 
+            placeholder="Buscar..." 
+            prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
+            style={{ width: 240 }}
+            onChange={e => setSearchText(e.target.value)}
+          />
+        }
         primaryAction={{
           label: 'Invitar usuario',
           onClick: () => navigate('/usuarios/invite'),
@@ -166,12 +174,6 @@ const UsersList: React.FC = () => {
               <Option key={p.id} value={p.id}>{p.name}</Option>
             ))}
           </Select>
-           <Input 
-            placeholder="Buscar..." 
-            prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
-            style={{ width: 240 }}
-            onChange={e => setSearchText(e.target.value)}
-          />
         </Space>
 
         <Table 

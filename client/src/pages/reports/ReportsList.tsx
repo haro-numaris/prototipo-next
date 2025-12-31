@@ -152,6 +152,13 @@ const ReportsList: React.FC = () => {
     <div className="module-page p-6">
       <ModulePageHeader 
         title="Reportes Generados" 
+        searchBar={
+          <Input 
+            prefix={<Search size={16} className="text-gray-400" />} 
+            placeholder="Buscar reporte..." 
+            className="w-64"
+          />
+        }
         primaryAction={{
           label: 'Nuevo Reporte',
           onClick: () => {}, // Mock action
@@ -161,11 +168,6 @@ const ReportsList: React.FC = () => {
       <ModulePanel>
         {/* Filters Bar */}
         <div className="flex flex-wrap gap-4 mb-4">
-          <Input 
-            prefix={<Search size={16} className="text-gray-400" />} 
-            placeholder="Buscar reporte..." 
-            className="w-64"
-          />
           <Select 
             placeholder="Tipo de Reporte" 
             style={{ width: 160 }}

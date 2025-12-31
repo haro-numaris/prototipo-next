@@ -59,10 +59,11 @@ interface ModulePageHeaderProps {
     onClick: () => void;
     icon?: ReactNode;
   };
+  searchBar?: ReactNode;
   children?: ReactNode; // For filters row
 }
 
-export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, primaryAction, children }) => {
+export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, primaryAction, searchBar, children }) => {
   return (
     <div style={{ marginBottom: 20 }}>
       {/* White Header Panel for Title and Action */}
@@ -79,23 +80,27 @@ export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, prima
         marginTop: -24 // Negative margin to go to top
       }}>
         <Title level={4} style={{ margin: 0, fontWeight: 600 }}>{title}</Title>
-        {primaryAction && (
-          <Button 
-            type="primary" 
-            onClick={primaryAction.onClick} 
-            icon={primaryAction.icon}
-            style={{ 
-              borderRadius: 4, 
-              height: 32, 
-              padding: '0 16px', 
-              fontWeight: 500,
-              background: '#2f54eb', // Adjust to match the "Crear Unidad" blue exactly if needed (standard antd blue is #1890ff, screenshot looks slightly deeper blue or standard)
-              borderColor: '#2f54eb'
-            }}
-          >
-            {primaryAction.label}
-          </Button>
-        )}
+        
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          {searchBar}
+          {primaryAction && (
+            <Button 
+              type="primary" 
+              onClick={primaryAction.onClick} 
+              icon={primaryAction.icon}
+              style={{ 
+                borderRadius: 4, 
+                height: 32, 
+                padding: '0 16px', 
+                fontWeight: 500,
+                background: '#2f54eb', // Adjust to match the "Crear Unidad" blue exactly if needed
+                borderColor: '#2f54eb'
+              }}
+            >
+              {primaryAction.label}
+            </Button>
+          )}
+        </div>
       </div>
       
       {/* Filters Area (below white header, above panel) */}
