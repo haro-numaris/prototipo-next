@@ -28,6 +28,13 @@
   background: transparent !important;
 }
 
+/* Remove pseudo-elements from sorters that might cause spacing issues */
+.module-table .ant-table-column-sorters::before,
+.module-table .ant-table-column-sorters::after {
+  display: none !important;
+  content: none !important;
+}
+
 /* Remove any pseudo-elements that might be creating white space or overlays */
 .module-table .ant-table-thead > tr > th::after {
   display: none !important;
