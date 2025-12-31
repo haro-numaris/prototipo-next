@@ -8,39 +8,77 @@ const { Option } = Select;
 
 // --- SHARED COMPONENTS ---
 
+export interface SidebarItem {
+  key: string;
+  label: string;
+  onClick?: () => void;
+  type?: 'item';
+}
+
+export interface SidebarGroup {
+  key: string;
+  label: string;
+  type: 'group';
+  children: SidebarItem[];
+}
+
+export type SidebarEntry = SidebarItem | SidebarGroup;
+
 interface ModuleSidebarProps {
   title?: string;
-  items: { key: string; label: string; onClick?: () => void }[];
+  items: SidebarEntry[];
   activeKey: string;
 }
 
 export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido', items, activeKey }) => {
+  const renderItem = (item: SidebarItem) => (
+    <div
+      key={item.key}
+      onClick={item.onClick}
+      style={{
+        padding: '10px 16px',
+        marginBottom: 4,
+        cursor: 'pointer',
+        borderRadius: 6,
+        fontSize: 14,
+        color: activeKey === item.key ? '#333' : '#666',
+        background: activeKey === item.key ? '#f5f5f5' : 'transparent',
+        fontWeight: activeKey === item.key ? 500 : 400,
+        transition: 'all 0.2s',
+      }}
+      className="sidebar-item-hover"
+    >
+      {item.label}
+    </div>
+  );
+
   return (
     <div style={{ width: 250, background: '#fafafa', borderRight: '1px solid #f0f0f0', height: '100%', position: 'fixed', left: 0, top: 64, overflowY: 'auto', paddingTop: 24 }}>
       <div style={{ padding: '0 24px 12px', fontWeight: 600, fontSize: 16, color: '#333' }}>
         {title}
       </div>
       <div style={{ padding: '0 12px' }}>
-        {items.map(item => (
-          <div
-            key={item.key}
-            onClick={item.onClick}
-            style={{
-              padding: '10px 16px',
-              marginBottom: 4,
-              cursor: 'pointer',
-              borderRadius: 6,
-              fontSize: 14,
-              color: activeKey === item.key ? '#333' : '#666',
-              background: activeKey === item.key ? '#f5f5f5' : 'transparent',
-              fontWeight: activeKey === item.key ? 500 : 400,
-              transition: 'all 0.2s',
-            }}
-            className="sidebar-item-hover"
-          >
-            {item.label}
-          </div>
-        ))}
+        {items.map(entry => {
+          if (entry.type === 'group') {
+             const group = entry as SidebarGroup;
+             return (
+               <div key={group.key} style={{ marginBottom: 24 }}>
+                 <div style={{ 
+                   padding: '0 16px 8px 16px', 
+                   fontSize: 12, 
+                   fontWeight: 600, 
+                   color: '#999',
+                   textTransform: 'uppercase',
+                   letterSpacing: '0.5px'
+                 }}>
+                   {group.label}
+                 </div>
+                 {group.children.map(child => renderItem(child))}
+               </div>
+             );
+          }
+          return renderItem(entry as SidebarItem);
+        })}
       </div>
       <style>{`
         .sidebar-item-hover:hover {
