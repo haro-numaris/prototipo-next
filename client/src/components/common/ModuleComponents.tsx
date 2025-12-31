@@ -79,21 +79,21 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido
                    onClick={() => toggleGroup(group.key)}
                    style={{ 
                      padding: '10px 16px', 
-                     fontSize: 12, 
-                     fontWeight: 600, 
-                     color: '#999',
-                     textTransform: 'uppercase',
-                     letterSpacing: '0.5px',
+                     fontSize: 14, 
+                     fontWeight: 400, 
+                     color: '#333',
                      cursor: 'pointer',
                      display: 'flex',
                      justifyContent: 'space-between',
                      alignItems: 'center',
-                     userSelect: 'none'
+                     userSelect: 'none',
+                     borderRadius: 6,
+                     transition: 'all 0.2s',
                    }}
                    className="sidebar-group-header"
                  >
                    {group.label}
-                   {isExpanded ? <DownOutlined style={{ fontSize: 10 }} /> : <RightOutlined style={{ fontSize: 10 }} />}
+                   {isExpanded ? <DownOutlined style={{ fontSize: 10, color: '#999' }} /> : <RightOutlined style={{ fontSize: 10, color: '#999' }} />}
                  </div>
                  
                  {isExpanded && (
@@ -113,7 +113,8 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido
           color: #333 !important;
         }
         .sidebar-group-header:hover {
-          color: #666 !important;
+          background: #fafafa !important;
+          color: #333 !important;
         }
       `}</style>
     </div>
