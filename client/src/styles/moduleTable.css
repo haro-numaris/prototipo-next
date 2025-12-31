@@ -2,7 +2,7 @@
 
 /* Table Header */
 .module-table .ant-table-thead > tr > th {
-  background: #ffffff !important;
+  background: #FAFAFA !important;
   color: #1a1a1a !important; /* Darker text */
   font-weight: 600 !important;
   font-size: 14px !important; /* Slightly larger */
