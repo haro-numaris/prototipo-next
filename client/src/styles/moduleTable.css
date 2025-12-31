@@ -8,6 +8,7 @@
   font-size: 14px !important; /* Slightly larger */
   border-bottom: 1px solid #f0f0f0 !important;
   padding: 16px 16px !important; /* More padding */
+  white-space: nowrap !important; /* Prevent header wrapping */
 }
 
 /* Sort Icon Styling */

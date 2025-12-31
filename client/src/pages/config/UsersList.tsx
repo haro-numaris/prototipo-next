@@ -174,6 +174,7 @@ const UsersList: React.FC = () => {
             showSizeChanger: false,
             showTotal: (total, range) => `${range[0]}-${range[1]} de ${total} Usuarios`
           }}
+          scroll={{ x: 'max-content', y: 'calc(100vh - 300px)' }} // Enable scrolling
           onRow={(record) => ({
             onClick: () => navigate(`/usuarios/${record.id}`),
             style: { cursor: 'pointer' }
