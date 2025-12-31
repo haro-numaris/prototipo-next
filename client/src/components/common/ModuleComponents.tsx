@@ -274,7 +274,7 @@ export const ModuleFormPage: React.FC<ModuleFormPageProps> = ({
         background: '#fafafa' 
       }}>
         <div style={{ 
-          maxWidth: '100%', 
+          width: '100%', 
           background: '#fff', 
           borderRadius: 8, 
           border: '1px solid #f0f0f0',
