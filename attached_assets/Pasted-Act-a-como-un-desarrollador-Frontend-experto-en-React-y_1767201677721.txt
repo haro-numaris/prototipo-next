@@ -1,0 +1,56 @@
+Actúa como un desarrollador Frontend experto en React y Tailwind CSS.
+
+Necesito que crees una página completa de "Listado de Reportes" para un Dashboard de Gestión de Flotas. El diseño debe ser limpio, moderno y profesional (estilo similar a Vercel o Shadcn/UI).
+
+Usa Lucide-React para los íconos.
+
+Aquí están las especificaciones detalladas para cada sección:
+
+1. Layout General:
+
+Fondo de la aplicación: bg-gray-50.
+Estructura: Sidebar fijo a la izquierda y contenido principal a la derecha.
+2. Sidebar (Panel Lateral):
+
+Estilo: w-64, bg-white, border-r border-gray-200, h-screen (fijo).
+Logo: Área superior con un logo ficticio y nombre "FleetManager".
+Navegación: Lista de enlaces vertical (Dashboard, Unidades, Conductores, Reportes, Configuración).
+Estado Activo: El ítem "Reportes" debe verse activo: fondo bg-blue-50, texto text-blue-600 y borde lateral izquierdo azul.
+Estado Inactivo: Texto text-gray-600, hover:bg-gray-50, hover:text-gray-900.
+3. Navbar Superior (Header):
+
+Estilo: h-16, bg-white, border-b border-gray-200, sticky top-0.
+Contenido:
+Izquierda: Breadcrumbs (Inicio > Reportes).
+Derecha: Barra de búsqueda pequeña, ícono de notificaciones (campana) y Avatar de usuario circular.
+4. Contenido Principal (Página de Reportes):
+
+Header de la Página:
+Título grande: "Reportes Generados" (text-2xl font-semibold).
+Subtítulo: "Gestiona y descarga tus reportes de actividad de flota."
+Botón de Acción: Botón primario a la derecha "Nuevo Reporte" (bg-blue-600 hover:bg-blue-700 text-white, con ícono Plus).
+Barra de Filtros (encima de la tabla):
+Input de búsqueda ("Buscar reporte...").
+Selectores para "Tipo de Reporte" y "Estado".
+Selector de rango de fechas.
+5. Tabla de Datos (Estilo Shadcn):
+
+Contenedor: bg-white, rounded-lg, border border-gray-200, shadow-sm.
+Encabezados (Thead): bg-gray-50, texto text-xs font-medium text-gray-500 uppercase tracking-wider, alineado a la izquierda.
+Filas (Tbody): border-b border-gray-100, hover:bg-gray-50/50.
+Columnas requeridas:
+Nombre del Reporte (ej: "Actividad Diaria - Flota Norte").
+Tipo (Badge gris: PDF, Excel).
+Fecha de Creación (Formato: DD MMM, YYYY).
+Generado por (Avatar pequeño + Nombre).
+Estado (Badge redondeado):
+"Completado": bg-green-100 text-green-700.
+"Procesando": bg-yellow-100 text-yellow-700.
+"Error": bg-red-100 text-red-700.
+Acciones: Botón de "Descargar" (Ícono Download) y menú de 3 puntos (Renombrar, Eliminar).
+Paginación: Footer de la tabla con "Mostrando 1-10 de 50" y botones "Anterior" / "Siguiente".
+Requerimientos Técnicos:
+
+Usa componentes funcionales de React.
+Crea datos dummy (mock data) para poblar la tabla con al menos 5 ejemplos variados.
+El diseño debe ser totalmente responsive.

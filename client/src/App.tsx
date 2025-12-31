@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ConfigProvider } from 'antd';
 import esES from 'antd/locale/es_ES';
 
-import MainLayout from '@/components/layout/MainLayout'; // Leaving original for other modules if needed, or remove if unused
+import MainLayout from '@/components/layout/MainLayout';
 import UsersModuleLayout from '@/components/layout/UsersModuleLayout';
 
 import ProfilesList from '@/pages/config/ProfilesList';
@@ -12,6 +12,7 @@ import UsersList from '@/pages/config/UsersList';
 import UserDetail from '@/pages/config/UserDetail';
 import UserInvite from '@/pages/config/UserInvite';
 import VisibilityScope from '@/pages/config/VisibilityScope';
+import ReportsList from '@/pages/reports/ReportsList'; // Import new page
 import NotFound from "@/pages/not-found";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -46,7 +47,12 @@ function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/usuarios" replace />} />
           
-          {/* New Users Module Layout */}
+          {/* Main Layout for Top Nav modules like Reports */}
+          <Route element={<MainLayout />}>
+            <Route path="/reportes" element={<ReportsList />} />
+          </Route>
+
+          {/* Users Module Layout */}
           <Route path="/usuarios" element={<UsersModuleLayout />}>
              <Route index element={<UsersList />} />
              <Route path="invite" element={<UserInvite />} />
@@ -61,7 +67,7 @@ function App() {
              <Route path="alcance" element={<VisibilityScope />} />
           </Route>
 
-          {/* Legacy/Config routes - redirecting to new structure for now or keeping as legacy reference */}
+          {/* Legacy/Config routes */}
           <Route path="/config/*" element={<Navigate to="/usuarios" replace />} />
 
           <Route path="*" element={<NotFound />} />
