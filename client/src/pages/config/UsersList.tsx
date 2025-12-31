@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { 
-  Table, Input, Button, Tag, Space, Typography, Avatar, Select, ConfigProvider, Badge
+  Table, Input, Button, Tag, Space, Typography, Avatar, Tooltip, Select 
 } from 'antd';
 import { 
   SearchOutlined, 
@@ -32,14 +32,14 @@ const UsersList: React.FC = () => {
 
   const columns = [
     {
-      title: 'Nombre',
+      title: 'Usuario',
       key: 'user',
       render: (_: any, record: User) => (
         <Space>
-           {/* Maybe remove Avatar to look more like the "text-only" list in screenshot if needed, but keeping for User context */}
+          <Avatar icon={<UserOutlined />} src={undefined} />
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontWeight: 500, color: '#1890ff', cursor: 'pointer' }}>{record.name}</span>
-            <span style={{ fontSize: 12, color: '#999' }}>{record.email}</span>
+            <Text strong>{record.name}</Text>
+            <Text type="secondary" style={{ fontSize: 12 }}>{record.email}</Text>
           </div>
         </Space>
       ),
@@ -50,7 +50,7 @@ const UsersList: React.FC = () => {
       key: 'profile',
       render: (profileId: string) => {
         const profile = INITIAL_DATA.profiles.find(p => p.id === profileId);
-        return <span style={{ color: '#666' }}>{profile?.name || profileId}</span>;
+        return <Tag>{profile?.name || profileId}</Tag>;
       }
     },
     {
@@ -58,30 +58,30 @@ const UsersList: React.FC = () => {
       dataIndex: 'status',
       key: 'status',
       render: (status: string) => {
+        let color = 'default';
         let text = 'Desconocido';
-        let statusType: 'success' | 'warning' | 'error' | 'default' = 'default';
         switch (status) {
-          case 'active': statusType = 'success'; text = 'Activo'; break;
-          case 'pending': statusType = 'warning'; text = 'Pendiente'; break;
-          case 'inactive': statusType = 'error'; text = 'Desactivado'; break;
+          case 'active': color = 'success'; text = 'Activo'; break;
+          case 'pending': color = 'warning'; text = 'Pendiente'; break;
+          case 'inactive': color = 'error'; text = 'Desactivado'; break;
         }
-        return <Badge status={statusType} text={text} style={{ color: '#666' }} />;
+        return <BadgeStatus status={status as any} text={text} />;
       }
     },
     {
       title: 'Último acceso',
       dataIndex: 'lastAccess',
       key: 'lastAccess',
-      render: (date: string) => <span style={{ color: '#666' }}>{new Date(date).toLocaleDateString()}</span>,
+      render: (date: string) => new Date(date).toLocaleDateString(),
     },
     {
       title: 'Alcance',
       dataIndex: 'visibilityScope',
       key: 'scope',
       render: (scope: string) => (
-        <span style={{ color: '#666' }}>
+        <Tag color={scope === 'full' ? 'blue' : 'orange'}>
           {scope === 'full' ? 'Total' : 'Restringido'}
-        </span>
+        </Tag>
       )
     },
     {
@@ -90,10 +90,10 @@ const UsersList: React.FC = () => {
       render: (_: any, record: User) => (
         <Button 
           type="text" 
-          icon={<MoreOutlined style={{ fontSize: 18, color: '#999' }} />} 
+          icon={<MoreOutlined />} 
           onClick={(e) => {
             e.stopPropagation();
-            navigate(`/usuarios/${record.id}`);
+            navigate(`/config/usuarios/${record.id}`);
           }}
         />
       ),
@@ -101,59 +101,62 @@ const UsersList: React.FC = () => {
   ];
 
   return (
-    <div style={{ background: '#fff', minHeight: '100%' }}>
+    <div style={{ background: '#fff', padding: 24, borderRadius: 8 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <Title level={4} style={{ margin: 0, fontWeight: 600 }}>Usuarios</Title>
+        <Title level={4} style={{ margin: 0 }}>Usuarios</Title>
         <Space>
-          <Button type="primary" icon={<UserAddOutlined />} onClick={() => navigate('/usuarios/invite')} style={{ borderRadius: 6 }}>
+          <Input 
+            placeholder="Buscar usuario" 
+            prefix={<SearchOutlined style={{ color: '#ccc' }} />} 
+            style={{ width: 250 }}
+            onChange={e => setSearchText(e.target.value)}
+          />
+          <Button type="primary" icon={<UserAddOutlined />} onClick={() => navigate('/config/usuarios/invite')}>
             Invitar usuario
           </Button>
         </Space>
       </div>
 
-       {/* Filters */}
-       {/* Kept simple for now, can be styled more like the screenshot if needed (screenshot doesn't show filters but typical lists have them) */}
-      <Space style={{ marginBottom: 24 }}>
-          <Input 
-            placeholder="Buscar usuario" 
-            prefix={<SearchOutlined style={{ color: '#ccc' }} />} 
-            style={{ width: 250, borderRadius: 6 }}
-            onChange={e => setSearchText(e.target.value)}
-          />
+      <Space style={{ marginBottom: 16 }}>
+        <Select defaultValue="all" style={{ width: 150 }} onChange={setStatusFilter}>
+          <Option value="all">Todos los estados</Option>
+          <Option value="active">Activos</Option>
+          <Option value="pending">Pendientes</Option>
+          <Option value="inactive">Desactivados</Option>
+        </Select>
+        <Select defaultValue="all" style={{ width: 200 }} onChange={setProfileFilter}>
+          <Option value="all">Todos los perfiles</Option>
+          {INITIAL_DATA.profiles.map(p => (
+            <Option key={p.id} value={p.id}>{p.name}</Option>
+          ))}
+        </Select>
       </Space>
 
-      <ConfigProvider
-        theme={{
-          components: {
-            Table: {
-              headerBg: '#fff',
-              headerColor: '#333',
-              headerSplitColor: 'transparent',
-              rowHoverBg: '#fafafa',
-              cellPaddingBlock: 16,
-              headerFontWeight: 600,
-            }
-          }
-        }}
-      >
-        <Table 
-          columns={columns} 
-          dataSource={filteredUsers} 
-          rowKey="id"
-          pagination={{ 
-            position: ['bottomCenter'], 
-            defaultPageSize: 10,
-            showSizeChanger: false,
-            showTotal: (total, range) => `${range[0]}-${range[1]} de ${total} Usuarios`,
-            style: { marginTop: 24, color: '#666' }
-          }}
-          onRow={(record) => ({
-            onClick: () => navigate(`/usuarios/${record.id}`),
-            style: { cursor: 'pointer' }
-          })}
-        />
-      </ConfigProvider>
+      <Table 
+        columns={columns} 
+        dataSource={filteredUsers} 
+        rowKey="id"
+        onRow={(record) => ({
+          onClick: () => navigate(`/config/usuarios/${record.id}`),
+          style: { cursor: 'pointer' }
+        })}
+      />
     </div>
+  );
+};
+
+// Helper for status badge style
+const BadgeStatus = ({ status, text }: { status: 'active' | 'pending' | 'inactive', text: string }) => {
+  const colors = {
+    active: '#52c41a',
+    pending: '#faad14',
+    inactive: '#ff4d4f'
+  };
+  return (
+    <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      <span style={{ width: 6, height: 6, borderRadius: '50%', background: colors[status] }} />
+      {text}
+    </span>
   );
 };
 
