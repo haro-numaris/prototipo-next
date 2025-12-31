@@ -1,6 +1,6 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useState } from 'react';
 import { Layout, Typography, Button, Space, Input, Select } from 'antd';
-import { SearchOutlined } from '@ant-design/icons';
+import { SearchOutlined, DownOutlined, RightOutlined } from '@ant-design/icons';
 import '../../styles/moduleTable.css'; // Import the CSS we just created
 
 const { Title } = Typography;
@@ -31,6 +31,16 @@ interface ModuleSidebarProps {
 }
 
 export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido', items, activeKey }) => {
+  // Initialize with groups collapsed by default
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
+
+  const toggleGroup = (key: string) => {
+    setExpandedGroups(prev => ({
+      ...prev,
+      [key]: !prev[key]
+    }));
+  };
+
   const renderItem = (item: SidebarItem) => (
     <div
       key={item.key}
@@ -61,19 +71,36 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido
         {items.map(entry => {
           if (entry.type === 'group') {
              const group = entry as SidebarGroup;
+             const isExpanded = expandedGroups[group.key];
+             
              return (
-               <div key={group.key} style={{ marginBottom: 24 }}>
-                 <div style={{ 
-                   padding: '0 16px 8px 16px', 
-                   fontSize: 12, 
-                   fontWeight: 600, 
-                   color: '#999',
-                   textTransform: 'uppercase',
-                   letterSpacing: '0.5px'
-                 }}>
+               <div key={group.key} style={{ marginBottom: 4 }}>
+                 <div 
+                   onClick={() => toggleGroup(group.key)}
+                   style={{ 
+                     padding: '10px 16px', 
+                     fontSize: 12, 
+                     fontWeight: 600, 
+                     color: '#999',
+                     textTransform: 'uppercase',
+                     letterSpacing: '0.5px',
+                     cursor: 'pointer',
+                     display: 'flex',
+                     justifyContent: 'space-between',
+                     alignItems: 'center',
+                     userSelect: 'none'
+                   }}
+                   className="sidebar-group-header"
+                 >
                    {group.label}
+                   {isExpanded ? <DownOutlined style={{ fontSize: 10 }} /> : <RightOutlined style={{ fontSize: 10 }} />}
                  </div>
-                 {group.children.map(child => renderItem(child))}
+                 
+                 {isExpanded && (
+                   <div style={{ paddingLeft: 8 }}>
+                     {group.children.map(child => renderItem(child))}
+                   </div>
+                 )}
                </div>
              );
           }
@@ -84,6 +111,9 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido
         .sidebar-item-hover:hover {
           background: #fafafa !important;
           color: #333 !important;
+        }
+        .sidebar-group-header:hover {
+          color: #666 !important;
         }
       `}</style>
     </div>
