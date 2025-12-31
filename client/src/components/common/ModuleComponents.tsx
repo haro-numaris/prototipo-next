@@ -79,7 +79,7 @@ export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, prima
         marginRight: -24,
         marginTop: -24, // Negative margin to go to top
         position: 'sticky',
-        top: 0, 
+        top: 64, 
         zIndex: 99
       }}>
         <Title level={4} style={{ margin: 0, fontWeight: 600 }}>{title}</Title>
