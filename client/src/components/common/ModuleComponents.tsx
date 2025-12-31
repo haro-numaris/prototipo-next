@@ -16,7 +16,7 @@ interface ModuleSidebarProps {
 
 export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido', items, activeKey }) => {
   return (
-    <div style={{ width: 250, background: '#fff', borderRight: '1px solid #f0f0f0', height: '100%', position: 'fixed', left: 0, top: 64, overflowY: 'auto', paddingTop: 24 }}>
+    <div style={{ width: 250, background: '#fafafa', borderRight: '1px solid #f0f0f0', height: '100%', position: 'fixed', left: 0, top: 64, overflowY: 'auto', paddingTop: 24 }}>
       <div style={{ padding: '0 24px 12px', fontWeight: 600, fontSize: 16, color: '#333' }}>
         {title}
       </div>
