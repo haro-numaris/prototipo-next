@@ -1,7 +1,7 @@
 import React, { ReactNode } from 'react';
 import { Layout, Typography, Button, Space, Input, Select } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
-import '../styles/moduleTable.css'; // Import the CSS we just created
+import '../../styles/moduleTable.css'; // Import the CSS we just created
 
 const { Title } = Typography;
 const { Option } = Select;
