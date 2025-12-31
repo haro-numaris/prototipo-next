@@ -150,39 +150,38 @@ const ReportsList: React.FC = () => {
 
   return (
     <div className="module-page p-6">
-       <ModulePanel>
-        <ModulePageHeader 
-          title="Reportes Generados" 
-          primaryAction={{
-            label: 'Nuevo Reporte',
-            onClick: () => {}, // Mock action
-            icon: <Plus size={16} />
-          }}
-        >
-          {/* Filters Bar */}
-          <div className="flex flex-wrap gap-4">
-            <Input 
-              prefix={<Search size={16} className="text-gray-400" />} 
-              placeholder="Buscar reporte..." 
-              className="w-64"
-            />
-            <Select 
-              placeholder="Tipo de Reporte" 
-              style={{ width: 160 }}
-              options={[{ label: 'PDF', value: 'pdf' }, { label: 'Excel', value: 'excel' }]}
-            />
-            <Select 
-              placeholder="Estado" 
-              style={{ width: 160 }}
-              options={[
-                { label: 'Completado', value: 'completed' }, 
-                { label: 'Procesando', value: 'processing' },
-                { label: 'Error', value: 'error' }
-              ]}
-            />
-            <DatePicker.RangePicker style={{ width: 240 }} />
-          </div>
-        </ModulePageHeader>
+      <ModulePageHeader 
+        title="Reportes Generados" 
+        primaryAction={{
+          label: 'Nuevo Reporte',
+          onClick: () => {}, // Mock action
+          icon: <Plus size={16} />
+        }}
+      />
+      <ModulePanel>
+        {/* Filters Bar */}
+        <div className="flex flex-wrap gap-4 mb-4">
+          <Input 
+            prefix={<Search size={16} className="text-gray-400" />} 
+            placeholder="Buscar reporte..." 
+            className="w-64"
+          />
+          <Select 
+            placeholder="Tipo de Reporte" 
+            style={{ width: 160 }}
+            options={[{ label: 'PDF', value: 'pdf' }, { label: 'Excel', value: 'excel' }]}
+          />
+          <Select 
+            placeholder="Estado" 
+            style={{ width: 160 }}
+            options={[
+              { label: 'Completado', value: 'completed' }, 
+              { label: 'Procesando', value: 'processing' },
+              { label: 'Error', value: 'error' }
+            ]}
+          />
+          <DatePicker.RangePicker style={{ width: 240 }} />
+        </div>
 
         <Table 
           columns={columns} 

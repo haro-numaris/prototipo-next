@@ -86,22 +86,23 @@ const ProfilesList: React.FC = () => {
 
   return (
     <div className="module-page">
+      <ModulePageHeader 
+        title="Perfiles" 
+        primaryAction={{
+          label: 'Crear perfil',
+          onClick: () => navigate('/usuarios/perfiles/new'),
+          icon: <PlusOutlined />
+        }}
+      />
       <ModulePanel>
-        <ModulePageHeader 
-          title="Perfiles" 
-          primaryAction={{
-            label: 'Crear perfil',
-            onClick: () => navigate('/usuarios/perfiles/new'),
-            icon: <PlusOutlined />
-          }}
-        >
+        <div style={{ marginBottom: 16 }}>
           <Input 
             placeholder="Buscar perfil" 
             prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
             style={{ width: 250 }}
             onChange={e => setSearchText(e.target.value)}
           />
-        </ModulePageHeader>
+        </div>
 
         <Table 
           className="module-table"

@@ -134,46 +134,45 @@ const UsersList: React.FC = () => {
 
   return (
     <div className="module-page">
+      <ModulePageHeader 
+        title="Usuarios" 
+        primaryAction={{
+          label: 'Invitar usuario',
+          onClick: () => navigate('/usuarios/invite'),
+          icon: <UserAddOutlined />
+        }}
+      />
       <ModulePanel>
-        <ModulePageHeader 
-          title="Usuarios" 
-          primaryAction={{
-            label: 'Invitar usuario',
-            onClick: () => navigate('/usuarios/invite'),
-            icon: <UserAddOutlined />
-          }}
-        >
-          {/* Filters Row */}
-          <Space size={16} wrap>
-             <Select 
-                defaultValue="all" 
-                style={{ width: 160 }} 
-                onChange={setStatusFilter}
-                bordered={true}
-              >
-              <Option value="all">Todos los estados</Option>
-              <Option value="active">Activos</Option>
-              <Option value="pending">Pendientes</Option>
-              <Option value="inactive">Desactivados</Option>
-            </Select>
-            <Select 
-                defaultValue="all" 
-                style={{ width: 200 }} 
-                onChange={setProfileFilter}
+        {/* Filters Row */}
+        <Space size={16} wrap style={{ marginBottom: 16 }}>
+           <Select 
+              defaultValue="all" 
+              style={{ width: 160 }} 
+              onChange={setStatusFilter}
+              bordered={true}
             >
-              <Option value="all">Todos los perfiles</Option>
-              {INITIAL_DATA.profiles.map(p => (
-                <Option key={p.id} value={p.id}>{p.name}</Option>
-              ))}
-            </Select>
-             <Input 
-              placeholder="Buscar..." 
-              prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
-              style={{ width: 240 }}
-              onChange={e => setSearchText(e.target.value)}
-            />
-          </Space>
-        </ModulePageHeader>
+            <Option value="all">Todos los estados</Option>
+            <Option value="active">Activos</Option>
+            <Option value="pending">Pendientes</Option>
+            <Option value="inactive">Desactivados</Option>
+          </Select>
+          <Select 
+              defaultValue="all" 
+              style={{ width: 200 }} 
+              onChange={setProfileFilter}
+          >
+            <Option value="all">Todos los perfiles</Option>
+            {INITIAL_DATA.profiles.map(p => (
+              <Option key={p.id} value={p.id}>{p.name}</Option>
+            ))}
+          </Select>
+           <Input 
+            placeholder="Buscar..." 
+            prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
+            style={{ width: 240 }}
+            onChange={e => setSearchText(e.target.value)}
+          />
+        </Space>
 
         <Table 
           className="module-table"
