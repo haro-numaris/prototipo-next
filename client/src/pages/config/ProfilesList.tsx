@@ -85,41 +85,51 @@ const ProfilesList: React.FC = () => {
   ];
 
   return (
-    <div className="module-page">
-      <ModulePageHeader 
-        title="Perfiles" 
-        searchBar={
-          <Input 
-            placeholder="Buscar perfil" 
-            prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
-            style={{ width: 250 }}
-            onChange={e => setSearchText(e.target.value)}
-          />
-        }
-        primaryAction={{
-          label: 'Crear perfil',
-          onClick: () => navigate('/usuarios/perfiles/new'),
-          icon: <PlusOutlined />
-        }}
-      />
-      <ModulePanel>
-        <Table 
-          className="module-table"
-          columns={columns} 
-          dataSource={filteredProfiles} 
-          rowKey="id"
-          pagination={{ 
-            position: ['bottomRight'], 
-            defaultPageSize: 10,
-            showSizeChanger: false,
-            showTotal: (total, range) => `${range[0]}-${range[1]} de ${total} Perfiles`
+    <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ padding: '24px 24px 0 24px' }}>
+        <ModulePageHeader 
+          title="Perfiles" 
+          searchBar={
+            <Input 
+              placeholder="Buscar perfil" 
+              prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
+              style={{ width: 250 }}
+              onChange={e => setSearchText(e.target.value)}
+            />
+          }
+          primaryAction={{
+            label: 'Crear perfil',
+            onClick: () => navigate('/usuarios/perfiles/new'),
+            icon: <PlusOutlined />
           }}
-          onRow={(record) => ({
-            onClick: () => navigate(`/usuarios/perfiles/${record.id}`),
-            style: { cursor: 'pointer' }
-          })}
         />
-      </ModulePanel>
+      </div>
+      
+      <div style={{ flex: 1, padding: '0 24px 24px 24px', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        <ModulePanel padding={0}>
+          <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <Table 
+              className="module-table"
+              columns={columns} 
+              dataSource={filteredProfiles} 
+              rowKey="id"
+              pagination={{ 
+                position: ['bottomRight'], 
+                defaultPageSize: 10,
+                showSizeChanger: false,
+                showTotal: (total, range) => `${range[0]}-${range[1]} de ${total} Perfiles`,
+                style: { padding: '16px 24px' }
+              }}
+              scroll={{ y: 'calc(100vh - 280px)' }}
+              style={{ flex: 1, overflow: 'hidden' }}
+              onRow={(record) => ({
+                onClick: () => navigate(`/usuarios/perfiles/${record.id}`),
+                style: { cursor: 'pointer' }
+              })}
+            />
+          </div>
+        </ModulePanel>
+      </div>
     </div>
   );
 };

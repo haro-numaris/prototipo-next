@@ -5,6 +5,7 @@ import {
 import { SaveOutlined, ArrowLeftOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { MODULES, FUNCTIONALITIES } from '../../lib/mockData';
+import { ModuleFormPage } from '../../components/common/ModuleComponents';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -58,7 +59,7 @@ const ProfileForm: React.FC = () => {
   const onFinish = (values: any) => {
     console.log('Received values of form: ', values, permissions);
     message.success('Perfil guardado correctamente');
-    navigate('/config/perfiles');
+    navigate('/usuarios/perfiles');
   };
 
   const PermissionRow = ({ moduleLabel, moduleKey }: { moduleLabel: string, moduleKey: string }) => {
@@ -102,26 +103,15 @@ const ProfileForm: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: 24, maxWidth: 1200, margin: '0 auto' }}>
-      <div style={{ marginBottom: 16 }}>
-        <Breadcrumb items={[
-          { title: <a onClick={() => navigate('/config/perfiles')}>Perfiles</a> },
-          { title: id ? 'Editar Perfil' : 'Crear Perfil' },
-        ]} />
-      </div>
-
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <Title level={3} style={{ margin: 0 }}>{id ? 'Editar perfil' : 'Crear perfil'}</Title>
-        <Space>
-          <Button onClick={() => navigate('/config/perfiles')}>Cancelar</Button>
-          <Button type="primary" icon={<SaveOutlined />} onClick={() => form.submit()}>
-            Guardar
-          </Button>
-        </Space>
-      </div>
-
+    <ModuleFormPage
+      title={id ? 'Editar perfil' : 'Crear perfil'}
+      onCancel={() => navigate('/usuarios/perfiles')}
+      onSave={() => form.submit()}
+      saveLabel="Guardar"
+    >
       <Form form={form} layout="vertical" onFinish={onFinish} initialValues={{ name: '', description: '' }}>
-        <Card title="Información general" style={{ marginBottom: 24 }} bordered={false}>
+        <div style={{ marginBottom: 32 }}>
+          <Title level={5} style={{ marginBottom: 16, fontSize: 14, fontWeight: 700 }}>Información general</Title>
           <Row gutter={24}>
             <Col span={12}>
               <Form.Item name="name" label="Nombre del perfil" rules={[{ required: true }]}>
@@ -134,30 +124,30 @@ const ProfileForm: React.FC = () => {
               </Form.Item>
             </Col>
           </Row>
-        </Card>
+        </div>
 
-        <Card title="Permisos por módulo" bordered={false}>
-          <div style={{ marginBottom: 24 }}>
-            <Title level={5}>Módulos principales</Title>
+        <div>
+          <Title level={5} style={{ marginBottom: 16, fontSize: 14, fontWeight: 700 }}>Permisos por módulo</Title>
+          
+          <div style={{ marginBottom: 24, background: '#fafafa', padding: 16, borderRadius: 8 }}>
+            <Title level={5} style={{ fontSize: 13, textTransform: 'uppercase', color: '#666', marginTop: 0 }}>Módulos principales</Title>
             {MODULES.map(mod => (
               <PermissionRow key={mod.key} moduleKey={mod.key} moduleLabel={mod.label} />
             ))}
           </div>
           
-          <Divider />
-
-          <div>
-            <Title level={5}>Funcionalidades globales</Title>
-            <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
+          <div style={{ background: '#fafafa', padding: 16, borderRadius: 8 }}>
+            <Title level={5} style={{ fontSize: 13, textTransform: 'uppercase', color: '#666', marginTop: 0 }}>Funcionalidades globales</Title>
+            <Text type="secondary" style={{ display: 'block', marginBottom: 16, fontSize: 12 }}>
               Estos permisos afectan funcionalidades transversales en toda la plataforma.
             </Text>
             {FUNCTIONALITIES.map(func => (
               <PermissionRow key={func.key} moduleKey={func.key} moduleLabel={func.label} />
             ))}
           </div>
-        </Card>
+        </div>
       </Form>
-    </div>
+    </ModuleFormPage>
   );
 };
 
