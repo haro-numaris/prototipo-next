@@ -119,16 +119,34 @@ const CUSTOM_PROFILES: Profile[] = [
   },
 ];
 
-const MOCK_USERS: User[] = Array.from({ length: 25 }).map((_, i) => ({
-  id: `user-${i + 1}`,
-  name: `Usuario ${i + 1}`,
-  email: `usuario${i + 1}@empresa.com`,
-  profileId: i < 5 ? 'sys-admin' : i < 10 ? 'sys-operator' : 'cust-1',
-  status: i % 5 === 0 ? 'inactive' : i % 7 === 0 ? 'pending' : 'active',
-  lastAccess: new Date(Date.now() - Math.random() * 10000000000).toISOString(),
-  visibilityScope: i % 3 === 0 ? 'restricted' : 'full',
-  tags: [],
-}));
+// List of realistic names
+const USER_NAMES = [
+  "Juan Pérez", "María González", "Carlos Rodríguez", "Ana López", "Luis Martínez",
+  "Elena Sánchez", "Miguel Ramírez", "Isabel Torres", "Francisco Flores", "Carmen Rivera",
+  "David Gómez", "Laura Díaz", "José Reyes", "Patricia Morales", "Manuel Cruz",
+  "Sofia Ortiz", "Pedro Gutierrez", "Teresa Ruiz", "Antonio Chavez", "Veronica Ramos",
+  "Jorge Castillo", "Natalia Jimenez", "Ricardo Romero", "Daniela Vazquez", "Eduardo Mendoza",
+  "Fernanda Castro", "Roberto Vargas", "Lucia Medina", "Alejandro Silva", "Gloria Rojas"
+];
+
+// Helper to clean string for email
+const normalizeString = (str: string) => {
+  return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, '.');
+};
+
+const MOCK_USERS: User[] = USER_NAMES.map((name, i) => {
+  const email = `${normalizeString(name)}@empresa.com`;
+  return {
+    id: `user-${i + 1}`,
+    name: name,
+    email: email,
+    profileId: i < 5 ? 'sys-admin' : i < 10 ? 'sys-operator' : i < 15 ? 'cust-1' : 'sys-config',
+    status: i % 5 === 0 ? 'inactive' : i % 7 === 0 ? 'pending' : 'active',
+    lastAccess: new Date(Date.now() - Math.random() * 10000000000).toISOString(),
+    visibilityScope: i % 3 === 0 ? 'restricted' : 'full',
+    tags: i % 3 === 0 ? ['Zona Norte', 'Flota Premium'].slice(0, Math.floor(Math.random() * 2) + 1) : [],
+  };
+});
 
 // --- STORE (using vanilla React state/context in the app, but exporting data here) ---
 // For a simple mock, we can just export these arrays and let the components manage state 
