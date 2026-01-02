@@ -113,11 +113,17 @@ const ProfileForm: React.FC = () => {
         else if (module.actions.some(a => a.value === 'read_global')) readKey = 'read_global';
     }
 
-    // Rule 1 & 2: If any action is selected, force 'read'
-    // If user tries to remove 'read' but has other actions, put it back
-    if (newActions.length > 0 && !newActions.includes(readKey)) {
-        newActions = [readKey, ...newActions];
-        message.info('El permiso de lectura es necesario para realizar otras acciones.');
+    // Rule 1: If read permission is removed, disable the module entirely
+    if (!newActions.includes(readKey)) {
+        setPermissions(prev => ({
+            ...prev,
+            [moduleKey]: {
+                ...prev[moduleKey],
+                enabled: false,
+                actions: []
+            }
+        }));
+        return;
     }
     
     // Rule: Sort so read is always first (for UI consistency)
