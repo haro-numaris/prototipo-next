@@ -20,8 +20,7 @@ const UserDetail: React.FC = () => {
   const profile = INITIAL_DATA.profiles.find(p => p.id === user.profileId);
   
   const [isScopeModalOpen, setIsScopeModalOpen] = useState(false);
-  const [selectedAllowedScopes, setSelectedAllowedScopes] = useState<string[]>([]);
-  const [selectedDeniedScopes, setSelectedDeniedScopes] = useState<string[]>([]);
+  const [selectedScopes, setSelectedScopes] = useState<string[]>([]);
   
   // Initialize state from user data (mocking the split for now)
   useState(() => {
@@ -29,7 +28,7 @@ const UserDetail: React.FC = () => {
       // For this mock, we'll just leave them empty to show the default "Full Access" state first
       // or if user has restricted scope, maybe pre-fill some
       if (user.visibilityScope === 'restricted') {
-          setSelectedAllowedScopes(['Zona Norte']); 
+          setSelectedScopes(['Zona Norte']); 
       }
   });
 
@@ -38,7 +37,7 @@ const UserDetail: React.FC = () => {
     setIsScopeModalOpen(false);
   };
 
-  const hasNoScopes = selectedAllowedScopes.length === 0 && selectedDeniedScopes.length === 0;
+  const hasNoScopes = selectedScopes.length === 0;
 
   const moreItems: MenuProps['items'] = [
     {
@@ -137,7 +136,24 @@ const UserDetail: React.FC = () => {
                    {user.visibilityScope === 'full' ? (
                      <Text type="secondary" style={{ fontSize: 13 }}><InfoCircleOutlined /> El usuario hereda acceso a toda la organización por defecto.</Text>
                    ) : (
-                     <Text type="secondary" style={{ fontSize: 13 }}><InfoCircleOutlined /> El usuario solo puede ver los recursos etiquetados con: {user.tags.join(', ') || 'Nada'}</Text>
+                     <Space wrap size={[0, 4]}>
+                         {user.tags.map(tag => {
+                             // Find the scope definition to verify strategy
+                             const scope = INITIAL_DATA.scopes.find(s => s.name === tag);
+                             const isExclusion = scope?.strategy === 'exclusion';
+                             return (
+                                 <Tag 
+                                    key={tag}
+                                    color={isExclusion ? 'error' : 'success'} 
+                                    style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                                 >
+                                     {isExclusion ? <StopOutlined /> : <GlobalOutlined />}
+                                     {tag}
+                                 </Tag>
+                             );
+                         })}
+                         {user.tags.length === 0 && <Text type="secondary" style={{ fontSize: 13 }}>Nada seleccionado</Text>}
+                     </Space>
                    )}
                  </div>
                </div>
@@ -166,53 +182,42 @@ const UserDetail: React.FC = () => {
                        <div>
                            <Text strong style={{ color: '#1890ff' }}>Acceso Total</Text>
                            <Text style={{ display: 'block', fontSize: 13, color: 'rgba(0,0,0,0.65)' }}>
-                               Actualmente este usuario puede ver todos los recursos de la organización porque no tiene restricciones aplicadas.
+                               El usuario ve todo por defecto al no tener restricciones.
                            </Text>
                        </div>
                    </Space>
                </div>
            )}
 
-           {/* Allowed Scopes */}
+           {/* Linked Scopes */}
            <div>
-               <Text strong style={{ display: 'block', marginBottom: 8 }}>Tiene permitido ver (Vínculos):</Text>
+               <Text strong style={{ display: 'block', marginBottom: 8 }}>Alcances Vinculados</Text>
                <Select 
                  mode="multiple"
                  style={{ width: '100%' }}
-                 placeholder="Seleccionar alcances permitidos..."
-                 value={selectedAllowedScopes}
-                 onChange={setSelectedAllowedScopes}
+                 placeholder="Seleccionar alcances..."
+                 value={selectedScopes}
+                 onChange={setSelectedScopes}
                  options={INITIAL_DATA.scopes.map(s => ({ label: s.name, value: s.name }))}
-                 tagRender={(props) => (
-                     <Tag color="blue" closable={props.closable} onClose={props.onClose} style={{ marginRight: 3 }}>
-                         {props.label}
-                     </Tag>
-                 )}
+                 tagRender={(props) => {
+                     const scope = INITIAL_DATA.scopes.find(s => s.name === props.value);
+                     const isExclusion = scope?.strategy === 'exclusion';
+                     
+                     return (
+                         <Tag 
+                            color={isExclusion ? 'error' : 'success'} 
+                            closable={props.closable} 
+                            onClose={props.onClose} 
+                            style={{ marginRight: 3, display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                         >
+                             {isExclusion ? <StopOutlined /> : <GlobalOutlined />}
+                             {props.label}
+                         </Tag>
+                     );
+                 }}
                />
                <Text type="secondary" style={{ fontSize: 12, marginTop: 4, display: 'block' }}>
-                   Define el subconjunto base de lo que el usuario puede visualizar.
-               </Text>
-           </div>
-
-           {/* Denied Scopes */}
-           <div>
-               <Text strong style={{ display: 'block', marginBottom: 8 }}>No tiene permitido ver (Exclusiones):</Text>
-               <Select 
-                 mode="multiple"
-                 status="error"
-                 style={{ width: '100%' }}
-                 placeholder="Seleccionar alcances restringidos..."
-                 value={selectedDeniedScopes}
-                 onChange={setSelectedDeniedScopes}
-                 options={INITIAL_DATA.scopes.map(s => ({ label: s.name, value: s.name }))}
-                 tagRender={(props) => (
-                     <Tag color="error" closable={props.closable} onClose={props.onClose} style={{ marginRight: 3 }}>
-                         {props.label}
-                     </Tag>
-                 )}
-               />
-               <Text type="secondary" style={{ fontSize: 12, marginTop: 4, display: 'block' }}>
-                   Etiquetas que bloquean la visibilidad. Esta selección siempre tiene prioridad.
+                   La naturaleza del alcance (Permitir/Ocultar) está definida en la configuración del alcance.
                </Text>
            </div>
 

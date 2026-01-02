@@ -1,0 +1,40 @@
+Para implementar la Opción B, debemos devolver la "inteligencia" al objeto Alcance. De esta forma, el administrador define si una zona es restrictiva o permisiva una sola vez, y al asignarla al usuario, el sistema simplemente respeta esa configuración de fábrica.
+
+Aquí tienes el prompt para unificar esta lógica en Replit:
+
+Prompt para Replit: Unificación de Alcance (Lógica de Fábrica)
+Objetivo: Refactorizar el modal de "Editar alcance de visibilidad" y el modelo de datos de Alcances para que la regla de vinculación (Inclusión/Exclusión) se defina en el Alcance y no en el Usuario.
+
+1. Atributo de Regla en el Alcance:
+
+Actualiza el modelo de Alcance de Visibilidad para que cada registro tenga un atributo tipoRegla:
+
+Permitir (Whitelist): El alcance suma visibilidad.
+
+Ocultar (Blacklist): El alcance resta visibilidad (Prioridad absoluta).
+
+2. Simplificación del Modal de Usuario:
+
+Eliminar la doble columna: Quitar los campos separados de "Tiene permitido" y "No tiene permitido".
+
+Selector Único: Implementar un único Select múltiple llamado "Alcances Vinculados".
+
+Visualización Inteligente: Al seleccionar un alcance en el dropdown, el Tag resultante debe indicar visualmente su naturaleza:
+
+Tags verdes para alcances de tipo "Permitir".
+
+Tags rojos/naranjas para alcances de tipo "Ocultar".
+
+3. Lógica de "Acceso Abierto por Defecto" (V1):
+
+Mantener el banner informativo si no hay alcances seleccionados: "Acceso Total: El usuario ve todo por defecto al no tener restricciones".
+
+Si se agrega un alcance tipo "Ocultar", el sistema resta automáticamente esos activos del total.
+
+Si se agrega un alcance tipo "Permitir", el sistema limita la vista solo a esos activos (a menos que haya una exclusión que los bloquee).
+
+4. Interfaz de Detalle de Registro:
+
+En la vista de Detalle de Usuario, la sección de alcances debe mostrarse como una lista de etiquetas con iconos que diferencien visualmente entre lo que el alcance está haciendo (sumar o restar visibilidad).
+
+Asegurar que el botón "Back" y la elipsis de "Eliminar" en el header funcionen correctamente en esta transición.
