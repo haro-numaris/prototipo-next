@@ -1,0 +1,42 @@
+Tienes toda la razón. Al intentar separar las acciones, la interfaz se volvió demasiado larga y generó mucho espacio en blanco innecesario.
+
+La mejor solución para mantener la granularidad técnica sin sacrificar la limpieza visual es utilizar un Select múltiple (dropdown) para las acciones de cada módulo. Esto permite que cada fila ocupe siempre la misma altura, sin importar cuántos permisos tenga.
+
+Aquí tienes el prompt para aplicar esta refactorización en Replit:
+
+Prompt para Replit: Optimización de Espacio en Permisos (Dropdown Multiselector)
+Objetivo: Refactorizar la matriz de permisos en EditProfile.jsx para consolidar las acciones granulares dentro de un componente Select múltiple de Ant Design, eliminando el desperdicio de espacio vertical y la "zona de riesgo" extendida.
+
+1. Diseño de Fila Compacta:
+
+Cada módulo debe ocupar una sola fila horizontal con la siguiente estructura:
+
+Columna 1 (Nombre y Switch): Switch de activación y el nombre del módulo (ej: "Unidades / Dispositivos").
+
+Columna 2 (Preset): Un Select simple para elegir preajustes rápidos (Solo lectura, Operativo, Acceso total, Personalizado).
+
+Columna 3 (Acciones Consolidadas): Un componente <Select mode="multiple" /> que contenga todas las acciones granulares como Tags.
+
+2. Configuración del Multiselector de Acciones:
+
+El dropdown debe agrupar las acciones internamente (usando Select.OptGroup) para mantener el orden:
+
+Básicos: Leer, Crear, Editar.
+
+Avanzados/Riesgo: Eliminar, Ejecutar Comandos, Configurar Alcance, etc.
+
+Estética de Tags: Las acciones seleccionadas deben aparecer como etiquetas compactas. Si hay demasiadas, usar la propiedad maxTagCount="responsive" para que el sistema muestre "+X" y no rompa el diseño.
+
+3. Lógica de "Zona de Riesgo" Integrada:
+
+En lugar de un contenedor rojo separado, las acciones de alto impacto dentro del dropdown deben tener un estilo distintivo (ej: texto en rojo o un icono de advertencia ⚠️ al lado del nombre en la lista desplegable).
+
+4. Comportamiento Inteligente:
+
+Si el Switch del módulo está apagado, el Select de acciones debe estar deshabilitado (disabled) y mostrar el texto "Módulo desactivado".
+
+Si se selecciona un "Preset" (ej: Solo lectura), el multiselector debe completarse automáticamente con la acción "Leer" y bloquearse, a menos que se cambie a "Personalizado".
+
+5. Mejora de Agrupación:
+
+Mantener los grupos de Operación Crítica, Gestión de Activos y Administración, pero usando Collapse (acordeones) de Ant Design o simplemente encabezados delgados para que el usuario pueda saltar rápidamente entre secciones.

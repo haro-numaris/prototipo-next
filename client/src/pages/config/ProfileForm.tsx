@@ -1,14 +1,20 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
-  Form, Input, Button, Switch, Select, Row, Col, Typography, Checkbox, Space, message, Card, Tag, Badge, Divider, Tooltip
+  Form, Input, Button, Switch, Select, Row, Col, Typography, Space, message, Card, Tag, Collapse, Badge
 } from 'antd';
-import { SaveOutlined, WarningOutlined, ThunderboltOutlined, TeamOutlined, BarChartOutlined, DashboardOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
+import { 
+    SaveOutlined, WarningOutlined, ThunderboltOutlined, TeamOutlined, 
+    BarChartOutlined, DashboardOutlined, SafetyCertificateOutlined,
+    CaretRightOutlined, InfoCircleOutlined
+} from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { MODULES_V2, GOVERNANCE_MODULES, INITIAL_DATA } from '../../lib/mockData';
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
 
 const { Title, Text } = Typography;
 const { CheckableTag } = Tag;
+const { Panel } = Collapse;
+const { Option, OptGroup } = Select;
 
 const PRESETS = [
   { value: 'custom', label: 'Personalizado' },
@@ -17,7 +23,7 @@ const PRESETS = [
   { value: 'full_access', label: 'Total' },
 ];
 
-const DANGER_ACTIONS = ['delete', 'deactivate', 'exec_commands', 'authorize_exec', 'change_priority', 'toggle_active'];
+const DANGER_ACTIONS = ['delete', 'deactivate', 'exec_commands', 'authorize_exec', 'change_priority', 'toggle_active', 'export'];
 
 // Group definitions
 const GROUPS = [
@@ -131,12 +137,12 @@ const ProfileForm: React.FC = () => {
     }));
   };
 
-  const handleActionChange = (moduleKey: string, checkedValues: string[]) => {
+  const handleActionChange = (moduleKey: string, selectedValues: string[]) => {
     setPermissions(prev => ({
       ...prev,
       [moduleKey]: {
         ...prev[moduleKey],
-        actions: checkedValues,
+        actions: selectedValues,
         preset: 'custom'
       }
     }));
@@ -173,83 +179,81 @@ const ProfileForm: React.FC = () => {
     const standardActions = actions.filter(a => !DANGER_ACTIONS.includes(a.value));
     const dangerActions = actions.filter(a => DANGER_ACTIONS.includes(a.value));
 
+    // Calculate tag count for responsive display
+    const tagCount = current.actions.length;
+
     return (
-      <div style={{ padding: '20px 0', borderBottom: '1px solid #f0f0f0' }}>
-        <Row gutter={[16, 16]} align="top">
-          {/* Level 1: Basic View Switch */}
-          <Col xs={24} md={6}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+      <div style={{ padding: '12px 16px', background: '#fff', borderBottom: '1px solid #f0f0f0' }}>
+        <Row gutter={[16, 16]} align="middle">
+          {/* Column 1: Name & Switch */}
+          <Col xs={24} sm={8} md={8} lg={7}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <Switch 
+                size="small"
                 checked={current.enabled} 
                 onChange={(checked) => toggleModule(moduleKey, checked)} 
               />
-              <Text strong style={{ fontSize: 15, color: current.enabled ? 'inherit' : '#bfbfbf' }}>{label}</Text>
+              <Text strong style={{ 
+                  fontSize: 14, 
+                  color: current.enabled ? 'rgba(0, 0, 0, 0.88)' : '#bfbfbf',
+                  transition: 'color 0.3s'
+                }}>
+                  {label}
+              </Text>
             </div>
-            
-             {current.enabled && (
-                <div style={{ paddingLeft: 44 }}>
-                    <Select
-                        value={current.preset}
-                        style={{ width: '100%', maxWidth: 200 }}
-                        onChange={(val) => handlePresetChange(moduleKey, val, actions)}
-                        size="small"
-                        options={PRESETS}
-                        variant="borderless"
-                        className="preset-select"
-                        suffixIcon={null}
-                        dropdownMatchSelectWidth={false}
-                    />
-                    <Text type="secondary" style={{ fontSize: 11, display: 'block', marginTop: -4 }}>Preset</Text>
-                </div>
-             )}
           </Col>
 
-          {/* Level 2 & 3: Actions */}
-          <Col xs={24} md={18}>
-            {current.enabled && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                    {/* Standard Actions */}
-                    {standardActions.length > 0 && (
-                        <Checkbox.Group 
-                            style={{ width: '100%' }} 
-                            value={current.actions}
-                            onChange={(vals) => handleActionChange(moduleKey, vals as string[])}
-                        >
-                            <Row gutter={[16, 8]}>
-                                {standardActions.map(action => (
-                                <Col xs={12} sm={8} lg={6} key={action.value}>
-                                    <Checkbox value={action.value}>{action.label}</Checkbox>
-                                </Col>
-                                ))}
-                            </Row>
-                        </Checkbox.Group>
-                    )}
+          {/* Column 2: Preset Selector */}
+          <Col xs={12} sm={6} md={5} lg={4}>
+             <Select
+                value={current.preset}
+                style={{ width: '100%' }}
+                onChange={(val) => handlePresetChange(moduleKey, val, actions)}
+                disabled={!current.enabled}
+                size="middle"
+                options={PRESETS}
+                variant="filled"
+                placeholder="Seleccionar..."
+            />
+          </Col>
 
-                    {/* Danger Actions - Visually Separated */}
+          {/* Column 3: Consolidated Actions Dropdown */}
+          <Col xs={12} sm={10} md={11} lg={13}>
+             {current.enabled ? (
+                 <Select
+                    mode="multiple"
+                    allowClear
+                    style={{ width: '100%' }}
+                    placeholder="Seleccionar acciones..."
+                    value={current.actions}
+                    onChange={(vals) => handleActionChange(moduleKey, vals)}
+                    maxTagCount="responsive"
+                    optionLabelProp="label"
+                 >
+                    <OptGroup label="Básicos">
+                        {standardActions.map(action => (
+                            <Option key={action.value} value={action.value} label={action.label}>
+                                {action.label}
+                            </Option>
+                        ))}
+                    </OptGroup>
+                    
                     {dangerActions.length > 0 && (
-                        <div style={{ background: '#fff1f0', padding: '8px 12px', borderRadius: 6, border: '1px dashed #ffa39e' }}>
-                             <Space size={16} wrap>
-                                <Text type="danger" style={{ fontSize: 12, fontWeight: 600 }}>Zona de Riesgo:</Text>
-                                <Checkbox.Group 
-                                    value={current.actions}
-                                    onChange={(vals) => handleActionChange(moduleKey, vals as string[])}
-                                >
-                                    <Space size={16} wrap>
-                                        {dangerActions.map(action => (
-                                            <Checkbox key={action.value} value={action.value} style={{ marginInlineStart: 0 }}>
-                                                <span style={{ color: '#cf1322' }}>{action.label}</span>
-                                            </Checkbox>
-                                        ))}
+                        <OptGroup label="Avanzados / Riesgo">
+                            {dangerActions.map(action => (
+                                <Option key={action.value} value={action.value} label={action.label}>
+                                    <Space>
+                                        <WarningOutlined style={{ color: '#cf1322', fontSize: 12 }} />
+                                        <span style={{ color: '#cf1322' }}>{action.label}</span>
                                     </Space>
-                                </Checkbox.Group>
-                             </Space>
-                        </div>
+                                </Option>
+                            ))}
+                        </OptGroup>
                     )}
-                </div>
-            )}
-            {!current.enabled && (
-                <Text type="secondary" style={{ fontStyle: 'italic', fontSize: 13 }}>Módulo desactivado</Text>
-            )}
+                 </Select>
+             ) : (
+                <Text type="secondary" style={{ fontStyle: 'italic', fontSize: 13, paddingLeft: 12 }}>Módulo desactivado</Text>
+             )}
           </Col>
         </Row>
       </div>
@@ -294,7 +298,7 @@ const ProfileForm: React.FC = () => {
   return (
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#f5f5f5' }}>
         {/* Sticky Header with Counter */}
-        <div style={{ padding: '16px 24px', background: '#fff', borderBottom: '1px solid #f0f0f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ padding: '16px 24px', background: '#fff', borderBottom: '1px solid #f0f0f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
             <div>
                  <Title level={4} style={{ margin: 0 }}>{id ? 'Editar perfil' : 'Crear perfil'}</Title>
                  {changesCount > 0 && (
@@ -326,28 +330,49 @@ const ProfileForm: React.FC = () => {
             </Row>
             </Card>
 
-            {/* Module Groups */}
-            {GROUPS.map(group => (
-                <Card 
-                    key={group.key}
-                    title={<Space>{group.icon} <span>{group.title}</span></Space>}
-                    style={{ marginBottom: 24, boxShadow: 'none', borderColor: '#f0f0f0' }}
-                    extra={<Text type="secondary" style={{ fontSize: 12 }}>{group.description}</Text>}
+            {/* Module Groups with Collapse */}
+            <div style={{ marginBottom: 24 }}>
+                <Collapse 
+                    defaultActiveKey={['critical', 'assets', 'admin']}
+                    expandIcon={({ isActive }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
+                    style={{ background: 'transparent', border: 'none' }}
                 >
-                    {group.modules.map(modKey => {
-                        const mod = MODULES_V2.find(m => m.key === modKey);
-                        if (!mod) return null;
-                        return (
-                            <ModulePermissionRow 
-                                key={mod.key} 
-                                moduleKey={mod.key} 
-                                label={mod.label} 
-                                actions={mod.actions} 
-                            />
-                        );
-                    })}
-                </Card>
-            ))}
+                    {GROUPS.map(group => (
+                        <Panel 
+                            key={group.key} 
+                            header={
+                                <Space>
+                                    {group.icon} 
+                                    <Text strong>{group.title}</Text>
+                                    <Text type="secondary" style={{ fontSize: 12, fontWeight: 400 }}> - {group.description}</Text>
+                                </Space>
+                            }
+                            style={{ 
+                                marginBottom: 16, 
+                                background: '#fff', 
+                                borderRadius: 8, 
+                                border: '1px solid #f0f0f0',
+                                overflow: 'hidden'
+                            }}
+                        >
+                            <div style={{ margin: '-16px' }}> {/* Counteract Panel padding */}
+                                {group.modules.map(modKey => {
+                                    const mod = MODULES_V2.find(m => m.key === modKey);
+                                    if (!mod) return null;
+                                    return (
+                                        <ModulePermissionRow 
+                                            key={mod.key} 
+                                            moduleKey={mod.key} 
+                                            label={mod.label} 
+                                            actions={mod.actions} 
+                                        />
+                                    );
+                                })}
+                            </div>
+                        </Panel>
+                    ))}
+                </Collapse>
+            </div>
 
             {/* Global Governance */}
             <div style={{ marginBottom: 80 }}> {/* Bottom padding for sticky footer */}
