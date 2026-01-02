@@ -64,6 +64,8 @@ const UsersList: React.FC = () => {
       dataIndex: 'profileId',
       key: 'profile',
       width: '15%',
+      filters: INITIAL_DATA.profiles.map(p => ({ text: p.name, value: p.id })),
+      onFilter: (value: any, record: User) => record.profileId === value,
       sorter: (a: User, b: User) => a.profileId.localeCompare(b.profileId),
       render: (profileId: string) => {
         const profile = INITIAL_DATA.profiles.find(p => p.id === profileId);
@@ -87,6 +89,12 @@ const UsersList: React.FC = () => {
       dataIndex: 'status',
       key: 'status',
       width: '15%',
+      filters: [
+        { text: 'Activo', value: 'active' },
+        { text: 'Pendiente', value: 'pending' },
+        { text: 'Desactivado', value: 'inactive' },
+      ],
+      onFilter: (value: any, record: User) => record.status === value,
       sorter: (a: User, b: User) => a.status.localeCompare(b.status),
       render: (status: string) => {
         let color = '#d9d9d9';
@@ -109,6 +117,11 @@ const UsersList: React.FC = () => {
       dataIndex: 'visibilityScope',
       key: 'scope',
       width: '15%',
+      filters: [
+        { text: 'Global', value: 'full' },
+        { text: 'Restringido', value: 'restricted' },
+      ],
+      onFilter: (value: any, record: User) => record.visibilityScope === value,
       sorter: (a: User, b: User) => a.visibilityScope.localeCompare(b.visibilityScope),
       render: (scope: string) => {
         const isGlobal = scope === 'full';
