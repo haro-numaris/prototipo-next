@@ -19,6 +19,8 @@ const UserDetail: React.FC = () => {
   const user = INITIAL_DATA.users.find(u => u.id === id) || INITIAL_DATA.users[0];
   const profile = INITIAL_DATA.profiles.find(p => p.id === user.profileId);
   
+  const [currentUser, setCurrentUser] = useState(user);
+  
   const [isScopeModalOpen, setIsScopeModalOpen] = useState(false);
   const [selectedScopes, setSelectedScopes] = useState<string[]>([]);
   
@@ -27,12 +29,20 @@ const UserDetail: React.FC = () => {
       // In a real app, we'd parse user permissions/scopes here
       // For this mock, we'll just leave them empty to show the default "Full Access" state first
       // or if user has restricted scope, maybe pre-fill some
-      if (user.visibilityScope === 'restricted') {
-          setSelectedScopes(['Zona Norte']); 
+      if (currentUser.visibilityScope === 'restricted') {
+          setSelectedScopes(currentUser.tags); 
       }
   });
 
   const handleSaveScope = () => {
+    // Update local user state to reflect changes
+    const newVisibilityScope = selectedScopes.length === 0 ? 'full' : 'restricted';
+    setCurrentUser({
+        ...currentUser,
+        visibilityScope: newVisibilityScope,
+        tags: selectedScopes
+    });
+
     message.success('Alcance de visibilidad actualizado');
     setIsScopeModalOpen(false);
   };
@@ -122,22 +132,22 @@ const UserDetail: React.FC = () => {
             >
                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                   <GlobalOutlined style={{ fontSize: 24, color: user.visibilityScope === 'full' ? '#1890ff' : '#faad14' }} />
+                   <GlobalOutlined style={{ fontSize: 24, color: currentUser.visibilityScope === 'full' ? '#1890ff' : '#faad14' }} />
                    <div>
                      <Text strong style={{ display: 'block' }}>
-                       {user.visibilityScope === 'full' ? 'Acceso Global' : 'Acceso Restringido'}
+                       {currentUser.visibilityScope === 'full' ? 'Acceso Global' : 'Acceso Restringido'}
                      </Text>
                      <Text type="secondary" style={{ fontSize: 12 }}>
-                       {user.visibilityScope === 'full' ? 'Open-First (Sin restricciones)' : `${user.tags.length} etiquetas vinculadas`}
+                       {currentUser.visibilityScope === 'full' ? 'Open-First (Sin restricciones)' : `${currentUser.tags.length} etiquetas vinculadas`}
                      </Text>
                    </div>
                  </div>
                  <div style={{ background: '#fafafa', padding: 12, borderRadius: 6 }}>
-                   {user.visibilityScope === 'full' ? (
+                   {currentUser.visibilityScope === 'full' ? (
                      <Text type="secondary" style={{ fontSize: 13 }}><InfoCircleOutlined /> El usuario hereda acceso a toda la organización por defecto.</Text>
                    ) : (
                      <Space wrap size={[0, 4]}>
-                         {user.tags.map(tag => {
+                         {currentUser.tags.map(tag => {
                              // Find the scope definition to verify strategy
                              const scope = INITIAL_DATA.scopes.find(s => s.name === tag);
                              const isExclusion = scope?.strategy === 'exclusion';
@@ -152,7 +162,7 @@ const UserDetail: React.FC = () => {
                                  </Tag>
                              );
                          })}
-                         {user.tags.length === 0 && <Text type="secondary" style={{ fontSize: 13 }}>Nada seleccionado</Text>}
+                         {currentUser.tags.length === 0 && <Text type="secondary" style={{ fontSize: 13 }}>Nada seleccionado</Text>}
                      </Space>
                    )}
                  </div>
