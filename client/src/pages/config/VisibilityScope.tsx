@@ -51,12 +51,15 @@ const VisibilityScope: React.FC = () => {
           >
             {record.name.charAt(0)}
           </Avatar>
-          <Space direction="vertical" size={0}>
-            <Text strong>{record.name}</Text>
-            <Text type="secondary" style={{ fontSize: 12 }}>{record.description}</Text>
-          </Space>
+          <Text strong>{record.name}</Text>
         </Space>
       )
+    },
+    {
+      title: 'Descripción',
+      dataIndex: 'description',
+      key: 'description',
+      render: (text: string) => <Text type="secondary" style={{ fontSize: 13 }}>{text}</Text>
     },
     {
       title: 'Estrategia',
