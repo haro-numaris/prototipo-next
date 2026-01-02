@@ -49,12 +49,9 @@ const ProfilesList: React.FC = () => {
       key: 'permissions',
       width: '15%',
       render: (_: any, record: Profile) => (
-        <Space direction="vertical" size={0}>
-          <span style={{ fontSize: 13 }}>
-            {record.id === 'sys-admin' ? 'Acceso completo' : 'Acceso limitado'}
-          </span>
-          <a style={{ fontSize: 12, color: '#1890ff' }}>Ver permisos</a>
-        </Space>
+        <span style={{ fontSize: 13 }}>
+          {record.id === 'sys-admin' ? 'Acceso completo' : 'Acceso limitado'}
+        </span>
       ),
     },
     {
