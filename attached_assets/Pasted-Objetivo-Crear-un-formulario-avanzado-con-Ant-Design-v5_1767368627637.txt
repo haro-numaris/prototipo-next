@@ -1,0 +1,59 @@
+Objetivo: Crear un formulario avanzado con Ant Design (v5) para gestionar las relaciones de acceso basadas en el modelo ReBAC de Next V1, priorizando la lógica de "Acceso Abierto por Defecto".
+
+1. Estructura y Estética del Formulario:
+
+Contenedor: Utilizar un Modal o Drawer con tema oscuro (ConfigProvider theme={{ algorithm: theme.darkAlgorithm }}) para contrastar con la administración general.
+
+Sección 1: Identidad del Alcance:
+
+Input para "Nombre del Alcance".
+
+Input tipo TextArea para "Nota de Referencia".
+
+ColorPicker para asignar una identidad visual al alcance.
+
+2. Lógica de Tipo de Vínculo (Estrategia):
+
+Implementar dos Card seleccionables como radio buttons gigantes:
+
+Vincular todo excepto seleccionados (Default): El sistema asume acceso total y las etiquetas restan visibilidad.
+
+Vincular solo seleccionados: El sistema inicia en "Acceso Cero" y las etiquetas suman visibilidad.
+
+3. Definición de Vínculos por Etiquetas (Nivel Módulo):
+
+Un Select múltiple para elegir sobre qué módulos se crearán vínculos (Unidades, Reglas, Zonas, Proveedores, etc.).
+
+Por cada módulo seleccionado, generar dinámicamente una fila que incluya:
+
+El icono y nombre del módulo.
+
+Un componente Select (mode="tags") para elegir etiquetas existentes.
+
+4. Vínculos Directos (Multimódulo):
+
+Una sección colapsable (Collapse) titulada: "+ Vincular registros específicos (Asignación directa)".
+
+Dentro de esta sección, permitir al usuario:
+
+Seleccionar el tipo de registro (un Select con la lista de módulos del PRD: Unidades, Zonas, Domicilios, etc.).
+
+Buscar y seleccionar registros específicos de ese módulo mediante un Select con búsqueda.
+
+Mostrar los registros seleccionados como Tags removibles debajo del buscador.
+
+5. Panel de Impacto (Vista Previa Interna):
+
+Mantener el panel lateral de "Resumen de Alcance".
+
+Eliminar el enlace de "Ver registros en mapa/tabla".
+
+Mostrar contadores reactivos: "X Unidades en alcance", "Y Reglas vinculadas", etc.
+
+Si no hay selecciones en modo "Vincular todo", mostrar: "Alcance: Organización Completa".
+
+6. Validaciones y Guardado:
+
+El botón "Guardar Alcance" solo se habilita si el nombre está presente.
+
+Al guardar, el objeto generado debe seguir la estructura: name, note, color, strategy (inclusive/exclusive), moduleLinks: [], directLinks: [].
