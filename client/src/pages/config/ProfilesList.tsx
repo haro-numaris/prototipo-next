@@ -64,7 +64,7 @@ const ProfilesList: React.FC = () => {
       title: 'Estado',
       dataIndex: 'status',
       key: 'status',
-      width: '10%',
+      width: '150px',
       filters: [
         { text: 'Activo', value: 'active' },
         { text: 'Desactivado', value: 'inactive' },
