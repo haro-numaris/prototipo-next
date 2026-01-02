@@ -42,6 +42,7 @@ const VisibilityScope: React.FC = () => {
     {
       title: 'Nombre del Alcance',
       key: 'name',
+      sorter: (a: any, b: any) => a.name.localeCompare(b.name),
       render: (_: any, record: any) => (
         <Space>
           <Avatar 
@@ -67,6 +68,11 @@ const VisibilityScope: React.FC = () => {
       title: 'Estrategia',
       dataIndex: 'strategy',
       key: 'strategy',
+      filters: [
+        { text: 'Inclusión (Permitir)', value: 'inclusion' },
+        { text: 'Exclusión (Ocultar)', value: 'exclusion' },
+      ],
+      onFilter: (value: any, record: any) => record.strategy === value,
       render: (strategy: string) => (
         strategy === 'inclusion' 
           ? <Tag icon={<GlobalOutlined />} color="success">Inclusión (Permitir)</Tag>

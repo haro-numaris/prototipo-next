@@ -25,6 +25,7 @@ const ProfilesList: React.FC = () => {
       dataIndex: 'name',
       key: 'name',
       width: '20%',
+      sorter: (a: Profile, b: Profile) => a.name.localeCompare(b.name),
       render: (text: string, record: Profile) => (
         <a 
           onClick={(e) => {
@@ -48,6 +49,11 @@ const ProfilesList: React.FC = () => {
       title: 'Permisos',
       key: 'permissions',
       width: '15%',
+      filters: [
+        { text: 'Sistema', value: 'system' },
+        { text: 'Personalizado', value: 'custom' },
+      ],
+      onFilter: (value: any, record: Profile) => record.type === value,
       render: (_: any, record: Profile) => (
         <span style={{ fontSize: 13 }}>
           {record.id === 'sys-admin' ? 'Acceso completo' : 'Acceso limitado'}
@@ -59,6 +65,11 @@ const ProfilesList: React.FC = () => {
       dataIndex: 'status',
       key: 'status',
       width: '10%',
+      filters: [
+        { text: 'Activo', value: 'active' },
+        { text: 'Desactivado', value: 'inactive' },
+      ],
+      onFilter: (value: any, record: Profile) => record.status === value,
       render: (status: string) => (
         <Badge 
           status={status === 'active' ? 'success' : 'default'} 
@@ -72,6 +83,7 @@ const ProfilesList: React.FC = () => {
       dataIndex: 'userCount',
       key: 'userCount',
       width: '15%',
+      sorter: (a: Profile, b: Profile) => a.userCount - b.userCount,
     },
   ];
 
