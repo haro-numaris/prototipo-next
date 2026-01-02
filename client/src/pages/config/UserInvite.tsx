@@ -1,136 +1,213 @@
 import React, { useState } from 'react';
 import { 
-  Form, Select, Input, Typography, Radio, message, Space, Row, Col 
+  Form, Input, Button, Select, Radio, Card, Row, Col, Typography, 
+  Divider, Space, Tag, Alert 
 } from 'antd';
+import { 
+  UserOutlined, MailOutlined, SafetyCertificateOutlined, 
+  GlobalOutlined, CheckCircleOutlined, StopOutlined, InfoCircleOutlined 
+} from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import { INITIAL_DATA } from '../../lib/mockData';
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
+import { INITIAL_DATA } from '../../lib/mockData';
 
-const { Title } = Typography;
-const { Option } = Select;
+const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
+const { Option } = Select;
 
 const UserInvite: React.FC = () => {
   const navigate = useNavigate();
   const [form] = Form.useForm();
-  const [visibilityScope, setVisibilityScope] = useState('full');
+  
+  // 'full' = Total (Ver toda la flota)
+  // 'custom' = Personalizado (Definir reglas de acceso)
+  const [scopeMode, setScopeMode] = useState<'full' | 'custom'>('full');
 
-  const onFinish = () => {
+  const handleSubmit = () => {
     form.validateFields().then(values => {
-      console.log('Creating user:', values);
-      message.success('Usuario creado correctamente');
+      console.log('User Values:', { 
+        ...values, 
+        scopeMode,
+        // Ensure we send arrays even if empty when in custom mode
+        allowedTags: scopeMode === 'custom' ? values.allowedTags : [],
+        deniedTags: scopeMode === 'custom' ? values.deniedTags : []
+      });
+      // Mock success
       navigate('/usuarios');
     });
   };
 
   return (
     <ModuleFormPage
-      title="Crear Usuario"
+      title="Invitar Nuevo Usuario"
       onCancel={() => navigate('/usuarios')}
-      onSave={onFinish}
-      saveLabel="Guardar"
+      onSave={handleSubmit}
+      saveLabel="Enviar Invitación"
     >
       <Form 
         form={form} 
         layout="vertical" 
-        initialValues={{ scopeType: 'full', status: 'active' }}
-        requiredMark={false} // Hide default asterisk to match screenshot style if needed, or keep it
+        initialValues={{ 
+          profileId: 'sys-operator',
+          scopeMode: 'full'
+        }}
       >
-        {/* General Information Section */}
-        <div style={{ marginBottom: 24 }}>
-          <Title level={5} style={{ marginBottom: 16, fontSize: 14, fontWeight: 700 }}>Información general</Title>
-          
+        {/* 1. Información General */}
+        <div style={{ marginBottom: 32 }}>
+          <Title level={5} style={{ marginBottom: 24 }}>Información General</Title>
           <Row gutter={24}>
             <Col span={12}>
               <Form.Item 
                 name="name" 
-                label="Nombre" 
-                rules={[{ required: true, message: 'Ingresa el nombre' }]}
+                label="Nombre Completo" 
+                rules={[{ required: true, message: 'El nombre es requerido' }]}
               >
-                <Input placeholder="" />
+                <Input prefix={<UserOutlined style={{ color: '#bfbfbf' }} />} placeholder="Ej. Juan Pérez" size="large" />
               </Form.Item>
             </Col>
             <Col span={12}>
               <Form.Item 
                 name="email" 
-                label="Correo electrónico" 
-                rules={[{ required: true, message: 'Ingresa el correo' }, { type: 'email', message: 'Correo inválido' }]}
+                label="Correo Electrónico" 
+                rules={[
+                  { required: true, message: 'El correo es requerido' },
+                  { type: 'email', message: 'Ingrese un correo válido' }
+                ]}
               >
-                <Input placeholder="" />
+                <Input prefix={<MailOutlined style={{ color: '#bfbfbf' }} />} placeholder="juan.perez@empresa.com" size="large" />
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <Form.Item name="description" label="Descripción / Cargo">
+                <TextArea rows={2} placeholder="Ej. Supervisor de turno nocturno..." />
               </Form.Item>
             </Col>
           </Row>
-
-          <Form.Item 
-            name="description" 
-            label="Descripción"
-          >
-            <TextArea 
-              rows={4} 
-              placeholder="" 
-              showCount 
-              maxLength={350} 
-              style={{ resize: 'none' }}
-            />
-          </Form.Item>
         </div>
 
-        {/* System Information Section */}
-        <div>
-          <Title level={5} style={{ marginBottom: 16, fontSize: 14, fontWeight: 700 }}>Información de sistema</Title>
-          
-          <Form.Item 
-            name="profileId" 
-            label="Perfil asignado" 
-            rules={[{ required: true, message: 'Selecciona un perfil' }]}
-          >
-            <Select placeholder="Seleccionar Perfil">
-              {INITIAL_DATA.profiles.map(p => (
-                <Option key={p.id} value={p.id}>{p.name}</Option>
-              ))}
-            </Select>
-          </Form.Item>
+        <Divider />
 
-          <Form.Item label="Alcance de visibilidad" name="scopeType" style={{ marginBottom: 12 }}>
-            <Radio.Group onChange={(e) => setVisibilityScope(e.target.value)} value={visibilityScope} style={{ width: '100%' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <div style={{ 
-                  border: `1px solid ${visibilityScope === 'full' ? '#1890ff' : '#d9d9d9'}`, 
-                  borderRadius: 6, 
-                  padding: 12,
-                  background: visibilityScope === 'full' ? '#e6f7ff' : 'transparent',
-                  transition: 'all 0.3s'
-                }}>
-                  <Radio value="full">Total (Ver toda la flota)</Radio>
-                </div>
-                
-                <div style={{ 
-                  border: `1px solid ${visibilityScope === 'restricted' ? '#1890ff' : '#d9d9d9'}`, 
-                  borderRadius: 6, 
-                  padding: 12,
-                  background: visibilityScope === 'restricted' ? '#e6f7ff' : 'transparent',
-                  transition: 'all 0.3s'
-                }}>
-                  <Radio value="restricted">Restringido (Seleccionar Alcance)</Radio>
-                </div>
-              </div>
+        {/* 2. Sistema (Perfil) */}
+        <div style={{ marginBottom: 32 }}>
+          <Title level={5} style={{ marginBottom: 24 }}>Sistema y Permisos</Title>
+          <Row gutter={24}>
+            <Col span={12}>
+              <Form.Item 
+                name="profileId" 
+                label="Perfil de Acceso" 
+                rules={[{ required: true }]}
+                extra="Define qué acciones puede realizar el usuario (Crear, Editar, Ver)."
+              >
+                <Select size="large" placeholder="Seleccione un perfil">
+                  <Select.OptGroup label="Sistema">
+                    {INITIAL_DATA.profiles.filter(p => p.type === 'system').map(p => (
+                      <Option key={p.id} value={p.id}>{p.name}</Option>
+                    ))}
+                  </Select.OptGroup>
+                  <Select.OptGroup label="Personalizados">
+                    {INITIAL_DATA.profiles.filter(p => p.type === 'custom').map(p => (
+                      <Option key={p.id} value={p.id}>{p.name}</Option>
+                    ))}
+                  </Select.OptGroup>
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
+        </div>
+
+        <Divider />
+
+        {/* 3. Alcance de Visibilidad (Refactorizado) */}
+        <div style={{ marginBottom: 24 }}>
+          <Title level={5} style={{ marginBottom: 16 }}>Alcance de Visibilidad</Title>
+          
+          <Form.Item name="scopeMode" style={{ marginBottom: 24 }}>
+            <Radio.Group 
+              onChange={(e) => setScopeMode(e.target.value)} 
+              value={scopeMode}
+              optionType="button"
+              buttonStyle="solid"
+            >
+              <Radio.Button value="full" style={{ padding: '0 24px' }}>
+                <Space><GlobalOutlined /> Total (Ver toda la flota)</Space>
+              </Radio.Button>
+              <Radio.Button value="custom" style={{ padding: '0 24px' }}>
+                <Space><SafetyCertificateOutlined /> Personalizado (Definir reglas)</Space>
+              </Radio.Button>
             </Radio.Group>
           </Form.Item>
 
-          {visibilityScope === 'restricted' && (
-            <Form.Item 
-              name="scopeId" 
-              label="Seleccionar Alcance"
-              rules={[{ required: true, message: 'Selecciona un alcance' }]}
-            >
-              <Select 
-                placeholder="Seleccionar alcance de visibilidad..."
-                style={{ width: '100%' }}
-              >
-                 <Option value="scope-1">Zona Norte (Acceso exclusivo)</Option>
-                 <Option value="scope-2">Flota Premium (Acceso exclusivo)</Option>
-              </Select>
-            </Form.Item>
+          {/* Conditional Logic Phrase Container */}
+          {scopeMode === 'custom' && (
+            <div style={{ 
+              background: '#fafafa', 
+              padding: 24, 
+              borderRadius: 8, 
+              border: '1px solid #f0f0f0' 
+            }}>
+              <Row gutter={24}>
+                {/* Campo 1: Inclusión */}
+                <Col span={24} style={{ marginBottom: 24 }}>
+                  <Form.Item 
+                    name="allowedTags"
+                    label={
+                      <Space>
+                        <CheckCircleOutlined style={{ color: '#52c41a' }} /> 
+                        <span style={{ fontWeight: 600 }}>Tiene permitido ver (Vínculos Activos):</span>
+                      </Space>
+                    }
+                    help="Etiquetas que definen el acceso base del usuario."
+                  >
+                    <Select 
+                      mode="multiple" 
+                      placeholder="Ej. Zona Norte, Flota Walmart..." 
+                      size="large"
+                      style={{ width: '100%' }}
+                      options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
+                      tagRender={(props) => (
+                        <Tag color="success" closable={props.closable} onClose={props.onClose} style={{ marginRight: 3 }}>
+                          {props.label}
+                        </Tag>
+                      )}
+                    />
+                  </Form.Item>
+                </Col>
+
+                {/* Campo 2: Exclusión */}
+                <Col span={24}>
+                  <Form.Item 
+                    name="deniedTags"
+                    label={
+                      <Space>
+                        <StopOutlined style={{ color: '#ff4d4f' }} /> 
+                        <span style={{ fontWeight: 600 }}>NO tiene permitido ver (Exclusiones - Prioridad Alta):</span>
+                      </Space>
+                    }
+                  >
+                    <Select 
+                      mode="multiple" 
+                      status="error"
+                      placeholder="Ej. Vehículos en Taller, Zona Riesgo..." 
+                      size="large"
+                      style={{ width: '100%' }}
+                      options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
+                      tagRender={(props) => (
+                        <Tag color="error" closable={props.closable} onClose={props.onClose} style={{ marginRight: 3 }}>
+                          {props.label}
+                        </Tag>
+                      )}
+                    />
+                  </Form.Item>
+                </Col>
+              </Row>
+              
+              <div style={{ marginTop: 16, display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+                <InfoCircleOutlined style={{ color: '#faad14', marginTop: 3 }} />
+                <Text type="secondary" style={{ fontSize: 13 }}>
+                  La restricción siempre prevalece: si un activo coincide con una etiqueta de exclusión, no será visible aunque también tenga una etiqueta permitida.
+                </Text>
+              </div>
+            </div>
           )}
         </div>
       </Form>

@@ -1,0 +1,52 @@
+Refactorización del Formulario de Usuario (Lógica de Frase)
+Objetivo: Actualizar el componente UserForm (Crear/Editar Usuario) para implementar una selección de alcances múltiple y semántica, separando permisos y restricciones para formar una "frase lógica".
+
+1. Estructura del Formulario (Ant Design):
+
+Sección Superior (Información General):
+
+Mantener los campos de texto estándar: Nombre, Correo electrónico (Grid de 2 columnas), Descripción (Textarea).
+
+Sección Media (Sistema):
+
+Selector de Perfil: Select simple (Admin, Configurador, etc.).
+
+Sección Inferior (Alcance de Visibilidad - Refactorizada):
+
+Selector de Modo: Usar un Radio.Group con estilo de tarjetas o botones segmentados:
+
+Opción A: "Total (Ver toda la flota)" (Valor por defecto).
+
+Opción B: "Personalizado (Definir reglas de acceso)".
+
+2. Lógica de "Frase Semántica" (Conditional Rendering): Si el usuario selecciona "Personalizado", renderizar un contenedor (con fondo gris claro bg-gray-50 o borde sutil) que contenga dos campos Select (mode="multiple") uno debajo del otro o lado a lado, diseñados para leerse como una sentencia:
+
+Campo 1 (Inclusión):
+
+Label: "🟢 Tiene permitido ver (Vínculos Activos):"
+
+Componente: <Select mode="multiple" placeholder="Ej. Zona Norte, Flota Walmart..." />
+
+Comportamiento: Permite seleccionar múltiples etiquetas que definen el acceso base.
+
+Campo 2 (Exclusión):
+
+Label: "🔴 NO tiene permitido ver (Exclusiones - Prioridad Alta):"
+
+Componente: <Select mode="multiple" status="error" placeholder="Ej. Vehículos en Taller, Zona Riesgo..." />
+
+Comportamiento: Permite seleccionar etiquetas que siempre ocultarán los activos, incluso si están en el campo de arriba.
+
+Nota de Ayuda: Agregar un texto pequeño entre los campos o al final: "La restricción siempre prevalece: si un activo coincide con una etiqueta de exclusión, no será visible."
+
+3. Datos y Estado:
+
+Los Selects deben alimentarse de una lista dummy de alcances/etiquetas (ej: 'Norte', 'Sur', 'Walmart', 'Mantenimiento').
+
+El objeto de usuario resultante debe guardar dos arrays separados: allowedTags: [] y deniedTags: [].
+
+4. Estética Visual:
+
+Basarse en la limpieza visual de la captura, pero reemplazando el selector único inferior por esta lógica dual.
+
+Usar iconos de Ant Design (CheckCircleOutlined para permitido, StopOutlined para negado) en los labels para reforzar la semántica visualmente.
