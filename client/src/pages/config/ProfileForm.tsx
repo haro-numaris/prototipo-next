@@ -16,47 +16,13 @@ const { CheckableTag } = Tag;
 const { Panel } = Collapse;
 const { Option, OptGroup } = Select;
 
-const PRESETS = [
-  { value: 'custom', label: 'Personalizado' },
-  { value: 'read_only', label: 'Solo lectura' },
-  { value: 'operational', label: 'Operativo' },
-  { value: 'full_access', label: 'Total' },
-];
-
-const DANGER_ACTIONS = ['delete', 'deactivate', 'exec_commands', 'authorize_exec', 'change_priority', 'toggle_active', 'export'];
-
-// Group definitions
-const GROUPS = [
-  {
-    key: 'critical',
-    title: 'Operación Crítica',
-    icon: <ThunderboltOutlined style={{ color: '#faad14' }} />,
-    modules: ['events_monitoring'],
-    description: 'Funciones de tiempo real y gestión de incidentes.'
-  },
-  {
-    key: 'assets',
-    title: 'Gestión de Activos e Inteligencia',
-    icon: <DashboardOutlined style={{ color: '#1890ff' }} />,
-    modules: ['units_devices', 'rules_zones'],
-    description: 'Configuración de flota, dispositivos y lógica de negocio.'
-  },
-  {
-    key: 'admin',
-    title: 'Administración y Reportes',
-    icon: <BarChartOutlined style={{ color: '#52c41a' }} />,
-    modules: ['users', 'reports_templates'],
-    description: 'Gestión de usuarios, auditoría y análisis de datos.'
-  }
-];
-
 const ProfileForm: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const [form] = Form.useForm();
   
   // Initialize permissions state
-  const [permissions, setPermissions] = useState<Record<string, { enabled: boolean, actions: string[], preset: string }>>({});
+  const [permissions, setPermissions] = useState<Record<string, { enabled: boolean, actions: string[] }>>({});
   const [initialPermissionsState, setInitialPermissionsState] = useState<Record<string, any>>({});
   const [changesCount, setChangesCount] = useState(0);
 
@@ -68,7 +34,6 @@ const ProfileForm: React.FC = () => {
       initialPermissions[mod.key] = {
         enabled: false,
         actions: [],
-        preset: 'custom'
       };
     });
 
@@ -83,7 +48,6 @@ const ProfileForm: React.FC = () => {
              // For demo purposes, enable some random modules if editing
              if (initialPermissions['events_monitoring']) {
                 initialPermissions['events_monitoring'].enabled = true;
-                initialPermissions['events_monitoring'].preset = 'read_only';
                 initialPermissions['events_monitoring'].actions = ['read', 'view_tags'];
              }
         }
@@ -102,40 +66,12 @@ const ProfileForm: React.FC = () => {
         if (!init) return;
         
         if (curr.enabled !== init.enabled) count++;
-        else if (curr.preset !== init.preset) count++;
         else if (curr.actions.length !== init.actions.length) count++;
         else if (!curr.actions.every((v: string) => init.actions.includes(v))) count++;
     });
     setChangesCount(count);
   }, [permissions, initialPermissionsState]);
 
-  const handlePresetChange = (moduleKey: string, preset: string, allActions: any[]) => {
-    let newActions: string[] = [];
-    
-    if (preset === 'full_access') {
-      newActions = allActions.map(a => a.value);
-    } else if (preset === 'read_only') {
-      newActions = allActions
-        .filter(a => a.value.includes('read') || a.value.includes('view') || a.label.includes('Leer') || a.label.includes('Ver'))
-        .map(a => a.value);
-    } else if (preset === 'operational') {
-       newActions = allActions
-        .filter(a => ['read', 'create', 'update', 'view_tags', 'view_notes'].includes(a.value) || a.value.includes('read') || a.value.includes('view'))
-        .map(a => a.value);
-    } else {
-        newActions = permissions[moduleKey]?.actions || [];
-    }
-
-    setPermissions(prev => ({
-      ...prev,
-      [moduleKey]: {
-        ...prev[moduleKey],
-        preset,
-        actions: newActions,
-        enabled: true
-      }
-    }));
-  };
 
   const handleActionChange = (moduleKey: string, selectedValues: string[]) => {
     setPermissions(prev => ({
@@ -143,7 +79,6 @@ const ProfileForm: React.FC = () => {
       [moduleKey]: {
         ...prev[moduleKey],
         actions: selectedValues,
-        preset: 'custom'
       }
     }));
   };
@@ -174,7 +109,7 @@ const ProfileForm: React.FC = () => {
   };
 
   const ModulePermissionRow = ({ moduleKey, label, actions }: { moduleKey: string, label: string, actions: any[] }) => {
-    const current = permissions[moduleKey] || { enabled: false, actions: [], preset: 'custom' };
+    const current = permissions[moduleKey] || { enabled: false, actions: [] };
     
     const standardActions = actions.filter(a => !DANGER_ACTIONS.includes(a.value));
     const dangerActions = actions.filter(a => DANGER_ACTIONS.includes(a.value));
@@ -203,22 +138,8 @@ const ProfileForm: React.FC = () => {
             </div>
           </Col>
 
-          {/* Column 2: Preset Selector */}
-          <Col xs={12} sm={6} md={5} lg={4}>
-             <Select
-                value={current.preset}
-                style={{ width: '100%' }}
-                onChange={(val) => handlePresetChange(moduleKey, val, actions)}
-                disabled={!current.enabled}
-                size="middle"
-                options={PRESETS}
-                variant="filled"
-                placeholder="Seleccionar..."
-            />
-          </Col>
-
-          {/* Column 3: Consolidated Actions Dropdown */}
-          <Col xs={12} sm={10} md={11} lg={13}>
+          {/* Column 2: Consolidated Actions Dropdown */}
+          <Col xs={24} sm={16} md={16} lg={17}>
              {current.enabled ? (
                  <Select
                     mode="multiple"
@@ -261,7 +182,7 @@ const ProfileForm: React.FC = () => {
   };
   
   const GovernanceCard = ({ moduleKey, label, actions }: { moduleKey: string, label: string, actions: any[] }) => {
-      const current = permissions[moduleKey] || { enabled: false, actions: [], preset: 'custom' };
+      const current = permissions[moduleKey] || { enabled: false, actions: [] };
       
       return (
           <Card 
