@@ -25,7 +25,17 @@ const ProfilesList: React.FC = () => {
       dataIndex: 'name',
       key: 'name',
       width: '20%',
-      render: (text: string) => <span style={{ fontWeight: 500 }}>{text}</span>,
+      render: (text: string, record: Profile) => (
+        <a 
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(`/usuarios/perfiles/${record.id}`);
+          }}
+          style={{ color: '#1890ff', fontWeight: 500 }}
+        >
+          {text}
+        </a>
+      ),
     },
     {
       title: 'Descripción',
@@ -65,22 +75,6 @@ const ProfilesList: React.FC = () => {
       dataIndex: 'userCount',
       key: 'userCount',
       width: '15%',
-    },
-    {
-      title: '',
-      key: 'actions',
-      width: '10%',
-      align: 'right' as const,
-      render: (_: any, record: Profile) => (
-        <Button 
-          type="text" 
-          icon={<MoreOutlined style={{ color: '#8c8c8c' }} />} 
-          onClick={(e) => {
-            e.stopPropagation();
-            navigate(`/usuarios/perfiles/${record.id}`);
-          }}
-        />
-      ),
     },
   ];
 

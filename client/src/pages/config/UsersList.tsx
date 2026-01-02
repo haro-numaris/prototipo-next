@@ -133,23 +133,7 @@ const UsersList: React.FC = () => {
       width: '15%',
       sorter: (a: User, b: User) => new Date(a.lastAccess).getTime() - new Date(b.lastAccess).getTime(),
       render: (date: string) => <span style={{ color: '#8c8c8c' }}>{new Date(date).toLocaleDateString()}</span>,
-    },
-    {
-      title: '',
-      key: 'actions',
-      width: 50,
-      align: 'center' as const,
-      render: (_: any, record: User) => (
-        <Button 
-          type="text" 
-          icon={<SettingOutlined style={{ color: '#8c8c8c' }} />} // Using Setting icon similar to slider icon in reference
-          onClick={(e) => {
-            e.stopPropagation();
-            navigate(`/usuarios/${record.id}`);
-          }}
-        />
-      ),
-    },
+    }
   ];
 
   return (
