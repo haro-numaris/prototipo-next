@@ -131,7 +131,7 @@ const MOCK_USERS: User[] = USER_NAMES.map((name, i) => {
     lastAccess: new Date(Date.now() - Math.random() * 10000000000).toISOString(),
     visibilityScope: i % 3 === 0 ? 'restricted' : 'full',
     tags: i % 3 === 0 ? ['Zona Norte', 'Flota Premium'].slice(0, Math.floor(Math.random() * 2) + 1) : [],
-    isOwner: i === 0, // First user is owner
+    isOwner: i === 1, // Set second user (active admin) as owner instead of first (inactive)
   };
 });
 
