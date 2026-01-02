@@ -77,6 +77,17 @@ const UsersModuleLayout: React.FC = () => {
   const isScopeDetail = pathParts.length === 3 && pathParts[0] === 'usuarios' && pathParts[1] === 'alcance' &&
                         !['new'].includes(pathParts[2]);
 
+  // Check if we are in Organization Settings View
+  const isOrganizationSettings = location.pathname === '/usuarios/organizacion';
+
+  // Helper for scrolling
+  const scrollToSection = (id: string) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   // Sidebar items for User Detail Context
   const detailSidebarItems: SidebarEntry[] = [
     { key: 'info', label: 'Información General', onClick: () => {} }, // Placeholder anchors
@@ -98,6 +109,12 @@ const UsersModuleLayout: React.FC = () => {
     { key: 'users', label: 'Usuarios Afectados', onClick: () => {} },
   ];
 
+  // Sidebar items for Organization Settings Context
+  const organizationSidebarItems: SidebarEntry[] = [
+    { key: 'identity', label: 'Identidad Corporativa', onClick: () => scrollToSection('identity') },
+    { key: 'risk-zone', label: 'Zona de Riesgo', onClick: () => scrollToSection('risk-zone') },
+  ];
+
   // Choose sidebar items based on context
   let currentSidebarItems = sidebarItems;
   let currentActiveKey = activeKey;
@@ -115,6 +132,10 @@ const UsersModuleLayout: React.FC = () => {
     currentSidebarItems = scopeDetailSidebarItems;
     currentActiveKey = 'info';
     sidebarTitle = 'Detalles del Alcance';
+  } else if (isOrganizationSettings) {
+    currentSidebarItems = organizationSidebarItems;
+    currentActiveKey = 'identity'; // Default active
+    sidebarTitle = 'Organización';
   }
 
   // Check if current page should be full width (no sidebar)

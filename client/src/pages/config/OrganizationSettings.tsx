@@ -91,6 +91,7 @@ const OrganizationSettings: React.FC = () => {
           
           {/* Identity Card */}
           <Card 
+            id="identity"
             title="Identidad Corporativa" 
             bordered={false} 
             style={{ marginBottom: 24 }}
@@ -163,6 +164,7 @@ const OrganizationSettings: React.FC = () => {
           {/* Risk Zone - Only for Owner */}
           {currentUser.isOwner ? (
             <Card 
+              id="risk-zone"
               title={
                 <Space>
                   <SafetyCertificateOutlined style={{ color: '#cf1322' }} />
