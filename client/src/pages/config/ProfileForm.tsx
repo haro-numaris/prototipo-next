@@ -16,6 +16,33 @@ const { CheckableTag } = Tag;
 const { Panel } = Collapse;
 const { Option, OptGroup } = Select;
 
+const DANGER_ACTIONS = ['delete', 'deactivate', 'exec_commands', 'authorize_exec', 'change_priority', 'toggle_active', 'export'];
+
+// Group definitions
+const GROUPS = [
+  {
+    key: 'critical',
+    title: 'Operación Crítica',
+    icon: <ThunderboltOutlined style={{ color: '#faad14' }} />,
+    modules: ['events_monitoring'],
+    description: 'Funciones de tiempo real y gestión de incidentes.'
+  },
+  {
+    key: 'assets',
+    title: 'Gestión de Activos e Inteligencia',
+    icon: <DashboardOutlined style={{ color: '#1890ff' }} />,
+    modules: ['units_devices', 'rules_zones'],
+    description: 'Configuración de flota, dispositivos y lógica de negocio.'
+  },
+  {
+    key: 'admin',
+    title: 'Administración y Reportes',
+    icon: <BarChartOutlined style={{ color: '#52c41a' }} />,
+    modules: ['users', 'reports_templates'],
+    description: 'Gestión de usuarios, auditoría y análisis de datos.'
+  }
+];
+
 const ProfileForm: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
