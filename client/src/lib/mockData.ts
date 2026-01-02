@@ -146,6 +146,103 @@ export const INITIAL_DATA = {
   tags: ['Zona Norte', 'Zona Sur', 'Flota Premium', 'Transporte Pesado', 'Ventas', 'Logística'],
 };
 
+export const MODULES_V2 = [
+  { 
+    key: 'users', 
+    label: 'Usuarios',
+    actions: [
+      { label: 'Leer', value: 'read' },
+      { label: 'Invitar/Crear', value: 'create' },
+      { label: 'Editar', value: 'update' },
+      { label: 'Desactivar', value: 'deactivate' },
+      { label: 'Asignar Perfil', value: 'assign_profile' },
+      { label: 'Configurar Alcance', value: 'config_scope' },
+    ]
+  },
+  { 
+    key: 'units_devices', 
+    label: 'Unidades / Dispositivos',
+    actions: [
+      { label: 'Leer', value: 'read' },
+      { label: 'Crear', value: 'create' },
+      { label: 'Editar', value: 'update' },
+      { label: 'Eliminar', value: 'delete' },
+      { label: 'Ver Etiquetas', value: 'view_tags' },
+      { label: 'Ver Notas', value: 'view_notes' },
+      { label: 'Ver Sensores', value: 'view_sensors' },
+      { label: 'Ejecutar Comandos', value: 'exec_commands' },
+    ]
+  },
+  { 
+    key: 'rules_zones', 
+    label: 'Reglas / Zonas / Domicilios',
+    actions: [
+      { label: 'Leer', value: 'read' },
+      { label: 'Crear', value: 'create' },
+      { label: 'Editar', value: 'update' },
+      { label: 'Eliminar', value: 'delete' },
+      { label: 'Activar/Desactivar', value: 'toggle_active' },
+      { label: 'Ver Etiquetas', value: 'view_tags' },
+    ]
+  },
+  { 
+    key: 'events_monitoring', 
+    label: 'Eventos / Monitoreo',
+    actions: [
+      { label: 'Leer', value: 'read' },
+      { label: 'Cambiar Estado', value: 'change_status' },
+      { label: 'Cambiar Prioridad', value: 'change_priority' },
+      { label: 'Ver Etiquetas', value: 'view_tags' },
+      { label: 'Ver Notas', value: 'view_notes' },
+    ]
+  },
+  { 
+    key: 'reports_templates', 
+    label: 'Reportes / Plantillas',
+    actions: [
+      { label: 'Leer', value: 'read' },
+      { label: 'Generar', value: 'generate' },
+      { label: 'Exportar', value: 'export' },
+      { label: 'Guardar Plantilla', value: 'save_template' },
+      { label: 'Ver Etiquetas', value: 'view_tags' },
+    ]
+  },
+];
+
+export const GOVERNANCE_MODULES = [
+  {
+    key: 'gov_tags',
+    label: 'Etiquetas',
+    actions: [
+      { label: 'Leer Catálogo', value: 'read_catalog' },
+      { label: 'Crear', value: 'create' },
+      { label: 'Editar', value: 'update' },
+      { label: 'Eliminar', value: 'delete' },
+      { label: 'Asignar', value: 'assign' },
+    ]
+  },
+  {
+    key: 'gov_commands',
+    label: 'Comandos',
+    actions: [
+      { label: 'Leer Catálogo', value: 'read_catalog' },
+      { label: 'Crear Plantilla', value: 'create_template' },
+      { label: 'Editar Plantilla', value: 'update_template' },
+      { label: 'Autorizar Ejecución', value: 'authorize_exec' },
+    ]
+  },
+  {
+    key: 'gov_notes',
+    label: 'Notas',
+    actions: [
+      { label: 'Leer Global', value: 'read_global' },
+      { label: 'Crear', value: 'create' },
+      { label: 'Editar Propias', value: 'edit_own' },
+      { label: 'Eliminar Propias', value: 'delete_own' },
+    ]
+  },
+];
+
 export const MODULES = [
   { key: 'monitoring', label: 'Monitoreo' },
   { key: 'units', label: 'Unidades' },

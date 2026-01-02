@@ -1,28 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
-  Form, Input, Button, Card, Switch, Select, Row, Col, Typography, Divider, Collapse, Checkbox, Space, Popover, Tree, message, Breadcrumb
+  Form, Input, Button, Switch, Select, Row, Col, Typography, Checkbox, Space, message, Divider
 } from 'antd';
-import { SaveOutlined, ArrowLeftOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import { SaveOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
-import { MODULES, FUNCTIONALITIES } from '../../lib/mockData';
+import { MODULES_V2, GOVERNANCE_MODULES, INITIAL_DATA } from '../../lib/mockData';
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
 
 const { Title, Text } = Typography;
-const { Option } = Select;
-const { Panel } = Collapse;
 
-const PERMISSION_LEVELS = [
-  { value: 'none', label: 'Sin acceso' },
-  { value: 'read', label: 'Solo lectura' },
-  { value: 'read_write', label: 'Leer y editar' },
-  { value: 'full', label: 'Acceso completo' },
-];
-
-const ACTIONS = [
-  { label: 'Ver', value: 'read' },
-  { label: 'Crear', value: 'create' },
-  { label: 'Editar', value: 'update' },
-  { label: 'Eliminar', value: 'delete' },
+const PRESETS = [
+  { value: 'custom', label: 'Personalizado' },
+  { value: 'read_only', label: 'Solo lectura' },
+  { value: 'full_access', label: 'Acceso total' },
 ];
 
 const ProfileForm: React.FC = () => {
@@ -30,72 +20,134 @@ const ProfileForm: React.FC = () => {
   const { id } = useParams();
   const [form] = Form.useForm();
   
-  // Mock state for permissions
-  // In a real app, this would be a map of moduleKey -> { level, specificActions }
-  const [permissions, setPermissions] = useState<Record<string, any>>({});
+  // Initialize permissions state
+  const [permissions, setPermissions] = useState<Record<string, { enabled: boolean, actions: string[], preset: string }>>({});
 
-  const handleLevelChange = (moduleKey: string, level: string) => {
-    // Auto-set checkboxes based on level
-    let actions: string[] = [];
-    if (level === 'full') actions = ['read', 'create', 'update', 'delete'];
-    else if (level === 'read_write') actions = ['read', 'create', 'update'];
-    else if (level === 'read') actions = ['read'];
+  useEffect(() => {
+    // Initialize state structure for all modules
+    const initialPermissions: Record<string, any> = {};
     
+    [...MODULES_V2, ...GOVERNANCE_MODULES].forEach(mod => {
+      initialPermissions[mod.key] = {
+        enabled: false,
+        actions: [],
+        preset: 'custom'
+      };
+    });
+
+    if (id) {
+        // Load existing profile data (mock)
+        const profile = INITIAL_DATA.profiles.find(p => p.id === id);
+        if (profile) {
+            form.setFieldsValue({
+                name: profile.name,
+                description: profile.description
+            });
+            // Here we would map real permissions to our state
+            // For now, we just simulate some random state if editing
+            // Or leave blank
+        }
+    }
+
+    setPermissions(initialPermissions);
+  }, [id, form]);
+
+  const handlePresetChange = (moduleKey: string, preset: string, allActions: any[]) => {
+    let newActions: string[] = [];
+    
+    if (preset === 'full_access') {
+      newActions = allActions.map(a => a.value);
+    } else if (preset === 'read_only') {
+      // Find actions that look like read/view
+      newActions = allActions
+        .filter(a => a.value.includes('read') || a.value.includes('view') || a.label.includes('Leer') || a.label.includes('Ver'))
+        .map(a => a.value);
+    } else {
+        // Custom - keep existing or clear? Let's keep current checks if switching to custom, 
+        // but usually switching TO custom implies we just leave it as is.
+        // If switching FROM a preset, we might want to keep the preset's values as a starting point.
+        newActions = permissions[moduleKey]?.actions || [];
+    }
+
     setPermissions(prev => ({
       ...prev,
-      [moduleKey]: { ...prev[moduleKey], level, actions }
+      [moduleKey]: {
+        ...prev[moduleKey],
+        preset,
+        actions: newActions,
+        enabled: true // Auto enable module if selecting a preset
+      }
     }));
   };
 
   const handleActionChange = (moduleKey: string, checkedValues: string[]) => {
-    // Infer level from checkboxes? Or just keep it custom.
-    // For now, simpler logic.
     setPermissions(prev => ({
       ...prev,
-      [moduleKey]: { ...prev[moduleKey], actions: checkedValues }
+      [moduleKey]: {
+        ...prev[moduleKey],
+        actions: checkedValues,
+        preset: 'custom' // Switch to custom automatically when manually checking boxes
+      }
+    }));
+  };
+
+  const toggleModule = (moduleKey: string, checked: boolean) => {
+    setPermissions(prev => ({
+      ...prev,
+      [moduleKey]: {
+        ...prev[moduleKey],
+        enabled: checked,
+        // Optional: clear actions if disabled? Or keep them? Let's keep them for UX convenience
+      }
     }));
   };
 
   const onFinish = (values: any) => {
-    console.log('Received values of form: ', values, permissions);
+    console.log('Profile saved:', values, permissions);
     message.success('Perfil guardado correctamente');
     navigate('/usuarios/perfiles');
   };
 
-  const PermissionRow = ({ moduleLabel, moduleKey }: { moduleLabel: string, moduleKey: string }) => {
-    const current = permissions[moduleKey] || { level: 'none', actions: [], enabled: false };
-    
+  const ModulePermissionRow = ({ moduleKey, label, actions }: { moduleKey: string, label: string, actions: any[] }) => {
+    const current = permissions[moduleKey] || { enabled: false, actions: [], preset: 'custom' };
+
     return (
-      <div style={{ padding: '12px 0', borderBottom: '1px solid #f0f0f0' }}>
-        <Row align="middle" gutter={16}>
-          <Col span={6}>
-            <Space>
-               <Switch 
-                size="small" 
+      <div style={{ padding: '16px 0', borderBottom: '1px solid #f0f0f0' }}>
+        <Row gutter={[16, 16]} align="middle">
+          <Col xs={24} md={8}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+              <Switch 
                 checked={current.enabled} 
-                onChange={(checked) => setPermissions(prev => ({ ...prev, [moduleKey]: { ...prev[moduleKey], enabled: checked } }))} 
+                onChange={(checked) => toggleModule(moduleKey, checked)} 
               />
-              <Text strong={current.enabled}>{moduleLabel}</Text>
-            </Space>
+              <Text strong style={{ fontSize: 15 }}>{label}</Text>
+            </div>
+            <div style={{ paddingLeft: 44 }}>
+                <Select
+                    value={current.preset}
+                    style={{ width: '100%', maxWidth: 200 }}
+                    onChange={(val) => handlePresetChange(moduleKey, val, actions)}
+                    disabled={!current.enabled}
+                    size="small"
+                    options={PRESETS}
+                />
+            </div>
           </Col>
-          <Col span={6}>
-            <Select 
-              value={current.level} 
+          <Col xs={24} md={16}>
+            <Checkbox.Group 
               style={{ width: '100%' }} 
+              value={current.actions}
+              onChange={(vals) => handleActionChange(moduleKey, vals as string[])}
               disabled={!current.enabled}
-              onChange={(val) => handleLevelChange(moduleKey, val)}
-              options={PERMISSION_LEVELS}
-            />
-          </Col>
-          <Col span={12}>
-            {current.enabled && (
-              <Checkbox.Group 
-                options={ACTIONS} 
-                value={current.actions}
-                onChange={(vals) => handleActionChange(moduleKey, vals as string[])}
-                disabled={current.level === 'none'}
-              />
-            )}
+            >
+              <Row gutter={[16, 12]}>
+                {actions.map(action => (
+                  <Col span={8} key={action.value}>
+                    <Checkbox value={action.value}>{action.label}</Checkbox>
+                  </Col>
+                ))}
+              </Row>
+            </Checkbox.Group>
           </Col>
         </Row>
       </div>
@@ -110,42 +162,58 @@ const ProfileForm: React.FC = () => {
       saveLabel="Guardar"
     >
       <Form form={form} layout="vertical" onFinish={onFinish} initialValues={{ name: '', description: '' }}>
-        <div style={{ marginBottom: 32 }}>
-          <Title level={5} style={{ marginBottom: 16, fontSize: 14, fontWeight: 700 }}>Información general</Title>
+        
+        {/* General Info */}
+        <div style={{ marginBottom: 32, background: '#fff', padding: 24, borderRadius: 8, border: '1px solid #f0f0f0' }}>
+          <Title level={5} style={{ marginBottom: 24 }}>Información General</Title>
           <Row gutter={24}>
             <Col span={12}>
               <Form.Item name="name" label="Nombre del perfil" rules={[{ required: true }]}>
-                <Input placeholder="Ej. Supervisor de Zona" />
+                <Input placeholder="Ej. Supervisor de Zona" size="large" />
               </Form.Item>
             </Col>
             <Col span={12}>
               <Form.Item name="description" label="Descripción">
-                <Input placeholder="Breve descripción del rol" />
+                <Input placeholder="Breve descripción del rol" size="large" />
               </Form.Item>
             </Col>
           </Row>
         </div>
 
-        <div>
-          <Title level={5} style={{ marginBottom: 16, fontSize: 14, fontWeight: 700 }}>Permisos por módulo</Title>
+        {/* Modules & Actions */}
+        <div style={{ marginBottom: 32, background: '#fff', padding: 24, borderRadius: 8, border: '1px solid #f0f0f0' }}>
+          <Title level={5} style={{ marginBottom: 8 }}>Permisos por Módulo</Title>
+          <Text type="secondary" style={{ display: 'block', marginBottom: 24 }}>
+            Configure el acceso granular para cada módulo del sistema.
+          </Text>
           
-          <div style={{ marginBottom: 24, background: '#fafafa', padding: 16, borderRadius: 8 }}>
-            <Title level={5} style={{ fontSize: 13, textTransform: 'uppercase', color: '#666', marginTop: 0 }}>Módulos principales</Title>
-            {MODULES.map(mod => (
-              <PermissionRow key={mod.key} moduleKey={mod.key} moduleLabel={mod.label} />
-            ))}
-          </div>
-          
-          <div style={{ background: '#fafafa', padding: 16, borderRadius: 8 }}>
-            <Title level={5} style={{ fontSize: 13, textTransform: 'uppercase', color: '#666', marginTop: 0 }}>Funcionalidades globales</Title>
-            <Text type="secondary" style={{ display: 'block', marginBottom: 16, fontSize: 12 }}>
-              Estos permisos afectan funcionalidades transversales en toda la plataforma.
-            </Text>
-            {FUNCTIONALITIES.map(func => (
-              <PermissionRow key={func.key} moduleKey={func.key} moduleLabel={func.label} />
-            ))}
-          </div>
+          {MODULES_V2.map(mod => (
+            <ModulePermissionRow 
+              key={mod.key} 
+              moduleKey={mod.key} 
+              label={mod.label} 
+              actions={mod.actions} 
+            />
+          ))}
         </div>
+
+        {/* Global Governance */}
+        <div style={{ marginBottom: 24, background: '#fff', padding: 24, borderRadius: 8, border: '1px solid #f0f0f0' }}>
+          <Title level={5} style={{ marginBottom: 8 }}>Gobierno Global</Title>
+          <Text type="secondary" style={{ display: 'block', marginBottom: 24 }}>
+            Gestión de catálogos maestros y configuraciones transversales.
+          </Text>
+          
+          {GOVERNANCE_MODULES.map(mod => (
+            <ModulePermissionRow 
+              key={mod.key} 
+              moduleKey={mod.key} 
+              label={mod.label} 
+              actions={mod.actions} 
+            />
+          ))}
+        </div>
+
       </Form>
     </ModuleFormPage>
   );
