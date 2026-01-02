@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   Typography, Card, Form, Input, Select, Button, Upload, Row, Col, Alert, Modal, message, Space, Avatar 
 } from 'antd';
@@ -12,6 +13,7 @@ const { Title, Text, Paragraph } = Typography;
 const { Option } = Select;
 
 const OrganizationSettings: React.FC = () => {
+  const navigate = useNavigate();
   const [form] = Form.useForm();
   
   // Mock current user (Owner)
@@ -83,7 +85,10 @@ const OrganizationSettings: React.FC = () => {
   return (
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
-        <ModulePageHeader title="Organización" />
+        <ModulePageHeader 
+          title="Organización" 
+          backAction={() => navigate('/usuarios')}
+        />
       </div>
 
       <div style={{ flex: 1, padding: '24px', overflowY: 'auto' }}>
