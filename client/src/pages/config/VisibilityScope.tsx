@@ -51,7 +51,9 @@ const VisibilityScope: React.FC = () => {
           >
             {record.name.charAt(0)}
           </Avatar>
-          <Text strong>{record.name}</Text>
+          <a onClick={() => navigate(`/usuarios/alcance/${record.id}`)} style={{ fontWeight: 500, color: '#1890ff' }}>
+            {record.name}
+          </a>
         </Space>
       )
     },
@@ -79,14 +81,6 @@ const VisibilityScope: React.FC = () => {
         tags.length > 0 
           ? <Space size={[0, 4]} wrap>{tags.map(tag => <Tag key={tag}>{tag}</Tag>)}</Space>
           : <Text type="secondary" style={{ fontSize: 12 }}>Sin filtros (Total)</Text>
-      )
-    },
-    {
-      title: '',
-      key: 'actions',
-      width: 50,
-      render: (_: any, record: any) => (
-        <Button type="text" icon={<EditOutlined />} onClick={() => navigate(`/usuarios/alcance/${record.id}`)} />
       )
     }
   ];
