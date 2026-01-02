@@ -2,20 +2,13 @@ import React, { useState } from 'react';
 import { Typography, Card, Button, Table, Tag, Space, Avatar } from 'antd';
 import { PlusOutlined, GlobalOutlined, StopOutlined, EditOutlined, MoreOutlined } from '@ant-design/icons';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
-import { ScopeFormDrawer } from '../../components/config/ScopeFormDrawer';
+import { ScopeFormModal } from '../../components/config/ScopeFormModal';
 
 const { Title, Paragraph, Text } = Typography;
 
 // Mock data for scopes
+// REMOVED "Organización Completa" as requested - global is default/implicit
 const MOCK_SCOPES = [
-  { 
-    id: '1', 
-    name: 'Organización Completa', 
-    description: 'Acceso total a todos los recursos sin restricciones.',
-    strategy: 'inclusive',
-    tags: [],
-    color: '#52c41a'
-  },
   { 
     id: '2', 
     name: 'Zona Norte', 
@@ -35,7 +28,7 @@ const MOCK_SCOPES = [
 ];
 
 const VisibilityScope: React.FC = () => {
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
   const [scopes] = useState(MOCK_SCOPES);
 
   const columns = [
@@ -64,8 +57,8 @@ const VisibilityScope: React.FC = () => {
       key: 'strategy',
       render: (strategy: string) => (
         strategy === 'inclusive' 
-          ? <Tag icon={<GlobalOutlined />} color="success">Abierto por defecto</Tag>
-          : <Tag icon={<StopOutlined />} color="blue">Cerrado por defecto</Tag>
+          ? <Tag icon={<GlobalOutlined />} color="success">Vincular todo (Exclusiones)</Tag>
+          : <Tag icon={<StopOutlined />} color="blue">Vincular seleccionados</Tag>
       )
     },
     {
@@ -75,7 +68,7 @@ const VisibilityScope: React.FC = () => {
       render: (tags: string[]) => (
         tags.length > 0 
           ? <Space size={[0, 4]} wrap>{tags.map(tag => <Tag key={tag}>{tag}</Tag>)}</Space>
-          : <Text type="secondary" style={{ fontSize: 12 }}>Sin filtros (Total)</Text>
+          : <Text type="secondary" style={{ fontSize: 12 }}>Sin filtros</Text>
       )
     },
     {
@@ -83,7 +76,7 @@ const VisibilityScope: React.FC = () => {
       key: 'actions',
       width: 50,
       render: () => (
-        <Button type="text" icon={<EditOutlined />} onClick={() => setDrawerOpen(true)} />
+        <Button type="text" icon={<EditOutlined />} onClick={() => setModalOpen(true)} />
       )
     }
   ];
@@ -95,7 +88,7 @@ const VisibilityScope: React.FC = () => {
           title="Alcance de visibilidad" 
           primaryAction={{
             label: 'Crear Alcance',
-            onClick: () => setDrawerOpen(true),
+            onClick: () => setModalOpen(true),
             icon: <PlusOutlined />
           }}
         />
@@ -113,9 +106,9 @@ const VisibilityScope: React.FC = () => {
         </ModulePanel>
       </div>
 
-      <ScopeFormDrawer 
-        open={drawerOpen} 
-        onClose={() => setDrawerOpen(false)} 
+      <ScopeFormModal 
+        open={modalOpen} 
+        onClose={() => setModalOpen(false)} 
       />
     </div>
   );

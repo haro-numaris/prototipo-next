@@ -110,17 +110,21 @@ const UsersList: React.FC = () => {
       key: 'scope',
       width: '15%',
       sorter: (a: User, b: User) => a.visibilityScope.localeCompare(b.visibilityScope),
-      render: (scope: string) => (
-        <span style={{ 
-          color: scope === 'full' ? '#595959' : '#faad14',
-          background: scope === 'full' ? '#f0f0f0' : '#fff7e6',
-          padding: '2px 8px',
-          borderRadius: 10,
-          fontSize: 12
-        }}>
-          {scope === 'full' ? 'Total' : 'Restringido'}
-        </span>
-      )
+      render: (scope: string) => {
+        const isGlobal = scope === 'full';
+        return (
+          <span style={{ 
+            color: isGlobal ? '#1890ff' : '#faad14',
+            background: isGlobal ? '#e6f7ff' : '#fff7e6',
+            padding: '2px 8px',
+            borderRadius: 10,
+            fontSize: 12,
+            border: `1px solid ${isGlobal ? '#91d5ff' : '#ffd591'}`
+          }}>
+            {isGlobal ? 'Global' : 'Restringido'}
+          </span>
+        );
+      }
     },
     {
       title: 'Último acceso',

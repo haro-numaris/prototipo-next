@@ -1,0 +1,61 @@
+Objetivo: Diseñar un formulario nativo de Ant Design (v5) para definir relaciones de acceso, eliminando el concepto de "Acceso Total" como un registro que deba crearse o asignarse manualmente.
+
+1. Comportamiento del Modal (Lógica de Relaciones):
+
+Tema Visual: Aplicar un tema oscuro (theme.darkAlgorithm) solo para este modal para diferenciarlo de la administración general.
+
+Estado Inicial: El formulario debe partir de la premisa de que el usuario ya tiene acceso a todo. No existe un "scope global" para seleccionar.
+
+Título: "Configurar Alcance de Visibilidad".
+
+2. Estructura del Formulario:
+
+Sección 1: Identidad:
+
+Nombre del Alcance, Nota de referencia y un ColorPicker para identificar el grupo de restricciones.
+
+Sección 2: Estrategia de Vínculo:
+
+Presentar dos Card como opciones principales:
+
+"Vincular todo excepto seleccionados" (Default): El usuario mantiene su acceso global, pero se restringen módulos o etiquetas específicas.
+
+"Vincular solo seleccionados": El usuario pierde el acceso global y solo ve lo que se defina explícitamente.
+
+Sección 3: Definición de Vínculos por Etiquetas:
+
+Un Select múltiple para elegir los módulos a restringir (Unidades, Reglas, Zonas, etc.).
+
+Generar dinámicamente filas con un Select (mode="tags") para asignar las etiquetas que filtrarán dichos módulos.
+
+3. Vínculos Directos Multimódulo (Evolución):
+
+Sustituir la sección de "Unidades específicas" por una sección de "Asignación Directa de Registros".
+
+Implementar un selector de dos niveles:
+
+Nivel 1: Seleccionar el Módulo (Unidades, Zonas, Domicilios, Dispositivos, etc.).
+
+Nivel 2: Buscar y seleccionar registros específicos de ese módulo para vincularlos directamente al usuario, independientemente de sus etiquetas.
+
+Los registros seleccionados deben listarse como Tags nativos de Ant Design debajo del selector.
+
+4. Panel de Resumen (Impacto en Tiempo Real):
+
+Sin "Preview" Externo: Eliminar cualquier enlace a vistas previas de mapas o tablas.
+
+Métricas de Alcance: Mostrar contadores que reflejen qué registros están quedando "dentro" del alcance según la configuración actual.
+
+Mensaje de Herencia: Si no hay etiquetas ni registros directos en el modo "Vincular todo", el panel debe mostrar: "Alcance: Global (El usuario hereda acceso a toda la organización)".
+
+5. Lógica de Integración con la Tabla de Usuarios:
+
+La tabla de usuarios no debe exigir un alcance para guardar.
+
+Si un usuario no tiene alcances vinculados, la columna "Alcance" debe mostrar un badge gris o azul de "Global" (implícito).
+
+Solo si se le asocia uno de estos alcances creados, el badge cambiará al nombre y color definido en el formulario.
+
+Especificaciones de Componentes:
+
+Usar Modal, Form, Segmented o Radio.Group (para la estrategia), Select con búsqueda, y Collapse para la asignación directa.
