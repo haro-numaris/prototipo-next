@@ -107,25 +107,26 @@ const OrganizationSettings: React.FC = () => {
               onFinish={handleSaveIdentity}
               form={form}
             >
-              <Row gutter={24}>
-                <Col xs={24} sm={8}>
-                  <Form.Item label="Logo de la Empresa">
+              <Row gutter={[32, 24]} align="middle">
+                <Col xs={24} sm={6} style={{ display: 'flex', justifyContent: 'center' }}>
+                  <Form.Item label="Logo de la Empresa" style={{ textAlign: 'center', width: '100%' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
                       <div style={{ 
-                        width: 120, 
-                        height: 120, 
-                        border: '1px dashed #d9d9d9', 
-                        borderRadius: 6,
+                        width: 140, 
+                        height: 140, 
+                        border: '1px solid #f0f0f0', 
+                        borderRadius: '50%',
                         display: 'flex',
                         justifyContent: 'center',
                         alignItems: 'center',
                         background: '#fafafa',
-                        overflow: 'hidden'
+                        overflow: 'hidden',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.05)'
                       }}>
                         <img 
                           src="https://via.placeholder.com/150?text=LOGO" 
                           alt="Logo" 
-                          style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.5 }} 
+                          style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.8 }} 
                         />
                       </div>
                       <Upload showUploadList={false}>
@@ -134,33 +135,40 @@ const OrganizationSettings: React.FC = () => {
                     </div>
                   </Form.Item>
                 </Col>
-                <Col xs={24} sm={16}>
-                  <Form.Item 
-                    label="Nombre de la Organización" 
-                    name="name"
-                    rules={[{ required: true, message: 'Por favor ingrese el nombre' }]}
-                  >
-                    <Input size="large" />
-                  </Form.Item>
-                  
-                  <Form.Item 
-                    label="Zona Horaria por defecto" 
-                    name="timezone"
-                    rules={[{ required: true, message: 'Por favor seleccione la zona horaria' }]}
-                  >
-                    <Select size="large">
-                      <Option value="America/Mexico_City">America/Mexico_City (GMT-6)</Option>
-                      <Option value="America/Bogota">America/Bogota (GMT-5)</Option>
-                      <Option value="America/Argentina/Buenos_Aires">America/Argentina/Buenos_Aires (GMT-3)</Option>
-                      <Option value="Europe/Madrid">Europe/Madrid (GMT+1)</Option>
-                    </Select>
-                  </Form.Item>
-
-                  <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
-                    <Button type="primary" htmlType="submit" icon={<SaveOutlined />} loading={loading}>
-                      Guardar Cambios
-                    </Button>
-                  </Form.Item>
+                
+                <Col xs={24} sm={18}>
+                  <Row gutter={24}>
+                    <Col span={24}>
+                       <Form.Item 
+                        label="Nombre de la Organización" 
+                        name="name"
+                        rules={[{ required: true, message: 'Por favor ingrese el nombre' }]}
+                      >
+                        <Input size="large" />
+                      </Form.Item>
+                    </Col>
+                    
+                    <Col span={24}>
+                      <Form.Item 
+                        label="Zona Horaria por defecto" 
+                        name="timezone"
+                        rules={[{ required: true, message: 'Por favor seleccione la zona horaria' }]}
+                      >
+                        <Select size="large">
+                          <Option value="America/Mexico_City">America/Mexico_City (GMT-6)</Option>
+                          <Option value="America/Bogota">America/Bogota (GMT-5)</Option>
+                          <Option value="America/Argentina/Buenos_Aires">America/Argentina/Buenos_Aires (GMT-3)</Option>
+                          <Option value="Europe/Madrid">Europe/Madrid (GMT+1)</Option>
+                        </Select>
+                      </Form.Item>
+                    </Col>
+                    
+                    <Col span={24} style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
+                      <Button type="primary" htmlType="submit" icon={<SaveOutlined />} loading={loading} size="large">
+                        Guardar Cambios
+                      </Button>
+                    </Col>
+                  </Row>
                 </Col>
               </Row>
             </Form>
