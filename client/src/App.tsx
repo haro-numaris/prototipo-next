@@ -24,7 +24,7 @@ function App() {
       theme={{
         token: {
           colorPrimary: '#1890ff',
-          fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+          fontFamily: '"Source Sans 3", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
           borderRadius: 6,
         },
         components: {

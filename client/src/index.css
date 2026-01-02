@@ -115,7 +115,8 @@
     @apply border-border;
   }
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    font-family: "Source Sans 3", sans-serif;
+    @apply antialiased bg-background text-foreground;
   }
 }
 
