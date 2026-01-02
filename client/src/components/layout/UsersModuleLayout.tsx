@@ -65,7 +65,7 @@ const UsersModuleLayout: React.FC = () => {
   // Simple heuristic: if path has 3 segments and last is not known keyword
   const pathParts = location.pathname.split('/').filter(Boolean);
   const isUserDetail = pathParts.length === 2 && pathParts[0] === 'usuarios' && 
-                       !['invite', 'perfiles', 'alcance'].includes(pathParts[1]);
+                       !['invite', 'perfiles', 'alcance', 'organizacion'].includes(pathParts[1]);
 
   // Check if we are in Profile Detail View
   // Path: /usuarios/perfiles/:id (but not /usuarios/perfiles or /usuarios/perfiles/new if exists)
@@ -112,7 +112,7 @@ const UsersModuleLayout: React.FC = () => {
   // Sidebar items for Organization Settings Context
   const organizationSidebarItems: SidebarEntry[] = [
     { key: 'identity', label: 'Identidad Corporativa', onClick: () => scrollToSection('identity') },
-    { key: 'risk-zone', label: 'Zona de Riesgo', onClick: () => scrollToSection('risk-zone') },
+    { key: 'risk-zone', label: 'Transferencia de Propiedad', onClick: () => scrollToSection('risk-zone') },
   ];
 
   // Choose sidebar items based on context
@@ -135,7 +135,7 @@ const UsersModuleLayout: React.FC = () => {
   } else if (isOrganizationSettings) {
     currentSidebarItems = organizationSidebarItems;
     currentActiveKey = 'identity'; // Default active
-    sidebarTitle = 'Organización';
+    sidebarTitle = 'Contenido';
   }
 
   // Check if current page should be full width (no sidebar)
