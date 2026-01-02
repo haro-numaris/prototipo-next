@@ -121,7 +121,7 @@ const ScopeDetail: React.FC = () => {
 
                         {/* Tags Section */}
                         <Title level={5}>Etiquetas Vinculadas</Title>
-                        <Card bordered={false} style={{ background: '#fafafa' }}>
+                        <Card bordered style={{ background: '#fafafa', borderColor: '#f0f0f0', boxShadow: 'none' }}>
                            {scope.tags.length > 0 ? (
                              <Space size={[8, 8]} wrap>
                                {scope.tags.map(tag => (

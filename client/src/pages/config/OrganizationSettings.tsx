@@ -98,8 +98,8 @@ const OrganizationSettings: React.FC = () => {
           <Card 
             id="identity"
             title="Identidad Corporativa" 
-            bordered={false} 
-            style={{ marginBottom: 24 }}
+            bordered 
+            style={{ marginBottom: 24, borderColor: '#f0f0f0', boxShadow: 'none' }}
           >
             <Form
               layout="vertical"
@@ -184,7 +184,7 @@ const OrganizationSettings: React.FC = () => {
                   <span style={{ color: '#cf1322' }}>Zona de Riesgo: Transferencia de Propiedad</span>
                 </Space>
               }
-              style={{ border: '1px solid #ffa39e', background: '#fff1f0' }}
+              style={{ border: '1px solid #ffa39e', background: '#fff1f0', boxShadow: 'none' }}
               headStyle={{ borderBottom: '1px solid #ffa39e', background: '#fff1f0' }}
             >
               <Row gutter={24}>

@@ -61,7 +61,7 @@ const UserDetail: React.FC = () => {
       <div style={{ flex: 1, padding: '0 24px 24px 24px', overflowY: 'auto' }}>
         <Row gutter={[24, 24]}>
           <Col span={24}>
-            <Card title="Información General" bordered={false} style={{ height: '100%' }}>
+            <Card title="Información General" bordered style={{ height: '100%', borderColor: '#f0f0f0', boxShadow: 'none' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
                   <Avatar size={80} icon={<UserOutlined />} style={{ backgroundColor: '#f0f0f0', color: '#ccc' }} />
@@ -89,7 +89,7 @@ const UserDetail: React.FC = () => {
           </Col>
 
           <Col span={24}>
-            <Card title="Perfil Asignado" bordered={false} extra={<a onClick={() => {}}>Cambiar</a>} style={{ height: '100%' }}>
+            <Card title="Perfil Asignado" bordered extra={<a onClick={() => {}}>Cambiar</a>} style={{ height: '100%', borderColor: '#f0f0f0', boxShadow: 'none' }}>
               <div style={{ padding: '0 20px' }}>
                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
                    <div>
@@ -105,9 +105,9 @@ const UserDetail: React.FC = () => {
           <Col span={24}>
             <Card 
               title="Alcance de visibilidad" 
-              bordered={false} 
+              bordered 
               extra={<Button type="link" onClick={() => setIsScopeModalOpen(true)}>Editar alcance</Button>}
-              style={{ height: '100%' }}
+              style={{ height: '100%', borderColor: '#f0f0f0', boxShadow: 'none' }}
             >
                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
