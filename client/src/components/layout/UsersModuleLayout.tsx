@@ -142,7 +142,8 @@ const UsersModuleLayout: React.FC = () => {
   // applied to creation and invite pages
   const isFullWidthPage = location.pathname.endsWith('/invite') || 
                           location.pathname.endsWith('/new') ||
-                          location.pathname.endsWith('/alcance/new');
+                          location.pathname.endsWith('/alcance/new') ||
+                          location.pathname.endsWith('/edit');
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
