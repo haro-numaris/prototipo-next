@@ -47,7 +47,7 @@ const SYSTEM_PROFILES: Profile[] = [
   {
     id: 'sys-admin',
     name: 'Administrador',
-    description: 'Control total sobre usuarios y activos. Acceso total automático.',
+    description: 'Control total sobre usuarios, activos y configuración de la cuenta. Acceso global automático.',
     type: 'system',
     status: 'active',
     userCount: 5,
@@ -57,65 +57,32 @@ const SYSTEM_PROFILES: Profile[] = [
   {
     id: 'sys-config',
     name: 'Configurador',
-    description: 'Puede crear/editar Reglas, Zonas y Alertas. No puede borrar usuarios.',
+    description: 'Gestión de la inteligencia operativa: Reglas, Geocercas y Alertas. No puede borrar usuarios.',
     type: 'system',
     status: 'active',
-    userCount: 12,
+    userCount: 8,
     permissions: [],
     createdAt: '2023-01-01T00:00:00Z',
   },
   {
     id: 'sys-operator',
     name: 'Operador',
-    description: 'Monitoreo en tiempo real, bitácora. Solo lectura en configuración.',
+    description: 'Monitoreo en tiempo real, gestión de alertas y bitácoras. Solo lectura en configuración.',
     type: 'system',
     status: 'active',
-    userCount: 42,
+    userCount: 15,
     permissions: [],
     createdAt: '2023-01-01T00:00:00Z',
   },
   {
     id: 'sys-auditor',
     name: 'Auditor',
-    description: 'Solo lectura de toda la plataforma + generar reportes.',
+    description: 'Solo lectura de toda la plataforma para cumplimiento y reportes. Sin acciones de edición.',
     type: 'system',
     status: 'active',
-    userCount: 3,
+    userCount: 2,
     permissions: [],
     createdAt: '2023-01-01T00:00:00Z',
-  },
-];
-
-const CUSTOM_PROFILES: Profile[] = [
-  {
-    id: 'cust-1',
-    name: 'Gerente de Flota',
-    description: 'Acceso a reportes y monitoreo, sin configuración de dispositivos.',
-    type: 'custom',
-    status: 'active',
-    userCount: 8,
-    permissions: [],
-    createdAt: '2023-05-10T00:00:00Z',
-  },
-  {
-    id: 'cust-2',
-    name: 'Supervisor de Turno',
-    description: 'Monitoreo y gestión de eventos básicos.',
-    type: 'custom',
-    status: 'active',
-    userCount: 15,
-    permissions: [],
-    createdAt: '2023-06-15T00:00:00Z',
-  },
-  {
-    id: 'cust-3',
-    name: 'Técnico Instalador',
-    description: 'Acceso a configuración de dispositivos únicamente.',
-    type: 'custom',
-    status: 'inactive',
-    userCount: 0,
-    permissions: [],
-    createdAt: '2023-08-20T00:00:00Z',
   },
 ];
 
@@ -136,11 +103,23 @@ const normalizeString = (str: string) => {
 
 const MOCK_USERS: User[] = USER_NAMES.map((name, i) => {
   const email = `${normalizeString(name)}@empresa.com`;
+  // Distribute users among the 4 system profiles
+  // 0-4: Admin (5 users)
+  // 5-12: Config (8 users)
+  // 13-27: Operator (15 users)
+  // 28-29: Auditor (2 users)
+  
+  let profileId = 'sys-operator'; // Default
+  if (i < 5) profileId = 'sys-admin';
+  else if (i < 13) profileId = 'sys-config';
+  else if (i < 28) profileId = 'sys-operator';
+  else profileId = 'sys-auditor';
+
   return {
     id: `user-${i + 1}`,
     name: name,
     email: email,
-    profileId: i < 5 ? 'sys-admin' : i < 10 ? 'sys-operator' : i < 15 ? 'cust-1' : 'sys-config',
+    profileId: profileId,
     status: i % 5 === 0 ? 'inactive' : i % 7 === 0 ? 'pending' : 'active',
     lastAccess: new Date(Date.now() - Math.random() * 10000000000).toISOString(),
     visibilityScope: i % 3 === 0 ? 'restricted' : 'full',
@@ -154,7 +133,7 @@ const MOCK_USERS: User[] = USER_NAMES.map((name, i) => {
 // I will not install Zustand/Redux. I'll just provide the initial data here.
 
 export const INITIAL_DATA = {
-  profiles: [...SYSTEM_PROFILES, ...CUSTOM_PROFILES],
+  profiles: [...SYSTEM_PROFILES],
   users: MOCK_USERS,
   tags: ['Zona Norte', 'Zona Sur', 'Flota Premium', 'Transporte Pesado', 'Ventas', 'Logística'],
 };
