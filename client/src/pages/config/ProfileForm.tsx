@@ -297,124 +297,98 @@ const ProfileForm: React.FC = () => {
 
   return (
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#f5f5f5' }}>
-        {/* Sticky Header with Counter */}
-        <div style={{ padding: '16px 24px', background: '#fff', borderBottom: '1px solid #f0f0f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
-            <div>
-                 <Title level={4} style={{ margin: 0 }}>{id ? 'Editar perfil' : 'Crear perfil'}</Title>
-                 {changesCount > 0 && (
-                     <Tag color="orange" style={{ marginTop: 4 }}>Has modificado {changesCount} permisos</Tag>
-                 )}
-            </div>
-             <Space>
-                 <Button onClick={() => navigate('/usuarios/perfiles')}>Cancelar</Button>
-             </Space>
-        </div>
-
-      <div style={{ flex: 1, overflowY: 'auto', padding: '24px' }}>
-        <Form form={form} layout="vertical" onFinish={onFinish} initialValues={{ name: '', description: '' }}>
-            
-            {/* General Info */}
-            <Card bordered style={{ marginBottom: 24, boxShadow: 'none', borderColor: '#f0f0f0' }}>
-            <Title level={5} style={{ marginBottom: 24 }}>Información General</Title>
-            <Row gutter={24}>
-                <Col span={12}>
-                <Form.Item name="name" label="Nombre del perfil" rules={[{ required: true }]}>
-                    <Input placeholder="Ej. Supervisor de Zona" size="large" />
-                </Form.Item>
-                </Col>
-                <Col span={12}>
-                <Form.Item name="description" label="Descripción">
-                    <Input placeholder="Breve descripción del rol" size="large" />
-                </Form.Item>
-                </Col>
-            </Row>
-            </Card>
-
-            {/* Module Groups with Collapse */}
-            <div style={{ marginBottom: 24 }}>
-                <Collapse 
-                    defaultActiveKey={['critical', 'assets', 'admin']}
-                    expandIcon={({ isActive }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
-                    style={{ background: 'transparent', border: 'none' }}
-                >
-                    {GROUPS.map(group => (
-                        <Panel 
-                            key={group.key} 
-                            header={
-                                <Space>
-                                    {group.icon} 
-                                    <Text strong>{group.title}</Text>
-                                    <Text type="secondary" style={{ fontSize: 12, fontWeight: 400 }}> - {group.description}</Text>
-                                </Space>
-                            }
-                            style={{ 
-                                marginBottom: 16, 
-                                background: '#fff', 
-                                borderRadius: 8, 
-                                border: '1px solid #f0f0f0',
-                                overflow: 'hidden'
-                            }}
-                        >
-                            <div style={{ margin: '-16px' }}> {/* Counteract Panel padding */}
-                                {group.modules.map(modKey => {
-                                    const mod = MODULES_V2.find(m => m.key === modKey);
-                                    if (!mod) return null;
-                                    return (
-                                        <ModulePermissionRow 
-                                            key={mod.key} 
-                                            moduleKey={mod.key} 
-                                            label={mod.label} 
-                                            actions={mod.actions} 
-                                        />
-                                    );
-                                })}
-                            </div>
-                        </Panel>
-                    ))}
-                </Collapse>
-            </div>
-
-            {/* Global Governance */}
-            <div style={{ marginBottom: 80 }}> {/* Bottom padding for sticky footer */}
-                <Title level={5} style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <SafetyCertificateOutlined /> Gobierno Global
-                </Title>
-                <Row gutter={[16, 16]}>
-                    {GOVERNANCE_MODULES.map(mod => (
-                        <Col xs={24} md={8} key={mod.key}>
-                            <GovernanceCard 
-                                moduleKey={mod.key} 
-                                label={mod.label} 
-                                actions={mod.actions} 
-                            />
-                        </Col>
-                    ))}
+        {/* ModuleFormPage handles the standard header now */}
+        <ModuleFormPage
+          title={id ? 'Editar perfil' : 'Crear perfil'}
+          onCancel={() => navigate('/usuarios/perfiles')}
+          onSave={() => form.submit()}
+          saveLabel="Guardar"
+          secondaryTitle={changesCount > 0 && (
+            <Tag color="orange" style={{ marginLeft: 8 }}>Has modificado {changesCount} permisos</Tag>
+          )}
+        >
+          <Form form={form} layout="vertical" onFinish={onFinish} initialValues={{ name: '', description: '' }}>
+              
+              {/* General Info */}
+              <div style={{ marginBottom: 24 }}>
+                <Title level={5} style={{ marginBottom: 24 }}>Información General</Title>
+                <Row gutter={24}>
+                    <Col span={12}>
+                    <Form.Item name="name" label="Nombre del perfil" rules={[{ required: true }]}>
+                        <Input placeholder="Ej. Supervisor de Zona" size="large" />
+                    </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                    <Form.Item name="description" label="Descripción">
+                        <Input placeholder="Breve descripción del rol" size="large" />
+                    </Form.Item>
+                    </Col>
                 </Row>
-            </div>
-        </Form>
-      </div>
-      
-      {/* Sticky Footer */}
-      <div style={{ 
-          position: 'sticky', 
-          bottom: 0, 
-          left: 0, 
-          right: 0, 
-          background: '#fff', 
-          borderTop: '1px solid #e8e8e8', 
-          padding: '16px 24px', 
-          display: 'flex', 
-          justifyContent: 'flex-end',
-          boxShadow: '0 -2px 10px rgba(0,0,0,0.05)',
-          zIndex: 100
-      }}>
-          <Space>
-              <Button size="large" onClick={() => navigate('/usuarios/perfiles')}>Cancelar</Button>
-              <Button type="primary" size="large" icon={<SaveOutlined />} onClick={() => form.submit()}>
-                  Guardar Cambios
-              </Button>
-          </Space>
-      </div>
+              </div>
+
+              {/* Module Groups with Collapse */}
+              <div style={{ marginBottom: 24 }}>
+                  <Collapse 
+                      defaultActiveKey={['critical', 'assets', 'admin']}
+                      expandIcon={({ isActive }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
+                      style={{ background: 'transparent', border: 'none' }}
+                  >
+                      {GROUPS.map(group => (
+                          <Panel 
+                              key={group.key} 
+                              header={
+                                  <Space>
+                                      {group.icon} 
+                                      <Text strong>{group.title}</Text>
+                                      <Text type="secondary" style={{ fontSize: 12, fontWeight: 400 }}> - {group.description}</Text>
+                                  </Space>
+                              }
+                              style={{ 
+                                  marginBottom: 16, 
+                                  background: '#fff', 
+                                  borderRadius: 8, 
+                                  border: '1px solid #f0f0f0',
+                                  overflow: 'hidden'
+                              }}
+                          >
+                              <div style={{ margin: '-16px' }}> {/* Counteract Panel padding */}
+                                  {group.modules.map(modKey => {
+                                      const mod = MODULES_V2.find(m => m.key === modKey);
+                                      if (!mod) return null;
+                                      return (
+                                          <ModulePermissionRow 
+                                              key={mod.key} 
+                                              moduleKey={mod.key} 
+                                              label={mod.label} 
+                                              actions={mod.actions} 
+                                          />
+                                      );
+                                  })}
+                              </div>
+                          </Panel>
+                      ))}
+                  </Collapse>
+              </div>
+
+              {/* Global Governance */}
+              <div style={{ marginBottom: 24 }}>
+                  <Title level={5} style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <SafetyCertificateOutlined /> Gobierno Global
+                  </Title>
+                  <Row gutter={[16, 16]}>
+                      {GOVERNANCE_MODULES.map(mod => (
+                          <Col xs={24} md={8} key={mod.key}>
+                              <GovernanceCard 
+                                  moduleKey={mod.key} 
+                                  label={mod.label} 
+                                  actions={mod.actions} 
+                              />
+                          </Col>
+                      ))}
+                  </Row>
+              </div>
+          </Form>
+        </ModuleFormPage>
     </div>
   );
 };
