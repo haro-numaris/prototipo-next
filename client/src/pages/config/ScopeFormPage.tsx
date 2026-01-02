@@ -244,7 +244,7 @@ const ScopeFormPage: React.FC = () => {
             expandIconPosition="end"
             items={[{
               key: '1',
-              label: <Space><PlusOutlined /> Asignación Directa de Registros</Space>,
+              label: <Space style={{ color: '#1890ff', fontSize: 15, fontWeight: 500 }}><PlusOutlined /> Asignación Directa de Registros</Space>,
               children: (
                 <Card style={{ background: '#fafafa', borderColor: '#f0f0f0' }} size="small">
                   <Row gutter={16} style={{ marginBottom: 16 }}>
