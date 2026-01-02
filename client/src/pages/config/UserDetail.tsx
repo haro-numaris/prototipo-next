@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { 
-  Typography, Breadcrumb, Button, Card, Row, Col, Avatar, Tag, Modal, Radio, Select, Space, message, Dropdown, MenuProps 
+  Typography, Breadcrumb, Button, Card, Row, Col, Avatar, Tag, Modal, Radio, Select, Space, message, Dropdown, MenuProps, Tooltip 
 } from 'antd';
 import { 
-  EditOutlined, StopOutlined, UserOutlined, GlobalOutlined, InfoCircleOutlined, ArrowLeftOutlined, MoreOutlined, DeleteOutlined 
+  EditOutlined, StopOutlined, UserOutlined, GlobalOutlined, InfoCircleOutlined, ArrowLeftOutlined, MoreOutlined, DeleteOutlined, WarningOutlined 
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { INITIAL_DATA } from '../../lib/mockData';
@@ -191,14 +191,19 @@ const UserDetail: React.FC = () => {
 
            {/* Linked Scopes */}
            <div>
-               <Text strong style={{ display: 'block', marginBottom: 8 }}>Alcances Vinculados</Text>
+               <Space align="center" style={{ marginBottom: 8 }}>
+                  <Text strong>Alcances Vinculados</Text>
+                  <Tooltip title="Los Vínculos definen qué puedes ver. Las Restricciones bloquean recursos específicos y siempre tienen prioridad sobre los vínculos.">
+                    <InfoCircleOutlined style={{ color: '#1890ff', cursor: 'help' }} />
+                  </Tooltip>
+               </Space>
+               
                <Select 
                  mode="multiple"
                  style={{ width: '100%' }}
                  placeholder="Seleccionar alcances..."
                  value={selectedScopes}
                  onChange={setSelectedScopes}
-                 options={INITIAL_DATA.scopes.map(s => ({ label: s.name, value: s.name }))}
                  tagRender={(props) => {
                      const scope = INITIAL_DATA.scopes.find(s => s.name === props.value);
                      const isExclusion = scope?.strategy === 'exclusion';
@@ -215,7 +220,67 @@ const UserDetail: React.FC = () => {
                          </Tag>
                      );
                  }}
-               />
+               >
+                 <Select.OptGroup 
+                    label={
+                        <Space>
+                            <GlobalOutlined style={{ color: '#52c41a' }} />
+                            <span>Vínculos de Acceso (Permisivos)</span>
+                        </Space>
+                    }
+                 >
+                    {INITIAL_DATA.scopes
+                        .filter(s => s.strategy === 'inclusion')
+                        .map(s => (
+                            <Select.Option key={s.name} value={s.name}>
+                                {s.name}
+                            </Select.Option>
+                        ))
+                    }
+                 </Select.OptGroup>
+                 <Select.OptGroup 
+                    label={
+                        <Space>
+                            <StopOutlined style={{ color: '#ff4d4f' }} />
+                            <span>Restricciones de Acceso (Exclusivos)</span>
+                        </Space>
+                    }
+                 >
+                    {INITIAL_DATA.scopes
+                        .filter(s => s.strategy === 'exclusion')
+                        .map(s => (
+                            <Select.Option key={s.name} value={s.name}>
+                                {s.name}
+                            </Select.Option>
+                        ))
+                    }
+                 </Select.OptGroup>
+               </Select>
+               
+               {/* Contradiction Warning */}
+               {(() => {
+                   const hasInclusion = selectedScopes.some(s => {
+                       const scope = INITIAL_DATA.scopes.find(sc => sc.name === s);
+                       return scope?.strategy === 'inclusion';
+                   });
+                   const hasExclusion = selectedScopes.some(s => {
+                       const scope = INITIAL_DATA.scopes.find(sc => sc.name === s);
+                       return scope?.strategy === 'exclusion';
+                   });
+
+                   if (hasInclusion && hasExclusion) {
+                       return (
+                           <div style={{ marginTop: 8 }}>
+                               <Text type="warning" style={{ fontSize: 12 }}>
+                                   <WarningOutlined style={{ marginRight: 4 }} />
+                                   Nota: Las restricciones de acceso prevalecen sobre los vínculos seleccionados.
+                               </Text>
+                           </div>
+                       );
+                   }
+                   return null;
+               })()}
+
                <Text type="secondary" style={{ fontSize: 12, marginTop: 4, display: 'block' }}>
                    La naturaleza del alcance (Permitir/Ocultar) está definida en la configuración del alcance.
                </Text>
