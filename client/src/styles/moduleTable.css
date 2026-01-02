@@ -135,3 +135,21 @@
 .module-table a:hover {
   text-decoration: underline !important;
 }
+
+/* Hide measurement row that sometimes appears empty */
+.module-table .ant-table-measure-row,
+.module-table tr.ant-table-measure-row {
+  visibility: collapse !important;
+  height: 0 !important;
+  line-height: 0 !important;
+  font-size: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  display: none !important; /* Force hide */
+}
+
+.module-table .ant-table-measure-row td {
+  padding: 0 !important;
+  height: 0 !important;
+  border: none !important;
+}
