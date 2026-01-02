@@ -1,0 +1,46 @@
+Este es el prompt final y refinado para Replit. Está diseñado para que la IA procese la estructura de navegación, la lógica de herencia de datos y el motor de reglas de visibilidad que definimos.
+
+Prompt para Replit: Sistema de Gestión de Usuarios y Alcance "Next V1"
+Objetivo: Desarrollar un módulo de administración en React con Ant Design (v5) que implemente el modelo ReBAC de "Acceso Abierto por Defecto" y un Layout dinámico basado en las capturas proporcionadas.
+
+1. Motor de Alcance de Visibilidad (Lógica ReBAC):
+
+Prioridad de Restricción: Implementar un evaluador donde la Exclusión siempre tiene prioridad sobre la Inclusión. Si un activo tiene una etiqueta marcada como "Ocultar", el registro no se muestra, incluso si tiene otra etiqueta marcada como "Permitir".
+
+Estado Open-First: Si un usuario no tiene alcances asignados, el sistema devuelve todos los registros (Acceso Total).
+
+Herencia desde Unidades: Configurar que los módulos de Eventos, Dispositivos y Reportes filtren sus datos basándose estrictamente en si la Unidad (Nodo Raíz) vinculada está dentro del alcance del usuario.
+
+2. Navegación y Layout Dinámico:
+
+Sidebar de Doble Estado:
+
+Modo Configuración (General): Menú con Usuarios, Perfiles y Alcances.
+
+Modo Contenido (Detalle): Al hacer clic en un registro, el sidebar debe cambiar para mostrar: "Información General", "Historial", "Notas", "Etiquetas".
+
+Header de Registro: Implementar en el detalle un botón de "Back" (<ArrowLeftOutlined />), el nombre del registro como título, y un botón de elipsis (...) que contenga la opción "Eliminar" en un Dropdown.
+
+3. Vistas y Tablas de Administración:
+
+Tabla de Usuarios: Columnas para Avatar, Nombre, Email, Perfil (Admin, Configurador, Operador, Auditor) y un Badge de "Alcance" (Total o Restringido).
+
+Tabla de Perfiles: Basada en la matriz de permisos Modulo:Acción. Incluir columna de "Usuarios Asignados" y botón "Ver Permisos".
+
+Vista de Alcances: Galería de tarjetas que resumen las etiquetas vinculadas.
+
+4. Modal de Configuración de Alcance (Dark Mode):
+
+Implementar el diseño visual oscuro para el modal de alcances.
+
+Incluir las dos Cards interactivas para el "Tipo de Vínculo":
+
+Permitir seleccionados: (Solo ve registros con etiquetas X).
+
+Ocultar seleccionados: (Ve todo excepto registros con etiquetas X).
+
+5. Requerimientos Técnicos:
+
+Usar componentes nativos de Ant Design: Layout, Menu, Table, Modal, Dropdown, Avatar.
+
+Generar un set de datos dummy de 10 unidades con etiquetas mixtas (ej. 'Walmart', 'Riesgo', 'Flota Norte') para probar que la restricción oculta registros correctamente.

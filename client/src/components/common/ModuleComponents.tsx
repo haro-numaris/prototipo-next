@@ -1,6 +1,6 @@
 import React, { ReactNode, useState } from 'react';
 import { Layout, Typography, Button, Space, Input, Select } from 'antd';
-import { SearchOutlined, DownOutlined, RightOutlined } from '@ant-design/icons';
+import { SearchOutlined, DownOutlined, RightOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 import '../../styles/moduleTable.css'; // Import the CSS we just created
 
 const { Title } = Typography;
@@ -145,11 +145,13 @@ interface ModulePageHeaderProps {
     onClick: () => void;
     icon?: ReactNode;
   };
+  backAction?: () => void;
+  extraAction?: ReactNode;
   searchBar?: ReactNode;
   children?: ReactNode; // For filters row
 }
 
-export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, primaryAction, searchBar, children }) => {
+export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, primaryAction, backAction, extraAction, searchBar, children }) => {
   return (
     <div style={{ marginBottom: 20 }}>
       {/* White Header Panel for Title and Action */}
@@ -168,7 +170,17 @@ export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, prima
         top: 0, 
         zIndex: 99
       }}>
-        <Title level={4} style={{ margin: 0, fontWeight: 600 }}>{title}</Title>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          {backAction && (
+            <Button 
+              type="text" 
+              icon={<ArrowLeftOutlined />} 
+              onClick={backAction} 
+              style={{ fontSize: 16, marginRight: -8 }}
+            />
+          )}
+          <Title level={4} style={{ margin: 0, fontWeight: 600 }}>{title}</Title>
+        </div>
         
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           {searchBar}
@@ -189,6 +201,7 @@ export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, prima
               {primaryAction.label}
             </Button>
           )}
+          {extraAction}
         </div>
       </div>
       

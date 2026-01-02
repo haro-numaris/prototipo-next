@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { 
-  Typography, Breadcrumb, Button, Card, Row, Col, Avatar, Tag, Modal, Radio, Select, Space, message 
+  Typography, Breadcrumb, Button, Card, Row, Col, Avatar, Tag, Modal, Radio, Select, Space, message, Dropdown, MenuProps 
 } from 'antd';
 import { 
-  EditOutlined, StopOutlined, UserOutlined, GlobalOutlined, InfoCircleOutlined 
+  EditOutlined, StopOutlined, UserOutlined, GlobalOutlined, InfoCircleOutlined, ArrowLeftOutlined, MoreOutlined, DeleteOutlined 
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { INITIAL_DATA } from '../../lib/mockData';
+import { ModulePageHeader } from '../../components/common/ModuleComponents';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -27,87 +28,103 @@ const UserDetail: React.FC = () => {
     setIsScopeModalOpen(false);
   };
 
-  return (
-    <div style={{ padding: 24, maxWidth: 1200, margin: '0 auto' }}>
-      <Breadcrumb items={[
-        { title: <a onClick={() => navigate('/config/usuarios')}>Usuarios</a> },
-        { title: user.name },
-      ]} style={{ marginBottom: 16 }} />
+  const moreItems: MenuProps['items'] = [
+    {
+      key: 'delete',
+      label: 'Eliminar',
+      danger: true,
+      icon: <DeleteOutlined />,
+      onClick: () => {
+        message.success('Usuario eliminado');
+        navigate('/usuarios');
+      }
+    }
+  ];
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <Space size="middle">
-          <Avatar size={64} icon={<UserOutlined />} />
-          <div>
-            <Title level={3} style={{ margin: 0 }}>{user.name}</Title>
-            <Text type="secondary">{user.email}</Text>
-          </div>
-        </Space>
-        <Space>
-           <Button danger icon={<StopOutlined />}>Desactivar</Button>
-           <Button icon={<EditOutlined />}>Editar</Button>
-        </Space>
+  return (
+    <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ padding: '24px 24px 0 24px' }}>
+        <ModulePageHeader 
+          title={user.name} 
+          backAction={() => navigate('/usuarios')}
+          extraAction={
+            <Space>
+              <Button icon={<EditOutlined />}>Editar</Button>
+              <Dropdown menu={{ items: moreItems }} placement="bottomRight" arrow>
+                <Button icon={<MoreOutlined />} />
+              </Dropdown>
+            </Space>
+          }
+        />
       </div>
 
-      <Row gutter={[24, 24]}>
-        <Col xs={24} md={8}>
-          <Card title="Información General" bordered={false} style={{ height: '100%' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div>
-                <Text type="secondary">Estado</Text>
-                <div><Tag color={user.status === 'active' ? 'green' : 'default'}>{user.status.toUpperCase()}</Tag></div>
+      <div style={{ flex: 1, padding: '0 24px 24px 24px', overflowY: 'auto' }}>
+        <Row gutter={[24, 24]}>
+          <Col xs={24} md={8}>
+            <Card title="Información General" bordered={false} style={{ height: '100%' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <div style={{ textAlign: 'center', marginBottom: 16 }}>
+                  <Avatar size={80} icon={<UserOutlined />} style={{ backgroundColor: '#f0f0f0', color: '#ccc' }} />
+                </div>
+                <div>
+                  <Text type="secondary">Email</Text>
+                  <div>{user.email}</div>
+                </div>
+                <div>
+                  <Text type="secondary">Estado</Text>
+                  <div><Tag color={user.status === 'active' ? 'success' : 'default'}>{user.status.toUpperCase()}</Tag></div>
+                </div>
+                <div>
+                  <Text type="secondary">Último acceso</Text>
+                  <div>{new Date(user.lastAccess).toLocaleString()}</div>
+                </div>
+                <div>
+                  <Text type="secondary">ID Usuario</Text>
+                  <div style={{ fontFamily: 'monospace', color: '#888' }}>{user.id}</div>
+                </div>
               </div>
-              <div>
-                <Text type="secondary">Último acceso</Text>
-                <div>{new Date(user.lastAccess).toLocaleString()}</div>
-              </div>
-              <div>
-                <Text type="secondary">ID Usuario</Text>
-                <div style={{ fontFamily: 'monospace' }}>{user.id}</div>
-              </div>
-            </div>
-          </Card>
-        </Col>
+            </Card>
+          </Col>
 
-        <Col xs={24} md={8}>
-          <Card title="Perfil Asignado" bordered={false} extra={<a href="#">Cambiar</a>} style={{ height: '100%' }}>
-            <div style={{ textAlign: 'center', padding: 20 }}>
-               <Title level={4}>{profile?.name}</Title>
-               <Text type="secondary">{profile?.description}</Text>
-               <div style={{ marginTop: 16 }}>
-                 <Button onClick={() => navigate(`/config/perfiles/${profile?.id}`)}>Ver permisos del perfil</Button>
-               </div>
-            </div>
-          </Card>
-        </Col>
+          <Col xs={24} md={8}>
+            <Card title="Perfil Asignado" bordered={false} extra={<a onClick={() => {}}>Cambiar</a>} style={{ height: '100%' }}>
+              <div style={{ textAlign: 'center', padding: 20 }}>
+                 <Title level={4} style={{ marginTop: 0 }}>{profile?.name}</Title>
+                 <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>{profile?.description}</Text>
+                 <Button onClick={() => navigate(`/usuarios/perfiles/${profile?.id}`)}>Ver permisos del perfil</Button>
+              </div>
+            </Card>
+          </Col>
 
-        <Col xs={24} md={8}>
-          <Card 
-            title="Alcance de visibilidad" 
-            bordered={false} 
-            extra={<Button type="link" onClick={() => setIsScopeModalOpen(true)}>Editar alcance</Button>}
-            style={{ height: '100%' }}
-          >
-             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-               <GlobalOutlined style={{ fontSize: 24, color: '#1890ff' }} />
-               <div>
-                 <Text strong style={{ display: 'block' }}>
-                   {user.visibilityScope === 'full' ? 'Acceso total' : 'Acceso restringido'}
-                 </Text>
-                 <Text type="secondary" style={{ fontSize: 12 }}>
-                   {user.visibilityScope === 'full' ? '0 excepciones' : `${user.tags.length} etiquetas`}
-                 </Text>
+          <Col xs={24} md={8}>
+            <Card 
+              title="Alcance de visibilidad" 
+              bordered={false} 
+              extra={<Button type="link" onClick={() => setIsScopeModalOpen(true)}>Editar alcance</Button>}
+              style={{ height: '100%' }}
+            >
+               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+                 <GlobalOutlined style={{ fontSize: 24, color: user.visibilityScope === 'full' ? '#1890ff' : '#faad14' }} />
+                 <div>
+                   <Text strong style={{ display: 'block' }}>
+                     {user.visibilityScope === 'full' ? 'Acceso Global' : 'Acceso Restringido'}
+                   </Text>
+                   <Text type="secondary" style={{ fontSize: 12 }}>
+                     {user.visibilityScope === 'full' ? 'Open-First (Sin restricciones)' : `${user.tags.length} etiquetas vinculadas`}
+                   </Text>
+                 </div>
                </div>
-             </div>
-             <div style={{ background: '#fafafa', padding: 12, borderRadius: 6 }}>
-               {user.visibilityScope === 'full' ? (
-                 <Text type="secondary"><InfoCircleOutlined /> El usuario puede ver todas las unidades y dispositivos de la organización.</Text>
-               ) : (
-                 <Text type="secondary"><InfoCircleOutlined /> El usuario solo puede ver los recursos etiquetados con: {user.tags.join(', ') || 'Nada'}</Text>
-               )}
-             </div>
-          </Card>
-        </Col>
-      </Row>
+               <div style={{ background: '#fafafa', padding: 12, borderRadius: 6 }}>
+                 {user.visibilityScope === 'full' ? (
+                   <Text type="secondary" style={{ fontSize: 13 }}><InfoCircleOutlined /> El usuario hereda acceso a toda la organización por defecto.</Text>
+                 ) : (
+                   <Text type="secondary" style={{ fontSize: 13 }}><InfoCircleOutlined /> El usuario solo puede ver los recursos etiquetados con: {user.tags.join(', ') || 'Nada'}</Text>
+                 )}
+               </div>
+            </Card>
+          </Col>
+        </Row>
+      </div>
 
       {/* Scope Modal */}
       <Modal
@@ -121,7 +138,7 @@ const UserDetail: React.FC = () => {
            <Radio.Group onChange={(e) => setScopeMode(e.target.value)} value={scopeMode} style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 24 }}>
              <Radio value="full">
                <Space direction="vertical" size={0}>
-                 <Text strong>Vincular todo excepto seleccionados (Recomendado)</Text>
+                 <Text strong>Vincular todo excepto seleccionados (Default)</Text>
                  <Text type="secondary" style={{ fontSize: 12 }}>Acceso abierto por defecto. Usa etiquetas para restringir recursos específicos.</Text>
                </Space>
              </Radio>

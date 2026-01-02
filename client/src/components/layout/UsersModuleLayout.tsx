@@ -61,10 +61,30 @@ const UsersModuleLayout: React.FC = () => {
     (item.key !== '/usuarios' && item.key !== '/config' && location.pathname.startsWith(item.key))
   )?.key || '/usuarios';
 
+  // Check if we are in Detail View (e.g. /usuarios/:id where id is not "invite", "alcance", "perfiles", etc.)
+  // Simple heuristic: if path has 3 segments and last is not known keyword
+  const pathParts = location.pathname.split('/').filter(Boolean);
+  const isUserDetail = pathParts.length === 2 && pathParts[0] === 'usuarios' && 
+                       !['invite', 'perfiles', 'alcance'].includes(pathParts[1]);
+
+  // Sidebar items for User Detail Context
+  const detailSidebarItems: SidebarEntry[] = [
+    { key: 'info', label: 'Información General', onClick: () => {} }, // Placeholder anchors
+    { key: 'history', label: 'Historial', onClick: () => {} },
+    { key: 'notes', label: 'Notas', onClick: () => {} },
+    { key: 'tags', label: 'Etiquetas', onClick: () => {} },
+  ];
+
+  // Choose sidebar items based on context
+  const currentSidebarItems = isUserDetail ? detailSidebarItems : sidebarItems;
+  const currentActiveKey = isUserDetail ? 'info' : activeKey;
+  const sidebarTitle = isUserDetail ? 'Detalles del Usuario' : 'Configuración';
+
   // Check if current page should be full width (no sidebar)
   // applied to creation and invite pages
   const isFullWidthPage = location.pathname.endsWith('/invite') || 
-                          location.pathname.endsWith('/new');
+                          location.pathname.endsWith('/new') ||
+                          location.pathname.endsWith('/alcance/new');
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -73,9 +93,9 @@ const UsersModuleLayout: React.FC = () => {
       <Layout style={{ marginTop: 64 }}>
         {!isFullWidthPage && (
           <ModuleSidebar 
-            title="Configuración" 
-            items={sidebarItems} 
-            activeKey={activeKey} 
+            title={sidebarTitle} 
+            items={currentSidebarItems} 
+            activeKey={currentActiveKey} 
           />
         )}
         
