@@ -20,13 +20,25 @@ const UserDetail: React.FC = () => {
   const profile = INITIAL_DATA.profiles.find(p => p.id === user.profileId);
   
   const [isScopeModalOpen, setIsScopeModalOpen] = useState(false);
-  const [scopeMode, setScopeMode] = useState<'full' | 'restricted'>(user.visibilityScope);
-  const [selectedTags, setSelectedTags] = useState<string[]>(user.tags);
+  const [selectedAllowedScopes, setSelectedAllowedScopes] = useState<string[]>([]);
+  const [selectedDeniedScopes, setSelectedDeniedScopes] = useState<string[]>([]);
+  
+  // Initialize state from user data (mocking the split for now)
+  useState(() => {
+      // In a real app, we'd parse user permissions/scopes here
+      // For this mock, we'll just leave them empty to show the default "Full Access" state first
+      // or if user has restricted scope, maybe pre-fill some
+      if (user.visibilityScope === 'restricted') {
+          setSelectedAllowedScopes(['Zona Norte']); 
+      }
+  });
 
   const handleSaveScope = () => {
     message.success('Alcance de visibilidad actualizado');
     setIsScopeModalOpen(false);
   };
+
+  const hasNoScopes = selectedAllowedScopes.length === 0 && selectedDeniedScopes.length === 0;
 
   const moreItems: MenuProps['items'] = [
     {
@@ -141,42 +153,69 @@ const UserDetail: React.FC = () => {
         onOk={handleSaveScope}
         onCancel={() => setIsScopeModalOpen(false)}
         width={600}
+        okText="Guardar"
+        cancelText="Cancelar"
       >
-        <div style={{ padding: '12px 0' }}>
-           <Radio.Group onChange={(e) => setScopeMode(e.target.value)} value={scopeMode} style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 24 }}>
-             <Radio value="full">
-               <Space direction="vertical" size={0}>
-                 <Text strong>Vincular todo excepto seleccionados (Default)</Text>
-                 <Text type="secondary" style={{ fontSize: 12 }}>Acceso abierto por defecto. Usa etiquetas para restringir recursos específicos.</Text>
-               </Space>
-             </Radio>
-             <Radio value="restricted">
-               <Space direction="vertical" size={0}>
-                 <Text strong>Vincular solo seleccionados</Text>
-                 <Text type="secondary" style={{ fontSize: 12 }}>Acceso cerrado por defecto. Solo verá lo explícitamente seleccionado.</Text>
-               </Space>
-             </Radio>
-           </Radio.Group>
+        <div style={{ padding: '12px 0', display: 'flex', flexDirection: 'column', gap: 24 }}>
+           
+           {/* Default Full Access State */}
+           {hasNoScopes && (
+               <div style={{ background: '#e6f7ff', padding: 16, borderRadius: 6, border: '1px solid #91d5ff' }}>
+                   <Space align="start">
+                       <InfoCircleOutlined style={{ color: '#1890ff', fontSize: 16, marginTop: 4 }} />
+                       <div>
+                           <Text strong style={{ color: '#1890ff' }}>Acceso Total</Text>
+                           <Text style={{ display: 'block', fontSize: 13, color: 'rgba(0,0,0,0.65)' }}>
+                               Actualmente este usuario puede ver todos los recursos de la organización porque no tiene restricciones aplicadas.
+                           </Text>
+                       </div>
+                   </Space>
+               </div>
+           )}
 
-           <Text strong style={{ display: 'block', marginBottom: 8 }}>Etiquetas</Text>
-           <Select 
-             mode="multiple"
-             style={{ width: '100%' }}
-             placeholder="Seleccionar etiquetas..."
-             value={selectedTags}
-             onChange={setSelectedTags}
-             options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
-           />
-
-           <div style={{ marginTop: 24, padding: 12, background: '#e6f7ff', border: '1px solid #91d5ff', borderRadius: 4 }}>
-             <InfoCircleOutlined style={{ color: '#1890ff', marginRight: 8 }} />
-             <Text>
-               {scopeMode === 'full' 
-                 ? `El usuario tendrá acceso a TODO, excepto a recursos con las etiquetas: ${selectedTags.join(', ') || 'Ninguna'}`
-                 : `El usuario SOLO tendrá acceso a recursos con las etiquetas: ${selectedTags.join(', ') || 'Ninguna'}`
-               }
-             </Text>
+           {/* Allowed Scopes */}
+           <div>
+               <Text strong style={{ display: 'block', marginBottom: 8 }}>Tiene permitido ver (Vínculos):</Text>
+               <Select 
+                 mode="multiple"
+                 style={{ width: '100%' }}
+                 placeholder="Seleccionar alcances permitidos..."
+                 value={selectedAllowedScopes}
+                 onChange={setSelectedAllowedScopes}
+                 options={INITIAL_DATA.scopes.map(s => ({ label: s.name, value: s.name }))}
+                 tagRender={(props) => (
+                     <Tag color="blue" closable={props.closable} onClose={props.onClose} style={{ marginRight: 3 }}>
+                         {props.label}
+                     </Tag>
+                 )}
+               />
+               <Text type="secondary" style={{ fontSize: 12, marginTop: 4, display: 'block' }}>
+                   Define el subconjunto base de lo que el usuario puede visualizar.
+               </Text>
            </div>
+
+           {/* Denied Scopes */}
+           <div>
+               <Text strong style={{ display: 'block', marginBottom: 8 }}>No tiene permitido ver (Exclusiones):</Text>
+               <Select 
+                 mode="multiple"
+                 status="error"
+                 style={{ width: '100%' }}
+                 placeholder="Seleccionar alcances restringidos..."
+                 value={selectedDeniedScopes}
+                 onChange={setSelectedDeniedScopes}
+                 options={INITIAL_DATA.scopes.map(s => ({ label: s.name, value: s.name }))}
+                 tagRender={(props) => (
+                     <Tag color="error" closable={props.closable} onClose={props.onClose} style={{ marginRight: 3 }}>
+                         {props.label}
+                     </Tag>
+                 )}
+               />
+               <Text type="secondary" style={{ fontSize: 12, marginTop: 4, display: 'block' }}>
+                   Etiquetas que bloquean la visibilidad. Esta selección siempre tiene prioridad.
+               </Text>
+           </div>
+
         </div>
       </Modal>
     </div>

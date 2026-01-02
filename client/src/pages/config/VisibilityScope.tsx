@@ -3,40 +3,13 @@ import { Typography, Button, Table, Tag, Space, Avatar } from 'antd';
 import { PlusOutlined, GlobalOutlined, StopOutlined, EditOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
+import { INITIAL_DATA } from '../../lib/mockData';
 
 const { Text } = Typography;
 
-// Mock data for scopes
-const MOCK_SCOPES = [
-  { 
-    id: '2', 
-    name: 'Zona Norte', 
-    description: 'Limitado a unidades y operaciones en la región norte.',
-    strategy: 'inclusion',
-    tags: ['Zona Norte'],
-    color: '#1890ff'
-  },
-  { 
-    id: '3', 
-    name: 'Flota Premium', 
-    description: 'Acceso exclusivo a vehículos de gama alta.',
-    strategy: 'inclusion',
-    tags: ['Flota Premium'],
-    color: '#722ed1'
-  },
-  {
-    id: '4',
-    name: 'Sin Ventas',
-    description: 'Acceso global excepto departamento de ventas.',
-    strategy: 'exclusion',
-    tags: ['Ventas'],
-    color: '#faad14'
-  }
-];
-
 const VisibilityScope: React.FC = () => {
   const navigate = useNavigate();
-  const [scopes] = useState(MOCK_SCOPES);
+  const [scopes] = useState(INITIAL_DATA.scopes);
 
   const columns = [
     {

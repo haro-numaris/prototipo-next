@@ -140,10 +140,38 @@ const MOCK_USERS: User[] = USER_NAMES.map((name, i) => {
 // or use a simple custom hook/store. Since the requirement says "Estado local con hooks (useState/useMemo)", 
 // I will not install Zustand/Redux. I'll just provide the initial data here.
 
+export const SCOPES = [
+  { 
+    id: '2', 
+    name: 'Zona Norte', 
+    description: 'Limitado a unidades y operaciones en la región norte.',
+    strategy: 'inclusion',
+    tags: ['Zona Norte'],
+    color: '#1890ff'
+  },
+  { 
+    id: '3', 
+    name: 'Flota Premium', 
+    description: 'Acceso exclusivo a vehículos de gama alta.',
+    strategy: 'inclusion',
+    tags: ['Flota Premium'],
+    color: '#722ed1'
+  },
+  {
+    id: '4',
+    name: 'Sin Ventas',
+    description: 'Acceso global excepto departamento de ventas.',
+    strategy: 'exclusion',
+    tags: ['Ventas'],
+    color: '#faad14'
+  }
+];
+
 export const INITIAL_DATA = {
   profiles: [...SYSTEM_PROFILES],
   users: MOCK_USERS,
   tags: ['Zona Norte', 'Zona Sur', 'Flota Premium', 'Transporte Pesado', 'Ventas', 'Logística'],
+  scopes: SCOPES
 };
 
 export const MODULES_V2 = [
