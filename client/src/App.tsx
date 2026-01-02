@@ -13,6 +13,7 @@ import UserDetail from '@/pages/config/UserDetail';
 import UserInvite from '@/pages/config/UserInvite';
 import VisibilityScope from '@/pages/config/VisibilityScope';
 import ScopeFormPage from '@/pages/config/ScopeFormPage';
+import ScopeDetail from '@/pages/config/ScopeDetail';
 import ReportsList from '@/pages/reports/ReportsList'; // Import new page
 import NotFound from "@/pages/not-found";
 import { Toaster } from "@/components/ui/toaster";
@@ -67,6 +68,7 @@ function App() {
              
              <Route path="alcance" element={<VisibilityScope />} />
              <Route path="alcance/new" element={<ScopeFormPage />} />
+             <Route path="alcance/:id" element={<ScopeDetail />} />
           </Route>
 
           {/* Legacy/Config routes */}

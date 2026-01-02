@@ -72,6 +72,11 @@ const UsersModuleLayout: React.FC = () => {
   const isProfileDetail = pathParts.length === 3 && pathParts[0] === 'usuarios' && pathParts[1] === 'perfiles' &&
                           !['new'].includes(pathParts[2]);
 
+  // Check if we are in Scope Detail View
+  // Path: /usuarios/alcance/:id
+  const isScopeDetail = pathParts.length === 3 && pathParts[0] === 'usuarios' && pathParts[1] === 'alcance' &&
+                        !['new'].includes(pathParts[2]);
+
   // Sidebar items for User Detail Context
   const detailSidebarItems: SidebarEntry[] = [
     { key: 'info', label: 'Información General', onClick: () => {} }, // Placeholder anchors
@@ -87,6 +92,12 @@ const UsersModuleLayout: React.FC = () => {
     { key: 'users', label: 'Usuarios Asignados', onClick: () => {} },
   ];
 
+  // Sidebar items for Scope Detail Context
+  const scopeDetailSidebarItems: SidebarEntry[] = [
+    { key: 'info', label: 'Configuración', onClick: () => {} },
+    { key: 'users', label: 'Usuarios Afectados', onClick: () => {} },
+  ];
+
   // Choose sidebar items based on context
   let currentSidebarItems = sidebarItems;
   let currentActiveKey = activeKey;
@@ -100,6 +111,10 @@ const UsersModuleLayout: React.FC = () => {
     currentSidebarItems = profileDetailSidebarItems;
     currentActiveKey = 'info';
     sidebarTitle = 'Detalles del Perfil';
+  } else if (isScopeDetail) {
+    currentSidebarItems = scopeDetailSidebarItems;
+    currentActiveKey = 'info';
+    sidebarTitle = 'Detalles del Alcance';
   }
 
   // Check if current page should be full width (no sidebar)

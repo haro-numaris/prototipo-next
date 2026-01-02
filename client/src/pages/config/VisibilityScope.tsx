@@ -82,8 +82,8 @@ const VisibilityScope: React.FC = () => {
       title: '',
       key: 'actions',
       width: 50,
-      render: () => (
-        <Button type="text" icon={<EditOutlined />} onClick={() => {}} />
+      render: (_: any, record: any) => (
+        <Button type="text" icon={<EditOutlined />} onClick={() => navigate(`/usuarios/alcance/${record.id}`)} />
       )
     }
   ];
