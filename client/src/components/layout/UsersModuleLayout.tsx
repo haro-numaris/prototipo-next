@@ -17,9 +17,9 @@ const UsersModuleLayout: React.FC = () => {
       onClick: () => {} // Placeholder
     },
     { 
-      key: '/config/organization', 
+      key: '/usuarios/organizacion', 
       label: 'Organización', 
-      onClick: () => {} // Placeholder
+      onClick: () => navigate('/usuarios/organizacion')
     },
     {
       key: 'group-users',

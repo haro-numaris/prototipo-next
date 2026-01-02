@@ -15,6 +15,7 @@ import VisibilityScope from '@/pages/config/VisibilityScope';
 import ScopeFormPage from '@/pages/config/ScopeFormPage';
 import ScopeDetail from '@/pages/config/ScopeDetail';
 import ReportsList from '@/pages/reports/ReportsList'; // Import new page
+import OrganizationSettings from '@/pages/config/OrganizationSettings';
 import NotFound from "@/pages/not-found";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -69,6 +70,9 @@ function App() {
              <Route path="alcance" element={<VisibilityScope />} />
              <Route path="alcance/new" element={<ScopeFormPage />} />
              <Route path="alcance/:id" element={<ScopeDetail />} />
+             
+             {/* Organization Settings */}
+             <Route path="organizacion" element={<OrganizationSettings />} />
           </Route>
 
           {/* Legacy/Config routes */}
