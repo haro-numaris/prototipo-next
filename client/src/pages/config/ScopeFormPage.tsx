@@ -39,7 +39,9 @@ const MOCK_RECORDS = {
 const ScopeFormPage: React.FC = () => {
   const navigate = useNavigate();
   const [form] = Form.useForm();
-  const [strategy, setStrategy] = useState<'inclusive' | 'exclusive'>('inclusive');
+  // 'inclusion' = Permitir seleccionados (Whitelist)
+  // 'exclusion' = Ocultar seleccionados (Blacklist)
+  const [strategy, setStrategy] = useState<'inclusion' | 'exclusion'>('inclusion');
   const [selectedModules, setSelectedModules] = useState<string[]>([]);
   const [directLinkModule, setDirectLinkModule] = useState<string | null>(null);
 
@@ -51,32 +53,78 @@ const ScopeFormPage: React.FC = () => {
     });
   };
 
-  const StrategyCard = ({ type, title, description, icon }: any) => {
+  const StrategyCard = ({ type, title, description, icon, activeColor, borderColor }: any) => {
     const isSelected = strategy === type;
+    const isActiveInclusion = isSelected && type === 'inclusion';
+    const isActiveExclusion = isSelected && type === 'exclusion';
+
+    // Styles based on the screenshot provided
+    let cardStyle: React.CSSProperties = {
+      cursor: 'pointer',
+      transition: 'all 0.3s',
+      borderWidth: 1,
+      height: '100%',
+    };
+
+    if (isActiveInclusion) {
+      // Green style for Inclusion
+      cardStyle = {
+        ...cardStyle,
+        borderColor: '#52c41a', // Antd green
+        backgroundColor: 'rgba(82, 196, 26, 0.05)',
+      };
+    } else if (isActiveExclusion) {
+      // Dark/Grey style for Exclusion
+      cardStyle = {
+        ...cardStyle,
+        borderColor: '#d9d9d9', // Standard border
+        backgroundColor: '#1f1f1f', // Dark bg from screenshot? Or just dark grey?
+        // The screenshot showed a dark card. Let's try to match the "clean" aesthetic but distinct.
+        // Actually the user said "Sustituir el modal por una vista completa... diseño limpio, fondos claros".
+        // But the screenshot shows dark cards. I will adapt the "Ocultar" one to look like a "Negative/Restriction" state.
+        // Let's stick to a clean UI interpretation of the screenshot:
+        // Inclusion: Green
+        // Exclusion: Neutral/Grey or Red/Warning?
+        // Screenshot showed: Right card (Ocultar) was dark with white text. Left (Permitir) was green outline.
+        // I will use a neutral dark grey for Exclusion to match the "Ocultar" concept.
+        borderColor: '#434343',
+        backgroundColor: '#262626',
+      };
+    } else {
+      // Inactive state
+      cardStyle = {
+        ...cardStyle,
+        borderColor: '#f0f0f0',
+        backgroundColor: '#fafafa',
+        opacity: 0.6
+      };
+    }
+
+    // Text colors
+    const titleColor = isActiveInclusion ? '#52c41a' : (isActiveExclusion ? '#fff' : '#595959');
+    const descColor = isActiveInclusion ? '#52c41a' : (isActiveExclusion ? 'rgba(255,255,255,0.65)' : '#8c8c8c');
+    const iconColor = titleColor;
+
     return (
       <Card 
-        hoverable 
+        hoverable={!isSelected}
         onClick={() => setStrategy(type)}
-        style={{ 
-          borderColor: isSelected ? '#1890ff' : '#d9d9d9',
-          backgroundColor: isSelected ? '#e6f7ff' : '#fff',
-          cursor: 'pointer',
-          transition: 'all 0.3s'
-        }}
-        bodyStyle={{ padding: 16 }}
+        style={cardStyle}
+        bodyStyle={{ padding: 20, height: '100%' }}
       >
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16 }}>
           <div style={{ 
             fontSize: 24, 
-            color: isSelected ? '#1890ff' : '#8c8c8c' 
+            color: iconColor,
+            marginTop: 4
           }}>
             {icon}
           </div>
           <div>
-            <Text strong style={{ color: isSelected ? '#1890ff' : '#333', display: 'block' }}>
-              {title} {isSelected && <CheckCircleFilled />}
+            <Text strong style={{ color: titleColor, display: 'block', fontSize: 16, marginBottom: 8 }}>
+              {title}
             </Text>
-            <Text type="secondary" style={{ fontSize: 12 }}>{description}</Text>
+            <Text style={{ color: descColor, fontSize: 14, lineHeight: 1.5 }}>{description}</Text>
           </div>
         </div>
       </Card>
@@ -120,20 +168,20 @@ const ScopeFormPage: React.FC = () => {
         {/* 2. Estrategia de Vínculo */}
         <div style={{ marginBottom: 32 }}>
           <Title level={5} style={{ marginBottom: 16 }}>Estrategia de Acceso</Title>
-          <Row gutter={16}>
+          <Row gutter={16} style={{ alignItems: 'stretch' }}>
             <Col span={12}>
               <StrategyCard 
-                type="inclusive"
-                title="Vincular todo excepto seleccionados"
-                description="El usuario mantiene su acceso global, pero se restringen módulos o etiquetas específicas."
-                icon={<GlobalOutlined />}
+                type="inclusion"
+                title="Permitir seleccionados"
+                description="Solo verán los registros que coincidan con las etiquetas configuradas"
+                icon={<CheckCircleFilled />}
               />
             </Col>
             <Col span={12}>
               <StrategyCard 
-                type="exclusive"
-                title="Vincular solo seleccionados"
-                description="El usuario pierde el acceso global y solo ve lo que se defina explícitamente."
+                type="exclusion"
+                title="Ocultar seleccionados"
+                description="Acceso total excepto los registros con etiquetas configuradas"
                 icon={<StopOutlined />}
               />
             </Col>
@@ -236,24 +284,24 @@ const ScopeFormPage: React.FC = () => {
       
       {/* 5. Panel de Impacto (Footer) */}
       <div style={{ 
-        background: '#f6ffed', 
+        background: strategy === 'inclusion' ? '#f6ffed' : '#fff1f0', 
         padding: 16, 
         borderRadius: 8,
-        border: '1px solid #b7eb8f',
+        border: `1px solid ${strategy === 'inclusion' ? '#b7eb8f' : '#ffa39e'}`,
         marginTop: 24
       }}>
         <Title level={5} style={{ fontSize: 14, margin: 0, marginBottom: 8 }}>Resumen de Alcance</Title>
-        {strategy === 'inclusive' && selectedModules.length === 0 ? (
+        {strategy === 'exclusion' && selectedModules.length === 0 ? (
           <Text type="success" strong><GlobalOutlined /> Alcance: Global (El usuario hereda acceso a toda la organización)</Text>
         ) : (
           <Space direction="vertical" size="small" style={{ width: '100%' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <Text type="secondary">Unidades visibles:</Text>
-              <Text strong>12 de 50</Text>
+              <Text strong>{strategy === 'inclusion' ? '12 de 50' : '45 de 50'}</Text>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <Text type="secondary">Zonas visibles:</Text>
-              <Text strong>5 de 20</Text>
+              <Text strong>{strategy === 'inclusion' ? '5 de 20' : '18 de 20'}</Text>
             </div>
           </Space>
         )}

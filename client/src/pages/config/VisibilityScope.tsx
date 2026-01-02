@@ -12,7 +12,7 @@ const MOCK_SCOPES = [
     id: '2', 
     name: 'Zona Norte', 
     description: 'Limitado a unidades y operaciones en la región norte.',
-    strategy: 'exclusive',
+    strategy: 'inclusion',
     tags: ['Zona Norte'],
     color: '#1890ff'
   },
@@ -20,9 +20,17 @@ const MOCK_SCOPES = [
     id: '3', 
     name: 'Flota Premium', 
     description: 'Acceso exclusivo a vehículos de gama alta.',
-    strategy: 'exclusive',
+    strategy: 'inclusion',
     tags: ['Flota Premium'],
     color: '#722ed1'
+  },
+  {
+    id: '4',
+    name: 'Sin Ventas',
+    description: 'Acceso global excepto departamento de ventas.',
+    strategy: 'exclusion',
+    tags: ['Ventas'],
+    color: '#faad14'
   }
 ];
 
@@ -55,9 +63,9 @@ const VisibilityScope: React.FC = () => {
       dataIndex: 'strategy',
       key: 'strategy',
       render: (strategy: string) => (
-        strategy === 'inclusive' 
-          ? <Tag icon={<GlobalOutlined />} color="success">Abierto por defecto</Tag>
-          : <Tag icon={<StopOutlined />} color="blue">Cerrado por defecto</Tag>
+        strategy === 'inclusion' 
+          ? <Tag icon={<GlobalOutlined />} color="success">Inclusión (Permitir)</Tag>
+          : <Tag icon={<StopOutlined />} color="default">Exclusión (Ocultar)</Tag>
       )
     },
     {
