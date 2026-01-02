@@ -61,11 +61,16 @@ const UsersModuleLayout: React.FC = () => {
     (item.key !== '/usuarios' && item.key !== '/config' && location.pathname.startsWith(item.key))
   )?.key || '/usuarios';
 
-  // Check if we are in Detail View (e.g. /usuarios/:id where id is not "invite", "alcance", "perfiles", etc.)
+  // Check if we are in User Detail View
   // Simple heuristic: if path has 3 segments and last is not known keyword
   const pathParts = location.pathname.split('/').filter(Boolean);
   const isUserDetail = pathParts.length === 2 && pathParts[0] === 'usuarios' && 
                        !['invite', 'perfiles', 'alcance'].includes(pathParts[1]);
+
+  // Check if we are in Profile Detail View
+  // Path: /usuarios/perfiles/:id (but not /usuarios/perfiles or /usuarios/perfiles/new if exists)
+  const isProfileDetail = pathParts.length === 3 && pathParts[0] === 'usuarios' && pathParts[1] === 'perfiles' &&
+                          !['new'].includes(pathParts[2]);
 
   // Sidebar items for User Detail Context
   const detailSidebarItems: SidebarEntry[] = [
@@ -75,10 +80,27 @@ const UsersModuleLayout: React.FC = () => {
     { key: 'tags', label: 'Etiquetas', onClick: () => {} },
   ];
 
+  // Sidebar items for Profile Detail Context
+  const profileDetailSidebarItems: SidebarEntry[] = [
+    { key: 'info', label: 'General', onClick: () => {} },
+    { key: 'permissions', label: 'Permisos', onClick: () => {} },
+    { key: 'users', label: 'Usuarios Asignados', onClick: () => {} },
+  ];
+
   // Choose sidebar items based on context
-  const currentSidebarItems = isUserDetail ? detailSidebarItems : sidebarItems;
-  const currentActiveKey = isUserDetail ? 'info' : activeKey;
-  const sidebarTitle = isUserDetail ? 'Detalles del Usuario' : 'Configuración';
+  let currentSidebarItems = sidebarItems;
+  let currentActiveKey = activeKey;
+  let sidebarTitle = 'Configuración';
+
+  if (isUserDetail) {
+    currentSidebarItems = detailSidebarItems;
+    currentActiveKey = 'info';
+    sidebarTitle = 'Detalles del Usuario';
+  } else if (isProfileDetail) {
+    currentSidebarItems = profileDetailSidebarItems;
+    currentActiveKey = 'info';
+    sidebarTitle = 'Detalles del Perfil';
+  }
 
   // Check if current page should be full width (no sidebar)
   // applied to creation and invite pages
