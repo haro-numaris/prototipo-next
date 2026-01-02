@@ -60,66 +60,74 @@ const UserDetail: React.FC = () => {
 
       <div style={{ flex: 1, padding: '0 24px 24px 24px', overflowY: 'auto' }}>
         <Row gutter={[24, 24]}>
-          <Col xs={24} md={8}>
+          <Col span={24}>
             <Card title="Información General" bordered={false} style={{ height: '100%' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                <div style={{ textAlign: 'center', marginBottom: 16 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
                   <Avatar size={80} icon={<UserOutlined />} style={{ backgroundColor: '#f0f0f0', color: '#ccc' }} />
-                </div>
-                <div>
-                  <Text type="secondary">Email</Text>
-                  <div>{user.email}</div>
-                </div>
-                <div>
-                  <Text type="secondary">Estado</Text>
-                  <div><Tag color={user.status === 'active' ? 'success' : 'default'}>{user.status.toUpperCase()}</Tag></div>
-                </div>
-                <div>
-                  <Text type="secondary">Último acceso</Text>
-                  <div>{new Date(user.lastAccess).toLocaleString()}</div>
-                </div>
-                <div>
-                  <Text type="secondary">ID Usuario</Text>
-                  <div style={{ fontFamily: 'monospace', color: '#888' }}>{user.id}</div>
+                  <div style={{ flex: 1, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 16 }}>
+                    <div>
+                      <Text type="secondary">Email</Text>
+                      <div>{user.email}</div>
+                    </div>
+                    <div>
+                      <Text type="secondary">Estado</Text>
+                      <div><Tag color={user.status === 'active' ? 'success' : 'default'}>{user.status.toUpperCase()}</Tag></div>
+                    </div>
+                    <div>
+                      <Text type="secondary">Último acceso</Text>
+                      <div>{new Date(user.lastAccess).toLocaleString()}</div>
+                    </div>
+                    <div>
+                      <Text type="secondary">ID Usuario</Text>
+                      <div style={{ fontFamily: 'monospace', color: '#888' }}>{user.id}</div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </Card>
           </Col>
 
-          <Col xs={24} md={8}>
+          <Col span={24}>
             <Card title="Perfil Asignado" bordered={false} extra={<a onClick={() => {}}>Cambiar</a>} style={{ height: '100%' }}>
-              <div style={{ textAlign: 'center', padding: 20 }}>
-                 <Title level={4} style={{ marginTop: 0 }}>{profile?.name}</Title>
-                 <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>{profile?.description}</Text>
-                 <Button onClick={() => navigate(`/usuarios/perfiles/${profile?.id}`)}>Ver permisos del perfil</Button>
+              <div style={{ padding: '0 20px' }}>
+                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
+                   <div>
+                     <Title level={4} style={{ marginTop: 0 }}>{profile?.name}</Title>
+                     <Text type="secondary" style={{ display: 'block' }}>{profile?.description}</Text>
+                   </div>
+                   <Button onClick={() => navigate(`/usuarios/perfiles/${profile?.id}`)}>Ver permisos del perfil</Button>
+                 </div>
               </div>
             </Card>
           </Col>
 
-          <Col xs={24} md={8}>
+          <Col span={24}>
             <Card 
               title="Alcance de visibilidad" 
               bordered={false} 
               extra={<Button type="link" onClick={() => setIsScopeModalOpen(true)}>Editar alcance</Button>}
               style={{ height: '100%' }}
             >
-               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-                 <GlobalOutlined style={{ fontSize: 24, color: user.visibilityScope === 'full' ? '#1890ff' : '#faad14' }} />
-                 <div>
-                   <Text strong style={{ display: 'block' }}>
-                     {user.visibilityScope === 'full' ? 'Acceso Global' : 'Acceso Restringido'}
-                   </Text>
-                   <Text type="secondary" style={{ fontSize: 12 }}>
-                     {user.visibilityScope === 'full' ? 'Open-First (Sin restricciones)' : `${user.tags.length} etiquetas vinculadas`}
-                   </Text>
+               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                   <GlobalOutlined style={{ fontSize: 24, color: user.visibilityScope === 'full' ? '#1890ff' : '#faad14' }} />
+                   <div>
+                     <Text strong style={{ display: 'block' }}>
+                       {user.visibilityScope === 'full' ? 'Acceso Global' : 'Acceso Restringido'}
+                     </Text>
+                     <Text type="secondary" style={{ fontSize: 12 }}>
+                       {user.visibilityScope === 'full' ? 'Open-First (Sin restricciones)' : `${user.tags.length} etiquetas vinculadas`}
+                     </Text>
+                   </div>
                  </div>
-               </div>
-               <div style={{ background: '#fafafa', padding: 12, borderRadius: 6 }}>
-                 {user.visibilityScope === 'full' ? (
-                   <Text type="secondary" style={{ fontSize: 13 }}><InfoCircleOutlined /> El usuario hereda acceso a toda la organización por defecto.</Text>
-                 ) : (
-                   <Text type="secondary" style={{ fontSize: 13 }}><InfoCircleOutlined /> El usuario solo puede ver los recursos etiquetados con: {user.tags.join(', ') || 'Nada'}</Text>
-                 )}
+                 <div style={{ background: '#fafafa', padding: 12, borderRadius: 6 }}>
+                   {user.visibilityScope === 'full' ? (
+                     <Text type="secondary" style={{ fontSize: 13 }}><InfoCircleOutlined /> El usuario hereda acceso a toda la organización por defecto.</Text>
+                   ) : (
+                     <Text type="secondary" style={{ fontSize: 13 }}><InfoCircleOutlined /> El usuario solo puede ver los recursos etiquetados con: {user.tags.join(', ') || 'Nada'}</Text>
+                   )}
+                 </div>
                </div>
             </Card>
           </Col>

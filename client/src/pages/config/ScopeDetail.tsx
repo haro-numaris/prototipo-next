@@ -89,8 +89,8 @@ const ScopeDetail: React.FC = () => {
               label: 'Configuración General',
               children: (
                 <div style={{ paddingTop: 16 }}>
-                   <Row gutter={24}>
-                     <Col xs={24} md={16}>
+                   <Row gutter={[24, 24]}>
+                     <Col span={24}>
                         {/* Strategy Card */}
                         <div style={{ 
                           background: scope.strategy === 'inclusion' ? '#f6ffed' : '#fff1f0', 
@@ -121,7 +121,7 @@ const ScopeDetail: React.FC = () => {
 
                         {/* Tags Section */}
                         <Title level={5}>Etiquetas Vinculadas</Title>
-                        <Card bordered={false} style={{ background: '#fafafa', marginBottom: 24 }}>
+                        <Card bordered={false} style={{ background: '#fafafa' }}>
                            {scope.tags.length > 0 ? (
                              <Space size={[8, 8]} wrap>
                                {scope.tags.map(tag => (
@@ -140,8 +140,8 @@ const ScopeDetail: React.FC = () => {
                         </Card>
                      </Col>
 
-                     <Col xs={24} md={8}>
-                        <div style={{ background: '#fff', padding: 24, borderRadius: 8, border: '1px solid #f0f0f0', marginBottom: 24 }}>
+                     <Col span={24}>
+                        <div style={{ background: '#fff', padding: 24, borderRadius: 8, border: '1px solid #f0f0f0' }}>
                           <Title level={5}>Metadatos</Title>
                           <Space direction="vertical" size="middle" style={{ width: '100%' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>

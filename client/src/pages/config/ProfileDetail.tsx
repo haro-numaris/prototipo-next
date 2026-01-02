@@ -74,9 +74,9 @@ const ProfileDetail: React.FC = () => {
               label: 'Información General',
               children: (
                 <div style={{ paddingTop: 16 }}>
-                   <Row gutter={24}>
-                     <Col xs={24} md={12}>
-                        <div style={{ background: '#fff', padding: 24, borderRadius: 8, border: '1px solid #f0f0f0', marginBottom: 24 }}>
+                   <Row gutter={[24, 24]}>
+                     <Col span={24}>
+                        <div style={{ background: '#fff', padding: 24, borderRadius: 8, border: '1px solid #f0f0f0' }}>
                           <Title level={5}>Resumen</Title>
                           <Space direction="vertical" size="middle" style={{ width: '100%' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -98,7 +98,7 @@ const ProfileDetail: React.FC = () => {
                           </Space>
                         </div>
                      </Col>
-                     <Col xs={24} md={12}>
+                     <Col span={24}>
                        <Title level={5}>Permisos por Módulo</Title>
                        {MODULES.slice(0, 5).map(m => (
                          <PermissionCard key={m.key} label={m.label} level="Acceso completo" />
