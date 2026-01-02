@@ -100,12 +100,38 @@ const ProfileForm: React.FC = () => {
   }, [permissions, initialPermissionsState]);
 
 
+
   const handleActionChange = (moduleKey: string, selectedValues: string[]) => {
+    let newActions = [...selectedValues];
+    const module = MODULES_V2.find(m => m.key === moduleKey) || GOVERNANCE_MODULES.find(m => m.key === moduleKey);
+    
+    // Determine the "read" permission key (usually 'read', 'read_catalog', or 'read_global')
+    let readKey = 'read';
+    if (module) {
+        if (module.actions.some(a => a.value === 'read')) readKey = 'read';
+        else if (module.actions.some(a => a.value === 'read_catalog')) readKey = 'read_catalog';
+        else if (module.actions.some(a => a.value === 'read_global')) readKey = 'read_global';
+    }
+
+    // Rule 1 & 2: If any action is selected, force 'read'
+    // If user tries to remove 'read' but has other actions, put it back
+    if (newActions.length > 0 && !newActions.includes(readKey)) {
+        newActions = [readKey, ...newActions];
+        message.info('El permiso de lectura es necesario para realizar otras acciones.');
+    }
+    
+    // Rule: Sort so read is always first (for UI consistency)
+    if (newActions.includes(readKey)) {
+        newActions = [readKey, ...newActions.filter(a => a !== readKey)];
+    }
+
     setPermissions(prev => ({
       ...prev,
       [moduleKey]: {
         ...prev[moduleKey],
-        actions: selectedValues,
+        actions: newActions,
+        // If actions exist, module must be enabled
+        enabled: newActions.length > 0 ? true : prev[moduleKey]?.enabled
       }
     }));
   };
@@ -120,14 +146,29 @@ const ProfileForm: React.FC = () => {
   };
 
   const toggleModule = (moduleKey: string, checked: boolean) => {
+    const module = MODULES_V2.find(m => m.key === moduleKey) || GOVERNANCE_MODULES.find(m => m.key === moduleKey);
+    let readKey = 'read';
+    if (module) {
+        if (module.actions.some(a => a.value === 'read')) readKey = 'read';
+        else if (module.actions.some(a => a.value === 'read_catalog')) readKey = 'read_catalog';
+        else if (module.actions.some(a => a.value === 'read_global')) readKey = 'read_global';
+    }
+
     setPermissions(prev => ({
       ...prev,
       [moduleKey]: {
         ...prev[moduleKey],
         enabled: checked,
+        // Rule 1: Auto-add read on enable, Rule 4: Clear actions on disable
+        actions: checked ? [readKey] : [] 
       }
     }));
+    
+    if (checked) {
+        message.info('Se ha activado el permiso de lectura básico.');
+    }
   };
+
 
   const onFinish = (values: any) => {
     console.log('Profile saved:', values, permissions);
