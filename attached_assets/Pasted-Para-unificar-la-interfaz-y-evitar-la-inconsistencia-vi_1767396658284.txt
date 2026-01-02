@@ -1,0 +1,34 @@
+Para unificar la interfaz y evitar la inconsistencia visual, los módulos de Gobierno Global (Etiquetas, Comandos y Notas) deben abandonar el formato de "Grilla de Tags" y adoptar exactamente la misma estructura de fila compacta con Dropdown Multiselector que el resto de los módulos principales.
+
+Aquí tienes el prompt para estandarizar estos componentes en Replit:
+
+Prompt para Replit: Estandarización de Módulos de Gobierno Global
+Objetivo: Homogeneizar la sección de "Gobierno Global" en el formulario de edición de perfiles, utilizando el mismo patrón de diseño de filas compactas y multiselectores empleado en los módulos operativos.
+
+1. Reestructuración de la Sección "Gobierno Global":
+
+Formato Único: Eliminar las tarjetas individuales de Etiquetas, Comandos y Notas.
+
+Implementación de Filas: Crear una lista de filas bajo el encabezado "Gobierno Global" con la misma distribución:
+
+Columna 1: Switch de activación y nombre del catálogo (Etiquetas, Comandos, Notas).
+
+Columna 2: Selector de acciones mediante un Select múltiple de Ant Design.
+
+2. Mapeo de Acciones a Multiselectores: Configura las opciones de cada dropdown para que reflejen las acciones granulares del PRD:
+
+Etiquetas: Leer Catálogo, Crear, Editar, Eliminar, Asignar.
+
+Comandos: Leer Catálogo, Crear Plantilla, Editar Plantilla, Autorizar Ejecución.
+
+Notas: Leer Global, Crear, Editar Propias, Eliminar Propias.
+
+3. Aplicación de Lógica de Auto-Lectura:
+
+Al igual que en los módulos principales, al activar el Switch de cualquier módulo global, se debe incluir automáticamente el permiso de "Leer Catálogo" (o "Leer Global" en el caso de Notas) de forma obligatoria y no eliminable mientras el módulo esté activo.
+
+4. Coherencia Visual:
+
+Asegurar que el espaciado, los íconos y los colores de los Tags dentro de los selectores globales sean idénticos a los de la sección de "Operación Crítica" y "Gestión de Activos".
+
+Si un módulo global está desactivado, el selector debe mostrar el estado disabled con el texto "Catálogo desactivado".

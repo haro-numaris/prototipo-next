@@ -182,8 +182,9 @@ const ProfileForm: React.FC = () => {
     const standardActions = actions.filter(a => !DANGER_ACTIONS.includes(a.value));
     const dangerActions = actions.filter(a => DANGER_ACTIONS.includes(a.value));
 
-    // Calculate tag count for responsive display
-    const tagCount = current.actions.length;
+    // Determine if this is a governance module for specific disabled text
+    const isGovernance = GOVERNANCE_MODULES.some(m => m.key === moduleKey);
+    const disabledText = isGovernance ? "Catálogo desactivado" : "Módulo desactivado";
 
     return (
       <div style={{ padding: '12px 16px', background: '#fff', borderBottom: '1px solid #f0f0f0' }}>
@@ -211,7 +212,7 @@ const ProfileForm: React.FC = () => {
              {current.enabled ? (
                  <Select
                     mode="multiple"
-                    allowClear
+                    allowClear={false} // Prevent clearing all if read is mandatory
                     style={{ width: '100%' }}
                     placeholder="Seleccionar acciones..."
                     value={current.actions}
@@ -241,47 +242,12 @@ const ProfileForm: React.FC = () => {
                     )}
                  </Select>
              ) : (
-                <Text type="secondary" style={{ fontStyle: 'italic', fontSize: 13, paddingLeft: 12 }}>Módulo desactivado</Text>
+                <Text type="secondary" style={{ fontStyle: 'italic', fontSize: 13, paddingLeft: 12 }}>{disabledText}</Text>
              )}
           </Col>
         </Row>
       </div>
     );
-  };
-  
-  const GovernanceCard = ({ moduleKey, label, actions }: { moduleKey: string, label: string, actions: any[] }) => {
-      const current = permissions[moduleKey] || { enabled: false, actions: [] };
-      
-      return (
-          <Card 
-            size="small" 
-            title={label} 
-            style={{ height: '100%', borderColor: '#f0f0f0' }}
-            headStyle={{ background: '#fafafa', fontSize: 14 }}
-          >
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                  {actions.map(action => {
-                      const isChecked = current.actions.includes(action.value);
-                      return (
-                          <CheckableTag
-                            key={action.value}
-                            checked={isChecked}
-                            onChange={(checked) => handleTagToggle(moduleKey, action.value, checked)}
-                            style={{ 
-                                border: isChecked ? '1px solid #1890ff' : '1px solid #d9d9d9',
-                                background: isChecked ? '#e6f7ff' : '#fff',
-                                color: isChecked ? '#1890ff' : 'rgba(0, 0, 0, 0.88)',
-                                padding: '4px 12px',
-                                fontSize: 13
-                            }}
-                          >
-                              {action.label}
-                          </CheckableTag>
-                      );
-                  })}
-              </div>
-          </Card>
-      );
   };
 
   return (
@@ -364,17 +330,21 @@ const ProfileForm: React.FC = () => {
                   <Title level={5} style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
                       <SafetyCertificateOutlined /> Gobierno Global
                   </Title>
-                  <Row gutter={[16, 16]}>
+                  <div style={{ 
+                      background: '#fff', 
+                      borderRadius: 8, 
+                      border: '1px solid #f0f0f0',
+                      overflow: 'hidden'
+                  }}>
                       {GOVERNANCE_MODULES.map(mod => (
-                          <Col xs={24} md={8} key={mod.key}>
-                              <GovernanceCard 
-                                  moduleKey={mod.key} 
-                                  label={mod.label} 
-                                  actions={mod.actions} 
-                              />
-                          </Col>
+                          <ModulePermissionRow 
+                              key={mod.key} 
+                              moduleKey={mod.key} 
+                              label={mod.label} 
+                              actions={mod.actions} 
+                          />
                       ))}
-                  </Row>
+                  </div>
               </div>
           </Form>
         </ModuleFormPage>
