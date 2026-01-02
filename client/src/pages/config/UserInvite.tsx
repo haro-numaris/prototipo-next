@@ -111,7 +111,7 @@ const UserInvite: React.FC = () => {
                   background: visibilityScope === 'restricted' ? '#e6f7ff' : 'transparent',
                   transition: 'all 0.3s'
                 }}>
-                  <Radio value="restricted">Restringido (Solo etiquetas seleccionadas)</Radio>
+                  <Radio value="restricted">Restringido (Seleccionar Alcance)</Radio>
                 </div>
               </div>
             </Radio.Group>
@@ -119,15 +119,17 @@ const UserInvite: React.FC = () => {
 
           {visibilityScope === 'restricted' && (
             <Form.Item 
-              name="tags" 
-              label="Etiquetas permitidas"
+              name="scopeId" 
+              label="Seleccionar Alcance"
+              rules={[{ required: true, message: 'Selecciona un alcance' }]}
             >
               <Select 
-                mode="multiple" 
-                placeholder="Buscar etiquetas (Cliente, Zona, Flota...)"
-                options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
+                placeholder="Seleccionar alcance de visibilidad..."
                 style={{ width: '100%' }}
-              />
+              >
+                 <Option value="scope-1">Zona Norte (Acceso exclusivo)</Option>
+                 <Option value="scope-2">Flota Premium (Acceso exclusivo)</Option>
+              </Select>
             </Form.Item>
           )}
         </div>

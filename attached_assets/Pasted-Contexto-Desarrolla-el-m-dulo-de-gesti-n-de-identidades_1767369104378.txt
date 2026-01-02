@@ -1,0 +1,55 @@
+Contexto: Desarrolla el módulo de gestión de identidades para la plataforma "Numaris" utilizando Ant Design (v5). El sistema debe implementar un modelo ReBAC donde el acceso es Abierto por Defecto (Global) a menos que se asigne un alcance restrictivo.
+
+1. Estructura de Navegación y Vistas:
+
+Layout Principal: Sidebar blanco para configuración y Header con navegación principal (Monitoreo, Unidades, etc.).
+
+Gestión de Alcances (Listado): Una tabla que muestre: Nombre del Alcance, Estrategia (con badges "Abierto por defecto" o "Cerrado por defecto") y Etiquetas Vinculadas.
+
+Gestión de Usuarios: Tabla con Avatar, Nombre, Email, Perfil asignado y Alcance.
+
+2. Formulario de Creación de Alcance (Pantalla Completa): Sustituir el modal por una vista completa con un Header que contenga el título "Crear Alcance de Visibilidad" y botones de "Cancelar" y "Guardar".
+
+Sección Identidad: Campos para Nombre, Color (usar ColorPicker) y Nota de Referencia.
+
+Estrategia de Acceso: Dos tarjetas interactivas:
+
+Vincular todo excepto seleccionados: (Acceso global con excepciones).
+
+Vincular solo seleccionados: (Acceso restringido específico).
+
+Vínculos por Módulo (Etiquetas): Un selector múltiple de módulos. Al seleccionar uno, aparece un campo para elegir etiquetas.
+
+Asignación Directa Multimódulo: Un componente Collapse que permita:
+
+Seleccionar un módulo (Unidades, Zonas, Domicilios, Dispositivos, etc.).
+
+Buscar y añadir registros específicos de ese módulo mediante un buscador.
+
+Footer de Resumen: Un área fija al final que muestre el estado del alcance: "Alcance: Global (El usuario hereda acceso a toda la organización)" si no hay filtros aplicados.
+
+3. Formulario de Creación de Usuario (Pantalla Completa):
+
+Información General: Nombre, Correo y Descripción (TextArea).
+
+Información de Sistema: Selector de Perfil (Admin, Configurador, Operador, Auditor).
+
+Alcance de Visibilidad: Un selector tipo Radio.Group con dos opciones:
+
+Total (Ver toda la flota): No requiere configuración adicional (Estado por defecto).
+
+Restringido: Al marcarlo, despliega un Select para elegir uno de los Alcances creados previamente.
+
+4. Lógica de Negocio y Guardrails:
+
+Límite de 10 Perfiles: Mantener el control de máximo 10 perfiles totales entre los de sistema y personalizados.
+
+Matriz de Permisos: Los botones de acción en las tablas deben responder al perfil del usuario actual (ej. el Auditor no puede ver el botón "Crear Alcance").
+
+Herencia ReBAC: Simular que si una Unidad está fuera de alcance, sus Eventos y Dispositivos asociados también desaparecen de los contadores y vistas.
+
+Especificaciones Técnicas:
+
+Usar componentes Form, Card, Space, Input, Select, Table y Typography de Ant Design.
+
+El diseño debe ser limpio, con fondos claros para los formularios y estados de selección bien definidos con bordes azules.
