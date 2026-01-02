@@ -87,7 +87,7 @@ const OrganizationSettings: React.FC = () => {
       </div>
 
       <div style={{ flex: 1, padding: '24px', overflowY: 'auto' }}>
-        <div style={{ maxWidth: 800, margin: '0 auto' }}>
+        <div style={{ width: '100%' }}>
           
           {/* Identity Card */}
           <Card 
