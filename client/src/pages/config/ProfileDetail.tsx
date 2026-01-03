@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { 
-  Typography, Breadcrumb, Button, Dropdown, Tabs, Tag, Table, Space, Avatar, Badge, message, Row, Col, MenuProps
+  Typography, Button, Dropdown, Tabs, Tag, Table, Space, Avatar, Badge, message, Row, Col, MenuProps
 } from 'antd';
 import { 
-  EditOutlined, MoreOutlined, UserOutlined, ArrowLeftOutlined, DeleteOutlined
+  EditOutlined, MoreOutlined, UserOutlined, DeleteOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
-import { INITIAL_DATA, MODULES } from '../../lib/mockData';
+import { INITIAL_DATA, MODULES_V2, GOVERNANCE_MODULES } from '../../lib/mockData';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
 
 const { Title, Text, Paragraph } = Typography;
@@ -27,19 +27,17 @@ const ProfileDetail: React.FC = () => {
     } },
   ];
 
-  const PermissionCard = ({ label, level }: { label: string, level: string }) => (
+  const PermissionRow = ({ label, level }: { label: string, level: string }) => (
     <div style={{ 
-      padding: '12px 16px', 
-      border: '1px solid #f0f0f0', 
-      borderRadius: 6, 
-      marginBottom: 8,
+      padding: '12px 0', 
+      borderBottom: '1px solid #f0f0f0', 
       display: 'flex',
       justifyContent: 'space-between',
       alignItems: 'center',
       background: '#fff'
     }}>
-      <Text>{label}</Text>
-      <Tag color={level === 'Acceso completo' ? 'blue' : level === 'Sin acceso' ? 'default' : 'orange'}>
+      <Text style={{ fontSize: 14 }}>{label}</Text>
+      <Tag color={level === 'Acceso completo' ? 'blue' : level === 'Sin acceso' ? 'default' : level === 'Solo lectura' ? 'orange' : 'cyan'}>
         {level}
       </Tag>
     </div>
@@ -99,13 +97,17 @@ const ProfileDetail: React.FC = () => {
                         </div>
                      </Col>
                      <Col span={24}>
-                       <Title level={5}>Permisos por Módulo</Title>
-                       {MODULES.slice(0, 5).map(m => (
-                         <PermissionCard key={m.key} label={m.label} level="Acceso completo" />
-                       ))}
-                       {MODULES.slice(5).map(m => (
-                         <PermissionCard key={m.key} label={m.label} level="Solo lectura" />
-                       ))}
+                       <div style={{ background: '#fff', padding: '16px 24px', borderRadius: 8, border: '1px solid #f0f0f0' }}>
+                           <Title level={5} style={{ marginBottom: 16 }}>Permisos por Módulo</Title>
+                           
+                           {MODULES_V2.map(m => (
+                             <PermissionRow key={m.key} label={m.label} level="Acceso completo" />
+                           ))}
+                           
+                           {GOVERNANCE_MODULES.map(m => (
+                             <PermissionRow key={m.key} label={m.label} level="Solo lectura" />
+                           ))}
+                       </div>
                      </Col>
                    </Row>
                 </div>
