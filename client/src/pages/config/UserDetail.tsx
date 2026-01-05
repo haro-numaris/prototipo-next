@@ -43,7 +43,7 @@ const UserDetail: React.FC = () => {
         tags: selectedScopes
     });
 
-    message.success('Alcance de visibilidad actualizado');
+    message.success('Control de acceso actualizado');
     setIsScopeModalOpen(false);
   };
 
@@ -125,9 +125,9 @@ const UserDetail: React.FC = () => {
 
           <Col span={24}>
             <Card 
-              title="Alcance de visibilidad" 
+              title="Control de acceso" 
               bordered 
-              extra={<Button type="link" onClick={() => setIsScopeModalOpen(true)}>Editar alcance</Button>}
+              extra={<Button type="link" onClick={() => setIsScopeModalOpen(true)}>Editar acceso</Button>}
               style={{ height: '100%', borderColor: '#f0f0f0', boxShadow: 'none' }}
             >
                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -174,7 +174,7 @@ const UserDetail: React.FC = () => {
 
       {/* Scope Modal */}
       <Modal
-        title="Editar alcance de visibilidad"
+        title="Editar control de acceso"
         open={isScopeModalOpen}
         onOk={handleSaveScope}
         onCancel={() => setIsScopeModalOpen(false)}

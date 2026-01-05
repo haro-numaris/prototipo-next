@@ -109,7 +109,7 @@ const ScopeDetail: React.FC = () => {
                           )}
                           <div>
                             <Title level={4} style={{ marginTop: 0, marginBottom: 8, color: scope.strategy === 'inclusion' ? '#135200' : '#cf1322' }}>
-                              Estrategia: {scope.strategy === 'inclusion' ? 'Inclusión (Permitir)' : 'Exclusión (Ocultar)'}
+                              Tipo: {scope.strategy === 'inclusion' ? 'Acceso permitido' : 'Acceso restringido'}
                             </Title>
                             <Paragraph style={{ marginBottom: 0 }}>
                               {scope.strategy === 'inclusion' 

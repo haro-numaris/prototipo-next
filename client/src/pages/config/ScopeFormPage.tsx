@@ -133,7 +133,7 @@ const ScopeFormPage: React.FC = () => {
 
   return (
     <ModuleFormPage
-      title="Crear Alcance de Visibilidad"
+      title="Crear Control de Acceso"
       onCancel={() => navigate('/usuarios/alcance')}
       onSave={handleSubmit}
       saveLabel="Guardar Alcance"
@@ -146,7 +146,7 @@ const ScopeFormPage: React.FC = () => {
             <Col span={18}>
               <Form.Item 
                 name="name" 
-                label="Nombre del Alcance" 
+                label="Nombre" 
                 rules={[{ required: true, message: 'El nombre es requerido' }]}
               >
                 <Input placeholder="Ej. Acceso Regional Norte" size="large" />
@@ -167,12 +167,12 @@ const ScopeFormPage: React.FC = () => {
 
         {/* 2. Estrategia de Vínculo */}
         <div style={{ marginBottom: 32 }}>
-          <Title level={5} style={{ marginBottom: 16 }}>Estrategia de Acceso</Title>
+          <Title level={5} style={{ marginBottom: 16 }}>Tipo de Acceso</Title>
           <Row gutter={16} style={{ alignItems: 'stretch' }}>
             <Col span={12}>
               <StrategyCard 
                 type="inclusion"
-                title="Permitir seleccionados"
+                title="Acceso permitido"
                 description="Solo verán los registros que coincidan con las etiquetas configuradas"
                 icon={<CheckCircleFilled />}
               />
@@ -180,7 +180,7 @@ const ScopeFormPage: React.FC = () => {
             <Col span={12}>
               <StrategyCard 
                 type="exclusion"
-                title="Ocultar seleccionados"
+                title="Acceso restringido"
                 description="Acceso total excepto los registros con etiquetas configuradas"
                 icon={<StopOutlined />}
               />

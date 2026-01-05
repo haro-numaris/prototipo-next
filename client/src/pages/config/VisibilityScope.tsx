@@ -13,7 +13,7 @@ const VisibilityScope: React.FC = () => {
 
   const columns = [
     {
-      title: 'Nombre del Alcance',
+      title: 'Nombre',
       key: 'name',
       sorter: (a: any, b: any) => a.name.localeCompare(b.name),
       render: (_: any, record: any) => (
@@ -38,18 +38,18 @@ const VisibilityScope: React.FC = () => {
       render: (text: string) => <Text type="secondary" style={{ fontSize: 13 }}>{text}</Text>
     },
     {
-      title: 'Estrategia',
+      title: 'Tipo',
       dataIndex: 'strategy',
       key: 'strategy',
       filters: [
-        { text: 'Inclusión (Permitir)', value: 'inclusion' },
-        { text: 'Exclusión (Ocultar)', value: 'exclusion' },
+        { text: 'Acceso permitido', value: 'inclusion' },
+        { text: 'Acceso restringido', value: 'exclusion' },
       ],
       onFilter: (value: any, record: any) => record.strategy === value,
       render: (strategy: string) => (
         strategy === 'inclusion' 
-          ? <Tag icon={<GlobalOutlined />} color="success">Inclusión (Permitir)</Tag>
-          : <Tag icon={<StopOutlined />} color="default">Exclusión (Ocultar)</Tag>
+          ? <Tag icon={<GlobalOutlined />} color="success">Acceso permitido</Tag>
+          : <Tag icon={<StopOutlined />} color="default">Acceso restringido</Tag>
       )
     },
     {
@@ -68,7 +68,7 @@ const VisibilityScope: React.FC = () => {
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader 
-          title="Alcance de visibilidad" 
+          title="Control de acceso" 
           primaryAction={{
             label: 'Crear Alcance',
             onClick: () => navigate('/usuarios/alcance/new'),
