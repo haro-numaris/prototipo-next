@@ -11,28 +11,29 @@ const UsersModuleLayout: React.FC = () => {
   const location = useLocation();
 
   const sidebarItems: SidebarEntry[] = [
-    {
-      key: 'group-general',
-      label: 'General',
-      type: 'group',
-      children: [
-        { key: '/config/profile', label: 'Mi cuenta', onClick: () => {} },
-        { key: '/usuarios', label: 'Usuarios', onClick: () => navigate('/usuarios') },
-        { key: '/logs', label: 'Log de sistema', onClick: () => {} }
-      ]
+    { 
+      key: '/config/profile', 
+      label: 'Mi perfil', 
+      onClick: () => {} // Placeholder
+    },
+    { 
+      key: '/usuarios/organizacion', 
+      label: 'Organización', 
+      onClick: () => navigate('/usuarios/organizacion')
     },
     {
-      key: 'group-modules',
-      label: 'Módulos',
+      key: 'group-users',
+      label: 'Usuarios y permisos',
       type: 'group',
       children: [
-        { key: '/config/units', label: 'Unidades', onClick: () => {} },
-        { key: '/config/devices', label: 'Dispositivos', onClick: () => {} }
+        { key: '/usuarios', label: 'Usuarios', onClick: () => navigate('/usuarios') },
+        { key: '/usuarios/perfiles', label: 'Perfiles', onClick: () => navigate('/usuarios/perfiles') },
+        { key: '/usuarios/alcance', label: 'Control de acceso', onClick: () => navigate('/usuarios/alcance') },
       ]
     },
     {
       key: 'group-advanced',
-      label: 'Avanzado',
+      label: 'Avanzados',
       type: 'group',
       children: [
         { key: '/config/commands', label: 'Comandos', onClick: () => {} },
@@ -55,25 +56,10 @@ const UsersModuleLayout: React.FC = () => {
   const allItems = getAllItems(sidebarItems);
 
   // Determine active key
-  // We need to handle sub-routes of /usuarios to keep "Usuarios" active in the sidebar
-  // when visiting Profiles or Scope pages, since they are now implicitly part of the Users flow
-  // but not explicitly in the sidebar hierarchy under "Usuarios" item anymore.
-  // Wait, the user wants the structure in the screenshot.
-  // In the screenshot "Usuarios" is a simple item under "General".
-  // So if I am in /usuarios/perfiles, "Usuarios" should probably be active?
-  // Or maybe "Usuarios" is just for the user list, and the other pages are sub-pages?
-  // Let's stick to the requested structure.
-  
-  let activeKey = '/usuarios';
-  
-  if (location.pathname.startsWith('/usuarios')) {
-      activeKey = '/usuarios';
-  } else {
-      activeKey = allItems.find(item => 
-        location.pathname === item.key || 
-        location.pathname.startsWith(item.key)
-      )?.key || '/usuarios';
-  }
+  const activeKey = allItems.find(item => 
+    location.pathname === item.key || 
+    (item.key !== '/usuarios' && item.key !== '/config' && location.pathname.startsWith(item.key))
+  )?.key || '/usuarios';
 
   // Check if we are in User Detail View
   // Simple heuristic: if path has 3 segments and last is not known keyword
