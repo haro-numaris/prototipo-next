@@ -1,6 +1,6 @@
 import React, { ReactNode, useState } from 'react';
 import { Layout, Typography, Button, Space, Input, Select } from 'antd';
-import { SearchOutlined, DownOutlined, RightOutlined, ArrowLeftOutlined } from '@ant-design/icons';
+import { SearchOutlined, PlusOutlined, MinusOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 import '../../styles/moduleTable.css'; // Import the CSS we just created
 
 const { Title } = Typography;
@@ -110,7 +110,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido
                    className="sidebar-group-header"
                  >
                    {group.label}
-                   {isExpanded ? <DownOutlined style={{ fontSize: 10, color: '#999' }} /> : <RightOutlined style={{ fontSize: 10, color: '#999' }} />}
+                   {isExpanded ? <MinusOutlined style={{ fontSize: 10, color: '#999' }} /> : <PlusOutlined style={{ fontSize: 10, color: '#999' }} />}
                  </div>
                  
                  {isExpanded && (
