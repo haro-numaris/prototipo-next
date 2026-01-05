@@ -28,7 +28,7 @@ const UsersModuleLayout: React.FC = () => {
       children: [
         { key: '/usuarios', label: 'Usuarios', onClick: () => navigate('/usuarios') },
         { key: '/usuarios/perfiles', label: 'Perfiles', onClick: () => navigate('/usuarios/perfiles') },
-        { key: '/usuarios/alcance', label: 'Alcance de visibilidad', onClick: () => navigate('/usuarios/alcance') },
+        { key: '/usuarios/alcance', label: 'Control de acceso', onClick: () => navigate('/usuarios/alcance') },
       ]
     },
     {
@@ -131,7 +131,7 @@ const UsersModuleLayout: React.FC = () => {
   } else if (isScopeDetail) {
     currentSidebarItems = scopeDetailSidebarItems;
     currentActiveKey = 'info';
-    sidebarTitle = 'Detalles del Alcance';
+    sidebarTitle = 'Detalles de Acceso';
   } else if (isOrganizationSettings) {
     currentSidebarItems = organizationSidebarItems;
     currentActiveKey = 'identity'; // Default active

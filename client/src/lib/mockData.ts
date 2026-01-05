@@ -184,7 +184,7 @@ export const MODULES_V2 = [
       { label: 'Editar', value: 'update' },
       { label: 'Desactivar', value: 'deactivate' },
       { label: 'Asignar Perfil', value: 'assign_profile' },
-      { label: 'Configurar Alcance', value: 'config_scope' },
+      { label: 'Configurar Acceso', value: 'config_scope' },
     ]
   },
   { 

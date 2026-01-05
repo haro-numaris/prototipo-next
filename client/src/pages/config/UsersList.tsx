@@ -113,7 +113,7 @@ const UsersList: React.FC = () => {
       }
     },
     {
-      title: 'Alcance',
+      title: 'Control de acceso',
       dataIndex: 'visibilityScope',
       key: 'scope',
       width: '15%',

@@ -136,7 +136,7 @@ const ScopeFormPage: React.FC = () => {
       title="Crear Control de Acceso"
       onCancel={() => navigate('/usuarios/alcance')}
       onSave={handleSubmit}
-      saveLabel="Guardar Alcance"
+      saveLabel="Guardar Acceso"
     >
       <Form form={form} layout="vertical" initialValues={{ color: '#1890ff' }}>
         {/* 1. Identidad del Alcance */}
@@ -290,9 +290,9 @@ const ScopeFormPage: React.FC = () => {
         border: `1px solid ${strategy === 'inclusion' ? '#b7eb8f' : '#ffa39e'}`,
         marginTop: 24
       }}>
-        <Title level={5} style={{ fontSize: 14, margin: 0, marginBottom: 8 }}>Resumen de Alcance</Title>
+        <Title level={5} style={{ fontSize: 14, margin: 0, marginBottom: 8 }}>Resumen de Acceso</Title>
         {strategy === 'exclusion' && selectedModules.length === 0 ? (
-          <Text type="success" strong><GlobalOutlined /> Alcance: Global (El usuario hereda acceso a toda la organización)</Text>
+          <Text type="success" strong><GlobalOutlined /> Acceso: Global (El usuario hereda acceso a toda la organización)</Text>
         ) : (
           <Space direction="vertical" size="small" style={{ width: '100%' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
