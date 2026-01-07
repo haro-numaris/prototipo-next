@@ -239,46 +239,47 @@ const ScopeFormPage: React.FC = () => {
 
         {/* 4. Vínculos Directos */}
         <div style={{ marginBottom: 32 }}>
-          <Collapse 
-            ghost 
-            expandIconPosition="end"
-            items={[{
-              key: '1',
-              label: <Space style={{ color: '#1890ff', fontSize: 15, fontWeight: 500 }}><PlusOutlined /> Asignación Directa de Registros</Space>,
-              children: (
-                <Card style={{ background: '#fafafa', borderColor: '#f0f0f0' }} size="small">
-                  <Row gutter={16} style={{ marginBottom: 16 }}>
-                    <Col span={8}>
-                      <Select 
-                        placeholder="Tipo de registro" 
-                        style={{ width: '100%' }}
-                        options={MODULE_OPTIONS}
-                        onChange={setDirectLinkModule}
-                      />
-                    </Col>
-                    <Col span={16}>
-                      <Select 
-                        showSearch
-                        placeholder={directLinkModule ? `Buscar en ${MODULE_OPTIONS.find(m => m.value === directLinkModule)?.label}...` : "Seleccione un tipo primero"}
-                        style={{ width: '100%' }}
-                        disabled={!directLinkModule}
-                        suffixIcon={<SearchOutlined />}
-                        options={directLinkModule && (MOCK_RECORDS as any)[directLinkModule] ? (MOCK_RECORDS as any)[directLinkModule] : []}
-                      />
-                    </Col>
-                  </Row>
-                  
-                  <div style={{ minHeight: 40, padding: 8, background: '#fff', borderRadius: 4, border: '1px solid #f0f0f0' }}>
-                    <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 8 }}>Registros seleccionados:</Text>
-                    <Space size={[0, 8]} wrap>
-                      <Tag closable color="blue">Unidad 001</Tag>
-                      <Tag closable color="blue">Geocerca Principal</Tag>
-                    </Space>
-                  </div>
-                </Card>
-              )
-            }]}
-          />
+          <ConfigProvider theme={{ components: { Collapse: { headerPadding: '12px 16px 12px 0px' } } }}>
+            <Collapse 
+              expandIconPosition="end"
+              items={[{
+                key: '1',
+                label: <Space style={{ color: '#1890ff', fontSize: 15, fontWeight: 500 }}><PlusOutlined /> Asignación Directa de Registros</Space>,
+                children: (
+                  <Card style={{ background: '#fafafa', borderColor: '#f0f0f0' }} size="small">
+                    <Row gutter={16} style={{ marginBottom: 16 }}>
+                      <Col span={8}>
+                        <Select 
+                          placeholder="Tipo de registro" 
+                          style={{ width: '100%' }}
+                          options={MODULE_OPTIONS}
+                          onChange={setDirectLinkModule}
+                        />
+                      </Col>
+                      <Col span={16}>
+                        <Select 
+                          showSearch
+                          placeholder={directLinkModule ? `Buscar en ${MODULE_OPTIONS.find(m => m.value === directLinkModule)?.label}...` : "Seleccione un tipo primero"}
+                          style={{ width: '100%' }}
+                          disabled={!directLinkModule}
+                          suffixIcon={<SearchOutlined />}
+                          options={directLinkModule && (MOCK_RECORDS as any)[directLinkModule] ? (MOCK_RECORDS as any)[directLinkModule] : []}
+                        />
+                      </Col>
+                    </Row>
+                    
+                    <div style={{ minHeight: 40, padding: 8, background: '#fff', borderRadius: 4, border: '1px solid #f0f0f0' }}>
+                      <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 8 }}>Registros seleccionados:</Text>
+                      <Space size={[0, 8]} wrap>
+                        <Tag closable color="blue">Unidad 001</Tag>
+                        <Tag closable color="blue">Geocerca Principal</Tag>
+                      </Space>
+                    </div>
+                  </Card>
+                )
+              }]}
+            />
+          </ConfigProvider>
         </div>
       </Form>
       
