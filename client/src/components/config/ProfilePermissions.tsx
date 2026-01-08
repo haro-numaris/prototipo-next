@@ -435,6 +435,101 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
 
   const currentCategory = PERMISSION_CATEGORIES.find(c => c.key === activeCategory)!;
 
+  const getEnabledModulesForCategory = (category: PermissionCategory) => {
+    return category.modules.filter(mod => {
+      const perm = permissions[mod.key];
+      return perm && perm.enabled;
+    });
+  };
+
+  if (readOnly) {
+    return (
+      <div style={{ display: 'flex', gap: 0, border: '1px solid #f0f0f0', borderRadius: 8, overflow: 'hidden' }}>
+        <div style={{ 
+          width: 200, 
+          borderRight: '1px solid #f0f0f0',
+          background: '#fafafa'
+        }}>
+          {PERMISSION_CATEGORIES.map(cat => {
+            const enabledCount = getEnabledModulesForCategory(cat).length;
+            return (
+              <div
+                key={cat.key}
+                onClick={() => setActiveCategory(cat.key)}
+                style={{
+                  padding: '12px 16px',
+                  cursor: 'pointer',
+                  background: activeCategory === cat.key ? '#fff' : 'transparent',
+                  borderLeft: activeCategory === cat.key ? '3px solid #1890ff' : '3px solid transparent',
+                  fontWeight: activeCategory === cat.key ? 500 : 400,
+                  color: activeCategory === cat.key ? '#262626' : '#595959',
+                  transition: 'all 0.2s',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center'
+                }}
+                data-testid={`category-${cat.key}`}
+              >
+                <span>{cat.label}</span>
+                {enabledCount > 0 && (
+                  <span style={{ 
+                    fontSize: 11, 
+                    color: '#8c8c8c',
+                    background: '#f0f0f0',
+                    padding: '2px 6px',
+                    borderRadius: 10
+                  }}>{enabledCount}</span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ flex: 1, background: '#fff', padding: '8px 24px' }}>
+          <div style={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            gap: 16, 
+            padding: '8px 0',
+            borderBottom: '1px solid #f0f0f0',
+            marginBottom: 8
+          }}>
+            <div style={{ width: 160 }}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></div>
+            <div style={{ flex: 1 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos concedidos</Text></div>
+          </div>
+          {getEnabledModulesForCategory(currentCategory).length === 0 ? (
+            <div style={{ padding: '24px 0', textAlign: 'center' }}>
+              <Text type="secondary">Sin módulos activos en esta categoría</Text>
+            </div>
+          ) : (
+            getEnabledModulesForCategory(currentCategory).map(mod => {
+              const perm = permissions[mod.key];
+              const grantedText = getGrantedText(mod, perm.custom);
+              return (
+                <div 
+                  key={mod.key}
+                  style={{ 
+                    padding: '12px 0', 
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 16,
+                    borderBottom: '1px solid #f5f5f5'
+                  }}
+                >
+                  <div style={{ width: 160 }}>
+                    <Text style={{ fontWeight: 500, color: '#262626' }}>{mod.label}</Text>
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <Text type="secondary" style={{ fontSize: 13 }}>{grantedText}</Text>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{ display: 'flex', gap: 0, border: '1px solid #f0f0f0', borderRadius: 8, overflow: 'hidden' }}>
       <div style={{ 
