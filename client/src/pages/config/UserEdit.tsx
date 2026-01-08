@@ -113,12 +113,18 @@ const UserEdit: React.FC = () => {
               <Form.Item 
                 name="status" 
                 label="Estado"
+                extra={user.status === 'pending' ? 'El usuario debe aceptar la invitación para poder cambiar su estado.' : undefined}
               >
-                <Select size="large" data-testid="select-user-status">
-                  <Option value="active">Activado</Option>
-                  <Option value="inactive">Desactivado</Option>
-                  <Option value="pending">Pendiente</Option>
-                </Select>
+                {user.status === 'pending' ? (
+                  <Select size="large" disabled value="pending" data-testid="select-user-status">
+                    <Option value="pending">Pendiente</Option>
+                  </Select>
+                ) : (
+                  <Select size="large" data-testid="select-user-status">
+                    <Option value="active">Activado</Option>
+                    <Option value="inactive">Desactivado</Option>
+                  </Select>
+                )}
               </Form.Item>
             </Col>
           </Row>
