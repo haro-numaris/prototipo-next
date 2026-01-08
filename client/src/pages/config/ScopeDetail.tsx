@@ -89,37 +89,30 @@ const ScopeDetail: React.FC = () => {
                      <Col span={24}>
                         {/* Información General */}
                         <div style={{ background: '#fff', padding: 20, borderRadius: 8, border: '1px solid #f0f0f0', marginBottom: 24 }}>
-                          <Title level={5} style={{ margin: 0, marginBottom: 12 }}>Información General</Title>
-                          <Paragraph type="secondary" style={{ marginBottom: 0, fontSize: 14 }}>
-                            {scope.description}
-                          </Paragraph>
-                        </div>
-
-                        {/* Strategy Card */}
-                        <div style={{ 
-                          background: scope.strategy === 'inclusion' ? '#f6ffed' : '#fff1f0', 
-                          border: `1px solid ${scope.strategy === 'inclusion' ? '#b7eb8f' : '#ffa39e'}`,
-                          borderRadius: 8,
-                          padding: 24,
-                          marginBottom: 24,
-                          display: 'flex',
-                          alignItems: 'flex-start',
-                          gap: 16
-                        }}>
-                          {scope.strategy === 'inclusion' ? (
-                             <CheckCircleOutlined style={{ fontSize: 24, color: '#52c41a', marginTop: 4 }} />
-                          ) : (
-                             <StopOutlined style={{ fontSize: 24, color: '#ff4d4f', marginTop: 4 }} />
-                          )}
-                          <div>
-                            <Title level={4} style={{ marginTop: 0, marginBottom: 8, color: scope.strategy === 'inclusion' ? '#135200' : '#cf1322' }}>
-                              Tipo: {scope.strategy === 'inclusion' ? 'Acceso permitido' : 'Acceso restringido'}
-                            </Title>
-                            <Paragraph style={{ marginBottom: 0 }}>
-                              {scope.strategy === 'inclusion' 
-                                ? "El usuario solo verá los registros que coincidan explícitamente con las etiquetas seleccionadas. Todo lo demás estará oculto por defecto."
-                                : "El usuario verá TODOS los registros de la organización, EXCEPTO aquellos que coincidan con las etiquetas seleccionadas."}
+                          <Title level={5} style={{ margin: 0, marginBottom: 16 }}>Información General</Title>
+                          <div style={{ marginBottom: 16 }}>
+                            <Text type="secondary" style={{ fontSize: 12 }}>Descripción</Text>
+                            <Paragraph style={{ marginBottom: 0, marginTop: 4 }}>
+                              {scope.description}
                             </Paragraph>
+                          </div>
+                          <div>
+                            <Text type="secondary" style={{ fontSize: 12 }}>Tipo</Text>
+                            <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
+                              {scope.strategy === 'inclusion' ? (
+                                <CheckCircleOutlined style={{ color: '#52c41a' }} />
+                              ) : (
+                                <StopOutlined style={{ color: '#ff4d4f' }} />
+                              )}
+                              <Text strong style={{ color: scope.strategy === 'inclusion' ? '#52c41a' : '#ff4d4f' }}>
+                                {scope.strategy === 'inclusion' ? 'Acceso permitido' : 'Acceso restringido'}
+                              </Text>
+                            </div>
+                            <Text type="secondary" style={{ fontSize: 13, display: 'block', marginTop: 4 }}>
+                              {scope.strategy === 'inclusion' 
+                                ? "El usuario solo verá los registros que coincidan explícitamente con las etiquetas seleccionadas."
+                                : "El usuario verá TODOS los registros, EXCEPTO aquellos que coincidan con las etiquetas seleccionadas."}
+                            </Text>
                           </div>
                         </div>
 
