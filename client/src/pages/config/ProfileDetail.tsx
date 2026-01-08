@@ -3,7 +3,7 @@ import {
   Typography, Button, Dropdown, Tag, Table, Space, Avatar, message, Row, Col, MenuProps, Tabs
 } from 'antd';
 import { 
-  EditOutlined, MoreOutlined, UserOutlined, DeleteOutlined, CopyOutlined, LockOutlined
+  EditOutlined, MoreOutlined, UserOutlined, DeleteOutlined, CopyOutlined, LockOutlined, StopOutlined, CheckCircleOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { INITIAL_DATA } from '../../lib/mockData';
@@ -13,6 +13,7 @@ import {
   generateDefaultPermissions,
   ModulePermission 
 } from '../../components/config/ProfilePermissions';
+import { useProfileStore } from '../../lib/profileStore';
 
 const { Title, Text } = Typography;
 
@@ -20,11 +21,21 @@ const ProfileDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   
-  const profile = INITIAL_DATA.profiles.find(p => p.id === id) || INITIAL_DATA.profiles[0];
+  const { getProfile, deleteProfile, toggleStatus, cloneProfile } = useProfileStore();
+  const profile = getProfile(id || '');
+  
+  if (!profile) {
+    navigate('/usuarios/perfiles');
+    return null;
+  }
+  
   const users = INITIAL_DATA.users.filter(u => u.profileId === id);
   const isSystem = profile.type === 'system';
 
   const getProfilePermissions = (): { [key: string]: ModulePermission } => {
+    if (profile.permissions && Object.keys(profile.permissions).length > 0) {
+      return profile.permissions;
+    }
     switch (profile.id) {
       case 'sys-admin': return generateDefaultPermissions('admin');
       case 'sys-config': return generateDefaultPermissions('config');
@@ -36,34 +47,49 @@ const ProfileDetail: React.FC = () => {
 
   const permissions = getProfilePermissions();
 
+  const handleDelete = () => {
+    if (users.length > 0) {
+      message.error('No se puede eliminar un perfil con usuarios asignados');
+    } else {
+      deleteProfile(profile.id);
+      message.success('Perfil eliminado');
+      navigate('/usuarios/perfiles');
+    }
+  };
+
+  const handleToggleStatus = () => {
+    toggleStatus(profile.id);
+    message.success(profile.status === 'active' ? 'Perfil desactivado' : 'Perfil activado');
+  };
+
+  const handleClone = () => {
+    const newId = cloneProfile(profile.id);
+    message.success('Perfil clonado correctamente');
+    navigate(`/usuarios/perfiles/${newId}`);
+  };
+
   const moreItems: MenuProps['items'] = [
     { 
       key: 'duplicate', 
       label: 'Clonar perfil', 
       icon: <CopyOutlined />,
-      onClick: () => {
-        message.success('Perfil clonado como personalizado');
-        navigate('/usuarios/perfiles/new');
-      }
+      onClick: handleClone
     },
-    ...(isSystem ? [] : [
-      { type: 'divider' as const },
-      { 
-        key: 'delete', 
-        label: 'Eliminar', 
-        danger: true, 
-        icon: <DeleteOutlined />, 
-        disabled: users.length > 0,
-        onClick: () => {
-          if (users.length > 0) {
-            message.error('No se puede eliminar un perfil con usuarios asignados');
-          } else {
-            message.success('Perfil eliminado');
-            navigate('/usuarios/perfiles');
-          }
-        } 
-      },
-    ]),
+    { 
+      key: 'toggle', 
+      label: profile.status === 'active' ? 'Desactivar' : 'Activar', 
+      icon: profile.status === 'active' ? <StopOutlined /> : <CheckCircleOutlined />,
+      onClick: handleToggleStatus
+    },
+    { type: 'divider' as const },
+    { 
+      key: 'delete', 
+      label: 'Eliminar', 
+      danger: true, 
+      icon: <DeleteOutlined />, 
+      disabled: users.length > 0,
+      onClick: handleDelete
+    },
   ];
 
   return (
@@ -109,7 +135,7 @@ const ProfileDetail: React.FC = () => {
                         <div style={{ marginBottom: 16 }}>
                           <Text type="secondary" style={{ fontSize: 12 }}>Descripción</Text>
                           <div style={{ marginTop: 4 }}>
-                            <Text>{profile.description}</Text>
+                            <Text>{profile.description || 'Sin descripción'}</Text>
                           </div>
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 24 }}>
@@ -149,7 +175,6 @@ const ProfileDetail: React.FC = () => {
                         <ProfilePermissionsLayout 
                           permissions={permissions}
                           readOnly={true}
-                          isSystemProfile={isSystem}
                         />
                       </div>
                     </Col>

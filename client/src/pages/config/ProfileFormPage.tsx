@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Form, Input, Button, Space, message, Typography
+  Form, Input, message, Typography
 } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
-import { INITIAL_DATA } from '../../lib/mockData';
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
 import { 
   ProfilePermissionsLayout, 
   generateDefaultPermissions,
   ModulePermission 
 } from '../../components/config/ProfilePermissions';
+import { useProfileStore } from '../../lib/profileStore';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -19,18 +19,14 @@ const ProfileFormPage: React.FC = () => {
   const { id } = useParams();
   const isEditing = Boolean(id && id !== 'new');
   
-  const existingProfile = isEditing 
-    ? INITIAL_DATA.profiles.find(p => p.id === id) 
-    : null;
-
-  if (isEditing && existingProfile?.type === 'system') {
-    navigate(`/usuarios/perfiles/${id}`);
-    return null;
-  }
+  const { getProfile, addProfile, updateProfile } = useProfileStore();
+  const existingProfile = isEditing ? getProfile(id!) : null;
 
   const [form] = Form.useForm();
   const [permissions, setPermissions] = useState<{ [key: string]: ModulePermission }>(
-    generateDefaultPermissions('empty')
+    existingProfile?.permissions && Object.keys(existingProfile.permissions).length > 0
+      ? existingProfile.permissions
+      : generateDefaultPermissions('empty')
   );
 
   useEffect(() => {
@@ -39,14 +35,33 @@ const ProfileFormPage: React.FC = () => {
         name: existingProfile.name,
         description: existingProfile.description,
       });
+      if (existingProfile.permissions && Object.keys(existingProfile.permissions).length > 0) {
+        setPermissions(existingProfile.permissions);
+      }
     }
   }, [existingProfile, form]);
 
   const handleSubmit = () => {
     form.validateFields().then(values => {
-      console.log('Profile data:', { ...values, permissions });
-      message.success(isEditing ? 'Perfil actualizado correctamente' : 'Perfil creado correctamente');
-      navigate(isEditing ? `/usuarios/perfiles/${id}` : '/usuarios/perfiles');
+      if (isEditing && existingProfile) {
+        updateProfile(id!, {
+          name: values.name,
+          description: values.description || '',
+          permissions,
+        });
+        message.success('Perfil actualizado correctamente');
+        navigate(`/usuarios/perfiles/${id}`);
+      } else {
+        const newId = addProfile({
+          name: values.name,
+          description: values.description || '',
+          type: 'custom',
+          status: 'active',
+          permissions,
+        });
+        message.success('Perfil creado correctamente');
+        navigate(`/usuarios/perfiles/${newId}`);
+      }
     }).catch(err => {
       console.error('Validation failed:', err);
     });

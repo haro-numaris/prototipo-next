@@ -1,20 +1,17 @@
 import React, { useState } from 'react';
 import { 
-  Table, Input, Button, Space, Typography, Badge
+  Table, Input, Space
 } from 'antd';
-import { SearchOutlined, PlusOutlined, MoreOutlined } from '@ant-design/icons';
+import { SearchOutlined, PlusOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import { INITIAL_DATA, Profile } from '../../lib/mockData';
+import { useProfileStore, ProfileData } from '../../lib/profileStore';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
-
-const { Title } = Typography;
 
 const ProfilesList: React.FC = () => {
   const navigate = useNavigate();
-  const [profiles] = useState<Profile[]>(INITIAL_DATA.profiles);
+  const profiles = useProfileStore((state) => state.profiles);
   const [searchText, setSearchText] = useState('');
 
-  // Filter profiles based on search
   const filteredProfiles = profiles.filter(profile => {
     return profile.name.toLowerCase().includes(searchText.toLowerCase());
   });
@@ -25,8 +22,8 @@ const ProfilesList: React.FC = () => {
       dataIndex: 'name',
       key: 'name',
       width: '20%',
-      sorter: (a: Profile, b: Profile) => a.name.localeCompare(b.name),
-      render: (text: string, record: Profile) => (
+      sorter: (a: ProfileData, b: ProfileData) => a.name.localeCompare(b.name),
+      render: (text: string, record: ProfileData) => (
         <a 
           onClick={(e) => {
             e.stopPropagation();
@@ -46,17 +43,17 @@ const ProfilesList: React.FC = () => {
       render: (text: string) => <span style={{ color: '#666' }}>{text}</span>,
     },
     {
-      title: 'Permisos',
-      key: 'permissions',
+      title: 'Tipo',
+      key: 'type',
       width: '15%',
       filters: [
         { text: 'Sistema', value: 'system' },
         { text: 'Personalizado', value: 'custom' },
       ],
-      onFilter: (value: any, record: Profile) => record.type === value,
-      render: (_: any, record: Profile) => (
+      onFilter: (value: any, record: ProfileData) => record.type === value,
+      render: (_: any, record: ProfileData) => (
         <span style={{ fontSize: 13 }}>
-          {record.id === 'sys-admin' ? 'Acceso completo' : 'Acceso limitado'}
+          {record.type === 'system' ? 'Sistema' : 'Personalizado'}
         </span>
       ),
     },
@@ -69,7 +66,7 @@ const ProfilesList: React.FC = () => {
         { text: 'Activo', value: 'active' },
         { text: 'Desactivado', value: 'inactive' },
       ],
-      onFilter: (value: any, record: Profile) => record.status === value,
+      onFilter: (value: any, record: ProfileData) => record.status === value,
       render: (status: string) => (
         <span style={{ color: status === 'active' ? '#52c41a' : '#595959' }}>
           {status === 'active' ? 'Activado' : 'Desactivado'}
@@ -81,7 +78,7 @@ const ProfilesList: React.FC = () => {
       dataIndex: 'userCount',
       key: 'userCount',
       width: '15%',
-      sorter: (a: Profile, b: Profile) => a.userCount - b.userCount,
+      sorter: (a: ProfileData, b: ProfileData) => a.userCount - b.userCount,
     },
   ];
 
