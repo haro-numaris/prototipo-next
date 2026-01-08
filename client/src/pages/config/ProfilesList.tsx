@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { 
-  Table, Input, Space
+  Table, Input, Dropdown, message
 } from 'antd';
-import { SearchOutlined, PlusOutlined } from '@ant-design/icons';
+import { SearchOutlined, PlusOutlined, MoreOutlined, EditOutlined, CopyOutlined, StopOutlined, CheckCircleOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useProfileStore, ProfileData } from '../../lib/profileStore';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
@@ -10,10 +10,57 @@ import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleCom
 const ProfilesList: React.FC = () => {
   const navigate = useNavigate();
   const profiles = useProfileStore((state) => state.profiles);
+  const { deleteProfile, toggleStatus, cloneProfile } = useProfileStore();
   const [searchText, setSearchText] = useState('');
 
   const filteredProfiles = profiles.filter(profile => {
     return profile.name.toLowerCase().includes(searchText.toLowerCase());
+  });
+
+  const getRowActions = (record: ProfileData) => ({
+    items: [
+      {
+        key: 'edit',
+        label: 'Editar',
+        icon: <EditOutlined />,
+        onClick: () => navigate(`/usuarios/perfiles/${record.id}/edit`)
+      },
+      {
+        key: 'clone',
+        label: 'Duplicar',
+        icon: <CopyOutlined />,
+        onClick: () => {
+          const newId = cloneProfile(record.id);
+          message.success('Perfil duplicado correctamente');
+          navigate(`/usuarios/perfiles/${newId}`);
+        }
+      },
+      {
+        key: 'toggle',
+        label: record.status === 'active' ? 'Desactivar' : 'Activar',
+        icon: record.status === 'active' ? <StopOutlined /> : <CheckCircleOutlined />,
+        onClick: () => {
+          toggleStatus(record.id);
+          message.success(record.status === 'active' ? 'Perfil desactivado' : 'Perfil activado');
+        }
+      },
+      { type: 'divider' as const },
+      {
+        key: 'delete',
+        label: 'Eliminar',
+        icon: <DeleteOutlined />,
+        danger: true,
+        disabled: record.userCount > 0,
+        onClick: () => {
+          if (record.userCount > 0) {
+            message.error('No se puede eliminar un perfil con usuarios asignados');
+          } else {
+            deleteProfile(record.id);
+            message.success('Perfil eliminado');
+          }
+        }
+      },
+    ]
   });
 
   const columns = [
@@ -39,13 +86,13 @@ const ProfilesList: React.FC = () => {
       title: 'Descripción',
       dataIndex: 'description',
       key: 'description',
-      width: '30%',
+      width: '28%',
       render: (text: string) => <span style={{ color: '#666' }}>{text}</span>,
     },
     {
       title: 'Tipo',
       key: 'type',
-      width: '15%',
+      width: '12%',
       filters: [
         { text: 'Sistema', value: 'system' },
         { text: 'Personalizado', value: 'custom' },
@@ -61,7 +108,7 @@ const ProfilesList: React.FC = () => {
       title: 'Estado',
       dataIndex: 'status',
       key: 'status',
-      width: '150px',
+      width: '12%',
       filters: [
         { text: 'Activo', value: 'active' },
         { text: 'Desactivado', value: 'inactive' },
@@ -74,11 +121,35 @@ const ProfilesList: React.FC = () => {
       ),
     },
     {
-      title: 'Usuarios asignados',
+      title: 'Usuarios',
       dataIndex: 'userCount',
       key: 'userCount',
-      width: '15%',
+      width: '10%',
       sorter: (a: ProfileData, b: ProfileData) => a.userCount - b.userCount,
+    },
+    {
+      title: '',
+      key: 'actions',
+      width: 50,
+      render: (_: any, record: ProfileData) => (
+        <Dropdown 
+          menu={getRowActions(record)} 
+          trigger={['click']} 
+          placement="bottomRight"
+        >
+          <div 
+            onClick={(e) => e.stopPropagation()}
+            style={{ 
+              cursor: 'pointer', 
+              padding: '4px 8px',
+              display: 'flex',
+              justifyContent: 'center'
+            }}
+          >
+            <MoreOutlined style={{ fontSize: 16 }} />
+          </div>
+        </Dropdown>
+      ),
     },
   ];
 
