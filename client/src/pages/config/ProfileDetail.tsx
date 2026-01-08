@@ -134,8 +134,8 @@ const ProfileDetail: React.FC = () => {
           </Col>
 
           <Col span={24}>
-            <div style={{ background: '#fff', borderRadius: 8 }}>
-              <Title level={5} style={{ marginBottom: 16 }}>Permisos</Title>
+            <div style={{ background: '#fff', padding: 20, borderRadius: 8, border: '1px solid #f0f0f0' }}>
+              <Title level={5} style={{ margin: 0, marginBottom: 16 }}>Permisos</Title>
               <ProfilePermissionsLayout 
                 permissions={permissions}
                 readOnly={true}
