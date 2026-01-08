@@ -74,20 +74,16 @@ const ProfileDetail: React.FC = () => {
             <Space>
               {profile.name}
               {isSystem && (
-                <Tooltip title="Perfil del sistema - no editable">
-                  <Tag icon={<LockOutlined />} color="default">Sistema</Tag>
-                </Tooltip>
+                <Tag icon={<LockOutlined />} color="default">Sistema</Tag>
               )}
             </Space>
           }
           backAction={() => navigate('/usuarios/perfiles')}
           extraAction={
             <Space>
-              {!isSystem && (
-                <Button icon={<EditOutlined />} onClick={() => navigate(`/usuarios/perfiles/${profile.id}/edit`)}>
+              <Button icon={<EditOutlined />} onClick={() => navigate(`/usuarios/perfiles/${profile.id}/edit`)}>
                   Editar
                 </Button>
-              )}
               <Dropdown menu={{ items: moreItems }} placement="bottomRight" arrow>
                 <Button icon={<MoreOutlined />} />
               </Dropdown>

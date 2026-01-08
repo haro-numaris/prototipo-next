@@ -269,7 +269,7 @@ export const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
   };
 
   const handlePermissionChange = (actionValue: string, checked: boolean) => {
-    if (!onChange || readOnly || isSystemProfile) return;
+    if (!onChange || readOnly) return;
     
     const newCustom = { ...permission.custom, [actionValue]: checked };
     
@@ -305,7 +305,7 @@ export const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
           key={action.value}
           checked={permission.custom?.[action.value] || false}
           onChange={e => handlePermissionChange(action.value, e.target.checked)}
-          disabled={readOnly || isSystemProfile}
+          disabled={readOnly}
         >
           {action.label}
         </Checkbox>
@@ -325,7 +325,7 @@ export const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
         <Switch 
           checked={permission.enabled} 
           onChange={handleToggle}
-          disabled={readOnly || isSystemProfile}
+          disabled={readOnly}
           size="small"
         />
       </div>
@@ -359,7 +359,7 @@ export const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
             mode="multiple"
             value={selectedValues}
             onChange={(values) => {
-              if (readOnly || isSystemProfile) return;
+              if (readOnly) return;
               const newCustom: { [key: string]: boolean } = {};
               module.actions.forEach(a => {
                 newCustom[a.value] = values.includes(a.value);
@@ -382,7 +382,7 @@ export const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                 custom: newCustom
               });
             }}
-            disabled={isSystemProfile || !permission.enabled}
+            disabled={!permission.enabled}
             size="small"
             style={{ width: '100%' }}
             placeholder="Seleccionar permisos"
@@ -403,11 +403,7 @@ export const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
     </div>
   );
 
-  return isSystemProfile ? (
-    <Tooltip title="Perfil del sistema - no editable">
-      {rowContent}
-    </Tooltip>
-  ) : rowContent;
+  return rowContent;
 };
 
 interface ProfilePermissionsLayoutProps {
