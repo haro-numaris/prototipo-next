@@ -5,7 +5,8 @@ import {
 import { 
   SearchOutlined, 
   UserAddOutlined, 
-  SettingOutlined 
+  SettingOutlined,
+  UserOutlined
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { INITIAL_DATA, User } from '../../lib/mockData';
@@ -40,15 +41,18 @@ const UsersList: React.FC = () => {
       width: '20%',
       sorter: (a: User, b: User) => a.name.localeCompare(b.name),
       render: (_: any, record: User) => (
-        <a 
-          onClick={(e) => {
-            e.stopPropagation();
-            navigate(`/usuarios/${record.id}`);
-          }}
-          style={{ color: '#1890ff', fontWeight: 500 }}
-        >
-          {record.name}
-        </a>
+        <Space>
+          <Avatar size="small" icon={<UserOutlined />} style={{ backgroundColor: '#f0f0f0', color: '#bfbfbf' }} />
+          <a 
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(`/usuarios/${record.id}`);
+            }}
+            style={{ color: '#1890ff', fontWeight: 500 }}
+          >
+            {record.name}
+          </a>
+        </Space>
       ),
     },
     {
