@@ -109,16 +109,11 @@ const UsersList: React.FC = () => {
         let color = '#d9d9d9';
         let text = 'Desconocido';
         switch (status) {
-          case 'active': color = '#52c41a'; text = 'Activo'; break;
+          case 'active': color = '#52c41a'; text = 'Activado'; break;
           case 'pending': color = '#faad14'; text = 'Pendiente'; break;
-          case 'inactive': color = '#ff4d4f'; text = 'Desactivado'; break;
+          case 'inactive': color = '#595959'; text = 'Desactivado'; break;
         }
-        return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ width: 6, height: 6, borderRadius: '50%', background: color }} />
-            <span style={{ color: '#595959' }}>{text}</span>
-          </div>
-        );
+        return <span style={{ color }}>{text}</span>;
       }
     },
     {
