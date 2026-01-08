@@ -139,7 +139,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido
 };
 
 interface ModulePageHeaderProps {
-  title: string;
+  title: ReactNode;
   primaryAction?: {
     label: string;
     onClick: () => void;

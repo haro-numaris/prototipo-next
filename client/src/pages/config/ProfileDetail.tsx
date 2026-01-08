@@ -1,13 +1,18 @@
 import React from 'react';
 import { 
-  Typography, Button, Dropdown, Tabs, Tag, Table, Space, Avatar, Badge, message, Row, Col, MenuProps
+  Typography, Button, Dropdown, Tag, Table, Space, Avatar, message, Row, Col, MenuProps, Tooltip
 } from 'antd';
 import { 
-  EditOutlined, MoreOutlined, UserOutlined, DeleteOutlined
+  EditOutlined, MoreOutlined, UserOutlined, DeleteOutlined, CopyOutlined, LockOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
-import { INITIAL_DATA, MODULES_V2, GOVERNANCE_MODULES } from '../../lib/mockData';
+import { INITIAL_DATA } from '../../lib/mockData';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
+import { 
+  ProfilePermissionsLayout, 
+  generateDefaultPermissions,
+  ModulePermission 
+} from '../../components/config/ProfilePermissions';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -15,43 +20,74 @@ const ProfileDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   
-  // Find profile mock
   const profile = INITIAL_DATA.profiles.find(p => p.id === id) || INITIAL_DATA.profiles[0];
   const users = INITIAL_DATA.users.filter(u => u.profileId === id);
+  const isSystem = profile.type === 'system';
+
+  const getProfilePermissions = (): { [key: string]: ModulePermission } => {
+    switch (profile.id) {
+      case 'sys-admin': return generateDefaultPermissions('admin');
+      case 'sys-config': return generateDefaultPermissions('config');
+      case 'sys-operator': return generateDefaultPermissions('operator');
+      case 'sys-auditor': return generateDefaultPermissions('auditor');
+      default: return generateDefaultPermissions('empty');
+    }
+  };
+
+  const permissions = getProfilePermissions();
 
   const moreItems: MenuProps['items'] = [
-    { key: 'duplicate', label: 'Duplicar perfil' },
-    { key: 'delete', label: 'Eliminar', danger: true, icon: <DeleteOutlined />, onClick: () => {
-      message.success('Perfil eliminado');
-      navigate('/usuarios/perfiles');
-    } },
+    { 
+      key: 'duplicate', 
+      label: 'Clonar perfil', 
+      icon: <CopyOutlined />,
+      onClick: () => {
+        message.success('Perfil clonado como personalizado');
+        navigate('/usuarios/perfiles/new');
+      }
+    },
+    ...(isSystem ? [] : [
+      { type: 'divider' as const },
+      { 
+        key: 'delete', 
+        label: 'Eliminar', 
+        danger: true, 
+        icon: <DeleteOutlined />, 
+        disabled: users.length > 0,
+        onClick: () => {
+          if (users.length > 0) {
+            message.error('No se puede eliminar un perfil con usuarios asignados');
+          } else {
+            message.success('Perfil eliminado');
+            navigate('/usuarios/perfiles');
+          }
+        } 
+      },
+    ]),
   ];
-
-  const PermissionRow = ({ label, level }: { label: string, level: string }) => (
-    <div style={{ 
-      padding: '12px 0', 
-      borderBottom: '1px solid #f0f0f0', 
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      background: '#fff'
-    }}>
-      <Text style={{ fontSize: 14 }}>{label}</Text>
-      <Tag color={level === 'Acceso completo' ? 'blue' : level === 'Sin acceso' ? 'default' : level === 'Solo lectura' ? 'orange' : 'cyan'}>
-        {level}
-      </Tag>
-    </div>
-  );
 
   return (
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader 
-          title={profile.name} 
+          title={
+            <Space>
+              {profile.name}
+              {isSystem && (
+                <Tooltip title="Perfil del sistema - no editable">
+                  <Tag icon={<LockOutlined />} color="default">Sistema</Tag>
+                </Tooltip>
+              )}
+            </Space>
+          }
           backAction={() => navigate('/usuarios/perfiles')}
           extraAction={
             <Space>
-              <Button icon={<EditOutlined />} onClick={() => navigate(`/usuarios/perfiles/${profile.id}/edit`)}>Editar</Button>
+              {!isSystem && (
+                <Button icon={<EditOutlined />} onClick={() => navigate(`/usuarios/perfiles/${profile.id}/edit`)}>
+                  Editar
+                </Button>
+              )}
               <Dropdown menu={{ items: moreItems }} placement="bottomRight" arrow>
                 <Button icon={<MoreOutlined />} />
               </Dropdown>
@@ -62,77 +98,109 @@ const ProfileDetail: React.FC = () => {
 
       <div style={{ flex: 1, padding: '0 24px 24px 24px', overflowY: 'auto' }}>
         <div style={{ marginBottom: 24 }}>
-          <Paragraph type="secondary" style={{ maxWidth: 800, fontSize: 16 }}>{profile.description}</Paragraph>
+          <Paragraph type="secondary" style={{ maxWidth: 800, fontSize: 15, marginBottom: 24 }}>
+            {profile.description}
+          </Paragraph>
         </div>
 
-        <Tabs 
-          items={[
-            {
-              key: 'info',
-              label: 'Información General',
-              children: (
-                <div style={{ paddingTop: 16 }}>
-                   <Row gutter={[24, 24]}>
-                     <Col span={24}>
-                        <div style={{ background: '#fff', padding: 24, borderRadius: 8, border: '1px solid #f0f0f0' }}>
-                          <Title level={5}>Resumen</Title>
-                          <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                              <Text type="secondary">Tipo de Perfil</Text>
-                              <Text strong>{profile.type === 'system' ? 'Sistema (Predefinido)' : 'Personalizado'}</Text>
-                            </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                              <Text type="secondary">Estado</Text>
-                              <Badge status="success" text="Activo" />
-                            </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                              <Text type="secondary">Fecha de creación</Text>
-                              <Text>{new Date(profile.createdAt).toLocaleDateString()}</Text>
-                            </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                              <Text type="secondary">Usuarios asignados</Text>
-                              <Text strong>{users.length}</Text>
-                            </div>
-                          </Space>
-                        </div>
-                     </Col>
-                     <Col span={24}>
-                       <div style={{ background: '#fff', padding: '16px 24px', borderRadius: 8, border: '1px solid #f0f0f0' }}>
-                           <Title level={5} style={{ marginBottom: 16 }}>Permisos por Módulo</Title>
-                           
-                           {MODULES_V2.map(m => (
-                             <PermissionRow key={m.key} label={m.label} level="Acceso completo" />
-                           ))}
-                           
-                           {GOVERNANCE_MODULES.map(m => (
-                             <PermissionRow key={m.key} label={m.label} level="Solo lectura" />
-                           ))}
-                       </div>
-                     </Col>
-                   </Row>
+        <Row gutter={[24, 24]}>
+          <Col span={24}>
+            <div style={{ background: '#fff', padding: 20, borderRadius: 8, border: '1px solid #f0f0f0' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
+                <Title level={5} style={{ margin: 0 }}>Información General</Title>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 24 }}>
+                <div>
+                  <Text type="secondary" style={{ fontSize: 12 }}>Tipo de Perfil</Text>
+                  <div style={{ marginTop: 4 }}>
+                    <Text strong>{isSystem ? 'Sistema (Predefinido)' : 'Personalizado'}</Text>
+                  </div>
                 </div>
-              )
-            },
-            {
-              key: 'users',
-              label: `Usuarios Asignados (${users.length})`,
-              children: (
-                <Table 
-                  dataSource={users}
-                  rowKey="id"
-                  pagination={false}
-                  columns={[
-                    { title: 'Nombre', dataIndex: 'name', key: 'name', render: (t, r) => <Space><Avatar icon={<UserOutlined/>} size="small" /> <Text strong>{t}</Text></Space> },
-                    { title: 'Email', dataIndex: 'email', key: 'email' },
-                    { title: 'Estado', dataIndex: 'status', key: 'status', render: (s) => <Tag color={s === 'active' ? 'success' : 'default'}>{s.toUpperCase()}</Tag> },
-                    { title: 'Último acceso', dataIndex: 'lastAccess', render: (d) => new Date(d).toLocaleDateString() },
-                  ]}
-                  style={{ marginTop: 16 }}
-                />
-              )
-            }
-          ]} 
-        />
+                <div>
+                  <Text type="secondary" style={{ fontSize: 12 }}>Estado</Text>
+                  <div style={{ marginTop: 4 }}>
+                    <span style={{ color: profile.status === 'active' ? '#52c41a' : '#595959' }}>
+                      {profile.status === 'active' ? 'Activado' : 'Desactivado'}
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  <Text type="secondary" style={{ fontSize: 12 }}>Fecha de creación</Text>
+                  <div style={{ marginTop: 4 }}>
+                    <Text>{new Date(profile.createdAt).toLocaleDateString()}</Text>
+                  </div>
+                </div>
+                <div>
+                  <Text type="secondary" style={{ fontSize: 12 }}>Usuarios asignados</Text>
+                  <div style={{ marginTop: 4 }}>
+                    <Text strong>{users.length}</Text>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Col>
+
+          <Col span={24}>
+            <div style={{ background: '#fff', borderRadius: 8 }}>
+              <Title level={5} style={{ marginBottom: 16 }}>Permisos</Title>
+              <ProfilePermissionsLayout 
+                permissions={permissions}
+                readOnly={true}
+                isSystemProfile={isSystem}
+              />
+            </div>
+          </Col>
+
+          <Col span={24}>
+            <div style={{ background: '#fff', padding: 20, borderRadius: 8, border: '1px solid #f0f0f0' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                <Title level={5} style={{ margin: 0 }}>Usuarios Asignados ({users.length})</Title>
+              </div>
+              <Table 
+                dataSource={users}
+                rowKey="id"
+                pagination={false}
+                size="small"
+                columns={[
+                  { 
+                    title: 'Nombre', 
+                    dataIndex: 'name', 
+                    key: 'name', 
+                    render: (t, r: any) => (
+                      <Space>
+                        <Avatar 
+                          size="small" 
+                          src={r.avatar}
+                          icon={!r.avatar ? <UserOutlined /> : undefined}
+                          style={!r.avatar ? { backgroundColor: '#f0f0f0', color: '#bfbfbf' } : undefined}
+                        />
+                        <a onClick={() => navigate(`/usuarios/${r.id}`)} style={{ color: '#1890ff' }}>{t}</a>
+                      </Space>
+                    )
+                  },
+                  { title: 'Email', dataIndex: 'email', key: 'email' },
+                  { 
+                    title: 'Estado', 
+                    dataIndex: 'status', 
+                    key: 'status', 
+                    render: (s: string) => {
+                      let color = '#595959';
+                      let text = 'Desactivado';
+                      if (s === 'active') { color = '#52c41a'; text = 'Activado'; }
+                      else if (s === 'pending') { color = '#faad14'; text = 'Pendiente'; }
+                      return <span style={{ color }}>{text}</span>;
+                    }
+                  },
+                  { 
+                    title: 'Último acceso', 
+                    dataIndex: 'lastAccess', 
+                    render: (d: string) => new Date(d).toLocaleDateString() 
+                  },
+                ]}
+              />
+            </div>
+          </Col>
+        </Row>
       </div>
     </div>
   );

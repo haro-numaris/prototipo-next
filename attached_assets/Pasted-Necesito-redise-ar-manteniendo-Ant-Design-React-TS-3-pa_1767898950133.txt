@@ -1,0 +1,125 @@
+Necesito rediseñar (manteniendo Ant Design + React + TS) 3 pantallas del módulo Usuarios para que adopten el patrón UX de Zoho (simple, por categorías, toggle por módulo + nivel resumido + drill-down opcional):
+
+PÁGINAS A MODIFICAR
+1) Detalle de Perfil (/usuarios/perfiles/:id)
+2) Editar Perfil (/usuarios/perfiles/:id/edit)
+3) Crear Perfil (/usuarios/perfiles/new)
+
+OBJETIVO DE UX (estilo Zoho)
+- En vez de mostrar una matriz densa, mostrar:
+  A) Sidebar lateral interno (dentro de la pantalla) con CATEGORÍAS de permisos
+  B) En el panel principal: lista de módulos con:
+     - Toggle ON/OFF (tiene acceso o no)
+     - Select “Nivel de acceso” (resumen) con opciones:
+       1) Sin acceso
+       2) Solo lectura
+       3) Lectura y edición
+       4) Acceso completo
+       5) Personalizado (abre detalle)
+     - A la derecha, una frase de “permisos concedidos” (solo lo que tiene):
+       Ej: “Ver”, “Ver, Crear, Editar”, “Ver, Crear, Editar, Eliminar”, “Ver, Activar/Desactivar”
+- “Personalizado” abre un Drawer (o Modal) con checkboxes finos (CRUD + acciones específicas), pero por defecto NO se ve.
+
+CATEGORÍAS (sidebar interno)
+Reemplazar tabs por categorías tipo Zoho:
+- Operación: Monitoreo, Eventos, Reportes
+- Activos: Unidades, Dispositivos
+- Configuración: Reglas, Zonas, Domicilios, Plantillas
+- Administración: Usuarios, Logs
+- Gobierno global: Etiquetas, Notas, Comandos
+
+IMPORTANTE (alineado al PRD)
+- NO incluir “Seguridad” como módulo de permisos.
+- “Mi Cuenta” fuera de permisos.
+- Etiquetas/Notas/Comandos son entidades globales con gobierno central:
+  - En módulos principales solo hay contextuales: VerEtiquetas / VerNotas / (Dispositivos:VerComandos)
+  - En Gobierno global (Etiquetas/Notas/Comandos) se controlan:
+    - Etiquetas: Ver catálogo, Crear, Editar, Eliminar, Asignar/Desasignar
+    - Comandos: Ver catálogo, Crear/Editar/Eliminar plantillas, (Autorizar ejecución opcional)
+    - Notas: Crear, Editar propias, Eliminar propias, (Admin editar/eliminar cualquiera)
+- ReBAC / “Alcance de visibilidad” NO se configura aquí (eso vive en Usuario). Solo puede mostrarse como texto informativo en Detalle de Perfil si quieres (pero sin editar).
+
+DATOS / MODELO
+- Un perfil tiene:
+  - id, name, description, type: "system" | "custom"
+  - permissions: objeto por módulo con:
+      enabled: boolean
+      level: "none" | "read" | "edit" | "full" | "custom"
+      granted: string[] // lista de permisos efectivos (para el texto)
+      custom?: { crud: {read,create,edit,delete}, actions: {...} }
+- Los 4 perfiles del sistema: Administrador, Configurador, Operador, Auditor
+  - type="system"
+  - No editables / no eliminables / no desactivables
+- Custom: hasta 6
+  - editables, duplicables, desactivables (si ya existe estado), eliminables solo si 0 usuarios asignados
+
+COMPONENTES A CREAR/REFACTORIZAR (reutilizables)
+1) ProfilePermissionsLayout
+   - 2 columnas: Sidebar categorías + Content
+2) PermissionModuleRow
+   - toggle + select nivel + texto “permisos concedidos” + botón “Detalles” si level=custom
+3) CustomPermissionsDrawer
+   - CRUD + acciones específicas
+   - Botones: Cancelar / Guardar cambios
+4) PermissionSummary
+   - función que genera el texto (solo concedidos) según level/custom
+
+COMPORTAMIENTO POR PANTALLA
+
+A) DETALLE DE PERFIL
+- Vista read-only (sin inputs)
+- Mostrar:
+  - Nombre, Descripción, Tipo (Sistema/Personalizado)
+  - Botón “Editar” solo si type=custom
+  - Botón “Clonar” (sí para system y custom, pero clona como custom)
+  - Sección “Permisos” con sidebar categorías + rows read-only:
+     - toggle deshabilitado, select deshabilitado
+     - mostrar texto concedido
+     - si custom, botón “Ver detalles” abre Drawer en modo read-only
+
+B) CREAR PERFIL
+- Header: “Crear perfil” + Cancelar / Guardar
+- Form general: Nombre (required), Descripción (optional)
+- Permisos con patrón Zoho:
+  - Sidebar categorías
+  - Rows editables: toggle + select nivel
+  - Si elige “Personalizado”, abrir Drawer para editar checkboxes
+- Guardar crea perfil custom y vuelve al listado
+
+C) EDITAR PERFIL
+- Igual que crear, pero con datos cargados
+- Solo para custom
+- Guardar actualiza perfil y vuelve a detalle
+
+REGLAS DE UI / COPY
+- Usar texto en español:
+  - “Solo lectura”, “Lectura y edición”, “Acceso completo”, “Personalizado”, “Sin acceso”
+- Texto de permisos concedidos:
+  - mostrar solo lo que tiene (no mostrar lo que no tiene)
+  - ejemplo:
+    - read => “Ver”
+    - edit => “Ver, Crear, Editar”
+    - full => “Ver, Crear, Editar, Eliminar”
+    - custom => concatenar CRUD activos + acciones activas
+- Para módulos con acciones especiales, incluirlas en el texto:
+  - Reglas: “Activar/Desactivar”
+  - Eventos: “Cambiar estado”
+  - Dispositivos: “Ejecutar comandos” (si aplica)
+
+ESTILO VISUAL
+- Debe verse igual al resto del sistema (similar a Unidades):
+  - panel blanco con bordes suaves
+  - tabla/lista limpia, separadores finos
+  - sidebar simple con item activo en gris claro (no azul fuerte)
+- No usar diseños nuevos.
+
+VALIDACIONES
+- Si toggle OFF => level debe ser “Sin acceso” y limpiar custom.
+- Si toggle ON y level none => forzar a “Solo lectura” por defecto.
+- Evitar combinaciones inválidas (ej. acciones sin read): si se activa una acción en custom, asegurar read=true.
+- Perfiles system: bloquear edición y mostrar tooltip “Perfil del sistema”.
+
+ENTREGABLE
+- Actualiza las 3 pantallas con este patrón
+- Reusa componentes para no duplicar lógica
+- Mantén datos mock en memoria (sin backend)

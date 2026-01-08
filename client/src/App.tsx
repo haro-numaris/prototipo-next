@@ -7,7 +7,7 @@ import UsersModuleLayout from '@/components/layout/UsersModuleLayout';
 
 import ProfilesList from '@/pages/config/ProfilesList';
 import ProfileDetail from '@/pages/config/ProfileDetail';
-import ProfileForm from '@/pages/config/ProfileForm';
+import ProfileFormPage from '@/pages/config/ProfileFormPage';
 import UsersList from '@/pages/config/UsersList';
 import UserDetail from '@/pages/config/UserDetail';
 import UserInvite from '@/pages/config/UserInvite';
@@ -63,9 +63,9 @@ function App() {
              
              {/* Profiles Sub-routes */}
              <Route path="perfiles" element={<ProfilesList />} />
-             <Route path="perfiles/new" element={<ProfileForm />} />
+             <Route path="perfiles/new" element={<ProfileFormPage />} />
              <Route path="perfiles/:id" element={<ProfileDetail />} />
-             <Route path="perfiles/:id/edit" element={<ProfileForm />} />
+             <Route path="perfiles/:id/edit" element={<ProfileFormPage />} />
              
              <Route path="alcance" element={<VisibilityScope />} />
              <Route path="alcance/new" element={<ScopeFormPage />} />
