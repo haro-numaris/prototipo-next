@@ -70,7 +70,7 @@ const UserDetail: React.FC = () => {
           backAction={() => navigate('/usuarios')}
           extraAction={
             <Space>
-              <Button icon={<EditOutlined />}>Editar</Button>
+              <Button icon={<EditOutlined />} onClick={() => navigate(`/usuarios/${id}/edit`)}>Editar</Button>
               <Dropdown menu={{ items: moreItems }} placement="bottomRight" arrow>
                 <Button icon={<MoreOutlined />} />
               </Dropdown>

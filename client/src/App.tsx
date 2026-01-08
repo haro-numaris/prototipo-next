@@ -10,6 +10,7 @@ import ProfileDetail from '@/pages/config/ProfileDetail';
 import ProfileFormPage from '@/pages/config/ProfileFormPage';
 import UsersList from '@/pages/config/UsersList';
 import UserDetail from '@/pages/config/UserDetail';
+import UserEdit from '@/pages/config/UserEdit';
 import UserInvite from '@/pages/config/UserInvite';
 import VisibilityScope from '@/pages/config/VisibilityScope';
 import ScopeFormPage from '@/pages/config/ScopeFormPage';
@@ -60,6 +61,7 @@ function App() {
              <Route index element={<UsersList />} />
              <Route path="invite" element={<UserInvite />} />
              <Route path=":id" element={<UserDetail />} />
+             <Route path=":id/edit" element={<UserEdit />} />
              
              {/* Profiles Sub-routes */}
              <Route path="perfiles" element={<ProfilesList />} />
