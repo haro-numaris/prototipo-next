@@ -173,7 +173,7 @@ const ScopeDetail: React.FC = () => {
             },
             {
               key: 'users',
-              label: 'Usuarios Afectados',
+              label: 'Usuarios Alcanzados',
               children: (
                 <div style={{ paddingTop: 16 }}>
                   <Alert 

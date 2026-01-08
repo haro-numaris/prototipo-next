@@ -106,7 +106,7 @@ const UsersModuleLayout: React.FC = () => {
   // Sidebar items for Scope Detail Context
   const scopeDetailSidebarItems: SidebarEntry[] = [
     { key: 'info', label: 'Configuración', onClick: () => {} },
-    { key: 'users', label: 'Usuarios Afectados', onClick: () => {} },
+    { key: 'users', label: 'Usuarios Alcanzados', onClick: () => {} },
   ];
 
   // Sidebar items for Organization Settings Context
