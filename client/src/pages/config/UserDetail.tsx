@@ -85,7 +85,12 @@ const UserDetail: React.FC = () => {
             <Card title="Información General" bordered style={{ height: '100%', borderColor: '#f0f0f0', boxShadow: 'none' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-                  <Avatar size={80} icon={<UserOutlined />} style={{ backgroundColor: '#f0f0f0', color: '#ccc' }} />
+                  <Avatar 
+                    size={80} 
+                    src={user.avatar} 
+                    icon={!user.avatar ? <UserOutlined /> : undefined} 
+                    style={!user.avatar ? { backgroundColor: '#f0f0f0', color: '#bfbfbf' } : undefined} 
+                  />
                   <div style={{ flex: 1, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 16 }}>
                     <div>
                       <Text type="secondary">Email</Text>
