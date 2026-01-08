@@ -331,9 +331,6 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
       gap: 16,
       borderBottom: '1px solid #f5f5f5'
     }}>
-      <div style={{ width: 160 }}>
-        <Text style={{ fontWeight: 500, color: permission.enabled ? '#262626' : '#bfbfbf' }}>{module.label}</Text>
-      </div>
       <div style={{ width: 50 }}>
         <Switch 
           checked={permission.enabled} 
@@ -341,6 +338,9 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
           disabled={readOnly}
           size="small"
         />
+      </div>
+      <div style={{ width: 160 }}>
+        <Text style={{ fontWeight: 500, color: permission.enabled ? '#262626' : '#bfbfbf' }}>{module.label}</Text>
       </div>
       <div style={{ width: 220 }}>
         <Select
@@ -473,8 +473,8 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
               borderBottom: '1px solid #f0f0f0',
               marginBottom: 4
             }}>
-              <div style={{ width: 160 }}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></div>
               <div style={{ width: 50 }}></div>
+              <div style={{ width: 160 }}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></div>
               <div style={{ width: 220 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos</Text></div>
               <div style={{ flex: 1 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos concedidos</Text></div>
             </div>
