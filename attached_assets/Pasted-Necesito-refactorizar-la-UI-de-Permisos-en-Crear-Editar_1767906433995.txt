@@ -1,0 +1,109 @@
+Necesito refactorizar la UI de “Permisos” (en Crear/Editar/Detalle de Perfil) para aplicar una nueva estructura por CATEGORÍAS y cambiar el layout: YA NO será una tabla. Ahora debe ser un layout por secciones con:
+
+- Título
+- Subtítulo
+- Lista de items: “Módulo — permisos”
+
+OBJETIVO
+Reemplazar la tabla actual por un listado simple, escaneable y consistente:
+Cada fila debe mostrar:
+1) Nombre del módulo/funcionalidad
+2) Control para seleccionar permisos (toggle + dropdown con checkboxes)
+3) Resumen visible de permisos concedidos (solo los que tiene)
+
+ESTRUCTURA (3 CATEGORÍAS)
+A) Permisos del sistema
+- Usuarios (administración)
+- Perfiles
+- Logs del sistema
+
+B) Permisos por módulo
+- Monitoreo
+- Eventos
+- Reportes
+- Unidades
+- Dispositivos
+- Zonas
+- Domicilios/Geocodificación (si aplica en V1)
+- Reglas
+- Plantillas
+- (Sensores SOLO si existe realmente)
+
+C) Permisos de funcionalidades transversales (Gobierno global)
+- Etiquetas (global)
+- Notas (global)
+- Comandos (global)
+- Archivos adjuntos (solo si aplica)
+
+IMPORTANTE (PRD)
+- No incluir “Seguridad” ni “Mi cuenta” en permisos.
+- “Ejecutar comandos” es permiso operativo dentro de Dispositivos.
+- “Administrar comandos” (plantillas/catálogo/autorización) es permiso global en Comandos (transversales).
+- Visibilidad ReBAC (“Alcance de visibilidad”) NO se configura en perfiles.
+
+NUEVO LAYOUT (NO TABLE)
+Para cada categoría renderizar:
+
+[Título de sección]
+(Subtítulo explicativo)
+Luego una lista vertical (Antd List o divs) con items tipo:
+
+MÓDULO/FUNCIONALIDAD | [Toggle] | [Dropdown Permisos] | [Resumen de permisos concedidos]
+
+- El diseño debe verse limpio tipo “settings”, con separadores finos (Divider) entre filas.
+- Alineación consistente: nombre a la izquierda, controles al centro, resumen a la derecha.
+- Mantener estilo del sistema (panel blanco, bordes suaves, spacing como Unidades).
+
+INTERACCIÓN / SELECCIÓN DE PERMISOS (checkbox model)
+- Si el usuario activa el Toggle del módulo:
+  - Por defecto se selecciona automáticamente el permiso mínimo: “Ver” (read)
+- Si apaga el Toggle:
+  - Se limpian todos los permisos del módulo (sin acceso)
+- El Dropdown NO muestra “niveles”; muestra permisos disponibles con checkboxes (solo permisos reales del módulo).
+  - Encabezados dentro del dropdown:
+    - Básicos (CRUD si aplica): Ver, Crear, Editar, Eliminar
+    - Acciones (si aplica): Cambiar estado, Exportar, Activar/Desactivar, Ejecutar comandos, etc.
+    - Contextuales (si aplica): Ver etiquetas, Ver notas, Ver comandos
+  - Incluir al inicio del dropdown “Presets rápidos” (sin obligar aprendizaje):
+    - “Solo lectura” (selecciona Ver)
+    - “Edición” (Ver + Crear + Editar)
+    - “Completo” (Ver + Crear + Editar + Eliminar + acciones estándar)
+    - “Limpiar” (quita todos)
+- Dependencias / guardrails automáticos:
+  - Si selecciona Crear/Editar/Eliminar/Acciones => asegurar Ver = true
+  - Si selecciona “Ejecutar comandos” => asegurar Ver Dispositivos (dentro del mismo módulo) y mostrar tooltip si falta
+  - No permitir estados inválidos (acciones sin lectura)
+
+RESUMEN VISIBLE (clave)
+- En cada fila, mostrar un resumen legible de permisos concedidos:
+  - Renderizar como Tags (pills) con wrap.
+  - Mostrar máximo 3 tags + “+N” que abre Popover con el resto.
+  - Ordenar por importancia: peligrosos/acciones primero, luego CRUD, luego contextuales.
+  - Si no hay permisos: mostrar “—” o “Sin acceso”.
+
+PANTALLAS
+1) Detalle de perfil: read-only
+- Toggle y dropdown deshabilitados
+- Mostrar tags/resumen
+- Botón “Editar” solo si perfil custom
+
+2) Crear/Editar perfil: editable
+- Renderizar las 3 categorías con este nuevo layout
+- Guardar/Cancelar funcional con mocks
+
+DATOS MOCK / MODELO
+- Mantener catálogo de permisos por módulo en una estructura declarativa:
+  permissionCatalog = {
+    "unidades": { basics:[...], actions:[...], contextual:[...] },
+    ...
+  }
+- Cada perfil guarda:
+  profile.permissions[moduleKey] = { enabled:boolean, selected:string[] }
+
+ENTREGABLE
+- Eliminar completamente la tabla en estas pantallas y reemplazar por secciones:
+  - “Permisos del sistema”
+  - “Permisos por módulo”
+  - “Permisos de funcionalidades transversales”
+- Cada sección con título + subtítulo + lista “Módulo — permisos” (con toggle + dropdown + resumen)
+- Mantener el estilo visual consistente con el resto del producto (similar a Unidades)
