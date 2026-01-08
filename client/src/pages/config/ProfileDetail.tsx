@@ -99,9 +99,12 @@ const ProfileDetail: React.FC = () => {
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
                 <Title level={5} style={{ margin: 0 }}>Información General</Title>
               </div>
-              <Paragraph type="secondary" style={{ marginBottom: 16, fontSize: 14 }}>
-                {profile.description}
-              </Paragraph>
+              <div style={{ marginBottom: 16 }}>
+                <Text type="secondary" style={{ fontSize: 12 }}>Descripción</Text>
+                <div style={{ marginTop: 4 }}>
+                  <Text>{profile.description}</Text>
+                </div>
+              </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 24 }}>
                 <div>
                   <Text type="secondary" style={{ fontSize: 12 }}>Tipo de Perfil</Text>
