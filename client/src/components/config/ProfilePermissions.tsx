@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
 import { 
-  Switch, Select, Typography, Drawer, Checkbox, Button, Space, Tooltip
+  Switch, Select, Typography, Checkbox, Popover, Space, Tooltip
 } from 'antd';
-import { 
-  EyeOutlined, LockOutlined, SettingOutlined
-} from '@ant-design/icons';
 
 const { Text } = Typography;
 
@@ -214,30 +211,10 @@ export const PERMISSION_CATEGORIES: PermissionCategory[] = [
   },
 ];
 
-const ACCESS_LEVEL_OPTIONS = [
-  { value: 'none', label: 'Sin acceso' },
-  { value: 'read', label: 'Solo lectura' },
-  { value: 'edit', label: 'Lectura y edición' },
-  { value: 'full', label: 'Acceso completo' },
-  { value: 'custom', label: 'Personalizado' },
-];
-
-export function getGrantedText(level: AccessLevel, module: ModuleDefinition, custom?: { [key: string]: boolean }): string {
-  if (level === 'none') return '—';
-  if (level === 'read') return 'Ver';
-  if (level === 'edit') return 'Ver, Crear, Editar';
-  if (level === 'full') {
-    const hasDelete = module.actions.some(a => a.value === 'delete');
-    const extras = module.actions.filter(a => !['read', 'create', 'update', 'delete'].includes(a.value)).map(a => a.label);
-    let text = hasDelete ? 'Ver, Crear, Editar, Eliminar' : 'Ver, Crear, Editar';
-    if (extras.length > 0) text += ', ' + extras.join(', ');
-    return text;
-  }
-  if (level === 'custom' && custom) {
-    const granted = module.actions.filter(a => custom[a.value]).map(a => a.label);
-    return granted.length > 0 ? granted.join(', ') : '—';
-  }
-  return '—';
+export function getGrantedText(module: ModuleDefinition, custom?: { [key: string]: boolean }): string {
+  if (!custom) return '—';
+  const granted = module.actions.filter(a => custom[a.value]).map(a => a.label);
+  return granted.length > 0 ? granted.join(', ') : '—';
 }
 
 export function getDefaultCustom(level: AccessLevel, module: ModuleDefinition): { [key: string]: boolean } {
@@ -267,18 +244,18 @@ export const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
   readOnly = false,
   isSystemProfile = false
 }) => {
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [tempCustom, setTempCustom] = useState<{ [key: string]: boolean }>(permission.custom || {});
+  const [popoverOpen, setPopoverOpen] = useState(false);
 
   const handleToggle = (checked: boolean) => {
     if (!onChange) return;
     if (checked) {
+      const defaultCustom = getDefaultCustom('read', module);
       onChange({
         ...permission,
         enabled: true,
-        level: 'read',
-        granted: ['Ver'],
-        custom: getDefaultCustom('read', module)
+        level: 'custom',
+        granted: getGrantedText(module, defaultCustom).split(', '),
+        custom: defaultCustom
       });
     } else {
       onChange({
@@ -291,46 +268,50 @@ export const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
     }
   };
 
-  const handleLevelChange = (level: AccessLevel) => {
-    if (!onChange) return;
-    if (level === 'custom') {
-      setTempCustom(permission.custom || getDefaultCustom(permission.level, module));
-      setDrawerOpen(true);
-    } else {
-      const newCustom = getDefaultCustom(level, module);
-      onChange({
-        ...permission,
-        level,
-        granted: getGrantedText(level, module, newCustom).split(', '),
-        custom: newCustom
-      });
-    }
-  };
-
-  const handleCustomSave = () => {
-    if (!onChange) return;
-    if (!tempCustom['read'] && !tempCustom['read_catalog']) {
-      const hasAnyAction = Object.values(tempCustom).some(v => v);
-      if (hasAnyAction) {
-        if (module.actions.some(a => a.value === 'read')) {
-          tempCustom['read'] = true;
-        } else if (module.actions.some(a => a.value === 'read_catalog')) {
-          tempCustom['read_catalog'] = true;
-        }
+  const handlePermissionChange = (actionValue: string, checked: boolean) => {
+    if (!onChange || readOnly || isSystemProfile) return;
+    
+    const newCustom = { ...permission.custom, [actionValue]: checked };
+    
+    if (checked && !newCustom['read'] && !newCustom['read_catalog']) {
+      if (module.actions.some(a => a.value === 'read')) {
+        newCustom['read'] = true;
+      } else if (module.actions.some(a => a.value === 'read_catalog')) {
+        newCustom['read_catalog'] = true;
       }
     }
     
-    const grantedText = getGrantedText('custom', module, tempCustom);
+    const hasAnySelected = Object.values(newCustom).some(v => v);
+    
     onChange({
       ...permission,
-      level: 'custom',
-      granted: grantedText.split(', '),
-      custom: { ...tempCustom }
+      enabled: hasAnySelected,
+      level: hasAnySelected ? 'custom' : 'none',
+      granted: getGrantedText(module, newCustom).split(', '),
+      custom: newCustom
     });
-    setDrawerOpen(false);
   };
 
-  const grantedText = getGrantedText(permission.level, module, permission.custom);
+  const selectedValues = permission.custom 
+    ? module.actions.filter(a => permission.custom![a.value]).map(a => a.value)
+    : [];
+
+  const grantedText = getGrantedText(module, permission.custom);
+
+  const popoverContent = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 180 }}>
+      {module.actions.map(action => (
+        <Checkbox
+          key={action.value}
+          checked={permission.custom?.[action.value] || false}
+          onChange={e => handlePermissionChange(action.value, e.target.checked)}
+          disabled={readOnly || isSystemProfile}
+        >
+          {action.label}
+        </Checkbox>
+      ))}
+    </div>
+  );
 
   const rowContent = (
     <div style={{ 
@@ -351,73 +332,82 @@ export const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
       <div style={{ width: 140 }}>
         <Text style={{ fontWeight: 500, color: permission.enabled ? '#262626' : '#bfbfbf' }}>{module.label}</Text>
       </div>
-      <div style={{ width: 180 }}>
-        <Select
-          value={permission.level}
-          onChange={handleLevelChange}
-          options={ACCESS_LEVEL_OPTIONS}
-          disabled={readOnly || isSystemProfile || !permission.enabled}
-          size="small"
-          style={{ width: '100%' }}
-        />
+      <div style={{ width: 220 }}>
+        {readOnly ? (
+          <Popover 
+            content={popoverContent} 
+            title={`Permisos: ${module.label}`}
+            trigger="click"
+            open={popoverOpen}
+            onOpenChange={setPopoverOpen}
+          >
+            <Select
+              mode="multiple"
+              value={selectedValues}
+              disabled={!permission.enabled}
+              size="small"
+              style={{ width: '100%' }}
+              placeholder="Seleccionar permisos"
+              open={false}
+              maxTagCount={1}
+              maxTagPlaceholder={(omitted) => `+${omitted.length}`}
+              options={module.actions.map(a => ({ label: a.label, value: a.value }))}
+            />
+          </Popover>
+        ) : (
+          <Select
+            mode="multiple"
+            value={selectedValues}
+            onChange={(values) => {
+              if (readOnly || isSystemProfile) return;
+              const newCustom: { [key: string]: boolean } = {};
+              module.actions.forEach(a => {
+                newCustom[a.value] = values.includes(a.value);
+              });
+              
+              if (values.length > 0 && !newCustom['read'] && !newCustom['read_catalog']) {
+                if (module.actions.some(a => a.value === 'read')) {
+                  newCustom['read'] = true;
+                } else if (module.actions.some(a => a.value === 'read_catalog')) {
+                  newCustom['read_catalog'] = true;
+                }
+              }
+              
+              const hasAnySelected = values.length > 0;
+              onChange?.({
+                ...permission,
+                enabled: hasAnySelected,
+                level: hasAnySelected ? 'custom' : 'none',
+                granted: getGrantedText(module, newCustom).split(', '),
+                custom: newCustom
+              });
+            }}
+            disabled={isSystemProfile || !permission.enabled}
+            size="small"
+            style={{ width: '100%' }}
+            placeholder="Seleccionar permisos"
+            maxTagCount={1}
+            maxTagPlaceholder={(omitted) => `+${omitted.length}`}
+            options={module.actions.map(a => ({ label: a.label, value: a.value }))}
+            dropdownRender={(menu) => (
+              <div>
+                {menu}
+              </div>
+            )}
+          />
+        )}
       </div>
       <div style={{ flex: 1 }}>
         <Text type="secondary" style={{ fontSize: 13 }}>{grantedText}</Text>
       </div>
-      {permission.level === 'custom' && (
-        <Button 
-          type="link" 
-          size="small" 
-          icon={readOnly ? <EyeOutlined /> : <SettingOutlined />}
-          onClick={() => {
-            setTempCustom(permission.custom || {});
-            setDrawerOpen(true);
-          }}
-        >
-          {readOnly ? 'Ver detalles' : 'Detalles'}
-        </Button>
-      )}
     </div>
   );
 
-  return (
-    <>
-      {isSystemProfile ? (
-        <Tooltip title="Perfil del sistema - no editable">
-          {rowContent}
-        </Tooltip>
-      ) : rowContent}
-
-      <Drawer
-        title={`Permisos: ${module.label}`}
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        width={400}
-        footer={!readOnly && (
-          <Space style={{ float: 'right' }}>
-            <Button onClick={() => setDrawerOpen(false)}>Cancelar</Button>
-            <Button type="primary" onClick={handleCustomSave}>Guardar cambios</Button>
-          </Space>
-        )}
-      >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {module.actions.map(action => (
-            <Checkbox
-              key={action.value}
-              checked={tempCustom[action.value] || false}
-              onChange={e => {
-                if (readOnly) return;
-                setTempCustom({ ...tempCustom, [action.value]: e.target.checked });
-              }}
-              disabled={readOnly}
-            >
-              {action.label}
-            </Checkbox>
-          ))}
-        </div>
-      </Drawer>
-    </>
-  );
+  return isSystemProfile ? (
+    <Tooltip title="Perfil del sistema - no editable">
+      {rowContent}
+    </Tooltip>
+  ) : rowContent;
 };
 
 interface ProfilePermissionsLayoutProps {
@@ -482,7 +472,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
         }}>
           <div style={{ width: 50 }}></div>
           <div style={{ width: 140 }}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></div>
-          <div style={{ width: 180 }}><Text type="secondary" style={{ fontSize: 12 }}>Nivel de acceso</Text></div>
+          <div style={{ width: 220 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos</Text></div>
           <div style={{ flex: 1 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos concedidos</Text></div>
         </div>
         {currentCategory.modules.map(mod => {
@@ -517,31 +507,34 @@ export function generateDefaultPermissions(level: 'admin' | 'config' | 'operator
       let perm: ModulePermission;
       
       if (level === 'admin') {
+        const custom = getDefaultCustom('full', mod);
         perm = {
           moduleKey: mod.key,
           enabled: true,
-          level: 'full',
-          granted: getGrantedText('full', mod).split(', '),
-          custom: getDefaultCustom('full', mod)
+          level: 'custom',
+          granted: getGrantedText(mod, custom).split(', '),
+          custom
         };
       } else if (level === 'config') {
         const isConfigModule = ['rules', 'zones', 'addresses', 'templates', 'units', 'devices'].includes(mod.key);
         const isReadOnly = ['users', 'logs', 'monitoring', 'events', 'reports'].includes(mod.key);
         if (isConfigModule) {
+          const custom = getDefaultCustom('full', mod);
           perm = {
             moduleKey: mod.key,
             enabled: true,
-            level: 'full',
-            granted: getGrantedText('full', mod).split(', '),
-            custom: getDefaultCustom('full', mod)
+            level: 'custom',
+            granted: getGrantedText(mod, custom).split(', '),
+            custom
           };
         } else if (isReadOnly) {
+          const custom = getDefaultCustom('read', mod);
           perm = {
             moduleKey: mod.key,
             enabled: true,
-            level: 'read',
-            granted: ['Ver'],
-            custom: getDefaultCustom('read', mod)
+            level: 'custom',
+            granted: getGrantedText(mod, custom).split(', '),
+            custom
           };
         } else {
           perm = {
@@ -555,29 +548,32 @@ export function generateDefaultPermissions(level: 'admin' | 'config' | 'operator
       } else if (level === 'operator') {
         const isOperationModule = ['monitoring', 'events', 'reports'].includes(mod.key);
         if (isOperationModule) {
+          const custom = getDefaultCustom('edit', mod);
           perm = {
             moduleKey: mod.key,
             enabled: true,
-            level: 'edit',
-            granted: getGrantedText('edit', mod).split(', '),
-            custom: getDefaultCustom('edit', mod)
+            level: 'custom',
+            granted: getGrantedText(mod, custom).split(', '),
+            custom
           };
         } else {
+          const custom = getDefaultCustom('read', mod);
           perm = {
             moduleKey: mod.key,
             enabled: true,
-            level: 'read',
-            granted: ['Ver'],
-            custom: getDefaultCustom('read', mod)
+            level: 'custom',
+            granted: getGrantedText(mod, custom).split(', '),
+            custom
           };
         }
       } else if (level === 'auditor') {
+        const custom = getDefaultCustom('read', mod);
         perm = {
           moduleKey: mod.key,
           enabled: true,
-          level: 'read',
-          granted: ['Ver'],
-          custom: getDefaultCustom('read', mod)
+          level: 'custom',
+          granted: getGrantedText(mod, custom).split(', '),
+          custom
         };
       } else {
         perm = {
