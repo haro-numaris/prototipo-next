@@ -1,12 +1,18 @@
 import React, { useState } from 'react';
 import { 
-  Table, Input, Select, Tag, Button, Space, Avatar, Badge, Pagination
+  Table, Input, Select, Tag, Button, Space, Avatar, Badge, Pagination, Dropdown, message
 } from 'antd';
 import { 
   SearchOutlined, 
   UserAddOutlined, 
   SettingOutlined,
-  UserOutlined
+  UserOutlined,
+  MoreOutlined,
+  StopOutlined,
+  CheckCircleOutlined,
+  DeleteOutlined,
+  SendOutlined,
+  CloseCircleOutlined
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { INITIAL_DATA, User } from '../../lib/mockData';
@@ -16,7 +22,7 @@ const { Option } = Select;
 
 const UsersList: React.FC = () => {
   const navigate = useNavigate();
-  const [users] = useState<User[]>(INITIAL_DATA.users);
+  const [users, setUsers] = useState<User[]>(INITIAL_DATA.users);
   const [searchText, setSearchText] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [profileFilter, setProfileFilter] = useState<string>('all');
@@ -34,11 +40,68 @@ const UsersList: React.FC = () => {
 
   const paginatedUsers = filteredUsers.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
+  const getRowActions = (record: User) => {
+    if (record.status === 'pending') {
+      return {
+        items: [
+          {
+            key: 'resend',
+            label: 'Reenviar invitación',
+            icon: <SendOutlined />,
+            onClick: () => {
+              message.success('Invitación reenviada');
+            }
+          },
+          { type: 'divider' as const },
+          {
+            key: 'cancel',
+            label: 'Cancelar invitación',
+            icon: <CloseCircleOutlined />,
+            danger: true,
+            onClick: () => {
+              setUsers(prev => prev.filter(u => u.id !== record.id));
+              message.success('Invitación cancelada');
+            }
+          },
+        ]
+      };
+    }
+    
+    return {
+      items: [
+        {
+          key: 'toggle',
+          label: record.status === 'active' ? 'Desactivar' : 'Activar',
+          icon: record.status === 'active' ? <StopOutlined /> : <CheckCircleOutlined />,
+          onClick: () => {
+            setUsers(prev => prev.map(u => 
+              u.id === record.id 
+                ? { ...u, status: u.status === 'active' ? 'inactive' : 'active' } 
+                : u
+            ));
+            message.success(record.status === 'active' ? 'Usuario desactivado' : 'Usuario activado');
+          }
+        },
+        { type: 'divider' as const },
+        {
+          key: 'delete',
+          label: 'Eliminar',
+          icon: <DeleteOutlined />,
+          danger: true,
+          onClick: () => {
+            setUsers(prev => prev.filter(u => u.id !== record.id));
+            message.success('Usuario eliminado');
+          }
+        },
+      ]
+    };
+  };
+
   const columns = [
     {
       title: 'Nombre',
       key: 'name',
-      width: '20%',
+      width: '18%',
       sorter: (a: User, b: User) => a.name.localeCompare(b.name),
       render: (_: any, record: User) => (
         <Space>
@@ -64,7 +127,7 @@ const UsersList: React.FC = () => {
       title: 'Email',
       dataIndex: 'email',
       key: 'email',
-      width: '25%',
+      width: '22%',
       sorter: (a: User, b: User) => a.email.localeCompare(b.email),
       render: (text: string) => <span style={{ color: '#595959' }}>{text}</span>,
     },
@@ -72,7 +135,7 @@ const UsersList: React.FC = () => {
       title: 'Perfil',
       dataIndex: 'profileId',
       key: 'profile',
-      width: '15%',
+      width: '13%',
       filters: INITIAL_DATA.profiles.map(p => ({ text: p.name, value: p.id })),
       onFilter: (value: any, record: User) => record.profileId === value,
       sorter: (a: User, b: User) => a.profileId.localeCompare(b.profileId),
@@ -97,7 +160,7 @@ const UsersList: React.FC = () => {
       title: 'Estado',
       dataIndex: 'status',
       key: 'status',
-      width: '15%',
+      width: '12%',
       filters: [
         { text: 'Activo', value: 'active' },
         { text: 'Pendiente', value: 'pending' },
@@ -120,7 +183,7 @@ const UsersList: React.FC = () => {
       title: 'Control de acceso',
       dataIndex: 'visibilityScope',
       key: 'scope',
-      width: '15%',
+      width: '13%',
       filters: [
         { text: 'Global', value: 'full' },
         { text: 'Restringido', value: 'restricted' },
@@ -147,10 +210,35 @@ const UsersList: React.FC = () => {
       title: 'Último acceso',
       dataIndex: 'lastAccess',
       key: 'lastAccess',
-      width: '15%',
+      width: '12%',
       sorter: (a: User, b: User) => new Date(a.lastAccess).getTime() - new Date(b.lastAccess).getTime(),
       render: (date: string) => <span style={{ color: '#8c8c8c' }}>{new Date(date).toLocaleDateString()}</span>,
-    }
+    },
+    {
+      title: '',
+      key: 'actions',
+      width: 48,
+      fixed: 'right' as const,
+      render: (_: any, record: User) => (
+        <Dropdown 
+          menu={getRowActions(record)} 
+          trigger={['click']} 
+          placement="bottomRight"
+        >
+          <div 
+            onClick={(e) => e.stopPropagation()}
+            style={{ 
+              cursor: 'pointer', 
+              padding: '4px 8px',
+              display: 'flex',
+              justifyContent: 'center'
+            }}
+          >
+            <MoreOutlined style={{ fontSize: 16 }} />
+          </div>
+        </Dropdown>
+      ),
+    },
   ];
 
   return (
@@ -183,7 +271,7 @@ const UsersList: React.FC = () => {
               dataSource={paginatedUsers} 
               rowKey="id"
               pagination={false}
-              scroll={{ y: 'calc(100vh - 280px)' }} // Adjust based on header height
+              scroll={{ y: 'calc(100vh - 280px)' }}
               style={{ flex: 1, overflow: 'hidden' }}
               onRow={(record) => ({
                 onClick: () => navigate(`/usuarios/${record.id}`),
