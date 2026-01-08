@@ -196,7 +196,7 @@ const UserDetail: React.FC = () => {
               style={{ height: '100%', borderColor: '#f0f0f0', boxShadow: 'none' }}
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', background: '#fafafa', borderRadius: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   {status.icon}
                   <div>
                     <Text strong style={{ display: 'block', color: status.color }}>{status.title}</Text>
