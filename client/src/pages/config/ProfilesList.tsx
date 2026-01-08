@@ -71,11 +71,9 @@ const ProfilesList: React.FC = () => {
       ],
       onFilter: (value: any, record: Profile) => record.status === value,
       render: (status: string) => (
-        <Badge 
-          status={status === 'active' ? 'success' : 'default'} 
-          text={status === 'active' ? 'Activo' : 'Desactivado'} 
-          style={{ color: status === 'active' ? undefined : '#999' }}
-        />
+        <span style={{ color: status === 'active' ? '#52c41a' : '#595959' }}>
+          {status === 'active' ? 'Activado' : 'Desactivado'}
+        </span>
       ),
     },
     {
