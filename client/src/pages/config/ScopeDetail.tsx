@@ -78,10 +78,6 @@ const ScopeDetail: React.FC = () => {
       </div>
 
       <div style={{ flex: 1, padding: '0 24px 24px 24px', overflowY: 'auto' }}>
-        <div style={{ marginBottom: 24 }}>
-          <Paragraph type="secondary" style={{ maxWidth: 800, fontSize: 16 }}>{scope.description}</Paragraph>
-        </div>
-
         <Tabs 
           items={[
             {
@@ -91,6 +87,14 @@ const ScopeDetail: React.FC = () => {
                 <div style={{ paddingTop: 16 }}>
                    <Row gutter={[24, 24]}>
                      <Col span={24}>
+                        {/* Información General */}
+                        <div style={{ background: '#fff', padding: 20, borderRadius: 8, border: '1px solid #f0f0f0', marginBottom: 24 }}>
+                          <Title level={5} style={{ margin: 0, marginBottom: 12 }}>Información General</Title>
+                          <Paragraph type="secondary" style={{ marginBottom: 0, fontSize: 14 }}>
+                            {scope.description}
+                          </Paragraph>
+                        </div>
+
                         {/* Strategy Card */}
                         <div style={{ 
                           background: scope.strategy === 'inclusion' ? '#f6ffed' : '#fff1f0', 

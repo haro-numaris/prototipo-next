@@ -93,18 +93,15 @@ const ProfileDetail: React.FC = () => {
       </div>
 
       <div style={{ flex: 1, padding: '0 24px 24px 24px', overflowY: 'auto' }}>
-        <div style={{ marginBottom: 24 }}>
-          <Paragraph type="secondary" style={{ maxWidth: 800, fontSize: 15, marginBottom: 24 }}>
-            {profile.description}
-          </Paragraph>
-        </div>
-
         <Row gutter={[24, 24]}>
           <Col span={24}>
             <div style={{ background: '#fff', padding: 20, borderRadius: 8, border: '1px solid #f0f0f0' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
                 <Title level={5} style={{ margin: 0 }}>Información General</Title>
               </div>
+              <Paragraph type="secondary" style={{ marginBottom: 16, fontSize: 14 }}>
+                {profile.description}
+              </Paragraph>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 24 }}>
                 <div>
                   <Text type="secondary" style={{ fontSize: 12 }}>Tipo de Perfil</Text>
