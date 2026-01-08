@@ -1,16 +1,25 @@
 import React, { useState } from 'react';
 import { 
-  Typography, Breadcrumb, Button, Card, Row, Col, Avatar, Tag, Modal, Radio, Select, Space, message, Dropdown, MenuProps, Tooltip 
+  Typography, Button, Card, Row, Col, Avatar, Tag, Modal, Select, Space, message, Dropdown, MenuProps, Tooltip, Alert
 } from 'antd';
 import { 
-  EditOutlined, StopOutlined, UserOutlined, GlobalOutlined, InfoCircleOutlined, ArrowLeftOutlined, MoreOutlined, DeleteOutlined, WarningOutlined 
+  EditOutlined, StopOutlined, UserOutlined, GlobalOutlined, InfoCircleOutlined, MoreOutlined, DeleteOutlined, WarningOutlined, CheckCircleOutlined, MinusCircleOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { INITIAL_DATA } from '../../lib/mockData';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
 
 const { Title, Text } = Typography;
-const { Option } = Select;
+
+interface AccessControlTag {
+  id: string;
+  name: string;
+}
+
+interface AccessControl {
+  allowedTags: AccessControlTag[];
+  deniedTags: AccessControlTag[];
+}
 
 const UserDetail: React.FC = () => {
   const navigate = useNavigate();
@@ -19,35 +28,84 @@ const UserDetail: React.FC = () => {
   const user = INITIAL_DATA.users.find(u => u.id === id) || INITIAL_DATA.users[0];
   const profile = INITIAL_DATA.profiles.find(p => p.id === user.profileId);
   
-  const [currentUser, setCurrentUser] = useState(user);
+  const [accessControl, setAccessControl] = useState<AccessControl>(() => {
+    if (user.visibilityScope === 'restricted' && user.tags.length > 0) {
+      const allowed: AccessControlTag[] = [];
+      const denied: AccessControlTag[] = [];
+      user.tags.forEach(tagName => {
+        const scope = INITIAL_DATA.scopes.find(s => s.name === tagName);
+        const tag = { id: tagName, name: tagName };
+        if (scope?.strategy === 'exclusion') {
+          denied.push(tag);
+        } else {
+          allowed.push(tag);
+        }
+      });
+      return { allowedTags: allowed, deniedTags: denied };
+    }
+    return { allowedTags: [], deniedTags: [] };
+  });
   
   const [isScopeModalOpen, setIsScopeModalOpen] = useState(false);
-  const [selectedScopes, setSelectedScopes] = useState<string[]>([]);
-  
-  // Initialize state from user data (mocking the split for now)
-  useState(() => {
-      // In a real app, we'd parse user permissions/scopes here
-      // For this mock, we'll just leave them empty to show the default "Full Access" state first
-      // or if user has restricted scope, maybe pre-fill some
-      if (currentUser.visibilityScope === 'restricted') {
-          setSelectedScopes(currentUser.tags); 
-      }
-  });
+  const [editAllowedTags, setEditAllowedTags] = useState<string[]>([]);
+  const [editDeniedTags, setEditDeniedTags] = useState<string[]>([]);
+
+  const openScopeModal = () => {
+    setEditAllowedTags(accessControl.allowedTags.map(t => t.name));
+    setEditDeniedTags(accessControl.deniedTags.map(t => t.name));
+    setIsScopeModalOpen(true);
+  };
 
   const handleSaveScope = () => {
-    // Update local user state to reflect changes
-    const newVisibilityScope = selectedScopes.length === 0 ? 'full' : 'restricted';
-    setCurrentUser({
-        ...currentUser,
-        visibilityScope: newVisibilityScope,
-        tags: selectedScopes
+    setAccessControl({
+      allowedTags: editAllowedTags.map(name => ({ id: name, name })),
+      deniedTags: editDeniedTags.map(name => ({ id: name, name }))
     });
-
     message.success('Control de acceso actualizado');
     setIsScopeModalOpen(false);
   };
 
-  const hasNoScopes = selectedScopes.length === 0;
+  const conflictTags = accessControl.allowedTags.filter(at => 
+    accessControl.deniedTags.some(dt => dt.name === at.name)
+  );
+
+  const getAccessStatus = () => {
+    const hasAllowed = accessControl.allowedTags.length > 0;
+    const hasDenied = accessControl.deniedTags.length > 0;
+
+    if (!hasAllowed && !hasDenied) {
+      return {
+        title: 'Acceso global',
+        icon: <GlobalOutlined style={{ fontSize: 20, color: '#1890ff' }} />,
+        color: '#1890ff',
+        subcopy: 'Sin etiquetas configuradas. Acceso a todo lo permitido por su perfil.'
+      };
+    }
+    if (hasAllowed && !hasDenied) {
+      return {
+        title: 'Acceso delimitado',
+        icon: <CheckCircleOutlined style={{ fontSize: 20, color: '#52c41a' }} />,
+        color: '#52c41a',
+        subcopy: `Acceso permitido a ${accessControl.allowedTags.length} etiqueta${accessControl.allowedTags.length > 1 ? 's' : ''}.`
+      };
+    }
+    if (!hasAllowed && hasDenied) {
+      return {
+        title: 'Acceso global con restricciones',
+        icon: <MinusCircleOutlined style={{ fontSize: 20, color: '#faad14' }} />,
+        color: '#faad14',
+        subcopy: `Acceso global con ${accessControl.deniedTags.length} exclusión${accessControl.deniedTags.length > 1 ? 'es' : ''}.`
+      };
+    }
+    return {
+      title: 'Acceso delimitado + restricciones',
+      icon: <MinusCircleOutlined style={{ fontSize: 20, color: '#faad14' }} />,
+      color: '#faad14',
+      subcopy: `Acceso permitido a ${accessControl.allowedTags.length} etiqueta${accessControl.allowedTags.length > 1 ? 's' : ''}, con ${accessControl.deniedTags.length} exclusión${accessControl.deniedTags.length > 1 ? 'es' : ''}.`
+    };
+  };
+
+  const status = getAccessStatus();
 
   const moreItems: MenuProps['items'] = [
     {
@@ -61,6 +119,8 @@ const UserDetail: React.FC = () => {
       }
     }
   ];
+
+  const availableScopes = INITIAL_DATA.scopes.map(s => s.name);
 
   return (
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
@@ -132,52 +192,89 @@ const UserDetail: React.FC = () => {
             <Card 
               title="Control de acceso" 
               bordered 
-              extra={<Button type="link" onClick={() => setIsScopeModalOpen(true)}>Editar acceso</Button>}
+              extra={<Button type="link" onClick={openScopeModal}>Editar acceso</Button>}
               style={{ height: '100%', borderColor: '#f0f0f0', boxShadow: 'none' }}
             >
-               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                   <GlobalOutlined style={{ fontSize: 24, color: currentUser.visibilityScope === 'full' ? '#1890ff' : '#faad14' }} />
-                   <div>
-                     <Text strong style={{ display: 'block' }}>
-                       {currentUser.visibilityScope === 'full' ? 'Acceso Global' : 'Acceso Restringido'}
-                     </Text>
-                     <Text type="secondary" style={{ fontSize: 12 }}>
-                       {currentUser.visibilityScope === 'full' ? 'Open-First (Sin restricciones)' : `${currentUser.tags.length} etiquetas vinculadas`}
-                     </Text>
-                   </div>
-                 </div>
-                 <div style={{ background: '#fafafa', padding: 12, borderRadius: 6 }}>
-                   {currentUser.visibilityScope === 'full' ? (
-                     <Text type="secondary" style={{ fontSize: 13 }}><InfoCircleOutlined /> El usuario hereda acceso a toda la organización por defecto.</Text>
-                   ) : (
-                     <Space wrap size={[0, 4]}>
-                         {currentUser.tags.map(tag => {
-                             // Find the scope definition to verify strategy
-                             const scope = INITIAL_DATA.scopes.find(s => s.name === tag);
-                             const isExclusion = scope?.strategy === 'exclusion';
-                             return (
-                                 <Tag 
-                                    key={tag}
-                                    color={isExclusion ? 'error' : 'success'} 
-                                    style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                                 >
-                                     {isExclusion ? <StopOutlined /> : <GlobalOutlined />}
-                                     {tag}
-                                 </Tag>
-                             );
-                         })}
-                         {currentUser.tags.length === 0 && <Text type="secondary" style={{ fontSize: 13 }}>Nada seleccionado</Text>}
-                     </Space>
-                   )}
-                 </div>
-               </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', background: '#fafafa', borderRadius: 8 }}>
+                  {status.icon}
+                  <div>
+                    <Text strong style={{ display: 'block', color: status.color }}>{status.title}</Text>
+                    <Text type="secondary" style={{ fontSize: 13 }}>{status.subcopy}</Text>
+                  </div>
+                </div>
+
+                {conflictTags.length > 0 && (
+                  <Alert 
+                    type="warning"
+                    showIcon
+                    icon={<WarningOutlined />}
+                    message="Conflicto de etiquetas detectado"
+                    description={
+                      <span>
+                        Las siguientes etiquetas están en ambas listas. Las restricciones prevalecen:{' '}
+                        {conflictTags.map(t => <Tag key={t.name} color="warning">{t.name}</Tag>)}
+                      </span>
+                    }
+                  />
+                )}
+
+                <Row gutter={24}>
+                  <Col span={12}>
+                    <div style={{ background: '#f6ffed', border: '1px solid #b7eb8f', borderRadius: 8, padding: 16 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+                        <CheckCircleOutlined style={{ color: '#52c41a' }} />
+                        <Text strong>Accesos permitidos</Text>
+                      </div>
+                      {accessControl.allowedTags.length > 0 ? (
+                        <Space wrap size={[8, 8]}>
+                          {accessControl.allowedTags.map(tag => (
+                            <Tag 
+                              key={tag.id} 
+                              color="success"
+                              style={{ 
+                                borderColor: conflictTags.some(c => c.name === tag.name) ? '#faad14' : undefined,
+                                borderWidth: conflictTags.some(c => c.name === tag.name) ? 2 : 1
+                              }}
+                            >
+                              {tag.name}
+                            </Tag>
+                          ))}
+                        </Space>
+                      ) : (
+                        <Text type="secondary" style={{ fontSize: 13 }}>Ninguno (Acceso global)</Text>
+                      )}
+                    </div>
+                  </Col>
+                  <Col span={12}>
+                    <div style={{ background: '#fff2f0', border: '1px solid #ffccc7', borderRadius: 8, padding: 16 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+                        <StopOutlined style={{ color: '#ff4d4f' }} />
+                        <Text strong>Restricciones</Text>
+                      </div>
+                      {accessControl.deniedTags.length > 0 ? (
+                        <Space wrap size={[8, 8]}>
+                          {accessControl.deniedTags.map(tag => (
+                            <Tag key={tag.id} color="error">{tag.name}</Tag>
+                          ))}
+                        </Space>
+                      ) : (
+                        <Text type="secondary" style={{ fontSize: 13 }}>Ninguna</Text>
+                      )}
+                    </div>
+                  </Col>
+                </Row>
+
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  <InfoCircleOutlined style={{ marginRight: 4 }} />
+                  El acceso se aplica solo a los módulos habilitados por el perfil.
+                </Text>
+              </div>
             </Card>
           </Col>
         </Row>
       </div>
 
-      {/* Scope Modal */}
       <Modal
         title="Editar control de acceso"
         open={isScopeModalOpen}
@@ -188,119 +285,67 @@ const UserDetail: React.FC = () => {
         cancelText="Cancelar"
       >
         <div style={{ padding: '12px 0', display: 'flex', flexDirection: 'column', gap: 24 }}>
-           
-           {/* Default Full Access State */}
-           {hasNoScopes && (
-               <div style={{ background: '#e6f7ff', padding: 16, borderRadius: 6, border: '1px solid #91d5ff' }}>
-                   <Space align="start">
-                       <InfoCircleOutlined style={{ color: '#1890ff', fontSize: 16, marginTop: 4 }} />
-                       <div>
-                           <Text strong style={{ color: '#1890ff' }}>Acceso Total</Text>
-                           <Text style={{ display: 'block', fontSize: 13, color: 'rgba(0,0,0,0.65)' }}>
-                               El usuario ve todo por defecto al no tener restricciones.
-                           </Text>
-                       </div>
-                   </Space>
-               </div>
-           )}
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+              <CheckCircleOutlined style={{ color: '#52c41a' }} />
+              <Text strong>Accesos permitidos</Text>
+            </div>
+            <Text type="secondary" style={{ display: 'block', marginBottom: 8, fontSize: 12 }}>
+              Etiquetas que delimitan la visibilidad del usuario. Si está vacío, tiene acceso global.
+            </Text>
+            <Select
+              mode="multiple"
+              style={{ width: '100%' }}
+              placeholder="Seleccionar etiquetas permitidas..."
+              value={editAllowedTags}
+              onChange={setEditAllowedTags}
+            >
+              {availableScopes.map(scope => (
+                <Select.Option key={scope} value={scope}>{scope}</Select.Option>
+              ))}
+            </Select>
+          </div>
 
-           {/* Linked Scopes */}
-           <div>
-               <Space align="center" style={{ marginBottom: 8 }}>
-                  <Text strong>Alcances Vinculados</Text>
-                  <Tooltip title="Los Vínculos definen qué puedes ver. Las Restricciones bloquean recursos específicos y siempre tienen prioridad sobre los vínculos.">
-                    <InfoCircleOutlined style={{ color: '#1890ff', cursor: 'help' }} />
-                  </Tooltip>
-               </Space>
-               
-               <Select 
-                 mode="multiple"
-                 style={{ width: '100%' }}
-                 placeholder="Seleccionar alcances..."
-                 value={selectedScopes}
-                 onChange={setSelectedScopes}
-                 tagRender={(props) => {
-                     const scope = INITIAL_DATA.scopes.find(s => s.name === props.value);
-                     const isExclusion = scope?.strategy === 'exclusion';
-                     
-                     return (
-                         <Tag 
-                            color={isExclusion ? 'error' : 'success'} 
-                            closable={props.closable} 
-                            onClose={props.onClose} 
-                            style={{ marginRight: 3, display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                         >
-                             {isExclusion ? <StopOutlined /> : <GlobalOutlined />}
-                             {props.label}
-                         </Tag>
-                     );
-                 }}
-               >
-                 <Select.OptGroup 
-                    label={
-                        <Space>
-                            <GlobalOutlined style={{ color: '#52c41a' }} />
-                            <span>Vínculos de Acceso (Permisivos)</span>
-                        </Space>
-                    }
-                 >
-                    {INITIAL_DATA.scopes
-                        .filter(s => s.strategy === 'inclusion')
-                        .map(s => (
-                            <Select.Option key={s.name} value={s.name}>
-                                {s.name}
-                            </Select.Option>
-                        ))
-                    }
-                 </Select.OptGroup>
-                 <Select.OptGroup 
-                    label={
-                        <Space>
-                            <StopOutlined style={{ color: '#ff4d4f' }} />
-                            <span>Restricciones de Acceso (Exclusivos)</span>
-                        </Space>
-                    }
-                 >
-                    {INITIAL_DATA.scopes
-                        .filter(s => s.strategy === 'exclusion')
-                        .map(s => (
-                            <Select.Option key={s.name} value={s.name}>
-                                {s.name}
-                            </Select.Option>
-                        ))
-                    }
-                 </Select.OptGroup>
-               </Select>
-               
-               {/* Contradiction Warning */}
-               {(() => {
-                   const hasInclusion = selectedScopes.some(s => {
-                       const scope = INITIAL_DATA.scopes.find(sc => sc.name === s);
-                       return scope?.strategy === 'inclusion';
-                   });
-                   const hasExclusion = selectedScopes.some(s => {
-                       const scope = INITIAL_DATA.scopes.find(sc => sc.name === s);
-                       return scope?.strategy === 'exclusion';
-                   });
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+              <StopOutlined style={{ color: '#ff4d4f' }} />
+              <Text strong>Restricciones</Text>
+            </div>
+            <Text type="secondary" style={{ display: 'block', marginBottom: 8, fontSize: 12 }}>
+              Etiquetas excluidas de la visibilidad. Las restricciones siempre prevalecen.
+            </Text>
+            <Select
+              mode="multiple"
+              style={{ width: '100%' }}
+              placeholder="Seleccionar restricciones..."
+              value={editDeniedTags}
+              onChange={setEditDeniedTags}
+            >
+              {availableScopes.map(scope => (
+                <Select.Option key={scope} value={scope}>{scope}</Select.Option>
+              ))}
+            </Select>
+          </div>
 
-                   if (hasInclusion && hasExclusion) {
-                       return (
-                           <div style={{ marginTop: 8 }}>
-                               <Text type="warning" style={{ fontSize: 12 }}>
-                                   <WarningOutlined style={{ marginRight: 4 }} />
-                                   Nota: Las restricciones de acceso prevalecen sobre los vínculos seleccionados.
-                               </Text>
-                           </div>
-                       );
-                   }
-                   return null;
-               })()}
-
-               <Text type="secondary" style={{ fontSize: 12, marginTop: 4, display: 'block' }}>
-                   La naturaleza del alcance (Permitir/Ocultar) está definida en la configuración del alcance.
-               </Text>
-           </div>
-
+          {(() => {
+            const conflicts = editAllowedTags.filter(t => editDeniedTags.includes(t));
+            if (conflicts.length > 0) {
+              return (
+                <Alert 
+                  type="warning"
+                  showIcon
+                  message="Conflicto detectado"
+                  description={
+                    <span>
+                      Etiquetas en ambas listas: {conflicts.map(t => <Tag key={t} color="warning">{t}</Tag>)}
+                      <br />Las restricciones prevalecerán sobre los accesos permitidos.
+                    </span>
+                  }
+                />
+              );
+            }
+            return null;
+          })()}
         </div>
       </Modal>
     </div>

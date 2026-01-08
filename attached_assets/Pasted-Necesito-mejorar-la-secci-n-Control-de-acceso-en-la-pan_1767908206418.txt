@@ -1,0 +1,56 @@
+Necesito mejorar la sección “Control de acceso” en la pantalla Detalle de Usuario para reflejar correctamente el modelo ReBAC con acceso abierto por defecto.
+
+REGLA DE NEGOCIO (OBLIGATORIA)
+- Si el usuario NO tiene etiquetas configuradas en “Accesos permitidos” y NO tiene “Restricciones”, entonces se considera “Acceso global”.
+- Si tiene “Accesos permitidos” (1+ etiquetas), entonces su visibilidad base queda delimitada a esas etiquetas.
+- Si tiene “Restricciones” (1+ etiquetas), esas etiquetas se excluyen de la visibilidad final.
+- Regla final: Visibilidad = (permitidos si existen, si no = global) MENOS restricciones.
+- En caso de conflicto (misma etiqueta en permitidos y restricciones): gana Restricción y se muestra advertencia.
+
+UI NUEVA (en Detalle de Usuario)
+- Mantener card “Control de acceso” pero actualizarlo a un layout con:
+  1) Header con estado + subcopy (como un “status summary”)
+  2) Dos subsecciones internas:
+     A) “Accesos permitidos” (allowlist)
+     B) “Restricciones” (denylist)
+- Cada subsección muestra tags de etiquetas asociadas.
+- Si una subsección está vacía, mostrar un placeholder claro:
+  - Accesos permitidos vacío => “Ninguno (Acceso global)”
+  - Restricciones vacío => “Ninguna”
+
+ESTADOS A MOSTRAR EN HEADER (según datos)
+1) Acceso global
+   - Condición: permitidos vacío AND restricciones vacío
+   - Subcopy: “Sin etiquetas configuradas. Acceso a todo lo permitido por su perfil.”
+2) Acceso delimitado
+   - Condición: permitidos no vacío AND restricciones vacío
+   - Subcopy: “Acceso permitido a X etiquetas.”
+3) Acceso global con restricciones
+   - Condición: permitidos vacío AND restricciones no vacío
+   - Subcopy: “Acceso global con X exclusiones.”
+4) Acceso delimitado + restricciones
+   - Condición: permitidos no vacío AND restricciones no vacío
+   - Subcopy: “Acceso permitido a X etiquetas, con Y exclusiones.”
+
+VISUAL
+- Estilo consistente con el sistema (panel blanco, bordes suaves).
+- Usar Tag/Pill para etiquetas.
+- Mostrar un pequeño icono diferente para:
+  - permitidos (check / link)
+  - restricciones (minus / ban)
+- Si hay conflicto de etiquetas (en ambas listas), mostrar un Alert warning y resaltar esas tags.
+
+DATOS MOCK
+- user.accessControl = {
+    allowedTags: Tag[],
+    deniedTags: Tag[]
+  }
+- Tag = { id, name }
+- Implementar UI con datos mock si no hay backend.
+
+EXTRA (copy de seguridad)
+- Añadir nota pequeña al final del card:
+  “El acceso se aplica solo a los módulos habilitados por el perfil.”
+
+ENTREGABLE
+- Refactor del componente de “Control de acceso” en Detalle de Usuario con los 4 estados + subsecciones permitidos/restricciones.
