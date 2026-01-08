@@ -51,16 +51,6 @@ const VisibilityScope: React.FC = () => {
           ? <Tag icon={<GlobalOutlined />} color="success">Acceso permitido</Tag>
           : <Tag icon={<StopOutlined />} color="default">Acceso restringido</Tag>
       )
-    },
-    {
-      title: 'Etiquetas Vinculadas',
-      dataIndex: 'tags',
-      key: 'tags',
-      render: (tags: string[]) => (
-        tags.length > 0 
-          ? <Space size={[0, 4]} wrap>{tags.map(tag => <Tag key={tag}>{tag}</Tag>)}</Space>
-          : <Text type="secondary" style={{ fontSize: 12 }}>Sin filtros (Total)</Text>
-      )
     }
   ];
 
