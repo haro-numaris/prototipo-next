@@ -219,51 +219,49 @@ const UserDetail: React.FC = () => {
                   />
                 )}
 
-                <Row gutter={24}>
-                  <Col span={12}>
-                    <div style={{ background: '#f6ffed', border: '1px solid #b7eb8f', borderRadius: 8, padding: 16 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                        <CheckCircleOutlined style={{ color: '#52c41a' }} />
-                        <Text strong>Accesos permitidos</Text>
-                      </div>
-                      {accessControl.allowedTags.length > 0 ? (
-                        <Space wrap size={[8, 8]}>
-                          {accessControl.allowedTags.map(tag => (
-                            <Tag 
-                              key={tag.id} 
-                              color="success"
-                              style={{ 
-                                borderColor: conflictTags.some(c => c.name === tag.name) ? '#faad14' : undefined,
-                                borderWidth: conflictTags.some(c => c.name === tag.name) ? 2 : 1
-                              }}
-                            >
-                              {tag.name}
-                            </Tag>
-                          ))}
-                        </Space>
-                      ) : (
-                        <Text type="secondary" style={{ fontSize: 13 }}>Ninguno (Acceso global)</Text>
-                      )}
-                    </div>
-                  </Col>
-                  <Col span={12}>
-                    <div style={{ background: '#fff2f0', border: '1px solid #ffccc7', borderRadius: 8, padding: 16 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                        <StopOutlined style={{ color: '#ff4d4f' }} />
-                        <Text strong>Restricciones</Text>
-                      </div>
-                      {accessControl.deniedTags.length > 0 ? (
-                        <Space wrap size={[8, 8]}>
-                          {accessControl.deniedTags.map(tag => (
-                            <Tag key={tag.id} color="error">{tag.name}</Tag>
-                          ))}
-                        </Space>
-                      ) : (
-                        <Text type="secondary" style={{ fontSize: 13 }}>Ninguna</Text>
-                      )}
-                    </div>
-                  </Col>
-                </Row>
+                {(accessControl.allowedTags.length > 0 || accessControl.deniedTags.length > 0) && (
+                  <Row gutter={24}>
+                    {accessControl.allowedTags.length > 0 && (
+                      <Col span={accessControl.deniedTags.length > 0 ? 12 : 24}>
+                        <div style={{ background: '#f6ffed', border: '1px solid #b7eb8f', borderRadius: 8, padding: 16 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+                            <CheckCircleOutlined style={{ color: '#52c41a' }} />
+                            <Text strong>Accesos permitidos</Text>
+                          </div>
+                          <Space wrap size={[8, 8]}>
+                            {accessControl.allowedTags.map(tag => (
+                              <Tag 
+                                key={tag.id} 
+                                color="success"
+                                style={{ 
+                                  borderColor: conflictTags.some(c => c.name === tag.name) ? '#faad14' : undefined,
+                                  borderWidth: conflictTags.some(c => c.name === tag.name) ? 2 : 1
+                                }}
+                              >
+                                {tag.name}
+                              </Tag>
+                            ))}
+                          </Space>
+                        </div>
+                      </Col>
+                    )}
+                    {accessControl.deniedTags.length > 0 && (
+                      <Col span={accessControl.allowedTags.length > 0 ? 12 : 24}>
+                        <div style={{ background: '#fff2f0', border: '1px solid #ffccc7', borderRadius: 8, padding: 16 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+                            <StopOutlined style={{ color: '#ff4d4f' }} />
+                            <Text strong>Restricciones</Text>
+                          </div>
+                          <Space wrap size={[8, 8]}>
+                            {accessControl.deniedTags.map(tag => (
+                              <Tag key={tag.id} color="error">{tag.name}</Tag>
+                            ))}
+                          </Space>
+                        </div>
+                      </Col>
+                    )}
+                  </Row>
+                )}
 
                 <Text type="secondary" style={{ fontSize: 12 }}>
                   <InfoCircleOutlined style={{ marginRight: 4 }} />
