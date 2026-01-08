@@ -40,6 +40,7 @@ export interface User {
   visibilityScope: 'full' | 'restricted';
   tags: string[]; // IDs of tags for visibility
   isOwner?: boolean;
+  avatar?: string;
 }
 
 // --- MOCK DATA ---
@@ -122,6 +123,10 @@ const MOCK_USERS: User[] = USER_NAMES.map((name, i) => {
   else if (i < 28) profileId = 'sys-operator';
   else profileId = 'sys-auditor';
 
+  // Some users without avatar (indices 5, 12, 22)
+  const noAvatarIndices = [5, 12, 22];
+  const avatar = noAvatarIndices.includes(i) ? undefined : `https://i.pravatar.cc/150?img=${(i % 70) + 1}`;
+
   return {
     id: `user-${i + 1}`,
     name: name,
@@ -132,6 +137,7 @@ const MOCK_USERS: User[] = USER_NAMES.map((name, i) => {
     visibilityScope: i % 3 === 0 ? 'restricted' : 'full',
     tags: i % 3 === 0 ? ['Zona Norte', 'Flota Premium'].slice(0, Math.floor(Math.random() * 2) + 1) : [],
     isOwner: i === 1, // Set second user (active admin) as owner instead of first (inactive)
+    avatar: avatar,
   };
 });
 

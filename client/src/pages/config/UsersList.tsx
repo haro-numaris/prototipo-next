@@ -42,7 +42,12 @@ const UsersList: React.FC = () => {
       sorter: (a: User, b: User) => a.name.localeCompare(b.name),
       render: (_: any, record: User) => (
         <Space>
-          <Avatar size="small" icon={<UserOutlined />} style={{ backgroundColor: '#f0f0f0', color: '#bfbfbf' }} />
+          <Avatar 
+            size="small" 
+            src={record.avatar} 
+            icon={!record.avatar ? <UserOutlined /> : undefined} 
+            style={!record.avatar ? { backgroundColor: '#f0f0f0', color: '#bfbfbf' } : undefined} 
+          />
           <a 
             onClick={(e) => {
               e.stopPropagation();
