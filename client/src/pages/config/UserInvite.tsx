@@ -117,9 +117,9 @@ const UserInvite: React.FC = () => {
 
         <Divider />
 
-        {/* 3. Alcance de Visibilidad (Refactorizado) */}
+        {/* 3. Control de Acceso */}
         <div style={{ marginBottom: 24 }}>
-          <Title level={5} style={{ marginBottom: 16 }}>Alcance de Visibilidad</Title>
+          <Title level={5} style={{ marginBottom: 16 }}>Control de Acceso</Title>
           
           <Form.Item name="scopeMode" style={{ marginBottom: 24 }}>
             <Radio.Group 

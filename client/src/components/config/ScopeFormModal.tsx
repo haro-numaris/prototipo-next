@@ -91,7 +91,7 @@ export const ScopeFormModal: React.FC<ScopeFormModalProps> = ({ open, onClose, i
       <Modal
         title={
           <Space>
-            <span style={{ fontWeight: 600, fontSize: 16 }}>Configurar Alcance de Visibilidad</span>
+            <span style={{ fontWeight: 600, fontSize: 16 }}>Configurar Control de Acceso</span>
           </Space>
         }
         width={720}
