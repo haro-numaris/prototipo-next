@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { 
-  Table, Input, Dropdown, message
+  Table, Input, Dropdown, message, Modal
 } from 'antd';
-import { SearchOutlined, PlusOutlined, MoreOutlined, EditOutlined, CopyOutlined, StopOutlined, CheckCircleOutlined, DeleteOutlined } from '@ant-design/icons';
+import { SearchOutlined, PlusOutlined, MoreOutlined, EditOutlined, CopyOutlined, StopOutlined, CheckCircleOutlined, DeleteOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useProfileStore, ProfileData } from '../../lib/profileStore';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
@@ -12,6 +12,15 @@ const ProfilesList: React.FC = () => {
   const profiles = useProfileStore((state) => state.profiles);
   const { deleteProfile, toggleStatus, cloneProfile } = useProfileStore();
   const [searchText, setSearchText] = useState('');
+  const [toggleModal, setToggleModal] = useState<{ open: boolean; profile: ProfileData | null }>({ open: false, profile: null });
+
+  const handleToggleConfirm = () => {
+    if (toggleModal.profile) {
+      toggleStatus(toggleModal.profile.id);
+      message.success(toggleModal.profile.status === 'active' ? 'Perfil desactivado' : 'Perfil activado');
+    }
+    setToggleModal({ open: false, profile: null });
+  };
 
   const filteredProfiles = profiles.filter(profile => {
     return profile.name.toLowerCase().includes(searchText.toLowerCase());
@@ -41,10 +50,7 @@ const ProfilesList: React.FC = () => {
         key: 'toggle',
         label: record.status === 'active' ? 'Desactivar' : 'Activar',
         icon: record.status === 'active' ? <StopOutlined /> : <CheckCircleOutlined />,
-        onClick: () => {
-          toggleStatus(record.id);
-          message.success(record.status === 'active' ? 'Perfil desactivado' : 'Perfil activado');
-        }
+        onClick: () => setToggleModal({ open: true, profile: record })
       },
       ...(isAdmin(record) ? [] : [{ type: 'divider' as const }]),
       ...(isAdmin(record) ? [] : [{
@@ -201,6 +207,35 @@ const ProfilesList: React.FC = () => {
           </div>
         </ModulePanel>
       </div>
+
+      <Modal
+        title={
+          <span>
+            <ExclamationCircleOutlined style={{ color: '#faad14', marginRight: 8 }} />
+            {toggleModal.profile?.status === 'active' ? 'Desactivar perfil' : 'Activar perfil'}
+          </span>
+        }
+        open={toggleModal.open}
+        onOk={handleToggleConfirm}
+        onCancel={() => setToggleModal({ open: false, profile: null })}
+        okText={toggleModal.profile?.status === 'active' ? 'Desactivar' : 'Activar'}
+        cancelText="Cancelar"
+        okButtonProps={{ danger: toggleModal.profile?.status === 'active' }}
+      >
+        {toggleModal.profile?.status === 'active' ? (
+          <p>
+            Al desactivar el perfil <strong>"{toggleModal.profile?.name}"</strong>, este no aparecerá 
+            en el listado de perfiles disponibles al invitar o editar usuarios.
+            <br /><br />
+            Los usuarios que actualmente tienen este perfil asignado no serán afectados.
+          </p>
+        ) : (
+          <p>
+            Al activar el perfil <strong>"{toggleModal.profile?.name}"</strong>, este volverá a estar 
+            disponible en el listado de perfiles al invitar o editar usuarios.
+          </p>
+        )}
+      </Modal>
     </div>
   );
 };
