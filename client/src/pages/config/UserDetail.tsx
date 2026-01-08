@@ -115,7 +115,7 @@ const UserDetail: React.FC = () => {
           </Col>
 
           <Col span={24}>
-            <Card title="Perfil Asignado" bordered extra={<a onClick={() => {}}>Cambiar</a>} style={{ height: '100%', borderColor: '#f0f0f0', boxShadow: 'none' }}>
+            <Card title="Perfil Asignado" bordered style={{ height: '100%', borderColor: '#f0f0f0', boxShadow: 'none' }}>
               <div style={{ padding: '0 20px' }}>
                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
                    <div>
