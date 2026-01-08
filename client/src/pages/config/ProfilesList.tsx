@@ -17,14 +17,16 @@ const ProfilesList: React.FC = () => {
     return profile.name.toLowerCase().includes(searchText.toLowerCase());
   });
 
+  const isAdmin = (record: ProfileData) => record.id === 'sys-admin';
+
   const getRowActions = (record: ProfileData) => ({
     items: [
-      {
+      ...(isAdmin(record) ? [] : [{
         key: 'edit',
         label: 'Editar',
         icon: <EditOutlined />,
         onClick: () => navigate(`/usuarios/perfiles/${record.id}/edit`)
-      },
+      }]),
       {
         key: 'clone',
         label: 'Duplicar',
@@ -44,8 +46,8 @@ const ProfilesList: React.FC = () => {
           message.success(record.status === 'active' ? 'Perfil desactivado' : 'Perfil activado');
         }
       },
-      { type: 'divider' as const },
-      {
+      ...(isAdmin(record) ? [] : [{ type: 'divider' as const }]),
+      ...(isAdmin(record) ? [] : [{
         key: 'delete',
         label: 'Eliminar',
         icon: <DeleteOutlined />,
@@ -59,7 +61,7 @@ const ProfilesList: React.FC = () => {
             message.success('Perfil eliminado');
           }
         }
-      },
+      }]),
     ]
   });
 

@@ -10,6 +10,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
 import { INITIAL_DATA } from '../../lib/mockData';
+import { useProfileStore } from '../../lib/profileStore';
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -18,6 +19,9 @@ const { Option } = Select;
 const UserInvite: React.FC = () => {
   const navigate = useNavigate();
   const [form] = Form.useForm();
+  const profiles = useProfileStore((state) => state.profiles);
+  
+  const activeProfiles = profiles.filter(p => p.status === 'active');
   
   // 'full' = Total (Ver toda la flota)
   // 'custom' = Personalizado (Definir reglas de acceso)
@@ -100,15 +104,17 @@ const UserInvite: React.FC = () => {
               >
                 <Select size="large" placeholder="Seleccione un perfil">
                   <Select.OptGroup label="Sistema">
-                    {INITIAL_DATA.profiles.filter(p => p.type === 'system').map(p => (
+                    {activeProfiles.filter(p => p.type === 'system').map(p => (
                       <Option key={p.id} value={p.id}>{p.name}</Option>
                     ))}
                   </Select.OptGroup>
-                  <Select.OptGroup label="Personalizados">
-                    {INITIAL_DATA.profiles.filter(p => p.type === 'custom').map(p => (
-                      <Option key={p.id} value={p.id}>{p.name}</Option>
-                    ))}
-                  </Select.OptGroup>
+                  {activeProfiles.filter(p => p.type === 'custom').length > 0 && (
+                    <Select.OptGroup label="Personalizados">
+                      {activeProfiles.filter(p => p.type === 'custom').map(p => (
+                        <Option key={p.id} value={p.id}>{p.name}</Option>
+                      ))}
+                    </Select.OptGroup>
+                  )}
                 </Select>
               </Form.Item>
             </Col>

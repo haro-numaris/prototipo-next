@@ -68,6 +68,8 @@ const ProfileDetail: React.FC = () => {
     navigate(`/usuarios/perfiles/${newId}`);
   };
 
+  const isAdminProfile = profile.id === 'sys-admin';
+
   const moreItems: MenuProps['items'] = [
     { 
       key: 'duplicate', 
@@ -81,15 +83,17 @@ const ProfileDetail: React.FC = () => {
       icon: profile.status === 'active' ? <StopOutlined /> : <CheckCircleOutlined />,
       onClick: handleToggleStatus
     },
-    { type: 'divider' as const },
-    { 
-      key: 'delete', 
-      label: 'Eliminar', 
-      danger: true, 
-      icon: <DeleteOutlined />, 
-      disabled: users.length > 0,
-      onClick: handleDelete
-    },
+    ...(isAdminProfile ? [] : [
+      { type: 'divider' as const },
+      { 
+        key: 'delete', 
+        label: 'Eliminar', 
+        danger: true, 
+        icon: <DeleteOutlined />, 
+        disabled: users.length > 0,
+        onClick: handleDelete
+      },
+    ]),
   ];
 
   return (
@@ -107,9 +111,11 @@ const ProfileDetail: React.FC = () => {
           backAction={() => navigate('/usuarios/perfiles')}
           extraAction={
             <Space>
-              <Button icon={<EditOutlined />} onClick={() => navigate(`/usuarios/perfiles/${profile.id}/edit`)}>
+              {profile.id !== 'sys-admin' && (
+                <Button icon={<EditOutlined />} onClick={() => navigate(`/usuarios/perfiles/${profile.id}/edit`)}>
                   Editar
                 </Button>
+              )}
               <Dropdown menu={{ items: moreItems }} placement="bottomRight" arrow>
                 <Button icon={<MoreOutlined />} />
               </Dropdown>
