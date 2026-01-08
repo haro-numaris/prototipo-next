@@ -70,7 +70,7 @@ const ProfilesList: React.FC = () => {
       title: 'Nombre',
       dataIndex: 'name',
       key: 'name',
-      width: '20%',
+      width: 150,
       sorter: (a: ProfileData, b: ProfileData) => a.name.localeCompare(b.name),
       render: (text: string, record: ProfileData) => (
         <a 
@@ -88,13 +88,12 @@ const ProfilesList: React.FC = () => {
       title: 'Descripción',
       dataIndex: 'description',
       key: 'description',
-      width: '28%',
       render: (text: string) => <span style={{ color: '#666' }}>{text}</span>,
     },
     {
       title: 'Tipo',
       key: 'type',
-      width: '12%',
+      width: 120,
       filters: [
         { text: 'Sistema', value: 'system' },
         { text: 'Personalizado', value: 'custom' },
@@ -110,7 +109,7 @@ const ProfilesList: React.FC = () => {
       title: 'Estado',
       dataIndex: 'status',
       key: 'status',
-      width: '12%',
+      width: 110,
       filters: [
         { text: 'Activo', value: 'active' },
         { text: 'Desactivado', value: 'inactive' },
@@ -126,13 +125,14 @@ const ProfilesList: React.FC = () => {
       title: 'Usuarios',
       dataIndex: 'userCount',
       key: 'userCount',
-      width: '10%',
+      width: 90,
       sorter: (a: ProfileData, b: ProfileData) => a.userCount - b.userCount,
     },
     {
       title: '',
       key: 'actions',
-      width: 50,
+      width: 48,
+      fixed: 'right' as const,
       render: (_: any, record: ProfileData) => (
         <Dropdown 
           menu={getRowActions(record)} 
