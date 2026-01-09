@@ -42,14 +42,14 @@ const VisibilityScope: React.FC = () => {
       dataIndex: 'strategy',
       key: 'strategy',
       filters: [
-        { text: 'Acceso permitido', value: 'inclusion' },
-        { text: 'Acceso restringido', value: 'exclusion' },
+        { text: 'Límite', value: 'inclusion' },
+        { text: 'Restricción', value: 'exclusion' },
       ],
       onFilter: (value: any, record: any) => record.strategy === value,
       render: (strategy: string) => (
         strategy === 'inclusion' 
-          ? <Tag icon={<GlobalOutlined />} color="success">Acceso permitido</Tag>
-          : <Tag icon={<StopOutlined />} color="default">Acceso restringido</Tag>
+          ? <Tag icon={<GlobalOutlined />} color="success">Límite</Tag>
+          : <Tag icon={<StopOutlined />} color="default">Restricción</Tag>
       )
     }
   ];
