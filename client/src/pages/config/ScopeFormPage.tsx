@@ -346,7 +346,7 @@ const ScopeFormPage: React.FC = () => {
     };
 
     return (
-      <div style={{ borderBottom: '1px solid #f0f0f0' }}>
+      <div>
         <div style={{ 
           display: 'flex', 
           justifyContent: 'space-between', 
@@ -374,8 +374,7 @@ const ScopeFormPage: React.FC = () => {
               display: 'flex', 
               justifyContent: 'space-between', 
               alignItems: 'center',
-              padding: '12px 0',
-              borderTop: '1px solid #f5f5f5'
+              padding: '12px 0'
             }}>
               <Space style={{ paddingLeft: 24 }}>
                 <TagOutlined style={{ color: '#8c8c8c' }} />
