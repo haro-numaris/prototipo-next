@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { 
-  Form, Input, Button, ColorPicker, Card, Select, 
+  Form, Input, Button, Card, Select, 
   Typography, Space, Row, Col, Tag, Steps,
   Divider, Avatar, message
 } from 'antd';
@@ -65,7 +65,7 @@ const ScopeFormPage: React.FC = () => {
   const [strategy, setStrategy] = useState<'inclusion' | 'exclusion' | null>(null);
   const [selectedModules, setSelectedModules] = useState<string[]>([]);
   const [restrictionsByModule, setRestrictionsByModule] = useState<{ [key: string]: ModuleRestriction }>({});
-  const [formData, setFormData] = useState({ name: '', description: '', color: '#1890ff' });
+  const [formData, setFormData] = useState({ name: '', description: '' });
 
   const handleModuleSelect = (modules: string[]) => {
     setSelectedModules(modules);
@@ -462,29 +462,16 @@ const ScopeFormPage: React.FC = () => {
                   </div>
                 </div>
 
-                <Row gutter={16}>
-                  <Col span={16}>
-                    <Form.Item label={<span><span style={{ color: '#ff4d4f' }}>*</span> Nombre</span>} style={{ marginBottom: 16 }}>
-                      <Input 
-                        placeholder="Ej. Acceso Regional Norte" 
-                        size="large"
-                        value={formData.name}
-                        onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col span={8}>
-                    <Form.Item label="Color" style={{ marginBottom: 16 }}>
-                      <ColorPicker 
-                        showText 
-                        value={formData.color}
-                        onChange={(c) => setFormData(prev => ({ ...prev, color: c.toHexString() }))}
-                      />
-                    </Form.Item>
-                  </Col>
-                </Row>
+                <Form.Item label={<span><span style={{ color: '#ff4d4f' }}>*</span> Nombre</span>} style={{ marginBottom: 16 }}>
+                  <Input 
+                    placeholder="Ej. Acceso Regional Norte" 
+                    size="large"
+                    value={formData.name}
+                    onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                  />
+                </Form.Item>
 
-                <Form.Item label="Nota de referencia (opcional)" style={{ marginBottom: 0 }}>
+                <Form.Item label="Descripción (opcional)" style={{ marginBottom: 0 }}>
                   <TextArea 
                     rows={2} 
                     placeholder="Descripción opcional para contexto interno..."
@@ -599,11 +586,6 @@ const ScopeFormPage: React.FC = () => {
                     <Tag color={strategy === 'inclusion' ? 'success' : 'blue'}>
                       {strategy === 'inclusion' ? 'Acceso permitido' : 'Acceso restringido'}
                     </Tag>
-                  </div>
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 16, borderBottom: '1px solid #f0f0f0' }}>
-                    <Text type="secondary">Color</Text>
-                    <div style={{ width: 24, height: 24, borderRadius: 4, background: formData.color }} />
                   </div>
 
                   {formData.description && (
