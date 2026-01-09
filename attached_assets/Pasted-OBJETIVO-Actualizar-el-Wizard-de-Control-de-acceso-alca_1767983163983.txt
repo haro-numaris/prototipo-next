@@ -1,0 +1,111 @@
+OBJETIVO
+Actualizar el Wizard de “Control de acceso” (alcance/visibilidad) para el modo “Acceso restringido” usando Ant Design, reusando el patrón actual: un selector compacto de módulos (multi-select) y, por cada módulo seleccionado, renderizar un panel/carta donde el admin selecciona Etiquetas y/o Registros directos a restringir (lado a lado). No usar lista vertical larga de módulos con checkboxes.
+
+CONTEXTO DEL MODELO
+- El wizard tiene solo 2 modos: “Acceso permitido” y “Acceso restringido”.
+- En “Acceso restringido”: el usuario tiene acceso global por defecto y se oculta (se restringe) lo que coincida con Etiquetas o Registros directos seleccionados.
+- Si un módulo no tiene etiquetas ni registros seleccionados, NO aplica restricción (no cuenta en el resultado final). Debe quedar claro visualmente y en el resumen.
+
+REQUERIMIENTOS UI (PASO “ACCESO RESTRINGIDO”)
+1) Encabezado del paso
+- Título: “Acceso restringido”
+- Subtítulo: “El usuario verá todo por defecto. Aquí defines qué quedará oculto.”
+- Agregar un helper adicional pequeño:
+  “Agrega módulos solo cuando necesites restringirlos. Si un módulo queda sin selección, no aplicará.”
+
+2) Selector compacto de módulos
+- Usar Ant Design <Select mode="multiple" allowClear showSearch />
+- Label: “Módulos a restringir”
+- Placeholder: “Selecciona módulos…”
+- Opciones iniciales (ajustables): Unidades, Zonas, Reglas, Eventos, Monitoreo, Reportes, Dispositivos, Usuarios (solo si aplica a visibilidad), etc.
+- Al seleccionar un módulo, aparece inmediatamente un panel para ese módulo debajo.
+- Al deseleccionar un módulo, su panel desaparece.
+
+3) Panel por módulo seleccionado (Card)
+Para cada módulo seleccionado renderizar un <Card> con:
+- Header: Nombre del módulo (ej. “Unidades”) + un Badge/Tag de estado a la derecha:
+  - Si no hay etiquetas ni registros: Tag gris “Sin selección”
+  - Si hay al menos 1 item: Tag verde “Listo”
+- Body: dos campos en la misma fila (responsive):
+  A) “Etiquetas a restringir” (Select mode="multiple", showSearch, placeholder="Selecciona etiquetas…")
+  B) “Registros a restringir” (Select mode="multiple", showSearch, placeholder dependiente del módulo)
+     - Unidades: “Selecciona unidades…”
+     - Zonas: “Selecciona zonas…”
+     - Reglas: “Selecciona reglas…”
+     - Dispositivos: “Selecciona dispositivos…”
+     - Si un módulo no soporta registros directos, ocultar este campo y dejar solo etiquetas.
+- Footer/acciones del panel:
+  - Link “Quitar módulo” (remove del multiselect)
+  - Link “Limpiar selección” (vaciar etiquetas y registros)
+
+4) Reglas de comportamiento (muy importante)
+- Un módulo “aplica” si:
+  etiquetas.length + registros.length > 0
+- Si el admin seleccionó un módulo pero dejó ambos vacíos:
+  - No lo elimines automáticamente (evitar comportamiento mágico).
+  - Mostrar estado “Sin selección” y en el resumen debe NO contar.
+- En el guardado final:
+  - Construir el payload ignorando módulos sin selección (se descartan automáticamente en la persistencia).
+
+5) Resumen en vivo (sticky)
+Agregar un panel de “Resumen de restricciones” visible en el mismo paso (a la derecha en desktop o debajo en mobile):
+- Título: “Resumen”
+- Texto: “Acceso global excepto:”
+- Métricas:
+  - “Módulos activos: X”
+  - “Etiquetas totales: Y”
+  - “Registros totales: Z”
+- Lista de módulos activos:
+  - “Unidades: 2 etiquetas · 5 registros”
+  - “Zonas: 1 etiqueta”
+- Si X=0:
+  - Mostrar estado neutral: “Acceso global (sin restricciones configuradas)”
+
+6) Estilo
+- Mantener el estilo visual del sistema (Numaris/Next) como en tablas de Unidades:
+  - Cards con bordes suaves, espacios amplios, tipografía limpia.
+  - No usar tabla para este paso.
+  - Alineación consistente con los forms existentes.
+
+DATOS MOCK (para prototipo)
+- Etiquetas: “Zona Norte”, “Flota Premium”, “Walmart”, “CDMX”, “Monterrey”
+- Unidades: “Camión 001”, “Camión 014”, “Van 22”
+- Zonas: “Geocerca Patio”, “Zona Centro”
+- Reglas: “Exceso de velocidad”, “Entrada a zona”
+- Dispositivos: “GPS-001”, “GPS-014”
+
+ARQUITECTURA / ESTADO (FRONT)
+- Estado local del wizard:
+  - accessType: 'restricted' | 'allowed'
+  - selectedModules: string[]
+  - restrictionsByModule: {
+      [moduleKey]: {
+        tags: string[],
+        records: string[]
+      }
+    }
+- Derivar computed:
+  - activeModules = selectedModules.filter(m => tags.length+records.length>0)
+  - totals
+- payload final para restricted:
+  {
+    type: "restricted",
+    modules: activeModules.map(m => ({
+      module: m,
+      tags: [...],
+      records: [...]
+    }))
+  }
+
+ENTREGABLES
+- Implementar la UI del paso “Acceso restringido” con:
+  - MultiSelect de módulos
+  - Cards dinámicas por módulo
+  - Dos selectores lado a lado (Etiquetas / Registros)
+  - Estado “Sin selección” vs “Listo”
+  - Resumen sticky en vivo
+  - Descarta módulos vacíos en el payload final
+
+IMPORTANTE
+- No uses checkboxes listados en vertical ocupando mucho espacio.
+- No uses toggles para activar módulos: el módulo se “activa” por estar seleccionado y se considera “vigente” solo si tiene selección.

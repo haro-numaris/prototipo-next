@@ -1,18 +1,17 @@
 import React, { useState, useMemo } from 'react';
 import { 
   Form, Input, Button, ColorPicker, Card, Select, 
-  Collapse, Typography, Space, Row, Col, Tag, ConfigProvider, theme,
-  Divider, Badge, Avatar, message
+  Typography, Space, Row, Col, Tag, Steps,
+  Divider, Avatar, message
 } from 'antd';
 import { 
-  SaveOutlined, EnvironmentOutlined, 
-  CarOutlined, UserOutlined, FileTextOutlined, SearchOutlined,
-  CheckCircleFilled, GlobalOutlined, StopOutlined, PlusOutlined,
-  DeleteOutlined, ClearOutlined, AlertOutlined, DesktopOutlined,
-  BellOutlined, BarChartOutlined
+  EnvironmentOutlined, 
+  CarOutlined, UserOutlined, FileTextOutlined,
+  CheckCircleFilled, GlobalOutlined, StopOutlined,
+  DesktopOutlined, BellOutlined, BarChartOutlined, AlertOutlined,
+  CheckOutlined
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import { ModuleFormPage } from '../../components/common/ModuleComponents';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -62,11 +61,11 @@ interface ModuleRestriction {
 const ScopeFormPage: React.FC = () => {
   const navigate = useNavigate();
   const [form] = Form.useForm();
-  const [strategy, setStrategy] = useState<'inclusion' | 'exclusion'>('inclusion');
+  const [currentStep, setCurrentStep] = useState(0);
+  const [strategy, setStrategy] = useState<'inclusion' | 'exclusion' | null>(null);
   const [selectedModules, setSelectedModules] = useState<string[]>([]);
-  const [directLinkModule, setDirectLinkModule] = useState<string | null>(null);
-  
   const [restrictionsByModule, setRestrictionsByModule] = useState<{ [key: string]: ModuleRestriction }>({});
+  const [formData, setFormData] = useState({ name: '', description: '', color: '#1890ff' });
 
   const handleModuleSelect = (modules: string[]) => {
     setSelectedModules(modules);
@@ -131,81 +130,80 @@ const ScopeFormPage: React.FC = () => {
   }, [activeModules, restrictionsByModule]);
 
   const handleSubmit = () => {
-    form.validateFields().then(values => {
-      const payload = strategy === 'exclusion' ? {
-        type: 'restricted',
-        modules: activeModules.map(m => ({
-          module: m,
-          tags: restrictionsByModule[m]?.tags || [],
-          records: restrictionsByModule[m]?.records || []
-        }))
-      } : {
-        type: 'allowed',
-        modules: selectedModules.map(m => ({
-          module: m,
-          tags: form.getFieldValue(['tags', m]) || []
-        }))
-      };
-      console.log('Scope Values:', { ...values, strategy, payload });
-      message.success('Control de acceso guardado correctamente');
-      navigate('/usuarios/alcance');
-    });
+    const payload = {
+      ...formData,
+      type: strategy,
+      modules: activeModules.map(m => ({
+        module: m,
+        tags: restrictionsByModule[m]?.tags || [],
+        records: restrictionsByModule[m]?.records || []
+      }))
+    };
+    console.log('Scope Payload:', payload);
+    message.success('Control de acceso guardado correctamente');
+    navigate('/usuarios/alcance');
   };
 
-  const StrategyCard = ({ type, title, description, icon }: any) => {
-    const isSelected = strategy === type;
-    const isActiveInclusion = isSelected && type === 'inclusion';
-    const isActiveExclusion = isSelected && type === 'exclusion';
-
-    let cardStyle: React.CSSProperties = {
-      cursor: 'pointer',
-      transition: 'all 0.3s',
-      borderWidth: 1,
-      height: '100%',
-    };
-
-    if (isActiveInclusion) {
-      cardStyle = {
-        ...cardStyle,
-        borderColor: '#52c41a',
-        backgroundColor: 'rgba(82, 196, 26, 0.05)',
-      };
-    } else if (isActiveExclusion) {
-      cardStyle = {
-        ...cardStyle,
-        borderColor: '#434343',
-        backgroundColor: '#262626',
-      };
-    } else {
-      cardStyle = {
-        ...cardStyle,
-        borderColor: '#f0f0f0',
-        backgroundColor: '#fafafa',
-        opacity: 0.6
-      };
+  const nextStep = () => {
+    if (currentStep === 0 && !strategy) {
+      message.warning('Selecciona un tipo de acceso');
+      return;
     }
+    if (currentStep === 1) {
+      if (!formData.name.trim()) {
+        message.warning('El nombre es requerido');
+        return;
+      }
+    }
+    setCurrentStep(prev => prev + 1);
+  };
 
-    const titleColor = isActiveInclusion ? '#52c41a' : (isActiveExclusion ? '#fff' : '#595959');
-    const descColor = isActiveInclusion ? '#52c41a' : (isActiveExclusion ? 'rgba(255,255,255,0.65)' : '#8c8c8c');
-    const iconColor = titleColor;
+  const prevStep = () => {
+    setCurrentStep(prev => prev - 1);
+  };
+
+  const AccessTypeCard = ({ type, title, description, icon }: { type: 'inclusion' | 'exclusion'; title: string; description: string; icon: React.ReactNode }) => {
+    const isSelected = strategy === type;
+    const isInclusion = type === 'inclusion';
 
     return (
       <Card 
-        hoverable={!isSelected}
+        hoverable
         onClick={() => setStrategy(type)}
-        style={cardStyle}
-        styles={{ body: { padding: 20, height: '100%' } }}
+        style={{ 
+          cursor: 'pointer',
+          borderColor: isSelected ? (isInclusion ? '#52c41a' : '#1890ff') : '#f0f0f0',
+          backgroundColor: isSelected ? (isInclusion ? 'rgba(82, 196, 26, 0.05)' : 'rgba(24, 144, 255, 0.05)') : '#fff',
+          transition: 'all 0.3s',
+          height: '100%',
+          textAlign: 'center'
+        }}
+        styles={{ body: { padding: 32 } }}
       >
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16 }}>
-          <div style={{ fontSize: 24, color: iconColor, marginTop: 4 }}>
-            {icon}
-          </div>
-          <div>
-            <Text strong style={{ color: titleColor, display: 'block', fontSize: 16, marginBottom: 8 }}>
-              {title}
-            </Text>
-            <Text style={{ color: descColor, fontSize: 14, lineHeight: 1.5 }}>{description}</Text>
-          </div>
+        <div style={{ 
+          width: 64, 
+          height: 64, 
+          borderRadius: '50%', 
+          background: isSelected ? (isInclusion ? '#52c41a' : '#1890ff') : '#f0f0f0',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          margin: '0 auto 16px',
+          fontSize: 28,
+          color: isSelected ? '#fff' : '#8c8c8c'
+        }}>
+          {icon}
+        </div>
+        <Title level={5} style={{ marginBottom: 8 }}>{title}</Title>
+        <Text type="secondary" style={{ fontSize: 14 }}>{description}</Text>
+        <div style={{ marginTop: 24 }}>
+          <Button 
+            type={isSelected ? 'primary' : 'default'}
+            style={isSelected && isInclusion ? { backgroundColor: '#52c41a', borderColor: '#52c41a' } : {}}
+            block
+          >
+            {isSelected ? 'Seleccionado' : 'Seleccionar'}
+          </Button>
         </div>
       </Card>
     );
@@ -251,7 +249,9 @@ const ScopeFormPage: React.FC = () => {
         <Row gutter={16}>
           <Col span={supportsRecords ? 12 : 24}>
             <div style={{ marginBottom: 8 }}>
-              <Text type="secondary" style={{ fontSize: 13 }}>Etiquetas a restringir</Text>
+              <Text type="secondary" style={{ fontSize: 13 }}>
+                {strategy === 'exclusion' ? 'Etiquetas a restringir' : 'Etiquetas a permitir'}
+              </Text>
             </div>
             <Select
               mode="multiple"
@@ -267,7 +267,9 @@ const ScopeFormPage: React.FC = () => {
           {supportsRecords && (
             <Col span={12}>
               <div style={{ marginBottom: 8 }}>
-                <Text type="secondary" style={{ fontSize: 13 }}>Registros a restringir</Text>
+                <Text type="secondary" style={{ fontSize: 13 }}>
+                  {strategy === 'exclusion' ? 'Registros a restringir' : 'Registros a permitir'}
+                </Text>
               </div>
               <Select
                 mode="multiple"
@@ -298,12 +300,7 @@ const ScopeFormPage: React.FC = () => {
   const RestrictionSummary = () => (
     <Card 
       size="small" 
-      style={{ 
-        background: '#fafafa', 
-        borderColor: '#f0f0f0',
-        position: 'sticky',
-        top: 24
-      }}
+      style={{ background: '#fafafa', borderColor: '#f0f0f0' }}
       styles={{ body: { padding: 16 } }}
     >
       <Text strong style={{ display: 'block', marginBottom: 12 }}>Resumen</Text>
@@ -319,14 +316,18 @@ const ScopeFormPage: React.FC = () => {
           <GlobalOutlined style={{ fontSize: 24, color: '#52c41a', marginBottom: 8 }} />
           <div>
             <Text type="secondary" style={{ fontSize: 13 }}>
-              Acceso global (sin restricciones configuradas)
+              {strategy === 'exclusion' 
+                ? 'Acceso global (sin restricciones configuradas)' 
+                : 'Sin módulos configurados'}
             </Text>
           </div>
         </div>
       ) : (
         <>
           <div style={{ marginBottom: 12 }}>
-            <Text type="secondary" style={{ fontSize: 13 }}>Acceso global excepto:</Text>
+            <Text type="secondary" style={{ fontSize: 13 }}>
+              {strategy === 'exclusion' ? 'Acceso global excepto:' : 'Acceso limitado a:'}
+            </Text>
           </div>
           
           <div style={{ 
@@ -373,235 +374,310 @@ const ScopeFormPage: React.FC = () => {
     </Card>
   );
 
+  const stepItems = [
+    { title: 'Tipo de acceso' },
+    { title: 'Configuración' },
+    { title: 'Confirmación' },
+  ];
+
   return (
-    <ModuleFormPage
-      title="Crear Control de Acceso"
-      onCancel={() => navigate('/usuarios/alcance')}
-      onSave={handleSubmit}
-      saveLabel="Guardar Acceso"
-    >
-      <Form form={form} layout="vertical" initialValues={{ color: '#1890ff' }}>
-        <div style={{ marginBottom: 32 }}>
-          <Title level={5} style={{ marginBottom: 16 }}>Identidad</Title>
-          <Row gutter={24}>
-            <Col span={18}>
-              <Form.Item 
-                name="name" 
-                label="Nombre" 
-                rules={[{ required: true, message: 'El nombre es requerido' }]}
-              >
-                <Input placeholder="Ej. Acceso Regional Norte" size="large" />
-              </Form.Item>
-            </Col>
-            <Col span={6}>
-              <Form.Item name="color" label="Color">
-                <ColorPicker showText />
-              </Form.Item>
-            </Col>
-          </Row>
-          <Form.Item name="description" label="Nota de Referencia">
-            <TextArea rows={2} placeholder="Descripción opcional para contexto interno..." />
-          </Form.Item>
-        </div>
-
-        <Divider />
-
-        <div style={{ marginBottom: 32 }}>
-          <Title level={5} style={{ marginBottom: 16 }}>Tipo de Acceso</Title>
-          <Row gutter={16} style={{ alignItems: 'stretch' }}>
-            <Col span={12}>
-              <StrategyCard 
-                type="inclusion"
-                title="Acceso permitido"
-                description="Solo verán los registros que coincidan con las etiquetas configuradas"
-                icon={<CheckCircleFilled />}
-              />
-            </Col>
-            <Col span={12}>
-              <StrategyCard 
-                type="exclusion"
-                title="Acceso restringido"
-                description="Acceso total excepto los registros con etiquetas configuradas"
-                icon={<StopOutlined />}
-              />
-            </Col>
-          </Row>
-        </div>
-
-        <Divider />
-
-        {strategy === 'inclusion' ? (
-          <>
-            <div style={{ marginBottom: 32 }}>
-              <Title level={5} style={{ marginBottom: 16 }}>Vínculos por Módulo (Etiquetas)</Title>
-              <Form.Item label="Seleccionar módulos a vincular">
-                <Select
-                  mode="multiple"
-                  placeholder="Seleccione módulos..."
-                  options={MODULE_OPTIONS}
-                  onChange={setSelectedModules}
-                  style={{ width: '100%' }}
-                />
-              </Form.Item>
-
-              {selectedModules.map(modKey => {
-                const moduleInfo = MODULE_OPTIONS.find(m => m.value === modKey);
-                return (
-                  <Card 
-                    key={modKey} 
-                    size="small" 
-                    style={{ marginBottom: 12, background: '#fafafa', borderColor: '#f0f0f0' }}
-                  >
-                    <Row align="middle" gutter={16}>
-                      <Col span={8}>
-                        <Space>
-                          <Avatar icon={moduleInfo?.icon} style={{ backgroundColor: '#f0f0f0', color: '#666' }} />
-                          <Text>{moduleInfo?.label}</Text>
-                        </Space>
-                      </Col>
-                      <Col span={16}>
-                        <Form.Item 
-                          name={['tags', modKey]} 
-                          style={{ marginBottom: 0 }}
-                        >
-                          <Select 
-                            mode="tags" 
-                            placeholder={`Etiquetas para ${moduleInfo?.label}`}
-                            options={MOCK_TAGS.map(t => ({ label: t, value: t }))}
-                            style={{ width: '100%' }}
-                          />
-                        </Form.Item>
-                      </Col>
-                    </Row>
-                  </Card>
-                );
-              })}
-            </div>
-
-            <div style={{ marginBottom: 32 }}>
-              <ConfigProvider theme={{ components: { Collapse: { headerPadding: '12px 16px 12px 0px' } } }}>
-                <Collapse 
-                  expandIconPosition="end"
-                  items={[{
-                    key: '1',
-                    label: <Space style={{ color: '#1890ff', fontSize: 15, fontWeight: 500 }}><PlusOutlined /> Asignación Directa de Registros</Space>,
-                    children: (
-                      <Card style={{ background: '#fafafa', borderColor: '#f0f0f0' }} size="small">
-                        <Row gutter={16} style={{ marginBottom: 16 }}>
-                          <Col span={8}>
-                            <Select 
-                              placeholder="Tipo de registro" 
-                              style={{ width: '100%' }}
-                              options={MODULE_OPTIONS}
-                              onChange={setDirectLinkModule}
-                            />
-                          </Col>
-                          <Col span={16}>
-                            <Select 
-                              showSearch
-                              placeholder={directLinkModule ? `Buscar en ${MODULE_OPTIONS.find(m => m.value === directLinkModule)?.label}...` : "Seleccione un tipo primero"}
-                              style={{ width: '100%' }}
-                              disabled={!directLinkModule}
-                              suffixIcon={<SearchOutlined />}
-                              options={directLinkModule && MOCK_RECORDS[directLinkModule] ? MOCK_RECORDS[directLinkModule] : []}
-                            />
-                          </Col>
-                        </Row>
-                        
-                        <div style={{ minHeight: 40, padding: 8, background: '#fff', borderRadius: 4, border: '1px solid #f0f0f0' }}>
-                          <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 8 }}>Registros seleccionados:</Text>
-                          <Space size={[0, 8]} wrap>
-                            <Tag closable color="blue">Unidad 001</Tag>
-                            <Tag closable color="blue">Geocerca Principal</Tag>
-                          </Space>
-                        </div>
-                      </Card>
-                    )
-                  }]}
-                />
-              </ConfigProvider>
-            </div>
-          </>
-        ) : (
-          <div style={{ marginBottom: 32 }}>
-            <div style={{ marginBottom: 24 }}>
-              <Title level={5} style={{ marginBottom: 8 }}>Acceso restringido</Title>
-              <Text type="secondary" style={{ display: 'block', marginBottom: 8 }}>
-                El usuario verá todo por defecto. Aquí defines qué quedará oculto.
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
+      <div style={{ 
+        padding: '16px 24px', 
+        borderBottom: '1px solid #f0f0f0',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        background: '#fafafa'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Button type="text" onClick={() => navigate('/usuarios/alcance')}>←</Button>
+          <div>
+            <Title level={5} style={{ margin: 0 }}>Crear Control de Acceso</Title>
+            {strategy && (
+              <Text type="secondary" style={{ fontSize: 13 }}>
+                {strategy === 'inclusion' ? 'Acceso permitido' : 'Acceso restringido'}
               </Text>
-              <Text type="secondary" style={{ fontSize: 12, color: '#8c8c8c' }}>
-                Agrega módulos solo cuando necesites restringirlos. Si un módulo queda sin selección, no aplicará.
-              </Text>
-            </div>
+            )}
+          </div>
+        </div>
+        <Space>
+          <Button onClick={() => navigate('/usuarios/alcance')}>Cancelar</Button>
+          <Button 
+            type="primary" 
+            onClick={handleSubmit}
+            disabled={currentStep !== 2}
+          >
+            Guardar
+          </Button>
+        </Space>
+      </div>
 
-            <Row gutter={24}>
-              <Col span={16}>
-                <div style={{ marginBottom: 16 }}>
-                  <Text style={{ display: 'block', marginBottom: 8 }}>Módulos a restringir</Text>
-                  <Select
-                    mode="multiple"
-                    allowClear
-                    showSearch
-                    placeholder="Selecciona módulos…"
-                    style={{ width: '100%' }}
-                    value={selectedModules}
-                    onChange={handleModuleSelect}
-                    options={MODULE_OPTIONS}
-                    optionFilterProp="label"
+      <div style={{ flex: 1, overflow: 'auto', padding: '32px 24px' }}>
+        <div style={{ maxWidth: 800, margin: '0 auto' }}>
+          <Steps 
+            current={currentStep} 
+            items={stepItems}
+            style={{ marginBottom: 48 }}
+          />
+
+          {currentStep === 0 && (
+            <div style={{ textAlign: 'center', paddingTop: 48 }}>
+              <Title level={4} style={{ marginBottom: 8 }}>Selecciona el tipo de acceso para comenzar</Title>
+              <Text type="secondary" style={{ display: 'block', marginBottom: 48 }}>
+                Define cómo se controlará la visibilidad de los datos
+              </Text>
+              
+              <Row gutter={24} justify="center">
+                <Col span={10}>
+                  <AccessTypeCard 
+                    type="inclusion"
+                    title="Acceso permitido"
+                    description="Solo verán los registros que coincidan con las etiquetas configuradas"
+                    icon={<CheckCircleFilled />}
                   />
+                </Col>
+                <Col span={10}>
+                  <AccessTypeCard 
+                    type="exclusion"
+                    title="Acceso restringido"
+                    description="Acceso total excepto los registros con etiquetas configuradas"
+                    icon={<StopOutlined />}
+                  />
+                </Col>
+              </Row>
+            </div>
+          )}
+
+          {currentStep === 1 && (
+            <div>
+              <Card style={{ marginBottom: 24, borderColor: '#f0f0f0' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+                  <div style={{ 
+                    width: 32, height: 32, borderRadius: '50%', 
+                    background: strategy === 'inclusion' ? '#52c41a' : '#1890ff',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    color: '#fff', fontSize: 16
+                  }}>
+                    {strategy === 'inclusion' ? <CheckCircleFilled /> : <StopOutlined />}
+                  </div>
+                  <div>
+                    <Text strong style={{ display: 'block' }}>Identidad del control</Text>
+                    <Text type="secondary" style={{ fontSize: 13 }}>Nombre y descripción del control de acceso</Text>
+                  </div>
                 </div>
 
-                {selectedModules.map(moduleKey => (
-                  <ModuleRestrictionCard key={moduleKey} moduleKey={moduleKey} />
-                ))}
+                <Row gutter={16}>
+                  <Col span={16}>
+                    <Form.Item label={<span><span style={{ color: '#ff4d4f' }}>*</span> Nombre</span>} style={{ marginBottom: 16 }}>
+                      <Input 
+                        placeholder="Ej. Acceso Regional Norte" 
+                        size="large"
+                        value={formData.name}
+                        onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col span={8}>
+                    <Form.Item label="Color" style={{ marginBottom: 16 }}>
+                      <ColorPicker 
+                        showText 
+                        value={formData.color}
+                        onChange={(c) => setFormData(prev => ({ ...prev, color: c.toHexString() }))}
+                      />
+                    </Form.Item>
+                  </Col>
+                </Row>
 
-                {selectedModules.length === 0 && (
+                <Form.Item label="Nota de referencia (opcional)" style={{ marginBottom: 0 }}>
+                  <TextArea 
+                    rows={2} 
+                    placeholder="Descripción opcional para contexto interno..."
+                    value={formData.description}
+                    onChange={e => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                  />
+                </Form.Item>
+              </Card>
+
+              <Card style={{ borderColor: '#f0f0f0' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
                   <div style={{ 
-                    padding: 32, 
-                    textAlign: 'center', 
-                    background: '#fafafa', 
-                    borderRadius: 8,
-                    border: '1px dashed #d9d9d9'
+                    width: 32, height: 32, borderRadius: '50%', 
+                    background: '#f0f0f0',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    color: '#666', fontSize: 16
                   }}>
-                    <GlobalOutlined style={{ fontSize: 32, color: '#bfbfbf', marginBottom: 12 }} />
-                    <div>
-                      <Text type="secondary">
-                        Sin módulos seleccionados. El usuario tendrá acceso global.
-                      </Text>
-                    </div>
+                    <GlobalOutlined />
                   </div>
-                )}
-              </Col>
-              <Col span={8}>
-                <RestrictionSummary />
-              </Col>
-            </Row>
-          </div>
-        )}
-      </Form>
-      
-      {strategy === 'inclusion' && (
-        <div style={{ 
-          background: '#f6ffed', 
-          padding: 16, 
-          borderRadius: 8,
-          border: '1px solid #b7eb8f',
-          marginTop: 24
-        }}>
-          <Title level={5} style={{ fontSize: 14, margin: 0, marginBottom: 8 }}>Resumen de Acceso</Title>
-          {selectedModules.length === 0 ? (
-            <Text type="warning"><GlobalOutlined /> Sin módulos configurados</Text>
-          ) : (
-            <Space direction="vertical" size="small" style={{ width: '100%' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Text type="secondary">Módulos vinculados:</Text>
-                <Text strong>{selectedModules.length}</Text>
+                  <div>
+                    <Text strong style={{ display: 'block' }}>
+                      {strategy === 'exclusion' ? 'Acceso restringido' : 'Acceso permitido'}
+                    </Text>
+                    <Text type="secondary" style={{ fontSize: 13 }}>
+                      {strategy === 'exclusion' 
+                        ? 'El usuario verá todo por defecto. Aquí defines qué quedará oculto.'
+                        : 'El usuario solo verá lo que coincida con las etiquetas configuradas.'}
+                    </Text>
+                  </div>
+                </div>
+                <Text type="secondary" style={{ fontSize: 12, color: '#8c8c8c', display: 'block', marginBottom: 24, marginLeft: 44 }}>
+                  {strategy === 'exclusion'
+                    ? 'Agrega módulos solo cuando necesites restringirlos. Si un módulo queda sin selección, no aplicará.'
+                    : 'Agrega módulos para definir qué puede ver el usuario.'}
+                </Text>
+
+                <Row gutter={24}>
+                  <Col span={16}>
+                    <div style={{ marginBottom: 16 }}>
+                      <Text style={{ display: 'block', marginBottom: 8 }}>
+                        {strategy === 'exclusion' ? 'Módulos a restringir' : 'Módulos a permitir'}
+                      </Text>
+                      <Select
+                        mode="multiple"
+                        allowClear
+                        showSearch
+                        placeholder="Selecciona módulos…"
+                        style={{ width: '100%' }}
+                        value={selectedModules}
+                        onChange={handleModuleSelect}
+                        options={MODULE_OPTIONS}
+                        optionFilterProp="label"
+                      />
+                    </div>
+
+                    {selectedModules.map(moduleKey => (
+                      <ModuleRestrictionCard key={moduleKey} moduleKey={moduleKey} />
+                    ))}
+
+                    {selectedModules.length === 0 && (
+                      <div style={{ 
+                        padding: 32, 
+                        textAlign: 'center', 
+                        background: '#fafafa', 
+                        borderRadius: 8,
+                        border: '1px dashed #d9d9d9'
+                      }}>
+                        <GlobalOutlined style={{ fontSize: 32, color: '#bfbfbf', marginBottom: 12 }} />
+                        <div>
+                          <Text type="secondary">
+                            {strategy === 'exclusion'
+                              ? 'Sin módulos seleccionados. El usuario tendrá acceso global.'
+                              : 'Sin módulos seleccionados. Agrega módulos para configurar el acceso.'}
+                          </Text>
+                        </div>
+                      </div>
+                    )}
+                  </Col>
+                  <Col span={8}>
+                    <RestrictionSummary />
+                  </Col>
+                </Row>
+              </Card>
+            </div>
+          )}
+
+          {currentStep === 2 && (
+            <div>
+              <div style={{ textAlign: 'center', marginBottom: 32 }}>
+                <div style={{ 
+                  width: 64, height: 64, borderRadius: '50%', 
+                  background: '#52c41a',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  margin: '0 auto 16px',
+                  color: '#fff', fontSize: 28
+                }}>
+                  <CheckOutlined />
+                </div>
+                <Title level={4} style={{ marginBottom: 8 }}>Confirmar configuración</Title>
+                <Text type="secondary">Revisa los detalles antes de guardar</Text>
               </div>
-            </Space>
+
+              <Card style={{ maxWidth: 600, margin: '0 auto', borderColor: '#f0f0f0' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 16, borderBottom: '1px solid #f0f0f0' }}>
+                    <Text type="secondary">Nombre</Text>
+                    <Text strong>{formData.name || '—'}</Text>
+                  </div>
+                  
+                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 16, borderBottom: '1px solid #f0f0f0' }}>
+                    <Text type="secondary">Tipo de acceso</Text>
+                    <Tag color={strategy === 'inclusion' ? 'success' : 'blue'}>
+                      {strategy === 'inclusion' ? 'Acceso permitido' : 'Acceso restringido'}
+                    </Tag>
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 16, borderBottom: '1px solid #f0f0f0' }}>
+                    <Text type="secondary">Color</Text>
+                    <div style={{ width: 24, height: 24, borderRadius: 4, background: formData.color }} />
+                  </div>
+
+                  {formData.description && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 16, borderBottom: '1px solid #f0f0f0' }}>
+                      <Text type="secondary">Descripción</Text>
+                      <Text style={{ maxWidth: 300, textAlign: 'right' }}>{formData.description}</Text>
+                    </div>
+                  )}
+
+                  <div style={{ paddingBottom: 16, borderBottom: '1px solid #f0f0f0' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
+                      <Text type="secondary">Configuración</Text>
+                      <Text strong>{totals.modules} módulo{totals.modules !== 1 ? 's' : ''} activo{totals.modules !== 1 ? 's' : ''}</Text>
+                    </div>
+                    
+                    {activeModules.length > 0 ? (
+                      <div style={{ background: '#fafafa', padding: 12, borderRadius: 6 }}>
+                        {activeModules.map(m => {
+                          const moduleInfo = MODULE_OPTIONS.find(mod => mod.value === m);
+                          const r = restrictionsByModule[m];
+                          return (
+                            <div key={m} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 4 }}>
+                              <Text>{moduleInfo?.label}</Text>
+                              <Text type="secondary">
+                                {r?.tags.length ? `${r.tags.length} etiq.` : ''} 
+                                {r?.tags.length && r?.records.length ? ' · ' : ''}
+                                {r?.records.length ? `${r.records.length} reg.` : ''}
+                              </Text>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <Text type="secondary" style={{ fontSize: 13 }}>
+                        {strategy === 'exclusion' ? 'Acceso global sin restricciones' : 'Sin configuración'}
+                      </Text>
+                    )}
+                  </div>
+                </div>
+              </Card>
+            </div>
           )}
         </div>
-      )}
-    </ModuleFormPage>
+      </div>
+
+      <div style={{ 
+        padding: '16px 24px', 
+        borderTop: '1px solid #f0f0f0',
+        display: 'flex',
+        justifyContent: 'space-between',
+        background: '#fff'
+      }}>
+        <Button 
+          onClick={prevStep} 
+          disabled={currentStep === 0}
+        >
+          Anterior
+        </Button>
+        {currentStep < 2 ? (
+          <Button type="primary" onClick={nextStep}>
+            Siguiente
+          </Button>
+        ) : (
+          <Button type="primary" onClick={handleSubmit}>
+            Guardar Control de Acceso
+          </Button>
+        )}
+      </div>
+    </div>
   );
 };
 
