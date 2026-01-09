@@ -12,7 +12,8 @@ import {
   CheckCircleOutlined,
   DeleteOutlined,
   SendOutlined,
-  CloseCircleOutlined
+  CloseCircleOutlined,
+  ClockCircleOutlined
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { INITIAL_DATA, User } from '../../lib/mockData';
@@ -39,7 +40,7 @@ const UsersList: React.FC = () => {
       return matchSearch && matchStatus && matchProfile;
     })
     .sort((a, b) => {
-      const statusOrder = { active: 0, pending: 1, inactive: 2 };
+      const statusOrder: Record<string, number> = { active: 0, pending: 1, expired: 2, inactive: 3 };
       const statusDiff = statusOrder[a.status] - statusOrder[b.status];
       if (statusDiff !== 0) return statusDiff;
       return a.name.localeCompare(b.name);
@@ -118,24 +119,33 @@ const UsersList: React.FC = () => {
             icon={!record.avatar ? <UserOutlined /> : undefined} 
             style={!record.avatar ? { backgroundColor: '#f0f0f0', color: '#bfbfbf', flexShrink: 0 } : { flexShrink: 0 }} 
           />
-          <a 
-            onClick={(e) => {
-              e.stopPropagation();
-              navigate(`/usuarios/${record.id}`);
-            }}
-            style={{ 
-              color: '#1890ff', 
-              fontWeight: 500,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              flex: 1,
-              minWidth: 0
-            }}
-            title={record.status === 'pending' ? record.email : record.name}
-          >
-            {record.status === 'pending' ? record.email : record.name}
-          </a>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1, minWidth: 0 }}>
+            <a 
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/usuarios/${record.id}`);
+              }}
+              style={{ 
+                color: '#1890ff', 
+                fontWeight: 500,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap'
+              }}
+              title={record.status === 'pending' ? record.email : record.name}
+            >
+              {record.status === 'pending' ? record.email : record.name}
+            </a>
+            {record.isTemporary && (
+              <Tag 
+                icon={<ClockCircleOutlined />} 
+                color="processing" 
+                style={{ marginLeft: 0, flexShrink: 0, fontSize: 11 }}
+              >
+                Temporal
+              </Tag>
+            )}
+          </div>
         </div>
       ),
     },
@@ -180,19 +190,30 @@ const UsersList: React.FC = () => {
       filters: [
         { text: 'Activo', value: 'active' },
         { text: 'Pendiente', value: 'pending' },
+        { text: 'Expirado', value: 'expired' },
         { text: 'Desactivado', value: 'inactive' },
       ],
       onFilter: (value: any, record: User) => record.status === value,
       sorter: (a: User, b: User) => a.status.localeCompare(b.status),
-      render: (status: string) => {
+      render: (status: string, record: User) => {
         let color = '#d9d9d9';
         let text = 'Desconocido';
         switch (status) {
           case 'active': color = '#52c41a'; text = 'Activo'; break;
           case 'pending': color = '#faad14'; text = 'Pendiente'; break;
+          case 'expired': color = '#ff4d4f'; text = 'Expirado'; break;
           case 'inactive': color = '#595959'; text = 'Desactivado'; break;
         }
-        return <span style={{ color }}>{text}</span>;
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <span style={{ color }}>{text}</span>
+            {record.isTemporary && record.expiresAt && status !== 'expired' && (
+              <span style={{ color: '#8c8c8c', fontSize: 11 }}>
+                Expira: {new Date(record.expiresAt).toLocaleDateString()}
+              </span>
+            )}
+          </div>
+        );
       }
     },
     {
