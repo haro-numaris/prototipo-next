@@ -122,7 +122,7 @@ const ScopeDetail: React.FC = () => {
                                 <StopOutlined style={{ color: '#ff4d4f' }} />
                               )}
                               <Text strong style={{ color: scope.strategy === 'inclusion' ? '#52c41a' : '#ff4d4f' }}>
-                                {scope.strategy === 'inclusion' ? 'Limitación' : 'Restricción'}
+                                {scope.strategy === 'inclusion' ? 'Límite' : 'Restricción'}
                               </Text>
                             </div>
                             <Text type="secondary" style={{ fontSize: 13, display: 'block', marginTop: 4 }}>
