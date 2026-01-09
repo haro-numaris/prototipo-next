@@ -1,16 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Form, Input, Button, Select, Radio, Card, Row, Col, Typography, 
-  Divider, Space, Tag, Alert 
+  Divider, Space, Tag, Alert, Switch, DatePicker
 } from 'antd';
 import { 
   UserOutlined, MailOutlined, SafetyCertificateOutlined, 
-  GlobalOutlined, CheckCircleOutlined, StopOutlined, InfoCircleOutlined 
+  GlobalOutlined, CheckCircleOutlined, StopOutlined, InfoCircleOutlined,
+  ClockCircleOutlined
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
 import { INITIAL_DATA } from '../../lib/mockData';
 import { useProfileStore } from '../../lib/profileStore';
+import dayjs from 'dayjs';
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -26,6 +28,36 @@ const UserInvite: React.FC = () => {
   // 'full' = Total (Ver toda la flota)
   // 'custom' = Personalizado (Definir reglas de acceso)
   const [scopeMode, setScopeMode] = useState<'full' | 'custom'>('full');
+  const [isTemporary, setIsTemporary] = useState(false);
+  const [duration, setDuration] = useState<string>('3d');
+  const [selectedProfile, setSelectedProfile] = useState<string>('sys-operator');
+
+  const durationOptions = [
+    { label: '24 horas', value: '24h' },
+    { label: '3 días', value: '3d' },
+    { label: '7 días', value: '7d' },
+    { label: '14 días', value: '14d' },
+    { label: 'Personalizado', value: 'custom' }
+  ];
+
+  const calculateExpiration = (dur: string) => {
+    const now = dayjs();
+    switch (dur) {
+      case '24h': return now.add(24, 'hour');
+      case '3d': return now.add(3, 'day');
+      case '7d': return now.add(7, 'day');
+      case '14d': return now.add(14, 'day');
+      default: return now.add(3, 'day');
+    }
+  };
+
+  useEffect(() => {
+    if (isTemporary && duration !== 'custom') {
+      form.setFieldValue('expiresAt', calculateExpiration(duration));
+    }
+  }, [duration, isTemporary]);
+
+  const isAdminProfile = selectedProfile === 'sys-admin';
 
   const handleSubmit = () => {
     form.validateFields().then(values => {
@@ -93,7 +125,11 @@ const UserInvite: React.FC = () => {
                 rules={[{ required: true }]}
                 extra="Define qué acciones puede realizar el usuario (Crear, Editar, Ver)."
               >
-                <Select size="large" placeholder="Seleccione un perfil">
+                <Select 
+                  size="large" 
+                  placeholder="Seleccione un perfil"
+                  onChange={(val) => setSelectedProfile(val)}
+                >
                   <Select.OptGroup label="Sistema">
                     {activeProfiles.filter(p => p.type === 'system').map(p => (
                       <Option key={p.id} value={p.id}>{p.name}</Option>
@@ -202,6 +238,96 @@ const UserInvite: React.FC = () => {
                 <InfoCircleOutlined style={{ color: '#faad14', marginTop: 3 }} />
                 <Text type="secondary" style={{ fontSize: 13 }}>
                   La restricción siempre prevalece: si un activo coincide con una etiqueta de exclusión, no será visible aunque también tenga una etiqueta permitida.
+                </Text>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <Divider />
+
+        {/* 4. Acceso Temporal */}
+        <div style={{ marginBottom: 24 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <ClockCircleOutlined style={{ color: '#1890ff' }} />
+              <Title level={5} style={{ margin: 0 }}>Acceso Temporal</Title>
+              <Text type="secondary">(opcional)</Text>
+            </div>
+            <Switch 
+              checked={isTemporary} 
+              onChange={(checked) => {
+                setIsTemporary(checked);
+                if (!checked) {
+                  form.setFieldValue('expiresAt', undefined);
+                  form.setFieldValue('temporaryReason', undefined);
+                }
+              }}
+            />
+          </div>
+
+          {isTemporary && (
+            <div style={{ 
+              background: '#f0f5ff', 
+              padding: 24, 
+              borderRadius: 8, 
+              border: '1px solid #adc6ff' 
+            }}>
+              {isAdminProfile && (
+                <Alert
+                  type="error"
+                  showIcon
+                  message="No se permite acceso temporal para Administradores"
+                  description="Por seguridad, los usuarios con perfil Administrador no pueden tener acceso temporal. Seleccione otro perfil o desactive el acceso temporal."
+                  style={{ marginBottom: 16 }}
+                />
+              )}
+
+              <Row gutter={24}>
+                <Col span={12}>
+                  <Form.Item label="Duración">
+                    <Select 
+                      size="large"
+                      value={duration}
+                      onChange={(val) => setDuration(val)}
+                      options={durationOptions}
+                      style={{ width: '100%' }}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item 
+                    name="expiresAt" 
+                    label="Expira el"
+                    rules={[{ required: isTemporary, message: 'La fecha de expiración es requerida' }]}
+                  >
+                    <DatePicker 
+                      showTime 
+                      size="large"
+                      style={{ width: '100%' }}
+                      format="DD/MM/YYYY HH:mm"
+                      disabled={duration !== 'custom'}
+                      placeholder="Seleccionar fecha y hora"
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={24}>
+                  <Form.Item 
+                    name="temporaryReason" 
+                    label="Motivo (opcional)"
+                  >
+                    <TextArea 
+                      rows={2} 
+                      placeholder="Ej. Soporte técnico / Ticket #1234 / Auditoría externa..." 
+                    />
+                  </Form.Item>
+                </Col>
+              </Row>
+
+              <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+                <InfoCircleOutlined style={{ color: '#1890ff', marginTop: 3 }} />
+                <Text type="secondary" style={{ fontSize: 13 }}>
+                  El acceso se revoca automáticamente al vencer. El usuario podrá ver la fecha de expiración en su perfil.
                 </Text>
               </div>
             </div>

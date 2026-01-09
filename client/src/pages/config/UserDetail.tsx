@@ -3,7 +3,7 @@ import {
   Typography, Button, Card, Row, Col, Avatar, Tag, Modal, Select, Space, message, Dropdown, MenuProps, Tooltip, Alert
 } from 'antd';
 import { 
-  EditOutlined, StopOutlined, UserOutlined, GlobalOutlined, InfoCircleOutlined, MoreOutlined, DeleteOutlined, WarningOutlined, CheckCircleOutlined, MinusCircleOutlined
+  EditOutlined, StopOutlined, UserOutlined, GlobalOutlined, InfoCircleOutlined, MoreOutlined, DeleteOutlined, WarningOutlined, CheckCircleOutlined, MinusCircleOutlined, ClockCircleOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { INITIAL_DATA } from '../../lib/mockData';
@@ -159,7 +159,14 @@ const UserDetail: React.FC = () => {
                     </div>
                     <div>
                       <Text type="secondary">Estado</Text>
-                      <div><Tag color={user.status === 'active' ? 'success' : 'default'}>{user.status.toUpperCase()}</Tag></div>
+                      <div>
+                        <Tag color={user.status === 'active' ? 'success' : user.status === 'expired' ? 'error' : 'default'}>
+                          {user.status === 'expired' ? 'EXPIRADO' : user.status.toUpperCase()}
+                        </Tag>
+                        {user.isTemporary && (
+                          <Tag icon={<ClockCircleOutlined />} color="processing">Temporal</Tag>
+                        )}
+                      </div>
                     </div>
                     <div>
                       <Text type="secondary">Último acceso</Text>
@@ -169,8 +176,64 @@ const UserDetail: React.FC = () => {
                       <Text type="secondary">ID Usuario</Text>
                       <div style={{ fontFamily: 'monospace', color: '#888' }}>{user.id}</div>
                     </div>
+                    {user.isTemporary && user.expiresAt && (
+                      <div>
+                        <Text type="secondary">Expira el</Text>
+                        <div style={{ color: user.status === 'expired' ? '#ff4d4f' : '#595959' }}>
+                          {new Date(user.expiresAt).toLocaleString()}
+                        </div>
+                      </div>
+                    )}
+                    {user.isTemporary && user.temporaryReason && (
+                      <div>
+                        <Text type="secondary">Motivo</Text>
+                        <div>{user.temporaryReason}</div>
+                      </div>
+                    )}
                   </div>
                 </div>
+
+                {user.isTemporary && user.status === 'expired' && (
+                  <Alert 
+                    type="warning"
+                    showIcon
+                    icon={<WarningOutlined />}
+                    message="Acceso vencido"
+                    description="El acceso temporal de este usuario ha expirado. Puede extender el acceso o eliminar el usuario."
+                    style={{ marginTop: 16 }}
+                    action={
+                      <Space>
+                        <Button size="small" type="primary" onClick={() => message.info('Modal de extensión (mock)')}>
+                          Extender acceso
+                        </Button>
+                        <Button size="small" danger onClick={() => message.success('Usuario desactivado')}>
+                          Revocar
+                        </Button>
+                      </Space>
+                    }
+                  />
+                )}
+
+                {user.isTemporary && user.status !== 'expired' && (
+                  <div style={{ marginTop: 16, padding: 12, background: '#f0f5ff', borderRadius: 8, border: '1px solid #adc6ff' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <ClockCircleOutlined style={{ color: '#1890ff' }} />
+                        <Text>
+                          Acceso temporal activo hasta el <strong>{new Date(user.expiresAt!).toLocaleDateString()}</strong>
+                        </Text>
+                      </div>
+                      <Space>
+                        <Button size="small" onClick={() => message.info('Modal de extensión (mock)')}>
+                          Extender acceso
+                        </Button>
+                        <Button size="small" danger onClick={() => message.success('Acceso revocado')}>
+                          Revocar ahora
+                        </Button>
+                      </Space>
+                    </div>
+                  </div>
+                )}
               </div>
             </Card>
           </Col>
