@@ -79,7 +79,7 @@ const ProfileDetail: React.FC = () => {
     },
     { 
       key: 'toggle', 
-      label: profile.status === 'active' ? 'Desactivar' : 'Activar', 
+      label: profile.status === 'active' ? 'Ocultar' : 'Mostrar', 
       icon: profile.status === 'active' ? <StopOutlined /> : <CheckCircleOutlined />,
       onClick: handleToggleStatus
     },

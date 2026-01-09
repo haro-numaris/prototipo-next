@@ -48,7 +48,7 @@ const ProfilesList: React.FC = () => {
       },
       {
         key: 'toggle',
-        label: record.status === 'active' ? 'Desactivar' : 'Activar',
+        label: record.status === 'active' ? 'Ocultar' : 'Mostrar',
         icon: record.status === 'active' ? <StopOutlined /> : <CheckCircleOutlined />,
         onClick: () => setToggleModal({ open: true, profile: record })
       },
