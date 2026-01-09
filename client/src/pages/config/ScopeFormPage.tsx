@@ -520,19 +520,9 @@ const ScopeFormPage: React.FC = () => {
           {currentStep === 1 && (
             <div>
               <Card style={{ marginBottom: 24, borderColor: '#f0f0f0' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-                  <div style={{ 
-                    width: 32, height: 32, borderRadius: '50%', 
-                    background: strategy === 'inclusion' ? '#52c41a' : '#1890ff',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    color: '#fff', fontSize: 16
-                  }}>
-                    {strategy === 'inclusion' ? <CheckCircleFilled /> : <StopOutlined />}
-                  </div>
-                  <div>
-                    <Text strong style={{ display: 'block' }}>Información general</Text>
-                    <Text type="secondary" style={{ fontSize: 13 }}>Nombre y descripción del control de acceso</Text>
-                  </div>
+                <div style={{ marginBottom: 16 }}>
+                  <Text strong style={{ display: 'block' }}>Información general</Text>
+                  <Text type="secondary" style={{ fontSize: 13 }}>Nombre y descripción del control de acceso</Text>
                 </div>
 
                 <Form.Item label={<span><span style={{ color: '#ff4d4f' }}>*</span> Nombre</span>} style={{ marginBottom: 16 }}>
@@ -555,27 +545,17 @@ const ScopeFormPage: React.FC = () => {
               </Card>
 
               <Card style={{ borderColor: '#f0f0f0' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-                  <div style={{ 
-                    width: 32, height: 32, borderRadius: '50%', 
-                    background: '#f0f0f0',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    color: '#666', fontSize: 16
-                  }}>
-                    <GlobalOutlined />
-                  </div>
-                  <div>
-                    <Text strong style={{ display: 'block' }}>
-                      {strategy === 'exclusion' ? 'Acceso restringido' : 'Acceso permitido'}
-                    </Text>
-                    <Text type="secondary" style={{ fontSize: 13 }}>
-                      {strategy === 'exclusion' 
-                        ? 'El usuario verá todo por defecto. Aquí defines qué quedará oculto.'
-                        : 'El usuario solo verá lo que coincida con las etiquetas configuradas.'}
-                    </Text>
-                  </div>
+                <div style={{ marginBottom: 8 }}>
+                  <Text strong style={{ display: 'block' }}>
+                    {strategy === 'exclusion' ? 'Acceso restringido' : 'Acceso permitido'}
+                  </Text>
+                  <Text type="secondary" style={{ fontSize: 13 }}>
+                    {strategy === 'exclusion' 
+                      ? 'El usuario verá todo por defecto. Aquí defines qué quedará oculto.'
+                      : 'El usuario solo verá lo que coincida con las etiquetas configuradas.'}
+                  </Text>
                 </div>
-                <Text type="secondary" style={{ fontSize: 12, color: '#8c8c8c', display: 'block', marginBottom: 24, marginLeft: 44 }}>
+                <Text type="secondary" style={{ fontSize: 12, color: '#8c8c8c', display: 'block', marginBottom: 24 }}>
                   {strategy === 'exclusion'
                     ? 'Agrega módulos solo cuando necesites restringirlos. Si un módulo queda sin selección, no aplicará.'
                     : 'Agrega módulos para definir qué puede ver el usuario.'}
