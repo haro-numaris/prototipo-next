@@ -204,16 +204,7 @@ const UsersList: React.FC = () => {
           case 'expired': color = '#ff4d4f'; text = 'Expirado'; break;
           case 'inactive': color = '#595959'; text = 'Desactivado'; break;
         }
-        return (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span style={{ color }}>{text}</span>
-            {record.isTemporary && isExpired && (
-              <span style={{ color: '#8c8c8c', fontSize: 11 }}>
-                Acceso vencido
-              </span>
-            )}
-          </div>
-        );
+        return <span style={{ color }}>{text}</span>;
       }
     },
     {
