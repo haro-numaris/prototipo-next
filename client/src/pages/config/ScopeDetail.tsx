@@ -135,7 +135,7 @@ const ScopeDetail: React.FC = () => {
 
                         {/* Tags Section */}
                         <Title level={5}>Etiquetas Vinculadas</Title>
-                        <Card bordered style={{ background: '#fafafa', borderColor: '#f0f0f0', boxShadow: 'none' }}>
+                        <Card bordered style={{ background: '#ffffff', borderColor: '#f0f0f0', boxShadow: 'none' }}>
                            {scope.tagsByModule && scope.tagsByModule.length > 0 ? (
                              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                                {Object.entries(
