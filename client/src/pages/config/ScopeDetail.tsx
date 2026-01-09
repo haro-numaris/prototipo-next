@@ -12,6 +12,11 @@ import { ModulePageHeader } from '../../components/common/ModuleComponents';
 const { Title, Text, Paragraph } = Typography;
 
 // Mock data (same as VisibilityScope.tsx)
+interface TagWithModule {
+  name: string;
+  module: string;
+}
+
 const MOCK_SCOPES = [
   { 
     id: '2', 
@@ -19,6 +24,11 @@ const MOCK_SCOPES = [
     description: 'Limitado a unidades y operaciones en la región norte.',
     strategy: 'inclusion',
     tags: ['Zona Norte'],
+    tagsByModule: [
+      { name: 'Zona Norte', module: 'Unidades' },
+      { name: 'Walmart', module: 'Unidades' },
+      { name: 'Centro', module: 'Zonas' }
+    ] as TagWithModule[],
     color: '#1890ff',
     createdAt: '2023-11-15T10:00:00Z',
     createdBy: 'Admin Sistema'
@@ -29,6 +39,10 @@ const MOCK_SCOPES = [
     description: 'Acceso exclusivo a vehículos de gama alta.',
     strategy: 'inclusion',
     tags: ['Flota Premium'],
+    tagsByModule: [
+      { name: 'Flota Premium', module: 'Unidades' },
+      { name: 'VIP', module: 'Unidades' }
+    ] as TagWithModule[],
     color: '#722ed1',
     createdAt: '2023-11-20T14:30:00Z',
     createdBy: 'Admin Sistema'
@@ -39,6 +53,9 @@ const MOCK_SCOPES = [
     description: 'Acceso global excepto departamento de ventas.',
     strategy: 'exclusion',
     tags: ['Ventas'],
+    tagsByModule: [
+      { name: 'Ventas', module: 'Eventos' }
+    ] as TagWithModule[],
     color: '#faad14',
     createdAt: '2023-12-05T09:15:00Z',
     createdBy: 'Juan Pérez'
@@ -119,18 +136,31 @@ const ScopeDetail: React.FC = () => {
                         {/* Tags Section */}
                         <Title level={5}>Etiquetas Vinculadas</Title>
                         <Card bordered style={{ background: '#fafafa', borderColor: '#f0f0f0', boxShadow: 'none' }}>
-                           {scope.tags.length > 0 ? (
-                             <Space size={[8, 8]} wrap>
-                               {scope.tags.map(tag => (
-                                 <Tag 
-                                   key={tag} 
-                                   color={scope.strategy === 'inclusion' ? 'success' : 'error'}
-                                   style={{ padding: '4px 10px', fontSize: 14 }}
-                                 >
-                                   {tag}
-                                 </Tag>
+                           {scope.tagsByModule && scope.tagsByModule.length > 0 ? (
+                             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                               {Object.entries(
+                                 scope.tagsByModule.reduce((acc: { [key: string]: string[] }, tag) => {
+                                   if (!acc[tag.module]) acc[tag.module] = [];
+                                   acc[tag.module].push(tag.name);
+                                   return acc;
+                                 }, {})
+                               ).map(([module, tags]) => (
+                                 <div key={module}>
+                                   <Text strong style={{ display: 'block', marginBottom: 8, color: '#595959' }}>{module}:</Text>
+                                   <Space size={[8, 8]} wrap>
+                                     {(tags as string[]).map(tag => (
+                                       <Tag 
+                                         key={tag} 
+                                         color={scope.strategy === 'inclusion' ? 'success' : 'error'}
+                                         style={{ padding: '4px 10px', fontSize: 14 }}
+                                       >
+                                         {tag}
+                                       </Tag>
+                                     ))}
+                                   </Space>
+                                 </div>
                                ))}
-                             </Space>
+                             </div>
                            ) : (
                              <Text type="secondary">No hay etiquetas vinculadas (Alcance Global)</Text>
                            )}
