@@ -54,7 +54,7 @@ const VisibilityScope: React.FC = () => {
         <ModulePageHeader 
           title="Control de acceso" 
           primaryAction={{
-            label: 'Nuevo control',
+            label: 'Nueva regla',
             onClick: () => navigate('/usuarios/alcance/new'),
             icon: <PlusOutlined />
           }}

@@ -325,7 +325,7 @@ const UserDetail: React.FC = () => {
                         <div style={{ background: '#fff', border: '1px solid #f0f0f0', borderRadius: 8, padding: 16 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
                             <CheckCircleOutlined style={{ color: '#52c41a' }} />
-                            <Text strong>Acceso permitido</Text>
+                            <Text strong>Reglas de acceso permitido</Text>
                           </div>
                           <Space wrap size={[8, 8]}>
                             {accessControl.allowedTags.map(tag => (
@@ -349,7 +349,7 @@ const UserDetail: React.FC = () => {
                         <div style={{ background: '#fff', border: '1px solid #f0f0f0', borderRadius: 8, padding: 16 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
                             <StopOutlined style={{ color: '#ff4d4f' }} />
-                            <Text strong>Acceso restringido</Text>
+                            <Text strong>Reglas de acceso restringido</Text>
                           </div>
                           <Space wrap size={[8, 8]}>
                             {accessControl.deniedTags.map(tag => (
@@ -364,7 +364,7 @@ const UserDetail: React.FC = () => {
 
                 <Text type="secondary" style={{ fontSize: 12 }}>
                   <InfoCircleOutlined style={{ marginRight: 4 }} />
-                  El acceso se aplica solo a los módulos habilitados por el perfil.
+                  La visibilidad en la plataforma es la suma de las reglas de acceso asignadas.
                 </Text>
               </div>
             </Card>
@@ -385,7 +385,7 @@ const UserDetail: React.FC = () => {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
               <CheckCircleOutlined style={{ color: '#52c41a' }} />
-              <Text strong>Acceso permitido</Text>
+              <Text strong>Reglas de acceso permitido</Text>
             </div>
             <Text type="secondary" style={{ display: 'block', marginBottom: 8, fontSize: 12 }}>
               Delimita la visibilidad del usuario a registros específicos. Si está vacío, tiene acceso global.
@@ -393,7 +393,7 @@ const UserDetail: React.FC = () => {
             <Select
               mode="multiple"
               style={{ width: '100%' }}
-              placeholder="Seleccionar acceso permitido..."
+              placeholder="Seleccionar reglas de acceso permitido..."
               value={editAllowedTags}
               onChange={setEditAllowedTags}
             >
@@ -406,7 +406,7 @@ const UserDetail: React.FC = () => {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
               <StopOutlined style={{ color: '#ff4d4f' }} />
-              <Text strong>Acceso restringido</Text>
+              <Text strong>Reglas de acceso restringido</Text>
             </div>
             <Text type="secondary" style={{ display: 'block', marginBottom: 8, fontSize: 12 }}>
               Excluye la visibilidad del usuario sobre registros específicos. El acceso restringido siempre prevalece.
@@ -414,7 +414,7 @@ const UserDetail: React.FC = () => {
             <Select
               mode="multiple"
               style={{ width: '100%' }}
-              placeholder="Seleccionar acceso restringido..."
+              placeholder="Seleccionar reglas de acceso restringido..."
               value={editDeniedTags}
               onChange={setEditDeniedTags}
             >
