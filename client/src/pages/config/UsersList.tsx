@@ -125,7 +125,7 @@ const UsersList: React.FC = () => {
             }}
             style={{ color: '#1890ff', fontWeight: 500 }}
           >
-            {record.name}
+            {record.status === 'pending' ? record.email : record.name}
           </a>
         </Space>
       ),
