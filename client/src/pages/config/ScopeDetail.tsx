@@ -193,7 +193,7 @@ const ScopeDetail: React.FC = () => {
                                          {mod.icon}
                                          <Text strong style={{ flex: 1 }}>{mod.label} visibles</Text>
                                          {hasRestrictions ? (
-                                           <Tag color={scope.strategy === 'inclusion' ? 'success' : 'error'} style={{ margin: 0 }}>
+                                           <Tag color="orange" style={{ margin: 0 }}>
                                              Limitado por etiquetas
                                            </Tag>
                                          ) : (
