@@ -540,7 +540,7 @@ const ScopeFormPage: React.FC = () => {
                     {strategy === 'inclusion' ? <CheckCircleFilled /> : <StopOutlined />}
                   </div>
                   <div>
-                    <Text strong style={{ display: 'block' }}>Identidad del control</Text>
+                    <Text strong style={{ display: 'block' }}>Información general</Text>
                     <Text type="secondary" style={{ fontSize: 13 }}>Nombre y descripción del control de acceso</Text>
                   </div>
                 </div>
