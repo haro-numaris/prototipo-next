@@ -175,7 +175,7 @@ const TEMP_USERS: User[] = [
     isTemporary: true,
     expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 days from now
     temporaryReason: 'Auditoría Q1 2026',
-    avatar: '/attached_assets/image_1767979324837.png'
+    avatar: '/sergio-avatar.png'
   },
   {
     id: 'temp-3',
