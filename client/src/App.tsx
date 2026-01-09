@@ -72,6 +72,7 @@ function App() {
              <Route path="alcance" element={<VisibilityScope />} />
              <Route path="alcance/new" element={<ScopeFormPage />} />
              <Route path="alcance/:id" element={<ScopeDetail />} />
+             <Route path="alcance/:id/editar" element={<ScopeFormPage />} />
              
              {/* Organization Settings */}
              <Route path="organizacion" element={<OrganizationSettings />} />

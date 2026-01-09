@@ -11,7 +11,7 @@ import {
   DesktopOutlined, BellOutlined, BarChartOutlined, AlertOutlined,
   CheckOutlined, SettingOutlined, UnorderedListOutlined
 } from '@ant-design/icons';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -56,14 +56,50 @@ interface ModuleRestriction {
   records: string[];
 }
 
+// Mock scopes for edit mode
+const MOCK_SCOPES = [
+  { 
+    id: '2', 
+    name: 'Zona Norte', 
+    description: 'Limitado a unidades y operaciones en la región norte.',
+    strategy: 'inclusion' as const,
+    restrictionsByModule: {
+      units: { tags: ['Zona Norte', 'Walmart'], records: [] },
+      zones: { tags: ['Centro'], records: [] }
+    }
+  },
+  { 
+    id: '3', 
+    name: 'Flota Premium', 
+    description: 'Acceso exclusivo a vehículos de gama alta.',
+    strategy: 'inclusion' as const,
+    restrictionsByModule: {
+      units: { tags: ['Flota Premium', 'VIP'], records: [] }
+    }
+  },
+  {
+    id: '4',
+    name: 'Sin Ventas',
+    description: 'Acceso global excepto departamento de ventas.',
+    strategy: 'exclusion' as const,
+    restrictionsByModule: {
+      events: { tags: ['Ventas'], records: [] }
+    }
+  }
+];
+
 const ScopeFormPage: React.FC = () => {
   const navigate = useNavigate();
+  const { id } = useParams();
+  const isEditMode = Boolean(id);
+  const existingScope = isEditMode ? MOCK_SCOPES.find(s => s.id === id) : null;
+  
   const [form] = Form.useForm();
-  const [currentStep, setCurrentStep] = useState(0);
-  const [strategy, setStrategy] = useState<'inclusion' | 'exclusion' | null>(null);
-  const [selectedModules, setSelectedModules] = useState<string[]>([]);
-  const [restrictionsByModule, setRestrictionsByModule] = useState<{ [key: string]: ModuleRestriction }>({});
-  const [formData, setFormData] = useState({ name: '', description: '' });
+  const [currentStep, setCurrentStep] = useState(isEditMode ? 1 : 0);
+  const [strategy, setStrategy] = useState<'inclusion' | 'exclusion' | null>(existingScope?.strategy || null);
+  const [selectedModules, setSelectedModules] = useState<string[]>(existingScope ? Object.keys(existingScope.restrictionsByModule) : []);
+  const [restrictionsByModule, setRestrictionsByModule] = useState<{ [key: string]: ModuleRestriction }>(existingScope?.restrictionsByModule || {});
+  const [formData, setFormData] = useState({ name: existingScope?.name || '', description: existingScope?.description || '' });
 
   const handleModuleSelect = (modules: string[]) => {
     setSelectedModules(modules);
@@ -517,7 +553,7 @@ const ScopeFormPage: React.FC = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <Button type="text" onClick={() => navigate('/usuarios/alcance')}>←</Button>
           <div>
-            <Title level={5} style={{ margin: 0 }}>Crear Control de Acceso</Title>
+            <Title level={5} style={{ margin: 0 }}>{isEditMode ? 'Editar Control de Acceso' : 'Crear Control de Acceso'}</Title>
             {strategy && (
               <Text type="secondary" style={{ fontSize: 13 }}>
                 {strategy === 'inclusion' ? 'Acceso permitido' : 'Acceso restringido'}

@@ -85,7 +85,7 @@ const ScopeDetail: React.FC = () => {
           backAction={() => navigate('/usuarios/alcance')}
           extraAction={
             <Space>
-              <Button icon={<EditOutlined />} onClick={() => {}}>Editar</Button>
+              <Button icon={<EditOutlined />} onClick={() => navigate(`/usuarios/alcance/${scope.id}/editar`)}>Editar</Button>
               <Dropdown menu={{ items: moreItems }} placement="bottomRight" arrow>
                 <Button icon={<MoreOutlined />} />
               </Dropdown>
