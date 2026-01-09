@@ -59,7 +59,7 @@ const UserEdit: React.FC = () => {
                 label="Nombre completo" 
                 rules={[{ required: true, message: 'El nombre es requerido' }]}
               >
-                <Input size="large" data-testid="input-user-name" />
+                <Input size="large" data-testid="input-user-name" disabled style={{ backgroundColor: '#f5f5f5' }} />
               </Form.Item>
             </Col>
             <Col span={12}>
