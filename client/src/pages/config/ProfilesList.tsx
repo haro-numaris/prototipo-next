@@ -115,7 +115,7 @@ const ProfilesList: React.FC = () => {
       title: 'Visibilidad',
       dataIndex: 'status',
       key: 'status',
-      width: 110,
+      width: 130,
       filters: [
         { text: 'Visible', value: 'active' },
         { text: 'Oculto', value: 'inactive' },
@@ -131,7 +131,7 @@ const ProfilesList: React.FC = () => {
       title: 'Usuarios',
       dataIndex: 'userCount',
       key: 'userCount',
-      width: 90,
+      width: 110,
       sorter: (a: ProfileData, b: ProfileData) => a.userCount - b.userCount,
     },
     {
