@@ -179,7 +179,7 @@ const UsersList: React.FC = () => {
         let color = '#d9d9d9';
         let text = 'Desconocido';
         switch (status) {
-          case 'active': color = '#52c41a'; text = 'Activado'; break;
+          case 'active': color = '#52c41a'; text = 'Activo'; break;
           case 'pending': color = '#faad14'; text = 'Pendiente'; break;
           case 'inactive': color = '#595959'; text = 'Desactivado'; break;
         }

@@ -224,7 +224,7 @@ const ProfileDetail: React.FC = () => {
                           render: (s: string) => {
                             let color = '#595959';
                             let text = 'Desactivado';
-                            if (s === 'active') { color = '#52c41a'; text = 'Activado'; }
+                            if (s === 'active') { color = '#52c41a'; text = 'Activo'; }
                             else if (s === 'pending') { color = '#faad14'; text = 'Pendiente'; }
                             return <span style={{ color }}>{text}</span>;
                           }
