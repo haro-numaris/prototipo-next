@@ -208,7 +208,7 @@ const ScopeDetail: React.FC = () => {
                                              {moduleTags.map(tag => (
                                                <Tag 
                                                  key={tag} 
-                                                 color={scope.strategy === 'inclusion' ? 'success' : 'error'}
+                                                 color={['blue', 'cyan', 'green', 'purple', 'magenta', 'orange', 'geekblue', 'volcano'][tag.length % 8]}
                                                  style={{ padding: '2px 8px', fontSize: 13 }}
                                                >
                                                  {tag}
