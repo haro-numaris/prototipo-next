@@ -175,8 +175,8 @@ const UserDetail: React.FC = () => {
                 <Button size="small" type="primary" onClick={() => message.info('Modal de extensión (mock)')}>
                   Extender acceso
                 </Button>
-                <Button size="small" danger onClick={() => message.success('Usuario desactivado')}>
-                  Revocar
+                <Button size="small" danger onClick={() => { message.success('Usuario eliminado'); navigate('/usuarios'); }}>
+                  Eliminar usuario
                 </Button>
               </Space>
             }
