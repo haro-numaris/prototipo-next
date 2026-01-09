@@ -625,7 +625,7 @@ const ScopeFormPage: React.FC = () => {
                   <Text type="secondary" style={{ fontSize: 13 }}>
                     {strategy === 'exclusion' 
                       ? 'El usuario verá todo por defecto. Aquí defines qué quedará oculto.'
-                      : 'El usuario solo verá los registros específicos o que coincidan con las etiquetas seleccionadas.'}
+                      : 'El usuario solo verá los registros específicos o con etiquetas seleccionadas que coincidan con los módulos de su perfil asignado.'}
                   </Text>
                 </div>
                 {strategy === 'exclusion' && (
