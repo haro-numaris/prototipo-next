@@ -33,7 +33,7 @@ const MOCK_SCOPES = [
     ] as TagWithModule[],
     color: '#1890ff',
     createdAt: '2023-11-15T10:00:00Z',
-    createdBy: 'Admin Sistema'
+    createdBy: 'Carlos Mendoza'
   },
   { 
     id: '3', 
@@ -47,7 +47,7 @@ const MOCK_SCOPES = [
     ] as TagWithModule[],
     color: '#722ed1',
     createdAt: '2023-11-20T14:30:00Z',
-    createdBy: 'Admin Sistema'
+    createdBy: 'Carlos Mendoza'
   },
   {
     id: '4',
