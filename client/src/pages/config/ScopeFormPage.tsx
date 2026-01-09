@@ -7,7 +7,7 @@ import {
 import { 
   EnvironmentOutlined, 
   CarOutlined, UserOutlined, FileTextOutlined,
-  CheckCircleFilled, GlobalOutlined, StopOutlined, TagOutlined,
+  CheckCircleOutlined, GlobalOutlined, StopOutlined, TagOutlined,
   DesktopOutlined, BellOutlined, BarChartOutlined, AlertOutlined,
   CheckOutlined
 } from '@ant-design/icons';
@@ -502,7 +502,7 @@ const ScopeFormPage: React.FC = () => {
                     type="inclusion"
                     title="Acceso permitido"
                     description="Solo verán los registros que coincidan con las etiquetas configuradas"
-                    icon={<CheckCircleFilled />}
+                    icon={<CheckCircleOutlined />}
                   />
                 </Col>
                 <Col span={10}>
