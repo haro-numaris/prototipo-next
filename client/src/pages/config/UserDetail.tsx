@@ -75,7 +75,7 @@ const UserDetail: React.FC = () => {
 
     if (!hasAllowed && !hasDenied) {
       return {
-        title: 'Acceso global',
+        title: 'Global',
         icon: <GlobalOutlined style={{ fontSize: 20, color: '#1890ff' }} />,
         color: '#1890ff',
         subcopy: 'Sin etiquetas configuradas. Acceso a todo lo permitido por su perfil.'
@@ -83,25 +83,25 @@ const UserDetail: React.FC = () => {
     }
     if (hasAllowed && !hasDenied) {
       return {
-        title: 'Acceso delimitado',
-        icon: <CheckCircleOutlined style={{ fontSize: 20, color: '#52c41a' }} />,
-        color: '#52c41a',
+        title: 'Limitado',
+        icon: <CheckCircleOutlined style={{ fontSize: 20, color: '#faad14' }} />,
+        color: '#faad14',
         subcopy: `Acceso permitido a ${accessControl.allowedTags.length} etiqueta${accessControl.allowedTags.length > 1 ? 's' : ''}.`
       };
     }
     if (!hasAllowed && hasDenied) {
       return {
-        title: 'Acceso global con restricciones',
+        title: 'Limitado',
         icon: <MinusCircleOutlined style={{ fontSize: 20, color: '#faad14' }} />,
         color: '#faad14',
-        subcopy: `Acceso global con ${accessControl.deniedTags.length} exclusión${accessControl.deniedTags.length > 1 ? 'es' : ''}.`
+        subcopy: `Acceso global con ${accessControl.deniedTags.length} restricción${accessControl.deniedTags.length > 1 ? 'es' : ''}.`
       };
     }
     return {
-      title: 'Acceso delimitado + restricciones',
+      title: 'Limitado',
       icon: <MinusCircleOutlined style={{ fontSize: 20, color: '#faad14' }} />,
       color: '#faad14',
-      subcopy: `Acceso permitido a ${accessControl.allowedTags.length} etiqueta${accessControl.allowedTags.length > 1 ? 's' : ''}, con ${accessControl.deniedTags.length} exclusión${accessControl.deniedTags.length > 1 ? 'es' : ''}.`
+      subcopy: `Acceso permitido a ${accessControl.allowedTags.length} etiqueta${accessControl.allowedTags.length > 1 ? 's' : ''}, con ${accessControl.deniedTags.length} restricción${accessControl.deniedTags.length > 1 ? 'es' : ''}.`
     };
   };
 

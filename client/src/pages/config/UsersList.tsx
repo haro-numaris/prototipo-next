@@ -193,7 +193,7 @@ const UsersList: React.FC = () => {
       width: '13%',
       filters: [
         { text: 'Global', value: 'full' },
-        { text: 'Restringido', value: 'restricted' },
+        { text: 'Limitado', value: 'restricted' },
       ],
       onFilter: (value: any, record: User) => record.visibilityScope === value,
       sorter: (a: User, b: User) => a.visibilityScope.localeCompare(b.visibilityScope),
@@ -208,7 +208,7 @@ const UsersList: React.FC = () => {
             fontSize: 12,
             border: `1px solid ${isGlobal ? '#91d5ff' : '#ffd591'}`
           }}>
-            {isGlobal ? 'Global' : 'Restringido'}
+            {isGlobal ? 'Global' : 'Limitado'}
           </span>
         );
       }
