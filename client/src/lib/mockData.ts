@@ -53,22 +53,12 @@ export const ORGANIZATION = {
 
 const SYSTEM_PROFILES: Profile[] = [
   {
-    id: 'sys-owner',
-    name: 'Administrador (Owner)',
-    description: 'Propietario de la cuenta con control absoluto. Solo puede existir uno y es transferible a otro administrador.',
-    type: 'system',
-    status: 'active',
-    userCount: 1,
-    permissions: [], // Implies full access in logic
-    createdAt: '2023-01-01T00:00:00Z',
-  },
-  {
     id: 'sys-admin',
     name: 'Administrador',
     description: 'Control total sobre usuarios, activos y configuración de la cuenta. Acceso global automático.',
     type: 'system',
     status: 'active',
-    userCount: 4,
+    userCount: 5,
     permissions: [], // Implies full access in logic
     createdAt: '2023-01-01T00:00:00Z',
   },
@@ -128,9 +118,8 @@ const MOCK_USERS: User[] = USER_NAMES.map((name, i) => {
   // 28-29: Auditor (2 users)
   
   let profileId = 'sys-operator'; // Default
-  // María González (index 1) is the Owner
-  if (i === 1) profileId = 'sys-owner';
-  else if (i < 5) profileId = 'sys-admin';
+  // María González (index 1) is the Owner (isOwner flag, not a separate profile)
+  if (i < 5) profileId = 'sys-admin';
   else if (i < 13) profileId = 'sys-config';
   else if (i < 28) profileId = 'sys-operator';
   else profileId = 'sys-auditor';
