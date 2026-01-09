@@ -624,7 +624,7 @@ const ScopeFormPage: React.FC = () => {
                   <GlobalOutlined style={{ color: '#8c8c8c', fontSize: 18, marginTop: 2 }} />
                   <div>
                     <Text strong style={{ display: 'block' }}>
-                      {strategy === 'exclusion' ? 'Acceso restringido' : 'Acceso permitido'}
+                      {strategy === 'exclusion' ? 'Acceso restringido' : 'Acceso permitido por módulo'}
                     </Text>
                     <Text type="secondary" style={{ fontSize: 13 }}>
                       {strategy === 'exclusion' 
