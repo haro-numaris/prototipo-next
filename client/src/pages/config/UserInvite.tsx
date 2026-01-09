@@ -62,15 +62,6 @@ const UserInvite: React.FC = () => {
           <Row gutter={24}>
             <Col span={12}>
               <Form.Item 
-                name="name" 
-                label="Nombre Completo" 
-                rules={[{ required: true, message: 'El nombre es requerido' }]}
-              >
-                <Input prefix={<UserOutlined style={{ color: '#bfbfbf' }} />} placeholder="Ej. Juan Pérez" size="large" />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item 
                 name="email" 
                 label="Correo Electrónico" 
                 rules={[
