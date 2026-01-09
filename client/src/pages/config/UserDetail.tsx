@@ -311,7 +311,7 @@ const UserDetail: React.FC = () => {
               <Text strong>Restricciones</Text>
             </div>
             <Text type="secondary" style={{ display: 'block', marginBottom: 8, fontSize: 12 }}>
-              Controles que excluyen visibilidad. Las restricciones siempre prevalecen.
+              Excluye la visibilidad del usuario sobre registros específicos. Las restricciones siempre prevalecen sobre los límites.
             </Text>
             <Select
               mode="multiple"
