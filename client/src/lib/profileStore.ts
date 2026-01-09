@@ -18,7 +18,7 @@ interface ProfileStore {
   updateProfile: (id: string, updates: Partial<ProfileData>) => void;
   deleteProfile: (id: string) => void;
   toggleStatus: (id: string) => void;
-  cloneProfile: (id: string) => string;
+  duplicateProfile: (id: string) => string;
   getProfile: (id: string) => ProfileData | undefined;
 }
 
@@ -104,12 +104,12 @@ export const useProfileStore = create<ProfileStore>((set, get) => ({
     }));
   },
   
-  cloneProfile: (id) => {
+  duplicateProfile: (id) => {
     const profile = get().profiles.find(p => p.id === id);
     if (!profile) return '';
     
     const newId = `custom-${Date.now()}`;
-    const clonedProfile: ProfileData = {
+    const duplicatedProfile: ProfileData = {
       ...profile,
       id: newId,
       name: `${profile.name} (copia)`,
@@ -118,7 +118,7 @@ export const useProfileStore = create<ProfileStore>((set, get) => ({
       createdAt: new Date().toISOString(),
     };
     set((state) => ({
-      profiles: [...state.profiles, clonedProfile]
+      profiles: [...state.profiles, duplicatedProfile]
     }));
     return newId;
   },

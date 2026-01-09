@@ -10,7 +10,7 @@ import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleCom
 const ProfilesList: React.FC = () => {
   const navigate = useNavigate();
   const profiles = useProfileStore((state) => state.profiles);
-  const { deleteProfile, toggleStatus, cloneProfile } = useProfileStore();
+  const { deleteProfile, toggleStatus, duplicateProfile } = useProfileStore();
   const [searchText, setSearchText] = useState('');
   const [toggleModal, setToggleModal] = useState<{ open: boolean; profile: ProfileData | null }>({ open: false, profile: null });
 
@@ -41,7 +41,7 @@ const ProfilesList: React.FC = () => {
         label: 'Duplicar',
         icon: <CopyOutlined />,
         onClick: () => {
-          const newId = cloneProfile(record.id);
+          const newId = duplicateProfile(record.id);
           message.success('Perfil duplicado correctamente');
           navigate(`/usuarios/perfiles/${newId}`);
         }

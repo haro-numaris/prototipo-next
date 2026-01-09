@@ -21,7 +21,7 @@ const ProfileDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   
-  const { getProfile, deleteProfile, toggleStatus, cloneProfile } = useProfileStore();
+  const { getProfile, deleteProfile, toggleStatus, duplicateProfile } = useProfileStore();
   const profile = getProfile(id || '');
   
   if (!profile) {
@@ -62,9 +62,9 @@ const ProfileDetail: React.FC = () => {
     message.success(profile.status === 'active' ? 'Perfil desactivado' : 'Perfil activado');
   };
 
-  const handleClone = () => {
-    const newId = cloneProfile(profile.id);
-    message.success('Perfil clonado correctamente');
+  const handleDuplicate = () => {
+    const newId = duplicateProfile(profile.id);
+    message.success('Perfil duplicado correctamente');
     navigate(`/usuarios/perfiles/${newId}`);
   };
 
@@ -73,9 +73,9 @@ const ProfileDetail: React.FC = () => {
   const moreItems: MenuProps['items'] = [
     { 
       key: 'duplicate', 
-      label: 'Clonar perfil', 
+      label: 'Duplicar perfil', 
       icon: <CopyOutlined />,
-      onClick: handleClone
+      onClick: handleDuplicate
     },
     { 
       key: 'toggle', 
