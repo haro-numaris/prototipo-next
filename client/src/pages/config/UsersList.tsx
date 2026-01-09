@@ -123,7 +123,16 @@ const UsersList: React.FC = () => {
               e.stopPropagation();
               navigate(`/usuarios/${record.id}`);
             }}
-            style={{ color: '#1890ff', fontWeight: 500 }}
+            style={{ 
+              color: '#1890ff', 
+              fontWeight: 500,
+              maxWidth: 180,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+              display: 'inline-block'
+            }}
+            title={record.status === 'pending' ? record.email : record.name}
           >
             {record.status === 'pending' ? record.email : record.name}
           </a>
