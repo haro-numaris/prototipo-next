@@ -177,7 +177,7 @@ const UsersList: React.FC = () => {
       title: 'Estado',
       dataIndex: 'status',
       key: 'status',
-      width: '12%',
+      width: '14%',
       filters: [
         { text: 'Activo', value: 'active' },
         { text: 'Pendiente', value: 'pending' },
@@ -217,7 +217,7 @@ const UsersList: React.FC = () => {
       title: 'Control de acceso',
       dataIndex: 'visibilityScope',
       key: 'scope',
-      width: '13%',
+      width: '15%',
       filters: [
         { text: 'Global', value: 'full' },
         { text: 'Limitado', value: 'restricted' },
@@ -244,7 +244,7 @@ const UsersList: React.FC = () => {
       title: 'Último acceso',
       dataIndex: 'lastAccess',
       key: 'lastAccess',
-      width: '12%',
+      width: '14%',
       sorter: (a: User, b: User) => new Date(a.lastAccess).getTime() - new Date(b.lastAccess).getTime(),
       render: (date: string) => <span style={{ color: '#8c8c8c' }}>{new Date(date).toLocaleDateString()}</span>,
     },
