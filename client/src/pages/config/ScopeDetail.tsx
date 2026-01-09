@@ -146,7 +146,7 @@ const ScopeDetail: React.FC = () => {
                                  }, {})
                                ).map(([module, tags]) => (
                                  <div key={module}>
-                                   <Text strong style={{ display: 'block', marginBottom: 8, color: '#595959' }}>{module}:</Text>
+                                   <Text strong style={{ display: 'block', marginBottom: 8, color: '#595959' }}>{module} visibles:</Text>
                                    <Space size={[8, 8]} wrap>
                                      {(tags as string[]).map(tag => (
                                        <Tag 
