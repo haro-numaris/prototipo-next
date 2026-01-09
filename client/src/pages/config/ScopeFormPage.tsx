@@ -360,7 +360,7 @@ const ScopeFormPage: React.FC = () => {
           <Select
             value={accessMode}
             onChange={handleModeChange}
-            style={{ width: 220 }}
+            style={{ width: '50%' }}
             options={[
               { label: `Todas ${getModulePlural()}`, value: 'all' },
               { label: 'Personalizado', value: 'custom' }
@@ -386,7 +386,7 @@ const ScopeFormPage: React.FC = () => {
                 showSearch
                 allowClear
                 placeholder="Seleccionar etiquetas"
-                style={{ width: 280 }}
+                style={{ width: '50%' }}
                 value={restriction.tags}
                 onChange={(values) => updateModuleRestriction(moduleKey, 'tags', values)}
                 options={MOCK_TAGS.map(t => ({ label: t, value: t }))}
@@ -409,7 +409,7 @@ const ScopeFormPage: React.FC = () => {
                   showSearch
                   allowClear
                   placeholder={getRecordPlaceholder()}
-                  style={{ width: 280 }}
+                  style={{ width: '50%' }}
                   value={restriction.records}
                   onChange={(values) => updateModuleRestriction(moduleKey, 'records', values)}
                   options={moduleRecords}
