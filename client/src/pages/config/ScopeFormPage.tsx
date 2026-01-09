@@ -525,23 +525,27 @@ const ScopeFormPage: React.FC = () => {
                   <Text type="secondary" style={{ fontSize: 13 }}>Nombre y descripción del control de acceso</Text>
                 </div>
 
-                <Form.Item label={<span><span style={{ color: '#ff4d4f' }}>*</span> Nombre</span>} style={{ marginBottom: 16 }}>
+                <div style={{ marginBottom: 16 }}>
+                  <Text style={{ display: 'block', marginBottom: 8 }}>
+                    <span style={{ color: '#ff4d4f' }}>*</span> Nombre
+                  </Text>
                   <Input 
                     placeholder="Ej. Acceso Regional Norte" 
                     size="large"
                     value={formData.name}
                     onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
                   />
-                </Form.Item>
+                </div>
 
-                <Form.Item label="Descripción (opcional)" style={{ marginBottom: 0 }}>
+                <div>
+                  <Text style={{ display: 'block', marginBottom: 8 }}>Descripción (opcional)</Text>
                   <TextArea 
                     rows={2} 
                     placeholder="Descripción opcional para contexto interno..."
                     value={formData.description}
                     onChange={e => setFormData(prev => ({ ...prev, description: e.target.value }))}
                   />
-                </Form.Item>
+                </div>
               </Card>
 
               <Card style={{ borderColor: '#f0f0f0' }}>
