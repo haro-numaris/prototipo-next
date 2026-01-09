@@ -86,7 +86,7 @@ const UserDetail: React.FC = () => {
         title: 'Limitado',
         icon: <CheckCircleOutlined style={{ fontSize: 20, color: '#faad14' }} />,
         color: '#faad14',
-        subcopy: `Acceso permitido a ${accessControl.allowedTags.length} etiqueta${accessControl.allowedTags.length > 1 ? 's' : ''}.`
+        subcopy: 'Estas son las condiciones que limitan lo que este usuario puede ver:'
       };
     }
     if (!hasAllowed && hasDenied) {
@@ -101,7 +101,7 @@ const UserDetail: React.FC = () => {
       title: 'Limitado',
       icon: <MinusCircleOutlined style={{ fontSize: 20, color: '#faad14' }} />,
       color: '#faad14',
-      subcopy: `Acceso permitido a ${accessControl.allowedTags.length} etiqueta${accessControl.allowedTags.length > 1 ? 's' : ''}, con ${accessControl.deniedTags.length} restricción${accessControl.deniedTags.length > 1 ? 'es' : ''}.`
+      subcopy: 'Estas son las condiciones que limitan lo que este usuario puede ver:'
     };
   };
 
