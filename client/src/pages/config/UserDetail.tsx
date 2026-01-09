@@ -120,7 +120,8 @@ const UserDetail: React.FC = () => {
     }
   ];
 
-  const availableScopes = INITIAL_DATA.scopes.map(s => s.name);
+  const availableLimits = INITIAL_DATA.scopes.filter(s => s.strategy === 'inclusion').map(s => s.name);
+  const availableRestrictions = INITIAL_DATA.scopes.filter(s => s.strategy === 'exclusion').map(s => s.name);
 
   return (
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
@@ -286,19 +287,19 @@ const UserDetail: React.FC = () => {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
               <CheckCircleOutlined style={{ color: '#52c41a' }} />
-              <Text strong>Accesos permitidos</Text>
+              <Text strong>Límites</Text>
             </div>
             <Text type="secondary" style={{ display: 'block', marginBottom: 8, fontSize: 12 }}>
-              Etiquetas que delimitan la visibilidad del usuario. Si está vacío, tiene acceso global.
+              Controles que delimitan la visibilidad del usuario. Si está vacío, tiene acceso global.
             </Text>
             <Select
               mode="multiple"
               style={{ width: '100%' }}
-              placeholder="Seleccionar etiquetas permitidas..."
+              placeholder="Seleccionar límites..."
               value={editAllowedTags}
               onChange={setEditAllowedTags}
             >
-              {availableScopes.map(scope => (
+              {availableLimits.map(scope => (
                 <Select.Option key={scope} value={scope}>{scope}</Select.Option>
               ))}
             </Select>
@@ -310,7 +311,7 @@ const UserDetail: React.FC = () => {
               <Text strong>Restricciones</Text>
             </div>
             <Text type="secondary" style={{ display: 'block', marginBottom: 8, fontSize: 12 }}>
-              Etiquetas excluidas de la visibilidad. Las restricciones siempre prevalecen.
+              Controles que excluyen visibilidad. Las restricciones siempre prevalecen.
             </Text>
             <Select
               mode="multiple"
@@ -319,31 +320,11 @@ const UserDetail: React.FC = () => {
               value={editDeniedTags}
               onChange={setEditDeniedTags}
             >
-              {availableScopes.map(scope => (
+              {availableRestrictions.map(scope => (
                 <Select.Option key={scope} value={scope}>{scope}</Select.Option>
               ))}
             </Select>
           </div>
-
-          {(() => {
-            const conflicts = editAllowedTags.filter(t => editDeniedTags.includes(t));
-            if (conflicts.length > 0) {
-              return (
-                <Alert 
-                  type="warning"
-                  showIcon
-                  message="Conflicto detectado"
-                  description={
-                    <span>
-                      Etiquetas en ambas listas: {conflicts.map(t => <Tag key={t} color="warning">{t}</Tag>)}
-                      <br />Las restricciones prevalecerán sobre los accesos permitidos.
-                    </span>
-                  }
-                />
-              );
-            }
-            return null;
-          })()}
         </div>
       </Modal>
     </div>
