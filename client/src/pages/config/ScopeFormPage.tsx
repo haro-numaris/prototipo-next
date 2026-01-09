@@ -325,17 +325,40 @@ const ScopeFormPage: React.FC = () => {
 
     return (
       <div style={{ marginBottom: 8 }}>
+        <div style={{ 
+          display: 'flex', 
+          justifyContent: 'space-between', 
+          alignItems: 'center',
+          padding: '16px 0',
+          borderBottom: supportsRecords ? 'none' : '1px solid #f0f0f0'
+        }}>
+          <Space>
+            <span style={{ color: '#8c8c8c' }}>{moduleInfo?.icon}</span>
+            <Text>{moduleInfo?.label}</Text>
+          </Space>
+          <Select
+            mode="multiple"
+            showSearch
+            allowClear
+            placeholder="Seleccionar etiquetas"
+            style={{ width: 280 }}
+            value={restriction.tags}
+            onChange={(values) => updateModuleRestriction(moduleKey, 'tags', values)}
+            options={MOCK_TAGS.map(t => ({ label: t, value: t }))}
+          />
+        </div>
         {supportsRecords && (
           <div style={{ 
             display: 'flex', 
             justifyContent: 'space-between', 
             alignItems: 'center',
             padding: '16px 0',
+            paddingLeft: 24,
             borderBottom: '1px solid #f0f0f0'
           }}>
             <Space>
-              <span style={{ color: '#8c8c8c' }}>{moduleInfo?.icon}</span>
-              <Text>{moduleInfo?.label}</Text>
+              <TagOutlined style={{ color: '#8c8c8c' }} />
+              <Text type="secondary">{moduleInfo?.label} específicos</Text>
             </Space>
             <Select
               mode="multiple"
@@ -349,28 +372,6 @@ const ScopeFormPage: React.FC = () => {
             />
           </div>
         )}
-        <div style={{ 
-          display: 'flex', 
-          justifyContent: 'space-between', 
-          alignItems: 'center',
-          padding: '16px 0',
-          borderBottom: '1px solid #f0f0f0'
-        }}>
-          <Space>
-            <TagOutlined style={{ color: '#8c8c8c' }} />
-            <Text>Etiquetas de {moduleInfo?.label?.toLowerCase()}</Text>
-          </Space>
-          <Select
-            mode="multiple"
-            showSearch
-            allowClear
-            placeholder="Seleccionar etiquetas"
-            style={{ width: 280 }}
-            value={restriction.tags}
-            onChange={(values) => updateModuleRestriction(moduleKey, 'tags', values)}
-            options={MOCK_TAGS.map(t => ({ label: t, value: t }))}
-          />
-        </div>
       </div>
     );
   };
