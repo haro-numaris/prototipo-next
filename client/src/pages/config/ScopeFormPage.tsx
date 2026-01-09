@@ -21,8 +21,7 @@ const MODULE_OPTIONS = [
   { label: 'Zonas', value: 'zones', icon: <EnvironmentOutlined /> },
   { label: 'Reglas', value: 'rules', icon: <FileTextOutlined /> },
   { label: 'Eventos', value: 'events', icon: <BellOutlined /> },
-  { label: 'Monitoreo', value: 'monitoring', icon: <DesktopOutlined /> },
-  { label: 'Reportes', value: 'reports', icon: <BarChartOutlined /> },
+    { label: 'Reportes', value: 'reports', icon: <BarChartOutlined /> },
   { label: 'Dispositivos', value: 'devices', icon: <AlertOutlined /> },
   { label: 'Usuarios', value: 'users', icon: <UserOutlined /> },
 ];
@@ -48,8 +47,7 @@ const MOCK_RECORDS: { [key: string]: { label: string; value: string }[] } = {
     { label: 'GPS-014', value: 'gps-014' },
   ],
   events: [],
-  monitoring: [],
-  reports: [],
+    reports: [],
   users: [],
 };
 
