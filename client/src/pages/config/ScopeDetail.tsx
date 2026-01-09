@@ -139,11 +139,7 @@ const ScopeDetail: React.FC = () => {
                                 <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>ID</Text>
                                 <Text style={{ fontFamily: 'monospace' }}>{scope.id}</Text>
                               </Col>
-                              <Col span={12}>
-                                <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Color</Text>
-                                <Tag color={scope.color} style={{ marginTop: 2 }}>{scope.color}</Tag>
-                              </Col>
-                              <Col span={12}>
+                                                            <Col span={12}>
                                 <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Creado por</Text>
                                 <Text>{scope.createdBy}</Text>
                               </Col>
