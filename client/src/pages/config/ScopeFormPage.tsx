@@ -355,7 +355,7 @@ const ScopeFormPage: React.FC = () => {
         }}>
           <Space>
             <span style={{ color: '#8c8c8c' }}>{moduleInfo?.icon}</span>
-            <Text>{moduleInfo?.label}</Text>
+            <Text>{moduleInfo?.label} visibles</Text>
           </Space>
           <Select
             value={accessMode}
