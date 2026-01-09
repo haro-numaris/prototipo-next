@@ -154,7 +154,7 @@ const ProfileDetail: React.FC = () => {
                           <div>
                             <Text type="secondary" style={{ fontSize: 12 }}>Visibilidad</Text>
                             <div style={{ marginTop: 4 }}>
-                              <span style={{ color: profile.status === 'active' ? '#52c41a' : '#595959' }}>
+                              <span style={{ color: profile.status === 'active' ? '#262626' : '#bfbfbf' }}>
                                 {profile.status === 'active' ? 'Visible' : 'Oculto'}
                               </span>
                             </div>
