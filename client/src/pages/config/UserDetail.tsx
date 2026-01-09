@@ -141,6 +141,48 @@ const UserDetail: React.FC = () => {
       </div>
 
       <div style={{ flex: 1, padding: '0 24px 24px 24px', overflowY: 'auto' }}>
+        {user.isTemporary && user.status !== 'expired' && (
+          <div style={{ marginBottom: 16, padding: 12, background: '#f0f5ff', borderRadius: 8, border: '1px solid #adc6ff' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <ClockCircleOutlined style={{ color: '#1890ff' }} />
+                <Text>
+                  Acceso temporal activo hasta el <strong>{new Date(user.expiresAt!).toLocaleDateString()}</strong>
+                </Text>
+              </div>
+              <Space>
+                <Button size="small" onClick={() => message.info('Modal de extensión (mock)')}>
+                  Extender acceso
+                </Button>
+                <Button size="small" danger onClick={() => message.success('Acceso revocado')}>
+                  Revocar ahora
+                </Button>
+              </Space>
+            </div>
+          </div>
+        )}
+
+        {user.isTemporary && user.status === 'expired' && (
+          <Alert 
+            type="warning"
+            showIcon
+            icon={<WarningOutlined />}
+            message="Acceso vencido"
+            description="El acceso temporal de este usuario ha expirado. Puede extender el acceso o eliminar el usuario."
+            style={{ marginBottom: 16 }}
+            action={
+              <Space>
+                <Button size="small" type="primary" onClick={() => message.info('Modal de extensión (mock)')}>
+                  Extender acceso
+                </Button>
+                <Button size="small" danger onClick={() => message.success('Usuario desactivado')}>
+                  Revocar
+                </Button>
+              </Space>
+            }
+          />
+        )}
+
         <Row gutter={[24, 24]}>
           <Col span={24}>
             <Card title="Información General" bordered style={{ height: '100%', borderColor: '#f0f0f0', boxShadow: 'none' }}>
@@ -192,48 +234,6 @@ const UserDetail: React.FC = () => {
                     )}
                   </div>
                 </div>
-
-                {user.isTemporary && user.status === 'expired' && (
-                  <Alert 
-                    type="warning"
-                    showIcon
-                    icon={<WarningOutlined />}
-                    message="Acceso vencido"
-                    description="El acceso temporal de este usuario ha expirado. Puede extender el acceso o eliminar el usuario."
-                    style={{ marginTop: 16 }}
-                    action={
-                      <Space>
-                        <Button size="small" type="primary" onClick={() => message.info('Modal de extensión (mock)')}>
-                          Extender acceso
-                        </Button>
-                        <Button size="small" danger onClick={() => message.success('Usuario desactivado')}>
-                          Revocar
-                        </Button>
-                      </Space>
-                    }
-                  />
-                )}
-
-                {user.isTemporary && user.status !== 'expired' && (
-                  <div style={{ marginTop: 16, padding: 12, background: '#f0f5ff', borderRadius: 8, border: '1px solid #adc6ff' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <ClockCircleOutlined style={{ color: '#1890ff' }} />
-                        <Text>
-                          Acceso temporal activo hasta el <strong>{new Date(user.expiresAt!).toLocaleDateString()}</strong>
-                        </Text>
-                      </div>
-                      <Space>
-                        <Button size="small" onClick={() => message.info('Modal de extensión (mock)')}>
-                          Extender acceso
-                        </Button>
-                        <Button size="small" danger onClick={() => message.success('Acceso revocado')}>
-                          Revocar ahora
-                        </Button>
-                      </Space>
-                    </div>
-                  </div>
-                )}
               </div>
             </Card>
           </Col>
