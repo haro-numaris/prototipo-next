@@ -48,8 +48,8 @@ const VisibilityScope: React.FC = () => {
       onFilter: (value: any, record: any) => record.strategy === value,
       render: (strategy: string) => (
         strategy === 'inclusion' 
-          ? <Tag icon={<GlobalOutlined />} color="success">Límite</Tag>
-          : <Tag icon={<StopOutlined />} color="default">Restricción</Tag>
+          ? <Tag icon={<GlobalOutlined />} style={{ color: '#595959', background: '#f5f5f5', borderColor: '#d9d9d9' }}>Límite</Tag>
+          : <Tag icon={<StopOutlined />} color="error">Restricción</Tag>
       )
     }
   ];
