@@ -207,12 +207,9 @@ const UsersList: React.FC = () => {
         return (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <span style={{ color }}>{text}</span>
-            {record.isTemporary && (
+            {record.isTemporary && isExpired && (
               <span style={{ color: '#8c8c8c', fontSize: 11 }}>
-                {isExpired 
-                  ? 'Acceso vencido' 
-                  : `Expira: ${new Date(record.expiresAt!).toLocaleDateString()}`
-                }
+                Acceso vencido
               </span>
             )}
           </div>
