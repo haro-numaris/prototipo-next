@@ -24,12 +24,22 @@ interface ProfileStore {
 
 const INITIAL_PROFILES: ProfileData[] = [
   {
+    id: 'sys-owner',
+    name: 'Administrador (Owner)',
+    description: 'Propietario de la cuenta con control absoluto. Solo puede existir uno y es transferible a otro administrador.',
+    type: 'system',
+    status: 'active',
+    userCount: 1,
+    permissions: {},
+    createdAt: '2022-12-31T00:00:00Z',
+  },
+  {
     id: 'sys-admin',
     name: 'Administrador',
     description: 'Control total sobre usuarios, activos y configuración de la cuenta. Acceso global automático.',
     type: 'system',
     status: 'active',
-    userCount: 5,
+    userCount: 4,
     permissions: {},
     createdAt: '2022-12-31T00:00:00Z',
   },
