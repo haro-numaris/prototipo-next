@@ -168,6 +168,15 @@ const ScopeFormPage: React.FC = () => {
 
     const handleSelect = () => {
       setStrategy(type);
+      if (type === 'inclusion') {
+        const allModules = MODULE_OPTIONS.map(m => m.value);
+        setSelectedModules(allModules);
+        const newRestrictions: { [key: string]: ModuleRestriction } = {};
+        allModules.forEach(m => {
+          newRestrictions[m] = { tags: [], records: [] };
+        });
+        setRestrictionsByModule(newRestrictions);
+      }
       setCurrentStep(1);
     };
 
@@ -514,52 +523,56 @@ const ScopeFormPage: React.FC = () => {
                     : 'Agrega módulos para definir qué puede ver el usuario.'}
                 </Text>
 
-                <Row gutter={24}>
-                  <Col span={16}>
-                    <div style={{ marginBottom: 16 }}>
-                      <Text style={{ display: 'block', marginBottom: 8 }}>
-                        {strategy === 'exclusion' ? 'Módulos a restringir' : 'Módulos a permitir'}
-                      </Text>
-                      <Select
-                        mode="multiple"
-                        allowClear
-                        showSearch
-                        placeholder="Selecciona módulos…"
-                        style={{ width: '100%' }}
-                        value={selectedModules}
-                        onChange={handleModuleSelect}
-                        options={MODULE_OPTIONS}
-                        optionFilterProp="label"
-                      />
-                    </div>
+                {strategy === 'exclusion' ? (
+                  <Row gutter={24}>
+                    <Col span={16}>
+                      <div style={{ marginBottom: 16 }}>
+                        <Text style={{ display: 'block', marginBottom: 8 }}>Módulos a restringir</Text>
+                        <Select
+                          mode="multiple"
+                          allowClear
+                          showSearch
+                          placeholder="Selecciona módulos…"
+                          style={{ width: '100%' }}
+                          value={selectedModules}
+                          onChange={handleModuleSelect}
+                          options={MODULE_OPTIONS}
+                          optionFilterProp="label"
+                        />
+                      </div>
 
+                      {selectedModules.map(moduleKey => (
+                        <ModuleRestrictionCard key={moduleKey} moduleKey={moduleKey} />
+                      ))}
+
+                      {selectedModules.length === 0 && (
+                        <div style={{ 
+                          padding: 32, 
+                          textAlign: 'center', 
+                          background: '#fafafa', 
+                          borderRadius: 8,
+                          border: '1px dashed #d9d9d9'
+                        }}>
+                          <GlobalOutlined style={{ fontSize: 32, color: '#bfbfbf', marginBottom: 12 }} />
+                          <div>
+                            <Text type="secondary">
+                              Sin módulos seleccionados. El usuario tendrá acceso global.
+                            </Text>
+                          </div>
+                        </div>
+                      )}
+                    </Col>
+                    <Col span={8}>
+                      <RestrictionSummary />
+                    </Col>
+                  </Row>
+                ) : (
+                  <div>
                     {selectedModules.map(moduleKey => (
                       <ModuleRestrictionCard key={moduleKey} moduleKey={moduleKey} />
                     ))}
-
-                    {selectedModules.length === 0 && (
-                      <div style={{ 
-                        padding: 32, 
-                        textAlign: 'center', 
-                        background: '#fafafa', 
-                        borderRadius: 8,
-                        border: '1px dashed #d9d9d9'
-                      }}>
-                        <GlobalOutlined style={{ fontSize: 32, color: '#bfbfbf', marginBottom: 12 }} />
-                        <div>
-                          <Text type="secondary">
-                            {strategy === 'exclusion'
-                              ? 'Sin módulos seleccionados. El usuario tendrá acceso global.'
-                              : 'Sin módulos seleccionados. Agrega módulos para configurar el acceso.'}
-                          </Text>
-                        </div>
-                      </div>
-                    )}
-                  </Col>
-                  <Col span={8}>
-                    <RestrictionSummary />
-                  </Col>
-                </Row>
+                  </div>
+                )}
               </Card>
             </div>
           )}
