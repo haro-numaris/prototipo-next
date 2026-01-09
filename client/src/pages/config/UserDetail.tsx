@@ -290,7 +290,7 @@ const UserDetail: React.FC = () => {
               <Text strong>Límites</Text>
             </div>
             <Text type="secondary" style={{ display: 'block', marginBottom: 8, fontSize: 12 }}>
-              Controles que delimitan la visibilidad del usuario. Si está vacío, tiene acceso global.
+              Delimita la visibilidad del usuario a registros específicos. Si está vacío, tiene acceso global.
             </Text>
             <Select
               mode="multiple"
