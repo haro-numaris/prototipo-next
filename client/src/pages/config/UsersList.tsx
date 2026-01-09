@@ -193,7 +193,13 @@ const UsersList: React.FC = () => {
         const displayStatus = isExpired ? 'expired' : status;
         
         switch (displayStatus) {
-          case 'active': color = '#52c41a'; text = 'Activo'; break;
+          case 'active': 
+            if (record.isTemporary) {
+              color = '#1890ff'; text = 'Activo Temporal';
+            } else {
+              color = '#52c41a'; text = 'Activo';
+            }
+            break;
           case 'pending': color = '#faad14'; text = 'Pendiente'; break;
           case 'expired': color = '#ff4d4f'; text = 'Expirado'; break;
           case 'inactive': color = '#595959'; text = 'Desactivado'; break;
