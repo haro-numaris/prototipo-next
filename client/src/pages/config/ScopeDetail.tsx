@@ -133,6 +133,26 @@ const ScopeDetail: React.FC = () => {
                                 : "El usuario verá TODOS los registros, EXCEPTO aquellos que coincidan con las etiquetas seleccionadas."}
                             </Text>
                           </div>
+                          <div style={{ borderTop: '1px solid #f0f0f0', marginTop: 16, paddingTop: 16 }}>
+                            <Row gutter={[24, 12]}>
+                              <Col span={12}>
+                                <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>ID</Text>
+                                <Text style={{ fontFamily: 'monospace' }}>{scope.id}</Text>
+                              </Col>
+                              <Col span={12}>
+                                <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Color</Text>
+                                <Tag color={scope.color} style={{ marginTop: 2 }}>{scope.color}</Tag>
+                              </Col>
+                              <Col span={12}>
+                                <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Creado por</Text>
+                                <Text>{scope.createdBy}</Text>
+                              </Col>
+                              <Col span={12}>
+                                <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Fecha</Text>
+                                <Text>{new Date(scope.createdAt).toLocaleDateString()}</Text>
+                              </Col>
+                            </Row>
+                          </div>
                         </div>
 
                         {/* Acceso por módulo */}
@@ -206,30 +226,7 @@ const ScopeDetail: React.FC = () => {
                         </Card>
                      </Col>
 
-                     <Col span={24}>
-                        <div style={{ background: '#fff', padding: 24, borderRadius: 8, border: '1px solid #f0f0f0' }}>
-                          <Title level={5}>Metadatos</Title>
-                          <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                              <Text type="secondary">ID</Text>
-                              <Text style={{ fontFamily: 'monospace' }}>{scope.id}</Text>
-                            </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                              <Text type="secondary">Color</Text>
-                              <Tag color={scope.color}>{scope.color}</Tag>
-                            </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                              <Text type="secondary">Creado por</Text>
-                              <Text>{scope.createdBy}</Text>
-                            </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                              <Text type="secondary">Fecha</Text>
-                              <Text>{new Date(scope.createdAt).toLocaleDateString()}</Text>
-                            </div>
-                          </Space>
-                        </div>
-                     </Col>
-                   </Row>
+                                        </Row>
                 </div>
               )
             },
