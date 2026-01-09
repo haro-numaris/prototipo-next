@@ -9,7 +9,7 @@ import {
   CarOutlined, UserOutlined, FileTextOutlined,
   CheckCircleOutlined, GlobalOutlined, StopOutlined, TagOutlined,
   DesktopOutlined, BellOutlined, BarChartOutlined, AlertOutlined,
-  CheckOutlined, SettingOutlined
+  CheckOutlined, SettingOutlined, UnorderedListOutlined
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 
@@ -621,7 +621,7 @@ const ScopeFormPage: React.FC = () => {
 
               <Card style={{ borderColor: '#f0f0f0' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: 16 }}>
-                  <GlobalOutlined style={{ color: '#8c8c8c', fontSize: 18, marginTop: 2 }} />
+                  <UnorderedListOutlined style={{ color: '#8c8c8c', fontSize: 18, marginTop: 2 }} />
                   <div>
                     <Text strong style={{ display: 'block' }}>
                       {strategy === 'exclusion' ? 'Acceso restringido' : 'Acceso permitido por módulo'}
