@@ -27,9 +27,9 @@ const MOCK_SCOPES = [
     strategy: 'inclusion',
     tags: ['Zona Norte'],
     tagsByModule: [
-      { name: 'Zona Norte', module: 'Unidades' },
-      { name: 'Walmart', module: 'Unidades' },
-      { name: 'Centro', module: 'Zonas' }
+      { name: 'Camión 001', module: 'Unidades' },
+      { name: 'Van 22', module: 'Unidades' },
+      { name: 'Geocerca Patio', module: 'Zonas' }
     ] as TagWithModule[],
     color: '#1890ff',
     createdAt: '2023-11-15T10:00:00Z',
@@ -42,8 +42,8 @@ const MOCK_SCOPES = [
     strategy: 'inclusion',
     tags: ['Flota Premium'],
     tagsByModule: [
-      { name: 'Flota Premium', module: 'Unidades' },
-      { name: 'VIP', module: 'Unidades' }
+      { name: 'Camión 014', module: 'Unidades' },
+      { name: 'Camión 025', module: 'Unidades' }
     ] as TagWithModule[],
     color: '#722ed1',
     createdAt: '2023-11-20T14:30:00Z',
@@ -56,7 +56,7 @@ const MOCK_SCOPES = [
     strategy: 'exclusion',
     tags: ['Ventas'],
     tagsByModule: [
-      { name: 'Ventas', module: 'Eventos' }
+      { name: 'Exceso de velocidad', module: 'Eventos' }
     ] as TagWithModule[],
     color: '#faad14',
     createdAt: '2023-12-05T09:15:00Z',
