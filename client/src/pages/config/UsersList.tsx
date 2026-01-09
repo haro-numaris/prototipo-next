@@ -29,14 +29,21 @@ const UsersList: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  const filteredUsers = users.filter(user => {
-    const matchSearch = user.name.toLowerCase().includes(searchText.toLowerCase()) || 
-                        user.email.toLowerCase().includes(searchText.toLowerCase());
-    const matchStatus = statusFilter === 'all' || user.status === statusFilter;
-    const matchProfile = profileFilter === 'all' || user.profileId === profileFilter;
-    
-    return matchSearch && matchStatus && matchProfile;
-  });
+  const filteredUsers = users
+    .filter(user => {
+      const matchSearch = user.name.toLowerCase().includes(searchText.toLowerCase()) || 
+                          user.email.toLowerCase().includes(searchText.toLowerCase());
+      const matchStatus = statusFilter === 'all' || user.status === statusFilter;
+      const matchProfile = profileFilter === 'all' || user.profileId === profileFilter;
+      
+      return matchSearch && matchStatus && matchProfile;
+    })
+    .sort((a, b) => {
+      const statusOrder = { active: 0, pending: 1, inactive: 2 };
+      const statusDiff = statusOrder[a.status] - statusOrder[b.status];
+      if (statusDiff !== 0) return statusDiff;
+      return a.name.localeCompare(b.name);
+    });
 
   const paginatedUsers = filteredUsers.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
