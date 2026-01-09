@@ -369,7 +369,7 @@ const ScopeFormPage: React.FC = () => {
         </div>
 
         {accessMode === 'custom' && (
-          <div style={{ paddingBottom: 16, paddingLeft: 24 }}>
+          <div style={{ paddingBottom: 16 }}>
             <div style={{ 
               display: 'flex', 
               justifyContent: 'space-between', 
@@ -377,7 +377,7 @@ const ScopeFormPage: React.FC = () => {
               padding: '12px 0',
               borderTop: '1px solid #f5f5f5'
             }}>
-              <Space>
+              <Space style={{ paddingLeft: 24 }}>
                 <TagOutlined style={{ color: '#8c8c8c' }} />
                 <Text type="secondary">{moduleInfo?.label} con etiquetas</Text>
               </Space>
@@ -400,7 +400,7 @@ const ScopeFormPage: React.FC = () => {
                 alignItems: 'center',
                 padding: '12px 0'
               }}>
-                <Space>
+                <Space style={{ paddingLeft: 24 }}>
                   <span style={{ color: '#8c8c8c' }}>{moduleInfo?.icon}</span>
                   <Text type="secondary">{moduleInfo?.label} específicos</Text>
                 </Space>
