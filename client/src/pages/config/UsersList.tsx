@@ -111,12 +111,12 @@ const UsersList: React.FC = () => {
       width: '18%',
       sorter: (a: User, b: User) => a.name.localeCompare(b.name),
       render: (_: any, record: User) => (
-        <Space>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: '100%', overflow: 'hidden' }}>
           <Avatar 
             size="small" 
             src={record.avatar} 
             icon={!record.avatar ? <UserOutlined /> : undefined} 
-            style={!record.avatar ? { backgroundColor: '#f0f0f0', color: '#bfbfbf' } : undefined} 
+            style={!record.avatar ? { backgroundColor: '#f0f0f0', color: '#bfbfbf', flexShrink: 0 } : { flexShrink: 0 }} 
           />
           <a 
             onClick={(e) => {
@@ -126,17 +126,17 @@ const UsersList: React.FC = () => {
             style={{ 
               color: '#1890ff', 
               fontWeight: 500,
-              maxWidth: 180,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
-              display: 'inline-block'
+              flex: 1,
+              minWidth: 0
             }}
             title={record.status === 'pending' ? record.email : record.name}
           >
             {record.status === 'pending' ? record.email : record.name}
           </a>
-        </Space>
+        </div>
       ),
     },
     {
