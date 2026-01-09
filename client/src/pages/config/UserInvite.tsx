@@ -186,7 +186,7 @@ const UserInvite: React.FC = () => {
                     label={
                       <Space>
                         <CheckCircleOutlined style={{ color: '#52c41a' }} /> 
-                        <span style={{ fontWeight: 600 }}>Permitir Acceso a:</span>
+                        <span style={{ fontWeight: 600 }}>Acceso permitido a:</span>
                       </Space>
                     }
                     help="Etiquetas que definen el acceso base del usuario."
@@ -213,7 +213,7 @@ const UserInvite: React.FC = () => {
                     label={
                       <Space>
                         <StopOutlined style={{ color: '#ff4d4f' }} /> 
-                        <span style={{ fontWeight: 600 }}>Restringir acceso a:</span>
+                        <span style={{ fontWeight: 600 }}>Acceso restringido a:</span>
                       </Space>
                     }
                   >
