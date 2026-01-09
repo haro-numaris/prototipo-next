@@ -279,27 +279,11 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
       return <Text type="secondary" style={{ fontSize: 13 }}>—</Text>;
     }
     
-    const maxVisible = 3;
-    const visibleTags = grantedLabels.slice(0, maxVisible);
-    const hiddenTags = grantedLabels.slice(maxVisible);
-    
     return (
       <Space size={[4, 4]} wrap>
-        {visibleTags.map(label => (
+        {grantedLabels.map(label => (
           <Tag key={label} style={{ margin: 0, fontSize: 12 }}>{label}</Tag>
         ))}
-        {hiddenTags.length > 0 && (
-          <Popover 
-            content={
-              <Space size={[4, 4]} wrap style={{ maxWidth: 200 }}>
-                {hiddenTags.map(label => <Tag key={label}>{label}</Tag>)}
-              </Space>
-            }
-            trigger="hover"
-          >
-            <Tag style={{ margin: 0, cursor: 'pointer' }}>+{hiddenTags.length}</Tag>
-          </Popover>
-        )}
       </Space>
     );
   };
