@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { 
-  Typography, Button, Card, Row, Col, Avatar, Tag, Modal, Select, Space, message, Dropdown, MenuProps, Tooltip, Alert
+  Typography, Button, Card, Row, Col, Avatar, Tag, Modal, Select, Space, message, Dropdown, MenuProps, Tooltip, Alert, DatePicker, Input
 } from 'antd';
 import { 
   EditOutlined, StopOutlined, UserOutlined, GlobalOutlined, InfoCircleOutlined, MoreOutlined, DeleteOutlined, WarningOutlined, CheckCircleOutlined, MinusCircleOutlined, ClockCircleOutlined
 } from '@ant-design/icons';
+import dayjs from 'dayjs';
 import { useNavigate, useParams } from 'react-router-dom';
 import { INITIAL_DATA } from '../../lib/mockData';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
@@ -49,6 +50,40 @@ const UserDetail: React.FC = () => {
   const [isScopeModalOpen, setIsScopeModalOpen] = useState(false);
   const [editAllowedTags, setEditAllowedTags] = useState<string[]>([]);
   const [editDeniedTags, setEditDeniedTags] = useState<string[]>([]);
+  
+  const [isExtendModalOpen, setIsExtendModalOpen] = useState(false);
+  const [extendDuration, setExtendDuration] = useState<string>('3days');
+  const [extendDate, setExtendDate] = useState<dayjs.Dayjs>(dayjs().add(3, 'day'));
+  const [extendReason, setExtendReason] = useState<string>('');
+
+  const durationOptions = [
+    { value: '1day', label: '1 día', days: 1 },
+    { value: '3days', label: '3 días', days: 3 },
+    { value: '7days', label: '7 días', days: 7 },
+    { value: '14days', label: '14 días', days: 14 },
+    { value: '30days', label: '30 días', days: 30 },
+    { value: 'custom', label: 'Personalizado', days: 0 },
+  ];
+
+  const handleDurationChange = (value: string) => {
+    setExtendDuration(value);
+    const option = durationOptions.find(o => o.value === value);
+    if (option && option.days > 0) {
+      setExtendDate(dayjs().add(option.days, 'day'));
+    }
+  };
+
+  const openExtendModal = () => {
+    setExtendDuration('3days');
+    setExtendDate(dayjs().add(3, 'day'));
+    setExtendReason('');
+    setIsExtendModalOpen(true);
+  };
+
+  const handleExtendAccess = () => {
+    message.success(`Acceso extendido hasta ${extendDate.format('DD/MM/YYYY HH:mm')}`);
+    setIsExtendModalOpen(false);
+  };
 
   const openScopeModal = () => {
     setEditAllowedTags(accessControl.allowedTags.map(t => t.name));
@@ -151,7 +186,7 @@ const UserDetail: React.FC = () => {
                 </Text>
               </div>
               <Space>
-                <Button size="small" onClick={() => message.info('Modal de extensión (mock)')}>
+                <Button size="small" onClick={openExtendModal}>
                   Extender acceso
                 </Button>
                 <Button size="small" danger onClick={() => message.success('Acceso revocado')}>
@@ -172,7 +207,7 @@ const UserDetail: React.FC = () => {
             style={{ marginBottom: 16 }}
             action={
               <Space>
-                <Button size="small" type="primary" onClick={() => message.info('Modal de extensión (mock)')}>
+                <Button size="small" type="primary" onClick={openExtendModal}>
                   Extender acceso
                 </Button>
                 <Button size="small" danger onClick={() => { message.success('Usuario eliminado'); navigate('/usuarios'); }}>
@@ -387,6 +422,63 @@ const UserDetail: React.FC = () => {
                 <Select.Option key={scope} value={scope}>{scope}</Select.Option>
               ))}
             </Select>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
+        title="Extender acceso temporal"
+        open={isExtendModalOpen}
+        onCancel={() => setIsExtendModalOpen(false)}
+        onOk={handleExtendAccess}
+        okText="Extender"
+        cancelText="Cancelar"
+        width={600}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, paddingTop: 8 }}>
+          <div style={{ display: 'flex', gap: 16 }}>
+            <div style={{ flex: 1 }}>
+              <Text style={{ display: 'block', marginBottom: 8 }}>Duración</Text>
+              <Select
+                style={{ width: '100%' }}
+                value={extendDuration}
+                onChange={handleDurationChange}
+              >
+                {durationOptions.map(opt => (
+                  <Select.Option key={opt.value} value={opt.value}>{opt.label}</Select.Option>
+                ))}
+              </Select>
+            </div>
+            <div style={{ flex: 1 }}>
+              <Text style={{ display: 'block', marginBottom: 8 }}>
+                <span style={{ color: '#ff4d4f' }}>*</span> Expira el
+              </Text>
+              <DatePicker
+                showTime
+                format="DD/MM/YYYY HH:mm"
+                value={extendDate}
+                onChange={(date) => date && setExtendDate(date)}
+                style={{ width: '100%' }}
+                disabled={extendDuration !== 'custom'}
+              />
+            </div>
+          </div>
+
+          <div>
+            <Text style={{ display: 'block', marginBottom: 8 }}>Motivo (opcional)</Text>
+            <Input.TextArea
+              placeholder="Ej. Soporte técnico / Ticket #1234 / Auditoría externa..."
+              value={extendReason}
+              onChange={(e) => setExtendReason(e.target.value)}
+              rows={2}
+            />
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#8c8c8c', fontSize: 13 }}>
+            <InfoCircleOutlined />
+            <Text type="secondary" style={{ fontSize: 13 }}>
+              El acceso se revoca automáticamente al vencer. El usuario podrá ver la fecha de expiración en su perfil.
+            </Text>
           </div>
         </div>
       </Modal>
