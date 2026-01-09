@@ -99,7 +99,7 @@ const ScopeFormPage: React.FC = () => {
   const [form] = Form.useForm();
   const [currentStep, setCurrentStep] = useState(isEditMode ? 1 : 0);
   const [strategy, setStrategy] = useState<'inclusion' | 'exclusion' | null>(existingScope?.strategy || null);
-  const [selectedModules, setSelectedModules] = useState<string[]>(existingScope ? Object.keys(existingScope.restrictionsByModule) : []);
+  const [selectedModules, setSelectedModules] = useState<string[]>(existingScope?.restrictionsByModule ? Object.keys(existingScope.restrictionsByModule) : []);
   const [restrictionsByModule, setRestrictionsByModule] = useState<{ [key: string]: ModuleRestriction }>(existingScope?.restrictionsByModule || {});
   const [formData, setFormData] = useState({ name: existingScope?.name || '', description: existingScope?.description || '' });
 
