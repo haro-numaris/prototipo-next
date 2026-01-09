@@ -165,8 +165,8 @@ const TEMP_USERS: User[] = [
   },
   {
     id: 'temp-2',
-    name: 'Auditor Externo',
-    email: 'auditor@consultora.com',
+    name: 'Gabriela Mendez',
+    email: 'g.mendez@numaris.com',
     profileId: 'sys-auditor',
     status: 'active',
     lastAccess: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
@@ -174,7 +174,8 @@ const TEMP_USERS: User[] = [
     tags: [],
     isTemporary: true,
     expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 days from now
-    temporaryReason: 'Auditoría Q1 2026'
+    temporaryReason: 'Auditoría Q1 2026',
+    avatar: 'https://numaris.mx/wp-content/uploads/2023/03/logo-numaris.png'
   },
   {
     id: 'temp-3',
