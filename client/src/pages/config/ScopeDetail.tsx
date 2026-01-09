@@ -4,7 +4,9 @@ import {
 } from 'antd';
 import { 
   EditOutlined, MoreOutlined, ArrowLeftOutlined, DeleteOutlined, 
-  GlobalOutlined, StopOutlined, CheckCircleOutlined, InfoCircleOutlined
+  GlobalOutlined, StopOutlined, CheckCircleOutlined, InfoCircleOutlined,
+  CarOutlined, EnvironmentOutlined, FileTextOutlined, BellOutlined,
+  BarChartOutlined, AlertOutlined, UserOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
@@ -133,37 +135,74 @@ const ScopeDetail: React.FC = () => {
                           </div>
                         </div>
 
-                        {/* Tags Section */}
-                        <Title level={5}>Etiquetas Vinculadas</Title>
+                        {/* Acceso por módulo */}
+                        <Title level={5}>Acceso por módulo</Title>
                         <Card bordered style={{ background: '#ffffff', borderColor: '#f0f0f0', boxShadow: 'none' }}>
-                           {scope.tagsByModule && scope.tagsByModule.length > 0 ? (
-                             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                               {Object.entries(
-                                 scope.tagsByModule.reduce((acc: { [key: string]: string[] }, tag) => {
-                                   if (!acc[tag.module]) acc[tag.module] = [];
-                                   acc[tag.module].push(tag.name);
-                                   return acc;
-                                 }, {})
-                               ).map(([module, tags]) => (
-                                 <div key={module}>
-                                   <Text strong style={{ display: 'block', marginBottom: 8, color: '#595959' }}>{module} visibles:</Text>
-                                   <Space size={[8, 8]} wrap>
-                                     {(tags as string[]).map(tag => (
-                                       <Tag 
-                                         key={tag} 
-                                         color={scope.strategy === 'inclusion' ? 'success' : 'error'}
-                                         style={{ padding: '4px 10px', fontSize: 14 }}
-                                       >
-                                         {tag}
-                                       </Tag>
-                                     ))}
-                                   </Space>
-                                 </div>
-                               ))}
-                             </div>
-                           ) : (
-                             <Text type="secondary">No hay etiquetas vinculadas (Alcance Global)</Text>
-                           )}
+                           {(() => {
+                             const ALL_MODULES = [
+                               { key: 'Unidades', label: 'Unidades', icon: <CarOutlined style={{ color: '#8c8c8c' }} /> },
+                               { key: 'Zonas', label: 'Zonas', icon: <EnvironmentOutlined style={{ color: '#8c8c8c' }} /> },
+                               { key: 'Reglas', label: 'Reglas', icon: <FileTextOutlined style={{ color: '#8c8c8c' }} /> },
+                               { key: 'Eventos', label: 'Eventos', icon: <BellOutlined style={{ color: '#8c8c8c' }} /> },
+                               { key: 'Reportes', label: 'Reportes', icon: <BarChartOutlined style={{ color: '#8c8c8c' }} /> },
+                               { key: 'Dispositivos', label: 'Dispositivos', icon: <AlertOutlined style={{ color: '#8c8c8c' }} /> },
+                               { key: 'Usuarios', label: 'Usuarios', icon: <UserOutlined style={{ color: '#8c8c8c' }} /> },
+                             ];
+                             
+                             const tagsByModuleMap = scope.tagsByModule?.reduce((acc: { [key: string]: string[] }, tag) => {
+                               if (!acc[tag.module]) acc[tag.module] = [];
+                               acc[tag.module].push(tag.name);
+                               return acc;
+                             }, {}) || {};
+                             
+                             return (
+                               <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+                                 {ALL_MODULES.map((mod, index) => {
+                                   const moduleTags = tagsByModuleMap[mod.key] || [];
+                                   const hasRestrictions = moduleTags.length > 0;
+                                   
+                                   return (
+                                     <div 
+                                       key={mod.key} 
+                                       style={{ 
+                                         padding: '12px 0',
+                                         borderBottom: index < ALL_MODULES.length - 1 ? '1px solid #f0f0f0' : 'none'
+                                       }}
+                                     >
+                                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: hasRestrictions ? 8 : 0 }}>
+                                         {mod.icon}
+                                         <Text strong style={{ flex: 1 }}>{mod.label} visibles</Text>
+                                         {hasRestrictions ? (
+                                           <Tag color={scope.strategy === 'inclusion' ? 'success' : 'error'} style={{ margin: 0 }}>
+                                             Limitado por etiquetas
+                                           </Tag>
+                                         ) : (
+                                           <Tag style={{ margin: 0, color: '#8c8c8c', background: '#fafafa', borderColor: '#d9d9d9' }}>
+                                             Todos los registros
+                                           </Tag>
+                                         )}
+                                       </div>
+                                       {hasRestrictions && (
+                                         <div style={{ marginLeft: 24 }}>
+                                           <Space size={[8, 8]} wrap>
+                                             {moduleTags.map(tag => (
+                                               <Tag 
+                                                 key={tag} 
+                                                 color={scope.strategy === 'inclusion' ? 'success' : 'error'}
+                                                 style={{ padding: '2px 8px', fontSize: 13 }}
+                                               >
+                                                 {tag}
+                                               </Tag>
+                                             ))}
+                                           </Space>
+                                         </div>
+                                       )}
+                                     </div>
+                                   );
+                                 })}
+                               </div>
+                             );
+                           })()}
                         </Card>
                      </Col>
 
