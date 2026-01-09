@@ -592,48 +592,43 @@ const ScopeFormPage: React.FC = () => {
                 </Text>
 
                 {strategy === 'exclusion' ? (
-                  <Row gutter={24}>
-                    <Col span={16}>
-                      <div style={{ marginBottom: 16 }}>
-                        <Text style={{ display: 'block', marginBottom: 8 }}>Módulos a restringir</Text>
-                        <Select
-                          mode="multiple"
-                          allowClear
-                          showSearch
-                          placeholder="Selecciona módulos…"
-                          style={{ width: '100%' }}
-                          value={selectedModules}
-                          onChange={handleModuleSelect}
-                          options={MODULE_OPTIONS}
-                          optionFilterProp="label"
-                        />
-                      </div>
+                  <div>
+                    <div style={{ marginBottom: 16 }}>
+                      <Text style={{ display: 'block', marginBottom: 8 }}>Módulos a restringir</Text>
+                      <Select
+                        mode="multiple"
+                        allowClear
+                        showSearch
+                        placeholder="Selecciona módulos…"
+                        style={{ width: '100%' }}
+                        value={selectedModules}
+                        onChange={handleModuleSelect}
+                        options={MODULE_OPTIONS}
+                        optionFilterProp="label"
+                      />
+                    </div>
 
-                      {selectedModules.map(moduleKey => (
-                        <ModuleRestrictionCard key={moduleKey} moduleKey={moduleKey} />
-                      ))}
+                    {selectedModules.map(moduleKey => (
+                      <ModuleRestrictionCard key={moduleKey} moduleKey={moduleKey} />
+                    ))}
 
-                      {selectedModules.length === 0 && (
-                        <div style={{ 
-                          padding: 32, 
-                          textAlign: 'center', 
-                          background: '#fafafa', 
-                          borderRadius: 8,
-                          border: '1px dashed #d9d9d9'
-                        }}>
-                          <GlobalOutlined style={{ fontSize: 32, color: '#bfbfbf', marginBottom: 12 }} />
-                          <div>
-                            <Text type="secondary">
-                              Sin módulos seleccionados. El usuario tendrá acceso global.
-                            </Text>
-                          </div>
+                    {selectedModules.length === 0 && (
+                      <div style={{ 
+                        padding: 32, 
+                        textAlign: 'center', 
+                        background: '#fafafa', 
+                        borderRadius: 8,
+                        border: '1px dashed #d9d9d9'
+                      }}>
+                        <GlobalOutlined style={{ fontSize: 32, color: '#bfbfbf', marginBottom: 12 }} />
+                        <div>
+                          <Text type="secondary">
+                            Sin módulos seleccionados. El usuario tendrá acceso global.
+                          </Text>
                         </div>
-                      )}
-                    </Col>
-                    <Col span={8}>
-                      <RestrictionSummary />
-                    </Col>
-                  </Row>
+                      </div>
+                    )}
+                  </div>
                 ) : (
                   <div>
                     {selectedModules.map(moduleKey => (
