@@ -164,19 +164,24 @@ const ScopeFormPage: React.FC = () => {
 
   const AccessTypeCard = ({ type, title, description, icon }: { type: 'inclusion' | 'exclusion'; title: string; description: string; icon: React.ReactNode }) => {
     const isInclusion = type === 'inclusion';
+    const [isHovered, setIsHovered] = useState(false);
 
     const handleSelect = () => {
       setStrategy(type);
       setCurrentStep(1);
     };
 
+    const hoverColor = isInclusion ? '#52c41a' : '#ff4d4f';
+
     return (
       <Card 
         hoverable
         onClick={handleSelect}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
         style={{ 
           cursor: 'pointer',
-          borderColor: '#f0f0f0',
+          borderColor: isHovered ? hoverColor : '#f0f0f0',
           backgroundColor: '#fff',
           transition: 'all 0.3s',
           height: '100%',
@@ -188,13 +193,14 @@ const ScopeFormPage: React.FC = () => {
           width: 64, 
           height: 64, 
           borderRadius: '50%', 
-          background: '#f0f0f0',
+          background: isHovered ? hoverColor : '#f0f0f0',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           margin: '0 auto 16px',
           fontSize: 28,
-          color: '#8c8c8c'
+          color: isHovered ? '#fff' : '#8c8c8c',
+          transition: 'all 0.3s'
         }}>
           {icon}
         </div>
