@@ -211,7 +211,7 @@ const UsersList: React.FC = () => {
               <span style={{ color: '#8c8c8c', fontSize: 11 }}>
                 {isExpired 
                   ? 'Acceso vencido' 
-                  : `Temporal · Expira: ${new Date(record.expiresAt!).toLocaleDateString()}`
+                  : `Expira: ${new Date(record.expiresAt!).toLocaleDateString()}`
                 }
               </span>
             )}
