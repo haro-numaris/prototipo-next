@@ -12,6 +12,7 @@ import {
   CheckOutlined, SettingOutlined, UnorderedListOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useScopesStore } from '../../lib/scopesStore';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -92,7 +93,8 @@ const ScopeFormPage: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const isEditMode = Boolean(id);
-  const existingScope = isEditMode ? MOCK_SCOPES.find(s => s.id === id) : null;
+  const { scopes, addScope, updateScope } = useScopesStore();
+  const existingScope = isEditMode ? scopes.find(s => s.id === id) || MOCK_SCOPES.find(s => s.id === id) : null;
   
   const [form] = Form.useForm();
   const [currentStep, setCurrentStep] = useState(isEditMode ? 1 : 0);
@@ -164,17 +166,39 @@ const ScopeFormPage: React.FC = () => {
   }, [activeModules, restrictionsByModule]);
 
   const handleSubmit = () => {
-    const payload = {
-      ...formData,
-      type: strategy,
-      modules: activeModules.map(m => ({
-        module: m,
-        tags: restrictionsByModule[m]?.tags || [],
-        records: restrictionsByModule[m]?.records || []
-      }))
+    const moduleLabels: { [key: string]: string } = {
+      units: 'Unidades',
+      zones: 'Zonas',
+      rules: 'Reglas',
+      events: 'Eventos',
+      reports: 'Reportes',
+      devices: 'Dispositivos',
+      users: 'Usuarios'
     };
-    console.log('Scope Payload:', payload);
-    message.success('Control de acceso guardado correctamente');
+    
+    const tagsByModule = activeModules.flatMap(m => {
+      const tags = restrictionsByModule[m]?.tags || [];
+      return tags.map(tag => ({ name: tag, module: moduleLabels[m] || m }));
+    });
+    
+    const allTags = activeModules.flatMap(m => restrictionsByModule[m]?.tags || []);
+    
+    const scopeData = {
+      name: formData.name,
+      description: formData.description,
+      strategy: strategy as 'inclusion' | 'exclusion',
+      tags: allTags,
+      tagsByModule,
+      color: strategy === 'inclusion' ? '#52c41a' : '#ff4d4f'
+    };
+    
+    if (isEditMode && id) {
+      updateScope(id, scopeData);
+      message.success('Control de acceso actualizado correctamente');
+    } else {
+      addScope(scopeData);
+      message.success('Control de acceso creado correctamente');
+    }
     navigate('/usuarios/alcance');
   };
 

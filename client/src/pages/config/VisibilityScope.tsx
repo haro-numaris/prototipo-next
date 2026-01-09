@@ -1,15 +1,15 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Typography, Button, Table, Tag, Space, Avatar } from 'antd';
 import { PlusOutlined, GlobalOutlined, StopOutlined, EditOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
-import { INITIAL_DATA } from '../../lib/mockData';
+import { useScopesStore } from '../../lib/scopesStore';
 
 const { Text } = Typography;
 
 const VisibilityScope: React.FC = () => {
   const navigate = useNavigate();
-  const [scopes] = useState(INITIAL_DATA.scopes);
+  const scopes = useScopesStore((state) => state.scopes);
 
   const columns = [
     {
