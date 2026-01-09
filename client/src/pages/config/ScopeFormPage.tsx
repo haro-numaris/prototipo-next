@@ -163,17 +163,21 @@ const ScopeFormPage: React.FC = () => {
   };
 
   const AccessTypeCard = ({ type, title, description, icon }: { type: 'inclusion' | 'exclusion'; title: string; description: string; icon: React.ReactNode }) => {
-    const isSelected = strategy === type;
     const isInclusion = type === 'inclusion';
+
+    const handleSelect = () => {
+      setStrategy(type);
+      setCurrentStep(1);
+    };
 
     return (
       <Card 
         hoverable
-        onClick={() => setStrategy(type)}
+        onClick={handleSelect}
         style={{ 
           cursor: 'pointer',
-          borderColor: isSelected ? (isInclusion ? '#52c41a' : '#1890ff') : '#f0f0f0',
-          backgroundColor: isSelected ? (isInclusion ? 'rgba(82, 196, 26, 0.05)' : 'rgba(24, 144, 255, 0.05)') : '#fff',
+          borderColor: '#f0f0f0',
+          backgroundColor: '#fff',
           transition: 'all 0.3s',
           height: '100%',
           textAlign: 'center'
@@ -184,27 +188,18 @@ const ScopeFormPage: React.FC = () => {
           width: 64, 
           height: 64, 
           borderRadius: '50%', 
-          background: isSelected ? (isInclusion ? '#52c41a' : '#1890ff') : '#f0f0f0',
+          background: '#f0f0f0',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           margin: '0 auto 16px',
           fontSize: 28,
-          color: isSelected ? '#fff' : '#8c8c8c'
+          color: '#8c8c8c'
         }}>
           {icon}
         </div>
         <Title level={5} style={{ marginBottom: 8 }}>{title}</Title>
         <Text type="secondary" style={{ fontSize: 14 }}>{description}</Text>
-        <div style={{ marginTop: 24 }}>
-          <Button 
-            type={isSelected ? 'primary' : 'default'}
-            style={isSelected && isInclusion ? { backgroundColor: '#52c41a', borderColor: '#52c41a' } : {}}
-            block
-          >
-            {isSelected ? 'Seleccionado' : 'Seleccionar'}
-          </Button>
-        </div>
       </Card>
     );
   };
