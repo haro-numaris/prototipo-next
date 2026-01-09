@@ -555,11 +555,11 @@ const ScopeFormPage: React.FC = () => {
                       : 'El usuario solo verá lo que coincida con las etiquetas configuradas.'}
                   </Text>
                 </div>
-                <Text type="secondary" style={{ fontSize: 12, color: '#8c8c8c', display: 'block', marginBottom: 24 }}>
-                  {strategy === 'exclusion'
-                    ? 'Agrega módulos solo cuando necesites restringirlos. Si un módulo queda sin selección, no aplicará.'
-                    : 'Agrega módulos para definir qué puede ver el usuario.'}
-                </Text>
+                {strategy === 'exclusion' && (
+                  <Text type="secondary" style={{ fontSize: 12, color: '#8c8c8c', display: 'block', marginBottom: 24 }}>
+                    Agrega módulos solo cuando necesites restringirlos. Si un módulo queda sin selección, no aplicará.
+                  </Text>
+                )}
 
                 {strategy === 'exclusion' ? (
                   <div>
