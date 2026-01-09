@@ -136,8 +136,8 @@ const ScopeDetail: React.FC = () => {
                         </div>
 
                         {/* Acceso por módulo */}
-                        <Title level={5}>Acceso por módulo</Title>
                         <Card bordered style={{ background: '#ffffff', borderColor: '#f0f0f0', boxShadow: 'none' }}>
+                           <Title level={5} style={{ margin: 0, marginBottom: 16 }}>Acceso por módulo</Title>
                            {(() => {
                              const ALL_MODULES = [
                                { key: 'Unidades', label: 'Unidades', icon: <CarOutlined style={{ color: '#8c8c8c' }} /> },
