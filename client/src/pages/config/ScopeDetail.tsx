@@ -148,8 +148,12 @@ const ScopeDetail: React.FC = () => {
                                 <Text>{scope.createdBy}</Text>
                               </Col>
                               <Col span={12}>
-                                <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Fecha</Text>
+                                <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Fecha de creación</Text>
                                 <Text>{new Date(scope.createdAt).toLocaleDateString()}</Text>
+                              </Col>
+                              <Col span={12}>
+                                <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Fecha de modificación</Text>
+                                <Text>{scope.updatedAt ? new Date(scope.updatedAt).toLocaleDateString() : new Date(scope.createdAt).toLocaleDateString()}</Text>
                               </Col>
                             </Row>
                           </div>
