@@ -324,7 +324,7 @@ const ScopeFormPage: React.FC = () => {
     };
 
     return (
-      <>
+      <div style={{ marginBottom: 8 }}>
         {supportsRecords && (
           <div style={{ 
             display: 'flex', 
@@ -371,7 +371,7 @@ const ScopeFormPage: React.FC = () => {
             options={MOCK_TAGS.map(t => ({ label: t, value: t }))}
           />
         </div>
-      </>
+      </div>
     );
   };
 
