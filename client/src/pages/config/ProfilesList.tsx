@@ -112,18 +112,18 @@ const ProfilesList: React.FC = () => {
       ),
     },
     {
-      title: 'Estado',
+      title: 'Visibilidad',
       dataIndex: 'status',
       key: 'status',
       width: 110,
       filters: [
-        { text: 'Activo', value: 'active' },
-        { text: 'Desactivado', value: 'inactive' },
+        { text: 'Visible', value: 'active' },
+        { text: 'Oculto', value: 'inactive' },
       ],
       onFilter: (value: any, record: ProfileData) => record.status === value,
       render: (status: string) => (
         <span style={{ color: status === 'active' ? '#52c41a' : '#595959' }}>
-          {status === 'active' ? 'Activado' : 'Desactivado'}
+          {status === 'active' ? 'Visible' : 'Oculto'}
         </span>
       ),
     },
