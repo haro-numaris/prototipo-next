@@ -83,7 +83,12 @@ const ScopeDetail: React.FC = () => {
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader 
-          title={scope.name} 
+          title={
+            <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ width: 14, height: 14, borderRadius: 3, background: scope.color || '#1890ff', display: 'inline-block' }} />
+              {scope.name}
+            </span>
+          } 
           backAction={() => navigate('/usuarios/alcance')}
           extraAction={
             <Space>
