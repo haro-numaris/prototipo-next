@@ -353,10 +353,7 @@ const ScopeFormPage: React.FC = () => {
           alignItems: 'center',
           padding: '16px 0'
         }}>
-          <Space>
-            <span style={{ color: '#8c8c8c' }}>{moduleInfo?.icon}</span>
-            <Text>{moduleInfo?.label}</Text>
-          </Space>
+          <Text>¿Qué puede ver en {moduleInfo?.label}?</Text>
           <Select
             value={accessMode}
             onChange={handleModeChange}
