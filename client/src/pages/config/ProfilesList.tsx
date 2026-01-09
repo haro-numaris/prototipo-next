@@ -122,7 +122,7 @@ const ProfilesList: React.FC = () => {
       ],
       onFilter: (value: any, record: ProfileData) => record.status === value,
       render: (status: string) => (
-        <span style={{ color: status === 'active' ? '#52c41a' : '#595959' }}>
+        <span style={{ color: status === 'active' ? '#262626' : '#bfbfbf' }}>
           {status === 'active' ? 'Visible' : 'Oculto'}
         </span>
       ),
