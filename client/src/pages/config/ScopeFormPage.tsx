@@ -7,7 +7,7 @@ import {
 import { 
   EnvironmentOutlined, 
   CarOutlined, UserOutlined, FileTextOutlined,
-  CheckCircleFilled, GlobalOutlined, StopOutlined,
+  CheckCircleFilled, GlobalOutlined, StopOutlined, TagOutlined,
   DesktopOutlined, BellOutlined, BarChartOutlined, AlertOutlined,
   CheckOutlined
 } from '@ant-design/icons';
@@ -228,11 +228,11 @@ const ScopeFormPage: React.FC = () => {
 
     const getRecordPlaceholder = () => {
       switch (moduleKey) {
-        case 'units': return 'Selecciona unidades…';
-        case 'zones': return 'Selecciona zonas…';
-        case 'rules': return 'Selecciona reglas…';
-        case 'devices': return 'Selecciona dispositivos…';
-        default: return 'Selecciona registros…';
+        case 'units': return 'Seleccionar unidades';
+        case 'zones': return 'Seleccionar zonas';
+        case 'rules': return 'Seleccionar reglas';
+        case 'devices': return 'Seleccionar dispositivos';
+        default: return 'Seleccionar registros';
       }
     };
 
@@ -304,6 +304,74 @@ const ScopeFormPage: React.FC = () => {
           </a>
         </div>
       </Card>
+    );
+  };
+
+  const InclusionModuleRow = ({ moduleKey }: { moduleKey: string }) => {
+    const moduleInfo = MODULE_OPTIONS.find(m => m.value === moduleKey);
+    const restriction = restrictionsByModule[moduleKey] || { tags: [], records: [] };
+    const moduleRecords = MOCK_RECORDS[moduleKey] || [];
+    const supportsRecords = moduleRecords.length > 0;
+
+    const getRecordPlaceholder = () => {
+      switch (moduleKey) {
+        case 'units': return 'Seleccionar unidades';
+        case 'zones': return 'Seleccionar zonas';
+        case 'rules': return 'Seleccionar reglas';
+        case 'devices': return 'Seleccionar dispositivos';
+        default: return 'Seleccionar registros';
+      }
+    };
+
+    return (
+      <>
+        {supportsRecords && (
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            alignItems: 'center',
+            padding: '16px 0',
+            borderBottom: '1px solid #f0f0f0'
+          }}>
+            <Space>
+              <span style={{ color: '#8c8c8c' }}>{moduleInfo?.icon}</span>
+              <Text>{moduleInfo?.label}</Text>
+            </Space>
+            <Select
+              mode="multiple"
+              showSearch
+              allowClear
+              placeholder={getRecordPlaceholder()}
+              style={{ width: 280 }}
+              value={restriction.records}
+              onChange={(values) => updateModuleRestriction(moduleKey, 'records', values)}
+              options={moduleRecords}
+            />
+          </div>
+        )}
+        <div style={{ 
+          display: 'flex', 
+          justifyContent: 'space-between', 
+          alignItems: 'center',
+          padding: '16px 0',
+          borderBottom: '1px solid #f0f0f0'
+        }}>
+          <Space>
+            <TagOutlined style={{ color: '#8c8c8c' }} />
+            <Text>Etiquetas de {moduleInfo?.label?.toLowerCase()}</Text>
+          </Space>
+          <Select
+            mode="multiple"
+            showSearch
+            allowClear
+            placeholder="Seleccionar etiquetas"
+            style={{ width: 280 }}
+            value={restriction.tags}
+            onChange={(values) => updateModuleRestriction(moduleKey, 'tags', values)}
+            options={MOCK_TAGS.map(t => ({ label: t, value: t }))}
+          />
+        </div>
+      </>
     );
   };
 
@@ -569,7 +637,7 @@ const ScopeFormPage: React.FC = () => {
                 ) : (
                   <div>
                     {selectedModules.map(moduleKey => (
-                      <ModuleRestrictionCard key={moduleKey} moduleKey={moduleKey} />
+                      <InclusionModuleRow key={moduleKey} moduleKey={moduleKey} />
                     ))}
                   </div>
                 )}
