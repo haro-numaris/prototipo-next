@@ -329,7 +329,7 @@ const ScopeFormPage: React.FC = () => {
           <Col span={12}>
             <Space style={{ marginBottom: 8 }}>
               <TagOutlined style={{ color: '#8c8c8c' }} />
-              <Text strong>Etiquetas</Text>
+              <Text strong>Etiquetas de {moduleInfo?.label}</Text>
             </Space>
             <Select
               mode="multiple"
