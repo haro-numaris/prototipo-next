@@ -220,10 +220,10 @@ const UsersList: React.FC = () => {
       }
     },
     {
-      title: 'Control de acceso',
+      title: 'Acceso',
       dataIndex: 'visibilityScope',
       key: 'scope',
-      width: '15%',
+      width: '12%',
       filters: [
         { text: 'Global', value: 'full' },
         { text: 'Limitado', value: 'restricted' },
