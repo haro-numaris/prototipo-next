@@ -305,11 +305,27 @@ const ScopeFormPage: React.FC = () => {
     );
   };
 
+  const [moduleAccessMode, setModuleAccessMode] = useState<{ [key: string]: 'all' | 'custom' }>({});
+
   const InclusionModuleRow = ({ moduleKey }: { moduleKey: string }) => {
     const moduleInfo = MODULE_OPTIONS.find(m => m.value === moduleKey);
     const restriction = restrictionsByModule[moduleKey] || { tags: [], records: [] };
     const moduleRecords = MOCK_RECORDS[moduleKey] || [];
     const supportsRecords = moduleRecords.length > 0;
+    const accessMode = moduleAccessMode[moduleKey] || 'all';
+
+    const getModulePlural = () => {
+      switch (moduleKey) {
+        case 'units': return 'las unidades';
+        case 'zones': return 'las zonas';
+        case 'rules': return 'las reglas';
+        case 'events': return 'los eventos';
+        case 'reports': return 'los reportes';
+        case 'devices': return 'los dispositivos';
+        case 'users': return 'los usuarios';
+        default: return 'los registros';
+      }
+    };
 
     const getRecordPlaceholder = () => {
       switch (moduleKey) {
@@ -321,44 +337,87 @@ const ScopeFormPage: React.FC = () => {
       }
     };
 
+    const handleModeChange = (mode: 'all' | 'custom') => {
+      setModuleAccessMode(prev => ({ ...prev, [moduleKey]: mode }));
+      if (mode === 'all') {
+        updateModuleRestriction(moduleKey, 'tags', []);
+        updateModuleRestriction(moduleKey, 'records', []);
+      }
+    };
+
     return (
-      <div style={{ padding: '16px 0', borderBottom: '1px solid #f0f0f0' }}>
-        <Row gutter={24}>
-          <Col span={12}>
-            <Space style={{ marginBottom: 8 }}>
-              <TagOutlined style={{ color: '#8c8c8c' }} />
-              <Text strong>Etiquetas de {moduleInfo?.label}</Text>
-            </Space>
-            <Select
-              mode="multiple"
-              showSearch
-              allowClear
-              placeholder="Seleccionar etiquetas"
-              style={{ width: '100%' }}
-              value={restriction.tags}
-              onChange={(values) => updateModuleRestriction(moduleKey, 'tags', values)}
-              options={MOCK_TAGS.map(t => ({ label: t, value: t }))}
-            />
-          </Col>
-          {supportsRecords && (
-            <Col span={12}>
-              <Space style={{ marginBottom: 8 }}>
-                <span style={{ color: '#8c8c8c' }}>{moduleInfo?.icon}</span>
-                <Text strong>{moduleInfo?.label} Específicos</Text>
+      <div style={{ borderBottom: '1px solid #f0f0f0' }}>
+        <div style={{ 
+          display: 'flex', 
+          justifyContent: 'space-between', 
+          alignItems: 'center',
+          padding: '16px 0'
+        }}>
+          <Space>
+            <span style={{ color: '#8c8c8c' }}>{moduleInfo?.icon}</span>
+            <Text>{moduleInfo?.label}</Text>
+          </Space>
+          <Select
+            value={accessMode}
+            onChange={handleModeChange}
+            style={{ width: 220 }}
+            options={[
+              { label: `Todas ${getModulePlural()}`, value: 'all' },
+              { label: 'Personalizado', value: 'custom' }
+            ]}
+          />
+        </div>
+
+        {accessMode === 'custom' && (
+          <div style={{ paddingBottom: 16, paddingLeft: 24 }}>
+            <div style={{ 
+              display: 'flex', 
+              justifyContent: 'space-between', 
+              alignItems: 'center',
+              padding: '12px 0',
+              borderTop: '1px solid #f5f5f5'
+            }}>
+              <Space>
+                <TagOutlined style={{ color: '#8c8c8c' }} />
+                <Text type="secondary">{moduleInfo?.label} con etiquetas</Text>
               </Space>
               <Select
                 mode="multiple"
                 showSearch
                 allowClear
-                placeholder={getRecordPlaceholder()}
-                style={{ width: '100%' }}
-                value={restriction.records}
-                onChange={(values) => updateModuleRestriction(moduleKey, 'records', values)}
-                options={moduleRecords}
+                placeholder="Seleccionar etiquetas"
+                style={{ width: 280 }}
+                value={restriction.tags}
+                onChange={(values) => updateModuleRestriction(moduleKey, 'tags', values)}
+                options={MOCK_TAGS.map(t => ({ label: t, value: t }))}
               />
-            </Col>
-          )}
-        </Row>
+            </div>
+
+            {supportsRecords && (
+              <div style={{ 
+                display: 'flex', 
+                justifyContent: 'space-between', 
+                alignItems: 'center',
+                padding: '12px 0'
+              }}>
+                <Space>
+                  <span style={{ color: '#8c8c8c' }}>{moduleInfo?.icon}</span>
+                  <Text type="secondary">{moduleInfo?.label} específicos</Text>
+                </Space>
+                <Select
+                  mode="multiple"
+                  showSearch
+                  allowClear
+                  placeholder={getRecordPlaceholder()}
+                  style={{ width: 280 }}
+                  value={restriction.records}
+                  onChange={(values) => updateModuleRestriction(moduleKey, 'records', values)}
+                  options={moduleRecords}
+                />
+              </div>
+            )}
+          </div>
+        )}
       </div>
     );
   };
