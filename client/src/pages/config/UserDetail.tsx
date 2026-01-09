@@ -226,7 +226,7 @@ const UserDetail: React.FC = () => {
                         <div style={{ background: '#fff', border: '1px solid #f0f0f0', borderRadius: 8, padding: 16 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
                             <CheckCircleOutlined style={{ color: '#52c41a' }} />
-                            <Text strong>Accesos permitidos</Text>
+                            <Text strong>Límites</Text>
                           </div>
                           <Space wrap size={[8, 8]}>
                             {accessControl.allowedTags.map(tag => (
