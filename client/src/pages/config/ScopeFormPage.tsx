@@ -9,7 +9,7 @@ import {
   CarOutlined, UserOutlined, FileTextOutlined,
   CheckCircleOutlined, GlobalOutlined, StopOutlined, TagOutlined,
   DesktopOutlined, BellOutlined, BarChartOutlined, AlertOutlined,
-  CheckOutlined
+  CheckOutlined, SettingOutlined
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 
@@ -576,9 +576,12 @@ const ScopeFormPage: React.FC = () => {
           {currentStep === 1 && (
             <div>
               <Card style={{ marginBottom: 24, borderColor: '#f0f0f0' }}>
-                <div style={{ marginBottom: 16 }}>
-                  <Text strong style={{ display: 'block' }}>Información general</Text>
-                  <Text type="secondary" style={{ fontSize: 13 }}>Nombre y descripción del control de acceso</Text>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: 16 }}>
+                  <SettingOutlined style={{ color: '#8c8c8c', fontSize: 18, marginTop: 2 }} />
+                  <div>
+                    <Text strong style={{ display: 'block' }}>Información general</Text>
+                    <Text type="secondary" style={{ fontSize: 13 }}>Nombre y descripción del control de acceso</Text>
+                  </div>
                 </div>
 
                 <div style={{ 
@@ -617,15 +620,18 @@ const ScopeFormPage: React.FC = () => {
               </Card>
 
               <Card style={{ borderColor: '#f0f0f0' }}>
-                <div style={{ marginBottom: 8 }}>
-                  <Text strong style={{ display: 'block' }}>
-                    {strategy === 'exclusion' ? 'Acceso restringido' : 'Acceso permitido'}
-                  </Text>
-                  <Text type="secondary" style={{ fontSize: 13 }}>
-                    {strategy === 'exclusion' 
-                      ? 'El usuario verá todo por defecto. Aquí defines qué quedará oculto.'
-                      : 'El usuario solo verá los registros específicos o con etiquetas seleccionadas que coincidan con los módulos de su perfil asignado.'}
-                  </Text>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: 16 }}>
+                  <GlobalOutlined style={{ color: '#8c8c8c', fontSize: 18, marginTop: 2 }} />
+                  <div>
+                    <Text strong style={{ display: 'block' }}>
+                      {strategy === 'exclusion' ? 'Acceso restringido' : 'Acceso permitido'}
+                    </Text>
+                    <Text type="secondary" style={{ fontSize: 13 }}>
+                      {strategy === 'exclusion' 
+                        ? 'El usuario verá todo por defecto. Aquí defines qué quedará oculto.'
+                        : 'El usuario solo verá los registros específicos o con etiquetas seleccionadas que coincidan con los módulos de su perfil asignado.'}
+                    </Text>
+                  </div>
                 </div>
                 {strategy === 'exclusion' && (
                   <Text type="secondary" style={{ fontSize: 12, color: '#8c8c8c', display: 'block', marginBottom: 24 }}>
