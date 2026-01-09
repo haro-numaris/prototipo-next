@@ -225,7 +225,7 @@ const UsersList: React.FC = () => {
             color: isGlobal ? '#1890ff' : '#faad14',
             background: isGlobal ? '#e6f7ff' : '#fff7e6',
             padding: '2px 8px',
-            borderRadius: 10,
+            borderRadius: 8,
             fontSize: 12,
             border: `1px solid ${isGlobal ? '#91d5ff' : '#ffd591'}`
           }}>
