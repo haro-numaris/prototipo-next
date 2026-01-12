@@ -84,6 +84,14 @@ const SupportSessionsList: React.FC = () => {
       sorter: (a: any, b: any) => a.createdBy.localeCompare(b.createdBy),
     },
     {
+      title: 'Atendida por',
+      dataIndex: 'attendedBy',
+      key: 'attendedBy',
+      width: 160,
+      sorter: (a: any, b: any) => (a.attendedBy || '').localeCompare(b.attendedBy || ''),
+      render: (name: string | undefined) => name || <Text type="secondary">—</Text>
+    },
+    {
       title: 'Expira',
       dataIndex: 'expiresAt',
       key: 'expiresAt',
@@ -97,14 +105,6 @@ const SupportSessionsList: React.FC = () => {
           </Text>
         );
       }
-    },
-    {
-      title: 'Atendida por',
-      dataIndex: 'attendedBy',
-      key: 'attendedBy',
-      width: 160,
-      sorter: (a: any, b: any) => (a.attendedBy || '').localeCompare(b.attendedBy || ''),
-      render: (name: string | undefined) => name || <Text type="secondary">—</Text>
     }
   ];
 
