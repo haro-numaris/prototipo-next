@@ -111,7 +111,17 @@ const SupportSessionDetail: React.FC = () => {
   };
 
   const handleClone = () => {
-    navigate('/usuarios/soporte/nueva');
+    navigate('/usuarios/soporte/nueva', {
+      state: {
+        cloneFrom: {
+          category: session.category,
+          description: session.description,
+          reference: session.reference,
+          profileId: session.profileId,
+          accessRules: session.accessRules
+        }
+      }
+    });
   };
 
   const config = statusConfig[session.status];

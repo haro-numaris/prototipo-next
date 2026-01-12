@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Typography, Button, Steps, Select, Input, Card, Tag, Space, Row, Col, Alert, DatePicker, message
 } from 'antd';
 import { 
   CheckCircleOutlined, StopOutlined, WarningOutlined, ClockCircleOutlined
 } from '@ant-design/icons';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { useSupportSessionsStore } from '../../lib/supportSessionsStore';
 import { INITIAL_DATA } from '../../lib/mockData';
@@ -29,22 +29,36 @@ const DURATION_PRESETS = [
   { label: '24 horas', hours: 24 },
 ];
 
+interface CloneData {
+  category: string;
+  description: string;
+  reference?: string;
+  profileId: string;
+  accessRules: {
+    allowed: string[];
+    restricted: string[];
+  };
+}
+
 const SupportSessionNew: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { addSession } = useSupportSessionsStore();
   const scopes = useScopesStore((state) => state.scopes);
   const profiles = INITIAL_DATA.profiles;
 
+  const cloneData = (location.state as { cloneFrom?: CloneData })?.cloneFrom;
+
   const [currentStep, setCurrentStep] = useState(0);
   
-  const [category, setCategory] = useState<string>('');
-  const [description, setDescription] = useState('');
-  const [reference, setReference] = useState('');
+  const [category, setCategory] = useState<string>(cloneData?.category || '');
+  const [description, setDescription] = useState(cloneData?.description || '');
+  const [reference, setReference] = useState(cloneData?.reference || '');
   
-  const [selectedProfileId, setSelectedProfileId] = useState<string>('');
+  const [selectedProfileId, setSelectedProfileId] = useState<string>(cloneData?.profileId || '');
   
-  const [allowedRules, setAllowedRules] = useState<string[]>([]);
-  const [restrictedRules, setRestrictedRules] = useState<string[]>([]);
+  const [allowedRules, setAllowedRules] = useState<string[]>(cloneData?.accessRules?.allowed || []);
+  const [restrictedRules, setRestrictedRules] = useState<string[]>(cloneData?.accessRules?.restricted || []);
   
   const [durationPreset, setDurationPreset] = useState<number | null>(4);
   const [customExpiry, setCustomExpiry] = useState<dayjs.Dayjs | null>(null);
