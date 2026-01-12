@@ -97,7 +97,7 @@ const SupportSessionsList: React.FC = () => {
       title: 'Atendida por',
       dataIndex: 'attendedBy',
       key: 'attendedBy',
-      width: 140,
+      width: 160,
       sorter: (a: any, b: any) => (a.attendedBy || '').localeCompare(b.attendedBy || ''),
       render: (name: string | undefined) => name || <Text type="secondary">—</Text>
     }
