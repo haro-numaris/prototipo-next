@@ -167,6 +167,57 @@ const ScopeFormPage: React.FC = () => {
       {/* Form Content */}
       <div style={{ flex: 1, overflow: 'auto', padding: 24 }}>
         <div style={{ maxWidth: 900, margin: '0 auto' }}>
+          {/* Tipo de regla - Cards selector */}
+          <div style={{ marginBottom: 24 }}>
+            <Text style={{ display: 'block', marginBottom: 12 }}>
+              <span style={{ color: '#ff4d4f' }}>*</span> Tipo de regla
+            </Text>
+            <Row gutter={16}>
+              <Col span={12}>
+                <div 
+                  onClick={() => setStrategy('inclusion')}
+                  style={{ 
+                    padding: 20,
+                    border: strategy === 'inclusion' ? '2px solid #52c41a' : '1px solid #d9d9d9',
+                    borderRadius: 8,
+                    cursor: 'pointer',
+                    background: strategy === 'inclusion' ? '#f6ffed' : '#fff',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                    <CheckCircleOutlined style={{ fontSize: 20, color: '#52c41a' }} />
+                    <Text strong style={{ fontSize: 15 }}>Acceso permitido</Text>
+                  </div>
+                  <Text type="secondary" style={{ fontSize: 13 }}>
+                    El usuario solo podrá ver los registros que coincidan con las etiquetas seleccionadas.
+                  </Text>
+                </div>
+              </Col>
+              <Col span={12}>
+                <div 
+                  onClick={() => setStrategy('exclusion')}
+                  style={{ 
+                    padding: 20,
+                    border: strategy === 'exclusion' ? '2px solid #ff4d4f' : '1px solid #d9d9d9',
+                    borderRadius: 8,
+                    cursor: 'pointer',
+                    background: strategy === 'exclusion' ? '#fff2f0' : '#fff',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                    <StopOutlined style={{ fontSize: 20, color: '#ff4d4f' }} />
+                    <Text strong style={{ fontSize: 15 }}>Acceso restringido</Text>
+                  </div>
+                  <Text type="secondary" style={{ fontSize: 13 }}>
+                    El usuario verá todo excepto los registros que coincidan con las etiquetas seleccionadas.
+                  </Text>
+                </div>
+              </Col>
+            </Row>
+          </div>
+
           {/* Información general */}
           <div style={{ 
             background: '#fff', 
@@ -178,7 +229,7 @@ const ScopeFormPage: React.FC = () => {
             <Title level={5} style={{ margin: 0, marginBottom: 20 }}>Información general</Title>
             
             <Row gutter={24}>
-              <Col span={12}>
+              <Col span={24}>
                 <div style={{ marginBottom: 16 }}>
                   <Text style={{ display: 'block', marginBottom: 8 }}>
                     <span style={{ color: '#ff4d4f' }}>*</span> Nombre
@@ -188,32 +239,6 @@ const ScopeFormPage: React.FC = () => {
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Ej: Zona Norte"
                   />
-                </div>
-              </Col>
-              <Col span={12}>
-                <div style={{ marginBottom: 16 }}>
-                  <Text style={{ display: 'block', marginBottom: 8 }}>
-                    <span style={{ color: '#ff4d4f' }}>*</span> Selecciona un tipo de regla
-                  </Text>
-                  <Select
-                    style={{ width: '100%' }}
-                    value={strategy}
-                    onChange={(value) => setStrategy(value)}
-                    placeholder="Seleccionar tipo..."
-                  >
-                    <Select.Option value="inclusion">
-                      <Space>
-                        <CheckCircleOutlined style={{ color: '#52c41a' }} />
-                        Acceso permitido
-                      </Space>
-                    </Select.Option>
-                    <Select.Option value="exclusion">
-                      <Space>
-                        <StopOutlined style={{ color: '#ff4d4f' }} />
-                        Acceso restringido
-                      </Space>
-                    </Select.Option>
-                  </Select>
                 </div>
               </Col>
             </Row>
