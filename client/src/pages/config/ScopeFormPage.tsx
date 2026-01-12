@@ -27,7 +27,19 @@ const MODULE_OPTIONS = [
   { label: 'Usuarios', value: 'users', icon: <UserOutlined /> },
 ];
 
-const MOCK_TAGS = ['Zona Norte', 'Flota Premium', 'Walmart', 'CDMX', 'Monterrey', 'Ventas'];
+const MOCK_TAGS = [
+  { label: 'Sensor de temperatura', color: '#91caff' },
+  { label: 'Santa Mónica', color: '#5cdbd3' },
+  { label: 'Santa María', color: '#ffc069' },
+  { label: 'Sensor de movimiento', color: '#95de64' },
+  { label: 'Santa Clara', color: '#d9f7be' },
+  { label: 'Zona Norte', color: '#91caff' },
+  { label: 'Flota Premium', color: '#b37feb' },
+  { label: 'Walmart', color: '#ffc069' },
+  { label: 'CDMX', color: '#5cdbd3' },
+  { label: 'Monterrey', color: '#95de64' },
+  { label: 'Ventas', color: '#ff9c6e' },
+];
 
 const MOCK_RECORDS: Record<string, { key: string; title: string }[]> = {
   units: [
@@ -138,6 +150,7 @@ const ScopeFormPage: React.FC = () => {
   const [transferModalOpen, setTransferModalOpen] = useState(false);
   const [transferModuleKey, setTransferModuleKey] = useState<string | null>(null);
   const [tempTargetKeys, setTempTargetKeys] = useState<string[]>([]);
+  const [tagSearchByModule, setTagSearchByModule] = useState<{ [key: string]: string }>({});
 
   const openTransferModal = (moduleKey: string) => {
     setTransferModuleKey(moduleKey);
@@ -384,14 +397,77 @@ const ScopeFormPage: React.FC = () => {
                       <Row gutter={16}>
                         <Col span={12}>
                           <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 6 }}>Etiquetas</Text>
-                          <Select
-                            mode="multiple"
-                            style={{ width: '100%' }}
-                            placeholder="Seleccionar etiquetas..."
-                            value={currentTags}
-                            onChange={(values) => handleModuleTagsChange(moduleKey, values)}
-                            options={MOCK_TAGS.map(tag => ({ label: tag, value: tag }))}
-                          />
+                          <div style={{ 
+                            border: '1px solid #d9d9d9', 
+                            borderRadius: 8, 
+                            padding: 12,
+                            background: '#fff'
+                          }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+                              <Input
+                                prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+                                placeholder="Busca una etiqueta"
+                                value={tagSearchByModule[moduleKey] || ''}
+                                onChange={(e) => setTagSearchByModule(prev => ({ ...prev, [moduleKey]: e.target.value }))}
+                                style={{ flex: 1, border: 'none', boxShadow: 'none' }}
+                              />
+                              <Button 
+                                type="link" 
+                                style={{ padding: 0 }}
+                                onClick={() => handleModuleTagsChange(moduleKey, [])}
+                              >
+                                Limpiar
+                              </Button>
+                            </div>
+                            <div style={{ maxHeight: 180, overflowY: 'auto' }}>
+                              {MOCK_TAGS
+                                .filter(tag => 
+                                  !tagSearchByModule[moduleKey] || 
+                                  tag.label.toLowerCase().includes((tagSearchByModule[moduleKey] || '').toLowerCase())
+                                )
+                                .map(tag => {
+                                  const isSelected = currentTags.includes(tag.label);
+                                  return (
+                                    <div
+                                      key={tag.label}
+                                      onClick={() => {
+                                        if (isSelected) {
+                                          handleModuleTagsChange(moduleKey, currentTags.filter(t => t !== tag.label));
+                                        } else {
+                                          handleModuleTagsChange(moduleKey, [...currentTags, tag.label]);
+                                        }
+                                      }}
+                                      style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'space-between',
+                                        padding: '8px 12px',
+                                        borderRadius: 6,
+                                        marginBottom: 4,
+                                        cursor: 'pointer',
+                                        background: isSelected ? '#e6f7ff' : 'transparent',
+                                        transition: 'background 0.2s'
+                                      }}
+                                    >
+                                      <Tag 
+                                        style={{ 
+                                          background: tag.color, 
+                                          border: 'none',
+                                          borderRadius: 4,
+                                          color: '#000',
+                                          fontWeight: 500
+                                        }}
+                                      >
+                                        {tag.label}
+                                      </Tag>
+                                      {isSelected && (
+                                        <CheckCircleOutlined style={{ color: '#1890ff', fontSize: 16 }} />
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                            </div>
+                          </div>
                         </Col>
                         <Col span={12}>
                           <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 6 }}>{mod.label} específicos</Text>
