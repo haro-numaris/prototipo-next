@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { 
   Form, Input, Button, Select, 
-  Typography, Space, Row, Col, Tag, message, Radio
+  Typography, Space, Row, Col, Tag, message, Radio, Modal, Transfer
 } from 'antd';
+import type { TransferProps } from 'antd';
 import { 
   EnvironmentOutlined, 
   CarOutlined, UserOutlined, FileTextOutlined,
   CheckCircleOutlined, StopOutlined,
   BellOutlined, BarChartOutlined, AlertOutlined,
-  PlusOutlined, DeleteOutlined
+  PlusOutlined, DeleteOutlined, SearchOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useScopesStore } from '../../lib/scopesStore';
@@ -28,38 +29,54 @@ const MODULE_OPTIONS = [
 
 const MOCK_TAGS = ['Zona Norte', 'Flota Premium', 'Walmart', 'CDMX', 'Monterrey', 'Ventas'];
 
-const MOCK_RECORDS: Record<string, { label: string; value: string }[]> = {
+const MOCK_RECORDS: Record<string, { key: string; title: string }[]> = {
   units: [
-    { label: 'Camión 001', value: 'unit-001' },
-    { label: 'Camión 002', value: 'unit-002' },
-    { label: 'Van 22', value: 'unit-022' },
-    { label: 'Camioneta 15', value: 'unit-015' },
+    { key: 'unit-001', title: 'Honda XJH-45' },
+    { key: 'unit-002', title: 'Isuzu - Café 5' },
+    { key: 'unit-003', title: 'Honda Civic CJH' },
+    { key: 'unit-004', title: 'March - Reparto 1' },
+    { key: 'unit-005', title: 'Unidad de Reparto GDL' },
+    { key: 'unit-006', title: 'Unidad de Reparto CDMX' },
+    { key: 'unit-007', title: 'Unidad de Reparto GTO' },
+    { key: 'unit-008', title: 'Unidad de Reparto Querétaro' },
+    { key: 'unit-009', title: 'Camión 001' },
+    { key: 'unit-010', title: 'Camión 002' },
+    { key: 'unit-011', title: 'Van 22' },
+    { key: 'unit-012', title: 'Camioneta 15' },
   ],
   zones: [
-    { label: 'Geocerca Patio Principal', value: 'zone-001' },
-    { label: 'Geocerca Almacén Norte', value: 'zone-002' },
-    { label: 'Ruta CDMX-Monterrey', value: 'zone-003' },
+    { key: 'zone-001', title: 'Geocerca Patio Principal' },
+    { key: 'zone-002', title: 'Geocerca Almacén Norte' },
+    { key: 'zone-003', title: 'Ruta CDMX-Monterrey' },
+    { key: 'zone-004', title: 'Zona Centro CDMX' },
+    { key: 'zone-005', title: 'Corredor Industrial QRO' },
   ],
   rules: [
-    { label: 'Regla de velocidad', value: 'rule-001' },
-    { label: 'Regla de geocerca', value: 'rule-002' },
+    { key: 'rule-001', title: 'Regla de velocidad' },
+    { key: 'rule-002', title: 'Regla de geocerca' },
+    { key: 'rule-003', title: 'Regla de horario' },
   ],
   events: [
-    { label: 'Exceso de velocidad', value: 'event-001' },
-    { label: 'Entrada a geocerca', value: 'event-002' },
-    { label: 'Salida de geocerca', value: 'event-003' },
+    { key: 'event-001', title: 'Exceso de velocidad' },
+    { key: 'event-002', title: 'Entrada a geocerca' },
+    { key: 'event-003', title: 'Salida de geocerca' },
+    { key: 'event-004', title: 'Motor encendido' },
+    { key: 'event-005', title: 'Motor apagado' },
   ],
   reports: [
-    { label: 'Reporte de viajes', value: 'report-001' },
-    { label: 'Reporte de eventos', value: 'report-002' },
+    { key: 'report-001', title: 'Reporte de viajes' },
+    { key: 'report-002', title: 'Reporte de eventos' },
+    { key: 'report-003', title: 'Reporte de kilometraje' },
   ],
   devices: [
-    { label: 'GPS Tracker 001', value: 'device-001' },
-    { label: 'GPS Tracker 002', value: 'device-002' },
+    { key: 'device-001', title: 'GPS Tracker 001' },
+    { key: 'device-002', title: 'GPS Tracker 002' },
+    { key: 'device-003', title: 'Sensor de combustible 01' },
   ],
   users: [
-    { label: 'Juan Pérez', value: 'user-001' },
-    { label: 'María García', value: 'user-002' },
+    { key: 'user-001', title: 'Juan Pérez' },
+    { key: 'user-002', title: 'María García' },
+    { key: 'user-003', title: 'Carlos Mendoza' },
   ],
 };
 
@@ -117,6 +134,28 @@ const ScopeFormPage: React.FC = () => {
   const [restrictionsByModule, setRestrictionsByModule] = useState<{ [key: string]: ModuleRestriction }>(existingScope?.restrictionsByModule || {});
   const [name, setName] = useState(existingScope?.name || '');
   const [description, setDescription] = useState(existingScope?.description || '');
+  
+  const [transferModalOpen, setTransferModalOpen] = useState(false);
+  const [transferModuleKey, setTransferModuleKey] = useState<string | null>(null);
+  const [tempTargetKeys, setTempTargetKeys] = useState<string[]>([]);
+
+  const openTransferModal = (moduleKey: string) => {
+    setTransferModuleKey(moduleKey);
+    setTempTargetKeys(restrictionsByModule[moduleKey]?.records || []);
+    setTransferModalOpen(true);
+  };
+
+  const handleTransferChange: TransferProps['onChange'] = (nextTargetKeys) => {
+    setTempTargetKeys(nextTargetKeys as string[]);
+  };
+
+  const handleTransferConfirm = () => {
+    if (transferModuleKey) {
+      handleModuleRecordsChange(transferModuleKey, tempTargetKeys);
+    }
+    setTransferModalOpen(false);
+    setTransferModuleKey(null);
+  };
 
   const handleModuleTagsChange = (moduleKey: string, tags: string[]) => {
     setRestrictionsByModule(prev => ({
@@ -356,14 +395,15 @@ const ScopeFormPage: React.FC = () => {
                         </Col>
                         <Col span={12}>
                           <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 6 }}>{mod.label} específicos</Text>
-                          <Select
-                            mode="multiple"
-                            style={{ width: '100%' }}
-                            placeholder={`Seleccionar ${mod.label.toLowerCase()}...`}
-                            value={currentRecords}
-                            onChange={(values) => handleModuleRecordsChange(moduleKey, values)}
-                            options={MOCK_RECORDS[moduleKey] || []}
-                          />
+                          <Button 
+                            style={{ width: '100%', textAlign: 'left' }}
+                            onClick={() => openTransferModal(moduleKey)}
+                          >
+                            {currentRecords.length > 0 
+                              ? `${currentRecords.length} ${mod.label.toLowerCase()} seleccionado${currentRecords.length > 1 ? 's' : ''}`
+                              : `Seleccionar ${mod.label.toLowerCase()}...`
+                            }
+                          </Button>
                         </Col>
                       </Row>
                     </div>
@@ -411,6 +451,45 @@ const ScopeFormPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Transfer Modal */}
+      <Modal
+        title={`Seleccionar ${transferModuleKey ? MODULE_OPTIONS.find(m => m.value === transferModuleKey)?.label.toLowerCase() : ''}`}
+        open={transferModalOpen}
+        onCancel={() => setTransferModalOpen(false)}
+        width={700}
+        footer={
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text type="secondary">
+              {transferModuleKey ? MODULE_OPTIONS.find(m => m.value === transferModuleKey)?.label : ''} seleccionados: {tempTargetKeys.length}
+            </Text>
+            <Space>
+              <Button onClick={() => setTransferModalOpen(false)}>Cancelar</Button>
+              <Button type="primary" onClick={handleTransferConfirm}>Continuar</Button>
+            </Space>
+          </div>
+        }
+      >
+        <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
+          Selecciona los registros que deseas incluir en esta regla de acceso. Puedes elegir todos o solo algunos del total disponible.
+        </Text>
+        <Transfer
+          dataSource={transferModuleKey ? MOCK_RECORDS[transferModuleKey] || [] : []}
+          titles={[`${transferModuleKey ? (MOCK_RECORDS[transferModuleKey]?.length || 0) - tempTargetKeys.length : 0} Disponibles`, `${tempTargetKeys.length} Seleccionados`]}
+          targetKeys={tempTargetKeys}
+          onChange={handleTransferChange}
+          render={(item) => item.title}
+          showSearch
+          filterOption={(inputValue, item) => item.title.toLowerCase().includes(inputValue.toLowerCase())}
+          listStyle={{ width: 300, height: 350 }}
+          locale={{
+            itemUnit: 'elemento',
+            itemsUnit: 'elementos',
+            searchPlaceholder: 'Buscar...',
+            notFoundContent: 'Sin resultados'
+          }}
+        />
+      </Modal>
     </div>
   );
 };
