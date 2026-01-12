@@ -175,48 +175,47 @@ const ScopeDetail: React.FC = () => {
                                return acc;
                              }, {}) || {};
                              
+                             const modulesWithTags = ALL_MODULES.filter(mod => (tagsByModuleMap[mod.key] || []).length > 0);
+                             
+                             if (modulesWithTags.length === 0) {
+                               return (
+                                 <Text type="secondary">No hay restricciones configuradas por módulo.</Text>
+                               );
+                             }
+                             
                              return (
                                <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-                                 {ALL_MODULES.map((mod, index) => {
+                                 {modulesWithTags.map((mod, index) => {
                                    const moduleTags = tagsByModuleMap[mod.key] || [];
-                                   const hasRestrictions = moduleTags.length > 0;
                                    
                                    return (
                                      <div 
                                        key={mod.key} 
                                        style={{ 
                                          padding: '12px 0',
-                                         borderBottom: index < ALL_MODULES.length - 1 ? '1px solid #f0f0f0' : 'none'
+                                         borderBottom: index < modulesWithTags.length - 1 ? '1px solid #f0f0f0' : 'none'
                                        }}
                                      >
-                                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: hasRestrictions ? 8 : 0 }}>
+                                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                                          {mod.icon}
                                          <Text strong style={{ flex: 1 }}>{mod.label} visibles</Text>
-                                         {hasRestrictions ? (
-                                           <Tag color="orange" style={{ margin: 0 }}>
-                                             Limitado por etiquetas
-                                           </Tag>
-                                         ) : (
-                                           <Tag style={{ margin: 0, color: '#8c8c8c', background: '#fafafa', borderColor: '#d9d9d9' }}>
-                                             Todos los registros
-                                           </Tag>
-                                         )}
+                                         <Tag color="orange" style={{ margin: 0 }}>
+                                           Limitado por etiquetas
+                                         </Tag>
                                        </div>
-                                       {hasRestrictions && (
-                                         <div style={{ marginLeft: 24 }}>
-                                           <Space size={[8, 8]} wrap>
-                                             {moduleTags.map(tag => (
-                                               <Tag 
-                                                 key={tag} 
-                                                 color={['blue', 'cyan', 'green', 'purple', 'magenta', 'orange', 'geekblue', 'volcano'][tag.length % 8]}
-                                                 style={{ padding: '2px 8px', fontSize: 13 }}
-                                               >
-                                                 {tag}
-                                               </Tag>
-                                             ))}
-                                           </Space>
-                                         </div>
-                                       )}
+                                       <div style={{ marginLeft: 24 }}>
+                                         <Space size={[8, 8]} wrap>
+                                           {moduleTags.map(tag => (
+                                             <Tag 
+                                               key={tag} 
+                                               color={['blue', 'cyan', 'green', 'purple', 'magenta', 'orange', 'geekblue', 'volcano'][tag.length % 8]}
+                                               style={{ padding: '2px 8px', fontSize: 13 }}
+                                             >
+                                               {tag}
+                                             </Tag>
+                                           ))}
+                                         </Space>
+                                       </div>
                                      </div>
                                    );
                                  })}
