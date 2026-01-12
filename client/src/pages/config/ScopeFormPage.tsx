@@ -473,25 +473,55 @@ const ScopeFormPage: React.FC = () => {
                               </div>
                             }
                           >
-                            <Button style={{ width: '100%', textAlign: 'left' }}>
-                              {currentTags.length > 0 
-                                ? `${currentTags.length} etiqueta${currentTags.length > 1 ? 's' : ''} seleccionada${currentTags.length > 1 ? 's' : ''}`
-                                : 'Seleccionar etiquetas...'
-                              }
-                            </Button>
+                            <div 
+                              style={{ 
+                                width: '100%', 
+                                height: 32,
+                                padding: '4px 11px',
+                                border: '1px solid #d9d9d9',
+                                borderRadius: 6,
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                background: '#fff'
+                              }}
+                            >
+                              <span style={{ color: currentTags.length > 0 ? '#000' : '#bfbfbf' }}>
+                                {currentTags.length > 0 
+                                  ? `${currentTags.length} etiqueta${currentTags.length > 1 ? 's' : ''} seleccionada${currentTags.length > 1 ? 's' : ''}`
+                                  : 'Seleccionar etiquetas...'
+                                }
+                              </span>
+                              <span style={{ color: '#bfbfbf', fontSize: 12 }}>▼</span>
+                            </div>
                           </Popover>
                         </Col>
                         <Col span={12}>
                           <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 6 }}>{mod.label} específicos</Text>
-                          <Button 
-                            style={{ width: '100%', textAlign: 'left' }}
+                          <div 
                             onClick={() => openTransferModal(moduleKey)}
+                            style={{ 
+                              width: '100%', 
+                              height: 32,
+                              padding: '4px 11px',
+                              border: '1px solid #d9d9d9',
+                              borderRadius: 6,
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              background: '#fff'
+                            }}
                           >
-                            {currentRecords.length > 0 
-                              ? `${currentRecords.length} ${mod.label.toLowerCase()} seleccionado${currentRecords.length > 1 ? 's' : ''}`
-                              : `Seleccionar ${mod.label.toLowerCase()}...`
-                            }
-                          </Button>
+                            <span style={{ color: currentRecords.length > 0 ? '#000' : '#bfbfbf' }}>
+                              {currentRecords.length > 0 
+                                ? `${currentRecords.length} ${mod.label.toLowerCase()} seleccionado${currentRecords.length > 1 ? 's' : ''}`
+                                : `${mod.label} específicos...`
+                              }
+                            </span>
+                            <span style={{ color: '#bfbfbf', fontSize: 12 }}>▼</span>
+                          </div>
                         </Col>
                       </Row>
                     </div>
