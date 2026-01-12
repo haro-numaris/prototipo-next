@@ -475,24 +475,54 @@ const ScopeFormPage: React.FC = () => {
                             <div 
                               style={{ 
                                 width: '100%', 
-                                height: 32,
+                                minHeight: 32,
                                 padding: '4px 11px',
                                 border: '1px solid #d9d9d9',
                                 borderRadius: 6,
                                 cursor: 'pointer',
                                 display: 'flex',
                                 alignItems: 'center',
-                                justifyContent: 'space-between',
+                                flexWrap: 'wrap',
+                                gap: 4,
                                 background: '#fff'
                               }}
                             >
-                              <span style={{ color: currentTags.length > 0 ? '#000' : '#bfbfbf' }}>
-                                {currentTags.length > 0 
-                                  ? `${currentTags.length} etiqueta${currentTags.length > 1 ? 's' : ''} seleccionada${currentTags.length > 1 ? 's' : ''}`
-                                  : 'Seleccionar etiquetas...'
-                                }
-                              </span>
-                              <span style={{ color: '#bfbfbf', fontSize: 12 }}>▼</span>
+                              {currentTags.length > 0 ? (
+                                <>
+                                  {currentTags.slice(0, 3).map(tagLabel => {
+                                    const tagData = MOCK_TAGS.find(t => t.label === tagLabel);
+                                    return (
+                                      <Tag 
+                                        key={tagLabel}
+                                        closable
+                                        onClose={(e) => {
+                                          e.stopPropagation();
+                                          handleModuleTagsChange(moduleKey, currentTags.filter(t => t !== tagLabel));
+                                        }}
+                                        style={{ 
+                                          background: tagData?.color || '#f0f0f0', 
+                                          border: 'none',
+                                          borderRadius: 4,
+                                          margin: 0
+                                        }}
+                                      >
+                                        {tagLabel}
+                                      </Tag>
+                                    );
+                                  })}
+                                  {currentTags.length > 3 && (
+                                    <Tag style={{ background: '#f0f0f0', border: '1px dashed #d9d9d9', margin: 0 }}>
+                                      +{currentTags.length - 3}...
+                                    </Tag>
+                                  )}
+                                  <span style={{ marginLeft: 'auto', color: '#bfbfbf', fontSize: 12 }}>▼</span>
+                                </>
+                              ) : (
+                                <>
+                                  <span style={{ color: '#bfbfbf', flex: 1 }}>Seleccionar etiquetas...</span>
+                                  <span style={{ color: '#bfbfbf', fontSize: 12 }}>▼</span>
+                                </>
+                              )}
                             </div>
                           </Popover>
                         </Col>
