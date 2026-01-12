@@ -56,7 +56,7 @@ const SupportSessionsList: React.FC = () => {
       title: 'Estado',
       dataIndex: 'status',
       key: 'status',
-      width: 100,
+      width: 120,
       sorter: (a: any, b: any) => a.status.localeCompare(b.status),
       filters: [
         { text: 'Solicitada', value: 'requested' },
