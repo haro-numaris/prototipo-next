@@ -42,7 +42,12 @@ const SupportSessionsList: React.FC = () => {
       key: 'reason',
       render: (_: any, record: any) => (
         <div>
-          <Text strong style={{ display: 'block' }}>{record.category}</Text>
+          <a 
+            onClick={() => navigate(`/usuarios/soporte/${record.id}`)}
+            style={{ fontWeight: 600, display: 'block', color: '#1890ff', cursor: 'pointer' }}
+          >
+            {record.category}
+          </a>
           <Text type="secondary" style={{ fontSize: 12 }} ellipsis>
             {record.description.length > 60 ? record.description.substring(0, 60) + '...' : record.description}
           </Text>
