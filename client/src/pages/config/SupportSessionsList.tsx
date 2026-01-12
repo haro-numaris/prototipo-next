@@ -25,6 +25,7 @@ const SupportSessionsList: React.FC = () => {
       dataIndex: 'sessionCode',
       key: 'sessionCode',
       width: 100,
+      sorter: (a: any, b: any) => a.sessionCode.localeCompare(b.sessionCode),
       render: (code: string, record: any) => (
         <a onClick={() => navigate(`/usuarios/soporte/${record.id}`)} style={{ fontWeight: 500 }}>
           {code}
@@ -36,6 +37,7 @@ const SupportSessionsList: React.FC = () => {
       dataIndex: 'description',
       key: 'description',
       ellipsis: true,
+      sorter: (a: any, b: any) => a.description.localeCompare(b.description),
       render: (description: string) => (
         <Text ellipsis>
           {description}
@@ -47,6 +49,7 @@ const SupportSessionsList: React.FC = () => {
       dataIndex: 'status',
       key: 'status',
       width: 110,
+      sorter: (a: any, b: any) => a.status.localeCompare(b.status),
       filters: [
         { text: 'Solicitada', value: 'requested' },
         { text: 'Activa', value: 'active' },
@@ -65,12 +68,14 @@ const SupportSessionsList: React.FC = () => {
       dataIndex: 'createdBy',
       key: 'createdBy',
       width: 130,
+      sorter: (a: any, b: any) => a.createdBy.localeCompare(b.createdBy),
     },
     {
       title: 'Expira',
       dataIndex: 'expiresAt',
       key: 'expiresAt',
       width: 130,
+      sorter: (a: any, b: any) => new Date(a.expiresAt).getTime() - new Date(b.expiresAt).getTime(),
       render: (date: string) => {
         const d = new Date(date);
         return (
@@ -84,6 +89,7 @@ const SupportSessionsList: React.FC = () => {
       title: 'Atendida por',
       dataIndex: 'attendedBy',
       key: 'attendedBy',
+      sorter: (a: any, b: any) => (a.attendedBy || '').localeCompare(b.attendedBy || ''),
       render: (name: string | undefined) => name || <Text type="secondary">—</Text>
     }
   ];
