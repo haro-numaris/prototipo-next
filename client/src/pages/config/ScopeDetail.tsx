@@ -72,9 +72,9 @@ const ScopeDetail: React.FC = () => {
   const scope = MOCK_SCOPES.find(s => s.id === id) || MOCK_SCOPES[0];
 
   const moreItems: MenuProps['items'] = [
-    { key: 'duplicate', label: 'Duplicar alcance' },
+    { key: 'duplicate', label: 'Duplicar regla' },
     { key: 'delete', label: 'Eliminar', danger: true, icon: <DeleteOutlined />, onClick: () => {
-      message.success('Alcance eliminado');
+      message.success('Regla eliminada');
       navigate('/usuarios/alcance');
     } },
   ];

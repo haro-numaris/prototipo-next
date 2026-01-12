@@ -1,6 +1,6 @@
 import React from 'react';
-import { Typography, Button, Table, Tag, Space, Avatar } from 'antd';
-import { PlusOutlined, CheckCircleOutlined, StopOutlined, EditOutlined } from '@ant-design/icons';
+import { Typography, Button, Table, Tag, Space, Avatar, Dropdown, message, Modal } from 'antd';
+import { PlusOutlined, CheckCircleOutlined, StopOutlined, MoreOutlined, CopyOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { useScopesStore } from '../../lib/scopesStore';
@@ -9,7 +9,33 @@ const { Text } = Typography;
 
 const VisibilityScope: React.FC = () => {
   const navigate = useNavigate();
-  const scopes = useScopesStore((state) => state.scopes);
+  const { scopes, addScope, deleteScope } = useScopesStore();
+
+  const handleDuplicate = (record: any) => {
+    addScope({
+      name: `${record.name} (copia)`,
+      description: record.description,
+      strategy: record.strategy,
+      tags: record.tags || [],
+      color: record.color,
+      restrictionsByModule: record.restrictionsByModule || {}
+    });
+    message.success('Regla duplicada');
+  };
+
+  const handleDelete = (record: any) => {
+    Modal.confirm({
+      title: '¿Eliminar regla?',
+      content: `Se eliminará la regla "${record.name}". Esta acción no se puede deshacer.`,
+      okText: 'Eliminar',
+      okButtonProps: { danger: true },
+      cancelText: 'Cancelar',
+      onOk: () => {
+        deleteScope(record.id);
+        message.success('Regla eliminada');
+      }
+    });
+  };
 
   const columns = [
     {
@@ -44,6 +70,36 @@ const VisibilityScope: React.FC = () => {
         strategy === 'inclusion' 
           ? <Tag icon={<CheckCircleOutlined />} style={{ color: '#595959', background: '#f5f5f5', borderColor: '#d9d9d9' }}>Acceso permitido</Tag>
           : <Tag icon={<StopOutlined />} color="error">Acceso restringido</Tag>
+      )
+    },
+    {
+      title: '',
+      key: 'actions',
+      width: 48,
+      render: (_: any, record: any) => (
+        <Dropdown
+          menu={{
+            items: [
+              { 
+                key: 'duplicate', 
+                label: 'Duplicar regla', 
+                icon: <CopyOutlined />,
+                onClick: () => handleDuplicate(record)
+              },
+              { 
+                key: 'delete', 
+                label: 'Eliminar', 
+                icon: <DeleteOutlined />, 
+                danger: true,
+                onClick: () => handleDelete(record)
+              }
+            ]
+          }}
+          trigger={['click']}
+          placement="bottomRight"
+        >
+          <Button type="text" icon={<MoreOutlined />} style={{ color: '#8c8c8c' }} />
+        </Dropdown>
       )
     }
   ];
