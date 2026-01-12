@@ -106,7 +106,7 @@ const TopNavigation: React.FC = () => {
                   key: 'support',
                   label: 'Solicitar soporte',
                   icon: <CustomerServiceOutlined />,
-                  onClick: () => setIsSupportModalOpen(true)
+                  onClick: () => navigate('/usuarios/soporte/nueva')
                 },
                 { type: 'divider' },
                 { key: 'docs', label: 'Documentación' },
