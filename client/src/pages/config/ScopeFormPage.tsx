@@ -596,6 +596,7 @@ const ScopeFormPage: React.FC = () => {
           onChange={handleTransferChange}
           render={(item) => item.title}
           showSearch
+          oneWay
           filterOption={(inputValue, item) => item.title.toLowerCase().includes(inputValue.toLowerCase())}
           listStyle={{ width: 300, height: 350 }}
           locale={{
