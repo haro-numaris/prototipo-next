@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   Form, Input, Button, Select, 
-  Typography, Space, Row, Col, Tag, message, Radio, Modal, Transfer
+  Typography, Space, Row, Col, Tag, message, Radio, Modal, Transfer, Popover
 } from 'antd';
 import type { TransferProps } from 'antd';
 import { 
@@ -151,6 +151,7 @@ const ScopeFormPage: React.FC = () => {
   const [transferModuleKey, setTransferModuleKey] = useState<string | null>(null);
   const [tempTargetKeys, setTempTargetKeys] = useState<string[]>([]);
   const [tagSearchByModule, setTagSearchByModule] = useState<{ [key: string]: string }>({});
+  const [tagPopoverOpen, setTagPopoverOpen] = useState<{ [key: string]: boolean }>({});
 
   const openTransferModal = (moduleKey: string) => {
     setTransferModuleKey(moduleKey);
@@ -397,77 +398,88 @@ const ScopeFormPage: React.FC = () => {
                       <Row gutter={16}>
                         <Col span={12}>
                           <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 6 }}>Etiquetas</Text>
-                          <div style={{ 
-                            border: '1px solid #d9d9d9', 
-                            borderRadius: 8, 
-                            padding: 12,
-                            background: '#fff'
-                          }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                              <Input
-                                prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
-                                placeholder="Busca una etiqueta"
-                                value={tagSearchByModule[moduleKey] || ''}
-                                onChange={(e) => setTagSearchByModule(prev => ({ ...prev, [moduleKey]: e.target.value }))}
-                                style={{ flex: 1, border: 'none', boxShadow: 'none' }}
-                              />
-                              <Button 
-                                type="link" 
-                                style={{ padding: 0 }}
-                                onClick={() => handleModuleTagsChange(moduleKey, [])}
-                              >
-                                Limpiar
-                              </Button>
-                            </div>
-                            <div style={{ maxHeight: 180, overflowY: 'auto' }}>
-                              {MOCK_TAGS
-                                .filter(tag => 
-                                  !tagSearchByModule[moduleKey] || 
-                                  tag.label.toLowerCase().includes((tagSearchByModule[moduleKey] || '').toLowerCase())
-                                )
-                                .map(tag => {
-                                  const isSelected = currentTags.includes(tag.label);
-                                  return (
-                                    <div
-                                      key={tag.label}
-                                      onClick={() => {
-                                        if (isSelected) {
-                                          handleModuleTagsChange(moduleKey, currentTags.filter(t => t !== tag.label));
-                                        } else {
-                                          handleModuleTagsChange(moduleKey, [...currentTags, tag.label]);
-                                        }
-                                      }}
-                                      style={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'space-between',
-                                        padding: '8px 12px',
-                                        borderRadius: 6,
-                                        marginBottom: 4,
-                                        cursor: 'pointer',
-                                        background: isSelected ? '#e6f7ff' : 'transparent',
-                                        transition: 'background 0.2s'
-                                      }}
-                                    >
-                                      <Tag 
-                                        style={{ 
-                                          background: tag.color, 
-                                          border: 'none',
-                                          borderRadius: 4,
-                                          color: '#000',
-                                          fontWeight: 500
-                                        }}
-                                      >
-                                        {tag.label}
-                                      </Tag>
-                                      {isSelected && (
-                                        <CheckCircleOutlined style={{ color: '#1890ff', fontSize: 16 }} />
-                                      )}
-                                    </div>
-                                  );
-                                })}
-                            </div>
-                          </div>
+                          <Popover
+                            trigger="click"
+                            open={tagPopoverOpen[moduleKey] || false}
+                            onOpenChange={(open) => setTagPopoverOpen(prev => ({ ...prev, [moduleKey]: open }))}
+                            placement="bottomLeft"
+                            content={
+                              <div style={{ width: 280 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+                                  <Input
+                                    prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+                                    placeholder="Busca una etiqueta"
+                                    value={tagSearchByModule[moduleKey] || ''}
+                                    onChange={(e) => setTagSearchByModule(prev => ({ ...prev, [moduleKey]: e.target.value }))}
+                                    style={{ flex: 1 }}
+                                    variant="borderless"
+                                  />
+                                  <Button 
+                                    type="link" 
+                                    style={{ padding: 0 }}
+                                    onClick={() => handleModuleTagsChange(moduleKey, [])}
+                                  >
+                                    Limpiar
+                                  </Button>
+                                </div>
+                                <div style={{ maxHeight: 220, overflowY: 'auto' }}>
+                                  {MOCK_TAGS
+                                    .filter(tag => 
+                                      !tagSearchByModule[moduleKey] || 
+                                      tag.label.toLowerCase().includes((tagSearchByModule[moduleKey] || '').toLowerCase())
+                                    )
+                                    .map(tag => {
+                                      const isSelected = currentTags.includes(tag.label);
+                                      return (
+                                        <div
+                                          key={tag.label}
+                                          onClick={() => {
+                                            if (isSelected) {
+                                              handleModuleTagsChange(moduleKey, currentTags.filter(t => t !== tag.label));
+                                            } else {
+                                              handleModuleTagsChange(moduleKey, [...currentTags, tag.label]);
+                                            }
+                                          }}
+                                          style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            padding: '8px 12px',
+                                            borderRadius: 6,
+                                            marginBottom: 4,
+                                            cursor: 'pointer',
+                                            background: isSelected ? '#e6f7ff' : 'transparent',
+                                            transition: 'background 0.2s'
+                                          }}
+                                        >
+                                          <Tag 
+                                            style={{ 
+                                              background: tag.color, 
+                                              border: 'none',
+                                              borderRadius: 4,
+                                              color: '#000',
+                                              fontWeight: 500
+                                            }}
+                                          >
+                                            {tag.label}
+                                          </Tag>
+                                          {isSelected && (
+                                            <CheckCircleOutlined style={{ color: '#1890ff', fontSize: 16 }} />
+                                          )}
+                                        </div>
+                                      );
+                                    })}
+                                </div>
+                              </div>
+                            }
+                          >
+                            <Button style={{ width: '100%', textAlign: 'left' }}>
+                              {currentTags.length > 0 
+                                ? `${currentTags.length} etiqueta${currentTags.length > 1 ? 's' : ''} seleccionada${currentTags.length > 1 ? 's' : ''}`
+                                : 'Seleccionar etiquetas...'
+                              }
+                            </Button>
+                          </Popover>
                         </Col>
                         <Col span={12}>
                           <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 6 }}>{mod.label} específicos</Text>
