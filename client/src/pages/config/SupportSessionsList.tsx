@@ -24,7 +24,7 @@ const SupportSessionsList: React.FC = () => {
       title: 'Sesión',
       dataIndex: 'sessionCode',
       key: 'sessionCode',
-      width: 120,
+      width: 100,
       render: (code: string, record: any) => (
         <a onClick={() => navigate(`/usuarios/soporte/${record.id}`)} style={{ fontWeight: 500 }}>
           {code}
@@ -32,9 +32,21 @@ const SupportSessionsList: React.FC = () => {
       )
     },
     {
+      title: 'Motivo',
+      dataIndex: 'description',
+      key: 'description',
+      ellipsis: true,
+      render: (description: string) => (
+        <Text ellipsis>
+          {description}
+        </Text>
+      )
+    },
+    {
       title: 'Estado',
       dataIndex: 'status',
       key: 'status',
+      width: 110,
       filters: [
         { text: 'Solicitada', value: 'requested' },
         { text: 'Activa', value: 'active' },
@@ -49,25 +61,16 @@ const SupportSessionsList: React.FC = () => {
       }
     },
     {
-      title: 'Motivo',
-      dataIndex: 'description',
-      key: 'description',
-      ellipsis: true,
-      render: (description: string) => (
-        <Text ellipsis style={{ maxWidth: 400 }}>
-          {description}
-        </Text>
-      )
-    },
-    {
       title: 'Creada por',
       dataIndex: 'createdBy',
       key: 'createdBy',
+      width: 130,
     },
     {
       title: 'Expira',
       dataIndex: 'expiresAt',
       key: 'expiresAt',
+      width: 130,
       render: (date: string) => {
         const d = new Date(date);
         return (
