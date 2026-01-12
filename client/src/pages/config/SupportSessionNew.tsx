@@ -64,15 +64,14 @@ const SupportSessionNew: React.FC = () => {
 
   const canProceed = () => {
     switch (currentStep) {
-      case 0: return category && description.trim().length > 0;
+      case 0: return category && description.trim().length > 0 && (durationPreset || customExpiry);
       case 1: return selectedProfileId && !isAdminProfile;
-      case 2: return durationPreset || customExpiry;
       default: return true;
     }
   };
 
   const handleNext = () => {
-    if (currentStep < 3) {
+    if (currentStep < 2) {
       setCurrentStep(currentStep + 1);
     }
   };
@@ -110,45 +109,103 @@ const SupportSessionNew: React.FC = () => {
 
   const steps = [
     {
-      title: 'Motivo',
+      title: 'Información de la sesión',
       content: (
         <div style={{ maxWidth: 600, margin: '0 auto' }}>
           <Card bordered style={{ borderColor: '#f0f0f0' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-              <div>
-                <Text style={{ display: 'block', marginBottom: 8 }}>
-                  <span style={{ color: '#ff4d4f' }}>*</span> Categoría
-                </Text>
-                <Select
-                  style={{ width: '100%' }}
-                  placeholder="Seleccionar categoría..."
-                  value={category || undefined}
-                  onChange={setCategory}
-                  options={CATEGORIES}
-                />
+            <div style={{ marginBottom: 24 }}>
+              <Title level={5} style={{ marginTop: 0, marginBottom: 8 }}>Motivo</Title>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <div>
+                  <Text style={{ display: 'block', marginBottom: 8 }}>
+                    <span style={{ color: '#ff4d4f' }}>*</span> Categoría
+                  </Text>
+                  <Select
+                    style={{ width: '100%' }}
+                    placeholder="Seleccionar categoría..."
+                    value={category || undefined}
+                    onChange={setCategory}
+                    options={CATEGORIES}
+                  />
+                </div>
+                
+                <div>
+                  <Text style={{ display: 'block', marginBottom: 8 }}>
+                    <span style={{ color: '#ff4d4f' }}>*</span> Descripción
+                  </Text>
+                  <TextArea
+                    rows={3}
+                    placeholder="Describe el problema o solicitud de soporte..."
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    showCount
+                    maxLength={500}
+                  />
+                </div>
+                
+                <div>
+                  <Text style={{ display: 'block', marginBottom: 8 }}>Referencia/Ticket (opcional)</Text>
+                  <Input
+                    placeholder="Ej: TKT-2024-0891"
+                    value={reference}
+                    onChange={(e) => setReference(e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+            
+            <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: 24 }}>
+              <Title level={5} style={{ marginTop: 0, marginBottom: 8 }}>Duración</Title>
+              <Text type="secondary" style={{ display: 'block', marginBottom: 12 }}>
+                Al expirar, el acceso se revoca automáticamente.
+              </Text>
+              
+              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
+                {DURATION_PRESETS.map(preset => (
+                  <Button
+                    key={preset.hours}
+                    type={durationPreset === preset.hours && !customExpiry ? 'primary' : 'default'}
+                    onClick={() => {
+                      setDurationPreset(preset.hours);
+                      setCustomExpiry(null);
+                    }}
+                  >
+                    {preset.label}
+                  </Button>
+                ))}
+                <Button
+                  type={customExpiry ? 'primary' : 'default'}
+                  onClick={() => {
+                    setDurationPreset(null);
+                    setCustomExpiry(dayjs().add(4, 'hours'));
+                  }}
+                >
+                  Personalizado
+                </Button>
               </div>
               
-              <div>
-                <Text style={{ display: 'block', marginBottom: 8 }}>
-                  <span style={{ color: '#ff4d4f' }}>*</span> Descripción
-                </Text>
-                <TextArea
-                  rows={4}
-                  placeholder="Describe el problema o solicitud de soporte..."
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  showCount
-                  maxLength={500}
-                />
-              </div>
+              {customExpiry !== null && (
+                <div style={{ marginBottom: 16 }}>
+                  <Text style={{ display: 'block', marginBottom: 8 }}>Expira el</Text>
+                  <DatePicker
+                    showTime
+                    style={{ width: '100%' }}
+                    value={customExpiry}
+                    onChange={(date) => setCustomExpiry(date)}
+                    format="DD/MM/YYYY HH:mm"
+                    disabledDate={(current) => current && current < dayjs().startOf('day')}
+                  />
+                </div>
+              )}
               
-              <div>
-                <Text style={{ display: 'block', marginBottom: 8 }}>Referencia/Ticket (opcional)</Text>
-                <Input
-                  placeholder="Ej: TKT-2024-0891"
-                  value={reference}
-                  onChange={(e) => setReference(e.target.value)}
-                />
+              <div style={{ padding: 12, background: '#fafafa', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12 }}>
+                <ClockCircleOutlined style={{ fontSize: 18, color: '#1890ff' }} />
+                <div>
+                  <Text strong style={{ fontSize: 13 }}>La sesión expirará el:</Text>
+                  <Text style={{ display: 'block', fontSize: 13 }}>
+                    {getExpiryDate().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })} a las {getExpiryDate().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
+                  </Text>
+                </div>
               </div>
             </div>
           </Card>
@@ -272,66 +329,6 @@ const SupportSessionNew: React.FC = () => {
                   message="Esta sesión otorgará acceso global. Recomendamos delimitar el acceso."
                 />
               )}
-            </div>
-          </Card>
-        </div>
-      )
-    },
-    {
-      title: 'Duración',
-      content: (
-        <div style={{ maxWidth: 600, margin: '0 auto' }}>
-          <Card bordered style={{ borderColor: '#f0f0f0' }}>
-            <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
-              Al expirar, el acceso se revoca automáticamente.
-            </Text>
-            
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
-              {DURATION_PRESETS.map(preset => (
-                <Button
-                  key={preset.hours}
-                  type={durationPreset === preset.hours && !customExpiry ? 'primary' : 'default'}
-                  onClick={() => {
-                    setDurationPreset(preset.hours);
-                    setCustomExpiry(null);
-                  }}
-                >
-                  {preset.label}
-                </Button>
-              ))}
-              <Button
-                type={customExpiry ? 'primary' : 'default'}
-                onClick={() => {
-                  setDurationPreset(null);
-                  setCustomExpiry(dayjs().add(4, 'hours'));
-                }}
-              >
-                Personalizado
-              </Button>
-            </div>
-            
-            {customExpiry !== null && (
-              <div>
-                <Text style={{ display: 'block', marginBottom: 8 }}>Expira el</Text>
-                <DatePicker
-                  showTime
-                  style={{ width: '100%' }}
-                  value={customExpiry}
-                  onChange={(date) => setCustomExpiry(date)}
-                  format="DD/MM/YYYY HH:mm"
-                  disabledDate={(current) => current && current < dayjs().startOf('day')}
-                />
-              </div>
-            )}
-            
-            <div style={{ marginTop: 20, padding: 16, background: '#fafafa', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12 }}>
-              <ClockCircleOutlined style={{ fontSize: 20, color: '#1890ff' }} />
-              <div>
-                <Text strong>La sesión expirará el:</Text>
-                <Text style={{ display: 'block' }}>
-                  {getExpiryDate().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })} a las {getExpiryDate().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
-                </Text>
-              </div>
             </div>
           </Card>
         </div>
