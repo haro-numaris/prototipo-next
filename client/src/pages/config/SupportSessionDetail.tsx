@@ -4,7 +4,7 @@ import {
 } from 'antd';
 import { 
   CheckCircleOutlined, StopOutlined, ClockCircleOutlined, UserOutlined,
-  PlayCircleOutlined, ExclamationCircleOutlined, GlobalOutlined
+  PlayCircleOutlined, ExclamationCircleOutlined, GlobalOutlined, CopyOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -187,6 +187,40 @@ const SupportSessionDetail: React.FC = () => {
                   <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Creada por</Text>
                   <Text>{session.createdBy}</Text>
                 </div>
+              </div>
+              <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid #f0f0f0' }}>
+                <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 8 }}>Enlace de la sesión</Text>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ 
+                    flex: 1, 
+                    padding: '8px 12px', 
+                    background: '#fafafa', 
+                    borderRadius: 6, 
+                    border: '1px solid #f0f0f0',
+                    fontFamily: 'monospace',
+                    fontSize: 13,
+                    color: '#595959',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap'
+                  }}>
+                    {`https://app.numaris.com/soporte/sesion/${session.id}`}
+                  </div>
+                  <Button 
+                    icon={<CopyOutlined />}
+                    onClick={() => {
+                      navigator.clipboard.writeText(`https://app.numaris.com/soporte/sesion/${session.id}`);
+                      message.success('Enlace copiado al portapapeles');
+                    }}
+                  >
+                    Copiar
+                  </Button>
+                </div>
+                <Text type="secondary" style={{ fontSize: 12, marginTop: 8, display: 'block' }}>
+                  Comparte este enlace con la persona de soporte para que pueda acceder a la sesión.
+                </Text>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 48, marginTop: 16, paddingTop: 16, borderTop: '1px solid #f0f0f0' }}>
                 {session.attendedBy && (
                   <div>
                     <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Atendida por</Text>
