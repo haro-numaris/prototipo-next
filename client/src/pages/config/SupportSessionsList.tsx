@@ -21,6 +21,13 @@ const SupportSessionsList: React.FC = () => {
 
   const columns = [
     {
+      title: 'Sesión',
+      dataIndex: 'id',
+      key: 'id',
+      width: 100,
+      render: (id: string) => <Text strong>#{id}</Text>
+    },
+    {
       title: 'Estado',
       dataIndex: 'status',
       key: 'status',
