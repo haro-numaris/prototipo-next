@@ -28,7 +28,7 @@ const UsersModuleLayout: React.FC = () => {
       children: [
         { key: '/usuarios', label: 'Usuarios', onClick: () => navigate('/usuarios') },
         { key: '/usuarios/perfiles', label: 'Perfiles', onClick: () => navigate('/usuarios/perfiles') },
-        { key: '/usuarios/alcance', label: 'Control de acceso', onClick: () => navigate('/usuarios/alcance') },
+        { key: '/usuarios/alcance', label: 'Reglas de acceso', onClick: () => navigate('/usuarios/alcance') },
       ]
     },
     {

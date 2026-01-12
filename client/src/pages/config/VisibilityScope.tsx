@@ -52,7 +52,7 @@ const VisibilityScope: React.FC = () => {
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader 
-          title="Control de acceso" 
+          title="Reglas de acceso" 
           primaryAction={{
             label: 'Nueva regla',
             onClick: () => navigate('/usuarios/alcance/new'),
