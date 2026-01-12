@@ -19,8 +19,17 @@ export interface SessionChange {
   timestamp: string;
 }
 
+const CATEGORY_PREFIXES: Record<string, string> = {
+  'Incidencia': 'INC',
+  'Configuración': 'CFG',
+  'Datos': 'DAT',
+  'Reportes': 'REP',
+  'Otro': 'OTR'
+};
+
 export interface SupportSession {
   id: string;
+  sessionCode: string;
   status: SessionStatus;
   category: string;
   description: string;
@@ -52,6 +61,7 @@ interface SupportSessionsStore {
 const MOCK_SESSIONS: SupportSession[] = [
   {
     id: '1',
+    sessionCode: 'INC-001',
     status: 'active',
     category: 'Incidencia',
     description: 'Problema con la sincronización de dispositivos GPS en la flota norte.',
@@ -80,6 +90,7 @@ const MOCK_SESSIONS: SupportSession[] = [
   },
   {
     id: '2',
+    sessionCode: 'CFG-001',
     status: 'ended',
     category: 'Configuración',
     description: 'Ayuda para configurar nuevas geocercas en zona sur.',
@@ -104,6 +115,7 @@ const MOCK_SESSIONS: SupportSession[] = [
   },
   {
     id: '3',
+    sessionCode: 'REP-001',
     status: 'requested',
     category: 'Reportes',
     description: 'Necesito ayuda para generar reporte personalizado de consumo de combustible.',
@@ -124,6 +136,7 @@ const MOCK_SESSIONS: SupportSession[] = [
   },
   {
     id: '4',
+    sessionCode: 'DAT-001',
     status: 'expired',
     category: 'Datos',
     description: 'Revisión de datos históricos de telemetría.',
@@ -149,9 +162,16 @@ export const useSupportSessionsStore = create<SupportSessionsStore>((set, get) =
   
   addSession: (sessionData) => {
     const id = String(Date.now());
+    const prefix = CATEGORY_PREFIXES[sessionData.category] || 'OTR';
+    const existingSessions = get().sessions;
+    const sameTypeCount = existingSessions.filter(s => s.category === sessionData.category).length;
+    const sequentialNumber = String(sameTypeCount + 1).padStart(3, '0');
+    const sessionCode = `${prefix}-${sequentialNumber}`;
+    
     const newSession: SupportSession = {
       ...sessionData,
       id,
+      sessionCode,
       createdAt: new Date().toISOString(),
       logs: [
         {

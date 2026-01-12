@@ -144,7 +144,7 @@ const TopNavigation: React.FC = () => {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div style={{ padding: 16, background: '#fafafa', borderRadius: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                  <Text strong>Sesión #{activeSession.id}</Text>
+                  <Text strong>Sesión {activeSession.sessionCode}</Text>
                   <Tag color={activeSession.status === 'active' ? 'green' : 'blue'}>
                     {activeSession.status === 'active' ? 'Activa' : 'Solicitada'}
                   </Tag>
