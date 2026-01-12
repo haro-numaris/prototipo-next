@@ -28,8 +28,44 @@ const MODULE_OPTIONS = [
 
 const MOCK_TAGS = ['Zona Norte', 'Flota Premium', 'Walmart', 'CDMX', 'Monterrey', 'Ventas'];
 
+const MOCK_RECORDS: Record<string, { label: string; value: string }[]> = {
+  units: [
+    { label: 'Camión 001', value: 'unit-001' },
+    { label: 'Camión 002', value: 'unit-002' },
+    { label: 'Van 22', value: 'unit-022' },
+    { label: 'Camioneta 15', value: 'unit-015' },
+  ],
+  zones: [
+    { label: 'Geocerca Patio Principal', value: 'zone-001' },
+    { label: 'Geocerca Almacén Norte', value: 'zone-002' },
+    { label: 'Ruta CDMX-Monterrey', value: 'zone-003' },
+  ],
+  rules: [
+    { label: 'Regla de velocidad', value: 'rule-001' },
+    { label: 'Regla de geocerca', value: 'rule-002' },
+  ],
+  events: [
+    { label: 'Exceso de velocidad', value: 'event-001' },
+    { label: 'Entrada a geocerca', value: 'event-002' },
+    { label: 'Salida de geocerca', value: 'event-003' },
+  ],
+  reports: [
+    { label: 'Reporte de viajes', value: 'report-001' },
+    { label: 'Reporte de eventos', value: 'report-002' },
+  ],
+  devices: [
+    { label: 'GPS Tracker 001', value: 'device-001' },
+    { label: 'GPS Tracker 002', value: 'device-002' },
+  ],
+  users: [
+    { label: 'Juan Pérez', value: 'user-001' },
+    { label: 'María García', value: 'user-002' },
+  ],
+};
+
 interface ModuleRestriction {
   tags: string[];
+  records: string[];
 }
 
 const MOCK_SCOPES = [
@@ -82,22 +118,24 @@ const ScopeFormPage: React.FC = () => {
   const [name, setName] = useState(existingScope?.name || '');
   const [description, setDescription] = useState(existingScope?.description || '');
 
-  const handleModuleChange = (moduleKey: string, tags: string[]) => {
-    if (tags.length === 0) {
-      const newModules = selectedModules.filter(m => m !== moduleKey);
-      setSelectedModules(newModules);
-      const newRestrictions = { ...restrictionsByModule };
-      delete newRestrictions[moduleKey];
-      setRestrictionsByModule(newRestrictions);
-    } else {
-      if (!selectedModules.includes(moduleKey)) {
-        setSelectedModules([...selectedModules, moduleKey]);
+  const handleModuleTagsChange = (moduleKey: string, tags: string[]) => {
+    setRestrictionsByModule(prev => ({
+      ...prev,
+      [moduleKey]: { 
+        tags, 
+        records: prev[moduleKey]?.records || [] 
       }
-      setRestrictionsByModule(prev => ({
-        ...prev,
-        [moduleKey]: { tags }
-      }));
-    }
+    }));
+  };
+
+  const handleModuleRecordsChange = (moduleKey: string, records: string[]) => {
+    setRestrictionsByModule(prev => ({
+      ...prev,
+      [moduleKey]: { 
+        tags: prev[moduleKey]?.tags || [], 
+        records 
+      }
+    }));
   };
 
   const handleSave = () => {
@@ -269,6 +307,8 @@ const ScopeFormPage: React.FC = () => {
                   const mod = MODULE_OPTIONS.find(m => m.value === moduleKey);
                   if (!mod) return null;
                   const currentTags = restrictionsByModule[moduleKey]?.tags || [];
+                  const currentRecords = restrictionsByModule[moduleKey]?.records || [];
+                  const totalSelections = currentTags.length + currentRecords.length;
                   
                   return (
                     <div 
@@ -280,12 +320,12 @@ const ScopeFormPage: React.FC = () => {
                         border: '1px solid #1890ff'
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
                         <span style={{ color: '#1890ff' }}>{mod.icon}</span>
                         <Text strong>{mod.label}</Text>
-                        {currentTags.length > 0 && (
+                        {totalSelections > 0 && (
                           <Tag color="blue" style={{ marginLeft: 8 }}>
-                            {currentTags.length} etiqueta{currentTags.length > 1 ? 's' : ''}
+                            {totalSelections} seleccionado{totalSelections > 1 ? 's' : ''}
                           </Tag>
                         )}
                         <Button 
@@ -302,14 +342,30 @@ const ScopeFormPage: React.FC = () => {
                           }}
                         />
                       </div>
-                      <Select
-                        mode="multiple"
-                        style={{ width: '100%' }}
-                        placeholder={`Seleccionar etiquetas para ${mod.label.toLowerCase()}...`}
-                        value={currentTags}
-                        onChange={(values) => handleModuleChange(moduleKey, values)}
-                        options={MOCK_TAGS.map(tag => ({ label: tag, value: tag }))}
-                      />
+                      <Row gutter={16}>
+                        <Col span={12}>
+                          <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 6 }}>Etiquetas</Text>
+                          <Select
+                            mode="multiple"
+                            style={{ width: '100%' }}
+                            placeholder="Seleccionar etiquetas..."
+                            value={currentTags}
+                            onChange={(values) => handleModuleTagsChange(moduleKey, values)}
+                            options={MOCK_TAGS.map(tag => ({ label: tag, value: tag }))}
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 6 }}>{mod.label} específicos</Text>
+                          <Select
+                            mode="multiple"
+                            style={{ width: '100%' }}
+                            placeholder={`Seleccionar ${mod.label.toLowerCase()}...`}
+                            value={currentRecords}
+                            onChange={(values) => handleModuleRecordsChange(moduleKey, values)}
+                            options={MOCK_RECORDS[moduleKey] || []}
+                          />
+                        </Col>
+                      </Row>
                     </div>
                   );
                 })}
