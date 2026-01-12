@@ -14,11 +14,11 @@ import { ModulePageHeader } from '../../components/common/ModuleComponents';
 const { Title, Text, Paragraph } = Typography;
 
 const statusConfig: Record<SessionStatus, { label: string; color: string }> = {
-  requested: { label: 'Solicitada', color: 'blue' },
-  active: { label: 'Activa', color: 'green' },
-  ended: { label: 'Finalizada', color: 'default' },
-  expired: { label: 'Expirada', color: 'orange' },
-  cancelled: { label: 'Cancelada', color: 'red' }
+  requested: { label: 'Solicitada', color: '#1890ff' },
+  active: { label: 'Activa', color: '#52c41a' },
+  ended: { label: 'Finalizada', color: '#8c8c8c' },
+  expired: { label: 'Expirada', color: '#faad14' },
+  cancelled: { label: 'Cancelada', color: '#ff4d4f' }
 };
 
 const DURATION_PRESETS = [
@@ -152,7 +152,10 @@ const SupportSessionDetail: React.FC = () => {
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 48 }}>
                 <div>
                   <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Estado</Text>
-                  <Tag color={config.color}>{config.label}</Tag>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: config.color, flexShrink: 0 }} />
+                    <span>{config.label}</span>
+                  </div>
                 </div>
                 <div style={{ flex: 1 }}>
                   <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Motivo</Text>

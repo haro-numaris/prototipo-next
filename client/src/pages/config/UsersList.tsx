@@ -204,7 +204,12 @@ const UsersList: React.FC = () => {
           case 'expired': color = '#ff4d4f'; text = 'Expirado'; break;
           case 'inactive': color = '#595959'; text = 'Desactivado'; break;
         }
-        return <span style={{ color }}>{text}</span>;
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: color, flexShrink: 0 }} />
+            <span>{text}</span>
+          </div>
+        );
       }
     },
     {

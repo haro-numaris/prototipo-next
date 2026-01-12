@@ -8,11 +8,11 @@ import { useSupportSessionsStore, SessionStatus } from '../../lib/supportSession
 const { Text } = Typography;
 
 const statusConfig: Record<SessionStatus, { label: string; color: string }> = {
-  requested: { label: 'Solicitada', color: 'blue' },
-  active: { label: 'Activa', color: 'green' },
-  ended: { label: 'Finalizada', color: 'default' },
-  expired: { label: 'Expirada', color: 'orange' },
-  cancelled: { label: 'Cancelada', color: 'red' }
+  requested: { label: 'Solicitada', color: '#1890ff' },
+  active: { label: 'Activa', color: '#52c41a' },
+  ended: { label: 'Finalizada', color: '#8c8c8c' },
+  expired: { label: 'Expirada', color: '#faad14' },
+  cancelled: { label: 'Cancelada', color: '#ff4d4f' }
 };
 
 const SupportSessionsList: React.FC = () => {
@@ -68,7 +68,12 @@ const SupportSessionsList: React.FC = () => {
       onFilter: (value: any, record: any) => record.status === value,
       render: (status: SessionStatus) => {
         const config = statusConfig[status];
-        return <Tag color={config.color}>{config.label}</Tag>;
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: config.color, flexShrink: 0 }} />
+            <span>{config.label}</span>
+          </div>
+        );
       }
     },
     {

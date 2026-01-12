@@ -226,7 +226,12 @@ const ProfileDetail: React.FC = () => {
                             let text = 'Desactivado';
                             if (s === 'active') { color = '#52c41a'; text = 'Activo'; }
                             else if (s === 'pending') { color = '#faad14'; text = 'Pendiente'; }
-                            return <span style={{ color }}>{text}</span>;
+                            return (
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: color, flexShrink: 0 }} />
+                                <span>{text}</span>
+                              </div>
+                            );
                           }
                         },
                         { 
