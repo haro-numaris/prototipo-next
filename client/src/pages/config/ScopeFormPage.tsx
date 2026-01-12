@@ -7,7 +7,8 @@ import {
   EnvironmentOutlined, 
   CarOutlined, UserOutlined, FileTextOutlined,
   CheckCircleOutlined, StopOutlined,
-  BellOutlined, BarChartOutlined, AlertOutlined
+  BellOutlined, BarChartOutlined, AlertOutlined,
+  PlusOutlined, DeleteOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useScopesStore } from '../../lib/scopesStore';
@@ -265,44 +266,99 @@ const ScopeFormPage: React.FC = () => {
           }}>
             <Title level={5} style={{ margin: 0, marginBottom: 8 }}>Configuración por módulo</Title>
             <Text type="secondary" style={{ display: 'block', marginBottom: 20 }}>
-              Selecciona las etiquetas que definen el alcance de esta regla para cada módulo.
+              Agrega los módulos que deseas configurar y selecciona las etiquetas correspondientes.
             </Text>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              {MODULE_OPTIONS.map((mod) => {
-                const currentTags = restrictionsByModule[mod.value]?.tags || [];
-                
-                return (
-                  <div 
-                    key={mod.value}
-                    style={{ 
-                      padding: 16,
-                      background: '#fafafa',
-                      borderRadius: 8,
-                      border: currentTags.length > 0 ? '1px solid #1890ff' : '1px solid #f0f0f0'
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                      <span style={{ color: '#8c8c8c' }}>{mod.icon}</span>
-                      <Text strong>{mod.label}</Text>
-                      {currentTags.length > 0 && (
-                        <Tag color="blue" style={{ marginLeft: 'auto' }}>
-                          {currentTags.length} etiqueta{currentTags.length > 1 ? 's' : ''}
-                        </Tag>
-                      )}
+            {/* Added modules */}
+            {selectedModules.length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 16 }}>
+                {selectedModules.map((moduleKey) => {
+                  const mod = MODULE_OPTIONS.find(m => m.value === moduleKey);
+                  if (!mod) return null;
+                  const currentTags = restrictionsByModule[moduleKey]?.tags || [];
+                  
+                  return (
+                    <div 
+                      key={moduleKey}
+                      style={{ 
+                        padding: 16,
+                        background: '#fff',
+                        borderRadius: 8,
+                        border: '1px solid #1890ff'
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+                        <span style={{ color: '#1890ff' }}>{mod.icon}</span>
+                        <Text strong>{mod.label}</Text>
+                        {currentTags.length > 0 && (
+                          <Tag color="blue" style={{ marginLeft: 8 }}>
+                            {currentTags.length} etiqueta{currentTags.length > 1 ? 's' : ''}
+                          </Tag>
+                        )}
+                        <Button 
+                          type="text" 
+                          icon={<DeleteOutlined />} 
+                          size="small"
+                          danger
+                          style={{ marginLeft: 'auto' }}
+                          onClick={() => {
+                            setSelectedModules(selectedModules.filter(m => m !== moduleKey));
+                            const newRestrictions = { ...restrictionsByModule };
+                            delete newRestrictions[moduleKey];
+                            setRestrictionsByModule(newRestrictions);
+                          }}
+                        />
+                      </div>
+                      <Select
+                        mode="multiple"
+                        style={{ width: '100%' }}
+                        placeholder={`Seleccionar etiquetas para ${mod.label.toLowerCase()}...`}
+                        value={currentTags}
+                        onChange={(values) => handleModuleChange(moduleKey, values)}
+                        options={MOCK_TAGS.map(tag => ({ label: tag, value: tag }))}
+                      />
                     </div>
-                    <Select
-                      mode="multiple"
-                      style={{ width: '100%' }}
-                      placeholder={`Seleccionar etiquetas para ${mod.label.toLowerCase()}...`}
-                      value={currentTags}
-                      onChange={(values) => handleModuleChange(mod.value, values)}
-                      options={MOCK_TAGS.map(tag => ({ label: tag, value: tag }))}
-                    />
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Add module button */}
+            {selectedModules.length < MODULE_OPTIONS.length && (
+              <Select
+                style={{ width: '100%' }}
+                placeholder={
+                  <Space>
+                    <PlusOutlined />
+                    <span>Agregar módulo...</span>
+                  </Space>
+                }
+                value={null}
+                onChange={(value) => {
+                  if (value && !selectedModules.includes(value)) {
+                    setSelectedModules([...selectedModules, value]);
+                  }
+                }}
+                options={MODULE_OPTIONS
+                  .filter(mod => !selectedModules.includes(mod.value))
+                  .map(mod => ({ 
+                    label: (
+                      <Space>
+                        {mod.icon}
+                        <span>{mod.label}</span>
+                      </Space>
+                    ), 
+                    value: mod.value 
+                  }))
+                }
+              />
+            )}
+
+            {selectedModules.length === 0 && (
+              <Text type="secondary" style={{ display: 'block', textAlign: 'center', marginTop: 12, fontSize: 13 }}>
+                No hay módulos configurados. Esta regla no tendrá restricciones de visibilidad.
+              </Text>
+            )}
           </div>
         </div>
       </div>
