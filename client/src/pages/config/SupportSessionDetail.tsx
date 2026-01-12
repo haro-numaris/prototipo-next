@@ -4,7 +4,7 @@ import {
 } from 'antd';
 import { 
   CheckCircleOutlined, StopOutlined, ClockCircleOutlined, UserOutlined,
-  PlayCircleOutlined, ExclamationCircleOutlined
+  PlayCircleOutlined, ExclamationCircleOutlined, GlobalOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -146,55 +146,22 @@ const SupportSessionDetail: React.FC = () => {
       </div>
 
       <div style={{ flex: 1, padding: '0 24px 24px 24px', overflowY: 'auto' }}>
-        <Row gutter={24} style={{ marginTop: 16 }}>
-          <Col span={10}>
-            <Card bordered style={{ borderColor: '#f0f0f0' }}>
-              <Title level={5} style={{ marginTop: 0 }}>Resumen</Title>
-              
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Row gutter={[24, 24]} style={{ marginTop: 16 }}>
+          <Col span={24}>
+            <Card title="Información General" bordered style={{ borderColor: '#f0f0f0', boxShadow: 'none' }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 48 }}>
                 <div>
-                  <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Estado</Text>
-                  <Tag color={config.color} style={{ marginTop: 4 }}>{config.label}</Tag>
+                  <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Estado</Text>
+                  <Tag color={config.color}>{config.label}</Tag>
                 </div>
-                
-                <div>
-                  <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Motivo</Text>
+                <div style={{ flex: 1 }}>
+                  <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Motivo</Text>
                   <Text strong>{session.category}</Text>
-                  <Paragraph style={{ margin: '4px 0 0 0', fontSize: 13 }}>{session.description}</Paragraph>
+                  <Paragraph style={{ margin: '4px 0 0 0', fontSize: 13, color: '#666' }}>{session.description}</Paragraph>
                   {session.reference && <Tag style={{ marginTop: 8 }}>{session.reference}</Tag>}
                 </div>
-                
                 <div>
-                  <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Creada por</Text>
-                  <Text>{session.createdBy}</Text>
-                </div>
-                
-                <div>
-                  <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Perfil asignado</Text>
-                  <Tag>{session.profileName}</Tag>
-                </div>
-                
-                <div>
-                  <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Control de acceso</Text>
-                  {isGlobalAccess ? (
-                    <Tag color="orange">Acceso global</Tag>
-                  ) : (
-                    <Space wrap size={[4, 4]} style={{ marginTop: 4 }}>
-                      {session.accessRules.allowed.map(rule => (
-                        <Tag key={rule} color="success">{rule}</Tag>
-                      ))}
-                      {session.accessRules.restricted.map(rule => (
-                        <Tag key={rule} color="error">{rule}</Tag>
-                      ))}
-                    </Space>
-                  )}
-                  <Button type="link" size="small" style={{ padding: 0, marginTop: 4, display: 'block' }} onClick={() => setIsAccessDrawerOpen(true)}>
-                    Ver configuración
-                  </Button>
-                </div>
-                
-                <div>
-                  <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Expira el</Text>
+                  <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Expira</Text>
                   <Space>
                     <ClockCircleOutlined />
                     <Text>
@@ -203,10 +170,13 @@ const SupportSessionDetail: React.FC = () => {
                     </Text>
                   </Space>
                 </div>
-                
+                <div>
+                  <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Creada por</Text>
+                  <Text>{session.createdBy}</Text>
+                </div>
                 {session.attendedBy && (
                   <div>
-                    <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Atendida por</Text>
+                    <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Atendida por</Text>
                     <Space>
                       <UserOutlined />
                       <Text>{session.attendedBy}</Text>
@@ -216,15 +186,97 @@ const SupportSessionDetail: React.FC = () => {
               </div>
             </Card>
           </Col>
-          
-          <Col span={14}>
-            <Card bordered style={{ borderColor: '#f0f0f0' }}>
+
+          <Col span={24}>
+            <Card 
+              title="Perfil Asignado" 
+              bordered 
+              style={{ borderColor: '#f0f0f0', boxShadow: 'none' }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div>
+                  <Title level={4} style={{ margin: 0 }}>{session.profileName}</Title>
+                  <Text type="secondary">Perfil temporal asignado para esta sesión de soporte.</Text>
+                </div>
+                <Button onClick={() => setIsAccessDrawerOpen(true)}>Ver permisos del perfil</Button>
+              </div>
+            </Card>
+          </Col>
+
+          <Col span={24}>
+            <Card 
+              title="Control de acceso" 
+              bordered 
+              style={{ borderColor: '#f0f0f0', boxShadow: 'none' }}
+              extra={<Button type="link" onClick={() => setIsAccessDrawerOpen(true)}>Ver configuración</Button>}
+            >
+              {isGlobalAccess ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <GlobalOutlined style={{ fontSize: 20, color: '#faad14' }} />
+                  <div>
+                    <Text strong style={{ color: '#faad14' }}>Acceso global</Text>
+                    <br />
+                    <Text type="secondary">El agente puede ver todos los registros permitidos por su perfil sin restricciones adicionales.</Text>
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+                    <CheckCircleOutlined style={{ fontSize: 20, color: '#faad14' }} />
+                    <div>
+                      <Text strong style={{ color: '#faad14' }}>Limitado</Text>
+                      <br />
+                      <Text type="secondary">Estas son las condiciones que limitan lo que el agente puede ver:</Text>
+                    </div>
+                  </div>
+                  
+                  {session.accessRules.allowed.length > 0 && (
+                    <div style={{ marginLeft: 32, padding: 16, background: '#fafafa', borderRadius: 8, marginBottom: 12 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                        <CheckCircleOutlined style={{ color: '#52c41a' }} />
+                        <Text strong>Reglas de acceso permitido</Text>
+                      </div>
+                      <Space wrap>
+                        {session.accessRules.allowed.map(rule => (
+                          <Tag key={rule} color="success">{rule}</Tag>
+                        ))}
+                      </Space>
+                    </div>
+                  )}
+                  
+                  {session.accessRules.restricted.length > 0 && (
+                    <div style={{ marginLeft: 32, padding: 16, background: '#fafafa', borderRadius: 8 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                        <StopOutlined style={{ color: '#ff4d4f' }} />
+                        <Text strong>Reglas de acceso restringido</Text>
+                      </div>
+                      <Space wrap>
+                        {session.accessRules.restricted.map(rule => (
+                          <Tag key={rule} color="error">{rule}</Tag>
+                        ))}
+                      </Space>
+                    </div>
+                  )}
+                </div>
+              )}
+              
+              <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid #f0f0f0' }}>
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  <ExclamationCircleOutlined style={{ marginRight: 6 }} />
+                  La visibilidad en la plataforma es la suma de las reglas de acceso asignadas.
+                </Text>
+              </div>
+            </Card>
+          </Col>
+
+          <Col span={24}>
+            <Card title="Actividad" bordered style={{ borderColor: '#f0f0f0', boxShadow: 'none' }}>
               <Tabs
                 items={[
                   {
                     key: 'activity',
                     label: 'Actividad',
-                    children: (
+                    children: session.logs.filter(l => l.type === 'action').length > 0 ? (
                       <Timeline
                         items={session.logs.filter(l => l.type === 'action').map(log => ({
                           children: (
@@ -238,6 +290,8 @@ const SupportSessionDetail: React.FC = () => {
                           )
                         }))}
                       />
+                    ) : (
+                      <Text type="secondary">No hay actividad registrada</Text>
                     )
                   },
                   {
