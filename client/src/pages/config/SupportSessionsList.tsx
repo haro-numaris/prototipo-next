@@ -67,12 +67,6 @@ const SupportSessionsList: React.FC = () => {
       key: 'createdBy',
     },
     {
-      title: 'Perfil asignado',
-      dataIndex: 'profileName',
-      key: 'profileName',
-      render: (name: string) => <Tag>{name}</Tag>
-    },
-    {
       title: 'Expira',
       dataIndex: 'expiresAt',
       key: 'expiresAt',
