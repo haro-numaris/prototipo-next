@@ -577,7 +577,7 @@ const ScopeFormPage: React.FC = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <Button type="text" onClick={() => navigate('/usuarios/alcance')}>←</Button>
           <div>
-            <Title level={5} style={{ margin: 0 }}>{isEditMode ? 'Editar Control de Acceso' : 'Crear Control de Acceso'}</Title>
+            <Title level={5} style={{ margin: 0 }}>{isEditMode ? 'Editar regla de acceso' : 'Nueva regla de acceso'}</Title>
             {strategy && (
               <Text type="secondary" style={{ fontSize: 13 }}>
                 {strategy === 'inclusion' ? 'Acceso permitido' : 'Acceso restringido'}
