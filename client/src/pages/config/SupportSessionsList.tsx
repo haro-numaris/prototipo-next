@@ -1,6 +1,6 @@
-import React from 'react';
-import { Typography, Button, Table, Tag, Space } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import React, { useState } from 'react';
+import { Typography, Button, Table, Tag, Space, Input } from 'antd';
+import { PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { useSupportSessionsStore, SessionStatus } from '../../lib/supportSessionsStore';
@@ -18,6 +18,14 @@ const statusConfig: Record<SessionStatus, { label: string; color: string }> = {
 const SupportSessionsList: React.FC = () => {
   const navigate = useNavigate();
   const sessions = useSupportSessionsStore((state) => state.sessions);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const filteredSessions = sessions.filter(session => 
+    session.sessionCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    session.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    session.createdBy.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (session.attendedBy?.toLowerCase().includes(searchTerm.toLowerCase()))
+  );
 
   const columns = [
     {
@@ -99,11 +107,21 @@ const SupportSessionsList: React.FC = () => {
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader 
           title="Sesiones de soporte" 
-          primaryAction={{
-            label: 'Nueva sesión de soporte',
-            onClick: () => navigate('/usuarios/soporte/nueva'),
-            icon: <PlusOutlined />
-          }}
+          extraAction={
+            <Space>
+              <Input
+                placeholder="Buscar sesiones..."
+                prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                style={{ width: 240 }}
+                allowClear
+              />
+              <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/usuarios/soporte/nueva')}>
+                Nueva sesión de soporte
+              </Button>
+            </Space>
+          }
         />
       </div>
       
@@ -112,7 +130,7 @@ const SupportSessionsList: React.FC = () => {
           <Table 
             className="module-table"
             columns={columns}
-            dataSource={sessions}
+            dataSource={filteredSessions}
             rowKey="id"
             pagination={false}
           />
