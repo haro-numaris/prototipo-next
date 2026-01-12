@@ -1,0 +1,148 @@
+Necesito agregar NUEVA funcionalidad al prototipo existente (React + TypeScript + Ant Design) del módulo Usuarios. Ya existen: Usuarios, Perfiles y Control de acceso (reglas de acceso). Falta implementar “Sesiones de soporte”.
+
+OBJETIVO
+Implementar el módulo “Sesiones de soporte” para que un Administrador pueda solicitar soporte a Numaris creando una sesión temporal. En la sesión, el admin define:
+1) Perfil que tendrá el agente de soporte durante esa sesión
+2) Control de acceso del agente (reglas de acceso: permitido/restringido + tags/registros por módulo)
+3) Duración/expiración
+4) Motivo
+El admin NO puede definir el mail/identidad del agente que atiende; la sesión la “toma” un agente de soporte y se registra quién fue.
+
+NAVEGACIÓN (REQUERIDO)
+- En el sidebar del módulo Usuarios (subnav del módulo), agregar un grupo “Avanzado” y dentro:
+  - “Sesiones de soporte”
+- Sidebar del módulo Usuarios queda así:
+  - Usuarios
+  - Perfiles
+  - Control de acceso
+  - Avanzado
+    - Sesiones de soporte
+
+ACCESO DESDE HEADER (REQUERIDO)
+- En el icono de ayuda (?) del header global, agregar opción “Solicitar soporte”.
+- Al click, abrir un Modal:
+  - Si NO hay sesión activa: botón “Crear sesión de soporte”.
+  - Si hay sesión activa: mostrar resumen + acciones “Ver sesión”, “Extender”, “Terminar”.
+
+PÁGINAS A CREAR
+1) /usuarios/soporte (Listado de sesiones de soporte)
+2) /usuarios/soporte/nueva (Wizard de creación)
+3) /usuarios/soporte/:id (Detalle de sesión)
+
+LISTADO DE SESIONES (/usuarios/soporte)
+- Tabla estilo consistente con Unidades:
+  Columnas sugeridas:
+  - Estado (Solicitada / Activa / Finalizada / Expirada / Cancelada)
+  - Motivo (título + descripción corta)
+  - Creada por
+  - Perfil asignado (tag)
+  - Expira (fecha/hora)
+  - Atendida por (vacío si no asignada)
+  - Acciones (Ver detalle)
+- Filtros:
+  - Estado
+  - “Activas”
+- Botón primario: “Nueva sesión de soporte”
+
+WIZARD “NUEVA SESIÓN” (/usuarios/soporte/nueva)
+Usar Steps de Ant Design. Pasos:
+
+Paso 1: Motivo
+- Select “Categoría” (Incidencia / Configuración / Datos / Reportes / Otro)
+- TextArea “Descripción” (required)
+- Campo opcional: “Referencia/Ticket”
+
+Paso 2: Perfil del agente (capabilities)
+- Select de perfiles disponibles (usar el catálogo existente de Perfiles)
+- Guardrail recomendado:
+  - Bloquear “Administrador” para sesiones de soporte (no seleccionable) o mostrar Alert warning + confirmación extra.
+- Texto ayuda:
+  “Define qué puede hacer el agente durante la sesión.”
+
+Paso 3: Control de acceso del agente (visibilidad)
+- Reutilizar el componente existente del wizard/control de acceso (reglas de acceso permitido/restringido + tags/registros por módulo)
+- La selección queda guardada dentro de la sesión.
+- Nota: el admin no define “email del agente”, solo el alcance.
+
+Paso 4: Duración
+- Presets: 2h, 4h, 8h, 24h + “Personalizado”
+- DateTimePicker “Expira el”
+- Texto:
+  “Al expirar, el acceso se revoca automáticamente.”
+
+Paso 5: Resumen y Crear
+- Mostrar:
+  - Motivo
+  - Perfil del agente
+  - Resumen de control de acceso (estado global/delimitado, módulos activos, conteos)
+  - Expiración
+- CTA: “Crear sesión”
+- Al crear: redirigir a detalle de sesión
+
+DETALLE DE SESIÓN (/usuarios/soporte/:id)
+Layout 2 columnas (como otras pantallas):
+Columna izquierda:
+- Card “Resumen”:
+  - Estado (badge)
+  - Motivo
+  - Creada por
+  - Perfil asignado
+  - Control de acceso (resumen + link “Ver configuración” que abre drawer read-only)
+  - Expira el
+  - Atendida por (si aplica)
+- Acciones:
+  - “Terminar sesión” (danger)
+  - “Extender tiempo” (abre modal para cambiar expiresAt)
+  - “Solicitar de nuevo” (crea una nueva sesión clonando motivo/perfil/control)
+Columna derecha:
+- Tabs:
+  1) “Actividad” (logs de acciones del agente)
+  2) “Cambios” (diffs / lista de cambios) — mock
+  3) “Eventos de sesión” (creada, asignada, extendida, finalizada)
+
+SIMULACIÓN (MOCK) DE ATENCIÓN POR SOPORTE
+Como no hay backend, agregar un botón en el detalle (solo para demo):
+- “Marcar como atendida”:
+  - set status = “Activa”
+  - set attendedBy = “Agente Numaris #12” (string)
+  - set startedAt = now
+Agregar también:
+- Auto-expirar si now > expiresAt:
+  - status = “Expirada”
+  - deshabilitar acciones excepto “Solicitar de nuevo”
+
+AUDITORÍA / LOGS (MOCK)
+Guardar en session.logs[] eventos como:
+- created
+- assigned
+- extended
+- ended
+- expired
+y acciones mock:
+- “Vio Unidades”
+- “Editó Regla X”
+- “Ejecutó comando Y”
+En “Cambios”, mostrar lista mock con “antes/después” simple (texto), no necesita lógica real.
+
+INTEGRACIÓN CON “USUARIOS TEMPORALES”
+- NO crear un usuario visible en el listado general de usuarios en este prototipo (para evitar ensuciar).
+- La sesión representa el acceso temporal.
+- En el detalle, solo mostrar “Atendida por: Agente Numaris #..” cuando se asigne.
+
+REGLAS IMPORTANTES
+- Solo Admin puede crear/terminar/extender sesiones (en prototipo simular con un flag isAdmin=true).
+- Si no hay control de acceso configurado (global), mostrar Alert warning en el resumen:
+  “Esta sesión otorgará acceso global. Recomendamos delimitar el acceso.”
+- Terminar sesión:
+  - status = Finalizada
+  - endedAt = now
+  - registrar log event
+- Extender:
+  - actualizar expiresAt
+  - registrar log event
+
+ENTREGABLE
+- Agregar navegación “Sesiones de soporte” en el sidebar del módulo Usuarios bajo “Avanzado”.
+- Crear las 3 rutas/páginas: listado, wizard nueva sesión, detalle.
+- Agregar modal en icono de ayuda del header para “Solicitar soporte” + acciones rápidas si existe sesión activa.
+- Mantener estilo visual consistente con el resto del prototipo (como Unidades/Usuarios).

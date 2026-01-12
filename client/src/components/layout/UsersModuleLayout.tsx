@@ -33,12 +33,10 @@ const UsersModuleLayout: React.FC = () => {
     },
     {
       key: 'group-advanced',
-      label: 'Avanzados',
+      label: 'Avanzado',
       type: 'group',
       children: [
-        { key: '/config/commands', label: 'Comandos', onClick: () => {} },
-        { key: '/config/sensors', label: 'Sensores', onClick: () => {} },
-        { key: '/config/geocoding', label: 'Geocoding', onClick: () => {} },
+        { key: '/usuarios/soporte', label: 'Sesiones de soporte', onClick: () => navigate('/usuarios/soporte') },
       ]
     }
   ];
@@ -76,6 +74,8 @@ const UsersModuleLayout: React.FC = () => {
   // Path: /usuarios/alcance/:id
   const isScopeDetail = pathParts.length === 3 && pathParts[0] === 'usuarios' && pathParts[1] === 'alcance' &&
                         !['new'].includes(pathParts[2]);
+
+  const isSupportPage = pathParts.length >= 2 && pathParts[0] === 'usuarios' && pathParts[1] === 'soporte';
 
   // Check if we are in Organization Settings View
   const isOrganizationSettings = location.pathname === '/usuarios/organizacion';

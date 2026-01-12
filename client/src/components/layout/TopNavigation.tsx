@@ -1,15 +1,22 @@
 import React, { useState } from 'react';
-import { Layout, Menu, Avatar, Button, Dropdown, theme, Badge } from 'antd';
+import { Layout, Menu, Avatar, Button, Dropdown, theme, Badge, Modal, Space, Tag, Typography } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { 
   UserOutlined, 
   QuestionCircleOutlined, 
   SettingOutlined,
   BellOutlined,
+  CustomerServiceOutlined,
+  ClockCircleOutlined,
+  EyeOutlined,
+  StopOutlined,
+  PlusOutlined
 } from '@ant-design/icons';
 import logoImage from '@assets/image_1767136106168.png';
+import { useSupportSessionsStore } from '../../lib/supportSessionsStore';
 
 const { Header } = Layout;
+const { Text } = Typography;
 
 const TopNavigation: React.FC = () => {
   const navigate = useNavigate();
@@ -17,6 +24,10 @@ const TopNavigation: React.FC = () => {
   const {
     token: { colorBgContainer },
   } = theme.useToken();
+  
+  const [isSupportModalOpen, setIsSupportModalOpen] = useState(false);
+  const activeSession = useSupportSessionsStore((state) => state.getActiveSession());
+  const { updateSession, addLog } = useSupportSessionsStore();
 
   // Top Menu Items (Text only, no icons as per image)
   const allTopMenuItems = [
@@ -88,7 +99,24 @@ const TopNavigation: React.FC = () => {
 
         {/* Far Right: Icons */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Button type="text" icon={<QuestionCircleOutlined style={{ fontSize: 18, color: '#595959' }} />} />
+          <Dropdown
+            menu={{
+              items: [
+                {
+                  key: 'support',
+                  label: 'Solicitar soporte',
+                  icon: <CustomerServiceOutlined />,
+                  onClick: () => setIsSupportModalOpen(true)
+                },
+                { type: 'divider' },
+                { key: 'docs', label: 'Documentación' },
+                { key: 'contact', label: 'Contactar ventas' },
+              ]
+            }}
+            trigger={['click']}
+          >
+            <Button type="text" icon={<QuestionCircleOutlined style={{ fontSize: 18, color: '#595959' }} />} />
+          </Dropdown>
           <Button type="text" icon={<SettingOutlined style={{ fontSize: 18, color: '#595959' }} />} />
           <Button type="text" icon={<BellOutlined style={{ fontSize: 18, color: '#595959' }} />} />
           <div style={{ marginLeft: 8 }}>
@@ -97,13 +125,80 @@ const TopNavigation: React.FC = () => {
                 icon={<UserOutlined />} 
                 style={{ 
                   cursor: 'pointer', 
-                  backgroundColor: '#d9d9d9', // Light grey bg as per image
+                  backgroundColor: '#d9d9d9',
                   color: '#fff' 
                 }} 
               />
             </Badge>
           </div>
         </div>
+
+        <Modal
+          title={<Space><CustomerServiceOutlined /> Soporte</Space>}
+          open={isSupportModalOpen}
+          onCancel={() => setIsSupportModalOpen(false)}
+          footer={null}
+          width={450}
+        >
+          {activeSession ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div style={{ padding: 16, background: '#fafafa', borderRadius: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                  <Text strong>Sesión #{activeSession.id}</Text>
+                  <Tag color={activeSession.status === 'active' ? 'green' : 'blue'}>
+                    {activeSession.status === 'active' ? 'Activa' : 'Solicitada'}
+                  </Tag>
+                </div>
+                <Text type="secondary" style={{ display: 'block', fontSize: 13 }}>{activeSession.category}</Text>
+                <Text style={{ fontSize: 13 }}>{activeSession.description.substring(0, 80)}...</Text>
+                <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <ClockCircleOutlined style={{ color: '#8c8c8c' }} />
+                  <Text type="secondary" style={{ fontSize: 12 }}>
+                    Expira: {new Date(activeSession.expiresAt).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })} {new Date(activeSession.expiresAt).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
+                  </Text>
+                </div>
+              </div>
+              
+              <Space style={{ justifyContent: 'flex-end' }}>
+                <Button 
+                  icon={<EyeOutlined />}
+                  onClick={() => {
+                    setIsSupportModalOpen(false);
+                    navigate(`/usuarios/soporte/${activeSession.id}`);
+                  }}
+                >
+                  Ver sesión
+                </Button>
+                <Button 
+                  danger 
+                  icon={<StopOutlined />}
+                  onClick={() => {
+                    updateSession(activeSession.id, { status: 'ended', endedAt: new Date().toISOString() });
+                    addLog(activeSession.id, { type: 'ended', message: 'Sesión finalizada por el administrador', user: 'Carlos Mendoza' });
+                    setIsSupportModalOpen(false);
+                  }}
+                >
+                  Terminar
+                </Button>
+              </Space>
+            </div>
+          ) : (
+            <div style={{ textAlign: 'center', padding: '20px 0' }}>
+              <CustomerServiceOutlined style={{ fontSize: 48, color: '#d9d9d9', marginBottom: 16 }} />
+              <Text style={{ display: 'block', marginBottom: 16 }}>No hay sesiones de soporte activas</Text>
+              <Button 
+                type="primary" 
+                icon={<PlusOutlined />}
+                onClick={() => {
+                  setIsSupportModalOpen(false);
+                  navigate('/usuarios/soporte/nueva');
+                }}
+              >
+                Crear sesión de soporte
+              </Button>
+            </div>
+          )}
+        </Modal>
       </Header>
   );
 };

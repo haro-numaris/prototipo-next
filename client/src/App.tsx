@@ -15,7 +15,10 @@ import UserInvite from '@/pages/config/UserInvite';
 import VisibilityScope from '@/pages/config/VisibilityScope';
 import ScopeFormPage from '@/pages/config/ScopeFormPage';
 import ScopeDetail from '@/pages/config/ScopeDetail';
-import ReportsList from '@/pages/reports/ReportsList'; // Import new page
+import SupportSessionsList from '@/pages/config/SupportSessionsList';
+import SupportSessionNew from '@/pages/config/SupportSessionNew';
+import SupportSessionDetail from '@/pages/config/SupportSessionDetail';
+import ReportsList from '@/pages/reports/ReportsList';
 import OrganizationSettings from '@/pages/config/OrganizationSettings';
 import NotFound from "@/pages/not-found";
 import { Toaster } from "@/components/ui/toaster";
@@ -73,6 +76,11 @@ function App() {
              <Route path="alcance/new" element={<ScopeFormPage />} />
              <Route path="alcance/:id" element={<ScopeDetail />} />
              <Route path="alcance/:id/editar" element={<ScopeFormPage />} />
+             
+             {/* Support Sessions */}
+             <Route path="soporte" element={<SupportSessionsList />} />
+             <Route path="soporte/nueva" element={<SupportSessionNew />} />
+             <Route path="soporte/:id" element={<SupportSessionDetail />} />
              
              {/* Organization Settings */}
              <Route path="organizacion" element={<OrganizationSettings />} />

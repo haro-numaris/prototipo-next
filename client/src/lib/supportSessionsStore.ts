@@ -1,0 +1,200 @@
+import { create } from 'zustand';
+
+export type SessionStatus = 'requested' | 'active' | 'ended' | 'expired' | 'cancelled';
+
+export interface SessionLog {
+  id: string;
+  type: 'created' | 'assigned' | 'extended' | 'ended' | 'expired' | 'action';
+  message: string;
+  timestamp: string;
+  user?: string;
+}
+
+export interface SessionChange {
+  id: string;
+  entity: string;
+  field: string;
+  before: string;
+  after: string;
+  timestamp: string;
+}
+
+export interface SupportSession {
+  id: string;
+  status: SessionStatus;
+  category: string;
+  description: string;
+  reference?: string;
+  profileId: string;
+  profileName: string;
+  accessRules: {
+    allowed: string[];
+    restricted: string[];
+  };
+  createdBy: string;
+  createdAt: string;
+  expiresAt: string;
+  attendedBy?: string;
+  startedAt?: string;
+  endedAt?: string;
+  logs: SessionLog[];
+  changes: SessionChange[];
+}
+
+interface SupportSessionsStore {
+  sessions: SupportSession[];
+  addSession: (session: Omit<SupportSession, 'id' | 'createdAt' | 'logs' | 'changes'>) => string;
+  updateSession: (id: string, data: Partial<SupportSession>) => void;
+  addLog: (sessionId: string, log: Omit<SessionLog, 'id' | 'timestamp'>) => void;
+  getActiveSession: () => SupportSession | undefined;
+}
+
+const MOCK_SESSIONS: SupportSession[] = [
+  {
+    id: '1',
+    status: 'active',
+    category: 'Incidencia',
+    description: 'Problema con la sincronización de dispositivos GPS en la flota norte.',
+    reference: 'TKT-2024-0891',
+    profileId: '2',
+    profileName: 'Operador',
+    accessRules: {
+      allowed: ['Zona Norte', 'Flota Premium'],
+      restricted: []
+    },
+    createdBy: 'Carlos Mendoza',
+    createdAt: '2026-01-12T06:30:00Z',
+    expiresAt: '2026-01-12T14:30:00Z',
+    attendedBy: 'Agente Numaris #12',
+    startedAt: '2026-01-12T06:45:00Z',
+    logs: [
+      { id: '1', type: 'created', message: 'Sesión de soporte creada', timestamp: '2026-01-12T06:30:00Z', user: 'Carlos Mendoza' },
+      { id: '2', type: 'assigned', message: 'Sesión asignada a Agente Numaris #12', timestamp: '2026-01-12T06:45:00Z' },
+      { id: '3', type: 'action', message: 'Vio listado de Unidades', timestamp: '2026-01-12T06:50:00Z', user: 'Agente Numaris #12' },
+      { id: '4', type: 'action', message: 'Editó configuración de Camión 001', timestamp: '2026-01-12T07:05:00Z', user: 'Agente Numaris #12' },
+    ],
+    changes: [
+      { id: '1', entity: 'Unidad: Camión 001', field: 'intervalo_reporte', before: '60s', after: '30s', timestamp: '2026-01-12T07:05:00Z' },
+      { id: '2', entity: 'Dispositivo: GPS-001', field: 'modo', before: 'eco', after: 'normal', timestamp: '2026-01-12T07:10:00Z' },
+    ]
+  },
+  {
+    id: '2',
+    status: 'ended',
+    category: 'Configuración',
+    description: 'Ayuda para configurar nuevas geocercas en zona sur.',
+    profileId: '2',
+    profileName: 'Operador',
+    accessRules: {
+      allowed: [],
+      restricted: ['Sin Ventas']
+    },
+    createdBy: 'María García',
+    createdAt: '2026-01-10T10:00:00Z',
+    expiresAt: '2026-01-10T18:00:00Z',
+    attendedBy: 'Agente Numaris #8',
+    startedAt: '2026-01-10T10:30:00Z',
+    endedAt: '2026-01-10T15:45:00Z',
+    logs: [
+      { id: '1', type: 'created', message: 'Sesión de soporte creada', timestamp: '2026-01-10T10:00:00Z', user: 'María García' },
+      { id: '2', type: 'assigned', message: 'Sesión asignada a Agente Numaris #8', timestamp: '2026-01-10T10:30:00Z' },
+      { id: '3', type: 'ended', message: 'Sesión finalizada por el administrador', timestamp: '2026-01-10T15:45:00Z', user: 'María García' },
+    ],
+    changes: []
+  },
+  {
+    id: '3',
+    status: 'requested',
+    category: 'Reportes',
+    description: 'Necesito ayuda para generar reporte personalizado de consumo de combustible.',
+    reference: 'TKT-2024-0905',
+    profileId: '3',
+    profileName: 'Visualizador',
+    accessRules: {
+      allowed: ['Zona Norte'],
+      restricted: []
+    },
+    createdBy: 'Juan Pérez',
+    createdAt: '2026-01-12T07:00:00Z',
+    expiresAt: '2026-01-12T15:00:00Z',
+    logs: [
+      { id: '1', type: 'created', message: 'Sesión de soporte creada', timestamp: '2026-01-12T07:00:00Z', user: 'Juan Pérez' },
+    ],
+    changes: []
+  },
+  {
+    id: '4',
+    status: 'expired',
+    category: 'Datos',
+    description: 'Revisión de datos históricos de telemetría.',
+    profileId: '2',
+    profileName: 'Operador',
+    accessRules: {
+      allowed: [],
+      restricted: []
+    },
+    createdBy: 'Carlos Mendoza',
+    createdAt: '2026-01-08T09:00:00Z',
+    expiresAt: '2026-01-08T13:00:00Z',
+    logs: [
+      { id: '1', type: 'created', message: 'Sesión de soporte creada', timestamp: '2026-01-08T09:00:00Z', user: 'Carlos Mendoza' },
+      { id: '2', type: 'expired', message: 'Sesión expirada automáticamente', timestamp: '2026-01-08T13:00:00Z' },
+    ],
+    changes: []
+  }
+];
+
+export const useSupportSessionsStore = create<SupportSessionsStore>((set, get) => ({
+  sessions: MOCK_SESSIONS,
+  
+  addSession: (sessionData) => {
+    const id = String(Date.now());
+    const newSession: SupportSession = {
+      ...sessionData,
+      id,
+      createdAt: new Date().toISOString(),
+      logs: [
+        {
+          id: '1',
+          type: 'created',
+          message: 'Sesión de soporte creada',
+          timestamp: new Date().toISOString(),
+          user: sessionData.createdBy
+        }
+      ],
+      changes: []
+    };
+    set((state) => ({
+      sessions: [newSession, ...state.sessions]
+    }));
+    return id;
+  },
+  
+  updateSession: (id, data) => {
+    set((state) => ({
+      sessions: state.sessions.map(s => s.id === id ? { ...s, ...data } : s)
+    }));
+  },
+  
+  addLog: (sessionId, logData) => {
+    set((state) => ({
+      sessions: state.sessions.map(s => {
+        if (s.id === sessionId) {
+          return {
+            ...s,
+            logs: [...s.logs, {
+              ...logData,
+              id: String(s.logs.length + 1),
+              timestamp: new Date().toISOString()
+            }]
+          };
+        }
+        return s;
+      })
+    }));
+  },
+  
+  getActiveSession: () => {
+    return get().sessions.find(s => s.status === 'active' || s.status === 'requested');
+  }
+}));
