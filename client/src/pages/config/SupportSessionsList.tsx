@@ -1,6 +1,6 @@
 import React from 'react';
 import { Typography, Button, Table, Tag, Space } from 'antd';
-import { PlusOutlined, EyeOutlined } from '@ant-design/icons';
+import { PlusOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { useSupportSessionsStore, SessionStatus } from '../../lib/supportSessionsStore';
@@ -83,20 +83,6 @@ const SupportSessionsList: React.FC = () => {
       dataIndex: 'attendedBy',
       key: 'attendedBy',
       render: (name: string | undefined) => name || <Text type="secondary">—</Text>
-    },
-    {
-      title: '',
-      key: 'actions',
-      width: 100,
-      render: (_: any, record: any) => (
-        <Button 
-          type="text" 
-          icon={<EyeOutlined />}
-          onClick={() => navigate(`/usuarios/soporte/${record.id}`)}
-        >
-          Ver
-        </Button>
-      )
     }
   ];
 
