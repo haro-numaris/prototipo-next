@@ -66,14 +66,13 @@ const SupportSessionNew: React.FC = () => {
     switch (currentStep) {
       case 0: return category && description.trim().length > 0;
       case 1: return selectedProfileId && !isAdminProfile;
-      case 2: return true;
-      case 3: return durationPreset || customExpiry;
+      case 2: return durationPreset || customExpiry;
       default: return true;
     }
   };
 
   const handleNext = () => {
-    if (currentStep < 4) {
+    if (currentStep < 3) {
       setCurrentStep(currentStep + 1);
     }
   };
@@ -157,126 +156,123 @@ const SupportSessionNew: React.FC = () => {
       )
     },
     {
-      title: 'Perfil del agente',
-      content: (
-        <div style={{ maxWidth: 600, margin: '0 auto' }}>
-          <Card bordered style={{ borderColor: '#f0f0f0' }}>
-            <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
-              Define qué puede hacer el agente durante la sesión.
-            </Text>
-            
-            <Select
-              style={{ width: '100%' }}
-              placeholder="Seleccionar perfil..."
-              value={selectedProfileId || undefined}
-              onChange={setSelectedProfileId}
-            >
-              {profiles.map(profile => (
-                <Select.Option 
-                  key={profile.id} 
-                  value={profile.id}
-                  disabled={profile.name === 'Administrador'}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span>{profile.name}</span>
-                    {profile.name === 'Administrador' && (
-                      <Tag color="error" style={{ marginLeft: 8 }}>No disponible</Tag>
-                    )}
-                  </div>
-                </Select.Option>
-              ))}
-            </Select>
-            
-            {isAdminProfile && (
-              <Alert
-                type="error"
-                showIcon
-                style={{ marginTop: 16 }}
-                message="El perfil Administrador no está disponible para sesiones de soporte."
-              />
-            )}
-            
-            {selectedProfile && !isAdminProfile && (
-              <div style={{ marginTop: 16, padding: 16, background: '#fafafa', borderRadius: 8 }}>
-                <Text strong>{selectedProfile.name}</Text>
-                <Paragraph type="secondary" style={{ margin: '4px 0 0 0', fontSize: 13 }}>
-                  {selectedProfile.description}
-                </Paragraph>
-              </div>
-            )}
-          </Card>
-        </div>
-      )
-    },
-    {
-      title: 'Control de acceso',
+      title: 'Permiso y acceso',
       content: (
         <div style={{ maxWidth: 700, margin: '0 auto' }}>
           <Card bordered style={{ borderColor: '#f0f0f0' }}>
-            <Text type="secondary" style={{ display: 'block', marginBottom: 20 }}>
-              Define qué puede ver el agente durante la sesión. Si no configuras reglas, tendrá acceso global.
-            </Text>
-            
-            <Row gutter={24}>
-              <Col span={12}>
-                <div style={{ marginBottom: 16 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                    <CheckCircleOutlined style={{ color: '#52c41a' }} />
-                    <Text strong>Reglas de acceso permitido</Text>
-                  </div>
-                  <Select
-                    mode="multiple"
-                    style={{ width: '100%' }}
-                    placeholder="Seleccionar reglas..."
-                    value={allowedRules}
-                    onChange={setAllowedRules}
+            <div style={{ marginBottom: 24 }}>
+              <Title level={5} style={{ marginTop: 0, marginBottom: 8 }}>Perfil del agente</Title>
+              <Text type="secondary" style={{ display: 'block', marginBottom: 12 }}>
+                Define qué puede hacer el agente durante la sesión.
+              </Text>
+              
+              <Select
+                style={{ width: '100%' }}
+                placeholder="Seleccionar perfil..."
+                value={selectedProfileId || undefined}
+                onChange={setSelectedProfileId}
+              >
+                {profiles.map(profile => (
+                  <Select.Option 
+                    key={profile.id} 
+                    value={profile.id}
+                    disabled={profile.name === 'Administrador'}
                   >
-                    {allowedScopes.map(scope => (
-                      <Select.Option key={scope.id} value={scope.name}>
-                        <Space>
-                          <span style={{ width: 10, height: 10, borderRadius: 2, background: scope.color, display: 'inline-block' }} />
-                          {scope.name}
-                        </Space>
-                      </Select.Option>
-                    ))}
-                  </Select>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span>{profile.name}</span>
+                      {profile.name === 'Administrador' && (
+                        <Tag color="error" style={{ marginLeft: 8 }}>No disponible</Tag>
+                      )}
+                    </div>
+                  </Select.Option>
+                ))}
+              </Select>
+              
+              {isAdminProfile && (
+                <Alert
+                  type="error"
+                  showIcon
+                  style={{ marginTop: 12 }}
+                  message="El perfil Administrador no está disponible para sesiones de soporte."
+                />
+              )}
+              
+              {selectedProfile && !isAdminProfile && (
+                <div style={{ marginTop: 12, padding: 12, background: '#fafafa', borderRadius: 8 }}>
+                  <Text strong>{selectedProfile.name}</Text>
+                  <Paragraph type="secondary" style={{ margin: '4px 0 0 0', fontSize: 13 }}>
+                    {selectedProfile.description}
+                  </Paragraph>
                 </div>
-              </Col>
-              <Col span={12}>
-                <div style={{ marginBottom: 16 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                    <StopOutlined style={{ color: '#ff4d4f' }} />
-                    <Text strong>Reglas de acceso restringido</Text>
-                  </div>
-                  <Select
-                    mode="multiple"
-                    style={{ width: '100%' }}
-                    placeholder="Seleccionar reglas..."
-                    value={restrictedRules}
-                    onChange={setRestrictedRules}
-                  >
-                    {restrictedScopes.map(scope => (
-                      <Select.Option key={scope.id} value={scope.name}>
-                        <Space>
-                          <span style={{ width: 10, height: 10, borderRadius: 2, background: scope.color, display: 'inline-block' }} />
-                          {scope.name}
-                        </Space>
-                      </Select.Option>
-                    ))}
-                  </Select>
-                </div>
-              </Col>
-            </Row>
+              )}
+            </div>
             
-            {isGlobalAccess && (
-              <Alert
-                type="warning"
-                showIcon
-                icon={<WarningOutlined />}
-                message="Esta sesión otorgará acceso global. Recomendamos delimitar el acceso."
-                style={{ marginTop: 8 }}
-              />
-            )}
+            <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: 24 }}>
+              <Title level={5} style={{ marginTop: 0, marginBottom: 8 }}>Reglas de acceso</Title>
+              <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
+                Define qué puede ver el agente. Si no configuras reglas, tendrá acceso global.
+              </Text>
+              
+              <Row gutter={24}>
+                <Col span={12}>
+                  <div style={{ marginBottom: 16 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                      <CheckCircleOutlined style={{ color: '#52c41a' }} />
+                      <Text strong>Acceso permitido</Text>
+                    </div>
+                    <Select
+                      mode="multiple"
+                      style={{ width: '100%' }}
+                      placeholder="Seleccionar reglas..."
+                      value={allowedRules}
+                      onChange={setAllowedRules}
+                    >
+                      {allowedScopes.map(scope => (
+                        <Select.Option key={scope.id} value={scope.name}>
+                          <Space>
+                            <span style={{ width: 10, height: 10, borderRadius: 2, background: scope.color, display: 'inline-block' }} />
+                            {scope.name}
+                          </Space>
+                        </Select.Option>
+                      ))}
+                    </Select>
+                  </div>
+                </Col>
+                <Col span={12}>
+                  <div style={{ marginBottom: 16 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                      <StopOutlined style={{ color: '#ff4d4f' }} />
+                      <Text strong>Acceso restringido</Text>
+                    </div>
+                    <Select
+                      mode="multiple"
+                      style={{ width: '100%' }}
+                      placeholder="Seleccionar reglas..."
+                      value={restrictedRules}
+                      onChange={setRestrictedRules}
+                    >
+                      {restrictedScopes.map(scope => (
+                        <Select.Option key={scope.id} value={scope.name}>
+                          <Space>
+                            <span style={{ width: 10, height: 10, borderRadius: 2, background: scope.color, display: 'inline-block' }} />
+                            {scope.name}
+                          </Space>
+                        </Select.Option>
+                      ))}
+                    </Select>
+                  </div>
+                </Col>
+              </Row>
+              
+              {isGlobalAccess && (
+                <Alert
+                  type="warning"
+                  showIcon
+                  icon={<WarningOutlined />}
+                  message="Esta sesión otorgará acceso global. Recomendamos delimitar el acceso."
+                />
+              )}
+            </div>
           </Card>
         </div>
       )
