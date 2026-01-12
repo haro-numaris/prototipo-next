@@ -56,7 +56,7 @@ const MOCK_SESSIONS: SupportSession[] = [
     category: 'Incidencia',
     description: 'Problema con la sincronización de dispositivos GPS en la flota norte.',
     reference: 'TKT-2024-0891',
-    profileId: '2',
+    profileId: 'sys-operator',
     profileName: 'Operador',
     accessRules: {
       allowed: ['Zona Norte', 'Flota Premium'],
@@ -83,8 +83,8 @@ const MOCK_SESSIONS: SupportSession[] = [
     status: 'ended',
     category: 'Configuración',
     description: 'Ayuda para configurar nuevas geocercas en zona sur.',
-    profileId: '2',
-    profileName: 'Operador',
+    profileId: 'sys-config',
+    profileName: 'Configurador',
     accessRules: {
       allowed: [],
       restricted: ['Sin Ventas']
@@ -108,8 +108,8 @@ const MOCK_SESSIONS: SupportSession[] = [
     category: 'Reportes',
     description: 'Necesito ayuda para generar reporte personalizado de consumo de combustible.',
     reference: 'TKT-2024-0905',
-    profileId: '3',
-    profileName: 'Visualizador',
+    profileId: 'sys-auditor',
+    profileName: 'Auditor',
     accessRules: {
       allowed: ['Zona Norte'],
       restricted: []
@@ -127,7 +127,7 @@ const MOCK_SESSIONS: SupportSession[] = [
     status: 'expired',
     category: 'Datos',
     description: 'Revisión de datos históricos de telemetría.',
-    profileId: '2',
+    profileId: 'sys-operator',
     profileName: 'Operador',
     accessRules: {
       allowed: [],
