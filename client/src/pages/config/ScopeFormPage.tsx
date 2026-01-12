@@ -594,9 +594,21 @@ const ScopeFormPage: React.FC = () => {
           titles={[`${transferModuleKey ? (MOCK_RECORDS[transferModuleKey]?.length || 0) - tempTargetKeys.length : 0} Disponibles`, `${tempTargetKeys.length} Seleccionados`]}
           targetKeys={tempTargetKeys}
           onChange={handleTransferChange}
+          onSelectChange={(sourceSelectedKeys, targetSelectedKeys) => {
+            // Auto-transfer: when selecting from source, move to target
+            if (sourceSelectedKeys.length > 0) {
+              setTempTargetKeys([...tempTargetKeys, ...sourceSelectedKeys]);
+            }
+            // When selecting from target, remove from target
+            if (targetSelectedKeys.length > 0) {
+              setTempTargetKeys(tempTargetKeys.filter(key => !targetSelectedKeys.includes(key)));
+            }
+          }}
           render={(item) => item.title}
           showSearch
-          oneWay
+          showSelectAll={false}
+          selectAllLabels={[() => null, () => null]}
+          operations={[]}
           filterOption={(inputValue, item) => item.title.toLowerCase().includes(inputValue.toLowerCase())}
           listStyle={{ width: 300, height: 350 }}
           locale={{
