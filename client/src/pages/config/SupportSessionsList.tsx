@@ -25,7 +25,11 @@ const SupportSessionsList: React.FC = () => {
       dataIndex: 'sessionCode',
       key: 'sessionCode',
       width: 120,
-      render: (code: string) => <Text strong>{code}</Text>
+      render: (code: string, record: any) => (
+        <a onClick={() => navigate(`/usuarios/soporte/${record.id}`)} style={{ fontWeight: 500 }}>
+          {code}
+        </a>
+      )
     },
     {
       title: 'Estado',
@@ -46,19 +50,13 @@ const SupportSessionsList: React.FC = () => {
     },
     {
       title: 'Motivo',
-      key: 'reason',
-      render: (_: any, record: any) => (
-        <div>
-          <a 
-            onClick={() => navigate(`/usuarios/soporte/${record.id}`)}
-            style={{ fontWeight: 600, display: 'block', color: '#1890ff', cursor: 'pointer' }}
-          >
-            {record.category}
-          </a>
-          <Text type="secondary" style={{ fontSize: 12 }} ellipsis>
-            {record.description.length > 60 ? record.description.substring(0, 60) + '...' : record.description}
-          </Text>
-        </div>
+      dataIndex: 'description',
+      key: 'description',
+      ellipsis: true,
+      render: (description: string) => (
+        <Text ellipsis style={{ maxWidth: 400 }}>
+          {description}
+        </Text>
       )
     },
     {
