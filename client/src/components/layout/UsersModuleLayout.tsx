@@ -63,7 +63,7 @@ const UsersModuleLayout: React.FC = () => {
   // Simple heuristic: if path has 3 segments and last is not known keyword
   const pathParts = location.pathname.split('/').filter(Boolean);
   const isUserDetail = pathParts.length === 2 && pathParts[0] === 'usuarios' && 
-                       !['invite', 'perfiles', 'alcance', 'organizacion'].includes(pathParts[1]);
+                       !['invite', 'perfiles', 'alcance', 'organizacion', 'soporte'].includes(pathParts[1]);
 
   // Check if we are in Profile Detail View
   // Path: /usuarios/perfiles/:id (but not /usuarios/perfiles or /usuarios/perfiles/new if exists)
@@ -75,7 +75,9 @@ const UsersModuleLayout: React.FC = () => {
   const isScopeDetail = pathParts.length === 3 && pathParts[0] === 'usuarios' && pathParts[1] === 'alcance' &&
                         !['new'].includes(pathParts[2]);
 
-  const isSupportPage = pathParts.length >= 2 && pathParts[0] === 'usuarios' && pathParts[1] === 'soporte';
+  // Support session detail: /usuarios/soporte/:id (not /usuarios/soporte or /usuarios/soporte/nueva)
+  const isSupportSessionDetail = pathParts.length === 3 && pathParts[0] === 'usuarios' && pathParts[1] === 'soporte' &&
+                                  !['nueva'].includes(pathParts[2]);
 
   // Check if we are in Organization Settings View
   const isOrganizationSettings = location.pathname === '/usuarios/organizacion';
@@ -115,6 +117,13 @@ const UsersModuleLayout: React.FC = () => {
     { key: 'risk-zone', label: 'Transferencia de Propiedad', onClick: () => scrollToSection('risk-zone') },
   ];
 
+  // Sidebar items for Support Session Detail Context
+  const supportSessionDetailSidebarItems: SidebarEntry[] = [
+    { key: 'summary', label: 'Resumen', onClick: () => {} },
+    { key: 'activity', label: 'Actividad', onClick: () => {} },
+    { key: 'changes', label: 'Cambios', onClick: () => {} },
+  ];
+
   // Choose sidebar items based on context
   let currentSidebarItems = sidebarItems;
   let currentActiveKey = activeKey;
@@ -136,6 +145,10 @@ const UsersModuleLayout: React.FC = () => {
     currentSidebarItems = organizationSidebarItems;
     currentActiveKey = 'identity'; // Default active
     sidebarTitle = 'Contenido';
+  } else if (isSupportSessionDetail) {
+    currentSidebarItems = supportSessionDetailSidebarItems;
+    currentActiveKey = 'summary';
+    sidebarTitle = 'Detalles de Sesión';
   }
 
   // Check if current page should be full width (no sidebar)
@@ -143,6 +156,7 @@ const UsersModuleLayout: React.FC = () => {
   const isFullWidthPage = location.pathname.endsWith('/invite') || 
                           location.pathname.endsWith('/new') ||
                           location.pathname.endsWith('/alcance/new') ||
+                          location.pathname.endsWith('/soporte/nueva') ||
                           location.pathname.endsWith('/edit');
 
   return (
