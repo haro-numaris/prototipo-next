@@ -397,7 +397,6 @@ const ScopeFormPage: React.FC = () => {
                       </div>
                       <Row gutter={16}>
                         <Col span={12}>
-                          <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 6 }}>Etiquetas</Text>
                           <Popover
                             trigger="click"
                             open={tagPopoverOpen[moduleKey] || false}
@@ -498,7 +497,6 @@ const ScopeFormPage: React.FC = () => {
                           </Popover>
                         </Col>
                         <Col span={12}>
-                          <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 6 }}>{mod.label} específicos</Text>
                           <div 
                             onClick={() => openTransferModal(moduleKey)}
                             style={{ 
