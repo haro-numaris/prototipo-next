@@ -207,7 +207,7 @@ const SupportSessionNew: React.FC = () => {
 
             <Card 
               title="Información de la sesión" 
-              bordered={false}
+              bordered
               style={{ borderRadius: 8, boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}
             >
               {sessionType === 'specific' && (
@@ -269,7 +269,7 @@ const SupportSessionNew: React.FC = () => {
 
             <Card 
               title="Configuración de Expiración" 
-              bordered={false}
+              bordered
               style={{ borderRadius: 8, boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}
             >
               <div style={{ marginBottom: 24 }}>
@@ -349,7 +349,7 @@ const SupportSessionNew: React.FC = () => {
 
             <Card 
               title="Permisos y Acceso" 
-              bordered={false}
+              bordered
               style={{ borderRadius: 8, boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}
             >
               <div style={{ marginBottom: 24 }}>
