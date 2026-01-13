@@ -62,6 +62,7 @@ const SupportSessionNew: React.FC = () => {
   const [durationPreset, setDurationPreset] = useState<number | null>(4);
   const [customExpiry, setCustomExpiry] = useState<dayjs.Dayjs | null>(null);
   const [startTime, setStartTime] = useState<dayjs.Dayjs>(dayjs());
+  const [startType, setStartType] = useState<'on_accept' | 'specific'>('on_accept');
   
   const [sessionType, setSessionType] = useState<'open' | 'specific'>('open');
   const [specificEmail, setSpecificEmail] = useState('');
@@ -72,7 +73,7 @@ const SupportSessionNew: React.FC = () => {
   const getExpiryDate = () => {
     if (customExpiry) return customExpiry.toDate();
     if (durationPreset) {
-      const baseDate = startTime.toDate();
+      const baseDate = startType === 'specific' ? startTime.toDate() : new Date();
       baseDate.setHours(baseDate.getHours() + durationPreset);
       return baseDate;
     }
@@ -274,22 +275,35 @@ const SupportSessionNew: React.FC = () => {
             >
               <div style={{ marginBottom: 24 }}>
                 <Text type="secondary" style={{ display: 'block', marginBottom: 12 }}>
-                  Selecciona cuánto tiempo durará la sesión. Al expirar, el acceso se revoca automáticamente.
+                  Selecciona cuándo inicia y cuánto tiempo durará la sesión. Al expirar, el acceso se revoca automáticamente.
                 </Text>
 
                 <Row gutter={16} style={{ marginBottom: 16 }}>
                   <Col span={12}>
                     <Text style={{ display: 'block', marginBottom: 8 }}>Inicio de sesión</Text>
-                    <DatePicker 
-                      showTime 
-                      style={{ width: '100%' }} 
-                      value={startTime}
-                      onChange={(date) => {
-                        if (date) setStartTime(date);
-                      }}
-                      format="DD/MM/YYYY HH:mm"
+                    <Select
+                      style={{ width: '100%', marginBottom: 8 }}
+                      value={startType}
+                      onChange={setStartType}
                       size="large"
+                      options={[
+                        { value: 'on_accept', label: 'A partir de que sea aceptada por el agente' },
+                        { value: 'specific', label: 'Fecha y hora específica' }
+                      ]}
                     />
+                    
+                    {startType === 'specific' && (
+                      <DatePicker 
+                        showTime 
+                        style={{ width: '100%' }} 
+                        value={startTime}
+                        onChange={(date) => {
+                          if (date) setStartTime(date);
+                        }}
+                        format="DD/MM/YYYY HH:mm"
+                        size="large"
+                      />
+                    )}
                   </Col>
                   <Col span={12}>
                     <Text style={{ display: 'block', marginBottom: 8 }}>Duración de la sesión</Text>
@@ -340,7 +354,10 @@ const SupportSessionNew: React.FC = () => {
                   <div>
                     <Text strong style={{ fontSize: 13, color: '#135200' }}>Expiración programada</Text>
                     <Text style={{ display: 'block', fontSize: 13, marginTop: 4 }}>
-                      {getExpiryDate().toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' })} a las {getExpiryDate().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
+                      {startType === 'on_accept' 
+                        ? `La sesión expirará ${durationPreset} horas después de ser aceptada.`
+                        : `${getExpiryDate().toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' })} a las ${getExpiryDate().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}`
+                      }
                     </Text>
                   </div>
                 </div>
