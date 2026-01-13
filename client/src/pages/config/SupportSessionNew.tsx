@@ -4,7 +4,7 @@ import {
 } from 'antd';
 import { 
   CheckCircleOutlined, StopOutlined, WarningOutlined, ClockCircleOutlined,
-  InfoCircleOutlined
+  InfoCircleOutlined, TeamOutlined, UserOutlined
 } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -62,6 +62,9 @@ const SupportSessionNew: React.FC = () => {
   const [durationPreset, setDurationPreset] = useState<number | null>(4);
   const [customExpiry, setCustomExpiry] = useState<dayjs.Dayjs | null>(null);
   const [startTime, setStartTime] = useState<dayjs.Dayjs>(dayjs());
+  
+  const [sessionType, setSessionType] = useState<'open' | 'specific'>('open');
+  const [specificEmail, setSpecificEmail] = useState('');
 
   const selectedProfile = profiles.find(p => p.id === selectedProfileId);
   const isAdminProfile = selectedProfile?.name === 'Administrador';
@@ -83,6 +86,11 @@ const SupportSessionNew: React.FC = () => {
   const handleCreate = () => {
     if (!category || description.trim().length === 0) {
       message.error('Por favor completa los campos obligatorios (Categoría y Descripción)');
+      return;
+    }
+
+    if (sessionType === 'specific' && !specificEmail.trim()) {
+      message.error('Debes especificar el email del agente');
       return;
     }
 
@@ -145,11 +153,81 @@ const SupportSessionNew: React.FC = () => {
       <div style={{ flex: 1, overflow: 'auto', padding: 24 }}>
         <div style={{ maxWidth: '98%', margin: '0 auto' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            
+            {/* Tipo de sesión */}
+            <div>
+              <Text style={{ display: 'block', marginBottom: 12 }}>
+                <span style={{ color: '#ff4d4f' }}>*</span> Tipo de sesión
+              </Text>
+              <Row gutter={16}>
+                <Col span={12}>
+                  <div 
+                    onClick={() => setSessionType('open')}
+                    style={{ 
+                      padding: 20,
+                      border: sessionType === 'open' ? '2px solid #1890ff' : '1px solid #d9d9d9',
+                      borderRadius: 8,
+                      cursor: 'pointer',
+                      background: sessionType === 'open' ? '#e6f7ff' : '#fff',
+                      transition: 'all 0.2s'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                      <TeamOutlined style={{ fontSize: 20, color: '#1890ff' }} />
+                      <Text strong style={{ fontSize: 15 }}>Sesión de soporte abierta</Text>
+                    </div>
+                    <Text type="secondary" style={{ fontSize: 13 }}>
+                      El equipo de soporte tomará tu solicitud y serás atendido por el primer agente de soporte disponible.
+                    </Text>
+                  </div>
+                </Col>
+                <Col span={12}>
+                  <div 
+                    onClick={() => setSessionType('specific')}
+                    style={{ 
+                      padding: 20,
+                      border: sessionType === 'specific' ? '2px solid #1890ff' : '1px solid #d9d9d9',
+                      borderRadius: 8,
+                      cursor: 'pointer',
+                      background: sessionType === 'specific' ? '#e6f7ff' : '#fff',
+                      transition: 'all 0.2s'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                      <UserOutlined style={{ fontSize: 20, color: '#1890ff' }} />
+                      <Text strong style={{ fontSize: 15 }}>Sesión con agente soporte específico</Text>
+                    </div>
+                    <Text type="secondary" style={{ fontSize: 13 }}>
+                      Podrás especificar el email de la persona que necesitas que tome tu solicitud.
+                    </Text>
+                  </div>
+                </Col>
+              </Row>
+            </div>
+
             <Card 
               title="Información de la sesión" 
               bordered={false}
               style={{ borderRadius: 8, boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}
             >
+              {sessionType === 'specific' && (
+                <div style={{ marginBottom: 24 }}>
+                  <Text strong style={{ display: 'block', marginBottom: 8 }}>
+                    <span style={{ color: '#ff4d4f' }}>*</span> Email del agente
+                  </Text>
+                  <Input 
+                    placeholder="ejemplo@numaris.com"
+                    value={specificEmail}
+                    onChange={(e) => setSpecificEmail(e.target.value)}
+                    size="large"
+                    prefix={<UserOutlined style={{ color: '#bfbfbf' }} />}
+                  />
+                  <Text type="secondary" style={{ fontSize: 12, marginTop: 4, display: 'block' }}>
+                    Solo usuarios con dominio @numaris.com pueden ser agentes de soporte.
+                  </Text>
+                </div>
+              )}
+
               <div style={{ marginBottom: 24 }}>
                 <Text strong style={{ display: 'block', marginBottom: 8 }}>
                   <span style={{ color: '#ff4d4f' }}>*</span> Categoría
