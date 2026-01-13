@@ -199,49 +199,48 @@ const SupportSessionNew: React.FC = () => {
                   Selecciona cuánto tiempo durará la sesión. Al expirar, el acceso se revoca automáticamente.
                 </Text>
 
-                <div style={{ marginBottom: 16 }}>
-                  <Text style={{ display: 'block', marginBottom: 8 }}>Inicio de sesión</Text>
-                  <DatePicker 
-                    showTime 
-                    style={{ width: '100%' }} 
-                    value={startTime}
-                    onChange={(date) => {
-                      if (date) setStartTime(date);
-                    }}
-                    format="DD/MM/YYYY HH:mm"
-                  />
-                </div>
-                
-                <div style={{ marginBottom: 16 }}>
-                  <Text style={{ display: 'block', marginBottom: 8 }}>Duración de la sesión</Text>
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    {DURATION_PRESETS.map(preset => (
-                      <Button
-                        key={preset.hours}
-                        type={durationPreset === preset.hours && !customExpiry ? 'primary' : 'default'}
-                        onClick={() => {
-                          setDurationPreset(preset.hours);
-                          setCustomExpiry(null);
-                        }}
-                        style={{ flex: 1 }}
-                      >
-                        {preset.label}
-                      </Button>
-                    ))}
-                    <Button
-                      type={customExpiry ? 'primary' : 'default'}
-                      onClick={() => {
-                        setDurationPreset(null);
-                        setCustomExpiry(dayjs().add(4, 'hours'));
+                <Row gutter={16} style={{ marginBottom: 16 }}>
+                  <Col span={12}>
+                    <Text style={{ display: 'block', marginBottom: 8 }}>Inicio de sesión</Text>
+                    <DatePicker 
+                      showTime 
+                      style={{ width: '100%' }} 
+                      value={startTime}
+                      onChange={(date) => {
+                        if (date) setStartTime(date);
                       }}
-                      style={{ flex: 1 }}
+                      format="DD/MM/YYYY HH:mm"
+                      size="large"
+                    />
+                  </Col>
+                  <Col span={12}>
+                    <Text style={{ display: 'block', marginBottom: 8 }}>Duración de la sesión</Text>
+                    <Select
+                      style={{ width: '100%' }}
+                      placeholder="Seleccionar duración"
+                      value={durationPreset !== null ? durationPreset : 'custom'}
+                      onChange={(value) => {
+                        if (value === 'custom') {
+                          setDurationPreset(null);
+                          setCustomExpiry(dayjs().add(4, 'hours'));
+                        } else {
+                          setDurationPreset(value as number);
+                          setCustomExpiry(null);
+                        }
+                      }}
+                      size="large"
                     >
-                      Personalizado
-                    </Button>
-                  </div>
-                </div>
+                      {DURATION_PRESETS.map(preset => (
+                        <Select.Option key={preset.hours} value={preset.hours}>
+                          {preset.label}
+                        </Select.Option>
+                      ))}
+                      <Select.Option value="custom">Personalizado</Select.Option>
+                    </Select>
+                  </Col>
+                </Row>
                 
-                {customExpiry !== null && (
+                {customExpiry !== null && durationPreset === null && (
                   <div style={{ marginBottom: 16 }}>
                     <Text style={{ display: 'block', marginBottom: 8 }}>Fecha y hora de expiración</Text>
                     <DatePicker
@@ -251,6 +250,7 @@ const SupportSessionNew: React.FC = () => {
                       onChange={(date) => setCustomExpiry(date)}
                       format="DD/MM/YYYY HH:mm"
                       disabledDate={(current) => current && current < dayjs().startOf('day')}
+                      size="large"
                     />
                   </div>
                 )}
