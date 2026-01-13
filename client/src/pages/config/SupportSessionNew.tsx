@@ -143,249 +143,243 @@ const SupportSessionNew: React.FC = () => {
 
       <div style={{ flex: 1, overflow: 'auto', padding: 24 }}>
         <div style={{ maxWidth: 1000, margin: '0 auto' }}>
-          <Row gutter={[24, 24]}>
-            <Col span={24} lg={16}>
-              <Card 
-                title="Información de la sesión" 
-                bordered={false}
-                style={{ borderRadius: 8, boxShadow: '0 1px 2px rgba(0,0,0,0.03)', marginBottom: 24 }}
-              >
-                <div style={{ marginBottom: 24 }}>
-                  <Text strong style={{ display: 'block', marginBottom: 8 }}>
-                    <span style={{ color: '#ff4d4f' }}>*</span> Categoría
-                  </Text>
-                  <Select
-                    style={{ width: '100%' }}
-                    placeholder="Seleccionar categoría..."
-                    value={category || undefined}
-                    onChange={setCategory}
-                    options={CATEGORIES}
-                    size="large"
-                  />
-                </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <Card 
+              title="Información de la sesión" 
+              bordered={false}
+              style={{ borderRadius: 8, boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}
+            >
+              <div style={{ marginBottom: 24 }}>
+                <Text strong style={{ display: 'block', marginBottom: 8 }}>
+                  <span style={{ color: '#ff4d4f' }}>*</span> Categoría
+                </Text>
+                <Select
+                  style={{ width: '100%' }}
+                  placeholder="Seleccionar categoría..."
+                  value={category || undefined}
+                  onChange={setCategory}
+                  options={CATEGORIES}
+                  size="large"
+                />
+              </div>
+              
+              <div style={{ marginBottom: 24 }}>
+                <Text strong style={{ display: 'block', marginBottom: 8 }}>
+                  <span style={{ color: '#ff4d4f' }}>*</span> Descripción
+                </Text>
+                <TextArea
+                  rows={4}
+                  placeholder="Describe el problema o solicitud de soporte..."
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  showCount
+                  maxLength={500}
+                />
+              </div>
+              
+              <div>
+                <Text strong style={{ display: 'block', marginBottom: 8 }}>Referencia/Ticket (opcional)</Text>
+                <Input
+                  placeholder="Ej: TKT-2024-0891"
+                  value={reference}
+                  onChange={(e) => setReference(e.target.value)}
+                  size="large"
+                />
+              </div>
+            </Card>
+
+            <Card 
+              title="Configuración de Expiración" 
+              bordered={false}
+              style={{ borderRadius: 8, boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}
+            >
+              <div style={{ marginBottom: 24 }}>
+                <Text type="secondary" style={{ display: 'block', marginBottom: 12 }}>
+                  Selecciona cuánto tiempo durará la sesión. Al expirar, el acceso se revoca automáticamente.
+                </Text>
                 
-                <div style={{ marginBottom: 24 }}>
-                  <Text strong style={{ display: 'block', marginBottom: 8 }}>
-                    <span style={{ color: '#ff4d4f' }}>*</span> Descripción
-                  </Text>
-                  <TextArea
-                    rows={4}
-                    placeholder="Describe el problema o solicitud de soporte..."
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    showCount
-                    maxLength={500}
-                  />
-                </div>
-                
-                <div>
-                  <Text strong style={{ display: 'block', marginBottom: 8 }}>Referencia/Ticket (opcional)</Text>
-                  <Input
-                    placeholder="Ej: TKT-2024-0891"
-                    value={reference}
-                    onChange={(e) => setReference(e.target.value)}
-                    size="large"
-                  />
-                </div>
-              </Card>
-
-              <Card 
-                title="Permisos y Acceso" 
-                bordered={false}
-                style={{ borderRadius: 8, boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}
-              >
-                <div style={{ marginBottom: 24 }}>
-                  <Text strong style={{ display: 'block', marginBottom: 8 }}>
-                    <span style={{ color: '#ff4d4f' }}>*</span> Perfil del agente
-                  </Text>
-                  <Text type="secondary" style={{ display: 'block', marginBottom: 12 }}>
-                    Este perfil determinará las capacidades funcionales del agente durante la sesión.
-                  </Text>
-                  
-                  <Select
-                    style={{ width: '100%' }}
-                    placeholder="Seleccionar perfil..."
-                    value={selectedProfileId || undefined}
-                    onChange={setSelectedProfileId}
-                    size="large"
-                  >
-                    {profiles.map(profile => (
-                      <Select.Option 
-                        key={profile.id} 
-                        value={profile.id}
-                        disabled={profile.name === 'Administrador'}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                          <span>{profile.name}</span>
-                          {profile.name === 'Administrador' && (
-                            <Tag color="error" style={{ marginLeft: 8 }}>No disponible</Tag>
-                          )}
-                        </div>
-                      </Select.Option>
-                    ))}
-                  </Select>
-                  
-                  {isAdminProfile && (
-                    <Alert
-                      type="error"
-                      showIcon
-                      style={{ marginTop: 12 }}
-                      message="El perfil Administrador no está disponible para sesiones de soporte."
-                    />
-                  )}
-                  
-                  {selectedProfile && !isAdminProfile && (
-                    <div style={{ marginTop: 12, padding: 12, background: '#fafafa', borderRadius: 8, border: '1px solid #f0f0f0' }}>
-                      <Text strong>{selectedProfile.name}</Text>
-                      <Paragraph type="secondary" style={{ margin: '4px 0 0 0', fontSize: 13 }}>
-                        {selectedProfile.description}
-                      </Paragraph>
-                    </div>
-                  )}
-                </div>
-
-                <Divider />
-
-                <div>
-                  <Title level={5} style={{ marginBottom: 8 }}>Reglas de visibilidad</Title>
-                  <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
-                    Define qué registros puede ver el agente. Si no seleccionas reglas, tendrá acceso a todos los registros permitidos por su perfil.
-                  </Text>
-                  
-                  <Row gutter={24}>
-                    <Col span={24} md={12} style={{ marginBottom: 16 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                        <CheckCircleOutlined style={{ color: '#52c41a' }} />
-                        <Text strong>Acceso permitido</Text>
-                      </div>
-                      <Select
-                        mode="multiple"
-                        style={{ width: '100%' }}
-                        placeholder="Seleccionar reglas..."
-                        value={allowedRules}
-                        onChange={setAllowedRules}
-                        size="large"
-                      >
-                        {allowedScopes.map(scope => (
-                          <Select.Option key={scope.id} value={scope.name}>
-                            <Space>
-                              <span style={{ width: 10, height: 10, borderRadius: 2, background: scope.color, display: 'inline-block' }} />
-                              {scope.name}
-                            </Space>
-                          </Select.Option>
-                        ))}
-                      </Select>
-                    </Col>
-                    <Col span={24} md={12} style={{ marginBottom: 16 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                        <StopOutlined style={{ color: '#ff4d4f' }} />
-                        <Text strong>Acceso restringido</Text>
-                      </div>
-                      <Select
-                        mode="multiple"
-                        style={{ width: '100%' }}
-                        placeholder="Seleccionar reglas..."
-                        value={restrictedRules}
-                        onChange={setRestrictedRules}
-                        size="large"
-                      >
-                        {restrictedScopes.map(scope => (
-                          <Select.Option key={scope.id} value={scope.name}>
-                            <Space>
-                              <span style={{ width: 10, height: 10, borderRadius: 2, background: scope.color, display: 'inline-block' }} />
-                              {scope.name}
-                            </Space>
-                          </Select.Option>
-                        ))}
-                      </Select>
-                    </Col>
-                  </Row>
-                  
-                  {isGlobalAccess && (
-                    <Alert
-                      type="warning"
-                      showIcon
-                      icon={<WarningOutlined />}
-                      message={
-                        <span>
-                          <Text strong>Acceso global:</Text> El agente podrá ver todos los registros sin restricciones adicionales.
-                        </span>
-                      }
-                      style={{ marginTop: 8 }}
-                    />
-                  )}
-                </div>
-              </Card>
-            </Col>
-
-            <Col span={24} lg={8}>
-              <Card 
-                title="Configuración de Expiración" 
-                bordered={false}
-                style={{ borderRadius: 8, boxShadow: '0 1px 2px rgba(0,0,0,0.03)', position: 'sticky', top: 24 }}
-              >
-                <div style={{ marginBottom: 24 }}>
-                  <Text type="secondary" style={{ display: 'block', marginBottom: 12 }}>
-                    Selecciona cuánto tiempo durará la sesión. Al expirar, el acceso se revoca automáticamente.
-                  </Text>
-                  
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
-                    {DURATION_PRESETS.map(preset => (
-                      <Button
-                        key={preset.hours}
-                        type={durationPreset === preset.hours && !customExpiry ? 'primary' : 'default'}
-                        onClick={() => {
-                          setDurationPreset(preset.hours);
-                          setCustomExpiry(null);
-                        }}
-                        block
-                        style={{ textAlign: 'left' }}
-                      >
-                        {preset.label}
-                      </Button>
-                    ))}
+                <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+                  {DURATION_PRESETS.map(preset => (
                     <Button
-                      type={customExpiry ? 'primary' : 'default'}
+                      key={preset.hours}
+                      type={durationPreset === preset.hours && !customExpiry ? 'primary' : 'default'}
                       onClick={() => {
-                        setDurationPreset(null);
-                        setCustomExpiry(dayjs().add(4, 'hours'));
+                        setDurationPreset(preset.hours);
+                        setCustomExpiry(null);
                       }}
-                      block
-                      style={{ textAlign: 'left' }}
+                      style={{ flex: 1 }}
                     >
-                      Personalizado
+                      {preset.label}
                     </Button>
-                  </div>
-                  
-                  {customExpiry !== null && (
-                    <div style={{ marginBottom: 16 }}>
-                      <Text style={{ display: 'block', marginBottom: 8 }}>Fecha y hora de expiración</Text>
-                      <DatePicker
-                        showTime
-                        style={{ width: '100%' }}
-                        value={customExpiry}
-                        onChange={(date) => setCustomExpiry(date)}
-                        format="DD/MM/YYYY HH:mm"
-                        disabledDate={(current) => current && current < dayjs().startOf('day')}
-                      />
-                    </div>
-                  )}
+                  ))}
+                  <Button
+                    type={customExpiry ? 'primary' : 'default'}
+                    onClick={() => {
+                      setDurationPreset(null);
+                      setCustomExpiry(dayjs().add(4, 'hours'));
+                    }}
+                    style={{ flex: 1 }}
+                  >
+                    Personalizado
+                  </Button>
                 </div>
                 
-                <div style={{ padding: 16, background: '#f6ffed', borderRadius: 8, border: '1px solid #b7eb8f' }}>
-                  <div style={{ display: 'flex', gap: 12 }}>
-                    <ClockCircleOutlined style={{ fontSize: 18, color: '#52c41a', marginTop: 2 }} />
-                    <div>
-                      <Text strong style={{ fontSize: 13, color: '#135200' }}>Expiración programada</Text>
-                      <Text style={{ display: 'block', fontSize: 13, marginTop: 4 }}>
-                        {getExpiryDate().toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' })} a las {getExpiryDate().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
-                      </Text>
-                    </div>
+                {customExpiry !== null && (
+                  <div style={{ marginBottom: 16 }}>
+                    <Text style={{ display: 'block', marginBottom: 8 }}>Fecha y hora de expiración</Text>
+                    <DatePicker
+                      showTime
+                      style={{ width: '100%' }}
+                      value={customExpiry}
+                      onChange={(date) => setCustomExpiry(date)}
+                      format="DD/MM/YYYY HH:mm"
+                      disabledDate={(current) => current && current < dayjs().startOf('day')}
+                    />
+                  </div>
+                )}
+              </div>
+              
+              <div style={{ padding: 16, background: '#f6ffed', borderRadius: 8, border: '1px solid #b7eb8f' }}>
+                <div style={{ display: 'flex', gap: 12 }}>
+                  <ClockCircleOutlined style={{ fontSize: 18, color: '#52c41a', marginTop: 2 }} />
+                  <div>
+                    <Text strong style={{ fontSize: 13, color: '#135200' }}>Expiración programada</Text>
+                    <Text style={{ display: 'block', fontSize: 13, marginTop: 4 }}>
+                      {getExpiryDate().toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' })} a las {getExpiryDate().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
+                    </Text>
                   </div>
                 </div>
-              </Card>
-            </Col>
-          </Row>
+              </div>
+            </Card>
+
+            <Card 
+              title="Permisos y Acceso" 
+              bordered={false}
+              style={{ borderRadius: 8, boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}
+            >
+              <div style={{ marginBottom: 24 }}>
+                <Text strong style={{ display: 'block', marginBottom: 8 }}>
+                  <span style={{ color: '#ff4d4f' }}>*</span> Perfil del agente
+                </Text>
+                <Text type="secondary" style={{ display: 'block', marginBottom: 12 }}>
+                  Este perfil determinará las capacidades funcionales del agente durante la sesión.
+                </Text>
+                
+                <Select
+                  style={{ width: '100%' }}
+                  placeholder="Seleccionar perfil..."
+                  value={selectedProfileId || undefined}
+                  onChange={setSelectedProfileId}
+                  size="large"
+                >
+                  {profiles.map(profile => (
+                    <Select.Option 
+                      key={profile.id} 
+                      value={profile.id}
+                      disabled={profile.name === 'Administrador'}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <span>{profile.name}</span>
+                        {profile.name === 'Administrador' && (
+                          <Tag color="error" style={{ marginLeft: 8 }}>No disponible</Tag>
+                        )}
+                      </div>
+                    </Select.Option>
+                  ))}
+                </Select>
+                
+                {isAdminProfile && (
+                  <Alert
+                    type="error"
+                    showIcon
+                    style={{ marginTop: 12 }}
+                    message="El perfil Administrador no está disponible para sesiones de soporte."
+                  />
+                )}
+                
+                {selectedProfile && !isAdminProfile && (
+                  <div style={{ marginTop: 12, padding: 12, background: '#fafafa', borderRadius: 8, border: '1px solid #f0f0f0' }}>
+                    <Text strong>{selectedProfile.name}</Text>
+                    <Paragraph type="secondary" style={{ margin: '4px 0 0 0', fontSize: 13 }}>
+                      {selectedProfile.description}
+                    </Paragraph>
+                  </div>
+                )}
+              </div>
+
+              <Divider />
+
+              <div>
+                <Title level={5} style={{ marginBottom: 8 }}>Reglas de visibilidad</Title>
+                <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
+                  Define qué registros puede ver el agente. Si no seleccionas reglas, tendrá acceso a todos los registros permitidos por su perfil.
+                </Text>
+                
+                <Row gutter={24}>
+                  <Col span={24} md={12} style={{ marginBottom: 16 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                      <CheckCircleOutlined style={{ color: '#52c41a' }} />
+                      <Text strong>Acceso permitido</Text>
+                    </div>
+                    <Select
+                      mode="multiple"
+                      style={{ width: '100%' }}
+                      placeholder="Seleccionar reglas..."
+                      value={allowedRules}
+                      onChange={setAllowedRules}
+                      size="large"
+                    >
+                      {allowedScopes.map(scope => (
+                        <Select.Option key={scope.id} value={scope.name}>
+                          <Space>
+                            <span style={{ width: 10, height: 10, borderRadius: 2, background: scope.color, display: 'inline-block' }} />
+                            {scope.name}
+                          </Space>
+                        </Select.Option>
+                      ))}
+                    </Select>
+                  </Col>
+                  <Col span={24} md={12} style={{ marginBottom: 16 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                      <StopOutlined style={{ color: '#ff4d4f' }} />
+                      <Text strong>Acceso restringido</Text>
+                    </div>
+                    <Select
+                      mode="multiple"
+                      style={{ width: '100%' }}
+                      placeholder="Seleccionar reglas..."
+                      value={restrictedRules}
+                      onChange={setRestrictedRules}
+                      size="large"
+                    >
+                      {restrictedScopes.map(scope => (
+                        <Select.Option key={scope.id} value={scope.name}>
+                          <Space>
+                            <span style={{ width: 10, height: 10, borderRadius: 2, background: scope.color, display: 'inline-block' }} />
+                            {scope.name}
+                          </Space>
+                        </Select.Option>
+                      ))}
+                    </Select>
+                  </Col>
+                </Row>
+                
+                {isGlobalAccess && (
+                  <Alert
+                    type="warning"
+                    showIcon
+                    icon={<WarningOutlined />}
+                    message={
+                      <span>
+                        <Text strong>Acceso global:</Text> El agente podrá ver todos los registros sin restricciones adicionales.
+                      </span>
+                    }
+                    style={{ marginTop: 8 }}
+                  />
+                )}
+              </div>
+            </Card>
+          </div>
         </div>
       </div>
     </div>
