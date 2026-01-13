@@ -212,7 +212,7 @@ const SupportSessionNew: React.FC = () => {
               style={{ borderRadius: 8, boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}
             >
               {sessionType === 'specific' && (
-                <div style={{ marginBottom: 24 }}>
+                <div style={{ marginBottom: 24, width: '50%' }}>
                   <Text strong style={{ display: 'block', marginBottom: 8 }}>
                     <span style={{ color: '#ff4d4f' }}>*</span> Email del agente
                   </Text>
