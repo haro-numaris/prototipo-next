@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { 
   Switch, Select, Typography, Tag, Space, Popover, Divider
 } from 'antd';
+import { ConfigSection, FormHelperText } from '../common/ConfigComponents';
 
 const { Text, Title } = Typography;
 
@@ -438,10 +439,10 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
       {PERMISSION_SECTIONS.map(section => (
-        <div key={section.key}>
+        <ConfigSection key={section.key} style={{ marginBottom: 0 }}>
           <div style={{ marginBottom: 16 }}>
             <Title level={5} style={{ margin: 0, marginBottom: 0 }}>{section.title}</Title>
-            <Text type="secondary" style={{ fontSize: 13 }}>{section.subtitle}</Text>
+            <FormHelperText style={{ marginTop: 0 }}>{section.subtitle}</FormHelperText>
           </div>
           <div style={{ 
             background: '#fff', 

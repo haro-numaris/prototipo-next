@@ -10,6 +10,9 @@ import {
   ModulePermission 
 } from '../../components/config/ProfilePermissions';
 import { useProfileStore } from '../../lib/profileStore';
+import { 
+  ConfigSection, FormLabel, FormHelperText 
+} from '../../components/common/ConfigComponents';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -75,12 +78,12 @@ const ProfileFormPage: React.FC = () => {
       saveLabel={isEditing ? 'Guardar cambios' : 'Crear perfil'}
     >
       <Form form={form} layout="vertical">
-        <div style={{ marginBottom: 32 }}>
+        <ConfigSection style={{ marginBottom: 32 }}>
           <Title level={5} style={{ marginBottom: 16 }}>Información del Perfil</Title>
           <div style={{ maxWidth: 600 }}>
             <Form.Item 
               name="name" 
-              label="Nombre del perfil" 
+              label={<FormLabel label="Nombre del perfil" required style={{ marginBottom: 0 }} />}
               rules={[{ required: true, message: 'El nombre es requerido' }]}
             >
               <Input placeholder="Ej. Supervisor de Operaciones" size="large" data-testid="input-profile-name" />
@@ -88,7 +91,7 @@ const ProfileFormPage: React.FC = () => {
           </div>
           <Form.Item 
             name="description" 
-            label="Descripción (opcional)"
+            label={<FormLabel label="Descripción (opcional)" style={{ marginBottom: 0 }} />}
           >
             <TextArea 
               rows={3} 
@@ -96,13 +99,13 @@ const ProfileFormPage: React.FC = () => {
               data-testid="input-profile-description"
             />
           </Form.Item>
-        </div>
+        </ConfigSection>
 
         <div>
           <Title level={5} style={{ marginBottom: 16 }}>Permisos</Title>
-          <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
+          <FormHelperText style={{ marginBottom: 16, marginTop: 0 }}>
             Configura los permisos por módulo. Activa el acceso y selecciona el nivel correspondiente.
-          </Text>
+          </FormHelperText>
           <ProfilePermissionsLayout 
             permissions={permissions}
             onChange={setPermissions}

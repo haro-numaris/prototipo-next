@@ -1,16 +1,19 @@
 import React, { useState } from 'react';
 import { 
-  Typography, Button, Select, Input, Card, Tag, Space, Row, Col, Alert, DatePicker, message, Divider
+  Typography, Button, Select, Input, Tag, Space, Alert, DatePicker, message, Divider
 } from 'antd';
 import { 
   CheckCircleOutlined, StopOutlined, WarningOutlined, ClockCircleOutlined,
-  InfoCircleOutlined, TeamOutlined, UserOutlined
+  TeamOutlined, UserOutlined
 } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { useSupportSessionsStore } from '../../lib/supportSessionsStore';
 import { INITIAL_DATA } from '../../lib/mockData';
 import { useScopesStore } from '../../lib/scopesStore';
+import { 
+  ConfigCard, ConfigSection, FormLabel, FormHelperText, ConfigRow, ConfigCol 
+} from '../../components/common/ConfigComponents';
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -164,11 +167,9 @@ const SupportSessionNew: React.FC = () => {
             
             {/* Tipo de sesión */}
             <div>
-              <Text style={{ display: 'block', marginBottom: 12 }}>
-                <span style={{ color: '#ff4d4f' }}>*</span> Tipo de sesión
-              </Text>
-              <Row gutter={16}>
-                <Col span={12}>
+              <FormLabel label="Tipo de sesión" required style={{ marginBottom: 12 }} />
+              <ConfigRow>
+                <ConfigCol span={12}>
                   <div 
                     onClick={() => setSessionType('open')}
                     style={{ 
@@ -188,8 +189,8 @@ const SupportSessionNew: React.FC = () => {
                       El equipo de soporte tomará tu solicitud y serás atendido por el primer agente de soporte disponible.
                     </Text>
                   </div>
-                </Col>
-                <Col span={12}>
+                </ConfigCol>
+                <ConfigCol span={12}>
                   <div 
                     onClick={() => setSessionType('specific')}
                     style={{ 
@@ -209,20 +210,14 @@ const SupportSessionNew: React.FC = () => {
                       Podrás especificar el email de la persona que necesitas que tome tu solicitud.
                     </Text>
                   </div>
-                </Col>
-              </Row>
+                </ConfigCol>
+              </ConfigRow>
             </div>
 
-            <Card 
-              title="Información de la sesión" 
-              bordered
-              style={{ borderRadius: 8, boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}
-            >
+            <ConfigCard title="Información de la sesión">
               {sessionType === 'specific' && (
-                <div style={{ marginBottom: 24, width: '50%' }}>
-                  <Text strong style={{ display: 'block', marginBottom: 8 }}>
-                    <span style={{ color: '#ff4d4f' }}>*</span> Email del agente
-                  </Text>
+                <ConfigSection style={{ width: '50%' }}>
+                  <FormLabel label="Email del agente" required />
                   <Input 
                     placeholder="ejemplo@numaris.com"
                     value={specificEmail}
@@ -230,16 +225,14 @@ const SupportSessionNew: React.FC = () => {
                     size="large"
                     prefix={<UserOutlined style={{ color: '#bfbfbf' }} />}
                   />
-                  <Text type="secondary" style={{ fontSize: 12, marginTop: 4, display: 'block' }}>
+                  <FormHelperText>
                     Solo usuarios con dominio @numaris.com pueden ser agentes de soporte.
-                  </Text>
-                </div>
+                  </FormHelperText>
+                </ConfigSection>
               )}
 
-              <div style={{ marginBottom: 24 }}>
-                <Text strong style={{ display: 'block', marginBottom: 8 }}>
-                  <span style={{ color: '#ff4d4f' }}>*</span> Categoría
-                </Text>
+              <ConfigSection>
+                <FormLabel label="Categoría" required />
                 <Select
                   style={{ width: '100%' }}
                   placeholder="Seleccionar categoría..."
@@ -248,12 +241,10 @@ const SupportSessionNew: React.FC = () => {
                   options={CATEGORIES}
                   size="large"
                 />
-              </div>
+              </ConfigSection>
               
-              <div style={{ marginBottom: 24 }}>
-                <Text strong style={{ display: 'block', marginBottom: 8 }}>
-                  <span style={{ color: '#ff4d4f' }}>*</span> Descripción
-                </Text>
+              <ConfigSection>
+                <FormLabel label="Descripción" required />
                 <TextArea
                   rows={4}
                   placeholder="Describe el problema o solicitud de soporte..."
@@ -262,32 +253,28 @@ const SupportSessionNew: React.FC = () => {
                   showCount
                   maxLength={500}
                 />
-              </div>
+              </ConfigSection>
               
-              <div>
-                <Text strong style={{ display: 'block', marginBottom: 8 }}>Referencia/Ticket (opcional)</Text>
+              <ConfigSection style={{ marginBottom: 0 }}>
+                <FormLabel label="Referencia/Ticket (opcional)" />
                 <Input
                   placeholder="Ej: TKT-2024-0891"
                   value={reference}
                   onChange={(e) => setReference(e.target.value)}
                   size="large"
                 />
-              </div>
-            </Card>
+              </ConfigSection>
+            </ConfigCard>
 
-            <Card 
-              title="Configuración de tiempo de sesión" 
-              bordered
-              style={{ borderRadius: 8, boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}
-            >
-              <div style={{ marginBottom: 24 }}>
-                <Text type="secondary" style={{ display: 'block', marginBottom: 12 }}>
+            <ConfigCard title="Configuración de tiempo de sesión">
+              <ConfigSection>
+                <FormHelperText style={{ marginBottom: 12, marginTop: 0 }}>
                   Selecciona cuándo inicia y cuánto tiempo durará la sesión. Al expirar, el acceso se revoca automáticamente.
-                </Text>
+                </FormHelperText>
 
-                <Row gutter={16} style={{ marginBottom: 16 }}>
-                  <Col span={12}>
-                    <Text style={{ display: 'block', marginBottom: 8 }}>Inicio de sesión</Text>
+                <ConfigRow style={{ marginBottom: 16 }}>
+                  <ConfigCol span={12}>
+                    <FormLabel label="Inicio de sesión" />
                     <Select
                       style={{ width: '100%' }}
                       value={startType}
@@ -298,11 +285,11 @@ const SupportSessionNew: React.FC = () => {
                         { value: 'specific', label: 'Fecha y hora específica' }
                       ]}
                     />
-                  </Col>
-                  <Col span={12}>
+                  </ConfigCol>
+                  <ConfigCol span={12}>
                     {startType === 'specific' && (
                       <>
-                        <Text style={{ display: 'block', marginBottom: 8 }}>Fecha y hora de inicio</Text>
+                        <FormLabel label="Fecha y hora de inicio" />
                         <DatePicker 
                           showTime 
                           style={{ width: '100%' }} 
@@ -315,12 +302,12 @@ const SupportSessionNew: React.FC = () => {
                         />
                       </>
                     )}
-                  </Col>
-                </Row>
+                  </ConfigCol>
+                </ConfigRow>
 
-                <Row gutter={16} style={{ marginBottom: 16 }}>
-                  <Col span={12}>
-                    <Text style={{ display: 'block', marginBottom: 8 }}>Duración de la sesión</Text>
+                <ConfigRow style={{ marginBottom: 16 }}>
+                  <ConfigCol span={12}>
+                    <FormLabel label="Duración de la sesión" />
                     <Select
                       style={{ width: '100%' }}
                       placeholder="Seleccionar duración"
@@ -343,11 +330,11 @@ const SupportSessionNew: React.FC = () => {
                       ))}
                       <Select.Option value="custom">Personalizado</Select.Option>
                     </Select>
-                  </Col>
-                  <Col span={12}>
+                  </ConfigCol>
+                  <ConfigCol span={12}>
                     {customExpiry !== null && durationPreset === null && (
                       <>
-                        <Text style={{ display: 'block', marginBottom: 8 }}>Fecha y hora de expiración</Text>
+                        <FormLabel label="Fecha y hora de expiración" />
                         <DatePicker
                           showTime
                           style={{ width: '100%' }}
@@ -359,9 +346,9 @@ const SupportSessionNew: React.FC = () => {
                         />
                       </>
                     )}
-                  </Col>
-                </Row>
-              </div>
+                  </ConfigCol>
+                </ConfigRow>
+              </ConfigSection>
               
               <div style={{ padding: 16, background: '#f6ffed', borderRadius: 8, border: '1px solid #b7eb8f' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -375,20 +362,14 @@ const SupportSessionNew: React.FC = () => {
                   </Text>
                 </div>
               </div>
-            </Card>
+            </ConfigCard>
 
-            <Card 
-              title="Permisos y Acceso" 
-              bordered
-              style={{ borderRadius: 8, boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}
-            >
-              <div style={{ marginBottom: 24 }}>
-                <Text strong style={{ display: 'block', marginBottom: 8 }}>
-                  <span style={{ color: '#ff4d4f' }}>*</span> Perfil del agente
-                </Text>
-                <Text type="secondary" style={{ display: 'block', marginBottom: 12 }}>
+            <ConfigCard title="Permisos y Acceso">
+              <ConfigSection>
+                <FormLabel label="Perfil del agente" required />
+                <FormHelperText style={{ marginBottom: 12, marginTop: 0 }}>
                   Este perfil determinará las capacidades funcionales del agente durante la sesión.
-                </Text>
+                </FormHelperText>
                 
                 <Select
                   style={{ width: '100%' }}
@@ -430,18 +411,18 @@ const SupportSessionNew: React.FC = () => {
                     </Paragraph>
                   </div>
                 )}
-              </div>
+              </ConfigSection>
 
               <Divider />
 
               <div>
                 <Title level={5} style={{ marginBottom: 8 }}>Reglas de visibilidad</Title>
-                <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
+                <FormHelperText style={{ marginBottom: 16, marginTop: 0 }}>
                   Define qué registros puede ver el agente. Si no seleccionas reglas, tendrá acceso a todos los registros permitidos por su perfil.
-                </Text>
+                </FormHelperText>
                 
-                <Row gutter={24}>
-                  <Col span={24} md={12} style={{ marginBottom: 16 }}>
+                <ConfigRow gutter={24}>
+                  <ConfigCol span={24} md={12} style={{ marginBottom: 16 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                       <CheckCircleOutlined style={{ color: '#52c41a' }} />
                       <Text strong>Acceso permitido</Text>
@@ -463,8 +444,8 @@ const SupportSessionNew: React.FC = () => {
                         </Select.Option>
                       ))}
                     </Select>
-                  </Col>
-                  <Col span={24} md={12} style={{ marginBottom: 16 }}>
+                  </ConfigCol>
+                  <ConfigCol span={24} md={12} style={{ marginBottom: 16 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                       <StopOutlined style={{ color: '#ff4d4f' }} />
                       <Text strong>Acceso restringido</Text>
@@ -486,8 +467,8 @@ const SupportSessionNew: React.FC = () => {
                         </Select.Option>
                       ))}
                     </Select>
-                  </Col>
-                </Row>
+                  </ConfigCol>
+                </ConfigRow>
                 
                 {isGlobalAccess && (
                   <Alert
@@ -503,7 +484,7 @@ const SupportSessionNew: React.FC = () => {
                   />
                 )}
               </div>
-            </Card>
+            </ConfigCard>
           </div>
         </div>
       </div>
