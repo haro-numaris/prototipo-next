@@ -43,6 +43,7 @@ export interface SupportSession {
   createdBy: string;
   createdAt: string;
   expiresAt: string;
+  invitedEmail?: string;
   attendedBy?: string;
   startedAt?: string;
   endedAt?: string;

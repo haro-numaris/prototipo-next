@@ -126,6 +126,7 @@ const SupportSessionNew: React.FC = () => {
         allowed: allowedRules,
         restricted: restrictedRules
       },
+      invitedEmail: sessionType === 'specific' ? specificEmail : undefined,
       createdBy: 'Carlos Mendoza',
       expiresAt: getExpiryDate().toISOString()
     });

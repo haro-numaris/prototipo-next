@@ -187,6 +187,15 @@ const SupportSessionDetail: React.FC = () => {
                   <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Creada por</Text>
                   <Text>{session.createdBy}</Text>
                 </div>
+                {session.invitedEmail && (
+                  <div>
+                    <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Invitado</Text>
+                    <Space>
+                      <UserOutlined />
+                      <Text>{session.invitedEmail}</Text>
+                    </Space>
+                  </div>
+                )}
               </div>
               <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid #f0f0f0' }}>
                 <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 8 }}>Enlace de la sesión</Text>
@@ -217,7 +226,10 @@ const SupportSessionDetail: React.FC = () => {
                   </Button>
                 </div>
                 <Text type="secondary" style={{ fontSize: 12, marginTop: 8, display: 'block' }}>
-                  Este enlace solo es válido para usuarios con dominio @numaris.com. Puedes compartirlo con el agente de soporte para que pueda acceder a la sesión.
+                  {session.invitedEmail 
+                    ? `Este enlace está asignado exclusivamente a ${session.invitedEmail}. Solo usuarios con dominio @numaris.com pueden acceder.`
+                    : "Este enlace solo es válido para usuarios con dominio @numaris.com. Puedes compartirlo con el agente de soporte para que pueda acceder a la sesión."
+                  }
                 </Text>
               </div>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 48, marginTop: 16, paddingTop: 16, borderTop: '1px solid #f0f0f0' }}>
