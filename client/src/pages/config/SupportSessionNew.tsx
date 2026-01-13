@@ -61,6 +61,7 @@ const SupportSessionNew: React.FC = () => {
   
   const [durationPreset, setDurationPreset] = useState<number | null>(4);
   const [customExpiry, setCustomExpiry] = useState<dayjs.Dayjs | null>(null);
+  const [startTime, setStartTime] = useState<dayjs.Dayjs>(dayjs());
 
   const selectedProfile = profiles.find(p => p.id === selectedProfileId);
   const isAdminProfile = selectedProfile?.name === 'Administrador';
@@ -68,9 +69,9 @@ const SupportSessionNew: React.FC = () => {
   const getExpiryDate = () => {
     if (customExpiry) return customExpiry.toDate();
     if (durationPreset) {
-      const date = new Date();
-      date.setHours(date.getHours() + durationPreset);
-      return date;
+      const baseDate = startTime.toDate();
+      baseDate.setHours(baseDate.getHours() + durationPreset);
+      return baseDate;
     }
     return new Date();
   };
@@ -197,6 +198,19 @@ const SupportSessionNew: React.FC = () => {
                 <Text type="secondary" style={{ display: 'block', marginBottom: 12 }}>
                   Selecciona cuánto tiempo durará la sesión. Al expirar, el acceso se revoca automáticamente.
                 </Text>
+
+                <div style={{ marginBottom: 16 }}>
+                  <Text style={{ display: 'block', marginBottom: 8 }}>Inicio de sesión</Text>
+                  <DatePicker 
+                    showTime 
+                    style={{ width: '100%' }} 
+                    value={startTime}
+                    onChange={(date) => {
+                      if (date) setStartTime(date);
+                    }}
+                    format="DD/MM/YYYY HH:mm"
+                  />
+                </div>
                 
                 <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
                   {DURATION_PRESETS.map(preset => (
