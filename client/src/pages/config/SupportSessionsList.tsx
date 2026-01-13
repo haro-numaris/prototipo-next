@@ -113,21 +113,21 @@ const SupportSessionsList: React.FC = () => {
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader 
           title="Sesiones de soporte" 
-          extraAction={
-            <Space>
-              <Input
-                placeholder="Buscar sesiones..."
-                prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                style={{ width: 240 }}
-                allowClear
-              />
-              <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/usuarios/soporte/nueva')}>
-                Nueva sesión de soporte
-              </Button>
-            </Space>
+          searchBar={
+            <Input
+              placeholder="Buscar sesiones..."
+              prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{ width: 240 }}
+              allowClear
+            />
           }
+          primaryAction={{
+            label: 'Nueva sesión de soporte',
+            onClick: () => navigate('/usuarios/soporte/nueva'),
+            icon: <PlusOutlined />
+          }}
         />
       </div>
       
