@@ -85,17 +85,17 @@ const ProfileFormPage: React.FC = () => {
             >
               <Input placeholder="Ej. Supervisor de Operaciones" size="large" data-testid="input-profile-name" />
             </Form.Item>
-            <Form.Item 
-              name="description" 
-              label="Descripción (opcional)"
-            >
-              <TextArea 
-                rows={3} 
-                placeholder="Describe brevemente el rol y responsabilidades de este perfil..."
-                data-testid="input-profile-description"
-              />
-            </Form.Item>
           </div>
+          <Form.Item 
+            name="description" 
+            label="Descripción (opcional)"
+          >
+            <TextArea 
+              rows={3} 
+              placeholder="Describe brevemente el rol y responsabilidades de este perfil..."
+              data-testid="input-profile-description"
+            />
+          </Form.Item>
         </div>
 
         <div>
