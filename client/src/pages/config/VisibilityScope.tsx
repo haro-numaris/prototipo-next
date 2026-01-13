@@ -1,6 +1,6 @@
-import React from 'react';
-import { Typography, Button, Table, Tag, Space, Avatar, Dropdown, message, Modal } from 'antd';
-import { PlusOutlined, CheckCircleOutlined, StopOutlined, MoreOutlined, CopyOutlined, DeleteOutlined } from '@ant-design/icons';
+import React, { useState } from 'react';
+import { Typography, Button, Table, Tag, Space, Avatar, Dropdown, message, Modal, Input } from 'antd';
+import { PlusOutlined, CheckCircleOutlined, StopOutlined, MoreOutlined, CopyOutlined, DeleteOutlined, SearchOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { useScopesStore } from '../../lib/scopesStore';
@@ -10,6 +10,12 @@ const { Text } = Typography;
 const VisibilityScope: React.FC = () => {
   const navigate = useNavigate();
   const { scopes, addScope, deleteScope } = useScopesStore();
+  const [searchText, setSearchText] = useState('');
+
+  const filteredScopes = scopes.filter(scope => 
+    scope.name.toLowerCase().includes(searchText.toLowerCase()) ||
+    scope.description.toLowerCase().includes(searchText.toLowerCase())
+  );
 
   const handleDuplicate = (record: any) => {
     addScope({
@@ -118,11 +124,21 @@ const VisibilityScope: React.FC = () => {
       </div>
       
       <div style={{ flex: 1, padding: '0 24px 24px 24px', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ marginBottom: 16, maxWidth: 400 }}>
+          <Input 
+            prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+            placeholder="Buscar reglas..." 
+            allowClear
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            size="large"
+          />
+        </div>
         <ModulePanel padding={0}>
           <Table 
             className="module-table"
             columns={columns}
-            dataSource={scopes}
+            dataSource={filteredScopes}
             rowKey="id"
             pagination={false}
           />
