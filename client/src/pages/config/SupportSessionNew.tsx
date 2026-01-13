@@ -269,7 +269,7 @@ const SupportSessionNew: React.FC = () => {
             </Card>
 
             <Card 
-              title="Configuración de Expiración" 
+              title="Configuración de tiempo de sesión" 
               bordered
               style={{ borderRadius: 8, boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}
             >
