@@ -164,10 +164,10 @@ const SupportSessionNew: React.FC = () => {
 
       <div style={{ flex: 1, overflow: 'auto', padding: 24 }}>
         <div style={{ maxWidth: '98%', margin: '0 auto' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
             
             {/* Tipo de sesión */}
-            <div>
+            <div style={{ marginBottom: 32 }}>
               <FormLabel label="Tipo de sesión" required style={{ marginBottom: 12 }} />
               <ConfigRow>
                 <ConfigCol span={12}>
@@ -215,7 +215,7 @@ const SupportSessionNew: React.FC = () => {
               </ConfigRow>
             </div>
 
-            <ConfigCard title="Información de la sesión">
+            <ConfigCard title="Información de la sesión" style={{ marginBottom: 32 }}>
               {sessionType === 'specific' && (
                 <ConfigSection style={{ width: '50%' }}>
                   <FormLabel label="Email del agente" required />
@@ -267,7 +267,7 @@ const SupportSessionNew: React.FC = () => {
               </ConfigSection>
             </ConfigCard>
 
-            <ConfigCard title="Configuración de tiempo de sesión">
+            <ConfigCard title="Configuración de tiempo de sesión" style={{ marginBottom: 32 }}>
               <ConfigSection>
                 <FormHelperText style={{ marginBottom: 12, marginTop: 0 }}>
                   Selecciona cuándo inicia y cuánto tiempo durará la sesión. Al expirar, el acceso se revoca automáticamente.
@@ -365,7 +365,7 @@ const SupportSessionNew: React.FC = () => {
               </div>
             </ConfigCard>
 
-            <ConfigCard title="Permisos y Acceso">
+            <ConfigCard title="Permisos y Acceso" style={{ marginBottom: 32 }}>
               <ConfigSection>
                 <FormLabel label="Perfil del agente" required />
                 <FormHelperText style={{ marginBottom: 12, marginTop: 0 }}>
