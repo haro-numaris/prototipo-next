@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Form, Input, Button, Select, 
   Typography, Space, Row, Col, Tag, message, Radio, Modal, Transfer, Popover
@@ -146,6 +146,21 @@ const ScopeFormPage: React.FC = () => {
   const [restrictionsByModule, setRestrictionsByModule] = useState<{ [key: string]: ModuleRestriction }>(existingScope?.restrictionsByModule || {});
   const [name, setName] = useState(existingScope?.name || '');
   const [description, setDescription] = useState(existingScope?.description || '');
+
+  useEffect(() => {
+    if (existingScope) {
+      setStrategy(existingScope.strategy);
+      setName(existingScope.name);
+      setDescription(existingScope.description);
+      // @ts-ignore - restrictionsByModule might not be in the strict Scope type yet
+      if (existingScope.restrictionsByModule) {
+        // @ts-ignore
+        setRestrictionsByModule(existingScope.restrictionsByModule);
+        // @ts-ignore
+        setSelectedModules(Object.keys(existingScope.restrictionsByModule));
+      }
+    }
+  }, [existingScope]);
   
   const [transferModalOpen, setTransferModalOpen] = useState(false);
   const [transferModuleKey, setTransferModuleKey] = useState<string | null>(null);
