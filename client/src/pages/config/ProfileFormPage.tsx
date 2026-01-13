@@ -76,6 +76,7 @@ const ProfileFormPage: React.FC = () => {
       onCancel={() => navigate(isEditing ? `/usuarios/perfiles/${id}` : '/usuarios/perfiles')}
       onSave={handleSubmit}
       saveLabel={isEditing ? 'Guardar cambios' : 'Crear perfil'}
+      noContainer
     >
       <Form form={form} layout="vertical">
         <ConfigCard title="Información del Perfil">

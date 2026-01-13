@@ -244,6 +244,7 @@ interface ModuleFormPageProps {
   onSave: () => void;
   saveLabel?: string;
   children: ReactNode;
+  noContainer?: boolean;
 }
 
 export const ModuleFormPage: React.FC<ModuleFormPageProps> = ({ 
@@ -252,7 +253,8 @@ export const ModuleFormPage: React.FC<ModuleFormPageProps> = ({
   onCancel, 
   onSave, 
   saveLabel = 'Guardar', 
-  children 
+  children,
+  noContainer = false
 }) => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -286,18 +288,31 @@ export const ModuleFormPage: React.FC<ModuleFormPageProps> = ({
         overflowY: 'auto',
         background: '#fff' 
       }}>
-        <div style={{ 
-          maxWidth: '98%',
-          margin: '0 auto',
-          width: '100%', 
-          background: '#fff', 
-          borderRadius: 8, 
-          border: '1px solid #f0f0f0',
-          padding: 24,
-          boxShadow: '0 1px 2px rgba(0,0,0,0.03)'
-        }}>
-          {children}
-        </div>
+        {noContainer ? (
+          <div style={{ 
+            maxWidth: '98%',
+            margin: '0 auto',
+            width: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 24
+          }}>
+            {children}
+          </div>
+        ) : (
+          <div style={{ 
+            maxWidth: '98%',
+            margin: '0 auto',
+            width: '100%', 
+            background: '#fff', 
+            borderRadius: 8, 
+            border: '1px solid #f0f0f0',
+            padding: 24,
+            boxShadow: '0 1px 2px rgba(0,0,0,0.03)'
+          }}>
+            {children}
+          </div>
+        )}
       </div>
     </div>
   );

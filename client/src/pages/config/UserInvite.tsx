@@ -82,6 +82,7 @@ const UserInvite: React.FC = () => {
       onCancel={() => navigate('/usuarios')}
       onSave={handleSubmit}
       saveLabel="Enviar Invitación"
+      noContainer
     >
       <Form 
         form={form} 
