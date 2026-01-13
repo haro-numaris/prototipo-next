@@ -97,7 +97,7 @@ const UserInvite: React.FC = () => {
             <ConfigCol span={12}>
               <Form.Item 
                 name="email" 
-                label={<FormLabel label="Correo Electrónico" required style={{ marginBottom: 0 }} />}
+                label={<FormLabel label="Correo Electrónico" style={{ marginBottom: 0 }} />}
                 rules={[
                   { required: true, message: 'El correo es requerido' },
                   { type: 'email', message: 'Ingrese un correo válido' }
@@ -120,7 +120,7 @@ const UserInvite: React.FC = () => {
             <ConfigCol span={12}>
               <Form.Item 
                 name="profileId" 
-                label={<FormLabel label="Perfil de Acceso" required style={{ marginBottom: 0 }} />}
+                label={<FormLabel label="Perfil de Acceso" style={{ marginBottom: 0 }} />}
                 rules={[{ required: true }]}
                 extra="Define qué acciones puede realizar el usuario (Crear, Editar, Ver)."
               >

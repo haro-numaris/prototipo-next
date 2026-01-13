@@ -82,7 +82,7 @@ const ProfileFormPage: React.FC = () => {
           <div style={{ maxWidth: 600 }}>
             <Form.Item 
               name="name" 
-              label={<FormLabel label="Nombre del perfil" required style={{ marginBottom: 0 }} />}
+              label={<FormLabel label="Nombre del perfil" style={{ marginBottom: 0 }} />}
               rules={[{ required: true, message: 'El nombre es requerido' }]}
             >
               <Input placeholder="Ej. Supervisor de Operaciones" size="large" data-testid="input-profile-name" />
