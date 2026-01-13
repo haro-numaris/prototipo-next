@@ -129,7 +129,7 @@ const SupportSessionNew: React.FC = () => {
             ←
           </Button>
           <div>
-            <Title level={4} style={{ margin: 0 }}>Nueva sesión de soporte</Title>
+            <Title level={4} style={{ margin: 0, fontWeight: 600 }}>Nueva sesión de soporte</Title>
             <Text type="secondary">Crea un acceso temporal para personal de soporte</Text>
           </div>
         </div>
