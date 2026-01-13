@@ -312,10 +312,10 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
       padding: '12px 0', 
       display: 'flex',
       alignItems: 'center',
-      gap: 16,
+      gap: 8,
       borderBottom: '1px solid #f5f5f5'
     }}>
-      <div style={{ width: 50 }}>
+      <div style={{ width: 40 }}>
         <Switch 
           checked={permission.enabled} 
           onChange={handleToggle}
@@ -452,12 +452,12 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
             <div style={{ 
               display: 'flex', 
               alignItems: 'center', 
-              gap: 16, 
+              gap: 8, 
               padding: '8px 0',
               borderBottom: '1px solid #f0f0f0',
               marginBottom: 4
             }}>
-              <div style={{ width: 50 }}></div>
+              <div style={{ width: 40 }}></div>
               <div style={{ width: 160 }}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></div>
               <div style={{ width: 220 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos</Text></div>
               <div style={{ flex: 1 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos concedidos</Text></div>
