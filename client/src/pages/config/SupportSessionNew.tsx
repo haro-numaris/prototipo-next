@@ -116,7 +116,7 @@ const SupportSessionNew: React.FC = () => {
   };
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#f5f5f5' }}>
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
       <div style={{ 
         padding: '16px 24px', 
         background: '#fff',
@@ -143,7 +143,7 @@ const SupportSessionNew: React.FC = () => {
       </div>
 
       <div style={{ flex: 1, overflow: 'auto', padding: 24 }}>
-        <div style={{ maxWidth: '95%', margin: '0 auto' }}>
+        <div style={{ maxWidth: '98%', margin: '0 auto' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <Card 
               title="Información de la sesión" 

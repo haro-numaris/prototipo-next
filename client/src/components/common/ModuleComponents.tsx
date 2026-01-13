@@ -284,10 +284,10 @@ export const ModuleFormPage: React.FC<ModuleFormPageProps> = ({
         flex: 1, 
         padding: 24, 
         overflowY: 'auto',
-        background: '#fafafa' 
+        background: '#fff' 
       }}>
         <div style={{ 
-          maxWidth: '95%',
+          maxWidth: '98%',
           margin: '0 auto',
           width: '100%', 
           background: '#fff', 
