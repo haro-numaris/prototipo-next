@@ -295,7 +295,7 @@ const SupportSessionNew: React.FC = () => {
                   <Col span={12}>
                     {startType === 'specific' && (
                       <>
-                        <Text style={{ display: 'block', marginBottom: 8 }}>&nbsp;</Text>
+                        <Text style={{ display: 'block', marginBottom: 8 }}>Fecha y hora de inicio</Text>
                         <DatePicker 
                           showTime 
                           style={{ width: '100%' }} 
