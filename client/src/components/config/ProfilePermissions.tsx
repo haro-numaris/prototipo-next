@@ -482,7 +482,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
               );
             })}
           </div>
-        </div>
+        </ConfigSection>
       ))}
     </div>
   );
