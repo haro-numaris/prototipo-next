@@ -212,30 +212,33 @@ const SupportSessionNew: React.FC = () => {
                   />
                 </div>
                 
-                <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-                  {DURATION_PRESETS.map(preset => (
+                <div style={{ marginBottom: 16 }}>
+                  <Text style={{ display: 'block', marginBottom: 8 }}>Duración de la sesión</Text>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    {DURATION_PRESETS.map(preset => (
+                      <Button
+                        key={preset.hours}
+                        type={durationPreset === preset.hours && !customExpiry ? 'primary' : 'default'}
+                        onClick={() => {
+                          setDurationPreset(preset.hours);
+                          setCustomExpiry(null);
+                        }}
+                        style={{ flex: 1 }}
+                      >
+                        {preset.label}
+                      </Button>
+                    ))}
                     <Button
-                      key={preset.hours}
-                      type={durationPreset === preset.hours && !customExpiry ? 'primary' : 'default'}
+                      type={customExpiry ? 'primary' : 'default'}
                       onClick={() => {
-                        setDurationPreset(preset.hours);
-                        setCustomExpiry(null);
+                        setDurationPreset(null);
+                        setCustomExpiry(dayjs().add(4, 'hours'));
                       }}
                       style={{ flex: 1 }}
                     >
-                      {preset.label}
+                      Personalizado
                     </Button>
-                  ))}
-                  <Button
-                    type={customExpiry ? 'primary' : 'default'}
-                    onClick={() => {
-                      setDurationPreset(null);
-                      setCustomExpiry(dayjs().add(4, 'hours'));
-                    }}
-                    style={{ flex: 1 }}
-                  >
-                    Personalizado
-                  </Button>
+                  </div>
                 </div>
                 
                 {customExpiry !== null && (
