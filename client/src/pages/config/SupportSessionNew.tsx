@@ -416,7 +416,7 @@ const SupportSessionNew: React.FC = () => {
               <Divider />
 
               <div>
-                <Title level={5} style={{ marginBottom: 8 }}>Reglas de visibilidad</Title>
+                <Title level={5} style={{ marginBottom: 8 }}>Control de acceso</Title>
                 <FormHelperText style={{ marginBottom: 16, marginTop: 0 }}>
                   Define qué registros puede ver el agente. Si no seleccionas reglas, tendrá acceso a todos los registros permitidos por su perfil.
                 </FormHelperText>
