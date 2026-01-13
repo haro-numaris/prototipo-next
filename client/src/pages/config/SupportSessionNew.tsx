@@ -282,7 +282,7 @@ const SupportSessionNew: React.FC = () => {
                   <Col span={12}>
                     <Text style={{ display: 'block', marginBottom: 8 }}>Inicio de sesión</Text>
                     <Select
-                      style={{ width: '100%', marginBottom: 8 }}
+                      style={{ width: '100%' }}
                       value={startType}
                       onChange={setStartType}
                       size="large"
@@ -291,20 +291,27 @@ const SupportSessionNew: React.FC = () => {
                         { value: 'specific', label: 'Fecha y hora específica' }
                       ]}
                     />
-                    
+                  </Col>
+                  <Col span={12}>
                     {startType === 'specific' && (
-                      <DatePicker 
-                        showTime 
-                        style={{ width: '100%' }} 
-                        value={startTime}
-                        onChange={(date) => {
-                          if (date) setStartTime(date);
-                        }}
-                        format="DD/MM/YYYY HH:mm"
-                        size="large"
-                      />
+                      <>
+                        <Text style={{ display: 'block', marginBottom: 8 }}>&nbsp;</Text>
+                        <DatePicker 
+                          showTime 
+                          style={{ width: '100%' }} 
+                          value={startTime}
+                          onChange={(date) => {
+                            if (date) setStartTime(date);
+                          }}
+                          format="DD/MM/YYYY HH:mm"
+                          size="large"
+                        />
+                      </>
                     )}
                   </Col>
+                </Row>
+
+                <Row gutter={16} style={{ marginBottom: 16 }}>
                   <Col span={12}>
                     <Text style={{ display: 'block', marginBottom: 8 }}>Duración de la sesión</Text>
                     <Select
@@ -330,22 +337,23 @@ const SupportSessionNew: React.FC = () => {
                       <Select.Option value="custom">Personalizado</Select.Option>
                     </Select>
                   </Col>
+                  <Col span={12}>
+                    {customExpiry !== null && durationPreset === null && (
+                      <>
+                        <Text style={{ display: 'block', marginBottom: 8 }}>Fecha y hora de expiración</Text>
+                        <DatePicker
+                          showTime
+                          style={{ width: '100%' }}
+                          value={customExpiry}
+                          onChange={(date) => setCustomExpiry(date)}
+                          format="DD/MM/YYYY HH:mm"
+                          disabledDate={(current) => current && current < dayjs().startOf('day')}
+                          size="large"
+                        />
+                      </>
+                    )}
+                  </Col>
                 </Row>
-                
-                {customExpiry !== null && durationPreset === null && (
-                  <div style={{ marginBottom: 16 }}>
-                    <Text style={{ display: 'block', marginBottom: 8 }}>Fecha y hora de expiración</Text>
-                    <DatePicker
-                      showTime
-                      style={{ width: '100%' }}
-                      value={customExpiry}
-                      onChange={(date) => setCustomExpiry(date)}
-                      format="DD/MM/YYYY HH:mm"
-                      disabledDate={(current) => current && current < dayjs().startOf('day')}
-                      size="large"
-                    />
-                  </div>
-                )}
               </div>
               
               <div style={{ padding: 16, background: '#f6ffed', borderRadius: 8, border: '1px solid #b7eb8f' }}>
