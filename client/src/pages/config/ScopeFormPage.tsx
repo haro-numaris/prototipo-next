@@ -251,7 +251,7 @@ const ScopeFormPage: React.FC = () => {
 
       {/* Form Content */}
       <div style={{ flex: 1, overflow: 'auto', padding: 24 }}>
-        <div style={{ maxWidth: 900, margin: '0 auto' }}>
+        <div style={{ maxWidth: 1000, margin: '0 auto' }}>
           {/* Tipo de regla - Cards selector */}
           <div style={{ marginBottom: 24 }}>
             <Text style={{ display: 'block', marginBottom: 12 }}>
