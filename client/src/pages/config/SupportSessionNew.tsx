@@ -357,17 +357,15 @@ const SupportSessionNew: React.FC = () => {
               </div>
               
               <div style={{ padding: 16, background: '#f6ffed', borderRadius: 8, border: '1px solid #b7eb8f' }}>
-                <div style={{ display: 'flex', gap: 12 }}>
-                  <ClockCircleOutlined style={{ fontSize: 18, color: '#52c41a', marginTop: 2 }} />
-                  <div>
-                    <Text strong style={{ fontSize: 13, color: '#135200' }}>Expiración programada</Text>
-                    <Text style={{ display: 'block', fontSize: 13, marginTop: 4 }}>
-                      {startType === 'on_accept' 
-                        ? `La sesión expirará ${durationPreset} horas después de ser aceptada.`
-                        : `${getExpiryDate().toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' })} a las ${getExpiryDate().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}`
-                      }
-                    </Text>
-                  </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <ClockCircleOutlined style={{ fontSize: 18, color: '#52c41a' }} />
+                  <Text style={{ fontSize: 13 }}>
+                    <span style={{ fontWeight: 600, color: '#135200' }}>Expiración programada: </span>
+                    {startType === 'on_accept' 
+                      ? `La sesión expirará ${durationPreset} horas después de ser aceptada.`
+                      : `${getExpiryDate().toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' })} a las ${getExpiryDate().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}`
+                    }
+                  </Text>
                 </div>
               </div>
             </Card>
