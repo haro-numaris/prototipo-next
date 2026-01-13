@@ -15,6 +15,7 @@ export const ConfigCard: React.FC<ConfigCardProps> = ({ children, style, ...prop
       style={{ 
         borderRadius: 8, 
         boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
+        marginBottom: 24, // Added separation
         ...style 
       }}
       {...props}
