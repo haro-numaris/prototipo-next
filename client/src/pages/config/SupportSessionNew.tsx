@@ -90,9 +90,16 @@ const SupportSessionNew: React.FC = () => {
       return;
     }
 
-    if (sessionType === 'specific' && !specificEmail.trim()) {
-      message.error('Debes especificar el email del agente');
-      return;
+    if (sessionType === 'specific') {
+      if (!specificEmail.trim()) {
+        message.error('Debes especificar el email del agente');
+        return;
+      }
+      
+      if (!specificEmail.trim().toLowerCase().endsWith('@numaris.com')) {
+        message.error('El email del agente debe ser del dominio @numaris.com');
+        return;
+      }
     }
 
     if (!selectedProfileId) {
