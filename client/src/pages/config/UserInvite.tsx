@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Form, Input, Button, Select, Radio, Card, Row, Col, Typography, 
+  Form, Input, Button, Select, Radio, Row, Col, Typography, 
   Divider, Space, Tag, Alert, Switch, DatePicker
 } from 'antd';
 import { 
@@ -13,6 +13,9 @@ import { ModuleFormPage } from '../../components/common/ModuleComponents';
 import { INITIAL_DATA } from '../../lib/mockData';
 import { useProfileStore } from '../../lib/profileStore';
 import dayjs from 'dayjs';
+import { 
+  ConfigCard, ConfigSection, FormLabel, ConfigRow, ConfigCol 
+} from '../../components/common/ConfigComponents';
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -89,13 +92,12 @@ const UserInvite: React.FC = () => {
         }}
       >
         {/* 1. Información General */}
-        <div style={{ marginBottom: 32 }}>
-          <Title level={5} style={{ marginBottom: 24 }}>Información General</Title>
-          <Row gutter={24}>
-            <Col span={12}>
+        <ConfigCard title="Información General">
+          <ConfigRow gutter={24}>
+            <ConfigCol span={12}>
               <Form.Item 
                 name="email" 
-                label="Correo Electrónico" 
+                label={<FormLabel label="Correo Electrónico" required style={{ marginBottom: 0 }} />}
                 rules={[
                   { required: true, message: 'El correo es requerido' },
                   { type: 'email', message: 'Ingrese un correo válido' }
@@ -103,25 +105,22 @@ const UserInvite: React.FC = () => {
               >
                 <Input prefix={<MailOutlined style={{ color: '#bfbfbf' }} />} placeholder="juan.perez@empresa.com" size="large" />
               </Form.Item>
-            </Col>
-            <Col span={24}>
-              <Form.Item name="description" label="Descripción / Cargo">
+            </ConfigCol>
+            <ConfigCol span={24}>
+              <Form.Item name="description" label={<FormLabel label="Descripción / Cargo" style={{ marginBottom: 0 }} />}>
                 <TextArea rows={2} placeholder="Ej. Supervisor de turno nocturno..." />
               </Form.Item>
-            </Col>
-          </Row>
-        </div>
-
-        <Divider />
+            </ConfigCol>
+          </ConfigRow>
+        </ConfigCard>
 
         {/* 2. Sistema (Perfil) */}
-        <div style={{ marginBottom: 32 }}>
-          <Title level={5} style={{ marginBottom: 24 }}>Sistema y Permisos</Title>
-          <Row gutter={24}>
-            <Col span={12}>
+        <ConfigCard title="Sistema y Permisos">
+          <ConfigRow gutter={24}>
+            <ConfigCol span={12}>
               <Form.Item 
                 name="profileId" 
-                label="Perfil de Acceso" 
+                label={<FormLabel label="Perfil de Acceso" required style={{ marginBottom: 0 }} />}
                 rules={[{ required: true }]}
                 extra="Define qué acciones puede realizar el usuario (Crear, Editar, Ver)."
               >
@@ -144,16 +143,12 @@ const UserInvite: React.FC = () => {
                   )}
                 </Select>
               </Form.Item>
-            </Col>
-          </Row>
-        </div>
-
-        <Divider />
+            </ConfigCol>
+          </ConfigRow>
+        </ConfigCard>
 
         {/* 3. Control de Acceso */}
-        <div style={{ marginBottom: 24 }}>
-          <Title level={5} style={{ marginBottom: 16 }}>Control de Acceso</Title>
-          
+        <ConfigCard title="Control de Acceso">
           <Form.Item name="scopeMode" style={{ marginBottom: 24 }}>
             <Radio.Group 
               onChange={(e) => setScopeMode(e.target.value)} 
@@ -242,31 +237,30 @@ const UserInvite: React.FC = () => {
               </div>
             </div>
           )}
-        </div>
-
-        <Divider />
+        </ConfigCard>
 
         {/* 4. Acceso Temporal */}
-        <div style={{ marginBottom: 24 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <ClockCircleOutlined style={{ color: '#1890ff' }} />
-              <Title level={5} style={{ margin: 0 }}>Acceso Temporal</Title>
-              <Text type="secondary">(opcional)</Text>
+        <ConfigCard 
+          title={
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <ClockCircleOutlined style={{ color: '#1890ff' }} />
+                <span>Acceso Temporal <Text type="secondary" style={{ fontWeight: 'normal', fontSize: '14px' }}>(opcional)</Text></span>
+              </div>
+              <Switch 
+                checked={isTemporary} 
+                onChange={(checked) => {
+                  setIsTemporary(checked);
+                  if (!checked) {
+                    form.setFieldValue('expiresAt', undefined);
+                    form.setFieldValue('temporaryReason', undefined);
+                  }
+                }}
+              />
             </div>
-            <Switch 
-              checked={isTemporary} 
-              onChange={(checked) => {
-                setIsTemporary(checked);
-                if (!checked) {
-                  form.setFieldValue('expiresAt', undefined);
-                  form.setFieldValue('temporaryReason', undefined);
-                }
-              }}
-            />
-          </div>
-
-          {isTemporary && (
+          }
+        >
+          {isTemporary ? (
             <div style={{ 
               background: '#f0f5ff', 
               padding: 24, 
@@ -331,8 +325,10 @@ const UserInvite: React.FC = () => {
                 </Text>
               </div>
             </div>
+          ) : (
+            <Text type="secondary">Active esta opción para otorgar acceso temporal al usuario.</Text>
           )}
-        </div>
+        </ConfigCard>
       </Form>
     </ModuleFormPage>
   );

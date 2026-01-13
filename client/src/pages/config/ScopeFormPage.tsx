@@ -13,6 +13,7 @@ import {
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useScopesStore } from '../../lib/scopesStore';
+import { ConfigCard, ConfigRow, ConfigCol, FormLabel, FormHelperText, ConfigSection } from '../../components/common/ConfigComponents';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;

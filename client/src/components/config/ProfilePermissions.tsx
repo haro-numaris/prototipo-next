@@ -313,7 +313,7 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
       padding: '12px 0', 
       display: 'flex',
       alignItems: 'center',
-      gap: 8,
+      gap: 4,
       borderBottom: '1px solid #f5f5f5'
     }}>
       <div style={{ width: 40 }}>

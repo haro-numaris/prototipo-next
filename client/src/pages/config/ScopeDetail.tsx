@@ -10,6 +10,7 @@ import {
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
+import { ConfigCard, ConfigSection, ConfigRow, ConfigCol, FormLabel } from '../../components/common/ConfigComponents';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -107,16 +108,15 @@ const ScopeDetail: React.FC = () => {
                    <Row gutter={[24, 24]}>
                      <Col span={24}>
                         {/* Información General */}
-                        <div style={{ background: '#fff', padding: 20, borderRadius: 8, border: '1px solid #f0f0f0', marginBottom: 24 }}>
-                          <Title level={5} style={{ margin: 0, marginBottom: 16 }}>Información General</Title>
-                          <div style={{ marginBottom: 16 }}>
-                            <Text type="secondary" style={{ fontSize: 12 }}>Descripción</Text>
-                            <Paragraph style={{ marginBottom: 0, marginTop: 4 }}>
+                        <ConfigCard title="Información General">
+                          <ConfigSection>
+                            <FormLabel label="Descripción" style={{ marginBottom: 4 }} />
+                            <Paragraph style={{ marginBottom: 0 }}>
                               {scope.description}
                             </Paragraph>
-                          </div>
-                          <div>
-                            <Text type="secondary" style={{ fontSize: 12 }}>Tipo</Text>
+                          </ConfigSection>
+                          <ConfigSection>
+                            <FormLabel label="Tipo" style={{ marginBottom: 4 }} />
                             <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
                               {scope.strategy === 'inclusion' ? (
                                 <CheckCircleOutlined style={{ color: '#52c41a' }} />
@@ -132,32 +132,31 @@ const ScopeDetail: React.FC = () => {
                                 ? "El usuario solo verá los registros que coincidan explícitamente con las etiquetas seleccionadas."
                                 : "El usuario verá TODOS los registros, EXCEPTO aquellos que coincidan con las etiquetas seleccionadas."}
                             </Text>
-                          </div>
+                          </ConfigSection>
                           <div style={{ borderTop: '1px solid #f0f0f0', marginTop: 16, paddingTop: 16 }}>
-                            <Row gutter={[24, 12]}>
-                              <Col span={12}>
+                            <ConfigRow gutter={[24, 12]}>
+                              <ConfigCol span={12}>
                                 <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>ID</Text>
                                 <Text style={{ fontFamily: 'monospace' }}>{scope.id}</Text>
-                              </Col>
-                                                            <Col span={12}>
+                              </ConfigCol>
+                              <ConfigCol span={12}>
                                 <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Creado por</Text>
                                 <Text>{scope.createdBy}</Text>
-                              </Col>
-                              <Col span={12}>
+                              </ConfigCol>
+                              <ConfigCol span={12}>
                                 <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Fecha de creación</Text>
                                 <Text>{new Date(scope.createdAt).toLocaleDateString()}</Text>
-                              </Col>
-                              <Col span={12}>
+                              </ConfigCol>
+                              <ConfigCol span={12}>
                                 <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Fecha de modificación</Text>
                                 <Text>{scope.updatedAt ? new Date(scope.updatedAt).toLocaleDateString() : new Date(scope.createdAt).toLocaleDateString()}</Text>
-                              </Col>
-                            </Row>
+                              </ConfigCol>
+                            </ConfigRow>
                           </div>
-                        </div>
+                        </ConfigCard>
 
                         {/* Criterios de acceso por módulo */}
-                        <Card bordered style={{ background: '#ffffff', borderColor: '#f0f0f0', boxShadow: 'none' }}>
-                           <Title level={5} style={{ margin: 0, marginBottom: 16 }}>Criterios de acceso por módulo</Title>
+                        <ConfigCard title="Criterios de acceso por módulo">
                            {(() => {
                              const ALL_MODULES = [
                                { key: 'Unidades', label: 'Unidades', icon: <CarOutlined style={{ color: '#8c8c8c' }} /> },
@@ -222,7 +221,7 @@ const ScopeDetail: React.FC = () => {
                                </div>
                              );
                            })()}
-                        </Card>
+                        </ConfigCard>
                      </Col>
 
                                         </Row>
