@@ -217,7 +217,7 @@ const SupportSessionDetail: React.FC = () => {
                   </Button>
                 </div>
                 <Text type="secondary" style={{ fontSize: 12, marginTop: 8, display: 'block' }}>
-                  Comparte este enlace con la persona de soporte para que pueda acceder a la sesión.
+                  Este enlace solo es válido para usuarios con dominio @numaris.com. Puedes compartirlo con el agente de soporte para que pueda acceder a la sesión.
                 </Text>
               </div>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 48, marginTop: 16, paddingTop: 16, borderTop: '1px solid #f0f0f0' }}>
