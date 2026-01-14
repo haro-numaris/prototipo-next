@@ -324,6 +324,9 @@ export const DevModeInspector: React.FC = () => {
     };
 
     const handlePointerDown = (e: MouseEvent) => {
+        // Only trigger inspection on Left Click
+        if (e.button !== 0) return;
+
         const target = e.target as HTMLElement;
         if (target.closest('[data-dev-ignore="true"]')) return;
 
@@ -382,6 +385,9 @@ export const DevModeInspector: React.FC = () => {
          // Allow context menu interactions to pass through to our handler
          if (e.type === 'contextmenu') return;
          
+         // Allow right clicks to pass through (so contextmenu fires)
+         if (e instanceof MouseEvent && e.button === 2) return;
+
          if (!((e.target as HTMLElement).closest('[data-dev-ignore="true"]'))) {
              e.preventDefault(); e.stopPropagation();
          }
