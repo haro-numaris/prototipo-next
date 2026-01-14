@@ -44,7 +44,7 @@ const MainLayout: React.FC = () => {
   ];
 
   // Sider Menu Items
-  const siderMenuItems = [
+  const siderMenuItems: any[] = [
     { key: 'general', label: 'General', type: 'group', children: [] }, // Placeholder
     { 
       key: 'users-group', 
