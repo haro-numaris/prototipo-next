@@ -526,7 +526,7 @@ export const DevModeInspector: React.FC = () => {
         centered
       >
         <Space direction="vertical" style={{ width: '100%' }}>
-            <Input placeholder="Título (opcional)" value={newNoteTitle} onChange={e => setNewNoteTitle(e.target.value)} />
+            {/* <Input placeholder="Título (opcional)" value={newNoteTitle} onChange={e => setNewNoteTitle(e.target.value)} /> */}
             <TextArea 
                 placeholder="Escribe tu observación aquí..." 
                 rows={4} 
