@@ -53,7 +53,7 @@ export interface SupportSession {
 
 interface SupportSessionsStore {
   sessions: SupportSession[];
-  addSession: (session: Omit<SupportSession, 'id' | 'createdAt' | 'logs' | 'changes'>) => string;
+  addSession: (session: Omit<SupportSession, 'id' | 'createdAt' | 'logs' | 'changes' | 'sessionCode'>) => string;
   updateSession: (id: string, data: Partial<SupportSession>) => void;
   addLog: (sessionId: string, log: Omit<SessionLog, 'id' | 'timestamp'>) => void;
   getActiveSession: () => SupportSession | undefined;
