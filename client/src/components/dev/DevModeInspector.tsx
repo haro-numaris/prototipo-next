@@ -58,6 +58,119 @@ const ALL_RELEVANT_PROPS = Object.values(RELEVANT_PROPS_BY_CATEGORY).flat();
 
 const generateDevId = () => `dev-${Math.random().toString(36).substr(2, 9)}`;
 
+// --- Sub-components ---
+
+interface ComputedTabProps {
+  inspectData: InspectData | null;
+  styleSearch: string;
+  setStyleSearch: (val: string) => void;
+  onlyRelevant: boolean;
+  setOnlyRelevant: (val: boolean) => void;
+  activeCategory: string | null;
+  setActiveCategory: (val: string | null) => void;
+}
+
+const ComputedTab: React.FC<ComputedTabProps> = ({ 
+  inspectData, 
+  styleSearch, 
+  setStyleSearch, 
+  onlyRelevant, 
+  setOnlyRelevant,
+  activeCategory,
+  setActiveCategory
+}) => {
+  const filteredProps = useMemo(() => {
+      if (!inspectData) return [];
+      let props = Object.entries(inspectData.styles);
+      
+      if (onlyRelevant) {
+         props = props.filter(([key]) => ALL_RELEVANT_PROPS.includes(key));
+      }
+      
+      if (activeCategory) {
+          const categoryProps = RELEVANT_PROPS_BY_CATEGORY[activeCategory] || [];
+          props = props.filter(([key]) => categoryProps.includes(key));
+      }
+      
+      if (styleSearch) {
+          props = props.filter(([key]) => key.includes(styleSearch.toLowerCase()));
+      }
+      
+      // Filter out defaults if "Only Relevant" is on
+      if (onlyRelevant) {
+          props = props.filter(([key, val]) => {
+              if (val === 'none' || val === 'auto' || val === 'normal' || val === '0px' || val === 'rgba(0, 0, 0, 0)' || val === 'static' || key.startsWith('-webkit')) return false;
+              return true;
+          });
+      }
+
+      return props.sort((a, b) => a[0].localeCompare(b[0]));
+  }, [inspectData, styleSearch, onlyRelevant, activeCategory]);
+
+  if (!inspectData) return null;
+
+  return (
+      <div style={{ display: 'flex', flexDirection: 'column', height: 400 }}>
+          <div style={{ display: 'flex', gap: 12, marginBottom: 12, alignItems: 'center' }}>
+              <Input 
+                  prefix={<SearchOutlined style={{ color: '#555' }} />} 
+                  placeholder="Buscar propiedad..." 
+                  value={styleSearch} 
+                  onChange={e => setStyleSearch(e.target.value)} 
+                  style={{ background: '#111', border: '1px solid #333', color: '#fff', flex: 1 }}
+              />
+              <Space>
+                  <span style={{ fontSize: 12, color: '#888' }}>Solo relevantes</span>
+                  <Switch size="small" checked={onlyRelevant} onChange={setOnlyRelevant} />
+              </Space>
+          </div>
+          
+          <div style={{ marginBottom: 12 }}>
+              <Space size={[0, 8]} wrap>
+                  <Tag.CheckableTag checked={activeCategory === null} onChange={() => setActiveCategory(null)} style={{ border: '1px solid #333' }}>Todos</Tag.CheckableTag>
+                  {Object.keys(RELEVANT_PROPS_BY_CATEGORY).map(cat => (
+                      <Tag.CheckableTag key={cat} checked={activeCategory === cat} onChange={(c) => setActiveCategory(c ? cat : null)} style={{ border: '1px solid #333' }}>
+                          {cat}
+                      </Tag.CheckableTag>
+                  ))}
+              </Space>
+          </div>
+
+          <div style={{ flex: 1, overflowY: 'auto', border: '1px solid #222', borderRadius: 4 }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+                  <tbody>
+                      {filteredProps.map(([key, val]) => (
+                          <tr key={key} style={{ borderBottom: '1px solid #222' }}>
+                              <td style={{ padding: '8px 12px', color: '#fa8c16', width: '40%' }}>{key}</td>
+                              <td style={{ padding: '8px 12px', color: '#ccc' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                          {(key.includes('color') || key.includes('background')) && (
+                                              <div style={{ width: 10, height: 10, background: val, border: '1px solid #555' }} />
+                                          )}
+                                          <span style={{ wordBreak: 'break-all' }}>{val}</span>
+                                      </div>
+                                      <Button 
+                                        type="text" 
+                                        size="small" 
+                                        icon={<CopyOutlined style={{ color: '#555' }} />} 
+                                        onClick={() => { navigator.clipboard.writeText(val); message.success('Valor copiado'); }} 
+                                      />
+                                  </div>
+                              </td>
+                          </tr>
+                      ))}
+                      {filteredProps.length === 0 && (
+                          <tr><td colSpan={2} style={{ padding: 24, textAlign: 'center', color: '#555' }}>No hay propiedades que coincidan</td></tr>
+                      )}
+                  </tbody>
+              </table>
+          </div>
+      </div>
+  );
+};
+
+
 // --- Component ---
 
 export const DevModeInspector: React.FC = () => {
@@ -444,97 +557,6 @@ export const DevModeInspector: React.FC = () => {
       );
   };
 
-  const renderComputedTab = () => {
-      if (!inspectData) return null;
-      
-      const filteredProps = useMemo(() => {
-          let props = Object.entries(inspectData.styles);
-          
-          if (onlyRelevant) {
-             props = props.filter(([key]) => ALL_RELEVANT_PROPS.includes(key));
-          }
-          
-          if (activeCategory) {
-              const categoryProps = RELEVANT_PROPS_BY_CATEGORY[activeCategory] || [];
-              props = props.filter(([key]) => categoryProps.includes(key));
-          }
-          
-          if (styleSearch) {
-              props = props.filter(([key]) => key.includes(styleSearch.toLowerCase()));
-          }
-          
-          // Filter out defaults if "Only Relevant" is on
-          if (onlyRelevant) {
-              props = props.filter(([key, val]) => {
-                  if (val === 'none' || val === 'auto' || val === 'normal' || val === '0px' || val === 'rgba(0, 0, 0, 0)' || val === 'static' || key.startsWith('-webkit')) return false;
-                  return true;
-              });
-          }
-
-          return props.sort((a, b) => a[0].localeCompare(b[0]));
-      }, [inspectData.styles, styleSearch, onlyRelevant, activeCategory]);
-
-      return (
-          <div style={{ display: 'flex', flexDirection: 'column', height: 400 }}>
-              <div style={{ display: 'flex', gap: 12, marginBottom: 12, alignItems: 'center' }}>
-                  <Input 
-                      prefix={<SearchOutlined style={{ color: '#555' }} />} 
-                      placeholder="Buscar propiedad..." 
-                      value={styleSearch} 
-                      onChange={e => setStyleSearch(e.target.value)} 
-                      style={{ background: '#111', border: '1px solid #333', color: '#fff', flex: 1 }}
-                  />
-                  <Space>
-                      <span style={{ fontSize: 12, color: '#888' }}>Solo relevantes</span>
-                      <Switch size="small" checked={onlyRelevant} onChange={setOnlyRelevant} />
-                  </Space>
-              </div>
-              
-              <div style={{ marginBottom: 12 }}>
-                  <Space size={[0, 8]} wrap>
-                      <Tag.CheckableTag checked={activeCategory === null} onChange={() => setActiveCategory(null)} style={{ border: '1px solid #333' }}>Todos</Tag.CheckableTag>
-                      {Object.keys(RELEVANT_PROPS_BY_CATEGORY).map(cat => (
-                          <Tag.CheckableTag key={cat} checked={activeCategory === cat} onChange={(c) => setActiveCategory(c ? cat : null)} style={{ border: '1px solid #333' }}>
-                              {cat}
-                          </Tag.CheckableTag>
-                      ))}
-                  </Space>
-              </div>
-
-              <div style={{ flex: 1, overflowY: 'auto', border: '1px solid #222', borderRadius: 4 }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
-                      <tbody>
-                          {filteredProps.map(([key, val]) => (
-                              <tr key={key} style={{ borderBottom: '1px solid #222' }}>
-                                  <td style={{ padding: '8px 12px', color: '#fa8c16', width: '40%' }}>{key}</td>
-                                  <td style={{ padding: '8px 12px', color: '#ccc' }}>
-                                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                              {(key.includes('color') || key.includes('background')) && (
-                                                  <div style={{ width: 10, height: 10, background: val, border: '1px solid #555' }} />
-                                              )}
-                                              <span style={{ wordBreak: 'break-all' }}>{val}</span>
-                                          </div>
-                                          <Button 
-                                            type="text" 
-                                            size="small" 
-                                            icon={<CopyOutlined style={{ color: '#555' }} />} 
-                                            onClick={() => { navigator.clipboard.writeText(val); message.success('Valor copiado'); }} 
-                                          />
-                                      </div>
-                                  </td>
-                              </tr>
-                          ))}
-                          {filteredProps.length === 0 && (
-                              <tr><td colSpan={2} style={{ padding: 24, textAlign: 'center', color: '#555' }}>No hay propiedades que coincidan</td></tr>
-                          )}
-                      </tbody>
-                  </table>
-              </div>
-          </div>
-      );
-  };
-
   // --- Theme ---
   
   const darkThemeConfig = {
@@ -612,7 +634,17 @@ export const DevModeInspector: React.FC = () => {
               <Tabs items={[
                 { key: 'summary', label: 'Resumen', children: renderSummaryTab() },
                 { key: 'boxmodel', label: 'Box Model', children: renderBoxModelTab() },
-                { key: 'computed', label: 'Estilos Computados', children: renderComputedTab() },
+                { key: 'computed', label: 'Estilos Computados', children: (
+                    <ComputedTab 
+                        inspectData={inspectData}
+                        styleSearch={styleSearch}
+                        setStyleSearch={setStyleSearch}
+                        onlyRelevant={onlyRelevant}
+                        setOnlyRelevant={setOnlyRelevant}
+                        activeCategory={activeCategory}
+                        setActiveCategory={setActiveCategory}
+                    />
+                ) },
                 { key: 'json', label: 'JSON', children: <TextArea readOnly value={JSON.stringify(inspectData, null, 2)} rows={15} style={{ background: '#111', color: '#ccc', fontFamily: 'monospace', fontSize: 11 }} /> }
               ]} />
             )}
