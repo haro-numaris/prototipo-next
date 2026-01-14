@@ -131,7 +131,10 @@ export const DevModeInspector: React.FC = () => {
         type="primary"
         icon={<BugOutlined />}
         style={{ right: 24, bottom: 24 }}
-        onClick={() => setControlPanelOpen(true)}
+        onClick={() => {
+          setControlPanelOpen(true);
+          setEnabled(true);
+        }}
         tooltip="Inspector"
         badge={{ dot: enabled, color: '#52c41a' }}
         data-dev-ignore="true"
@@ -142,7 +145,10 @@ export const DevModeInspector: React.FC = () => {
         title="Modo Desarrollador"
         placement="bottom"
         closable={true}
-        onClose={() => setControlPanelOpen(false)}
+        onClose={() => {
+          setControlPanelOpen(false);
+          setEnabled(false);
+        }}
         open={controlPanelOpen}
         height={180}
         mask={false} // Allow seeing the UI behind
@@ -151,23 +157,10 @@ export const DevModeInspector: React.FC = () => {
         rootClassName="dev-mode-drawer" // For extra safety if needed
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center', justifyContent: 'center' }} data-dev-ignore="true">
-          <Space size="large" align="center">
-            <Text strong style={{ fontSize: 16 }}>Estado:</Text>
-            <Switch 
-              checked={enabled} 
-              onChange={setEnabled} 
-              checkedChildren="ACTIVO" 
-              unCheckedChildren="INACTIVO"
-              style={{ transform: 'scale(1.2)' }}
-            />
-          </Space>
-          
           <Alert
-            message={enabled ? "Modo Inspección ACTIVO" : "Modo Inspección INACTIVO"}
-            description={enabled 
-              ? "Haz click en cualquier componente de la interfaz para ver sus detalles técnicos. La navegación está bloqueada." 
-              : "Activa el switch para inspeccionar componentes."}
-            type={enabled ? "success" : "info"}
+            message="Modo Inspección ACTIVO"
+            description="Haz click en cualquier componente de la interfaz para ver sus detalles técnicos. La navegación está bloqueada."
+            type="success"
             showIcon
             style={{ width: '100%', maxWidth: 600 }}
           />
