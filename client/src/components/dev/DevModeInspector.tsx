@@ -126,48 +126,39 @@ export const DevModeInspector: React.FC = () => {
 
   return (
     <div className="dev-mode-system" data-dev-ignore="true">
-      {/* 1) FAB - Always Visible */}
-      <FloatButton
-        type="primary"
-        icon={<BugOutlined />}
-        style={{ right: 24, bottom: 24 }}
-        onClick={() => {
-          setControlPanelOpen(true);
-          setEnabled(true);
+      {/* 1) Toggle Button (Pill) - Always Visible */}
+      <div 
+        style={{ 
+          position: 'fixed', 
+          bottom: 24, 
+          right: 24, 
+          zIndex: 100000,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-end',
+          gap: 8
         }}
-        tooltip="Inspector"
-        badge={{ dot: enabled, color: '#52c41a' }}
         data-dev-ignore="true"
-      />
-
-      {/* 2) Control Panel (Drawer) - Persistent */}
-      <Drawer
-        title="Modo Desarrollador"
-        placement="bottom"
-        closable={true}
-        onClose={() => {
-          setControlPanelOpen(false);
-          setEnabled(false);
-        }}
-        open={controlPanelOpen}
-        height={180}
-        mask={false} // Allow seeing the UI behind
-        style={{ boxShadow: '0 -4px 12px rgba(0,0,0,0.15)' }}
-        data-dev-ignore="true" // Ignore clicks inside drawer
-        rootClassName="dev-mode-drawer" // For extra safety if needed
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center', justifyContent: 'center' }} data-dev-ignore="true">
-          <Alert
-            message="Modo Inspección ACTIVO"
-            description="Haz click en cualquier componente de la interfaz para ver sus detalles técnicos. La navegación está bloqueada."
-            type="success"
-            showIcon
-            style={{ width: '100%', maxWidth: 600 }}
-          />
-        </div>
-      </Drawer>
+        <Button
+          type={enabled ? "primary" : "default"}
+          shape="round"
+          icon={<BugOutlined />}
+          size="large"
+          onClick={() => setEnabled(!enabled)}
+          style={{ 
+            boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+            backgroundColor: enabled ? '#52c41a' : undefined,
+            borderColor: enabled ? '#52c41a' : undefined,
+            fontWeight: 500
+          }}
+          data-dev-ignore="true"
+        >
+          {enabled ? "Dev Mode Activo" : "Activar Dev Mode"}
+        </Button>
+      </div>
 
-      {/* 3) Overlay Highlight */}
+      {/* 2) Overlay Highlight */}
       {enabled && hoveredRect && modalOpen && (
         <div 
           style={{
