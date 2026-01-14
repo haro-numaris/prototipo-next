@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FloatButton, Switch, Modal, Tabs, Typography, Button, Descriptions, Tag, Space, message } from 'antd';
-import { CodeOutlined, CopyOutlined, HighlightOutlined, BugOutlined } from '@ant-design/icons';
+import { FloatButton, Switch, Modal, Tabs, Typography, Button, Descriptions, Tag, Space, message, Drawer, Card } from 'antd';
+import { CodeOutlined, CopyOutlined, HighlightOutlined, BugOutlined, CloseOutlined, InfoCircleOutlined } from '@ant-design/icons';
 
 const { Text, Paragraph, Title } = Typography;
 
@@ -18,6 +18,7 @@ interface InspectData {
 
 export const DevModeInspector: React.FC = () => {
   const [enabled, setEnabled] = useState(false);
+  const [controlPanelOpen, setControlPanelOpen] = useState(false);
   const [inspectData, setInspectData] = useState<InspectData | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [hoveredRect, setHoveredRect] = useState<DOMRect | null>(null);
@@ -73,41 +74,46 @@ export const DevModeInspector: React.FC = () => {
     }
 
     const handleInteraction = (e: Event) => {
-      if (!enabled) return;
-
-      // Check if interaction is within our Dev UI
+      // Always allow interaction with DevMode UI
       const target = e.target as HTMLElement;
-      if (target.closest('.dev-mode-ui')) return;
-
+      
+      // Check if target is part of DevMode UI (has data-dev-ignore or is inside one)
+      if (target.closest('[data-dev-ignore="true"]')) {
+        return;
+      }
+      
+      // Also check specific ant classes that might be part of our UI but not caught by attribute
+      if (target.closest('.ant-modal-wrap') || target.closest('.ant-drawer') || target.closest('.ant-float-btn')) {
+         // We need to be careful here. If the modal IS the inspector modal, we allow.
+         // But checking 'data-dev-ignore' on the root of our components is safer.
+         // Let's assume we put data-dev-ignore on our Modal/Drawer wrappers.
+         // If we missed one, we might block ourselves.
+         // But the requirement says: "3) Cuando Dev mode = ON: Congelar interacción normal..."
+      }
+      
+      // If we are here, it's likely a normal UI element.
+      // STOP EVERYTHING.
       e.preventDefault();
       e.stopPropagation();
+      e.stopImmediatePropagation();
 
-      if (e.type === 'click' || e.type === 'mousedown') {
-        const data = getElementInfo(target);
-        setInspectData(data);
-        setModalOpen(true);
-        // Keep highlight on the selected element
-        setHoveredRect(data.rect);
+      if (e.type === 'click' || e.type === 'mousedown' || e.type === 'pointerdown') {
+        // Only trigger inspection on "down" or "click" to feel responsive
+        if (e.type === 'click' || e.type === 'pointerdown') {
+             const data = getElementInfo(target);
+             setInspectData(data);
+             setModalOpen(true);
+             setHoveredRect(data.rect);
+        }
       }
     };
 
-    // Use capture to intercept everything
-    document.addEventListener('click', handleInteraction, true);
-    document.addEventListener('mousedown', handleInteraction, true);
-    document.addEventListener('mouseup', handleInteraction, true);
-    document.addEventListener('pointerdown', handleInteraction, true);
-
-    // Optional: Highlight on hover logic could go here if requested, 
-    // but requirements say highlight "selected" element while modal is open.
-    // However, usually dev tools highlight on hover too. 
-    // The requirement says: "3) Debe resaltarse el elemento seleccionado con un outline visible (overlay) mientras el modal está abierto."
-    // So strictly sticking to that for now to avoid visual noise.
+    // Use capture to intercept everything before React or other listeners
+    const events = ['click', 'mousedown', 'mouseup', 'pointerdown'];
+    events.forEach(evt => document.addEventListener(evt, handleInteraction, true));
 
     return () => {
-      document.removeEventListener('click', handleInteraction, true);
-      document.removeEventListener('mousedown', handleInteraction, true);
-      document.removeEventListener('mouseup', handleInteraction, true);
-      document.removeEventListener('pointerdown', handleInteraction, true);
+      events.forEach(evt => document.removeEventListener(evt, handleInteraction, true));
     };
   }, [enabled]);
 
@@ -119,30 +125,56 @@ export const DevModeInspector: React.FC = () => {
   };
 
   return (
-    <div className="dev-mode-ui">
-      {/* Floating Action Button */}
-      <div style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 9999, display: 'flex', flexDirection: 'column', alignItems: 'end', gap: 8 }}>
-        {enabled && <Tag color="processing">Dev mode ON</Tag>}
-        <FloatButton.Group
-          trigger="click"
-          type="primary"
-          style={{ right: 24, bottom: 24 }}
-          icon={<BugOutlined />}
-          tooltip={<div>Dev Mode</div>}
-        >
-          <div style={{ padding: 12, background: 'white', borderRadius: 8, boxShadow: '0 2px 8px rgba(0,0,0,0.15)', display: 'flex', gap: 8, alignItems: 'center', whiteSpace: 'nowrap' }}>
-            <Text strong>Dev Mode</Text>
+    <div className="dev-mode-system" data-dev-ignore="true">
+      {/* 1) FAB - Always Visible */}
+      <FloatButton
+        type="primary"
+        icon={<BugOutlined />}
+        style={{ right: 24, bottom: 24 }}
+        onClick={() => setControlPanelOpen(true)}
+        tooltip="Inspector"
+        badge={{ dot: enabled, color: '#52c41a' }}
+        data-dev-ignore="true"
+      />
+
+      {/* 2) Control Panel (Drawer) - Persistent */}
+      <Drawer
+        title="Modo Desarrollador"
+        placement="bottom"
+        closable={true}
+        onClose={() => setControlPanelOpen(false)}
+        open={controlPanelOpen}
+        height={180}
+        mask={false} // Allow seeing the UI behind
+        style={{ boxShadow: '0 -4px 12px rgba(0,0,0,0.15)' }}
+        data-dev-ignore="true" // Ignore clicks inside drawer
+        rootClassName="dev-mode-drawer" // For extra safety if needed
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center', justifyContent: 'center' }} data-dev-ignore="true">
+          <Space size="large" align="center">
+            <Text strong style={{ fontSize: 16 }}>Estado:</Text>
             <Switch 
               checked={enabled} 
               onChange={setEnabled} 
-              checkedChildren="ON"
-              unCheckedChildren="OFF"
+              checkedChildren="ACTIVO" 
+              unCheckedChildren="INACTIVO"
+              style={{ transform: 'scale(1.2)' }}
             />
-          </div>
-        </FloatButton.Group>
-      </div>
+          </Space>
+          
+          <Alert
+            message={enabled ? "Modo Inspección ACTIVO" : "Modo Inspección INACTIVO"}
+            description={enabled 
+              ? "Haz click en cualquier componente de la interfaz para ver sus detalles técnicos. La navegación está bloqueada." 
+              : "Activa el switch para inspeccionar componentes."}
+            type={enabled ? "success" : "info"}
+            showIcon
+            style={{ width: '100%', maxWidth: 600 }}
+          />
+        </div>
+      </Drawer>
 
-      {/* Overlay Highlight */}
+      {/* 3) Overlay Highlight */}
       {enabled && hoveredRect && modalOpen && (
         <div 
           style={{
@@ -153,19 +185,21 @@ export const DevModeInspector: React.FC = () => {
             height: hoveredRect.height,
             border: '2px solid #1890ff',
             backgroundColor: 'rgba(24, 144, 255, 0.2)',
-            zIndex: 9998,
+            zIndex: 99999, // Very high
             pointerEvents: 'none',
-            transition: 'all 0.1s ease'
+            transition: 'all 0.1s ease',
+            borderRadius: 4
           }}
         />
       )}
 
-      {/* Inspection Modal */}
+      {/* 4) Inspection Modal */}
       <Modal
         title={
           <Space>
             <BugOutlined />
             <span>Inspector de Componentes</span>
+            {inspectData?.name && <Tag color="blue">{inspectData.name}</Tag>}
           </Space>
         }
         open={modalOpen}
@@ -184,10 +218,13 @@ export const DevModeInspector: React.FC = () => {
             Cerrar
           </Button>
         ]}
-        width={600}
+        width={700}
         maskClosable={true}
-        className="dev-mode-ui"
+        data-dev-ignore="true" // Critical to prevent inspecting the inspector
+        wrapClassName="dev-inspector-modal-wrap"
+        zIndex={100000} // Top most
       >
+        <div data-dev-ignore="true">
         {inspectData && (
           <Tabs items={[
             {
@@ -195,15 +232,15 @@ export const DevModeInspector: React.FC = () => {
               label: 'Resumen',
               children: (
                 <Descriptions column={1} bordered size="small">
-                  <Descriptions.Item label="Nombre">{inspectData.name || <Text type="secondary" italic>Sin nombre (no instrumentado)</Text>}</Descriptions.Item>
+                  <Descriptions.Item label="Nombre Dev">{inspectData.name || <Text type="secondary" italic>No instrumentado</Text>}</Descriptions.Item>
                   <Descriptions.Item label="ID Lógico">{inspectData.id || '-'}</Descriptions.Item>
-                  <Descriptions.Item label="Archivo">{inspectData.file ? <Tag color="blue">{inspectData.file}</Tag> : '-'}</Descriptions.Item>
+                  <Descriptions.Item label="Archivo">{inspectData.file ? <Tag color="geekblue">{inspectData.file}</Tag> : '-'}</Descriptions.Item>
                   <Descriptions.Item label="Tag HTML"><Tag color="magenta">{inspectData.tagName}</Tag></Descriptions.Item>
                   <Descriptions.Item label="Texto visible">
-                    <Text ellipsis style={{ maxWidth: 300 }}>{inspectData.text || <Text type="secondary" italic>Vacío</Text>}</Text>
+                    <Text ellipsis style={{ maxWidth: 400 }}>{inspectData.text || <Text type="secondary" italic>Vacío</Text>}</Text>
                   </Descriptions.Item>
                   <Descriptions.Item label="Clases CSS">
-                    <Paragraph copyable style={{ marginBottom: 0 }}>{inspectData.classes || '-'}</Paragraph>
+                    <Paragraph copyable={{ text: inspectData.classes }} style={{ marginBottom: 0, fontSize: 12 }}>{inspectData.classes || '-'}</Paragraph>
                   </Descriptions.Item>
                 </Descriptions>
               )
@@ -212,16 +249,16 @@ export const DevModeInspector: React.FC = () => {
               key: 'styles',
               label: 'Estilos',
               children: (
-                <div style={{ maxHeight: 300, overflow: 'auto' }}>
+                <div style={{ maxHeight: 400, overflow: 'auto' }}>
                   {Object.keys(inspectData.styles).length > 0 ? (
-                    <Descriptions column={1} size="small" bordered>
+                    <Descriptions column={2} size="small" bordered>
                       {Object.entries(inspectData.styles).map(([key, val]) => (
                         <Descriptions.Item key={key} label={key}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                             {(key.toLowerCase().includes('color')) && (
-                              <div style={{ width: 12, height: 12, background: val, border: '1px solid #ddd' }} />
+                              <div style={{ width: 12, height: 12, background: val, border: '1px solid #ddd', flexShrink: 0 }} />
                             )}
-                            {val}
+                            <span style={{ wordBreak: 'break-all', fontSize: 12 }}>{val}</span>
                           </div>
                         </Descriptions.Item>
                       ))}
@@ -241,6 +278,10 @@ export const DevModeInspector: React.FC = () => {
                   <Descriptions.Item label="Y">{Math.round(inspectData.rect.y)}px</Descriptions.Item>
                   <Descriptions.Item label="Width">{Math.round(inspectData.rect.width)}px</Descriptions.Item>
                   <Descriptions.Item label="Height">{Math.round(inspectData.rect.height)}px</Descriptions.Item>
+                  <Descriptions.Item label="Top">{Math.round(inspectData.rect.top)}px</Descriptions.Item>
+                  <Descriptions.Item label="Bottom">{Math.round(inspectData.rect.bottom)}px</Descriptions.Item>
+                  <Descriptions.Item label="Left">{Math.round(inspectData.rect.left)}px</Descriptions.Item>
+                  <Descriptions.Item label="Right">{Math.round(inspectData.rect.right)}px</Descriptions.Item>
                 </Descriptions>
               )
             },
@@ -248,8 +289,8 @@ export const DevModeInspector: React.FC = () => {
               key: 'json',
               label: 'Raw JSON',
               children: (
-                <div style={{ background: '#f5f5f5', padding: 12, borderRadius: 4, maxHeight: 300, overflow: 'auto' }}>
-                  <pre style={{ margin: 0, fontSize: 11 }}>
+                <div style={{ background: '#f5f5f5', padding: 12, borderRadius: 4, maxHeight: 400, overflow: 'auto' }}>
+                  <pre style={{ margin: 0, fontSize: 11, fontFamily: 'monospace' }}>
                     {JSON.stringify(inspectData, null, 2)}
                   </pre>
                 </div>
@@ -257,6 +298,7 @@ export const DevModeInspector: React.FC = () => {
             }
           ]} />
         )}
+        </div>
       </Modal>
     </div>
   );

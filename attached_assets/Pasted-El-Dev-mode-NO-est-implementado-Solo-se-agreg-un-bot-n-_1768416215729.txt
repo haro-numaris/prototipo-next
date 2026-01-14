@@ -1,0 +1,73 @@
+El “Dev mode” NO está implementado. Solo se agregó un botón flotante y además se cierra/desactiva al hacer click fuera.
+
+CORREGIR: Necesito un Dev Mode real (inspector) con estado persistente y comportamiento global.
+
+REQUISITOS FUNCIONALES (OBLIGATORIOS)
+1) El FAB (botón flotante) debe estar SIEMPRE visible (bottom-right).
+2) Al hacer click en el FAB debe abrir un Drawer o Modal pequeño (NO Popover/Dropdown) con:
+   - Switch: “Dev mode”
+   - Estado: ON/OFF (persistente mientras navego en el prototipo)
+   - Texto: “Cuando está activo, haz click en cualquier componente para inspeccionarlo.”
+   IMPORTANTE: No usar Popover porque se cierra cuando hago click fuera. Tiene que quedar abierto hasta que yo lo cierre o apague el switch.
+3) Cuando Dev mode = ON:
+   - Congelar interacción normal: NO debe navegar links, NO debe ejecutar onClick de botones, NO debe abrir menús.
+   - Al hacer click en CUALQUIER parte del UI (excepto el FAB/Drawer/Modal del Dev mode), debe:
+     a) Seleccionar el elemento clickeado (o el más cercano con data-dev-name).
+     b) Dibujar un highlight (overlay con outline) alrededor del elemento seleccionado.
+     c) Abrir un Modal (AntD) con detalles del elemento seleccionado.
+4) Cuando Dev mode = OFF:
+   - Todo vuelve a la normalidad (sin listeners, sin freeze).
+
+IMPLEMENTACIÓN TÉCNICA (OBLIGATORIA)
+A) Crear `DevModeInspector` montado en el layout principal (app layout).
+B) Estado global:
+   - `devModeEnabled` boolean
+   - `selectedInfo` object | null
+C) Listeners globales en CAPTURE PHASE cuando devModeEnabled=true:
+   - document.addEventListener('click', handler, true)
+   - document.addEventListener('pointerdown', handler, true)
+   El handler debe:
+   - Ignorar clicks dentro de elementos con `[data-dev-ignore="true"]`
+   - Ejecutar `e.preventDefault()` y `e.stopPropagation()` y `e.stopImmediatePropagation()` para bloquear acciones normales.
+   - Encontrar target: `const raw = e.target as HTMLElement`
+   - Elegir elemento inspectable:
+        `const el = raw.closest('[data-dev-name]') as HTMLElement || raw`
+   - Extraer info:
+        - devName: el.dataset.devName || 'HTMLElement'
+        - devId: el.dataset.devId || ''
+        - devFile: el.dataset.devFile || ''
+        - tagName, className
+        - texto: (innerText recortado a 120 chars)
+        - rect: getBoundingClientRect()
+        - styles: getComputedStyle(el) (solo keys relevantes)
+   - Guardar `selectedInfo` y abrir Modal.
+D) Highlight overlay:
+   - Renderizar un div fixed con estilo:
+        position: fixed; left/top/width/height desde rect; outline: 2px solid #1677ff; borderRadius: 8px; pointerEvents: none; zIndex muy alto.
+E) Modal inspector (AntD Modal) con Tabs:
+   - Resumen (nombre/id/file/tag/text)
+   - Styles (lista key-value)
+   - Layout (rect)
+   - JSON (pre)
+   Botón “Copiar JSON” (navigator.clipboard.writeText).
+F) “FAB + Panel” deben quedar excluidos del inspector:
+   - Agregar `data-dev-ignore="true"` en el FAB, Drawer/Modal del switch, y en el Modal del inspector para que no se auto-seleccionen.
+G) Instrumentación mínima:
+   - Crear helper `DevWrap` que renderiza un div con data-dev-name/id/file.
+   - Envolver al menos: header, sidebar, tabla principal (Users/Tickets/Perfiles) y el card/form principal de una pantalla.
+
+CRITERIOS DE ACEPTACIÓN
+- El panel del Dev mode NO se cierra al hacer click fuera (porque es Drawer/Modal, no Popover).
+- Con Dev mode ON: hacer click en un botón NO ejecuta su acción; solo abre el inspector.
+- Con Dev mode OFF: todo funciona normal.
+- Se ve claramente el highlight del elemento seleccionado.
+- El Modal muestra datos y se puede copiar JSON.
+
+NO CAMBIAR
+- No modificar el diseño de pantallas existentes, solo agregar DevModeInspector y wrappers mínimos.
+
+ENTREGABLES
+- components/DevModeInspector.tsx
+- components/DevWrap.tsx
+- Integración en layout principal
+- Wrappers mínimos en 1-2 pantallas
