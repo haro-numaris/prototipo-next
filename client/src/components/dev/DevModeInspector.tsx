@@ -691,91 +691,67 @@ export const DevModeInspector: React.FC = () => {
 
   return (
     <>
-    <style>{`
-      .devToggle {
-        position: fixed;
-        right: 24px;
-        bottom: 24px;
-        width: 140px;
-        height: 56px;
-        border-radius: 9999px;
-        background: rgba(255, 255, 255, 0.98);
-        border: 1px solid rgba(0,0,0,.12);
-        box-shadow: 0 16px 40px rgba(0,0,0,.18), 0 2px 8px rgba(0,0,0,.12);
-        z-index: 9999;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        padding: 8px;
-        user-select: none;
-      }
-
-      .devToggleIcons{
-        position: relative;
-        width: 100%;
-        height: 100%;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        align-items: center;
-      }
-
-      .devToggleThumb{
-        position: absolute;
-        width: calc(50% - 10px);
-        height: calc(100% - 16px);
-        border-radius: 9999px;
-        background: #111;
-        top: 8px;
-        left: 8px;
-        transition: transform 180ms ease;
-        box-shadow: 0 10px 20px rgba(0,0,0,.25);
-      }
-
-      /* OFF = thumb izquierda */
-      .devToggleThumb.off { transform: translateX(0); }
-      /* ON = thumb derecha */
-      .devToggleThumb.on  { transform: translateX(calc(100% + 4px)); }
-
-      .devToggleIcon{
-        position: relative;
-        z-index: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        height: 100%;
-        font-size: 22px;
-        color: rgba(0,0,0,.55);
-        transition: color 180ms ease, opacity 180ms ease;
-      }
-
-      .devToggleIcon.active{
-        color: #fff;
-        opacity: 1;
-      }
-
-      .devToggleIcon:not(.active){
-        opacity: 0.9;
-      }
-    `}</style>
     <div className="dev-mode-system" data-dev-ignore="true">
       {/* 1) Toggle Switch */}
       <div 
-        className="devToggle"
+        style={{ 
+          position: 'fixed', 
+          bottom: 24, 
+          right: 24, 
+          zIndex: 100000, 
+          height: 52, 
+          width: 130,
+          background: '#fff',
+          borderRadius: 9999,
+          boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
+          display: 'flex',
+          alignItems: 'center',
+          padding: 4,
+          cursor: 'pointer',
+          border: '1px solid rgba(0,0,0,0.05)'
+        }} 
         data-dev-ignore="true"
         onClick={() => setEnabled(!enabled)}
         role="switch"
         aria-checked={enabled}
       >
-        <div className="devToggleIcons">
-           <div className={`devToggleThumb ${enabled ? "on" : "off"}`} />
-           
-           <div className={`devToggleIcon ${!enabled ? "active" : ""}`}>
-              <MousePointer2 size={20} strokeWidth={2.5} />
-           </div>
-           
-           <div className={`devToggleIcon ${enabled ? "active" : ""}`}>
-              <Code2 size={20} strokeWidth={2.5} />
-           </div>
+        {/* Thumb */}
+        <div style={{
+            position: 'absolute',
+            left: 4,
+            width: 60,
+            height: 44,
+            background: '#111',
+            borderRadius: 9999,
+            transition: 'transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1)',
+            transform: enabled ? 'translateX(62px)' : 'translateX(0)',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.2)'
+        }} />
+
+        {/* Left Icon (Cursor/Nav) */}
+        <div style={{
+            flex: 1,
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 1,
+            color: enabled ? '#999' : '#fff',
+            transition: 'color 0.3s'
+        }}>
+            <MousePointer2 size={20} strokeWidth={2.5} />
+        </div>
+
+        {/* Right Icon (Code/Dev) */}
+        <div style={{
+            flex: 1,
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 1,
+            color: enabled ? '#fff' : '#999',
+            transition: 'color 0.3s'
+        }}>
+            <Code2 size={20} strokeWidth={2.5} />
         </div>
       </div>
 
