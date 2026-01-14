@@ -1,0 +1,106 @@
+El Dev mode inspector NO está seleccionando el elemento correcto. Actualmente muestra la misma información sin importar qué componente inspeccione.
+
+OBJETIVO:
+1) Corregir selección: debe detectar el elemento exacto bajo el cursor/click y mostrar sus estilos reales (computed styles + box model).
+2) Agregar visualización de márgenes/padding/gaps al HOVER cuando Dev mode está activo.
+3) Al hacer CLICK, preguntar si quiero: (A) ver estilos o (B) dejar una nota flotante. Las notas quedan visibles minimizadas mientras Dev mode esté activo.
+
+REGLAS IMPORTANTES
+- No romper navegación normal cuando Dev mode esté OFF.
+- Cuando Dev mode esté ON, bloquear toda interacción normal del UI (links, botones, etc).
+- El inspector NO debe auto-seleccionarse a sí mismo (FAB, Drawer del Dev Mode, Modals y notas deben tener data-dev-ignore="true").
+
+PARTE 1 — FIX: SELECCIÓN CORRECTA (CRÍTICO)
+A) El handler de hover/click debe usar:
+   const raw = e.target as HTMLElement
+   const el = raw.closest('[data-dev-name]') as HTMLElement || raw
+
+B) “el” debe ser válido e INSPECTABLE:
+   - Ignorar document/body/html
+   - Ignorar elementos con width/height 0
+   - Si el target es un <path>/<svg> o ícono, subir al botón/contenedor más cercano (closest('button,a,[role="button"],.ant-btn,.ant-menu-item,[data-dev-name]') || raw)
+
+C) Guardar siempre un “nodeRefId” estable:
+   - Usar dataset si existe: data-dev-id
+   - Si no existe, generar un id incremental y asignarlo al elemento (dataset.__devAutoId)
+
+D) Cada vez que selecciono un elemento, recalcular computed styles:
+   const cs = window.getComputedStyle(el)
+   y NO cachear por pantalla. Debe ser por elemento.
+
+E) Mostrar en el modal:
+   - devName, devId, tagName, className
+   - text snippet (innerText recortado)
+   - rect (x,y,w,h)
+   - computed styles relevantes
+   - box model: margin/padding/border widths
+
+Si el bug persiste, agrega logging temporal al console:
+console.log('DEV_MODE_SELECTED', el, el.getBoundingClientRect(), window.getComputedStyle(el).display)
+
+PARTE 2 — HOVER OVERLAY: MÁRGENES Y SEPARACIONES
+Cuando Dev mode ON:
+1) Escuchar pointermove en capture (document.addEventListener('pointermove', ..., true))
+2) Identificar hoverEl con la misma lógica de selección.
+3) Dibujar overlays del box-model:
+   - Overlay 1: margin (color naranja semitransparente)
+   - Overlay 2: border (línea)
+   - Overlay 3: padding (color azul semitransparente)
+   - Overlay 4: content box (borde azul)
+   Estos overlays deben ser divs fixed con pointer-events:none y z-index alto.
+
+4) Mostrar “tooltip” flotante junto al cursor o arriba del elemento con:
+   - Margin: top/right/bottom/left
+   - Padding: top/right/bottom/left
+   - Gap (si aplica):
+       - Detectar gap cuando el elemento es display:flex o grid:
+         cs.gap / cs.columnGap / cs.rowGap
+       - Mostrarlo en tooltip.
+
+5) Actualizar overlays en tiempo real conforme muevo el mouse.
+
+PARTE 3 — CLICK: MODAL DE ACCIÓN (NOTA vs ESTILOS)
+Cuando Dev mode ON y hago click en un elemento:
+1) Bloquear interacción (preventDefault/stopPropagation/stopImmediatePropagation)
+2) Abrir un Modal “Acción” con 2 opciones:
+   - Botón primario: “Ver estilos”
+   - Botón secundario: “Agregar nota”
+   - Link: “Cancelar”
+3) Si “Ver estilos”: abrir el modal actual del inspector con tabs.
+4) Si “Agregar nota”:
+   - Abrir modal “Nueva nota” con:
+     - Título opcional
+     - Texto (textarea)
+     - Toggle: “Anclar a este elemento” (default ON)
+   - Al guardar, crear una “nota flotante” persistente.
+
+NOTAS FLOTANTES (PERSISTENTES MIENTRAS DEV MODE ON)
+- Renderizar un contenedor de notas fixed (por ejemplo bottom-left o right side) con cards minimizables.
+- Cada nota debe mostrar:
+  - devName (o tag + class)
+  - timestamp
+  - texto truncado (cuando está minimizada)
+  - botones: Expandir/Minimizar, Copiar, Eliminar
+- Si está “anclada”:
+  - Guardar el nodeRefId + selector info.
+  - Al abrir/hover en nota, resaltar ese elemento.
+  - Si el elemento ya no existe (navegación o rerender), mostrar “Elemento no encontrado” dentro de la nota, pero no borrar la nota.
+
+ESTADO Y PERSISTENCIA
+- Dev mode state debe mantenerse al navegar (usar Context o estado en Layout).
+- Notas deben persistir mientras Dev mode esté ON aunque cambie de ruta.
+- Al apagar Dev mode:
+  - Remover listeners
+  - Ocultar overlays
+  - Ocultar panel de notas (puede conservarlas en memoria si vuelvo a activar durante la sesión; NO es necesario localStorage)
+
+ENTREGABLES
+- Arreglar DevModeInspector para que muestre estilos distintos por elemento.
+- Agregar hover overlay de box-model + tooltip con margin/padding/gap.
+- Agregar modal de acción en click (nota vs estilos).
+- Implementar notas flotantes minimizables visibles durante Dev mode.
+- Asegurar data-dev-ignore="true" en todos los componentes del Dev Mode (FAB, drawer, modals, notes).
+
+NO CAMBIAR
+- No modificar los estilos generales de la app ni reestructurar pantallas.
+- Solo agregar/ajustar el DevModeInspector y wrappers mínimos (data-dev-name).
