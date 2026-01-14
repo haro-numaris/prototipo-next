@@ -1,29 +1,33 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { FloatButton, Modal, Tabs, Typography, Button, Descriptions, Tag, Space, message, Card, Alert, Input, Tooltip, Popover, ConfigProvider, theme, Switch } from 'antd';
-import { CopyOutlined, BugOutlined, CloseOutlined, PushpinOutlined, PushpinFilled, DeleteOutlined, ExpandAltOutlined, ShrinkOutlined, EyeOutlined, PlusOutlined, FileTextOutlined } from '@ant-design/icons';
+import React, { useState, useEffect, useMemo } from 'react';
+import { FloatButton, Modal, Tabs, Typography, Button, Descriptions, Tag, Space, message, Card, Input, Tooltip, Popover, ConfigProvider, theme, Switch, Badge, Row, Col } from 'antd';
+import { CopyOutlined, BugOutlined, CloseOutlined, PushpinOutlined, PushpinFilled, DeleteOutlined, ShrinkOutlined, FileTextOutlined, SearchOutlined, CheckOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 
-const { Text, Paragraph } = Typography;
+const { Text, Paragraph, Title } = Typography;
 const { TextArea } = Input;
+
+// --- Interfaces ---
+
+interface BoxModel {
+  margin: { top: number; right: number; bottom: number; left: number };
+  padding: { top: number; right: number; bottom: number; left: number };
+  border: { top: number; right: number; bottom: number; left: number };
+  content: { width: number; height: number };
+}
 
 interface InspectData {
   name: string | null;
   id: string | null;
   file: string | null;
   tagName: string;
-  text: string;
-  classes: string;
-  styles: Record<string, string>;
+  classes: string[];
   rect: DOMRect;
-  boxModel: {
-    margin: { top: number; right: number; bottom: number; left: number };
-    padding: { top: number; right: number; bottom: number; left: number };
-    border: { top: number; right: number; bottom: number; left: number };
-    gap: string;
-  };
+  boxModel: BoxModel;
+  styles: Record<string, string>; // All computed styles that are not default/empty
   raw: any;
   nodeRefId: string;
-  availableStates?: string[]; // New: list of explicitly supported states
+  // Metadata for identity
+  attributes: Record<string, string>;
 }
 
 interface DevNote {
@@ -31,7 +35,6 @@ interface DevNote {
   targetSelector?: string;
   devName?: string;
   nodeRefId?: string; 
-  title?: string;
   text: string;
   author: string; 
   timestamp: number;
@@ -40,11 +43,22 @@ interface DevNote {
   position: { x: number; y: number }; 
 }
 
-interface ForcedState {
-    hover: boolean;
-    active: boolean;
-    focus: boolean;
-}
+// --- Constants & Helpers ---
+
+const RELEVANT_PROPS_BY_CATEGORY: Record<string, string[]> = {
+  Layout: ['display', 'position', 'top', 'right', 'bottom', 'left', 'z-index', 'overflow', 'overflow-x', 'overflow-y', 'flex', 'flex-direction', 'flex-wrap', 'flex-grow', 'flex-shrink', 'flex-basis', 'align-items', 'justify-content', 'align-self', 'justify-self', 'grid-template-columns', 'grid-template-rows', 'gap', 'row-gap', 'column-gap'],
+  Spacing: ['margin', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'padding', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'width', 'height', 'min-width', 'min-height', 'max-width', 'max-height', 'box-sizing'],
+  Typography: ['font-family', 'font-size', 'font-weight', 'line-height', 'text-align', 'color', 'text-transform', 'text-decoration', 'letter-spacing', 'white-space', 'word-break'],
+  Colors: ['color', 'background-color', 'background', 'background-image', 'background-size', 'background-position', 'opacity'],
+  Borders: ['border', 'border-width', 'border-style', 'border-color', 'border-radius', 'border-top', 'border-right', 'border-bottom', 'border-left', 'box-shadow', 'outline'],
+  Effects: ['transform', 'transition', 'animation', 'cursor', 'pointer-events', 'filter', 'backdrop-filter', 'clip-path', 'mask']
+};
+
+const ALL_RELEVANT_PROPS = Object.values(RELEVANT_PROPS_BY_CATEGORY).flat();
+
+const generateDevId = () => `dev-${Math.random().toString(36).substr(2, 9)}`;
+
+// --- Component ---
 
 export const DevModeInspector: React.FC = () => {
   const [enabled, setEnabled] = useState(false);
@@ -60,23 +74,14 @@ export const DevModeInspector: React.FC = () => {
   const [hoveredEl, setHoveredEl] = useState<HTMLElement | null>(null);
   const [noteCreationPos, setNoteCreationPos] = useState<{x: number, y: number} | null>(null);
 
-  // Forced States
-  const [forcedStates, setForcedStates] = useState<ForcedState>({ hover: false, active: false, focus: false });
-  // We need to track which element has forced states to clear them if selection changes or manual clear
-  const [forcedElementRef, setForcedElementRef] = useState<HTMLElement | null>(null);
-
   // Note creation state
   const [newNoteText, setNewNoteText] = useState('');
   const [newNoteAuthor, setNewNoteAuthor] = useState('');
 
-  // Styles to extract
-  const RELEVANT_STYLES = [
-    'color', 'backgroundColor', 'fontSize', 'fontWeight', 'lineHeight', 
-    'padding', 'margin', 'border', 'borderRadius', 'boxShadow', 
-    'width', 'height', 'display', 'alignItems', 'justifyContent', 'gap',
-    'position', 'top', 'left', 'right', 'bottom', 'zIndex',
-    'flexDirection', 'flexWrap', 'cursor'
-  ];
+  // Computed Styles Tab State
+  const [styleSearch, setStyleSearch] = useState('');
+  const [onlyRelevant, setOnlyRelevant] = useState(true);
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
   // Initialize from LocalStorage
   useEffect(() => {
@@ -88,177 +93,102 @@ export const DevModeInspector: React.FC = () => {
         console.error("Failed to parse saved notes", e);
       }
     }
-    
-    // Attempt to load last author used
     const lastAuthor = localStorage.getItem('dev_mode_last_author');
-    if (lastAuthor) {
-        setNewNoteAuthor(lastAuthor);
-    }
+    if (lastAuthor) setNewNoteAuthor(lastAuthor);
   }, []);
 
-  // Save to LocalStorage whenever notes change
+  // Save to LocalStorage
   useEffect(() => {
     if (notes.length > 0) {
       localStorage.setItem('dev_mode_notes', JSON.stringify(notes));
     }
   }, [notes]);
 
-  const generateDevId = () => `dev-${Math.random().toString(36).substr(2, 9)}`;
+  // --- Inspection Logic ---
 
-  const getElementInfo = (rawEl: HTMLElement): InspectData => {
-    let target = rawEl;
-    if (target.tagName.toLowerCase() === 'path' || target.tagName.toLowerCase() === 'svg') {
-        const parent = target.closest('button, a, [role="button"], .ant-btn, .ant-menu-item, [data-dev-name]') as HTMLElement;
-        if (parent) target = parent;
+  const getElementInfo = (target: HTMLElement): InspectData => {
+    // Normalize target
+    let el = target;
+    if (el.tagName.toLowerCase() === 'path' || el.tagName.toLowerCase() === 'svg') {
+        const parent = el.closest('button, a, [role="button"], .ant-btn, .ant-menu-item, [data-dev-name]') as HTMLElement;
+        if (parent) el = parent;
     }
-    
-    let devId = target.getAttribute('data-dev-id') || target.dataset.__devAutoId;
+
+    // Assign ID
+    let devId = el.getAttribute('data-dev-id') || el.dataset.__devAutoId;
     if (!devId) {
         devId = generateDevId();
-        target.dataset.__devAutoId = devId;
+        el.dataset.__devAutoId = devId;
     }
 
-    const computed = window.getComputedStyle(target);
-    const styles: Record<string, string> = {};
+    const computed = window.getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
     
-    RELEVANT_STYLES.forEach(prop => {
-      const val = computed[prop as any];
-      if (val && val !== 'none' && val !== 'normal' && val !== 'auto' && val !== '0px') {
+    // Parse Box Model
+    const p = (val: string) => parseFloat(val) || 0;
+    const boxModel: BoxModel = {
+        margin: { top: p(computed.marginTop), right: p(computed.marginRight), bottom: p(computed.marginBottom), left: p(computed.marginLeft) },
+        padding: { top: p(computed.paddingTop), right: p(computed.paddingRight), bottom: p(computed.paddingBottom), left: p(computed.paddingLeft) },
+        border: { top: p(computed.borderTopWidth), right: p(computed.borderRightWidth), bottom: p(computed.borderBottomWidth), left: p(computed.borderLeftWidth) },
+        content: { width: rect.width - p(computed.borderLeftWidth) - p(computed.borderRightWidth) - p(computed.paddingLeft) - p(computed.paddingRight), 
+                   height: rect.height - p(computed.borderTopWidth) - p(computed.borderBottomWidth) - p(computed.paddingTop) - p(computed.paddingBottom) }
+    };
+
+    // Capture styles
+    const styles: Record<string, string> = {};
+    // Iterate over all computed properties
+    for (let i = 0; i < computed.length; i++) {
+        const prop = computed[i];
+        const val = computed.getPropertyValue(prop);
         styles[prop] = val;
-      }
+    }
+
+    // Attributes
+    const attributes: Record<string, string> = {};
+    Array.from(el.attributes).forEach(attr => {
+        attributes[attr.name] = attr.value;
     });
 
-    const rect = target.getBoundingClientRect();
-    const p = (val: string) => parseFloat(val) || 0;
-    const boxModel = {
-        margin: {
-            top: p(computed.marginTop),
-            right: p(computed.marginRight),
-            bottom: p(computed.marginBottom),
-            left: p(computed.marginLeft)
-        },
-        padding: {
-            top: p(computed.paddingTop),
-            right: p(computed.paddingRight),
-            bottom: p(computed.paddingBottom),
-            left: p(computed.paddingLeft)
-        },
-        border: {
-            top: p(computed.borderTopWidth),
-            right: p(computed.borderRightWidth),
-            bottom: p(computed.borderBottomWidth),
-            left: p(computed.borderLeftWidth)
-        },
-        gap: computed.gap !== 'normal' ? computed.gap : '0px'
-    };
-
-    // Detect available states
-    let availableStates: string[] = [];
-    const explicitStates = target.getAttribute('data-dev-states');
-    if (explicitStates) {
-        availableStates = explicitStates.split(',').map(s => s.trim());
-    } else {
-        // Heuristics
-        if (computed.cursor === 'pointer' || target.tagName === 'BUTTON' || target.tagName === 'A' || target.className.includes('hover') || target.closest('button, a')) {
-            availableStates.push('hover?'); // "Probable"
-        }
-        if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.getAttribute('contenteditable') === 'true') {
-            availableStates.push('focus');
-        }
-    }
-
     return {
-      name: target.getAttribute('data-dev-name'),
-      id: target.getAttribute('data-dev-id') || target.id,
-      file: target.getAttribute('data-dev-file'),
-      tagName: target.tagName.toLowerCase(),
-      text: target.innerText?.substring(0, 100).replace(/\n/g, ' ') + (target.innerText?.length > 100 ? '...' : '') || '',
-      classes: target.className,
-      styles,
-      rect,
-      boxModel,
-      nodeRefId: devId,
-      availableStates,
-      raw: {
-        dataset: target.dataset,
-        attrs: target.getAttributeNames().reduce((acc: any, name) => {
-          acc[name] = target.getAttribute(name);
-          return acc;
-        }, {})
-      }
+        name: el.getAttribute('data-dev-name'),
+        id: el.id || null,
+        file: el.getAttribute('data-dev-file'),
+        tagName: el.tagName.toLowerCase(),
+        classes: Array.from(el.classList),
+        rect,
+        boxModel,
+        styles,
+        nodeRefId: devId,
+        raw: { dataset: el.dataset, attrs: attributes },
+        attributes
     };
   };
 
-  // State Forcing Logic
-  const updateForcedState = (el: HTMLElement, state: 'hover' | 'active' | 'focus', isActive: boolean) => {
-      if (!el) return;
-      
-      const className = `dev-force-${state}`;
-      
-      if (isActive) {
-          el.classList.add(className);
-          if (state === 'focus' && typeof el.focus === 'function') {
-              // Only attempt actual focus if it's focusable to avoid weird scroll jumps on non-focusable
-              if (el.tabIndex >= 0 || ['INPUT','BUTTON','A','TEXTAREA'].includes(el.tagName)) {
-                  el.focus();
-              }
-          }
-      } else {
-          el.classList.remove(className);
-          if (state === 'focus' && typeof el.blur === 'function') {
-              el.blur();
-          }
-      }
-  };
-
-  useEffect(() => {
-      // Apply forced states when toggles change or element changes
-      if (forcedElementRef) {
-          updateForcedState(forcedElementRef, 'hover', forcedStates.hover);
-          updateForcedState(forcedElementRef, 'active', forcedStates.active);
-          updateForcedState(forcedElementRef, 'focus', forcedStates.focus);
-      }
-      
-      return () => {
-          // Cleanup when component unmounts or ref changes (handled by next effect)
-      };
-  }, [forcedStates]);
+  // --- Interaction Handlers ---
 
   useEffect(() => {
     if (!enabled) {
       setHoveredRect(null);
       setHoveredEl(null);
-      // Clear forced states on disable
-      if (forcedElementRef) {
-          updateForcedState(forcedElementRef, 'hover', false);
-          updateForcedState(forcedElementRef, 'active', false);
-          updateForcedState(forcedElementRef, 'focus', false);
-          setForcedElementRef(null);
-          setForcedStates({ hover: false, active: false, focus: false });
-      }
       return;
     }
 
     const handlePointerMove = (e: Event) => {
         const target = e.target as HTMLElement;
         if (target.closest('[data-dev-ignore="true"]')) {
-            setHoveredRect(null);
-            setHoveredEl(null);
-            return;
+             setHoveredRect(null); setHoveredEl(null); return; 
         }
 
-        e.preventDefault();
-        e.stopPropagation();
+        e.preventDefault(); e.stopPropagation();
 
         let el = target;
+        // Simple normalization for hover overlay
         if (el.tagName.toLowerCase() === 'path' || el.tagName.toLowerCase() === 'svg') {
-           const parent = el.closest('button, a, [role="button"], .ant-btn, .ant-menu-item, [data-dev-name]') as HTMLElement;
+           const parent = el.closest('button, a, [role="button"], .ant-btn') as HTMLElement;
            if (parent) el = parent;
         }
 
         const rect = el.getBoundingClientRect();
-        if (rect.width === 0 && rect.height === 0) return;
-
         setHoveredEl(el);
         setHoveredRect(rect);
     };
@@ -267,46 +197,24 @@ export const DevModeInspector: React.FC = () => {
         const target = e.target as HTMLElement;
         if (target.closest('[data-dev-ignore="true"]')) return;
 
-        e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation();
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
 
-        if (hoveredEl) {
-            const info = getElementInfo(hoveredEl);
-            setInspectData(info);
-            
-            // If selecting a different element, reset forced states
-            if (forcedElementRef !== hoveredEl) {
-                if (forcedElementRef) {
-                    updateForcedState(forcedElementRef, 'hover', false);
-                    updateForcedState(forcedElementRef, 'active', false);
-                    updateForcedState(forcedElementRef, 'focus', false);
-                }
-                setForcedStates({ hover: false, active: false, focus: false });
-                setForcedElementRef(hoveredEl);
-            }
-            
-            setStylesModalOpen(true);
-        }
+        // Calculate fresh info on click
+        const info = getElementInfo(target);
+        setInspectData(info);
+        setStylesModalOpen(true);
     };
 
     const handleContextMenu = (e: MouseEvent) => {
         const target = e.target as HTMLElement;
         if (target.closest('[data-dev-ignore="true"]')) return;
 
-        e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation();
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
 
-        const x = e.clientX;
-        const y = e.clientY;
-        setNoteCreationPos({ x, y });
-
-        if (hoveredEl) {
-            const info = getElementInfo(hoveredEl);
-            setInspectData(info);
-            setNoteModalOpen(true);
-        }
+        setNoteCreationPos({ x: e.clientX, y: e.clientY });
+        const info = getElementInfo(target);
+        setInspectData(info);
+        setNoteModalOpen(true);
     };
 
     document.addEventListener('pointermove', handlePointerMove, true);
@@ -324,14 +232,13 @@ export const DevModeInspector: React.FC = () => {
         document.removeEventListener('contextmenu', handleContextMenu, true);
         document.removeEventListener('mousedown', () => {}, true);
     };
-  }, [enabled, hoveredEl, forcedElementRef]); // Add forcedElementRef to dep to allow correct switching
+  }, [enabled]);
+
+  // --- Notes Logic ---
 
   const addNote = () => {
       if (!inspectData || !noteCreationPos) return;
-      if (!newNoteAuthor.trim()) {
-          message.error('El nombre es obligatorio');
-          return;
-      }
+      if (!newNoteAuthor.trim()) { message.error('El nombre es obligatorio'); return; }
       
       const note: DevNote = {
           id: Date.now().toString(),
@@ -347,167 +254,299 @@ export const DevModeInspector: React.FC = () => {
       };
       
       setNotes(prev => [...prev, note]);
-      
-      // Save author for next time
       localStorage.setItem('dev_mode_last_author', newNoteAuthor);
-      
       setNoteModalOpen(false);
       setNewNoteText('');
-      // Keep author for convenience
       setNoteCreationPos(null);
       message.success('Nota creada');
   };
 
-  const deleteNote = (id: string) => {
-      setNotes(prev => prev.filter(n => n.id !== id));
-  };
+  const deleteNote = (id: string) => setNotes(prev => prev.filter(n => n.id !== id));
+  const toggleMinimize = (id: string) => setNotes(prev => prev.map(n => n.id === id ? { ...n, minimized: !n.minimized } : n));
 
-  const toggleMinimize = (id: string) => {
-      setNotes(prev => prev.map(n => n.id === id ? { ...n, minimized: !n.minimized } : n));
-  };
+  // --- Renderers ---
 
-  const renderBoxModelOverlays = () => {
+  const renderHoverOverlay = () => {
       if (!enabled || !hoveredEl || !hoveredRect) return null;
-      
-      // If forced state is active on an element, we might want to keep the overlay on THAT element?
-      // Spec says "Mantener un highlight outline... pegada al elemento" when forcing hover.
-      // But standard hover overlay follows cursor. Let's keep standard behavior for now.
       
       const computed = window.getComputedStyle(hoveredEl);
       const p = (v: string) => parseFloat(v) || 0;
       
-      const mt = p(computed.marginTop);
-      const mr = p(computed.marginRight);
-      const mb = p(computed.marginBottom);
-      const ml = p(computed.marginLeft);
-
-      const pt = p(computed.paddingTop);
-      const pr = p(computed.paddingRight);
-      const pb = p(computed.paddingBottom);
-      const pl = p(computed.paddingLeft);
-      
-      const bt = p(computed.borderTopWidth);
-      const br = p(computed.borderRightWidth);
-      const bb = p(computed.borderBottomWidth);
-      const bl = p(computed.borderLeftWidth);
-
+      const box = {
+          mt: p(computed.marginTop), mr: p(computed.marginRight), mb: p(computed.marginBottom), ml: p(computed.marginLeft),
+          pt: p(computed.paddingTop), pr: p(computed.paddingRight), pb: p(computed.paddingBottom), pl: p(computed.paddingLeft),
+          bt: p(computed.borderTopWidth), br: p(computed.borderRightWidth), bb: p(computed.borderBottomWidth), bl: p(computed.borderLeftWidth),
+      };
       const rect = hoveredRect;
 
-      const styles: React.CSSProperties = {
-          position: 'fixed',
-          pointerEvents: 'none',
-          zIndex: 99990,
-      };
+      const baseStyle: React.CSSProperties = { position: 'fixed', pointerEvents: 'none', zIndex: 99990 };
 
       return (
           <>
-             {/* Margin Box (Visual) */}
-             <div style={{ ...styles, top: rect.top - mt, left: rect.left - ml, width: rect.width + ml + mr, height: rect.height + mt + mb, border: '1px dashed #f57c00', backgroundColor: 'rgba(245, 124, 0, 0.15)', zIndex: 99980 }} />
-             {/* Border Box */}
-             <div style={{ ...styles, top: rect.top, left: rect.left, width: rect.width, height: rect.height, border: `${bt}px solid rgba(255, 220, 0, 0.4)`, borderRightWidth: br, borderBottomWidth: bb, borderLeftWidth: bl, zIndex: 99981 }} />
-             {/* Padding Box */}
-             <div style={{ ...styles, top: rect.top + bt, left: rect.left + bl, width: rect.width - bl - br, height: rect.height - bt - bb, borderTop: `${pt}px solid rgba(76, 175, 80, 0.3)`, borderRight: `${pr}px solid rgba(76, 175, 80, 0.3)`, borderBottom: `${pb}px solid rgba(76, 175, 80, 0.3)`, borderLeft: `${pl}px solid rgba(76, 175, 80, 0.3)`, zIndex: 99982 }} />
-             {/* Content Box */}
-             <div style={{ ...styles, top: rect.top + bt + pt, left: rect.left + bl + pl, width: rect.width - bl - br - pl - pr, height: rect.height - bt - bb - pt - pb, backgroundColor: 'rgba(33, 150, 243, 0.2)', zIndex: 99983 }} />
+             {/* Margin (Orange) */}
+             <div style={{ ...baseStyle, top: rect.top - box.mt, left: rect.left - box.ml, width: rect.width + box.ml + box.mr, height: rect.height + box.mt + box.mb, border: '1px dashed #f57c00', backgroundColor: 'rgba(245, 124, 0, 0.2)', zIndex: 99980 }} />
+             {/* Border (Implicit/Grey) */}
+             <div style={{ ...baseStyle, top: rect.top, left: rect.left, width: rect.width, height: rect.height, border: `${box.bt}px solid rgba(150, 150, 150, 0.4)`, borderRightWidth: box.br, borderBottomWidth: box.bb, borderLeftWidth: box.bl, zIndex: 99981 }} />
+             {/* Padding (Green) */}
+             <div style={{ ...baseStyle, top: rect.top + box.bt, left: rect.left + box.bl, width: rect.width - box.bl - box.br, height: rect.height - box.bt - box.bb, borderTop: `${box.pt}px solid rgba(76, 175, 80, 0.3)`, borderRight: `${box.pr}px solid rgba(76, 175, 80, 0.3)`, borderBottom: `${box.pb}px solid rgba(76, 175, 80, 0.3)`, borderLeft: `${box.pl}px solid rgba(76, 175, 80, 0.3)`, zIndex: 99982 }} />
+             {/* Content (Blue) */}
+             <div style={{ ...baseStyle, top: rect.top + box.bt + box.pt, left: rect.left + box.bl + box.pl, width: rect.width - box.bl - box.br - box.pl - box.pr, height: rect.height - box.bt - box.bb - box.pt - box.pb, backgroundColor: 'rgba(33, 150, 243, 0.3)', zIndex: 99983 }} />
+             
              {/* Tooltip */}
-             <div style={{ position: 'fixed', top: rect.top - 40 < 0 ? rect.bottom + 10 : rect.top - 40, left: rect.left, background: '#333', color: 'white', padding: '4px 8px', borderRadius: 4, fontSize: 12, zIndex: 100000, pointerEvents: 'none', whiteSpace: 'nowrap', boxShadow: '0 2px 8px rgba(0,0,0,0.2)' }}>
-                 <Space split={<span style={{opacity: 0.3}}>|</span>}>
-                    <span>{Math.round(rect.width)} x {Math.round(rect.height)}</span>
-                    <span style={{color: '#ffb74d'}}>m: {mt} {mr} {mb} {ml}</span>
-                    <span style={{color: '#81c784'}}>p: {pt} {pr} {pb} {pl}</span>
-                    {computed.gap !== 'normal' && computed.gap !== '0px' && <span style={{color: '#fff'}}>gap: {computed.gap}</span>}
-                 </Space>
+             <div style={{ position: 'fixed', top: rect.top - 36 < 0 ? rect.bottom + 10 : rect.top - 36, left: rect.left, background: '#1f1f1f', border: '1px solid #333', color: '#e0e0e0', padding: '4px 8px', borderRadius: 4, fontSize: 11, fontFamily: 'monospace', zIndex: 100000, pointerEvents: 'none', whiteSpace: 'nowrap', boxShadow: '0 2px 8px rgba(0,0,0,0.4)' }}>
+                 <span style={{color: '#999'}}>{hoveredEl.tagName.toLowerCase()} </span>
+                 <span style={{color: '#fff', fontWeight: 600}}>{Math.round(rect.width)} × {Math.round(rect.height)}</span>
+                 {box.mt+box.mr+box.mb+box.ml > 0 && <span style={{color: '#f57c00', marginLeft: 8}}> M: {box.mt}</span>}
+                 {box.pt+box.pr+box.pb+box.pl > 0 && <span style={{color: '#81c784', marginLeft: 8}}> P: {box.pt}</span>}
              </div>
           </>
       );
   };
 
-  // Render Overlay for Forced States
-  const renderForcedStateOverlay = () => {
-      if (!enabled || !forcedElementRef) return null;
-      // Only show if at least one state is forced
-      if (!forcedStates.hover && !forcedStates.active && !forcedStates.focus) return null;
+  // --- Modal Content Renderers ---
 
-      const rect = forcedElementRef.getBoundingClientRect();
-      if (rect.width === 0 && rect.height === 0) return null;
+  const renderSummaryTab = () => {
+      if (!inspectData) return null;
+      const { name, tagName, id, classes, rect, boxModel, styles, attributes } = inspectData;
+      
+      return (
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+              {/* Identity */}
+              <Card size="small" title="Identidad" bordered={false} style={{ background: '#1a1a1a', border: '1px solid #333' }} headStyle={{ borderBottom: '1px solid #333', color: '#888', fontSize: 12 }}>
+                  <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                          <Text type="secondary" style={{ fontSize: 12 }}>Dev Name</Text>
+                          <Text style={{ color: name ? '#fff' : '#555', fontFamily: 'monospace' }}>{name || '—'}</Text>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                          <Text type="secondary" style={{ fontSize: 12 }}>Tag</Text>
+                          <Tag color="purple" style={{ margin: 0 }}>{tagName}</Tag>
+                      </div>
+                      {id && (
+                          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <Text type="secondary" style={{ fontSize: 12 }}>ID</Text>
+                              <Text copyable style={{ color: '#fa8c16' }}>#{id}</Text>
+                          </div>
+                      )}
+                      {classes.length > 0 && (
+                        <div style={{ marginTop: 4 }}>
+                            <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Clases</Text>
+                            <Space size={[4, 4]} wrap>
+                                {classes.map(c => <Tag key={c} bordered={false} style={{ background: '#222', color: '#ccc', margin: 0 }}>.{c}</Tag>)}
+                            </Space>
+                        </div>
+                      )}
+                  </Space>
+              </Card>
 
-      const activeLabels = [];
-      if (forcedStates.hover) activeLabels.push('HOVER');
-      if (forcedStates.active) activeLabels.push('ACTIVE');
-      if (forcedStates.focus) activeLabels.push('FOCUS');
+              {/* Dimensions */}
+              <Card size="small" title="Dimensiones y Posición" bordered={false} style={{ background: '#1a1a1a', border: '1px solid #333' }} headStyle={{ borderBottom: '1px solid #333', color: '#888', fontSize: 12 }}>
+                   <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                          <Text type="secondary" style={{ fontSize: 12 }}>Size</Text>
+                          <Text style={{ color: '#fff' }}>{Math.round(rect.width)} × {Math.round(rect.height)} <span style={{ color: '#555' }}>px</span></Text>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                          <Text type="secondary" style={{ fontSize: 12 }}>Display</Text>
+                          <Text style={{ color: '#fff' }}>{styles.display}</Text>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                          <Text type="secondary" style={{ fontSize: 12 }}>Position</Text>
+                          <Text style={{ color: '#fff' }}>{styles.position}</Text>
+                      </div>
+                      {styles['z-index'] !== 'auto' && (
+                          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <Text type="secondary" style={{ fontSize: 12 }}>Z-Index</Text>
+                              <Text style={{ color: '#fa8c16' }}>{styles['z-index']}</Text>
+                          </div>
+                      )}
+                   </Space>
+              </Card>
+
+              {/* Typography */}
+              <Card size="small" title="Tipografía" bordered={false} style={{ background: '#1a1a1a', border: '1px solid #333' }} headStyle={{ borderBottom: '1px solid #333', color: '#888', fontSize: 12 }}>
+                  <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                      <Text style={{ color: '#fff', fontSize: 16 }}>{styles['font-family']?.split(',')[0].replace(/['"]/g, '')}</Text>
+                      <Space split={<span style={{ color: '#444' }}>|</span>}>
+                          <Text style={{ color: '#aaa' }}>{styles['font-size']}</Text>
+                          <Text style={{ color: '#aaa' }}>{styles['font-weight']}</Text>
+                          <Text style={{ color: '#aaa' }}>LH: {styles['line-height']}</Text>
+                      </Space>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
+                          <div style={{ width: 16, height: 16, borderRadius: 4, background: styles.color, border: '1px solid #444' }} />
+                          <Text style={{ color: '#fff' }}>{styles.color}</Text>
+                      </div>
+                  </Space>
+              </Card>
+
+              {/* Colors & Borders */}
+              <Card size="small" title="Estilos Visuales" bordered={false} style={{ background: '#1a1a1a', border: '1px solid #333' }} headStyle={{ borderBottom: '1px solid #333', color: '#888', fontSize: 12 }}>
+                   <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <Text type="secondary" style={{ fontSize: 12 }}>Background</Text>
+                          <Space>
+                            <div style={{ width: 12, height: 12, borderRadius: 2, background: styles['background-color'], border: '1px solid #444' }} />
+                            <Text style={{ color: '#fff', fontSize: 12 }}>{styles['background-color'] === 'rgba(0, 0, 0, 0)' ? 'Transparent' : styles['background-color']}</Text>
+                          </Space>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                          <Text type="secondary" style={{ fontSize: 12 }}>Radius</Text>
+                          <Text style={{ color: '#fff' }}>{styles['border-radius']}</Text>
+                      </div>
+                      {styles['box-shadow'] !== 'none' && (
+                           <div style={{ marginTop: 4 }}>
+                              <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Shadow</Text>
+                              <Text ellipsis style={{ color: '#aaa', fontSize: 11 }}>{styles['box-shadow']}</Text>
+                           </div>
+                      )}
+                   </Space>
+              </Card>
+          </div>
+      );
+  };
+
+  const renderBoxModelTab = () => {
+      if (!inspectData) return null;
+      const { margin: m, border: b, padding: p, content: c } = inspectData.boxModel;
+
+      const BoxLayer = ({ name, color, bg, children, values }: any) => (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', background: bg, border: `1px solid ${color}`, borderRadius: 2, padding: 4, position: 'relative', width: '100%', height: '100%', justifyContent: 'center' }}>
+               <div style={{ position: 'absolute', top: 2, left: 4, fontSize: 9, color: 'rgba(255,255,255,0.5)' }}>{name}</div>
+               <div style={{ position: 'absolute', top: 2, left: '50%', transform: 'translateX(-50%)', fontSize: 10, color }}>{values.top}</div>
+               <div style={{ position: 'absolute', bottom: 2, left: '50%', transform: 'translateX(-50%)', fontSize: 10, color }}>{values.bottom}</div>
+               <div style={{ position: 'absolute', top: '50%', left: 4, transform: 'translateY(-50%)', fontSize: 10, color }}>{values.left}</div>
+               <div style={{ position: 'absolute', top: '50%', right: 4, transform: 'translateY(-50%)', fontSize: 10, color }}>{values.right}</div>
+               <div style={{ padding: 16, width: '100%', height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                   {children}
+               </div>
+          </div>
+      );
 
       return (
-          <div 
-            style={{
-                position: 'fixed',
-                top: rect.top,
-                left: rect.left,
-                width: rect.width,
-                height: rect.height,
-                border: '2px solid #fa8c16',
-                pointerEvents: 'none',
-                zIndex: 99985,
-                boxShadow: '0 0 8px rgba(250, 140, 22, 0.5)'
-            }}
-          >
-              <div style={{
-                  position: 'absolute',
-                  top: -24,
-                  right: 0,
-                  background: '#fa8c16',
-                  color: 'white',
-                  padding: '2px 6px',
-                  borderRadius: 4,
-                  fontSize: 10,
-                  fontWeight: 'bold',
-                  display: 'flex',
-                  gap: 4
-              }}>
-                  {activeLabels.map(l => <span key={l}>{l}</span>)}
+          <div style={{ height: 350, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 16 }}>
+              <div style={{ width: 400, height: 260 }}>
+                  <BoxLayer name="margin" color="#f57c00" bg="rgba(245, 124, 0, 0.1)" values={m}>
+                      <BoxLayer name="border" color="#9e9e9e" bg="rgba(158, 158, 158, 0.1)" values={b}>
+                          <BoxLayer name="padding" color="#4caf50" bg="rgba(76, 175, 80, 0.1)" values={p}>
+                               <div style={{ width: '100%', height: '100%', background: 'rgba(33, 150, 243, 0.2)', border: '1px solid #2196f3', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 12 }}>
+                                   {Math.round(c.width)} × {Math.round(c.height)}
+                               </div>
+                          </BoxLayer>
+                      </BoxLayer>
+                  </BoxLayer>
+              </div>
+              <Space>
+                  {inspectData.styles.gap !== 'normal' && inspectData.styles.gap !== '0px' && <Tag color="blue">gap: {inspectData.styles.gap}</Tag>}
+                  {inspectData.styles.display === 'flex' && <Tag>flex</Tag>}
+                  {inspectData.styles.display === 'grid' && <Tag>grid</Tag>}
+              </Space>
+          </div>
+      );
+  };
+
+  const renderComputedTab = () => {
+      if (!inspectData) return null;
+      
+      const filteredProps = useMemo(() => {
+          let props = Object.entries(inspectData.styles);
+          
+          if (onlyRelevant) {
+             props = props.filter(([key]) => ALL_RELEVANT_PROPS.includes(key));
+          }
+          
+          if (activeCategory) {
+              const categoryProps = RELEVANT_PROPS_BY_CATEGORY[activeCategory] || [];
+              props = props.filter(([key]) => categoryProps.includes(key));
+          }
+          
+          if (styleSearch) {
+              props = props.filter(([key]) => key.includes(styleSearch.toLowerCase()));
+          }
+          
+          // Filter out defaults if "Only Relevant" is on
+          if (onlyRelevant) {
+              props = props.filter(([key, val]) => {
+                  if (val === 'none' || val === 'auto' || val === 'normal' || val === '0px' || val === 'rgba(0, 0, 0, 0)' || val === 'static' || key.startsWith('-webkit')) return false;
+                  return true;
+              });
+          }
+
+          return props.sort((a, b) => a[0].localeCompare(b[0]));
+      }, [inspectData.styles, styleSearch, onlyRelevant, activeCategory]);
+
+      return (
+          <div style={{ display: 'flex', flexDirection: 'column', height: 400 }}>
+              <div style={{ display: 'flex', gap: 12, marginBottom: 12, alignItems: 'center' }}>
+                  <Input 
+                      prefix={<SearchOutlined style={{ color: '#555' }} />} 
+                      placeholder="Buscar propiedad..." 
+                      value={styleSearch} 
+                      onChange={e => setStyleSearch(e.target.value)} 
+                      style={{ background: '#111', border: '1px solid #333', color: '#fff', flex: 1 }}
+                  />
+                  <Space>
+                      <span style={{ fontSize: 12, color: '#888' }}>Solo relevantes</span>
+                      <Switch size="small" checked={onlyRelevant} onChange={setOnlyRelevant} />
+                  </Space>
+              </div>
+              
+              <div style={{ marginBottom: 12 }}>
+                  <Space size={[0, 8]} wrap>
+                      <Tag.CheckableTag checked={activeCategory === null} onChange={() => setActiveCategory(null)} style={{ border: '1px solid #333' }}>Todos</Tag.CheckableTag>
+                      {Object.keys(RELEVANT_PROPS_BY_CATEGORY).map(cat => (
+                          <Tag.CheckableTag key={cat} checked={activeCategory === cat} onChange={(c) => setActiveCategory(c ? cat : null)} style={{ border: '1px solid #333' }}>
+                              {cat}
+                          </Tag.CheckableTag>
+                      ))}
+                  </Space>
+              </div>
+
+              <div style={{ flex: 1, overflowY: 'auto', border: '1px solid #222', borderRadius: 4 }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+                      <tbody>
+                          {filteredProps.map(([key, val]) => (
+                              <tr key={key} style={{ borderBottom: '1px solid #222' }}>
+                                  <td style={{ padding: '8px 12px', color: '#fa8c16', width: '40%' }}>{key}</td>
+                                  <td style={{ padding: '8px 12px', color: '#ccc' }}>
+                                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                              {(key.includes('color') || key.includes('background')) && (
+                                                  <div style={{ width: 10, height: 10, background: val, border: '1px solid #555' }} />
+                                              )}
+                                              <span style={{ wordBreak: 'break-all' }}>{val}</span>
+                                          </div>
+                                          <Button 
+                                            type="text" 
+                                            size="small" 
+                                            icon={<CopyOutlined style={{ color: '#555' }} />} 
+                                            onClick={() => { navigator.clipboard.writeText(val); message.success('Valor copiado'); }} 
+                                          />
+                                      </div>
+                                  </td>
+                              </tr>
+                          ))}
+                          {filteredProps.length === 0 && (
+                              <tr><td colSpan={2} style={{ padding: 24, textAlign: 'center', color: '#555' }}>No hay propiedades que coincidan</td></tr>
+                          )}
+                      </tbody>
+                  </table>
               </div>
           </div>
       );
-  }
+  };
 
-  // --- Dark Theme Config for Dev Mode Only ---
+  // --- Theme ---
+  
   const darkThemeConfig = {
-      token: {
-          colorPrimary: '#ffffff',
-          colorBgBase: '#0B0B0B',
-          colorTextBase: '#ffffff',
-          colorBorder: '#2A2A2A',
-          colorBgContainer: '#111111',
-          colorBgElevated: '#111111',
-      },
+      token: { colorPrimary: '#ffffff', colorBgBase: '#0B0B0B', colorTextBase: '#ffffff', colorBorder: '#2A2A2A', colorBgContainer: '#111111', colorBgElevated: '#111111' },
       algorithm: theme.darkAlgorithm,
       components: {
-          Modal: {
-              contentBg: '#0B0B0B',
-              headerBg: '#0B0B0B',
-              footerBg: '#0B0B0B',
-              titleFontSize: 16,
-              titleColor: '#ffffff',
-          },
-          Button: {
-              defaultBorderColor: '#2A2A2A',
-              defaultBg: 'transparent',
-              defaultColor: '#ffffff',
-          },
-          Input: {
-              colorBgContainer: '#111111',
-              colorBorder: '#2A2A2A',
-              colorTextPlaceholder: '#555555',
-          },
-          Tabs: {
-              itemColor: '#A0A0A0',
-              itemSelectedColor: '#ffffff',
-              itemHoverColor: '#ffffff',
-              inkBarColor: '#ffffff',
-          },
-          Switch: {
-              colorPrimary: '#fa8c16', // Orange for toggle on
-              colorPrimaryHover: '#ff9c6e',
-          }
+          Modal: { contentBg: '#0B0B0B', headerBg: '#0B0B0B', footerBg: '#0B0B0B', titleFontSize: 16, titleColor: '#ffffff' },
+          Button: { defaultBorderColor: '#2A2A2A', defaultBg: 'transparent', defaultColor: '#ffffff' },
+          Input: { colorBgContainer: '#111111', colorBorder: '#2A2A2A', colorTextPlaceholder: '#555555' },
+          Tabs: { itemColor: '#A0A0A0', itemSelectedColor: '#ffffff', itemHoverColor: '#ffffff', inkBarColor: '#ffffff' },
+          Switch: { colorPrimary: '#fa8c16', colorPrimaryHover: '#ff9c6e' },
+          Card: { colorBgContainer: '#111111', colorBorderSecondary: '#2A2A2A' }
       }
   };
 
@@ -515,181 +554,72 @@ export const DevModeInspector: React.FC = () => {
     <>
     <div className="dev-mode-system" data-dev-ignore="true">
       {/* 1) Toggle Button */}
-      <div 
-        style={{ 
-          position: 'fixed', bottom: 24, right: 24, zIndex: 100000,
-          display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8
-        }}
-        data-dev-ignore="true"
-      >
+      <div style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 100000, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8 }} data-dev-ignore="true">
         <Button
-          type="default" 
-          shape="round"
-          icon={<BugOutlined style={{ color: 'white' }} />}
-          size="large"
+          type="default" shape="round" icon={<BugOutlined style={{ color: 'white' }} />} size="large"
           onClick={() => setEnabled(!enabled)}
           style={{ 
             boxShadow: enabled ? '0 0 15px rgba(255, 255, 255, 0.3)' : '0 4px 12px rgba(0,0,0,0.3)',
-            backgroundColor: '#111111',
-            borderColor: enabled ? 'rgba(255,255,255,0.8)' : '#111111',
-            color: 'white',
-            fontWeight: 500,
-            borderWidth: enabled ? 2 : 1,
-            height: 48,
-            paddingLeft: 20,
-            paddingRight: 20
+            backgroundColor: '#111111', borderColor: enabled ? 'rgba(255,255,255,0.8)' : '#111111', color: 'white', fontWeight: 500, borderWidth: enabled ? 2 : 1, height: 48, paddingLeft: 20, paddingRight: 20
           }}
-          className="dev-mode-fab"
-          data-dev-ignore="true"
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = '#1A1A1A';
-            e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.4)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = '#111111';
-            e.currentTarget.style.boxShadow = enabled ? '0 0 15px rgba(255, 255, 255, 0.3)' : '0 4px 12px rgba(0,0,0,0.3)';
-          }}
+          className="dev-mode-fab" data-dev-ignore="true"
+          onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#1A1A1A'; e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.4)'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#111111'; e.currentTarget.style.boxShadow = enabled ? '0 0 15px rgba(255, 255, 255, 0.3)' : '0 4px 12px rgba(0,0,0,0.3)'; }}
         >
           {enabled ? "Dev Mode ON" : "Dev Mode"}
         </Button>
       </div>
 
-      {/* 2) Overlays */}
-      {renderBoxModelOverlays()}
-      {renderForcedStateOverlay()}
+      {/* 2) Hover Overlay */}
+      {renderHoverOverlay()}
 
       <ConfigProvider theme={darkThemeConfig}>
-          {/* 3) Styles Modal (Original Inspector) */}
+          {/* 3) Inspector Modal */}
           <Modal
             title={
-              <Space>
-                <BugOutlined />
-                <span>Inspector</span>
-                {inspectData?.name && <Tag color="#333" style={{ color: '#fff', border: '1px solid #444' }}>{inspectData.name}</Tag>}
-              </Space>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingRight: 32 }}>
+                  <Space>
+                      <BugOutlined />
+                      <span>Inspector</span>
+                      {inspectData?.name ? (
+                          <Tag color="#333" style={{ color: '#fff', border: '1px solid #444' }}>{inspectData.name}</Tag>
+                      ) : inspectData ? (
+                          <Text code style={{ background: '#222', color: '#aaa', fontSize: 12 }}>
+                              {inspectData.tagName}{inspectData.id ? `#${inspectData.id}` : ''}
+                          </Text>
+                      ) : null}
+                  </Space>
+                  {inspectData && (
+                      <Space>
+                           <Tooltip title="Copiar Selector"><Button size="small" icon={<SearchOutlined />} onClick={() => { navigator.clipboard.writeText(`${inspectData.tagName}${inspectData.id ? `#${inspectData.id}` : ''}${inspectData.classes.length ? `.${inspectData.classes.join('.')}` : ''}`); message.success('Selector copiado'); }} /></Tooltip>
+                           <Tooltip title="Copiar JSON"><Button size="small" icon={<FileTextOutlined />} onClick={() => { navigator.clipboard.writeText(JSON.stringify(inspectData, null, 2)); message.success('JSON copiado'); }} /></Tooltip>
+                      </Space>
+                  )}
+              </div>
             }
             open={stylesModalOpen}
             onCancel={() => setStylesModalOpen(false)}
-            footer={[
-              <Button key="copy" icon={<CopyOutlined />} onClick={() => {
-                 navigator.clipboard.writeText(JSON.stringify(inspectData, null, 2));
-                 message.success('Copiado');
-              }}>
-                JSON
-              </Button>,
-              <Button key="close" type="primary" onClick={() => setStylesModalOpen(false)} style={{ background: '#fff', color: '#000', border: 'none' }}>
-                Cerrar
-              </Button>
-            ]}
-            width={700}
+            footer={null}
+            width={750}
             maskClosable={true}
             data-dev-ignore="true"
             zIndex={100002}
             centered
             className="dev-mode-modal-dark"
           >
-            <div data-dev-ignore="true">
+            <div data-dev-ignore="true" style={{ minHeight: 400 }}>
             {inspectData && (
               <Tabs items={[
-                {
-                  key: 'summary',
-                  label: 'Resumen',
-                  children: (
-                    <Descriptions column={1} bordered size="small" style={{ borderColor: '#333' }}>
-                      <Descriptions.Item label="Nombre Dev" labelStyle={{ background: '#111', color: '#888' }} contentStyle={{ background: '#0B0B0B', color: '#fff' }}>{inspectData.name || <Text type="secondary" italic style={{ color: '#555' }}>No instrumentado</Text>}</Descriptions.Item>
-                      <Descriptions.Item label="Tag HTML" labelStyle={{ background: '#111', color: '#888' }} contentStyle={{ background: '#0B0B0B', color: '#fff' }}><Tag color="purple">{inspectData.tagName}</Tag></Descriptions.Item>
-                      <Descriptions.Item label="Clases" labelStyle={{ background: '#111', color: '#888' }} contentStyle={{ background: '#0B0B0B', color: '#fff' }}>
-                        <Paragraph copyable={{ text: inspectData.classes }} style={{ marginBottom: 0, fontSize: 12, color: '#ccc' }}>{inspectData.classes || '-'}</Paragraph>
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Dimensiones" labelStyle={{ background: '#111', color: '#888' }} contentStyle={{ background: '#0B0B0B', color: '#fff' }}>
-                        {Math.round(inspectData.rect.width)} x {Math.round(inspectData.rect.height)} px
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Box Model" labelStyle={{ background: '#111', color: '#888' }} contentStyle={{ background: '#0B0B0B', color: '#fff' }}>
-                        <Space direction="vertical" size={0}>
-                            <Text style={{fontSize: 12, color: '#aaa'}}>Margin: {inspectData.boxModel.margin.top} / {inspectData.boxModel.margin.right} / {inspectData.boxModel.margin.bottom} / {inspectData.boxModel.margin.left}</Text>
-                            <Text style={{fontSize: 12, color: '#aaa'}}>Padding: {inspectData.boxModel.padding.top} / {inspectData.boxModel.padding.right} / {inspectData.boxModel.padding.bottom} / {inspectData.boxModel.padding.left}</Text>
-                        </Space>
-                      </Descriptions.Item>
-                    </Descriptions>
-                  )
-                },
-                {
-                  key: 'states',
-                  label: 'Estados',
-                  children: (
-                      <div style={{ padding: 12 }}>
-                          {/* Available States */}
-                          <div style={{ marginBottom: 16 }}>
-                              <Text type="secondary" style={{ display: 'block', marginBottom: 8, fontSize: 12 }}>ESTADOS DISPONIBLES</Text>
-                              {inspectData.availableStates && inspectData.availableStates.length > 0 ? (
-                                  <Space>
-                                      {inspectData.availableStates.map(state => (
-                                          <Tag key={state} color="cyan">{state.toUpperCase()}</Tag>
-                                      ))}
-                                  </Space>
-                              ) : (
-                                  <Text style={{ color: '#666', fontSize: 13 }}>No se detectaron estados explícitos.</Text>
-                              )}
-                          </div>
-
-                          <div style={{ borderTop: '1px solid #222', paddingTop: 16 }}>
-                              <Text type="secondary" style={{ display: 'block', marginBottom: 12, fontSize: 12 }}>FORZAR ESTADO (VISUAL)</Text>
-                              <Descriptions column={1} size="small" bordered style={{ borderColor: '#333' }}>
-                                  <Descriptions.Item label="Hover" labelStyle={{ background: '#111', color: '#888', width: 120 }} contentStyle={{ background: '#0B0B0B', color: '#fff' }}>
-                                      <Switch 
-                                        checked={forcedStates.hover} 
-                                        onChange={(v) => setForcedStates(prev => ({ ...prev, hover: v }))}
-                                        size="small" 
-                                      />
-                                  </Descriptions.Item>
-                                  <Descriptions.Item label="Active" labelStyle={{ background: '#111', color: '#888' }} contentStyle={{ background: '#0B0B0B', color: '#fff' }}>
-                                      <Switch 
-                                        checked={forcedStates.active} 
-                                        onChange={(v) => setForcedStates(prev => ({ ...prev, active: v }))}
-                                        size="small" 
-                                      />
-                                  </Descriptions.Item>
-                                  <Descriptions.Item label="Focus" labelStyle={{ background: '#111', color: '#888' }} contentStyle={{ background: '#0B0B0B', color: '#fff' }}>
-                                      <Switch 
-                                        checked={forcedStates.focus} 
-                                        onChange={(v) => setForcedStates(prev => ({ ...prev, focus: v }))}
-                                        size="small" 
-                                      />
-                                  </Descriptions.Item>
-                              </Descriptions>
-                              <div style={{ marginTop: 8, fontSize: 11, color: '#666' }}>
-                                  <Alert type="warning" message="Forzar estado aplica clases CSS (dev-force-*) y highlights. Es posible que no active estilos nativos (:hover) si no están configurados como clases." style={{ background: '#111', border: 'none' }} banner />
-                              </div>
-                          </div>
-                      </div>
-                  )
-                },
-                {
-                  key: 'styles',
-                  label: 'Estilos Computados',
-                  children: (
-                    <div style={{ maxHeight: 400, overflow: 'auto' }}>
-                        <Descriptions column={2} size="small" bordered>
-                          {Object.entries(inspectData.styles).map(([key, val]) => (
-                            <Descriptions.Item key={key} label={key} labelStyle={{ background: '#111', color: '#888' }} contentStyle={{ background: '#0B0B0B', color: '#fff' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                {(key.toLowerCase().includes('color')) && (
-                                  <div style={{ width: 12, height: 12, background: val, border: '1px solid #444', flexShrink: 0 }} />
-                                )}
-                                <span style={{ wordBreak: 'break-all', fontSize: 12 }}>{val}</span>
-                              </div>
-                            </Descriptions.Item>
-                          ))}
-                        </Descriptions>
-                    </div>
-                  )
-                }
+                { key: 'summary', label: 'Resumen', children: renderSummaryTab() },
+                { key: 'boxmodel', label: 'Box Model', children: renderBoxModelTab() },
+                { key: 'computed', label: 'Estilos Computados', children: renderComputedTab() },
+                { key: 'json', label: 'JSON', children: <TextArea readOnly value={JSON.stringify(inspectData, null, 2)} rows={15} style={{ background: '#111', color: '#ccc', fontFamily: 'monospace', fontSize: 11 }} /> }
               ]} />
             )}
             </div>
           </Modal>
 
-          {/* 4) Add Note Modal */}
+          {/* 4) Note Modal */}
           <Modal
             title="Nueva Nota"
             open={noteModalOpen}
@@ -705,134 +635,33 @@ export const DevModeInspector: React.FC = () => {
             cancelButtonProps={{ style: { background: 'transparent', borderColor: '#333', color: '#fff' } }}
           >
             <Space direction="vertical" style={{ width: '100%' }} size="large">
-                <Input 
-                    placeholder="Tu nombre (ej. Carlos, QA)..." 
-                    value={newNoteAuthor}
-                    onChange={e => setNewNoteAuthor(e.target.value)}
-                    style={{ background: '#111', border: '1px solid #2A2A2A', color: '#fff' }}
-                />
-                <TextArea 
-                    placeholder="Escribe tu observación aquí..." 
-                    rows={4} 
-                    value={newNoteText} 
-                    onChange={e => setNewNoteText(e.target.value)}
-                    autoFocus 
-                    style={{ background: '#111', border: '1px solid #2A2A2A', color: '#fff' }}
-                />
-                <div style={{ fontSize: 12, color: '#666' }}>
-                    <PushpinOutlined style={{ marginRight: 4 }} />
-                    Anclado a {inspectData?.tagName}
-                </div>
+                <Input placeholder="Tu nombre (ej. Carlos, QA)..." value={newNoteAuthor} onChange={e => setNewNoteAuthor(e.target.value)} style={{ background: '#111', border: '1px solid #2A2A2A', color: '#fff' }} />
+                <TextArea placeholder="Escribe tu observación aquí..." rows={4} value={newNoteText} onChange={e => setNewNoteText(e.target.value)} autoFocus style={{ background: '#111', border: '1px solid #2A2A2A', color: '#fff' }} />
+                <div style={{ fontSize: 12, color: '#666' }}><PushpinOutlined style={{ marginRight: 4 }} /> Anclado a {inspectData?.tagName}</div>
             </Space>
           </Modal>
       </ConfigProvider>
 
-      {/* 5) Persistent Notes Layer */}
+      {/* 5) Persistent Notes */}
       {enabled && notes.map((note) => {
           const safeX = Math.min(Math.max(note.position.x, 20), window.innerWidth - (note.minimized ? 60 : 300));
           const safeY = Math.min(Math.max(note.position.y, 20), window.innerHeight - (note.minimized ? 60 : 200));
 
           if (note.minimized) {
               return (
-                <ConfigProvider theme={{ ...darkThemeConfig, token: { ...darkThemeConfig.token, colorBgBase: '#000' } }}>
-                  <Popover
-                    key={note.id}
-                    content={
-                        <div style={{ maxWidth: 200 }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                                <Text strong style={{ color: '#fff' }}>{note.author}</Text>
-                                <Text type="secondary" style={{ fontSize: 10 }}>{dayjs(note.timestamp).format('HH:mm')}</Text>
-                            </div>
-                            <Paragraph ellipsis={{ rows: 2 }} style={{ margin: '8px 0', fontSize: 12, color: '#ccc' }}>{note.text}</Paragraph>
-                            <Space size="small" style={{ width: '100%', justifyContent: 'space-between', borderTop: '1px solid #222', paddingTop: 8 }}>
-                                <Button size="small" type="link" onClick={() => toggleMinimize(note.id)} style={{ padding: 0, color: '#fff' }}>Editar</Button>
-                                <Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => deleteNote(note.id)} style={{ padding: 0 }} />
-                            </Space>
-                        </div>
-                    }
-                    title={null}
-                    trigger="hover"
-                    overlayStyle={{ zIndex: 100005 }}
-                    color="#0B0B0B"
-                  >
-                      <div
-                        data-dev-ignore="true"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            toggleMinimize(note.id);
-                        }}
-                        style={{
-                            position: 'fixed',
-                            left: safeX,
-                            top: safeY,
-                            width: 44,
-                            height: 44,
-                            borderRadius: '50%',
-                            backgroundColor: '#fa8c16',
-                            color: 'white',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
-                            cursor: 'pointer',
-                            zIndex: 100000,
-                            border: '2px solid white',
-                            transform: 'translate(-50%, -50%)' 
-                        }}
-                      >
-                          <FileTextOutlined style={{ fontSize: 20 }} />
-                      </div>
+                <ConfigProvider key={note.id} theme={{ ...darkThemeConfig, token: { ...darkThemeConfig.token, colorBgBase: '#000' } }}>
+                  <Popover content={<div style={{ maxWidth: 200 }}><div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}><Text strong style={{ color: '#fff' }}>{note.author}</Text><Text type="secondary" style={{ fontSize: 10 }}>{dayjs(note.timestamp).format('HH:mm')}</Text></div><Paragraph ellipsis={{ rows: 2 }} style={{ margin: '8px 0', fontSize: 12, color: '#ccc' }}>{note.text}</Paragraph><Space size="small" style={{ width: '100%', justifyContent: 'space-between', borderTop: '1px solid #222', paddingTop: 8 }}><Button size="small" type="link" onClick={() => toggleMinimize(note.id)} style={{ padding: 0, color: '#fff' }}>Editar</Button><Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => deleteNote(note.id)} style={{ padding: 0 }} /></Space></div>} title={null} trigger="hover" overlayStyle={{ zIndex: 100005 }} color="#0B0B0B">
+                      <div data-dev-ignore="true" onClick={(e) => { e.stopPropagation(); toggleMinimize(note.id); }} style={{ position: 'fixed', left: safeX, top: safeY, width: 44, height: 44, borderRadius: '50%', backgroundColor: '#fa8c16', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.3)', cursor: 'pointer', zIndex: 100000, border: '2px solid white', transform: 'translate(-50%, -50%)' }}><FileTextOutlined style={{ fontSize: 20 }} /></div>
                   </Popover>
                 </ConfigProvider>
               );
           }
-
           return (
-            <div
-                key={note.id}
-                data-dev-ignore="true"
-                style={{
-                    position: 'fixed',
-                    left: safeX,
-                    top: safeY,
-                    zIndex: 100000,
-                    width: 280,
-                    transition: 'all 0.2s ease',
-                    transform: 'translate(10px, 10px)'
-                }}
-            >
+            <div key={note.id} data-dev-ignore="true" style={{ position: 'fixed', left: safeX, top: safeY, zIndex: 100000, width: 280, transition: 'all 0.2s ease', transform: 'translate(10px, 10px)' }}>
                 <ConfigProvider theme={darkThemeConfig}>
-                <Card 
-                    size="small" 
-                    title={
-                        <Space>
-                            <PushpinFilled style={{ color: '#fa8c16' }} />
-                            <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
-                                <Text strong style={{ color: '#fff', fontSize: 13 }}>{note.author}</Text>
-                                <Text style={{ color: '#666', fontSize: 10 }}>{dayjs(note.timestamp).format('DD/MM HH:mm')}</Text>
-                            </div>
-                        </Space>
-                    }
-                    extra={
-                        <Space size={4}>
-                            <Button type="text" size="small" icon={<ShrinkOutlined style={{ color: '#888' }} />} onClick={() => toggleMinimize(note.id)} />
-                            <Button type="text" size="small" icon={<DeleteOutlined />} onClick={() => deleteNote(note.id)} danger />
-                        </Space>
-                    }
-                    style={{ 
-                        boxShadow: '0 8px 24px rgba(0,0,0,0.4)', 
-                        border: '1px solid #333',
-                        backgroundColor: '#111',
-                        color: '#fff'
-                    }}
-                    headStyle={{ borderBottom: '1px solid #222', minHeight: 40 }}
-                    bodyStyle={{ padding: 12 }}
-                    hoverable
-                >
+                <Card size="small" title={<Space><PushpinFilled style={{ color: '#fa8c16' }} /><div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}><Text strong style={{ color: '#fff', fontSize: 13 }}>{note.author}</Text><Text style={{ color: '#666', fontSize: 10 }}>{dayjs(note.timestamp).format('DD/MM HH:mm')}</Text></div></Space>} extra={<Space size={4}><Button type="text" size="small" icon={<ShrinkOutlined style={{ color: '#888' }} />} onClick={() => toggleMinimize(note.id)} /><Button type="text" size="small" icon={<DeleteOutlined />} onClick={() => deleteNote(note.id)} danger /></Space>} style={{ boxShadow: '0 8px 24px rgba(0,0,0,0.4)', border: '1px solid #333', backgroundColor: '#111', color: '#fff' }} headStyle={{ borderBottom: '1px solid #222', minHeight: 40 }} bodyStyle={{ padding: 12 }} hoverable>
                     <Paragraph style={{ margin: 0, fontSize: 13, whiteSpace: 'pre-wrap', color: '#ddd' }}>{note.text}</Paragraph>
-                    <div style={{ marginTop: 8, fontSize: 10, color: '#444', borderTop: '1px solid #222', paddingTop: 4 }}>
-                        Ref: {note.devName}
-                    </div>
+                    <div style={{ marginTop: 8, fontSize: 10, color: '#444', borderTop: '1px solid #222', paddingTop: 4 }}>Ref: {note.devName}</div>
                 </Card>
                 </ConfigProvider>
             </div>

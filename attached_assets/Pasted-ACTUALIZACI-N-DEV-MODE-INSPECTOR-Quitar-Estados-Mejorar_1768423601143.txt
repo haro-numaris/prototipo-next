@@ -1,0 +1,133 @@
+ACTUALIZACIÓN DEV MODE — INSPECTOR (Quitar “Estados” + Mejorar UI)
+
+Objetivo:
+- Quitar la pestaña “Estados” (no aporta valor y no está funcionando).
+- Mejorar la visualización del Inspector para que sea más útil tipo DevTools:
+  - Mejor resumen (identidad / dimensiones / tipografía / colores)
+  - Box Model visual (margin/padding/border/content)
+  - Estilos computados con filtros + buscador + “solo relevantes”
+  - Mantener modales negros para diferenciar Dev Mode del prototipo
+
+A) Quitar “Estados”
+- Eliminar completamente la tab “Estados” y su contenido.
+- El Inspector solo debe tener tabs:
+  1) Resumen
+  2) Box Model
+  3) Estilos computados
+  4) Raw JSON (o JSON)
+- Si existía lógica/estado para “Estados”, removerla del store/context/hook para no dejar código muerto.
+
+B) Estructura y contenido del Inspector (Modal negro)
+El modal del inspector debe seguir siendo NEGRO:
+- background: #0B0B0B / #111
+- border: #222
+- text: blanco / grises
+- nada azul dentro del modal (botón primario blanco con texto negro o gris claro).
+
+Header del modal:
+- Título: “Inspector”
+- Subtítulo dinámico (una línea):
+  - Si el elemento tiene `data-dev-name`, mostrar: “{data-dev-name}”
+  - Si no, mostrar: “{TAG} {#id}{.class1.class2…}”
+- Acciones rápidas (botones pequeños):
+  - “Copiar selector”
+  - “Copiar estilos relevantes”
+  - “Copiar JSON”
+- Mantener botón X para cerrar.
+
+C) Tab 1: “Resumen” (debe ser realmente resumen, NO tabla gigante)
+Mostrar en tarjetas/secciones (Cards o Divs) con 2 columnas:
+
+1) Identidad
+- Dev name (si existe) o “No instrumentado”
+- Tag HTML
+- ID (si existe)
+- Clases (mostrar como chips con wrap, botón “copiar”)
+- Atributos data-dev-* relevantes (ej: data-dev-name, data-dev-ignore, data-dev-group)
+
+2) Dimensiones
+- Tamaño: width x height (px)
+- display, position, z-index (solo si z-index existe)
+- overflow (si no es visible)
+
+3) Tipografía (solo si es relevante)
+- font-size, font-weight, line-height, color
+
+4) Colores / Bordes
+- backgroundColor (solo si no es transparente)
+- border (si existe)
+- borderRadius (si existe)
+- boxShadow (si existe)
+
+D) Tab 2: “Box Model” (visual tipo DevTools)
+Reemplazar el texto “Margin: 0/0/0/0; Padding…” por un diagrama visual:
+- 4 capas: Margin (naranja), Border (gris), Padding (verde), Content (azul)
+- Mostrar valores por lado (T/R/B/L) con mini labels dentro del diagrama.
+- Debajo, mostrar:
+  - gap / row-gap / column-gap si aplica (flex/grid)
+  - align-items / justify-content si aplica
+
+E) Tab 3: “Estilos computados” (filtrar + buscar)
+Mejorar el tab actual así:
+
+1) Barra superior del tab:
+- Search input “Buscar propiedad…” (filtra por key)
+- Toggle “Solo relevantes” (ON por default)
+
+2) Chips/filtros rápidos:
+- Layout
+- Spacing
+- Typography
+- Colors
+- Borders
+- Effects
+
+3) Mostrar estilos en tabla compacta:
+- Col 1: propiedad
+- Col 2: valor
+- Col 3: swatch si es color
+- Col 4: botón copiar valor (icon)
+
+“Solo relevantes”:
+- Mostrar únicamente propiedades que:
+  - no sean default/irrelevantes (ej: exclude muchas defaults como `position: static`, `border: 0`, `background: transparent`, etc.)
+  - o que estén dentro de categorías seleccionadas
+- Implementar una lista de allowlist por categoría para que el resultado sea útil (ej: margin*, padding*, gap*, display, position, width, height, color, backgroundColor, fontSize, lineHeight, fontWeight, border, borderRadius, boxShadow, cursor, etc.)
+
+F) JSON
+- Mantener botón “JSON”
+- JSON debe incluir:
+  - selector
+  - devName
+  - tag
+  - classes
+  - rect {x,y,width,height}
+  - computedStyles (filtrados o completos según toggle)
+  - boxModel (margin/padding/border widths)
+- Botón “Copiar JSON” debe copiarlo al clipboard y mostrar toast (negro, no azul).
+
+G) Overlay de hover (márgenes/padding)
+Mientras Dev Mode esté activo:
+- Al hacer hover sobre cualquier elemento inspeccionable:
+  - Dibujar overlay tipo DevTools:
+    - margin (naranja)
+    - padding (verde)
+    - content (azul)
+  - Tooltip pequeño que muestre:
+    - W×H
+    - margin T/R/B/L
+    - padding T/R/B/L
+    - gap si aplica
+- Overlay NO debe bloquear clicks (pointer-events: none)
+- Excluir elementos con data-dev-ignore="true"
+
+H) Mantener comportamiento de clicks
+- Dev Mode ON:
+  - Click izquierdo: abre Inspector del elemento clickeado (usa event.target + closest con data-dev-name si existe).
+  - Click derecho: crea nota (este flujo ya existe, no modificar aquí).
+- Dev Mode OFF: navegación normal.
+
+Notas técnicas:
+- Corregir bug actual donde el inspector muestra lo mismo siempre:
+  - La selección debe guardarse por referencia al elemento clickeado y recalcular computedStyle en ese momento.
+  - Asegurar que el inspector use el elemento seleccionado actual, no un “default element”.
