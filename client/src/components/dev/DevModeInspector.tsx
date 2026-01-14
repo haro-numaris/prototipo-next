@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FloatButton, Modal, Tabs, Typography, Button, Descriptions, Tag, Space, message, Card, Alert, Input, Tooltip, Popover, ConfigProvider, theme } from 'antd';
+import { FloatButton, Modal, Tabs, Typography, Button, Descriptions, Tag, Space, message, Card, Alert, Input, Tooltip, Popover, ConfigProvider, theme, Switch } from 'antd';
 import { CopyOutlined, BugOutlined, CloseOutlined, PushpinOutlined, PushpinFilled, DeleteOutlined, ExpandAltOutlined, ShrinkOutlined, EyeOutlined, PlusOutlined, FileTextOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 
@@ -23,6 +23,7 @@ interface InspectData {
   };
   raw: any;
   nodeRefId: string;
+  availableStates?: string[]; // New: list of explicitly supported states
 }
 
 interface DevNote {
@@ -32,11 +33,17 @@ interface DevNote {
   nodeRefId?: string; 
   title?: string;
   text: string;
-  author: string; // New Author Field
+  author: string; 
   timestamp: number;
   pinned: boolean;
   minimized: boolean;
   position: { x: number; y: number }; 
+}
+
+interface ForcedState {
+    hover: boolean;
+    active: boolean;
+    focus: boolean;
 }
 
 export const DevModeInspector: React.FC = () => {
@@ -53,6 +60,11 @@ export const DevModeInspector: React.FC = () => {
   const [hoveredEl, setHoveredEl] = useState<HTMLElement | null>(null);
   const [noteCreationPos, setNoteCreationPos] = useState<{x: number, y: number} | null>(null);
 
+  // Forced States
+  const [forcedStates, setForcedStates] = useState<ForcedState>({ hover: false, active: false, focus: false });
+  // We need to track which element has forced states to clear them if selection changes or manual clear
+  const [forcedElementRef, setForcedElementRef] = useState<HTMLElement | null>(null);
+
   // Note creation state
   const [newNoteText, setNewNoteText] = useState('');
   const [newNoteAuthor, setNewNoteAuthor] = useState('');
@@ -63,7 +75,7 @@ export const DevModeInspector: React.FC = () => {
     'padding', 'margin', 'border', 'borderRadius', 'boxShadow', 
     'width', 'height', 'display', 'alignItems', 'justifyContent', 'gap',
     'position', 'top', 'left', 'right', 'bottom', 'zIndex',
-    'flexDirection', 'flexWrap'
+    'flexDirection', 'flexWrap', 'cursor'
   ];
 
   // Initialize from LocalStorage
@@ -140,6 +152,21 @@ export const DevModeInspector: React.FC = () => {
         gap: computed.gap !== 'normal' ? computed.gap : '0px'
     };
 
+    // Detect available states
+    let availableStates: string[] = [];
+    const explicitStates = target.getAttribute('data-dev-states');
+    if (explicitStates) {
+        availableStates = explicitStates.split(',').map(s => s.trim());
+    } else {
+        // Heuristics
+        if (computed.cursor === 'pointer' || target.tagName === 'BUTTON' || target.tagName === 'A' || target.className.includes('hover') || target.closest('button, a')) {
+            availableStates.push('hover?'); // "Probable"
+        }
+        if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.getAttribute('contenteditable') === 'true') {
+            availableStates.push('focus');
+        }
+    }
+
     return {
       name: target.getAttribute('data-dev-name'),
       id: target.getAttribute('data-dev-id') || target.id,
@@ -151,6 +178,7 @@ export const DevModeInspector: React.FC = () => {
       rect,
       boxModel,
       nodeRefId: devId,
+      availableStates,
       raw: {
         dataset: target.dataset,
         attrs: target.getAttributeNames().reduce((acc: any, name) => {
@@ -161,10 +189,53 @@ export const DevModeInspector: React.FC = () => {
     };
   };
 
+  // State Forcing Logic
+  const updateForcedState = (el: HTMLElement, state: 'hover' | 'active' | 'focus', isActive: boolean) => {
+      if (!el) return;
+      
+      const className = `dev-force-${state}`;
+      
+      if (isActive) {
+          el.classList.add(className);
+          if (state === 'focus' && typeof el.focus === 'function') {
+              // Only attempt actual focus if it's focusable to avoid weird scroll jumps on non-focusable
+              if (el.tabIndex >= 0 || ['INPUT','BUTTON','A','TEXTAREA'].includes(el.tagName)) {
+                  el.focus();
+              }
+          }
+      } else {
+          el.classList.remove(className);
+          if (state === 'focus' && typeof el.blur === 'function') {
+              el.blur();
+          }
+      }
+  };
+
+  useEffect(() => {
+      // Apply forced states when toggles change or element changes
+      if (forcedElementRef) {
+          updateForcedState(forcedElementRef, 'hover', forcedStates.hover);
+          updateForcedState(forcedElementRef, 'active', forcedStates.active);
+          updateForcedState(forcedElementRef, 'focus', forcedStates.focus);
+      }
+      
+      return () => {
+          // Cleanup when component unmounts or ref changes (handled by next effect)
+      };
+  }, [forcedStates]);
+
   useEffect(() => {
     if (!enabled) {
       setHoveredRect(null);
       setHoveredEl(null);
+      // Clear forced states on disable
+      if (forcedElementRef) {
+          updateForcedState(forcedElementRef, 'hover', false);
+          updateForcedState(forcedElementRef, 'active', false);
+          updateForcedState(forcedElementRef, 'focus', false);
+          setForcedElementRef(null);
+          setForcedStates({ hover: false, active: false, focus: false });
+      }
       return;
     }
 
@@ -203,6 +274,18 @@ export const DevModeInspector: React.FC = () => {
         if (hoveredEl) {
             const info = getElementInfo(hoveredEl);
             setInspectData(info);
+            
+            // If selecting a different element, reset forced states
+            if (forcedElementRef !== hoveredEl) {
+                if (forcedElementRef) {
+                    updateForcedState(forcedElementRef, 'hover', false);
+                    updateForcedState(forcedElementRef, 'active', false);
+                    updateForcedState(forcedElementRef, 'focus', false);
+                }
+                setForcedStates({ hover: false, active: false, focus: false });
+                setForcedElementRef(hoveredEl);
+            }
+            
             setStylesModalOpen(true);
         }
     };
@@ -241,7 +324,7 @@ export const DevModeInspector: React.FC = () => {
         document.removeEventListener('contextmenu', handleContextMenu, true);
         document.removeEventListener('mousedown', () => {}, true);
     };
-  }, [enabled, hoveredEl]);
+  }, [enabled, hoveredEl, forcedElementRef]); // Add forcedElementRef to dep to allow correct switching
 
   const addNote = () => {
       if (!inspectData || !noteCreationPos) return;
@@ -285,6 +368,10 @@ export const DevModeInspector: React.FC = () => {
 
   const renderBoxModelOverlays = () => {
       if (!enabled || !hoveredEl || !hoveredRect) return null;
+      
+      // If forced state is active on an element, we might want to keep the overlay on THAT element?
+      // Spec says "Mantener un highlight outline... pegada al elemento" when forcing hover.
+      // But standard hover overlay follows cursor. Let's keep standard behavior for now.
       
       const computed = window.getComputedStyle(hoveredEl);
       const p = (v: string) => parseFloat(v) || 0;
@@ -335,6 +422,53 @@ export const DevModeInspector: React.FC = () => {
       );
   };
 
+  // Render Overlay for Forced States
+  const renderForcedStateOverlay = () => {
+      if (!enabled || !forcedElementRef) return null;
+      // Only show if at least one state is forced
+      if (!forcedStates.hover && !forcedStates.active && !forcedStates.focus) return null;
+
+      const rect = forcedElementRef.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) return null;
+
+      const activeLabels = [];
+      if (forcedStates.hover) activeLabels.push('HOVER');
+      if (forcedStates.active) activeLabels.push('ACTIVE');
+      if (forcedStates.focus) activeLabels.push('FOCUS');
+
+      return (
+          <div 
+            style={{
+                position: 'fixed',
+                top: rect.top,
+                left: rect.left,
+                width: rect.width,
+                height: rect.height,
+                border: '2px solid #fa8c16',
+                pointerEvents: 'none',
+                zIndex: 99985,
+                boxShadow: '0 0 8px rgba(250, 140, 22, 0.5)'
+            }}
+          >
+              <div style={{
+                  position: 'absolute',
+                  top: -24,
+                  right: 0,
+                  background: '#fa8c16',
+                  color: 'white',
+                  padding: '2px 6px',
+                  borderRadius: 4,
+                  fontSize: 10,
+                  fontWeight: 'bold',
+                  display: 'flex',
+                  gap: 4
+              }}>
+                  {activeLabels.map(l => <span key={l}>{l}</span>)}
+              </div>
+          </div>
+      );
+  }
+
   // --- Dark Theme Config for Dev Mode Only ---
   const darkThemeConfig = {
       token: {
@@ -369,6 +503,10 @@ export const DevModeInspector: React.FC = () => {
               itemSelectedColor: '#ffffff',
               itemHoverColor: '#ffffff',
               inkBarColor: '#ffffff',
+          },
+          Switch: {
+              colorPrimary: '#fa8c16', // Orange for toggle on
+              colorPrimaryHover: '#ff9c6e',
           }
       }
   };
@@ -418,6 +556,7 @@ export const DevModeInspector: React.FC = () => {
 
       {/* 2) Overlays */}
       {renderBoxModelOverlays()}
+      {renderForcedStateOverlay()}
 
       <ConfigProvider theme={darkThemeConfig}>
           {/* 3) Styles Modal (Original Inspector) */}
@@ -472,6 +611,57 @@ export const DevModeInspector: React.FC = () => {
                         </Space>
                       </Descriptions.Item>
                     </Descriptions>
+                  )
+                },
+                {
+                  key: 'states',
+                  label: 'Estados',
+                  children: (
+                      <div style={{ padding: 12 }}>
+                          {/* Available States */}
+                          <div style={{ marginBottom: 16 }}>
+                              <Text type="secondary" style={{ display: 'block', marginBottom: 8, fontSize: 12 }}>ESTADOS DISPONIBLES</Text>
+                              {inspectData.availableStates && inspectData.availableStates.length > 0 ? (
+                                  <Space>
+                                      {inspectData.availableStates.map(state => (
+                                          <Tag key={state} color="cyan">{state.toUpperCase()}</Tag>
+                                      ))}
+                                  </Space>
+                              ) : (
+                                  <Text style={{ color: '#666', fontSize: 13 }}>No se detectaron estados explícitos.</Text>
+                              )}
+                          </div>
+
+                          <div style={{ borderTop: '1px solid #222', paddingTop: 16 }}>
+                              <Text type="secondary" style={{ display: 'block', marginBottom: 12, fontSize: 12 }}>FORZAR ESTADO (VISUAL)</Text>
+                              <Descriptions column={1} size="small" bordered style={{ borderColor: '#333' }}>
+                                  <Descriptions.Item label="Hover" labelStyle={{ background: '#111', color: '#888', width: 120 }} contentStyle={{ background: '#0B0B0B', color: '#fff' }}>
+                                      <Switch 
+                                        checked={forcedStates.hover} 
+                                        onChange={(v) => setForcedStates(prev => ({ ...prev, hover: v }))}
+                                        size="small" 
+                                      />
+                                  </Descriptions.Item>
+                                  <Descriptions.Item label="Active" labelStyle={{ background: '#111', color: '#888' }} contentStyle={{ background: '#0B0B0B', color: '#fff' }}>
+                                      <Switch 
+                                        checked={forcedStates.active} 
+                                        onChange={(v) => setForcedStates(prev => ({ ...prev, active: v }))}
+                                        size="small" 
+                                      />
+                                  </Descriptions.Item>
+                                  <Descriptions.Item label="Focus" labelStyle={{ background: '#111', color: '#888' }} contentStyle={{ background: '#0B0B0B', color: '#fff' }}>
+                                      <Switch 
+                                        checked={forcedStates.focus} 
+                                        onChange={(v) => setForcedStates(prev => ({ ...prev, focus: v }))}
+                                        size="small" 
+                                      />
+                                  </Descriptions.Item>
+                              </Descriptions>
+                              <div style={{ marginTop: 8, fontSize: 11, color: '#666' }}>
+                                  <Alert type="warning" message="Forzar estado aplica clases CSS (dev-force-*) y highlights. Es posible que no active estilos nativos (:hover) si no están configurados como clases." style={{ background: '#111', border: 'none' }} banner />
+                              </div>
+                          </div>
+                      </div>
                   )
                 },
                 {
