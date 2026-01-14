@@ -1,21 +1,18 @@
 import React, { useState } from 'react';
 import { 
-  Typography, Button, Select, Input, Tag, Space, Alert, DatePicker, message, Divider
+  Typography, Button, Select, Input, Tag, Space, Alert, message, Card, Radio
 } from 'antd';
 import { 
-  CheckCircleOutlined, StopOutlined, WarningOutlined, ClockCircleOutlined,
-  TeamOutlined, UserOutlined
+  InfoCircleOutlined
 } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
-import dayjs from 'dayjs';
-import { useSupportSessionsStore } from '../../lib/supportSessionsStore';
+import { useSupportSessionsStore, TicketPriority } from '../../lib/supportSessionsStore';
 import { INITIAL_DATA } from '../../lib/mockData';
-import { useScopesStore } from '../../lib/scopesStore';
 import { 
-  ConfigCard, ConfigSection, FormLabel, FormHelperText, ConfigRow, ConfigCol 
+  ConfigCard, ConfigSection, FormLabel, ConfigRow, ConfigCol 
 } from '../../components/common/ConfigComponents';
 
-const { Title, Text, Paragraph } = Typography;
+const { Title, Text } = Typography;
 const { TextArea } = Input;
 
 const CATEGORIES = [
@@ -26,17 +23,19 @@ const CATEGORIES = [
   { value: 'Otro', label: 'Otro' },
 ];
 
-const DURATION_PRESETS = [
-  { label: '2 horas', hours: 2 },
-  { label: '4 horas', hours: 4 },
-  { label: '8 horas', hours: 8 },
-  { label: '24 horas', hours: 24 },
+const PRIORITIES = [
+  { value: 'low', label: 'Baja' },
+  { value: 'medium', label: 'Media' },
+  { value: 'high', label: 'Alta' },
+];
+
+const MODULE_OPTIONS = [
+  'Unidades', 'Zonas', 'Reglas', 'Eventos', 'Reportes', 'Dispositivos'
 ];
 
 interface CloneData {
   category: string;
   description: string;
-  reference?: string;
   profileId: string;
   accessRules: {
     allowed: string[];
@@ -48,59 +47,37 @@ const SupportSessionNew: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { addSession } = useSupportSessionsStore();
-  const scopes = useScopesStore((state) => state.scopes);
-  const profiles = INITIAL_DATA.profiles;
-
+  
   const cloneData = (location.state as { cloneFrom?: CloneData })?.cloneFrom;
 
+  const [subject, setSubject] = useState('');
   const [category, setCategory] = useState<string>(cloneData?.category || '');
+  const [priority, setPriority] = useState<TicketPriority>('medium');
   const [description, setDescription] = useState(cloneData?.description || '');
   
-  const [sessionType] = useState<'open'>('open');
-  // const [selectedProfileId, setSelectedProfileId] = useState<string>(cloneData?.profileId || ''); // Removed profile selection
-  // Using a default profile ID for logic compatibility, assuming 'sys-operator' or similar exists in INITIAL_DATA
-  // In a real app, this might come from a default config.
-  const defaultProfileId = 'sys-operator'; 
-  
-  // const [allowedRules, setAllowedRules] = useState<string[]>(cloneData?.accessRules?.allowed || []); // Removed access rules UI
-  // const [restrictedRules, setRestrictedRules] = useState<string[]>(cloneData?.accessRules?.restricted || []); // Removed access rules UI
-  
-  // const [durationPreset, setDurationPreset] = useState<number | null>(4); // Removed time config UI
-  // const [customExpiry, setCustomExpiry] = useState<dayjs.Dayjs | null>(null); // Removed time config UI
-  // const [startTime, setStartTime] = useState<dayjs.Dayjs>(dayjs()); // Removed time config UI
-  // const [startType, setStartType] = useState<'on_accept' | 'specific'>('on_accept'); // Removed time config UI
-  
-  // const [specificEmail, setSpecificEmail] = useState(''); // Removed specific email UI as sessionType is fixed to 'open'
-
-  // const selectedProfile = profiles.find(p => p.id === selectedProfileId);
-  // const isAdminProfile = selectedProfile?.name === 'Administrador';
-
-  const getExpiryDate = () => {
-    // Default 24h expiration
-    const baseDate = new Date();
-    baseDate.setHours(baseDate.getHours() + 24);
-    return baseDate;
-  };
+  // Access Control Mock State
+  const [accessScope, setAccessScope] = useState<'global' | 'limited'>('global');
+  const [mockModuleSelections, setMockModuleSelections] = useState<Record<string, { tags: string[], records: string[] }>>({});
 
   const handleCreate = () => {
-    if (!category || description.trim().length === 0) {
-      message.error('Por favor completa los campos obligatorios (Categoría y Descripción)');
+    if (!subject || !category || description.trim().length === 0) {
+      message.error('Por favor completa los campos obligatorios');
       return;
     }
 
     const sessionId = addSession({
-      status: 'requested',
+      subject,
+      status: 'open',
+      priority,
       category,
       description,
-      profileId: defaultProfileId,
-      profileName: profiles.find(p => p.id === defaultProfileId)?.name || 'Operador',
+      profileId: 'sys-support-readonly',
+      profileName: 'Soporte (solo lectura)',
       accessRules: {
-        allowed: [],
+        allowed: accessScope === 'global' ? ['global'] : [],
         restricted: []
       },
-      invitedEmail: undefined,
       createdBy: 'Carlos Mendoza',
-      expiresAt: getExpiryDate().toISOString()
     });
     
     message.success('Ticket de soporte creado correctamente');
@@ -123,7 +100,7 @@ const SupportSessionNew: React.FC = () => {
           </Button>
           <div>
             <Title level={4} style={{ margin: 0, fontWeight: 600 }}>Nuevo ticket de soporte</Title>
-            <Text type="secondary">Crea un acceso temporal para personal de soporte</Text>
+            <Text type="secondary">Abre un ticket para comunicarte con soporte y dar seguimiento al caso.</Text>
           </div>
         </div>
         <Space>
@@ -136,19 +113,45 @@ const SupportSessionNew: React.FC = () => {
 
       <div style={{ flex: 1, overflow: 'auto', padding: 24 }}>
         <div style={{ maxWidth: '98%', margin: '0 auto' }}>
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <ConfigCard title="Información del ticket" style={{ marginBottom: 32 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <ConfigCard title="Información del ticket">
               <ConfigSection>
-                <FormLabel label="Categoría" required />
-                <Select
-                  style={{ width: '100%' }}
-                  placeholder="Seleccionar categoría..."
-                  value={category || undefined}
-                  onChange={setCategory}
-                  options={CATEGORIES}
+                <FormLabel label="Asunto" required />
+                <Input 
+                  placeholder="Ej: Problema con reporte de combustible" 
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
                   size="large"
                 />
               </ConfigSection>
+
+              <ConfigRow>
+                <ConfigCol span={12}>
+                  <ConfigSection>
+                    <FormLabel label="Categoría" required />
+                    <Select
+                      style={{ width: '100%' }}
+                      placeholder="Seleccionar categoría..."
+                      value={category || undefined}
+                      onChange={setCategory}
+                      options={CATEGORIES}
+                      size="large"
+                    />
+                  </ConfigSection>
+                </ConfigCol>
+                <ConfigCol span={12}>
+                  <ConfigSection>
+                    <FormLabel label="Prioridad" />
+                    <Select
+                      style={{ width: '100%' }}
+                      value={priority}
+                      onChange={setPriority}
+                      options={PRIORITIES}
+                      size="large"
+                    />
+                  </ConfigSection>
+                </ConfigCol>
+              </ConfigRow>
               
               <ConfigSection>
                 <FormLabel label="Descripción" required />
@@ -161,6 +164,77 @@ const SupportSessionNew: React.FC = () => {
                   maxLength={500}
                 />
               </ConfigSection>
+            </ConfigCard>
+
+            <ConfigCard title="Acceso del soporte">
+              <Alert 
+                message="El agente inicia con acceso de solo lectura." 
+                type="info" 
+                showIcon 
+                style={{ marginBottom: 24 }}
+              />
+              
+              <ConfigSection>
+                <FormLabel label="Perfil del agente" />
+                <Select
+                  style={{ width: '100%' }}
+                  value="sys-support-readonly"
+                  disabled
+                  options={[{ value: 'sys-support-readonly', label: 'Soporte (solo lectura)' }]}
+                  size="large"
+                />
+              </ConfigSection>
+
+              <ConfigSection>
+                <FormLabel label="Control de acceso" />
+                <Radio.Group 
+                  value={accessScope} 
+                  onChange={(e) => setAccessScope(e.target.value)}
+                  optionType="button"
+                  buttonStyle="solid"
+                >
+                  <Radio.Button value="global">Global</Radio.Button>
+                  <Radio.Button value="limited">Limitado</Radio.Button>
+                </Radio.Group>
+              </ConfigSection>
+
+              {accessScope === 'limited' && (
+                <div style={{ 
+                  background: '#fafafa', 
+                  padding: 16, 
+                  borderRadius: 8,
+                  border: '1px solid #f0f0f0',
+                  marginTop: 16 
+                }}>
+                  <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
+                    Define los criterios de acceso para cada módulo (simulación):
+                  </Text>
+                  
+                  {MODULE_OPTIONS.map(module => (
+                    <div key={module} style={{ marginBottom: 12 }}>
+                      <Text strong style={{ display: 'block', marginBottom: 4 }}>{module}</Text>
+                      <Space style={{ width: '100%' }}>
+                        <Select 
+                          mode="multiple" 
+                          placeholder="Etiquetas..." 
+                          style={{ width: 250 }}
+                          options={[{label: 'Norte', value: 'norte'}, {label: 'Sur', value: 'sur'}]}
+                        />
+                        <Select 
+                          mode="multiple" 
+                          placeholder="Registros específicos..." 
+                          style={{ width: 250 }}
+                          options={[{label: 'Item 1', value: '1'}, {label: 'Item 2', value: '2'}]}
+                        />
+                      </Space>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <Text type="secondary" style={{ marginTop: 16, display: 'block', fontSize: 13 }}>
+                <InfoCircleOutlined /> Para editar o hacer cambios, el agente deberá solicitar permiso dentro del ticket y tú deberás aprobarlo.
+              </Text>
             </ConfigCard>
           </div>
         </div>

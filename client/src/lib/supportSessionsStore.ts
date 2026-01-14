@@ -1,10 +1,28 @@
 import { create } from 'zustand';
 
-export type SessionStatus = 'requested' | 'active' | 'ended' | 'expired' | 'cancelled';
+export type TicketStatus = 'open' | 'waiting' | 'resolved' | 'closed';
+export type TicketPriority = 'low' | 'medium' | 'high';
+
+export interface TicketMessage {
+  id: string;
+  sender: 'user' | 'agent' | 'system';
+  text: string;
+  timestamp: string;
+  data?: any; // For system events (e.g., reason, duration)
+}
+
+export interface ConsentState {
+  status: 'read_only' | 'pending' | 'active' | 'expired';
+  requestedBy?: string;
+  reason?: string;
+  duration?: number; // minutes
+  areas?: string[];
+  expiresAt?: string;
+}
 
 export interface SessionLog {
   id: string;
-  type: 'created' | 'assigned' | 'extended' | 'ended' | 'expired' | 'action';
+  type: 'created' | 'assigned' | 'extended' | 'ended' | 'expired' | 'action' | 'system';
   message: string;
   timestamp: string;
   user?: string;
@@ -30,10 +48,11 @@ const CATEGORY_PREFIXES: Record<string, string> = {
 export interface SupportSession {
   id: string;
   sessionCode: string;
-  status: SessionStatus;
+  subject: string;
+  status: TicketStatus;
+  priority: TicketPriority;
   category: string;
   description: string;
-  reference?: string;
   profileId: string;
   profileName: string;
   accessRules: {
@@ -42,118 +61,96 @@ export interface SupportSession {
   };
   createdBy: string;
   createdAt: string;
-  expiresAt: string;
-  invitedEmail?: string;
+  lastActivityAt: string;
   attendedBy?: string;
-  startedAt?: string;
   endedAt?: string;
+  messages: TicketMessage[];
+  consent: ConsentState;
   logs: SessionLog[];
   changes: SessionChange[];
 }
 
 interface SupportSessionsStore {
   sessions: SupportSession[];
-  addSession: (session: Omit<SupportSession, 'id' | 'createdAt' | 'logs' | 'changes' | 'sessionCode'>) => string;
+  addSession: (session: Omit<SupportSession, 'id' | 'createdAt' | 'logs' | 'changes' | 'sessionCode' | 'messages' | 'consent' | 'lastActivityAt'>) => string;
   updateSession: (id: string, data: Partial<SupportSession>) => void;
   addLog: (sessionId: string, log: Omit<SessionLog, 'id' | 'timestamp'>) => void;
-  getActiveSession: () => SupportSession | undefined;
+  addMessage: (sessionId: string, message: Omit<TicketMessage, 'id' | 'timestamp'>) => void;
 }
 
 const MOCK_SESSIONS: SupportSession[] = [
   {
     id: '1',
     sessionCode: 'INC-001',
-    status: 'active',
+    subject: 'Fallo en sincronización GPS',
+    status: 'open',
+    priority: 'high',
     category: 'Incidencia',
     description: 'Problema con la sincronización de dispositivos GPS en la flota norte.',
-    reference: 'TKT-2024-0891',
     profileId: 'sys-operator',
-    profileName: 'Operador',
+    profileName: 'Soporte (solo lectura)',
     accessRules: {
       allowed: ['Zona Norte', 'Flota Premium'],
       restricted: []
     },
     createdBy: 'Carlos Mendoza',
     createdAt: '2026-01-12T06:30:00Z',
-    expiresAt: '2026-01-12T14:30:00Z',
+    lastActivityAt: '2026-01-12T07:15:00Z',
     attendedBy: 'Agente Numaris #12',
-    startedAt: '2026-01-12T06:45:00Z',
-    logs: [
-      { id: '1', type: 'created', message: 'Ticket de soporte creado', timestamp: '2026-01-12T06:30:00Z', user: 'Carlos Mendoza' },
-      { id: '2', type: 'assigned', message: 'Ticket asignado a Agente Numaris #12', timestamp: '2026-01-12T06:45:00Z' },
-      { id: '3', type: 'action', message: 'Vio listado de Unidades', timestamp: '2026-01-12T06:50:00Z', user: 'Agente Numaris #12' },
-      { id: '4', type: 'action', message: 'Editó configuración de Camión 001', timestamp: '2026-01-12T07:05:00Z', user: 'Agente Numaris #12' },
+    messages: [
+      { id: '1', sender: 'user', text: 'Hola, tengo problemas con los GPS de la flota norte.', timestamp: '2026-01-12T06:30:00Z' },
+      { id: '2', sender: 'agent', text: 'Hola Carlos, entiendo. Voy a revisar la configuración.', timestamp: '2026-01-12T06:45:00Z' },
     ],
-    changes: [
-      { id: '1', entity: 'Unidad: Camión 001', field: 'intervalo_reporte', before: '60s', after: '30s', timestamp: '2026-01-12T07:05:00Z' },
-      { id: '2', entity: 'Dispositivo: GPS-001', field: 'modo', before: 'eco', after: 'normal', timestamp: '2026-01-12T07:10:00Z' },
-    ]
+    consent: { status: 'read_only' },
+    logs: [
+      { id: '1', type: 'created', message: 'Ticket creado', timestamp: '2026-01-12T06:30:00Z', user: 'Carlos Mendoza' },
+      { id: '2', type: 'assigned', message: 'Ticket asignado a Agente Numaris #12', timestamp: '2026-01-12T06:45:00Z' },
+    ],
+    changes: []
   },
   {
     id: '2',
     sessionCode: 'CFG-001',
-    status: 'ended',
+    subject: 'Configuración de geocercas',
+    status: 'resolved',
+    priority: 'medium',
     category: 'Configuración',
     description: 'Ayuda para configurar nuevas geocercas en zona sur.',
     profileId: 'sys-config',
-    profileName: 'Configurador',
+    profileName: 'Soporte (solo lectura)',
     accessRules: {
       allowed: [],
       restricted: ['Sin Ventas']
     },
     createdBy: 'María García',
     createdAt: '2026-01-10T10:00:00Z',
-    expiresAt: '2026-01-10T18:00:00Z',
+    lastActivityAt: '2026-01-10T15:45:00Z',
     attendedBy: 'Agente Numaris #8',
-    startedAt: '2026-01-10T10:30:00Z',
-    endedAt: '2026-01-10T15:45:00Z',
-    logs: [
-      { id: '1', type: 'created', message: 'Ticket de soporte creado', timestamp: '2026-01-10T10:00:00Z', user: 'María García' },
-      { id: '2', type: 'assigned', message: 'Ticket asignado a Agente Numaris #8', timestamp: '2026-01-10T10:30:00Z' },
-      { id: '3', type: 'ended', message: 'Ticket finalizado por el administrador', timestamp: '2026-01-10T15:45:00Z', user: 'María García' },
-    ],
+    messages: [],
+    consent: { status: 'read_only' },
+    logs: [],
     changes: []
   },
   {
     id: '3',
     sessionCode: 'REP-001',
-    status: 'requested',
+    subject: 'Reporte de combustible',
+    status: 'waiting',
+    priority: 'low',
     category: 'Reportes',
     description: 'Necesito ayuda para generar reporte personalizado de consumo de combustible.',
-    reference: 'TKT-2024-0905',
     profileId: 'sys-auditor',
-    profileName: 'Auditor',
+    profileName: 'Soporte (solo lectura)',
     accessRules: {
       allowed: ['Zona Norte'],
       restricted: []
     },
     createdBy: 'Juan Pérez',
     createdAt: '2026-01-12T07:00:00Z',
-    expiresAt: '2026-01-12T15:00:00Z',
-    logs: [
-      { id: '1', type: 'created', message: 'Ticket de soporte creado', timestamp: '2026-01-12T07:00:00Z', user: 'Juan Pérez' },
-    ],
-    changes: []
-  },
-  {
-    id: '4',
-    sessionCode: 'DAT-001',
-    status: 'expired',
-    category: 'Datos',
-    description: 'Revisión de datos históricos de telemetría.',
-    profileId: 'sys-operator',
-    profileName: 'Operador',
-    accessRules: {
-      allowed: [],
-      restricted: []
-    },
-    createdBy: 'Carlos Mendoza',
-    createdAt: '2026-01-08T09:00:00Z',
-    expiresAt: '2026-01-08T13:00:00Z',
-    logs: [
-      { id: '1', type: 'created', message: 'Ticket de soporte creado', timestamp: '2026-01-08T09:00:00Z', user: 'Carlos Mendoza' },
-      { id: '2', type: 'expired', message: 'Ticket expirado automáticamente', timestamp: '2026-01-08T13:00:00Z' },
-    ],
+    lastActivityAt: '2026-01-12T07:00:00Z',
+    messages: [],
+    consent: { status: 'read_only' },
+    logs: [],
     changes: []
   }
 ];
@@ -174,11 +171,14 @@ export const useSupportSessionsStore = create<SupportSessionsStore>((set, get) =
       id,
       sessionCode,
       createdAt: new Date().toISOString(),
+      lastActivityAt: new Date().toISOString(),
+      messages: [],
+      consent: { status: 'read_only' },
       logs: [
         {
           id: '1',
           type: 'created',
-          message: 'Ticket de soporte creado',
+          message: 'Ticket creado',
           timestamp: new Date().toISOString(),
           user: sessionData.createdBy
         }
@@ -214,8 +214,24 @@ export const useSupportSessionsStore = create<SupportSessionsStore>((set, get) =
       })
     }));
   },
-  
-  getActiveSession: () => {
-    return get().sessions.find(s => s.status === 'active' || s.status === 'requested');
+
+  addMessage: (sessionId, messageData) => {
+    set((state) => ({
+      sessions: state.sessions.map(s => {
+        if (s.id === sessionId) {
+          const now = new Date().toISOString();
+          return {
+            ...s,
+            lastActivityAt: now,
+            messages: [...s.messages, {
+              ...messageData,
+              id: String(s.messages.length + 1),
+              timestamp: now
+            }]
+          };
+        }
+        return s;
+      })
+    }));
   }
 }));

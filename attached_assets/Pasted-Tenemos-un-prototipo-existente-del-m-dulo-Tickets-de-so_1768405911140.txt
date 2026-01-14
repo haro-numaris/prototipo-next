@@ -1,0 +1,178 @@
+Tenemos un prototipo existente del módulo "Tickets de soporte" en una plataforma (Numaris). Ya existen 3 pantallas con Ant Design y un estilo limpio tipo enterprise:
+
+1) Listado: "Tickets de soporte" con tabla (Ticket, Motivo, Estado, Creada por, Atendida por, Expira)
+2) Crear: "Nuevo ticket de soporte" con campos Categoría y Descripción
+3) Detalle: "Ticket INC-001" con sidebar interno (Resumen / Actividad / Cambios) y una Card de "Información General"
+
+Ahora necesito EVOLUCIONAR el concepto: ya NO son sesiones. Son **Tickets de soporte asincrónicos**, funcionan como canal de comunicación y evidencia (chat + timeline). Además, el agente de soporte entra con **solo lectura** y si necesita editar debe **solicitar permiso de edición dentro del ticket** para dejar evidencia; el admin puede aprobar o rechazar y el permiso expira.
+
+## OBJETIVO
+Actualizar UI y lógica mock (en memoria) para:
+A) Listado de tickets (mejorado)
+B) Crear ticket (con datos completos + acceso de soporte solo lectura)
+C) Detalle del ticket (conversación + actividad + cambios + consentimiento de edición)
+D) Cierre de ticket con encuesta (Sí/No + comentario)
+
+Mantener el estilo visual actual (misma tipografía, espacios, cards, header blanco). Usar Ant Design.
+
+---
+
+# A) LISTADO DE TICKETS (pantalla existente)
+1. Mantener el layout y botón "Nuevo ticket de soporte".
+2. Cambiar/ajustar columnas:
+   - Ticket (link al detalle)
+   - Asunto (nuevo)
+   - Categoría (antes Motivo)
+   - Estado (Tag): Abierto / En espera / Resuelto / Cerrado
+   - Prioridad (Tag): Baja/Media/Alta
+   - Última actividad (fecha/hora)
+   - Creada por
+   - Atendida por (puede ser "-" si no hay)
+3. Mantener buscador "Buscar tickets..."
+4. Agregar filtros simples arriba de la tabla:
+   - Select Estado
+   - Select Prioridad
+
+NOTA: Si ya tienes "Expira", reemplázalo por "Última actividad". Si necesitas conservar "Expira", úsalo como "SLA sugerido" (opcional).
+
+---
+
+# B) CREAR TICKET (pantalla existente)
+Cambiar el subtítulo (ya no dice "Crea un acceso temporal..."). Debe decir:
+"Abre un ticket para comunicarte con soporte y dar seguimiento al caso."
+
+Agregar campos al formulario:
+1) Asunto (Input, required)
+2) Categoría (Select, required) [Acceso y permisos, Reportes, Reglas, Dispositivos, Otros]
+3) Descripción (TextArea, required, contador 0/500 como ya tienes)
+4) Prioridad (Select opcional: Baja/Media/Alta)
+
+Nueva sección (Card debajo o dentro del mismo Card):
+## "Acceso del soporte"
+- Mostrar por defecto un estado informativo: "El agente inicia con acceso de solo lectura."
+- Perfil del agente (Select, default: "Soporte (solo lectura)") 
+  - No permitir elegir email del agente, solo el perfil.
+- Control de acceso del agente (Select): Global / Limitado
+  - Default: Global
+- Si es "Limitado", mostrar un mini editor "Criterios por módulo" (solo UI mock):
+  - Bloques por módulo (Unidades, Zonas, Reglas, Eventos, Reportes, Dispositivos)
+  - En cada bloque: 2 selects en una misma fila:
+    - Etiquetas (Select multi)
+    - Registros específicos (Select multi)
+  - Si el usuario no selecciona nada en el bloque, el bloque no cuenta (no guardar).
+- Mostrar nota:
+  "Para editar o hacer cambios, el agente deberá solicitar permiso dentro del ticket y tú deberás aprobarlo."
+
+Botones arriba derecha:
+- Cancelar
+- Crear ticket (primary)
+
+Al crear: guardar ticket en estado "Abierto", sin agente asignado (Atendida por "-"), y navegar al detalle.
+
+---
+
+# C) DETALLE DEL TICKET (pantalla existente)
+Reestructurar la pantalla para que sea un canal:
+
+## C1) Sidebar interno (izquierda)
+Cambiar opciones:
+- Conversación (default)
+- Actividad
+- Cambios
+
+## C2) Contenido principal
+### Conversación (vista principal)
+- Mostrar un hilo tipo chat/timeline con mensajes:
+  - Mensajes del usuario (alineado izquierda)
+  - Mensajes del agente (alineado derecha o diferenciado por color suave)
+  - Eventos del sistema (cards centradas): "Solicitud de edición", "Aprobado", "Rechazado", "Expirado"
+- Abajo del hilo, un input para enviar mensaje:
+  - Input.TextArea auto size (2-4 renglones)
+  - Botón Enviar
+  - Upload adjuntos (opcional)
+
+### Actividad
+- Timeline (Antd Timeline) con eventos del ticket (creación, cambios de estado, solicitudes de edición, aprobaciones, cierre, etc.)
+
+### Cambios
+- Tabla de auditoría (mock):
+  - Fecha/hora
+  - Actor (Agente / Admin)
+  - Área (Reglas/Zonas/Usuarios/etc.)
+  - Acción (Editó/Creó/Eliminó)
+  - Detalle (texto corto)
+NOTA: esta tabla SOLO se llena si hubo edición aprobada.
+
+## C3) Panel de "Acceso del soporte" (dentro del detalle)
+Agregar una Card visible en el detalle, arriba del hilo o en un panel lateral si existe layout 2 columnas.
+
+Debe mostrar un estado:
+1) "Solo lectura" (default)
+2) "Solicitud de edición pendiente" (cuando el agente solicita)
+3) "Edición temporal activa hasta HH:MM" (cuando admin aprueba)
+4) "Permiso expirado" (cuando expira y vuelve a solo lectura)
+
+## C4) Flujo de consentimiento (mock)
+Necesito un toggle de simulación de rol (solo para prototipo):
+- Segmented: "Ver como Admin" | "Ver como Agente"
+Esto controla qué acciones se ven.
+
+### Acciones del agente (solo cuando 'Ver como Agente'):
+Botón: "Solicitar permiso de edición"
+Abre Modal con:
+- Motivo del cambio (required)
+- Duración (Select: 15 min, 30 min, 1 hr, 4 hr) required
+- Áreas a modificar (Select multi): Reglas, Zonas, Usuarios, Etiquetas, Dispositivos, Reportes
+Al enviar:
+- Crear evento del sistema en conversación: "Solicitud de edición enviada" + datos
+- Estado del consentimiento pasa a "Pendiente"
+
+### Acciones del admin (solo cuando 'Ver como Admin' y hay solicitud pendiente):
+En el evento del sistema dentro de la conversación debe haber:
+- Botón Aprobar
+- Botón Rechazar
+Si Aprueba:
+- Estado pasa a "Edición temporal activa" con expiración (calcular a partir de duración seleccionada)
+- Agregar evento del sistema "Permiso aprobado"
+Si Rechaza:
+- Estado vuelve a "Solo lectura"
+- Agregar evento del sistema "Solicitud rechazada"
+
+Simular expiración:
+- Agregar botón (solo prototipo) "Forzar expiración" para pasar a expirado y agregar evento "Permiso expirado".
+
+## C5) Cerrar ticket
+Botón arriba derecha: "Cerrar ticket"
+Al cerrar:
+Modal:
+- "¿Se resolvió tu solicitud?" Radio: Sí / No (required)
+- Comentario (optional)
+- Confirmar
+Al confirmar:
+- Estado del ticket pasa a "Cerrado"
+- Deshabilitar input de conversación
+- Agregar evento final al timeline
+
+---
+
+# D) Datos mock
+Implementar estado en memoria (React state):
+- tickets[] con campos:
+  id, asunto, categoria, descripcion, prioridad, estado, createdBy, assignedTo, lastActivityAt
+  messages[] (chat + system events)
+  editConsent { status, requestedBy, reason, duration, areas, expiresAt }
+  auditLogs[] (solo si edición aprobada)
+
+No integrar backend; solo prototipo UI funcional.
+
+---
+
+# Estilo / Pixel Perfect (muy importante)
+- Mantener el estilo ya existente en tus screens:
+  - Cards blancas con borde sutil
+  - Tabla con headers suaves y filas limpias
+  - Botones en header de página como ya tienes
+- No usar sidebar global de configuración dentro de Tickets:
+  - Tickets de soporte deben vivir dentro del grupo Avanzado del menú lateral existente.
+
+Implementa estos cambios sobre el código actual, reutilizando componentes existentes cuando sea posible.
