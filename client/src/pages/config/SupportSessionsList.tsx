@@ -29,7 +29,7 @@ const SupportSessionsList: React.FC = () => {
 
   const columns = [
     {
-      title: 'Sesión',
+      title: 'Ticket',
       dataIndex: 'sessionCode',
       key: 'sessionCode',
       width: 100,
@@ -112,10 +112,10 @@ const SupportSessionsList: React.FC = () => {
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader 
-          title="Sesiones de soporte" 
+          title="Tickets de soporte" 
           searchBar={
             <Input
-              placeholder="Buscar sesiones..."
+              placeholder="Buscar tickets..."
               prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -124,7 +124,7 @@ const SupportSessionsList: React.FC = () => {
             />
           }
           primaryAction={{
-            label: 'Nueva sesión de soporte',
+            label: 'Nuevo ticket de soporte',
             onClick: () => navigate('/usuarios/soporte/nueva'),
             icon: <PlusOutlined />
           }}

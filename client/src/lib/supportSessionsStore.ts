@@ -79,8 +79,8 @@ const MOCK_SESSIONS: SupportSession[] = [
     attendedBy: 'Agente Numaris #12',
     startedAt: '2026-01-12T06:45:00Z',
     logs: [
-      { id: '1', type: 'created', message: 'Sesión de soporte creada', timestamp: '2026-01-12T06:30:00Z', user: 'Carlos Mendoza' },
-      { id: '2', type: 'assigned', message: 'Sesión asignada a Agente Numaris #12', timestamp: '2026-01-12T06:45:00Z' },
+      { id: '1', type: 'created', message: 'Ticket de soporte creado', timestamp: '2026-01-12T06:30:00Z', user: 'Carlos Mendoza' },
+      { id: '2', type: 'assigned', message: 'Ticket asignado a Agente Numaris #12', timestamp: '2026-01-12T06:45:00Z' },
       { id: '3', type: 'action', message: 'Vio listado de Unidades', timestamp: '2026-01-12T06:50:00Z', user: 'Agente Numaris #12' },
       { id: '4', type: 'action', message: 'Editó configuración de Camión 001', timestamp: '2026-01-12T07:05:00Z', user: 'Agente Numaris #12' },
     ],
@@ -108,9 +108,9 @@ const MOCK_SESSIONS: SupportSession[] = [
     startedAt: '2026-01-10T10:30:00Z',
     endedAt: '2026-01-10T15:45:00Z',
     logs: [
-      { id: '1', type: 'created', message: 'Sesión de soporte creada', timestamp: '2026-01-10T10:00:00Z', user: 'María García' },
-      { id: '2', type: 'assigned', message: 'Sesión asignada a Agente Numaris #8', timestamp: '2026-01-10T10:30:00Z' },
-      { id: '3', type: 'ended', message: 'Sesión finalizada por el administrador', timestamp: '2026-01-10T15:45:00Z', user: 'María García' },
+      { id: '1', type: 'created', message: 'Ticket de soporte creado', timestamp: '2026-01-10T10:00:00Z', user: 'María García' },
+      { id: '2', type: 'assigned', message: 'Ticket asignado a Agente Numaris #8', timestamp: '2026-01-10T10:30:00Z' },
+      { id: '3', type: 'ended', message: 'Ticket finalizado por el administrador', timestamp: '2026-01-10T15:45:00Z', user: 'María García' },
     ],
     changes: []
   },
@@ -131,7 +131,7 @@ const MOCK_SESSIONS: SupportSession[] = [
     createdAt: '2026-01-12T07:00:00Z',
     expiresAt: '2026-01-12T15:00:00Z',
     logs: [
-      { id: '1', type: 'created', message: 'Sesión de soporte creada', timestamp: '2026-01-12T07:00:00Z', user: 'Juan Pérez' },
+      { id: '1', type: 'created', message: 'Ticket de soporte creado', timestamp: '2026-01-12T07:00:00Z', user: 'Juan Pérez' },
     ],
     changes: []
   },
@@ -151,8 +151,8 @@ const MOCK_SESSIONS: SupportSession[] = [
     createdAt: '2026-01-08T09:00:00Z',
     expiresAt: '2026-01-08T13:00:00Z',
     logs: [
-      { id: '1', type: 'created', message: 'Sesión de soporte creada', timestamp: '2026-01-08T09:00:00Z', user: 'Carlos Mendoza' },
-      { id: '2', type: 'expired', message: 'Sesión expirada automáticamente', timestamp: '2026-01-08T13:00:00Z' },
+      { id: '1', type: 'created', message: 'Ticket de soporte creado', timestamp: '2026-01-08T09:00:00Z', user: 'Carlos Mendoza' },
+      { id: '2', type: 'expired', message: 'Ticket expirado automáticamente', timestamp: '2026-01-08T13:00:00Z' },
     ],
     changes: []
   }
@@ -178,7 +178,7 @@ export const useSupportSessionsStore = create<SupportSessionsStore>((set, get) =
         {
           id: '1',
           type: 'created',
-          message: 'Sesión de soporte creada',
+          message: 'Ticket de soporte creado',
           timestamp: new Date().toISOString(),
           user: sessionData.createdBy
         }

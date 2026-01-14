@@ -105,7 +105,7 @@ const SupportSessionNew: React.FC = () => {
       expiresAt: getExpiryDate().toISOString()
     });
     
-    message.success('Sesión de soporte creada correctamente');
+    message.success('Ticket de soporte creado correctamente');
     navigate(`/usuarios/soporte/${sessionId}`);
   };
 
@@ -124,14 +124,14 @@ const SupportSessionNew: React.FC = () => {
             ←
           </Button>
           <div>
-            <Title level={4} style={{ margin: 0, fontWeight: 600 }}>Nueva sesión de soporte</Title>
+            <Title level={4} style={{ margin: 0, fontWeight: 600 }}>Nuevo ticket de soporte</Title>
             <Text type="secondary">Crea un acceso temporal para personal de soporte</Text>
           </div>
         </div>
         <Space>
           <Button onClick={() => navigate('/usuarios/soporte')}>Cancelar</Button>
           <Button type="primary" onClick={handleCreate}>
-            Crear sesión
+            Crear ticket
           </Button>
         </Space>
       </div>
@@ -139,7 +139,7 @@ const SupportSessionNew: React.FC = () => {
       <div style={{ flex: 1, overflow: 'auto', padding: 24 }}>
         <div style={{ maxWidth: '98%', margin: '0 auto' }}>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <ConfigCard title="Información de la sesión" style={{ marginBottom: 32 }}>
+            <ConfigCard title="Información del ticket" style={{ marginBottom: 32 }}>
               <ConfigSection>
                 <FormLabel label="Categoría" required />
                 <Select

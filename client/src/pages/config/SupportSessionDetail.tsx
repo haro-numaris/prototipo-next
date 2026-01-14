@@ -45,7 +45,7 @@ const SupportSessionDetail: React.FC = () => {
       const expiry = new Date(session.expiresAt);
       if (now > expiry && session.status !== 'expired') {
         updateSession(session.id, { status: 'expired' });
-        addLog(session.id, { type: 'expired', message: 'Sesión expirada automáticamente' });
+        addLog(session.id, { type: 'expired', message: 'Ticket expirado automáticamente' });
       }
     }
   }, [session]);
@@ -53,7 +53,7 @@ const SupportSessionDetail: React.FC = () => {
   if (!session) {
     return (
       <div style={{ padding: 24 }}>
-        <Alert message="Sesión no encontrada" type="error" />
+        <Alert message="Ticket no encontrado" type="error" />
         <Button style={{ marginTop: 16 }} onClick={() => navigate('/usuarios/soporte')}>
           Volver al listado
         </Button>
@@ -67,13 +67,13 @@ const SupportSessionDetail: React.FC = () => {
       attendedBy: 'Agente Numaris #12',
       startedAt: new Date().toISOString()
     });
-    addLog(session.id, { type: 'assigned', message: 'Sesión asignada a Agente Numaris #12' });
-    message.success('Sesión marcada como atendida');
+    addLog(session.id, { type: 'assigned', message: 'Ticket asignado a Agente Numaris #12' });
+    message.success('Ticket marcado como atendido');
   };
 
   const handleEndSession = () => {
     Modal.confirm({
-      title: '¿Terminar sesión?',
+      title: '¿Terminar ticket?',
       content: 'El agente perderá acceso inmediatamente.',
       okText: 'Terminar',
       okButtonProps: { danger: true },
@@ -83,8 +83,8 @@ const SupportSessionDetail: React.FC = () => {
           status: 'ended',
           endedAt: new Date().toISOString()
         });
-        addLog(session.id, { type: 'ended', message: 'Sesión finalizada por el administrador', user: 'Carlos Mendoza' });
-        message.success('Sesión finalizada');
+        addLog(session.id, { type: 'ended', message: 'Ticket finalizado por el administrador', user: 'Carlos Mendoza' });
+        message.success('Ticket finalizado');
       }
     });
   };
@@ -103,11 +103,11 @@ const SupportSessionDetail: React.FC = () => {
     updateSession(session.id, { expiresAt: newExpiry.toISOString() });
     addLog(session.id, { 
       type: 'extended', 
-      message: `Sesión extendida hasta ${newExpiry.toLocaleDateString('es-MX')} ${newExpiry.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}`,
+      message: `Ticket extendido hasta ${newExpiry.toLocaleDateString('es-MX')} ${newExpiry.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}`,
       user: 'Carlos Mendoza'
     });
     setIsExtendModalOpen(false);
-    message.success('Sesión extendida');
+    message.success('Ticket extendido');
   };
 
   const handleClone = () => {
@@ -132,19 +132,19 @@ const SupportSessionDetail: React.FC = () => {
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader 
-          title={`Sesión ${session.sessionCode}`}
+          title={`Ticket ${session.sessionCode}`}
           backAction={() => navigate('/usuarios/soporte')}
           extraAction={
             <Space>
               {session.status === 'requested' && (
                 <Button type="primary" icon={<PlayCircleOutlined />} onClick={handleMarkAsAttended}>
-                  Marcar como atendida (Demo)
+                  Marcar como atendido (Demo)
                 </Button>
               )}
               {canPerformActions && (
                 <>
                   <Button onClick={() => setIsExtendModalOpen(true)}>Extender tiempo</Button>
-                  <Button danger onClick={handleEndSession}>Terminar sesión</Button>
+                  <Button danger onClick={handleEndSession}>Terminar ticket</Button>
                 </>
               )}
               {!canPerformActions && (
@@ -203,7 +203,7 @@ const SupportSessionDetail: React.FC = () => {
       </div>
 
       <Modal
-        title="Extender tiempo de sesión"
+        title="Extender tiempo del ticket"
         open={isExtendModalOpen}
         onOk={handleExtend}
         onCancel={() => setIsExtendModalOpen(false)}

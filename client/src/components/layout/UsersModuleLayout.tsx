@@ -36,7 +36,7 @@ const UsersModuleLayout: React.FC = () => {
       label: 'Avanzado',
       type: 'group',
       children: [
-        { key: '/usuarios/soporte', label: 'Sesiones de soporte', onClick: () => navigate('/usuarios/soporte') },
+        { key: '/usuarios/soporte', label: 'Tickets de soporte', onClick: () => navigate('/usuarios/soporte') },
       ]
     }
   ];
@@ -148,7 +148,7 @@ const UsersModuleLayout: React.FC = () => {
   } else if (isSupportSessionDetail) {
     currentSidebarItems = supportSessionDetailSidebarItems;
     currentActiveKey = 'summary';
-    sidebarTitle = 'Detalles de Sesión';
+    sidebarTitle = 'Detalles del Ticket';
   }
 
   // Check if current page should be full width (no sidebar)
