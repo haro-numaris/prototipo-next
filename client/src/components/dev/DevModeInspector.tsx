@@ -701,14 +701,14 @@ export const DevModeInspector: React.FC = () => {
           zIndex: 100000, 
           height: 52, 
           width: 130,
-          background: '#fff',
+          background: '#111',
           borderRadius: 9999,
           boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
           display: 'flex',
           alignItems: 'center',
           padding: 4,
           cursor: 'pointer',
-          border: '1px solid rgba(0,0,0,0.05)'
+          border: '1px solid rgba(255,255,255,0.1)'
         }} 
         data-dev-ignore="true"
         onClick={() => setEnabled(!enabled)}
@@ -721,7 +721,7 @@ export const DevModeInspector: React.FC = () => {
             left: 4,
             width: 60,
             height: 44,
-            background: '#111',
+            background: '#fff',
             borderRadius: 9999,
             transition: 'transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1)',
             transform: enabled ? 'translateX(62px)' : 'translateX(0)',
@@ -735,7 +735,7 @@ export const DevModeInspector: React.FC = () => {
             justifyContent: 'center',
             alignItems: 'center',
             zIndex: 1,
-            color: enabled ? '#999' : '#fff',
+            color: enabled ? '#666' : '#000',
             transition: 'color 0.3s'
         }}>
             <MousePointer2 size={20} strokeWidth={2.5} />
@@ -748,7 +748,7 @@ export const DevModeInspector: React.FC = () => {
             justifyContent: 'center',
             alignItems: 'center',
             zIndex: 1,
-            color: enabled ? '#fff' : '#999',
+            color: enabled ? '#000' : '#666',
             transition: 'color 0.3s'
         }}>
             <Code2 size={20} strokeWidth={2.5} />
