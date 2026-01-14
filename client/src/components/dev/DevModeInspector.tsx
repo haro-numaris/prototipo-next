@@ -289,12 +289,19 @@ export const DevModeInspector: React.FC = () => {
 
   // --- Interaction Handlers ---
   
+  // Close modals and clear state when disabled
   useEffect(() => {
     if (!enabled) {
-      setHoveredRect(null);
-      setHoveredEl(null);
-      return;
+        setStylesModalOpen(false);
+        setNoteModalOpen(false);
+        setInspectData(null);
+        setHoveredRect(null);
+        setHoveredEl(null);
     }
+  }, [enabled]);
+
+  useEffect(() => {
+    if (!enabled) return;
 
     const handlePointerMove = (e: Event) => {
         const target = e.target as HTMLElement;
@@ -352,27 +359,24 @@ export const DevModeInspector: React.FC = () => {
         setNoteModalOpen(true);
     };
 
-    document.addEventListener('pointermove', handlePointerMove, true);
-    document.addEventListener('pointerdown', handlePointerDown, true); 
-    document.addEventListener('contextmenu', handleContextMenu, true);
-    document.addEventListener('mousedown', (e) => {
+    const handleBlocking = (e: Event) => {
          if (!((e.target as HTMLElement).closest('[data-dev-ignore="true"]'))) {
              e.preventDefault(); e.stopPropagation();
          }
-    }, true);
-    // Also block clicks to prevent navigation while enabled? maybe not
-    document.addEventListener('click', (e) => {
-        if (!((e.target as HTMLElement).closest('[data-dev-ignore="true"]')) && enabled) {
-            e.preventDefault(); e.stopPropagation();
-        }
-    }, true);
+    };
+
+    document.addEventListener('pointermove', handlePointerMove, true);
+    document.addEventListener('pointerdown', handlePointerDown, true); 
+    document.addEventListener('contextmenu', handleContextMenu, true);
+    document.addEventListener('mousedown', handleBlocking, true);
+    document.addEventListener('click', handleBlocking, true);
 
     return () => {
         document.removeEventListener('pointermove', handlePointerMove, true);
         document.removeEventListener('pointerdown', handlePointerDown, true);
         document.removeEventListener('contextmenu', handleContextMenu, true);
-        document.removeEventListener('mousedown', () => {}, true);
-        document.removeEventListener('click', () => {}, true);
+        document.removeEventListener('mousedown', handleBlocking, true);
+        document.removeEventListener('click', handleBlocking, true);
     };
   }, [enabled]);
 
