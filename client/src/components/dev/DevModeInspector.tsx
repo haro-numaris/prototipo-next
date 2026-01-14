@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { FloatButton, Modal, Tabs, Typography, Button, Descriptions, Tag, Space, message, Card, Input, Tooltip, Popover, ConfigProvider, theme, Switch, Badge, Row, Col, Segmented, Spin } from 'antd';
-import { CopyOutlined, BugOutlined, CloseOutlined, PushpinOutlined, PushpinFilled, DeleteOutlined, ShrinkOutlined, FileTextOutlined, SearchOutlined, CheckOutlined, SyncOutlined } from '@ant-design/icons';
+import { CopyOutlined, BugOutlined, CloseOutlined, PushpinOutlined, PushpinFilled, DeleteOutlined, ShrinkOutlined, FileTextOutlined, SearchOutlined, CheckOutlined, SyncOutlined, CodeOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
+import { MousePointer2, Code2 } from 'lucide-react';
 
 const { Text, Paragraph, Title } = Typography;
 const { TextArea } = Input;
@@ -691,21 +692,67 @@ export const DevModeInspector: React.FC = () => {
   return (
     <>
     <div className="dev-mode-system" data-dev-ignore="true">
-      {/* 1) Toggle Button */}
-      <div style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 100000, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8 }} data-dev-ignore="true">
-        <Button
-          type="default" shape="round" icon={<BugOutlined style={{ color: 'white' }} />} size="large"
-          onClick={() => setEnabled(!enabled)}
-          style={{ 
-            boxShadow: enabled ? '0 0 15px rgba(255, 255, 255, 0.3)' : '0 4px 12px rgba(0,0,0,0.3)',
-            backgroundColor: '#111111', borderColor: enabled ? 'rgba(255,255,255,0.8)' : '#111111', color: 'white', fontWeight: 500, borderWidth: enabled ? 2 : 1, height: 48, paddingLeft: 20, paddingRight: 20
-          }}
-          className="dev-mode-fab" data-dev-ignore="true"
-          onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#1A1A1A'; e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.4)'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#111111'; e.currentTarget.style.boxShadow = enabled ? '0 0 15px rgba(255, 255, 255, 0.3)' : '0 4px 12px rgba(0,0,0,0.3)'; }}
-        >
-          {enabled ? "Dev Mode ON" : "Dev Mode"}
-        </Button>
+      {/* 1) Toggle Switch */}
+      <div 
+        style={{ 
+          position: 'fixed', 
+          bottom: 24, 
+          right: 24, 
+          zIndex: 100000, 
+          height: 52, 
+          width: 130,
+          background: '#fff',
+          borderRadius: 9999,
+          boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
+          display: 'flex',
+          alignItems: 'center',
+          padding: 4,
+          cursor: 'pointer',
+          border: '1px solid rgba(0,0,0,0.05)'
+        }} 
+        data-dev-ignore="true"
+        onClick={() => setEnabled(!enabled)}
+        role="switch"
+        aria-checked={enabled}
+      >
+        {/* Thumb */}
+        <div style={{
+            position: 'absolute',
+            left: 4,
+            width: 60,
+            height: 44,
+            background: '#111',
+            borderRadius: 9999,
+            transition: 'transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1)',
+            transform: enabled ? 'translateX(62px)' : 'translateX(0)',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.2)'
+        }} />
+
+        {/* Left Icon (Cursor/Nav) */}
+        <div style={{
+            flex: 1,
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 1,
+            color: enabled ? '#999' : '#fff',
+            transition: 'color 0.3s'
+        }}>
+            <MousePointer2 size={20} strokeWidth={2.5} />
+        </div>
+
+        {/* Right Icon (Code/Dev) */}
+        <div style={{
+            flex: 1,
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 1,
+            color: enabled ? '#fff' : '#999',
+            transition: 'color 0.3s'
+        }}>
+            <Code2 size={20} strokeWidth={2.5} />
+        </div>
       </div>
 
       {/* 2) Hover Overlay */}
