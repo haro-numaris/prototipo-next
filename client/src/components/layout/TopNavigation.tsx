@@ -26,7 +26,9 @@ const TopNavigation: React.FC = () => {
   } = theme.useToken();
   
   const [isSupportModalOpen, setIsSupportModalOpen] = useState(false);
-  const activeSession = useSupportSessionsStore((state) => state.getActiveSession());
+  const sessions = useSupportSessionsStore((state) => state.sessions);
+  // Find the most relevant active ticket (open or waiting)
+  const activeSession = sessions.find(s => s.status === 'open' || s.status === 'waiting');
   const { updateSession, addLog } = useSupportSessionsStore();
 
   // Top Menu Items (Text only, no icons as per image)
@@ -144,17 +146,17 @@ const TopNavigation: React.FC = () => {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div style={{ padding: 16, background: '#fafafa', borderRadius: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                  <Text strong>Sesión {activeSession.sessionCode}</Text>
-                  <Tag color={activeSession.status === 'active' ? 'green' : 'blue'}>
-                    {activeSession.status === 'active' ? 'Activa' : 'Solicitada'}
+                  <Text strong>Ticket {activeSession.sessionCode}</Text>
+                  <Tag color={activeSession.status === 'open' ? 'blue' : 'orange'}>
+                    {activeSession.status === 'open' ? 'Abierto' : 'En espera'}
                   </Tag>
                 </div>
+                <Text strong style={{ display: 'block', fontSize: 13, marginBottom: 4 }}>{activeSession.subject}</Text>
                 <Text type="secondary" style={{ display: 'block', fontSize: 13 }}>{activeSession.category}</Text>
-                <Text style={{ fontSize: 13 }}>{activeSession.description.substring(0, 80)}...</Text>
                 <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
                   <ClockCircleOutlined style={{ color: '#8c8c8c' }} />
                   <Text type="secondary" style={{ fontSize: 12 }}>
-                    Expira: {new Date(activeSession.expiresAt).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })} {new Date(activeSession.expiresAt).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
+                    Última actividad: {new Date(activeSession.lastActivityAt).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })} {new Date(activeSession.lastActivityAt).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
                   </Text>
                 </div>
               </div>
@@ -167,25 +169,25 @@ const TopNavigation: React.FC = () => {
                     navigate(`/usuarios/soporte/${activeSession.id}`);
                   }}
                 >
-                  Ver sesión
+                  Ver ticket
                 </Button>
                 <Button 
                   danger 
                   icon={<StopOutlined />}
                   onClick={() => {
-                    updateSession(activeSession.id, { status: 'ended', endedAt: new Date().toISOString() });
-                    addLog(activeSession.id, { type: 'ended', message: 'Sesión finalizada por el administrador', user: 'Carlos Mendoza' });
+                    updateSession(activeSession.id, { status: 'closed', endedAt: new Date().toISOString() });
+                    addLog(activeSession.id, { type: 'ended', message: 'Ticket cerrado por el administrador' });
                     setIsSupportModalOpen(false);
                   }}
                 >
-                  Terminar
+                  Cerrar
                 </Button>
               </Space>
             </div>
           ) : (
             <div style={{ textAlign: 'center', padding: '20px 0' }}>
               <CustomerServiceOutlined style={{ fontSize: 48, color: '#d9d9d9', marginBottom: 16 }} />
-              <Text style={{ display: 'block', marginBottom: 16 }}>No hay sesiones de soporte activas</Text>
+              <Text style={{ display: 'block', marginBottom: 16 }}>No hay tickets abiertos</Text>
               <Button 
                 type="primary" 
                 icon={<PlusOutlined />}
@@ -194,7 +196,7 @@ const TopNavigation: React.FC = () => {
                   navigate('/usuarios/soporte/nueva');
                 }}
               >
-                Crear sesión de soporte
+                Crear nuevo ticket
               </Button>
             </div>
           )}
