@@ -301,27 +301,12 @@ const UsersList: React.FC = () => {
         <ModulePageHeader 
           title="Usuarios" 
           searchBar={
-            <div style={{ display: 'flex', gap: 16 }}>
-               <Input 
-                placeholder="Buscar..." 
-                prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
-                style={{ width: 240 }}
-                onChange={e => setSearchText(e.target.value)}
-              />
-              {/* User Persona Switcher for Prototyping */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#f5f5f5', padding: '4px 12px', borderRadius: 6, border: '1px solid #d9d9d9' }}>
-                <ExperimentOutlined style={{ color: '#faad14' }} />
-                <Text type="secondary" style={{ fontSize: 12 }}>Simular como:</Text>
-                <Select 
-                  size="small" 
-                  value={currentUserKey}
-                  onChange={setCurrentUserKey}
-                  bordered={false}
-                  style={{ width: 140 }}
-                  options={Object.entries(PERSONAS).map(([key, p]) => ({ label: p.name.split('(')[1].replace(')', ''), value: key }))}
-                />
-              </div>
-            </div>
+            <Input 
+              placeholder="Buscar..." 
+              prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
+              style={{ width: 240 }}
+              onChange={e => setSearchText(e.target.value)}
+            />
           }
           primaryAction={{
             label: 'Invitar usuario',
