@@ -349,9 +349,13 @@ export const DevModeInspector: React.FC = () => {
 
     const handleContextMenu = (e: MouseEvent) => {
         const target = e.target as HTMLElement;
+        // Check if we are clicking on the DevTools UI itself (like the toggle or modal)
         if (target.closest('[data-dev-ignore="true"]')) return;
 
-        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        // Force prevent default immediately to stop browser menu
+        e.preventDefault(); 
+        e.stopPropagation(); 
+        e.stopImmediatePropagation();
 
         // Coordinates
         setNoteCreationPos({ x: e.clientX, y: e.clientY });
@@ -370,9 +374,14 @@ export const DevModeInspector: React.FC = () => {
         const info = getElementInfo(el);
         setInspectData(info);
         setNoteModalOpen(true);
+        
+        return false;
     };
 
     const handleBlocking = (e: Event) => {
+         // Allow context menu interactions to pass through to our handler
+         if (e.type === 'contextmenu') return;
+         
          if (!((e.target as HTMLElement).closest('[data-dev-ignore="true"]'))) {
              e.preventDefault(); e.stopPropagation();
          }
@@ -380,7 +389,7 @@ export const DevModeInspector: React.FC = () => {
 
     document.addEventListener('pointermove', handlePointerMove, true);
     document.addEventListener('pointerdown', handlePointerDown, true); 
-    document.addEventListener('contextmenu', handleContextMenu, true);
+    document.addEventListener('contextmenu', handleContextMenu, true); // Capture phase is critical
     document.addEventListener('mousedown', handleBlocking, true);
     document.addEventListener('click', handleBlocking, true);
 
