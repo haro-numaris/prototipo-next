@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FloatButton, Modal, Tabs, Typography, Button, Descriptions, Tag, Space, message, Card, Alert, Input, Tooltip, Popover } from 'antd';
+import { FloatButton, Modal, Tabs, Typography, Button, Descriptions, Tag, Space, message, Card, Alert, Input, Tooltip, Popover, ConfigProvider, theme } from 'antd';
 import { CopyOutlined, BugOutlined, CloseOutlined, PushpinOutlined, PushpinFilled, DeleteOutlined, ExpandAltOutlined, ShrinkOutlined, EyeOutlined, PlusOutlined, FileTextOutlined } from '@ant-design/icons';
+import dayjs from 'dayjs';
 
 const { Text, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -28,13 +29,14 @@ interface DevNote {
   id: string;
   targetSelector?: string;
   devName?: string;
-  nodeRefId?: string; // To try to re-attach to the specific element instance
-  title?: string; // Kept for legacy compatibility or if we re-add it
+  nodeRefId?: string; 
+  title?: string;
   text: string;
+  author: string; // New Author Field
   timestamp: number;
   pinned: boolean;
   minimized: boolean;
-  position: { x: number; y: number }; // Absolute position in viewport
+  position: { x: number; y: number }; 
 }
 
 export const DevModeInspector: React.FC = () => {
@@ -53,6 +55,7 @@ export const DevModeInspector: React.FC = () => {
 
   // Note creation state
   const [newNoteText, setNewNoteText] = useState('');
+  const [newNoteAuthor, setNewNoteAuthor] = useState('');
 
   // Styles to extract
   const RELEVANT_STYLES = [
@@ -63,19 +66,40 @@ export const DevModeInspector: React.FC = () => {
     'flexDirection', 'flexWrap'
   ];
 
+  // Initialize from LocalStorage
+  useEffect(() => {
+    const savedNotes = localStorage.getItem('dev_mode_notes');
+    if (savedNotes) {
+      try {
+        setNotes(JSON.parse(savedNotes));
+      } catch (e) {
+        console.error("Failed to parse saved notes", e);
+      }
+    }
+    
+    // Attempt to load last author used
+    const lastAuthor = localStorage.getItem('dev_mode_last_author');
+    if (lastAuthor) {
+        setNewNoteAuthor(lastAuthor);
+    }
+  }, []);
+
+  // Save to LocalStorage whenever notes change
+  useEffect(() => {
+    if (notes.length > 0) {
+      localStorage.setItem('dev_mode_notes', JSON.stringify(notes));
+    }
+  }, [notes]);
+
   const generateDevId = () => `dev-${Math.random().toString(36).substr(2, 9)}`;
 
   const getElementInfo = (rawEl: HTMLElement): InspectData => {
-    // 1. Resolve correct target
     let target = rawEl;
-    
-    // Ignore invalid targets for inspection (svg paths, etc -> go up to button/container)
     if (target.tagName.toLowerCase() === 'path' || target.tagName.toLowerCase() === 'svg') {
         const parent = target.closest('button, a, [role="button"], .ant-btn, .ant-menu-item, [data-dev-name]') as HTMLElement;
         if (parent) target = parent;
     }
     
-    // Assign stable ID if missing
     let devId = target.getAttribute('data-dev-id') || target.dataset.__devAutoId;
     if (!devId) {
         devId = generateDevId();
@@ -93,8 +117,6 @@ export const DevModeInspector: React.FC = () => {
     });
 
     const rect = target.getBoundingClientRect();
-    
-    // Parse box model
     const p = (val: string) => parseFloat(val) || 0;
     const boxModel = {
         margin: {
@@ -139,8 +161,6 @@ export const DevModeInspector: React.FC = () => {
     };
   };
 
-  // --- Interaction Handlers ---
-
   useEffect(() => {
     if (!enabled) {
       setHoveredRect(null);
@@ -151,11 +171,6 @@ export const DevModeInspector: React.FC = () => {
     const handlePointerMove = (e: Event) => {
         const target = e.target as HTMLElement;
         if (target.closest('[data-dev-ignore="true"]')) {
-            // Do not clear hover state immediately if moving over dev UI, 
-            // keeps overlay stable while checking tooltips etc?
-            // Actually spec says "hide overlays" if exiting. 
-            // But if I hover a dev note, I shouldn't inspect the dev note.
-            // Let's clear hover to avoid confusion.
             setHoveredRect(null);
             setHoveredEl(null);
             return;
@@ -164,15 +179,12 @@ export const DevModeInspector: React.FC = () => {
         e.preventDefault();
         e.stopPropagation();
 
-        // Smart selection logic
         let el = target;
-        // SVG Fix again here just in case pointer events hit path directly
         if (el.tagName.toLowerCase() === 'path' || el.tagName.toLowerCase() === 'svg') {
            const parent = el.closest('button, a, [role="button"], .ant-btn, .ant-menu-item, [data-dev-name]') as HTMLElement;
            if (parent) el = parent;
         }
 
-        // Skip purely layout wrappers if they have 0 size (sometimes happens)
         const rect = el.getBoundingClientRect();
         if (rect.width === 0 && rect.height === 0) return;
 
@@ -203,7 +215,6 @@ export const DevModeInspector: React.FC = () => {
         e.stopPropagation();
         e.stopImmediatePropagation();
 
-        // Store click position
         const x = e.clientX;
         const y = e.clientY;
         setNoteCreationPos({ x, y });
@@ -215,7 +226,6 @@ export const DevModeInspector: React.FC = () => {
         }
     };
 
-    // Use capture to beat React
     document.addEventListener('pointermove', handlePointerMove, true);
     document.addEventListener('click', handleClick, true);
     document.addEventListener('contextmenu', handleContextMenu, true);
@@ -233,17 +243,20 @@ export const DevModeInspector: React.FC = () => {
     };
   }, [enabled, hoveredEl]);
 
-  // --- Note Actions ---
-  
   const addNote = () => {
       if (!inspectData || !noteCreationPos) return;
+      if (!newNoteAuthor.trim()) {
+          message.error('El nombre es obligatorio');
+          return;
+      }
       
       const note: DevNote = {
           id: Date.now().toString(),
           text: newNoteText,
+          author: newNoteAuthor,
           timestamp: Date.now(),
           pinned: true,
-          minimized: true, // Default minimized as per circle request? Spec says "Note minimizada = círculo". Let's start minimized.
+          minimized: true, 
           nodeRefId: inspectData.nodeRefId,
           targetSelector: `${inspectData.tagName}${inspectData.id ? `#${inspectData.id}` : ''}`,
           devName: inspectData.name || inspectData.tagName,
@@ -251,8 +264,13 @@ export const DevModeInspector: React.FC = () => {
       };
       
       setNotes(prev => [...prev, note]);
+      
+      // Save author for next time
+      localStorage.setItem('dev_mode_last_author', newNoteAuthor);
+      
       setNoteModalOpen(false);
       setNewNoteText('');
+      // Keep author for convenience
       setNoteCreationPos(null);
       message.success('Nota creada');
   };
@@ -264,8 +282,6 @@ export const DevModeInspector: React.FC = () => {
   const toggleMinimize = (id: string) => {
       setNotes(prev => prev.map(n => n.id === id ? { ...n, minimized: !n.minimized } : n));
   };
-
-  // --- Render Helpers ---
 
   const renderBoxModelOverlays = () => {
       if (!enabled || !hoveredEl || !hoveredRect) return null;
@@ -299,71 +315,15 @@ export const DevModeInspector: React.FC = () => {
       return (
           <>
              {/* Margin Box (Visual) */}
-             <div style={{
-                 ...styles,
-                 top: rect.top - mt,
-                 left: rect.left - ml,
-                 width: rect.width + ml + mr,
-                 height: rect.height + mt + mb,
-                 border: '1px dashed #f57c00',
-                 backgroundColor: 'rgba(245, 124, 0, 0.15)',
-                 zIndex: 99980
-             }} />
-
+             <div style={{ ...styles, top: rect.top - mt, left: rect.left - ml, width: rect.width + ml + mr, height: rect.height + mt + mb, border: '1px dashed #f57c00', backgroundColor: 'rgba(245, 124, 0, 0.15)', zIndex: 99980 }} />
              {/* Border Box */}
-             <div style={{
-                 ...styles,
-                 top: rect.top,
-                 left: rect.left,
-                 width: rect.width,
-                 height: rect.height,
-                 border: `${bt}px solid rgba(255, 220, 0, 0.4)`,
-                 borderRightWidth: br,
-                 borderBottomWidth: bb,
-                 borderLeftWidth: bl,
-                 zIndex: 99981
-             }} />
-
+             <div style={{ ...styles, top: rect.top, left: rect.left, width: rect.width, height: rect.height, border: `${bt}px solid rgba(255, 220, 0, 0.4)`, borderRightWidth: br, borderBottomWidth: bb, borderLeftWidth: bl, zIndex: 99981 }} />
              {/* Padding Box */}
-             <div style={{
-                 ...styles,
-                 top: rect.top + bt,
-                 left: rect.left + bl,
-                 width: rect.width - bl - br,
-                 height: rect.height - bt - bb,
-                 borderTop: `${pt}px solid rgba(76, 175, 80, 0.3)`,
-                 borderRight: `${pr}px solid rgba(76, 175, 80, 0.3)`,
-                 borderBottom: `${pb}px solid rgba(76, 175, 80, 0.3)`,
-                 borderLeft: `${pl}px solid rgba(76, 175, 80, 0.3)`,
-                 zIndex: 99982
-             }} />
-             
+             <div style={{ ...styles, top: rect.top + bt, left: rect.left + bl, width: rect.width - bl - br, height: rect.height - bt - bb, borderTop: `${pt}px solid rgba(76, 175, 80, 0.3)`, borderRight: `${pr}px solid rgba(76, 175, 80, 0.3)`, borderBottom: `${pb}px solid rgba(76, 175, 80, 0.3)`, borderLeft: `${pl}px solid rgba(76, 175, 80, 0.3)`, zIndex: 99982 }} />
              {/* Content Box */}
-             <div style={{
-                 ...styles,
-                 top: rect.top + bt + pt,
-                 left: rect.left + bl + pl,
-                 width: rect.width - bl - br - pl - pr,
-                 height: rect.height - bt - bb - pt - pb,
-                 backgroundColor: 'rgba(33, 150, 243, 0.2)',
-                 zIndex: 99983
-             }} />
-
+             <div style={{ ...styles, top: rect.top + bt + pt, left: rect.left + bl + pl, width: rect.width - bl - br - pl - pr, height: rect.height - bt - bb - pt - pb, backgroundColor: 'rgba(33, 150, 243, 0.2)', zIndex: 99983 }} />
              {/* Tooltip */}
-             <div style={{
-                 position: 'fixed',
-                 top: rect.top - 40 < 0 ? rect.bottom + 10 : rect.top - 40,
-                 left: rect.left,
-                 background: '#333',
-                 color: 'white',
-                 padding: '4px 8px',
-                 borderRadius: 4,
-                 fontSize: 12,
-                 zIndex: 100000,
-                 pointerEvents: 'none',
-                 whiteSpace: 'nowrap',
-                 boxShadow: '0 2px 8px rgba(0,0,0,0.2)'
-             }}>
+             <div style={{ position: 'fixed', top: rect.top - 40 < 0 ? rect.bottom + 10 : rect.top - 40, left: rect.left, background: '#333', color: 'white', padding: '4px 8px', borderRadius: 4, fontSize: 12, zIndex: 100000, pointerEvents: 'none', whiteSpace: 'nowrap', boxShadow: '0 2px 8px rgba(0,0,0,0.2)' }}>
                  <Space split={<span style={{opacity: 0.3}}>|</span>}>
                     <span>{Math.round(rect.width)} x {Math.round(rect.height)}</span>
                     <span style={{color: '#ffb74d'}}>m: {mt} {mr} {mb} {ml}</span>
@@ -375,24 +335,57 @@ export const DevModeInspector: React.FC = () => {
       );
   };
 
+  // --- Dark Theme Config for Dev Mode Only ---
+  const darkThemeConfig = {
+      token: {
+          colorPrimary: '#ffffff',
+          colorBgBase: '#0B0B0B',
+          colorTextBase: '#ffffff',
+          colorBorder: '#2A2A2A',
+          colorBgContainer: '#111111',
+          colorBgElevated: '#111111',
+      },
+      algorithm: theme.darkAlgorithm,
+      components: {
+          Modal: {
+              contentBg: '#0B0B0B',
+              headerBg: '#0B0B0B',
+              footerBg: '#0B0B0B',
+              titleFontSize: 16,
+              titleColor: '#ffffff',
+          },
+          Button: {
+              defaultBorderColor: '#2A2A2A',
+              defaultBg: 'transparent',
+              defaultColor: '#ffffff',
+          },
+          Input: {
+              colorBgContainer: '#111111',
+              colorBorder: '#2A2A2A',
+              colorTextPlaceholder: '#555555',
+          },
+          Tabs: {
+              itemColor: '#A0A0A0',
+              itemSelectedColor: '#ffffff',
+              itemHoverColor: '#ffffff',
+              inkBarColor: '#ffffff',
+          }
+      }
+  };
+
   return (
+    <>
     <div className="dev-mode-system" data-dev-ignore="true">
       {/* 1) Toggle Button */}
       <div 
         style={{ 
-          position: 'fixed', 
-          bottom: 24, 
-          right: 24, 
-          zIndex: 100000,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'flex-end',
-          gap: 8
+          position: 'fixed', bottom: 24, right: 24, zIndex: 100000,
+          display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8
         }}
         data-dev-ignore="true"
       >
         <Button
-          type="default" // Use default type so we can override styles easily without antd primary conflict
+          type="default" 
           shape="round"
           icon={<BugOutlined style={{ color: 'white' }} />}
           size="large"
@@ -426,130 +419,151 @@ export const DevModeInspector: React.FC = () => {
       {/* 2) Overlays */}
       {renderBoxModelOverlays()}
 
-      {/* 3) Styles Modal (Original Inspector) */}
-      <Modal
-        title={
-          <Space>
-            <BugOutlined />
-            <span>Inspector de Componentes</span>
-            {inspectData?.name && <Tag color="blue">{inspectData.name}</Tag>}
-          </Space>
-        }
-        open={stylesModalOpen}
-        onCancel={() => setStylesModalOpen(false)}
-        footer={[
-          <Button key="copy" icon={<CopyOutlined />} onClick={() => {
-             navigator.clipboard.writeText(JSON.stringify(inspectData, null, 2));
-             message.success('Copiado');
-          }}>
-            Copiar JSON
-          </Button>,
-          <Button key="close" type="primary" onClick={() => setStylesModalOpen(false)}>
-            Cerrar
-          </Button>
-        ]}
-        width={700}
-        maskClosable={true}
-        data-dev-ignore="true"
-        zIndex={100002}
-        centered
-      >
-        <div data-dev-ignore="true">
-        {inspectData && (
-          <Tabs items={[
-            {
-              key: 'summary',
-              label: 'Resumen',
-              children: (
-                <Descriptions column={1} bordered size="small">
-                  <Descriptions.Item label="Nombre Dev">{inspectData.name || <Text type="secondary" italic>No instrumentado</Text>}</Descriptions.Item>
-                  <Descriptions.Item label="Tag HTML"><Tag color="magenta">{inspectData.tagName}</Tag></Descriptions.Item>
-                  <Descriptions.Item label="Clases">
-                    <Paragraph copyable={{ text: inspectData.classes }} style={{ marginBottom: 0, fontSize: 12 }}>{inspectData.classes || '-'}</Paragraph>
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Dimensiones">
-                    {Math.round(inspectData.rect.width)} x {Math.round(inspectData.rect.height)} px
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Box Model">
-                    <Space direction="vertical" size={0}>
-                        <Text style={{fontSize: 12}}>Margin: {inspectData.boxModel.margin.top} / {inspectData.boxModel.margin.right} / {inspectData.boxModel.margin.bottom} / {inspectData.boxModel.margin.left}</Text>
-                        <Text style={{fontSize: 12}}>Padding: {inspectData.boxModel.padding.top} / {inspectData.boxModel.padding.right} / {inspectData.boxModel.padding.bottom} / {inspectData.boxModel.padding.left}</Text>
-                    </Space>
-                  </Descriptions.Item>
-                </Descriptions>
-              )
-            },
-            {
-              key: 'styles',
-              label: 'Estilos Computados',
-              children: (
-                <div style={{ maxHeight: 400, overflow: 'auto' }}>
-                    <Descriptions column={2} size="small" bordered>
-                      {Object.entries(inspectData.styles).map(([key, val]) => (
-                        <Descriptions.Item key={key} label={key}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            {(key.toLowerCase().includes('color')) && (
-                              <div style={{ width: 12, height: 12, background: val, border: '1px solid #ddd', flexShrink: 0 }} />
-                            )}
-                            <span style={{ wordBreak: 'break-all', fontSize: 12 }}>{val}</span>
-                          </div>
-                        </Descriptions.Item>
-                      ))}
-                    </Descriptions>
-                </div>
-              )
+      <ConfigProvider theme={darkThemeConfig}>
+          {/* 3) Styles Modal (Original Inspector) */}
+          <Modal
+            title={
+              <Space>
+                <BugOutlined />
+                <span>Inspector</span>
+                {inspectData?.name && <Tag color="#333" style={{ color: '#fff', border: '1px solid #444' }}>{inspectData.name}</Tag>}
+              </Space>
             }
-          ]} />
-        )}
-        </div>
-      </Modal>
+            open={stylesModalOpen}
+            onCancel={() => setStylesModalOpen(false)}
+            footer={[
+              <Button key="copy" icon={<CopyOutlined />} onClick={() => {
+                 navigator.clipboard.writeText(JSON.stringify(inspectData, null, 2));
+                 message.success('Copiado');
+              }}>
+                JSON
+              </Button>,
+              <Button key="close" type="primary" onClick={() => setStylesModalOpen(false)} style={{ background: '#fff', color: '#000', border: 'none' }}>
+                Cerrar
+              </Button>
+            ]}
+            width={700}
+            maskClosable={true}
+            data-dev-ignore="true"
+            zIndex={100002}
+            centered
+            className="dev-mode-modal-dark"
+          >
+            <div data-dev-ignore="true">
+            {inspectData && (
+              <Tabs items={[
+                {
+                  key: 'summary',
+                  label: 'Resumen',
+                  children: (
+                    <Descriptions column={1} bordered size="small" style={{ borderColor: '#333' }}>
+                      <Descriptions.Item label="Nombre Dev" labelStyle={{ background: '#111', color: '#888' }} contentStyle={{ background: '#0B0B0B', color: '#fff' }}>{inspectData.name || <Text type="secondary" italic style={{ color: '#555' }}>No instrumentado</Text>}</Descriptions.Item>
+                      <Descriptions.Item label="Tag HTML" labelStyle={{ background: '#111', color: '#888' }} contentStyle={{ background: '#0B0B0B', color: '#fff' }}><Tag color="purple">{inspectData.tagName}</Tag></Descriptions.Item>
+                      <Descriptions.Item label="Clases" labelStyle={{ background: '#111', color: '#888' }} contentStyle={{ background: '#0B0B0B', color: '#fff' }}>
+                        <Paragraph copyable={{ text: inspectData.classes }} style={{ marginBottom: 0, fontSize: 12, color: '#ccc' }}>{inspectData.classes || '-'}</Paragraph>
+                      </Descriptions.Item>
+                      <Descriptions.Item label="Dimensiones" labelStyle={{ background: '#111', color: '#888' }} contentStyle={{ background: '#0B0B0B', color: '#fff' }}>
+                        {Math.round(inspectData.rect.width)} x {Math.round(inspectData.rect.height)} px
+                      </Descriptions.Item>
+                      <Descriptions.Item label="Box Model" labelStyle={{ background: '#111', color: '#888' }} contentStyle={{ background: '#0B0B0B', color: '#fff' }}>
+                        <Space direction="vertical" size={0}>
+                            <Text style={{fontSize: 12, color: '#aaa'}}>Margin: {inspectData.boxModel.margin.top} / {inspectData.boxModel.margin.right} / {inspectData.boxModel.margin.bottom} / {inspectData.boxModel.margin.left}</Text>
+                            <Text style={{fontSize: 12, color: '#aaa'}}>Padding: {inspectData.boxModel.padding.top} / {inspectData.boxModel.padding.right} / {inspectData.boxModel.padding.bottom} / {inspectData.boxModel.padding.left}</Text>
+                        </Space>
+                      </Descriptions.Item>
+                    </Descriptions>
+                  )
+                },
+                {
+                  key: 'styles',
+                  label: 'Estilos Computados',
+                  children: (
+                    <div style={{ maxHeight: 400, overflow: 'auto' }}>
+                        <Descriptions column={2} size="small" bordered>
+                          {Object.entries(inspectData.styles).map(([key, val]) => (
+                            <Descriptions.Item key={key} label={key} labelStyle={{ background: '#111', color: '#888' }} contentStyle={{ background: '#0B0B0B', color: '#fff' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                {(key.toLowerCase().includes('color')) && (
+                                  <div style={{ width: 12, height: 12, background: val, border: '1px solid #444', flexShrink: 0 }} />
+                                )}
+                                <span style={{ wordBreak: 'break-all', fontSize: 12 }}>{val}</span>
+                              </div>
+                            </Descriptions.Item>
+                          ))}
+                        </Descriptions>
+                    </div>
+                  )
+                }
+              ]} />
+            )}
+            </div>
+          </Modal>
 
-      {/* 4) Add Note Modal */}
-      <Modal
-        title="Nueva Nota"
-        open={noteModalOpen}
-        onCancel={() => setNoteModalOpen(false)}
-        onOk={addNote}
-        data-dev-ignore="true"
-        zIndex={100002}
-        centered
-        destroyOnClose
-      >
-        <Space direction="vertical" style={{ width: '100%' }}>
-            <TextArea 
-                placeholder="Escribe tu observación aquí..." 
-                rows={4} 
-                value={newNoteText} 
-                onChange={e => setNewNoteText(e.target.value)}
-                autoFocus 
-            />
-            <Alert type="info" message="Esta nota quedará anclada en la posición del click." showIcon />
-        </Space>
-      </Modal>
+          {/* 4) Add Note Modal */}
+          <Modal
+            title="Nueva Nota"
+            open={noteModalOpen}
+            onCancel={() => setNoteModalOpen(false)}
+            onOk={addNote}
+            data-dev-ignore="true"
+            zIndex={100002}
+            centered
+            destroyOnClose
+            okText="Guardar"
+            cancelText="Cancelar"
+            okButtonProps={{ style: { background: '#fff', color: '#000', border: 'none' } }}
+            cancelButtonProps={{ style: { background: 'transparent', borderColor: '#333', color: '#fff' } }}
+          >
+            <Space direction="vertical" style={{ width: '100%' }} size="large">
+                <Input 
+                    placeholder="Tu nombre (ej. Carlos, QA)..." 
+                    value={newNoteAuthor}
+                    onChange={e => setNewNoteAuthor(e.target.value)}
+                    style={{ background: '#111', border: '1px solid #2A2A2A', color: '#fff' }}
+                />
+                <TextArea 
+                    placeholder="Escribe tu observación aquí..." 
+                    rows={4} 
+                    value={newNoteText} 
+                    onChange={e => setNewNoteText(e.target.value)}
+                    autoFocus 
+                    style={{ background: '#111', border: '1px solid #2A2A2A', color: '#fff' }}
+                />
+                <div style={{ fontSize: 12, color: '#666' }}>
+                    <PushpinOutlined style={{ marginRight: 4 }} />
+                    Anclado a {inspectData?.tagName}
+                </div>
+            </Space>
+          </Modal>
+      </ConfigProvider>
 
       {/* 5) Persistent Notes Layer */}
       {enabled && notes.map((note) => {
-          // Adjust position to stay in viewport roughly
           const safeX = Math.min(Math.max(note.position.x, 20), window.innerWidth - (note.minimized ? 60 : 300));
           const safeY = Math.min(Math.max(note.position.y, 20), window.innerHeight - (note.minimized ? 60 : 200));
 
           if (note.minimized) {
               return (
+                <ConfigProvider theme={{ ...darkThemeConfig, token: { ...darkThemeConfig.token, colorBgBase: '#000' } }}>
                   <Popover
                     key={note.id}
                     content={
                         <div style={{ maxWidth: 200 }}>
-                            <Text strong>{note.devName}</Text>
-                            <Paragraph ellipsis={{ rows: 2 }} style={{ margin: '8px 0', fontSize: 12 }}>{note.text}</Paragraph>
-                            <Space size="small" style={{ width: '100%', justifyContent: 'space-between' }}>
-                                <Button size="small" type="link" onClick={() => toggleMinimize(note.id)}>Expandir</Button>
-                                <Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => deleteNote(note.id)} />
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+                                <Text strong style={{ color: '#fff' }}>{note.author}</Text>
+                                <Text type="secondary" style={{ fontSize: 10 }}>{dayjs(note.timestamp).format('HH:mm')}</Text>
+                            </div>
+                            <Paragraph ellipsis={{ rows: 2 }} style={{ margin: '8px 0', fontSize: 12, color: '#ccc' }}>{note.text}</Paragraph>
+                            <Space size="small" style={{ width: '100%', justifyContent: 'space-between', borderTop: '1px solid #222', paddingTop: 8 }}>
+                                <Button size="small" type="link" onClick={() => toggleMinimize(note.id)} style={{ padding: 0, color: '#fff' }}>Editar</Button>
+                                <Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => deleteNote(note.id)} style={{ padding: 0 }} />
                             </Space>
                         </div>
                     }
-                    title="Nota Rápida"
+                    title={null}
                     trigger="hover"
                     overlayStyle={{ zIndex: 100005 }}
+                    color="#0B0B0B"
                   >
                       <div
                         data-dev-ignore="true"
@@ -573,12 +587,13 @@ export const DevModeInspector: React.FC = () => {
                             cursor: 'pointer',
                             zIndex: 100000,
                             border: '2px solid white',
-                            transform: 'translate(-50%, -50%)' // Center on click point
+                            transform: 'translate(-50%, -50%)' 
                         }}
                       >
                           <FileTextOutlined style={{ fontSize: 20 }} />
                       </div>
                   </Popover>
+                </ConfigProvider>
               );
           }
 
@@ -593,44 +608,48 @@ export const DevModeInspector: React.FC = () => {
                     zIndex: 100000,
                     width: 280,
                     transition: 'all 0.2s ease',
-                    // Note is anchored top-left to click point usually, but let's shift slightly so cursor isn't covering it
                     transform: 'translate(10px, 10px)'
                 }}
             >
+                <ConfigProvider theme={darkThemeConfig}>
                 <Card 
                     size="small" 
                     title={
                         <Space>
                             <PushpinFilled style={{ color: '#fa8c16' }} />
-                            <Text ellipsis style={{ maxWidth: 120, fontSize: 12 }}>{note.devName || 'Nota'}</Text>
+                            <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
+                                <Text strong style={{ color: '#fff', fontSize: 13 }}>{note.author}</Text>
+                                <Text style={{ color: '#666', fontSize: 10 }}>{dayjs(note.timestamp).format('DD/MM HH:mm')}</Text>
+                            </div>
                         </Space>
                     }
                     extra={
                         <Space size={4}>
-                            <Button type="text" size="small" icon={<ShrinkOutlined />} onClick={() => toggleMinimize(note.id)} />
+                            <Button type="text" size="small" icon={<ShrinkOutlined style={{ color: '#888' }} />} onClick={() => toggleMinimize(note.id)} />
                             <Button type="text" size="small" icon={<DeleteOutlined />} onClick={() => deleteNote(note.id)} danger />
                         </Space>
                     }
                     style={{ 
-                        boxShadow: '0 8px 24px rgba(0,0,0,0.2)', 
-                        border: '1px solid #fa8c16',
-                        backgroundColor: '#fff'
+                        boxShadow: '0 8px 24px rgba(0,0,0,0.4)', 
+                        border: '1px solid #333',
+                        backgroundColor: '#111',
+                        color: '#fff'
                     }}
+                    headStyle={{ borderBottom: '1px solid #222', minHeight: 40 }}
                     bodyStyle={{ padding: 12 }}
                     hoverable
-                    onMouseEnter={() => {
-                        // Highlight associated element if needed?
-                    }}
                 >
-                    <Paragraph style={{ margin: 0, fontSize: 13, whiteSpace: 'pre-wrap' }}>{note.text}</Paragraph>
-                    <div style={{ marginTop: 8, fontSize: 10, color: '#999', borderTop: '1px solid #eee', paddingTop: 4 }}>
-                        Selector: {note.targetSelector || 'Global'}
+                    <Paragraph style={{ margin: 0, fontSize: 13, whiteSpace: 'pre-wrap', color: '#ddd' }}>{note.text}</Paragraph>
+                    <div style={{ marginTop: 8, fontSize: 10, color: '#444', borderTop: '1px solid #222', paddingTop: 4 }}>
+                        Ref: {note.devName}
                     </div>
                 </Card>
+                </ConfigProvider>
             </div>
           );
       })}
 
     </div>
+    </>
   );
 };
