@@ -1,0 +1,84 @@
+El resultado actual del detalle de Ticket ya tiene:
+- Header con título + chips (INC-001, prioridad, estado)
+- Vista preliminar Admin/Agente
+- Banner “Estado de acceso: Solo lectura”
+- Navegación interna (Conversación/Actividad/Cambios)
+- Hilo de conversación + caja de mensaje
+
+PROBLEMA:
+Se eliminó información esencial del ticket: categoría/motivo, descripción completa, creada por, atendida por, timestamps (creación/última actividad) y SLA/expira si aplica.
+
+OBJETIVO:
+Reintegrar el “contexto del caso” sin perder el enfoque de canal.
+
+---
+
+# CAMBIO PRINCIPAL: Resumen persistente del ticket
+
+1) Agrega una sección visible SIEMPRE en el detalle llamada **“Resumen del ticket”**.
+   - Debe aparecer arriba del contenido (debajo del banner de acceso) y antes del área de Conversación/Actividad/Cambios.
+   - Diseño: Card (Ant Design Card) con layout 2 columnas (o 3 si cabe), estilo limpio como la plataforma (borde sutil, fondo blanco).
+
+2) Dentro de “Resumen del ticket” mostrar estos campos (con labels pequeñas y valores claros):
+   - **Categoría** (antes “Motivo” si lo estás usando como categoría)
+   - **Descripción** (texto completo, hasta 2-3 líneas con “Ver más / Ver menos”)
+   - **Estado** (Tag)
+   - **Prioridad** (Tag)
+   - **Creado por** (nombre)
+   - **Atendido por** (nombre del agente o “Sin asignar”)
+   - **Fecha de creación**
+   - **Última actividad**
+   - (Opcional) **SLA / Expira** si el modelo actual lo usa; si no, ocultar.
+
+3) Interacciones:
+   - Si “Atendido por” está vacío, mostrar un hint: “Un agente tomará el ticket en breve”.
+   - “Descripción” debe tener expand/collapse (LinkButton).
+
+4) No mover ni eliminar:
+   - Banner de “Estado de acceso”
+   - Tabs internos (Conversación/Actividad/Cambios)
+   - Chat UI y composer
+
+---
+
+# AJUSTE DE HEADER
+El header actual solo muestra título. Mejora:
+- Debajo del título, agregar una línea de metadatos compacta:
+  “INC-001 • Categoría: Incidencia • Atendido por: Agente Numaris #12”
+- Mantener chips de Prioridad y Estado como ya están.
+- Mantener “Cerrar ticket” en la esquina.
+
+---
+
+# AJUSTE DE NAVEGACIÓN INTERNA (sin duplicar)
+Actualmente hay un sidebar izquierdo con “Detalles del Ticket” y luego otro menú interno.
+Simplificar para que no se vea redundante:
+- Mantener el sidebar izquierdo externo “Detalles del Ticket”.
+- Dentro del contenido, dejar tabs internos como Segmented o Tabs (Antd Tabs) en vez de otro mini menú lateral.
+  Opciones: Conversación | Actividad | Cambios
+
+---
+
+# DATOS MOCK
+Asegúrate que el objeto ticket incluya y renderice:
+- category (motivo)
+- description
+- createdBy
+- assignedTo
+- createdAt
+- lastActivityAt
+- priority
+- status
+
+Si alguno no existe aún, agrega valores mock consistentes.
+
+---
+
+# RESULTADO ESPERADO
+Al abrir un ticket, el usuario debe ver inmediatamente:
+1) Título + chips
+2) Banner de acceso
+3) “Resumen del ticket” con categoría, descripción y atendida por
+4) Conversación
+
+Implementa esto manteniendo el estilo actual del prototipo.

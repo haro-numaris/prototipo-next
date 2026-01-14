@@ -6,7 +6,7 @@ import {
   CheckCircleOutlined, StopOutlined, ClockCircleOutlined, UserOutlined,
   PlayCircleOutlined, ExclamationCircleOutlined, GlobalOutlined, CopyOutlined,
   SendOutlined, LockOutlined, UnlockOutlined, HistoryOutlined, FileTextOutlined,
-  MessageOutlined, SafetyCertificateOutlined
+  MessageOutlined, SafetyCertificateOutlined, UpOutlined, DownOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -47,6 +47,7 @@ const SupportSessionDetail: React.FC = () => {
   const [requestDuration, setRequestDuration] = useState<number>(30);
   const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
   const [closeComment, setCloseComment] = useState('');
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
 
   // Auto-scroll to bottom of chat
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -255,23 +256,24 @@ const SupportSessionDetail: React.FC = () => {
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#f5f5f5' }}>
       {/* Header */}
       <div style={{ padding: '16px 24px', background: '#fff', borderBottom: '1px solid #f0f0f0' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
           <Space align="center">
             <Button type="text" icon={<div style={{ fontSize: 16 }}>←</div>} onClick={() => navigate('/usuarios/soporte')} />
             <div>
               <Title level={4} style={{ margin: 0 }}>{session.subject}</Title>
-              <Space split={<Text type="secondary">|</Text>}>
-                <Text type="secondary">{session.sessionCode}</Text>
-                <Tag color={priorityConf.color}>{priorityConf.label}</Tag>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: config.color }} />
-                  <Text type="secondary">{config.label}</Text>
-                </div>
-              </Space>
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                {session.sessionCode} • Categoría: {session.category} • Atendido por: {session.attendedBy || 'Sin asignar'}
+              </Text>
             </div>
           </Space>
           <Space>
-            <div style={{ marginRight: 24, padding: '4px 8px', background: '#fafafa', borderRadius: 6, border: '1px solid #f0f0f0' }}>
+            <Tag color={priorityConf.color}>{priorityConf.label}</Tag>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginRight: 16 }}>
+              <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: config.color }} />
+              <Text type="secondary">{config.label}</Text>
+            </div>
+            
+            <div style={{ marginRight: 16, padding: '4px 8px', background: '#fafafa', borderRadius: 6, border: '1px solid #f0f0f0' }}>
               <Space>
                 <Text style={{ fontSize: 12 }}>Vista preliminar:</Text>
                 <Segmented 
@@ -299,7 +301,8 @@ const SupportSessionDetail: React.FC = () => {
           padding: '12px 16px',
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'center'
+          alignItems: 'center',
+          marginTop: 16
         }}>
           <Space>
             {session.consent.status === 'active' ? <UnlockOutlined style={{ color: '#52c41a' }} /> : <LockOutlined style={{ color: '#faad14' }} />}
@@ -332,127 +335,169 @@ const SupportSessionDetail: React.FC = () => {
         </div>
       </div>
 
-      <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
-        {/* Internal Sidebar/Tabs */}
-        <div style={{ width: 240, background: '#fff', borderRight: '1px solid #f0f0f0', display: 'flex', flexDirection: 'column' }}>
-          <div 
-            style={{ 
-              padding: '16px 24px', 
-              cursor: 'pointer',
-              background: activeTab === 'conversation' ? '#e6f7ff' : 'transparent',
-              borderRight: activeTab === 'conversation' ? '3px solid #1890ff' : 'none',
-              color: activeTab === 'conversation' ? '#1890ff' : 'inherit'
-            }}
-            onClick={() => setActiveTab('conversation')}
-          >
-            <Space><MessageOutlined /> Conversación</Space>
-          </div>
-          <div 
-            style={{ 
-              padding: '16px 24px', 
-              cursor: 'pointer',
-              background: activeTab === 'activity' ? '#e6f7ff' : 'transparent',
-              borderRight: activeTab === 'activity' ? '3px solid #1890ff' : 'none',
-              color: activeTab === 'activity' ? '#1890ff' : 'inherit'
-            }}
-            onClick={() => setActiveTab('activity')}
-          >
-            <Space><HistoryOutlined /> Actividad</Space>
-          </div>
-          <div 
-            style={{ 
-              padding: '16px 24px', 
-              cursor: 'pointer',
-              background: activeTab === 'changes' ? '#e6f7ff' : 'transparent',
-              borderRight: activeTab === 'changes' ? '3px solid #1890ff' : 'none',
-              color: activeTab === 'changes' ? '#1890ff' : 'inherit'
-            }}
-            onClick={() => setActiveTab('changes')}
-          >
-            <Space><FileTextOutlined /> Cambios</Space>
-          </div>
-        </div>
+      <div style={{ flex: 1, padding: 24, overflowY: 'auto' }}>
+        {/* Ticket Summary */}
+        <Card title="Resumen del ticket" style={{ marginBottom: 24 }} size="small">
+          <Row gutter={[24, 16]}>
+            <Col span={8}>
+              <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Categoría</Text>
+              <Text strong>{session.category}</Text>
+            </Col>
+            <Col span={8}>
+              <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Estado</Text>
+              <Tag color={config.color}>{config.label}</Tag>
+            </Col>
+            <Col span={8}>
+              <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Prioridad</Text>
+              <Tag color={priorityConf.color}>{priorityConf.label}</Tag>
+            </Col>
+            
+            <Col span={24}>
+              <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Descripción</Text>
+              <div style={{ position: 'relative' }}>
+                <Paragraph 
+                  style={{ marginBottom: 0 }} 
+                  ellipsis={!isDescriptionExpanded ? { rows: 2 } : false}
+                >
+                  {session.description}
+                </Paragraph>
+                {session.description.length > 100 && (
+                  <Button 
+                    type="link" 
+                    size="small" 
+                    onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
+                    style={{ padding: 0, height: 'auto' }}
+                    icon={isDescriptionExpanded ? <UpOutlined /> : <DownOutlined />}
+                  >
+                    {isDescriptionExpanded ? 'Ver menos' : 'Ver más'}
+                  </Button>
+                )}
+              </div>
+            </Col>
 
-        {/* Main Content */}
-        <div style={{ flex: 1, padding: 24, overflowY: 'auto', background: '#fff' }}>
-          {activeTab === 'conversation' && (
-            <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-              <div style={{ flex: 1, overflowY: 'auto', paddingBottom: 20 }}>
-                {session.messages.length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: 40, color: '#999' }}>
-                    <MessageOutlined style={{ fontSize: 32, marginBottom: 16 }} />
-                    <p>No hay mensajes en este ticket aún.</p>
+            <Col span={8}>
+              <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Creado por</Text>
+              <Space>
+                <Avatar size="small" icon={<UserOutlined />} />
+                <Text>{session.createdBy}</Text>
+              </Space>
+            </Col>
+            <Col span={8}>
+              <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Atendido por</Text>
+              {session.attendedBy ? (
+                <Space>
+                  <Avatar size="small" style={{ backgroundColor: '#87d068' }} icon={<UserOutlined />} />
+                  <Text>{session.attendedBy}</Text>
+                </Space>
+              ) : (
+                <Text type="secondary" italic>Un agente tomará el ticket en breve</Text>
+              )}
+            </Col>
+            <Col span={8}>
+              <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Fechas</Text>
+              <div style={{ fontSize: 12 }}>
+                <div>Creado: {dayjs(session.createdAt).format('DD/MM/YYYY HH:mm')}</div>
+                <div>Actividad: {dayjs(session.lastActivityAt).format('DD/MM/YYYY HH:mm')}</div>
+              </div>
+            </Col>
+          </Row>
+        </Card>
+
+        {/* Content Tabs */}
+        <div style={{ background: '#fff', borderRadius: 8, overflow: 'hidden', border: '1px solid #f0f0f0', display: 'flex', flexDirection: 'column', height: '600px' }}>
+          <div style={{ padding: '8px 16px', borderBottom: '1px solid #f0f0f0' }}>
+            <Segmented
+              block
+              value={activeTab}
+              onChange={(val) => setActiveTab(val.toString())}
+              options={[
+                { label: 'Conversación', value: 'conversation', icon: <MessageOutlined /> },
+                { label: 'Actividad', value: 'activity', icon: <HistoryOutlined /> },
+                { label: 'Cambios', value: 'changes', icon: <FileTextOutlined /> }
+              ]}
+            />
+          </div>
+
+          <div style={{ flex: 1, overflowY: 'auto', padding: 24 }}>
+            {activeTab === 'conversation' && (
+              <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+                <div style={{ flex: 1, overflowY: 'auto', paddingBottom: 20 }}>
+                  {session.messages.length === 0 ? (
+                    <div style={{ textAlign: 'center', padding: 40, color: '#999' }}>
+                      <MessageOutlined style={{ fontSize: 32, marginBottom: 16 }} />
+                      <p>No hay mensajes en este ticket aún.</p>
+                    </div>
+                  ) : (
+                    session.messages.map(renderMessage)
+                  )}
+                  <div ref={messagesEndRef} />
+                </div>
+                
+                {session.status !== 'closed' ? (
+                  <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: 16 }}>
+                    <Space.Compact style={{ width: '100%' }}>
+                      <TextArea 
+                        placeholder="Escribe un mensaje..." 
+                        autoSize={{ minRows: 2, maxRows: 4 }}
+                        value={newMessage}
+                        onChange={(e) => setNewMessage(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            handleSendMessage();
+                          }
+                        }}
+                      />
+                      <Button type="primary" icon={<SendOutlined />} style={{ height: 'auto' }} onClick={handleSendMessage}>
+                        Enviar
+                      </Button>
+                    </Space.Compact>
                   </div>
                 ) : (
-                  session.messages.map(renderMessage)
+                  <Alert message="Este ticket está cerrado. No se pueden enviar más mensajes." type="warning" showIcon />
                 )}
-                <div ref={messagesEndRef} />
               </div>
-              
-              {session.status !== 'closed' ? (
-                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: 16 }}>
-                  <Space.Compact style={{ width: '100%' }}>
-                    <TextArea 
-                      placeholder="Escribe un mensaje..." 
-                      autoSize={{ minRows: 2, maxRows: 4 }}
-                      value={newMessage}
-                      onChange={(e) => setNewMessage(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' && !e.shiftKey) {
-                          e.preventDefault();
-                          handleSendMessage();
-                        }
-                      }}
-                    />
-                    <Button type="primary" icon={<SendOutlined />} style={{ height: 'auto' }} onClick={handleSendMessage}>
-                      Enviar
-                    </Button>
-                  </Space.Compact>
-                </div>
-              ) : (
-                <Alert message="Este ticket está cerrado. No se pueden enviar más mensajes." type="warning" showIcon />
-              )}
-            </div>
-          )}
+            )}
 
-          {activeTab === 'activity' && (
-            <div style={{ maxWidth: 600 }}>
-              <Timeline
-                items={session.logs.map(log => ({
-                  children: (
-                    <>
-                      <Text strong>{log.message}</Text>
-                      <br />
-                      <Text type="secondary" style={{ fontSize: 12 }}>
-                        {dayjs(log.timestamp).format('DD/MM/YYYY HH:mm')} • {log.user || 'Sistema'}
-                      </Text>
-                    </>
-                  ),
-                  color: log.type === 'action' ? 'blue' : (log.type === 'system' ? 'gray' : 'green')
-                }))}
-              />
-            </div>
-          )}
+            {activeTab === 'activity' && (
+              <div style={{ maxWidth: 600, margin: '0 auto' }}>
+                <Timeline
+                  items={session.logs.map(log => ({
+                    children: (
+                      <>
+                        <Text strong>{log.message}</Text>
+                        <br />
+                        <Text type="secondary" style={{ fontSize: 12 }}>
+                          {dayjs(log.timestamp).format('DD/MM/YYYY HH:mm')} • {log.user || 'Sistema'}
+                        </Text>
+                      </>
+                    ),
+                    color: log.type === 'action' ? 'blue' : (log.type === 'system' ? 'gray' : 'green')
+                  }))}
+                />
+              </div>
+            )}
 
-          {activeTab === 'changes' && (
-            <div>
-              <Alert 
-                message="Registro de auditoría" 
-                description="Aquí se mostrarán los cambios realizados por el agente cuando tenga permisos de edición activos."
-                type="info"
-                showIcon
-                style={{ marginBottom: 24 }}
-              />
-              {session.changes.length > 0 ? (
-                <div>{/* Table for changes would go here */}</div>
-              ) : (
-                <div style={{ textAlign: 'center', padding: 40, color: '#999' }}>
-                  <FileTextOutlined style={{ fontSize: 32, marginBottom: 16 }} />
-                  <p>No se han registrado cambios en configuración o datos.</p>
-                </div>
-              )}
-            </div>
-          )}
+            {activeTab === 'changes' && (
+              <div>
+                <Alert 
+                  message="Registro de auditoría" 
+                  description="Aquí se mostrarán los cambios realizados por el agente cuando tenga permisos de edición activos."
+                  type="info"
+                  showIcon
+                  style={{ marginBottom: 24 }}
+                />
+                {session.changes.length > 0 ? (
+                  <div>{/* Table for changes would go here */}</div>
+                ) : (
+                  <div style={{ textAlign: 'center', padding: 40, color: '#999' }}>
+                    <FileTextOutlined style={{ fontSize: 32, marginBottom: 16 }} />
+                    <p>No se han registrado cambios en configuración o datos.</p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
