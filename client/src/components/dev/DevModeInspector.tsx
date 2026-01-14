@@ -26,10 +26,7 @@ interface InspectData {
   classes: string[];
   rect: DOMRect;
   boxModel: BoxModel;
-  snapshots: {
-      base: Snapshot | null;
-      hover: Snapshot | null;
-  };
+  styles: Snapshot;
   raw: any;
   nodeRefId: string;
   attributes: Record<string, string>;
@@ -94,35 +91,10 @@ const ComputedTab: React.FC<ComputedTabProps> = ({
   activeCategory,
   setActiveCategory
 }) => {
-  const [viewMode, setViewMode] = useState<'Base' | 'Hover' | 'Diff'>('Base');
-
   const filteredProps = useMemo(() => {
       if (!inspectData) return [];
       
-      let sourceStyles: Snapshot = {};
-      let diffStyles: Record<string, { base: string, hover: string }> = {};
-
-      // Determine source
-      if (viewMode === 'Base') {
-          sourceStyles = inspectData.snapshots.base || {};
-      } else if (viewMode === 'Hover') {
-          sourceStyles = inspectData.snapshots.hover || {};
-      } else if (viewMode === 'Diff') {
-          const base = inspectData.snapshots.base || {};
-          const hover = inspectData.snapshots.hover || {};
-          
-          // Find diffs
-          const allKeys = new Set([...Object.keys(base), ...Object.keys(hover)]);
-          allKeys.forEach(key => {
-              if (base[key] !== hover[key]) {
-                  diffStyles[key] = { base: base[key], hover: hover[key] };
-              }
-          });
-      }
-
-      let props: [string, any][] = viewMode === 'Diff' 
-        ? Object.entries(diffStyles) 
-        : Object.entries(sourceStyles);
+      let props: [string, any][] = Object.entries(inspectData.styles || {});
       
       // Filter Logic
       if (onlyRelevant) {
@@ -138,8 +110,8 @@ const ComputedTab: React.FC<ComputedTabProps> = ({
           props = props.filter(([key]) => key.includes(styleSearch.toLowerCase()));
       }
       
-      // Filter out defaults (only for Base/Hover view)
-      if (onlyRelevant && viewMode !== 'Diff') {
+      // Filter out defaults
+      if (onlyRelevant) {
           props = props.filter(([key, val]) => {
               if (val === 'none' || val === 'auto' || val === 'normal' || val === '0px' || val === 'rgba(0, 0, 0, 0)' || val === 'static' || key.startsWith('-webkit')) return false;
               return true;
@@ -147,25 +119,12 @@ const ComputedTab: React.FC<ComputedTabProps> = ({
       }
 
       return props.sort((a, b) => a[0].localeCompare(b[0]));
-  }, [inspectData, styleSearch, onlyRelevant, activeCategory, viewMode]);
+  }, [inspectData, styleSearch, onlyRelevant, activeCategory]);
 
   if (!inspectData) return null;
 
-  const isBaseLoading = !inspectData.snapshots.base;
-
   return (
       <div style={{ display: 'flex', flexDirection: 'column', height: 400 }}>
-          <div style={{ marginBottom: 12 }}>
-             <Segmented 
-                options={['Base', 'Hover', 'Diff']} 
-                value={viewMode} 
-                onChange={(v) => setViewMode(v as any)} 
-                block 
-                style={{ background: '#222', color: '#ccc' }}
-             />
-             {isBaseLoading && viewMode === 'Base' && <div style={{ marginTop: 8, fontSize: 12, color: '#fa8c16' }}><Spin size="small" /> Capturando estilos base...</div>}
-          </div>
-
           <div style={{ display: 'flex', gap: 12, marginBottom: 12, alignItems: 'center' }}>
               <Input 
                   prefix={<SearchOutlined style={{ color: '#555' }} />} 
@@ -193,46 +152,30 @@ const ComputedTab: React.FC<ComputedTabProps> = ({
 
           <div style={{ flex: 1, overflowY: 'auto', border: '1px solid #222', borderRadius: 4 }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
-                  {viewMode === 'Diff' && (
-                      <thead>
-                          <tr style={{ borderBottom: '1px solid #333', background: '#1a1a1a' }}>
-                              <th style={{ textAlign: 'left', padding: 8, color: '#888' }}>Propiedad</th>
-                              <th style={{ textAlign: 'left', padding: 8, color: '#888' }}>Base</th>
-                              <th style={{ textAlign: 'left', padding: 8, color: '#888' }}>Hover</th>
-                          </tr>
-                      </thead>
-                  )}
                   <tbody>
                       {filteredProps.map(([key, val]) => (
                           <tr key={key} style={{ borderBottom: '1px solid #222' }}>
-                              <td style={{ padding: '8px 12px', color: '#fa8c16', width: viewMode === 'Diff' ? '30%' : '40%' }}>{key}</td>
-                              {viewMode === 'Diff' ? (
-                                  <>
-                                      <td style={{ padding: '8px 12px', color: '#aaa', width: '35%', wordBreak: 'break-all' }}>{(val as any).base}</td>
-                                      <td style={{ padding: '8px 12px', color: '#fff', width: '35%', wordBreak: 'break-all' }}>{(val as any).hover}</td>
-                                  </>
-                              ) : (
-                                  <td style={{ padding: '8px 12px', color: '#ccc' }}>
-                                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                              {(key.includes('color') || key.includes('background')) && (
-                                                  <div style={{ width: 10, height: 10, background: val as string, border: '1px solid #555' }} />
-                                              )}
-                                              <span style={{ wordBreak: 'break-all' }}>{val as string}</span>
-                                          </div>
-                                          <Button 
-                                            type="text" 
-                                            size="small" 
-                                            icon={<CopyOutlined style={{ color: '#555' }} />} 
-                                            onClick={() => { navigator.clipboard.writeText(val as string); message.success('Valor copiado'); }} 
-                                          />
+                              <td style={{ padding: '8px 12px', color: '#fa8c16', width: '40%' }}>{key}</td>
+                              <td style={{ padding: '8px 12px', color: '#ccc' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                          {(key.includes('color') || key.includes('background')) && (
+                                              <div style={{ width: 10, height: 10, background: val as string, border: '1px solid #555' }} />
+                                          )}
+                                          <span style={{ wordBreak: 'break-all' }}>{val as string}</span>
                                       </div>
-                                  </td>
-                              )}
+                                      <Button 
+                                        type="text" 
+                                        size="small" 
+                                        icon={<CopyOutlined style={{ color: '#555' }} />} 
+                                        onClick={() => { navigator.clipboard.writeText(val as string); message.success('Valor copiado'); }} 
+                                      />
+                                  </div>
+                              </td>
                           </tr>
                       ))}
                       {filteredProps.length === 0 && (
-                          <tr><td colSpan={viewMode === 'Diff' ? 3 : 2} style={{ padding: 24, textAlign: 'center', color: '#555' }}>No hay propiedades que coincidan</td></tr>
+                          <tr><td colSpan={2} style={{ padding: 24, textAlign: 'center', color: '#555' }}>No hay propiedades que coincidan</td></tr>
                       )}
                   </tbody>
               </table>
@@ -293,7 +236,7 @@ export const DevModeInspector: React.FC = () => {
 
   // --- Inspection Logic ---
 
-  const getElementInfo = (target: HTMLElement, hoverSnapshot: Snapshot): InspectData => {
+  const getElementInfo = (target: HTMLElement): InspectData => {
     // Normalize target
     let el = target;
     if (el.tagName.toLowerCase() === 'path' || el.tagName.toLowerCase() === 'svg') {
@@ -327,6 +270,8 @@ export const DevModeInspector: React.FC = () => {
         attributes[attr.name] = attr.value;
     });
 
+    const styles = snapshotComputed(el);
+
     return {
         name: el.getAttribute('data-dev-name'),
         id: el.id || null,
@@ -335,10 +280,7 @@ export const DevModeInspector: React.FC = () => {
         classes: Array.from(el.classList),
         rect,
         boxModel,
-        snapshots: {
-            hover: hoverSnapshot,
-            base: null // To be captured later
-        },
+        styles,
         nodeRefId: devId,
         raw: { dataset: el.dataset, attrs: attributes },
         attributes
@@ -347,32 +289,6 @@ export const DevModeInspector: React.FC = () => {
 
   // --- Interaction Handlers ---
   
-  // Capture Base Snapshot when Modal Opens
-  useEffect(() => {
-      if (stylesModalOpen && selectedElRef.current) {
-          // 1. Blur active element to remove :focus
-          if (document.activeElement instanceof HTMLElement) {
-              document.activeElement.blur();
-          }
-
-          // 2. Wait for overlay to paint and block hover (2 frames)
-          requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                  if (selectedElRef.current) {
-                      const baseSnapshot = snapshotComputed(selectedElRef.current);
-                      setInspectData(prev => prev ? {
-                          ...prev,
-                          snapshots: {
-                              ...prev.snapshots,
-                              base: baseSnapshot
-                          }
-                      } : null);
-                  }
-              });
-          });
-      }
-  }, [stylesModalOpen]);
-
   useEffect(() => {
     if (!enabled) {
       setHoveredRect(null);
@@ -406,7 +322,7 @@ export const DevModeInspector: React.FC = () => {
 
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
 
-        // 1. Capture Hover Snapshot immediately
+        // 1. Capture info immediately
         let el = target;
         // Normalize logic same as getElementInfo
         if (el.tagName.toLowerCase() === 'path' || el.tagName.toLowerCase() === 'svg') {
@@ -414,11 +330,10 @@ export const DevModeInspector: React.FC = () => {
             if (parent) el = parent;
         }
         
-        const hoverSnapshot = snapshotComputed(el);
         selectedElRef.current = el;
 
         // 2. Set Data
-        const info = getElementInfo(el, hoverSnapshot);
+        const info = getElementInfo(el);
         setInspectData(info);
         
         // 3. Open Modal
@@ -432,14 +347,13 @@ export const DevModeInspector: React.FC = () => {
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
 
         setNoteCreationPos({ x: e.clientX, y: e.clientY });
-        const hoverSnapshot = snapshotComputed(target); // Dummy snapshot for note creation context
-        const info = getElementInfo(target, hoverSnapshot);
+        const info = getElementInfo(target);
         setInspectData(info);
         setNoteModalOpen(true);
     };
 
     document.addEventListener('pointermove', handlePointerMove, true);
-    document.addEventListener('pointerdown', handlePointerDown, true); // Changed from click to pointerdown
+    document.addEventListener('pointerdown', handlePointerDown, true); 
     document.addEventListener('contextmenu', handleContextMenu, true);
     document.addEventListener('mousedown', (e) => {
          if (!((e.target as HTMLElement).closest('[data-dev-ignore="true"]'))) {
@@ -534,7 +448,7 @@ export const DevModeInspector: React.FC = () => {
   const renderSummaryTab = () => {
       if (!inspectData) return null;
       // Use Hover snapshot for visual summary
-      const styles = inspectData.snapshots.hover || {};
+      const styles = inspectData.styles || {};
       const { name, tagName, id, classes, rect, boxModel, attributes } = inspectData;
       
       return (
@@ -636,7 +550,7 @@ export const DevModeInspector: React.FC = () => {
   const renderBoxModelTab = () => {
       if (!inspectData) return null;
       const { margin: m, border: b, padding: p, content: c } = inspectData.boxModel;
-      const styles = inspectData.snapshots.hover || {};
+      const styles = inspectData.styles || {};
 
       const BoxLayer = ({ name, color, bg, children, values }: any) => (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', background: bg, border: `1px solid ${color}`, borderRadius: 2, padding: 4, position: 'relative', width: '100%', height: '100%', justifyContent: 'center' }}>
