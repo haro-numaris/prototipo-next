@@ -61,8 +61,8 @@ const SupportSessionNew: React.FC = () => {
       priority,
       category,
       description,
-      profileId: 'support_admin_limited',
-      profileName: 'Soporte (Admin limitado)',
+      profileId: 'sys-admin',
+      profileName: 'Administrador',
       accessRules: {
         allowed: ['global'],
         restricted: []

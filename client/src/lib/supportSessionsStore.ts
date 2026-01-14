@@ -89,8 +89,8 @@ const MOCK_SESSIONS: SupportSession[] = [
     priority: 'high',
     category: 'Incidencia',
     description: 'Problema con la sincronización de dispositivos GPS en la flota norte.',
-    profileId: 'support_admin_limited',
-    profileName: 'Soporte (Admin limitado)',
+    profileId: 'sys-admin',
+    profileName: 'Administrador',
     accessRules: {
       allowed: ['Zona Norte', 'Flota Premium'],
       restricted: []
