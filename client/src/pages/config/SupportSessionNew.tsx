@@ -8,6 +8,7 @@ import { INITIAL_DATA } from '../../lib/mockData';
 import { 
   ConfigCard, ConfigSection, FormLabel, ConfigRow, ConfigCol 
 } from '../../components/common/ConfigComponents';
+import { DevWrap } from '../../components/dev/DevWrap';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -103,6 +104,7 @@ const SupportSessionNew: React.FC = () => {
       <div style={{ flex: 1, overflow: 'auto', padding: 24 }}>
         <div style={{ maxWidth: '98%', margin: '0 auto' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <DevWrap name="NewSessionForm" id="sessions.form" file="pages/config/SupportSessionNew.tsx">
             <ConfigCard title="Información del ticket">
               <ConfigSection>
                 <FormLabel label="Asunto" required />
@@ -154,6 +156,7 @@ const SupportSessionNew: React.FC = () => {
                 />
               </ConfigSection>
             </ConfigCard>
+            </DevWrap>
           </div>
         </div>
       </div>

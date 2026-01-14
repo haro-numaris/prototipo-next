@@ -4,6 +4,7 @@ import { PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { useSupportSessionsStore, TicketStatus, TicketPriority } from '../../lib/supportSessionsStore';
+import { DevWrap } from '../../components/dev/DevWrap';
 
 const { Text } = Typography;
 
@@ -189,6 +190,7 @@ const SupportSessionsList: React.FC = () => {
       
       <div style={{ flex: 1, padding: '24px', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         <ModulePanel padding={0}>
+          <DevWrap name="SessionsTable" id="sessions.table" file="pages/config/SupportSessionsList.tsx">
           <Table 
             className="module-table"
             columns={columns}
@@ -196,6 +198,7 @@ const SupportSessionsList: React.FC = () => {
             rowKey="id"
             pagination={false}
           />
+          </DevWrap>
         </ModulePanel>
       </div>
     </div>

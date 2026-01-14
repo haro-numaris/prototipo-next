@@ -8,6 +8,7 @@ import {
   BellOutlined,
 } from '@ant-design/icons';
 import logoImage from '@assets/image_1767136106168.png';
+import { DevWrap } from '../dev/DevWrap';
 
 const { Header, Sider, Content } = Layout;
 
@@ -77,6 +78,7 @@ const MainLayout: React.FC = () => {
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
+      <DevWrap name="MainHeader" id="main.header" file="components/layout/MainLayout.tsx">
       <Header style={{ 
         display: 'flex', 
         alignItems: 'center', 
@@ -130,8 +132,10 @@ const MainLayout: React.FC = () => {
           </div>
         </div>
       </Header>
+      </DevWrap>
       
       <Layout style={{ marginTop: 64 }}>
+        <DevWrap name="MainSidebar" id="main.sidebar" file="components/layout/MainLayout.tsx">
         <Sider 
           width={250} 
           style={{ 
@@ -156,6 +160,7 @@ const MainLayout: React.FC = () => {
             onClick={({ key }) => navigate(key)}
           />
         </Sider>
+        </DevWrap>
         
         <Layout style={{ marginLeft: 250, padding: '0' }}>
           <Content

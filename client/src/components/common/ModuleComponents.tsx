@@ -13,6 +13,7 @@ export interface SidebarItem {
   label: string;
   onClick?: () => void;
   type?: 'item';
+  disabled?: boolean;
 }
 
 export interface SidebarGroup {
@@ -20,6 +21,7 @@ export interface SidebarGroup {
   label: string;
   type: 'group';
   children: SidebarItem[];
+  disabled?: boolean;
 }
 
 export type SidebarEntry = SidebarItem | SidebarGroup;

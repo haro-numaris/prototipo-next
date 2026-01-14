@@ -23,6 +23,7 @@ import OrganizationSettings from '@/pages/config/OrganizationSettings';
 import NotFound from "@/pages/not-found";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "./lib/authContext";
+import { DevModeInspector } from "./components/dev/DevModeInspector";
 
 function App() {
   return (
@@ -53,6 +54,7 @@ function App() {
     >
       <BrowserRouter>
         <AuthProvider>
+          <DevModeInspector />
           <Routes>
             <Route path="/" element={<Navigate to="/usuarios" replace />} />
             

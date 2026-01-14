@@ -4,6 +4,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import TopNavigation from './TopNavigation';
 import { ModuleSidebar, SidebarEntry, SidebarGroup, SidebarItem } from '../common/ModuleComponents';
 import { useAuth } from '../../lib/authContext';
+import { DevWrap } from '../dev/DevWrap';
 
 const { Content } = Layout;
 
@@ -182,11 +183,13 @@ const UsersModuleLayout: React.FC = () => {
       
       <Layout style={{ marginTop: 64 }}>
         {!isFullWidthPage && (
+          <DevWrap name="ModuleSidebar" id="users.sidebar" file="components/layout/UsersModuleLayout.tsx">
           <ModuleSidebar 
             title={sidebarTitle} 
             items={currentSidebarItems} 
             activeKey={currentActiveKey} 
           />
+          </DevWrap>
         )}
         
         <Layout style={{ marginLeft: isFullWidthPage ? 0 : 250, height: 'calc(100vh - 64px)', overflow: 'hidden' }}>

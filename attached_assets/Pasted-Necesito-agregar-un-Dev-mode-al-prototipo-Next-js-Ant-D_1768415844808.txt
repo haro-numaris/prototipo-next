@@ -1,0 +1,60 @@
+Necesito agregar un “Dev mode” al prototipo (Next.js + Ant Design).
+
+OBJETIVO
+- Agregar un botón flotante (FAB) en la esquina inferior derecha con label “Dev mode”.
+- Al abrirlo, debe mostrar un Switch (AntD) para activar/desactivar Dev mode.
+- Cuando Dev mode está ACTIVADO:
+  1) La navegación/clicks normales deben quedar “congelados” (no deben navegar links, no deben abrir menús, no deben ejecutar onClick de botones).
+  2) Al hacer click sobre cualquier componente visible, debe abrirse un Modal (AntD) mostrando:
+     - Nombre del componente (desde un data attribute)
+     - ID lógico / ruta (si existen)
+     - Tag HTML seleccionado
+     - Texto visible corto (si aplica)
+     - Clases aplicadas (className)
+     - Estilos computados (filtrar a los más relevantes: color, backgroundColor, fontSize, fontWeight, lineHeight, padding, margin, border, borderRadius, boxShadow, width, height, display, alignItems, justifyContent)
+     - Bounding box (x, y, width, height)
+  3) Debe resaltarse el elemento seleccionado con un outline visible (overlay) mientras el modal está abierto.
+  4) Debe permitir “Copiar” (botón) el JSON de la info al portapapeles.
+- Cuando Dev mode está DESACTIVADO:
+  - Todo vuelve a comportamiento normal.
+
+ARQUITECTURA / IMPLEMENTACIÓN
+1) Crear un componente global `DevModeInspector` montado en el layout principal (App Layout).
+2) Mantener estado global (useState) `devModeEnabled`.
+3) Cuando devModeEnabled=true:
+   - Agregar listeners en `document` usando capture phase:
+     - `click`, `mousedown`, `mouseup`, `pointerdown`
+   - En esos handlers hacer `e.preventDefault()` y `e.stopPropagation()` para bloquear acciones normales.
+   - Encontrar el target real usando `const el = e.target as HTMLElement`.
+   - Buscar el elemento “inspectable” más cercano: `el.closest('[data-dev-name]')` y usar ese como seleccionado; si no existe, usar el elemento clickeado.
+4) Instrumentación:
+   - Crear un wrapper helper `DevWrap` para envolver secciones/componentes clave y asignar:
+     - `data-dev-name="UsersTable"`
+     - `data-dev-id="users.table"`
+     - `data-dev-file="modules/users/UsersTable.tsx"` (string)
+   - Reemplazar contenedores principales (pages, cards, tables, sidebars) para que tengan estos data attributes.
+   - No instrumentar cada AntD interno; basta con wrappers a nivel de módulo/sección.
+5) Modal:
+   - AntD Modal con Tabs:
+     - “Resumen” (nombre, id, file, tag, text)
+     - “Styles” (lista key/value)
+     - “Layout” (rect)
+     - “Raw JSON” (pre)
+   - Botón “Copiar JSON”.
+6) Highlight:
+   - Renderizar un overlay absolute/fixed usando rect del elemento seleccionado con outline azul y background transparente.
+   - Debe actualizarse al seleccionar otro elemento.
+7) UX:
+   - El FAB debe permanecer visible siempre.
+   - Cuando Dev mode está ON, mostrar un pequeño Tag “Dev mode ON” cerca del FAB.
+
+REQUISITOS
+- Todo en español.
+- No romper navegación normal cuando Dev mode está OFF.
+- Código limpio y reutilizable.
+
+ENTREGABLE
+- `DevModeInspector.tsx`
+- `DevWrap.tsx` helper
+- Integración en el layout (App)
+- Instrumentar al menos: sidebar, header, tabla/lista, card de resumen, formulario principal de una pantalla.

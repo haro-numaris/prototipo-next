@@ -15,6 +15,7 @@ import { useSupportSessionsStore, TicketStatus, TicketPriority } from '../../lib
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
 import { INITIAL_DATA } from '../../lib/mockData';
 import { useAuth } from '../../lib/authContext';
+import { DevWrap } from '../../components/dev/DevWrap';
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -353,6 +354,7 @@ const SupportSessionDetail: React.FC = () => {
 
       <div style={{ flex: 1, padding: 24, overflowY: 'auto' }}>
         {/* Ticket Summary */}
+        <DevWrap name="TicketSummaryCard" id="ticket.summary" file="pages/config/SupportSessionDetail.tsx">
         <Card title="Resumen del ticket" style={{ marginBottom: 24 }} size="small">
           <Row gutter={[24, 16]}>
             <Col span={8}>
@@ -418,8 +420,10 @@ const SupportSessionDetail: React.FC = () => {
             </Col>
           </Row>
         </Card>
+        </DevWrap>
 
         {/* Content Tabs */}
+        <DevWrap name="TicketTabs" id="ticket.tabs" file="pages/config/SupportSessionDetail.tsx">
         <div style={{ background: '#fff', borderRadius: 8, overflow: 'hidden', border: '1px solid #f0f0f0', display: 'flex', flexDirection: 'column', height: '600px' }}>
           <div style={{ padding: '8px 16px', borderBottom: '1px solid #f0f0f0' }}>
             <Segmented
@@ -528,6 +532,7 @@ const SupportSessionDetail: React.FC = () => {
             )}
           </div>
         </div>
+        </DevWrap>
       </div>
 
       {/* Modals */}
