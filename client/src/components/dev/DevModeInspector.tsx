@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FloatButton, Modal, Tabs, Typography, Button, Descriptions, Tag, Space, message, Card, Alert, Input, Tooltip } from 'antd';
-import { CopyOutlined, BugOutlined, CloseOutlined, PushpinOutlined, PushpinFilled, DeleteOutlined, ExpandAltOutlined, ShrinkOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons';
+import { FloatButton, Modal, Tabs, Typography, Button, Descriptions, Tag, Space, message, Card, Alert, Input, Tooltip, Popover } from 'antd';
+import { CopyOutlined, BugOutlined, CloseOutlined, PushpinOutlined, PushpinFilled, DeleteOutlined, ExpandAltOutlined, ShrinkOutlined, EyeOutlined, PlusOutlined, FileTextOutlined } from '@ant-design/icons';
 
 const { Text, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -27,13 +27,14 @@ interface InspectData {
 interface DevNote {
   id: string;
   targetSelector?: string;
+  devName?: string;
   nodeRefId?: string; // To try to re-attach to the specific element instance
-  title?: string;
+  title?: string; // Kept for legacy compatibility or if we re-add it
   text: string;
   timestamp: number;
   pinned: boolean;
   minimized: boolean;
-  position?: { x: number; y: number }; // Relative to viewport if unpinned? Or just list them.
+  position: { x: number; y: number }; // Absolute position in viewport
 }
 
 export const DevModeInspector: React.FC = () => {
@@ -41,7 +42,6 @@ export const DevModeInspector: React.FC = () => {
   const [inspectData, setInspectData] = useState<InspectData | null>(null);
   
   // UI States
-  const [actionModalOpen, setActionModalOpen] = useState(false);
   const [stylesModalOpen, setStylesModalOpen] = useState(false);
   const [noteModalOpen, setNoteModalOpen] = useState(false);
   const [notes, setNotes] = useState<DevNote[]>([]);
@@ -49,11 +49,10 @@ export const DevModeInspector: React.FC = () => {
   // Selection State
   const [hoveredRect, setHoveredRect] = useState<DOMRect | null>(null);
   const [hoveredEl, setHoveredEl] = useState<HTMLElement | null>(null);
-  const [selectedEl, setSelectedEl] = useState<HTMLElement | null>(null); // Snapshot for modal
+  const [noteCreationPos, setNoteCreationPos] = useState<{x: number, y: number} | null>(null);
 
   // Note creation state
   const [newNoteText, setNewNoteText] = useState('');
-  const [newNoteTitle, setNewNoteTitle] = useState('');
 
   // Styles to extract
   const RELEVANT_STYLES = [
@@ -75,10 +74,6 @@ export const DevModeInspector: React.FC = () => {
         const parent = target.closest('button, a, [role="button"], .ant-btn, .ant-menu-item, [data-dev-name]') as HTMLElement;
         if (parent) target = parent;
     }
-    
-    // Attempt to find closest named component if the current one isn't meaningful
-    // But we also want to allow inspecting raw elements if they are structural (divs with layout)
-    // Preference: data-dev-name > significant tag > raw
     
     // Assign stable ID if missing
     let devId = target.getAttribute('data-dev-id') || target.dataset.__devAutoId;
@@ -156,6 +151,11 @@ export const DevModeInspector: React.FC = () => {
     const handlePointerMove = (e: Event) => {
         const target = e.target as HTMLElement;
         if (target.closest('[data-dev-ignore="true"]')) {
+            // Do not clear hover state immediately if moving over dev UI, 
+            // keeps overlay stable while checking tooltips etc?
+            // Actually spec says "hide overlays" if exiting. 
+            // But if I hover a dev note, I shouldn't inspect the dev note.
+            // Let's clear hover to avoid confusion.
             setHoveredRect(null);
             setHoveredEl(null);
             return;
@@ -166,6 +166,12 @@ export const DevModeInspector: React.FC = () => {
 
         // Smart selection logic
         let el = target;
+        // SVG Fix again here just in case pointer events hit path directly
+        if (el.tagName.toLowerCase() === 'path' || el.tagName.toLowerCase() === 'svg') {
+           const parent = el.closest('button, a, [role="button"], .ant-btn, .ant-menu-item, [data-dev-name]') as HTMLElement;
+           if (parent) el = parent;
+        }
+
         // Skip purely layout wrappers if they have 0 size (sometimes happens)
         const rect = el.getBoundingClientRect();
         if (rect.width === 0 && rect.height === 0) return;
@@ -174,25 +180,45 @@ export const DevModeInspector: React.FC = () => {
         setHoveredRect(rect);
     };
 
-    const handleClick = (e: Event) => {
+    const handleClick = (e: MouseEvent) => {
         const target = e.target as HTMLElement;
         if (target.closest('[data-dev-ignore="true"]')) return;
 
         e.preventDefault();
         e.stopPropagation();
-        e.stopImmediatePropagation(); // Kill other listeners
+        e.stopImmediatePropagation();
 
         if (hoveredEl) {
             const info = getElementInfo(hoveredEl);
             setInspectData(info);
-            setSelectedEl(hoveredEl);
-            setActionModalOpen(true);
+            setStylesModalOpen(true);
+        }
+    };
+
+    const handleContextMenu = (e: MouseEvent) => {
+        const target = e.target as HTMLElement;
+        if (target.closest('[data-dev-ignore="true"]')) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+
+        // Store click position
+        const x = e.clientX;
+        const y = e.clientY;
+        setNoteCreationPos({ x, y });
+
+        if (hoveredEl) {
+            const info = getElementInfo(hoveredEl);
+            setInspectData(info);
+            setNoteModalOpen(true);
         }
     };
 
     // Use capture to beat React
     document.addEventListener('pointermove', handlePointerMove, true);
     document.addEventListener('click', handleClick, true);
+    document.addEventListener('contextmenu', handleContextMenu, true);
     document.addEventListener('mousedown', (e) => {
          if (!((e.target as HTMLElement).closest('[data-dev-ignore="true"]'))) {
              e.preventDefault(); e.stopPropagation();
@@ -202,6 +228,7 @@ export const DevModeInspector: React.FC = () => {
     return () => {
         document.removeEventListener('pointermove', handlePointerMove, true);
         document.removeEventListener('click', handleClick, true);
+        document.removeEventListener('contextmenu', handleContextMenu, true);
         document.removeEventListener('mousedown', () => {}, true);
     };
   }, [enabled, hoveredEl]);
@@ -209,24 +236,25 @@ export const DevModeInspector: React.FC = () => {
   // --- Note Actions ---
   
   const addNote = () => {
-      if (!inspectData) return;
+      if (!inspectData || !noteCreationPos) return;
       
       const note: DevNote = {
           id: Date.now().toString(),
           text: newNoteText,
-          title: newNoteTitle,
           timestamp: Date.now(),
           pinned: true,
-          minimized: false,
+          minimized: true, // Default minimized as per circle request? Spec says "Note minimizada = círculo". Let's start minimized.
           nodeRefId: inspectData.nodeRefId,
-          targetSelector: `${inspectData.tagName}${inspectData.id ? `#${inspectData.id}` : ''}`
+          targetSelector: `${inspectData.tagName}${inspectData.id ? `#${inspectData.id}` : ''}`,
+          devName: inspectData.name || inspectData.tagName,
+          position: noteCreationPos
       };
       
       setNotes(prev => [...prev, note]);
       setNoteModalOpen(false);
       setNewNoteText('');
-      setNewNoteTitle('');
-      message.success('Nota agregada');
+      setNoteCreationPos(null);
+      message.success('Nota creada');
   };
 
   const deleteNote = (id: string) => {
@@ -260,8 +288,6 @@ export const DevModeInspector: React.FC = () => {
       const bb = p(computed.borderBottomWidth);
       const bl = p(computed.borderLeftWidth);
 
-      // Base rect is the border-box (usually).
-      // Margin box is outside
       const rect = hoveredRect;
 
       const styles: React.CSSProperties = {
@@ -272,27 +298,7 @@ export const DevModeInspector: React.FC = () => {
 
       return (
           <>
-             {/* Margin Overlay (Orange) */}
-             <div style={{
-                 ...styles,
-                 top: rect.top - mt,
-                 left: rect.left - ml,
-                 width: rect.width + ml + mr,
-                 height: rect.height + mt + mb,
-                 backgroundColor: 'rgba(255, 128, 0, 0.3)',
-                 clipPath: `polygon(
-                    0% 0%, 0% 100%, 
-                    ${ml}px 100%, ${ml}px ${mt}px, 
-                    ${rect.width + ml}px ${mt}px, ${rect.width + ml}px ${rect.height + mt}px,
-                    ${ml}px ${rect.height + mt}px, ${ml}px 100%,
-                    100% 100%, 100% 0%
-                 )`
-                 // Simplified clip path approach is hard for margins. 
-                 // Easier approach: render margin as the base, and lay border/padding on top to cover it? 
-                 // Or just 4 divs for margins. Let's do 1 big div behind everything.
-             }} />
-             
-             {/* Margin Box (Visual Only - simpler approach) */}
+             {/* Margin Box (Visual) */}
              <div style={{
                  ...styles,
                  top: rect.top - mt,
@@ -300,11 +306,11 @@ export const DevModeInspector: React.FC = () => {
                  width: rect.width + ml + mr,
                  height: rect.height + mt + mb,
                  border: '1px dashed #f57c00',
-                 backgroundColor: 'rgba(245, 124, 0, 0.1)',
+                 backgroundColor: 'rgba(245, 124, 0, 0.15)',
                  zIndex: 99980
              }} />
 
-             {/* Border Box (Yellow) */}
+             {/* Border Box */}
              <div style={{
                  ...styles,
                  top: rect.top,
@@ -318,7 +324,7 @@ export const DevModeInspector: React.FC = () => {
                  zIndex: 99981
              }} />
 
-             {/* Padding Box (Green) */}
+             {/* Padding Box */}
              <div style={{
                  ...styles,
                  top: rect.top + bt,
@@ -332,7 +338,7 @@ export const DevModeInspector: React.FC = () => {
                  zIndex: 99982
              }} />
              
-             {/* Content Box (Blue) */}
+             {/* Content Box */}
              <div style={{
                  ...styles,
                  top: rect.top + bt + pt,
@@ -360,8 +366,8 @@ export const DevModeInspector: React.FC = () => {
              }}>
                  <Space split={<span style={{opacity: 0.3}}>|</span>}>
                     <span>{Math.round(rect.width)} x {Math.round(rect.height)}</span>
-                    <span style={{color: '#ffb74d'}}>m: {mt}</span>
-                    <span style={{color: '#81c784'}}>p: {pt}</span>
+                    <span style={{color: '#ffb74d'}}>m: {mt} {mr} {mb} {ml}</span>
+                    <span style={{color: '#81c784'}}>p: {pt} {pr} {pb} {pl}</span>
                     {computed.gap !== 'normal' && computed.gap !== '0px' && <span style={{color: '#fff'}}>gap: {computed.gap}</span>}
                  </Space>
              </div>
@@ -371,7 +377,7 @@ export const DevModeInspector: React.FC = () => {
 
   return (
     <div className="dev-mode-system" data-dev-ignore="true">
-      {/* 1) Toggle Button (Pill) - Always Visible */}
+      {/* 1) Toggle Button */}
       <div 
         style={{ 
           position: 'fixed', 
@@ -406,38 +412,7 @@ export const DevModeInspector: React.FC = () => {
       {/* 2) Overlays */}
       {renderBoxModelOverlays()}
 
-      {/* 3) Action Modal */}
-      <Modal
-        title="Acciones de Inspección"
-        open={actionModalOpen}
-        onCancel={() => setActionModalOpen(false)}
-        footer={null}
-        width={400}
-        data-dev-ignore="true"
-        zIndex={100001}
-        centered
-      >
-        <Space direction="vertical" style={{ width: '100%' }}>
-            <div style={{ padding: '8px 0' }}>
-                <Text type="secondary">Elemento:</Text>
-                <div><Tag color="magenta">{inspectData?.tagName}</Tag> {inspectData?.name && <Tag color="blue">{inspectData.name}</Tag>}</div>
-            </div>
-            <Button block type="primary" icon={<EyeOutlined />} onClick={() => {
-                setActionModalOpen(false);
-                setStylesModalOpen(true);
-            }}>
-                Ver Estilos y Detalles
-            </Button>
-            <Button block icon={<PushpinOutlined />} onClick={() => {
-                setActionModalOpen(false);
-                setNoteModalOpen(true);
-            }}>
-                Dejar una Nota
-            </Button>
-        </Space>
-      </Modal>
-
-      {/* 4) Styles Modal (Original Inspector) */}
+      {/* 3) Styles Modal (Original Inspector) */}
       <Modal
         title={
           <Space>
@@ -515,7 +490,7 @@ export const DevModeInspector: React.FC = () => {
         </div>
       </Modal>
 
-      {/* 5) Add Note Modal */}
+      {/* 4) Add Note Modal */}
       <Modal
         title="Nueva Nota"
         open={noteModalOpen}
@@ -524,61 +499,123 @@ export const DevModeInspector: React.FC = () => {
         data-dev-ignore="true"
         zIndex={100002}
         centered
+        destroyOnClose
       >
         <Space direction="vertical" style={{ width: '100%' }}>
-            {/* <Input placeholder="Título (opcional)" value={newNoteTitle} onChange={e => setNewNoteTitle(e.target.value)} /> */}
             <TextArea 
                 placeholder="Escribe tu observación aquí..." 
                 rows={4} 
                 value={newNoteText} 
-                onChange={e => setNewNoteText(e.target.value)} 
+                onChange={e => setNewNoteText(e.target.value)}
+                autoFocus 
             />
-            <Alert type="info" message="Esta nota quedará anclada visiblemente mientras el modo Dev esté activo." showIcon />
+            <Alert type="info" message="Esta nota quedará anclada en la posición del click." showIcon />
         </Space>
       </Modal>
 
-      {/* 6) Persistent Notes Layer */}
-      {enabled && notes.map((note, index) => (
-          <div
-            key={note.id}
-            data-dev-ignore="true"
-            style={{
-                position: 'fixed',
-                left: 24,
-                bottom: 100 + (index * (note.minimized ? 50 : 160)),
-                zIndex: 100000,
-                width: 250,
-                transition: 'all 0.3s ease'
-            }}
-          >
-             <Card 
-                size="small" 
-                title={
-                    <Space>
-                        <PushpinFilled style={{ color: '#1890ff' }} />
-                        <Text ellipsis style={{ maxWidth: 120 }}>{note.title || 'Nota'}</Text>
-                    </Space>
-                }
-                extra={
-                    <Space size="small">
-                        <Button type="text" size="small" icon={note.minimized ? <ExpandAltOutlined /> : <ShrinkOutlined />} onClick={() => toggleMinimize(note.id)} />
-                        <Button type="text" size="small" icon={<DeleteOutlined />} onClick={() => deleteNote(note.id)} danger />
-                    </Space>
-                }
-                style={{ 
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.15)', 
-                    opacity: 0.95,
-                    border: '1px solid #1890ff'
+      {/* 5) Persistent Notes Layer */}
+      {enabled && notes.map((note) => {
+          // Adjust position to stay in viewport roughly
+          const safeX = Math.min(Math.max(note.position.x, 20), window.innerWidth - (note.minimized ? 60 : 300));
+          const safeY = Math.min(Math.max(note.position.y, 20), window.innerHeight - (note.minimized ? 60 : 200));
+
+          if (note.minimized) {
+              return (
+                  <Popover
+                    key={note.id}
+                    content={
+                        <div style={{ maxWidth: 200 }}>
+                            <Text strong>{note.devName}</Text>
+                            <Paragraph ellipsis={{ rows: 2 }} style={{ margin: '8px 0', fontSize: 12 }}>{note.text}</Paragraph>
+                            <Space size="small" style={{ width: '100%', justifyContent: 'space-between' }}>
+                                <Button size="small" type="link" onClick={() => toggleMinimize(note.id)}>Expandir</Button>
+                                <Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => deleteNote(note.id)} />
+                            </Space>
+                        </div>
+                    }
+                    title="Nota Rápida"
+                    trigger="hover"
+                    overlayStyle={{ zIndex: 100005 }}
+                  >
+                      <div
+                        data-dev-ignore="true"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            toggleMinimize(note.id);
+                        }}
+                        style={{
+                            position: 'fixed',
+                            left: safeX,
+                            top: safeY,
+                            width: 44,
+                            height: 44,
+                            borderRadius: '50%',
+                            backgroundColor: '#fa8c16',
+                            color: 'white',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+                            cursor: 'pointer',
+                            zIndex: 100000,
+                            border: '2px solid white',
+                            transform: 'translate(-50%, -50%)' // Center on click point
+                        }}
+                      >
+                          <FileTextOutlined style={{ fontSize: 20 }} />
+                      </div>
+                  </Popover>
+              );
+          }
+
+          return (
+            <div
+                key={note.id}
+                data-dev-ignore="true"
+                style={{
+                    position: 'fixed',
+                    left: safeX,
+                    top: safeY,
+                    zIndex: 100000,
+                    width: 280,
+                    transition: 'all 0.2s ease',
+                    // Note is anchored top-left to click point usually, but let's shift slightly so cursor isn't covering it
+                    transform: 'translate(10px, 10px)'
                 }}
-                bodyStyle={{ display: note.minimized ? 'none' : 'block', padding: 12 }}
-             >
-                 <Paragraph style={{ margin: 0, fontSize: 12 }}>{note.text}</Paragraph>
-                 <div style={{ marginTop: 8, fontSize: 10, color: '#999' }}>
-                    Ref: {note.targetSelector || 'Global'}
-                 </div>
-             </Card>
-          </div>
-      ))}
+            >
+                <Card 
+                    size="small" 
+                    title={
+                        <Space>
+                            <PushpinFilled style={{ color: '#fa8c16' }} />
+                            <Text ellipsis style={{ maxWidth: 120, fontSize: 12 }}>{note.devName || 'Nota'}</Text>
+                        </Space>
+                    }
+                    extra={
+                        <Space size={4}>
+                            <Button type="text" size="small" icon={<ShrinkOutlined />} onClick={() => toggleMinimize(note.id)} />
+                            <Button type="text" size="small" icon={<DeleteOutlined />} onClick={() => deleteNote(note.id)} danger />
+                        </Space>
+                    }
+                    style={{ 
+                        boxShadow: '0 8px 24px rgba(0,0,0,0.2)', 
+                        border: '1px solid #fa8c16',
+                        backgroundColor: '#fff'
+                    }}
+                    bodyStyle={{ padding: 12 }}
+                    hoverable
+                    onMouseEnter={() => {
+                        // Highlight associated element if needed?
+                    }}
+                >
+                    <Paragraph style={{ margin: 0, fontSize: 13, whiteSpace: 'pre-wrap' }}>{note.text}</Paragraph>
+                    <div style={{ marginTop: 8, fontSize: 10, color: '#999', borderTop: '1px solid #eee', paddingTop: 4 }}>
+                        Selector: {note.targetSelector || 'Global'}
+                    </div>
+                </Card>
+            </div>
+          );
+      })}
 
     </div>
   );

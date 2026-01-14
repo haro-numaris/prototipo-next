@@ -1,0 +1,91 @@
+Actualiza el Dev mode (inspector) con estos cambios de interacción:
+
+INTERACCIÓN
+1) Dev mode OFF: comportamiento normal (navegación y clicks sin cambios).
+2) Dev mode ON:
+   - Click izquierdo (primary click): inspeccionar el elemento clickeado y abrir modal “Inspector de Componentes” (estilos/layout/json).
+   - Click derecho (contextmenu): crear una NOTA flotante anclada en el punto exacto del click derecho (coordenadas del viewport).
+   - Bloquear cualquier acción normal del UI (preventDefault + stopPropagation + stopImmediatePropagation) en ambos clicks.
+   - Debe deshabilitarse el menú nativo del navegador en contextmenu cuando Dev mode está activo.
+
+CRÍTICO: SELECCIÓN CORRECTA DEL ELEMENTO (FIX DEL BUG)
+- El target debe ser el elemento real bajo el cursor:
+  const raw = e.target as HTMLElement
+  const el = (raw.closest('[data-dev-name]') as HTMLElement) || raw
+- Ignorar elementos del propio Dev Mode (FAB, overlays, modals, notas) usando data-dev-ignore="true".
+- Si raw es SVG/PATH/ICON, subir al contenedor clickeable más cercano:
+  closest('button,a,[role="button"],.ant-btn,.ant-menu-item,[data-dev-name]') || raw
+- Evitar seleccionar html/body/root; si el rect es demasiado grande o 0, ajustar al hijo más razonable.
+- Recalcular computed styles cada selección, sin cache global:
+  const cs = window.getComputedStyle(el)
+
+HOVER OVERLAY (SPACING)
+Cuando Dev mode ON:
+- Al hacer hover/pointermove mostrar overlays de box-model para el elemento bajo el cursor:
+  margin (naranja), padding (azul), borde (línea), content (borde).
+- Tooltip flotante con:
+  margin (t/r/b/l), padding (t/r/b/l), y gap/rowGap/columnGap si display flex/grid.
+- Overlays deben ser fixed, pointer-events:none, z-index alto y NO interceptar clicks.
+- Al salir del hover o apagar Dev mode, se ocultan.
+
+NOTAS FLOTANTES (CLICK DERECHO)
+Al hacer click derecho sobre un elemento:
+1) Captura coordenadas:
+   const x = e.clientX
+   const y = e.clientY
+2) Detecta el elemento asociado (con la lógica de selección anterior) y guarda una referencia:
+   - devId estable (data-dev-id o dataset.__devAutoId generado)
+   - devName (data-dev-name o fallback tag/class)
+   - opcional: selector de respaldo (tag + primeras clases)
+3) Abre un modal pequeño “Nueva nota” con:
+   - Campo de texto obligatorio (textarea)
+   - Botones: Guardar / Cancelar
+4) Al guardar, crear una nota flotante anclada EXACTAMENTE en {x,y} (posición fixed).
+   - La nota tiene 2 estados: expandida y minimizada.
+
+UI DE NOTA (MINIMIZADA)
+- Estado minimizado: círculo naranja (40–44px) con icono de nota.
+- El círculo se posiciona en el mismo punto del click derecho.
+- Al pasar el mouse (hover) sobre el círculo:
+  - mostrar popover/tooltip con:
+    - devName del elemento asociado
+    - texto de la nota (2–3 líneas)
+    - actions: Expandir, Eliminar
+- Al hacer click sobre el círculo:
+  - alternar expandida/minimizada.
+
+UI DE NOTA (EXPANDIDA)
+- Card flotante pequeña (ej. 280–340px) cerca del punto, con flecha o pequeña sombra.
+- Contenido:
+  - Header: “Nota” + devName + botón minimizar (—) + botón eliminar (🗑)
+  - Body: texto completo
+  - Footer opcional: “Resaltar elemento” (cuando se pase hover sobre la nota)
+- Mantenerla dentro del viewport:
+  - si x/y está cerca de bordes, reposicionar card expandida para que no se salga.
+
+RELACIÓN NOTA ↔ ELEMENTO
+- Al hacer hover sobre una nota (minimizada o expandida):
+  - resaltar (outline) el elemento asociado (si existe) usando un overlay/outline temporal.
+- Si el elemento ya no existe (cambio de ruta/rerender):
+  - mostrar en el tooltip/card: “Elemento no encontrado (posible cambio de pantalla)”
+  - conservar la nota de todos modos.
+
+PERSISTENCIA EN SESIÓN
+- Las notas deben permanecer visibles mientras Dev mode esté activo, aunque cambie la ruta dentro del prototipo (estado en Context/Layout).
+- No hace falta localStorage, solo persistencia en memoria hasta recargar.
+- Al apagar Dev mode:
+  - ocultar overlays y tooltip
+  - ocultar notas y modals
+  - al volver a activar Dev mode en la misma sesión, las notas vuelven a aparecer (si no recargué).
+
+PROTECCIÓN CONTRA AUTO-INSPECCIÓN
+- TODO lo del Dev Mode (FAB, overlays, modals, notas) debe tener data-dev-ignore="true"
+- El selector debe ignorar cualquier target dentro de [data-dev-ignore="true"].
+
+ENTREGABLES
+- Click izquierdo = inspector correcto por elemento
+- Click derecho = modal nueva nota + nota anclada a coordenadas
+- Nota minimizada = círculo naranja con icono + hover preview
+- Hover overlay de spacing funcionando (margin/padding/gap)
+- Arreglar bug de “mismo estilo para todo” definitivamente
+- No alterar UI de la app fuera del Dev Mode
