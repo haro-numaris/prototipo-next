@@ -353,8 +353,21 @@ export const DevModeInspector: React.FC = () => {
 
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
 
+        // Coordinates
         setNoteCreationPos({ x: e.clientX, y: e.clientY });
-        const info = getElementInfo(target);
+
+        // Normalize target for note context
+        let el = target;
+        // Prefer element with data-dev-id, otherwise use closest useful element
+        const devIdEl = el.closest('[data-dev-id]') as HTMLElement;
+        if (devIdEl) {
+            el = devIdEl;
+        } else {
+             const parent = el.closest('button, a, [role="button"], .ant-btn, .ant-menu-item, [data-dev-name]') as HTMLElement;
+             if (parent) el = parent;
+        }
+
+        const info = getElementInfo(el);
         setInspectData(info);
         setNoteModalOpen(true);
     };

@@ -1,0 +1,69 @@
+Objetivo: En Dev Mode ON, el click derecho sobre cualquier elemento debe abrir el flujo “Crear nota” y anclarla al punto exacto. En Dev Mode OFF, el click derecho debe comportarse normal (menú del navegador).
+
+Cambios requeridos
+
+Registrar listener de contextmenu solo cuando Dev Mode esté ON
+
+Debe ser global: document.addEventListener("contextmenu", handler, true)
+
+Usar capture: true para asegurar que se dispare incluso si el componente intercepta el evento.
+
+Dentro del handler de contextmenu:
+
+Si devModeEnabled es false: return sin tocar nada (NO preventDefault, NO stopPropagation)
+
+Si devModeEnabled es true:
+
+e.preventDefault() (para que NO salga el menú del navegador)
+
+e.stopPropagation()
+
+Obtener el elemento target correcto:
+
+const el = e.target as HTMLElement;
+
+Normalizar al elemento “inspeccionable”: subir al primer padre con data-dev-id o al más cercano con selector útil:
+
+el.closest("[data-dev-id]") ?? el
+
+Guardar el “ancla” de la nota con coordenadas absolutas:
+
+clientX/clientY y también pageX/pageY (por scroll)
+
+Abrir modal/inline editor de nota (Nombre + texto)
+
+Crear nota minimizada en círculo naranja en esa coordenada.
+
+No romper el click izquierdo (inspector)
+
+El handler de click debe existir solo en Dev Mode ON.
+
+Debe ignorar clicks dentro del propio UI de devtools (modal, toggle, notas) usando un guard:
+
+if ((e.target as HTMLElement).closest("[data-devtools-root]")) return;
+
+Cleanup correcto sin eliminar la funcionalidad
+
+En el useEffect que depende de devModeEnabled, asegurarse que:
+
+se agrega contextmenu cuando ON
+
+se remueve contextmenu cuando OFF
+
+Importante: el cleanup debe remover EXACTAMENTE el mismo handler (misma referencia) y el mismo capture=true.
+
+Prueba de aceptación
+
+Dev Mode ON: click derecho → abre “Crear nota” siempre.
+
+Dev Mode OFF: click derecho → abre menú normal del navegador.
+
+Dev Mode ON: click izquierdo → abre inspector.
+
+Al apagar Dev Mode, navegación y contextmenu vuelven normal.
+
+Pistas de bug comunes (corregirlas)
+
+No usar funciones inline en addEventListener si luego intentas removerlas; define handlers como const onContextMenu = (...) => {} dentro del effect.
+
+Asegurar que removeEventListener("contextmenu", onContextMenu, true) use true también.
