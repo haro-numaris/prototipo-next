@@ -36,6 +36,13 @@ export const PERSONAS: Record<string, CurrentUser> = {
     profileId: 'sys-operator',
     isAdmin: false,
     permissions: { users: { edit: false, assign_admin: false } }
+  },
+  support_agent: {
+    id: 'temp-support-1',
+    name: 'Agente Numaris (Temporal)',
+    profileId: 'support_admin_limited',
+    isAdmin: false,
+    permissions: { users: { edit: false, assign_admin: false } }
   }
 };
 

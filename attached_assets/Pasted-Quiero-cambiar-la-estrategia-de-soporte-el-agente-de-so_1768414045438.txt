@@ -1,0 +1,93 @@
+Quiero cambiar la estrategia de soporte: el agente de soporte ya no solicitará permisos de edición dentro del ticket. Sin embargo, NO debe ser el perfil Administrador completo; debe existir un perfil system “Soporte (Admin limitado)” que permita actuar en módulos operativos para diagnóstico, pero bloquee secciones críticas (usuarios/perfiles/permisos/seguridad/cuenta).
+
+OBJETIVO
+- Al crear un Ticket de soporte, se genera automáticamente un “usuario temporal de soporte” (no visible como usuario normal, o marcado como temporal).
+- Ese usuario temporal se vincula al ticket y entra con el perfil system: `support_admin_limited`.
+- Ya no existe el flujo de “solicitar permisos para editar”; el agente puede actuar desde el inicio, pero todo debe quedar registrado.
+- Todo cambio realizado por el usuario de soporte debe registrarse en el ticket (pestaña Cambios) y en un log de actividad (pestaña Actividad).
+
+REGLAS DEL PERFIL “Soporte (Admin limitado)”
+1) Puede leer y editar módulos operativos (según matriz definida en el prototipo):
+   - Unidades, Dispositivos, Reglas, Zonas, Eventos, Reportes, etc. (lo necesario)
+2) Debe NO poder acceder o modificar:
+   - Usuarios
+   - Perfiles / Roles
+   - Control de acceso / alcance
+   - Seguridad (2FA, IPs permitidas, ubicación segura, OTP/Auth)
+   - Cuenta / facturación / organización (si existe)
+3) Debe poder ver el ticket y publicar en conversación.
+4) Debe expirar automáticamente cuando el ticket se cierra o por fecha/hora configurada.
+
+UI/UX
+A) Ticket detalle:
+- Header del ticket debe mostrar:
+  - Título (motivo resumido)
+  - ID (INC-001)
+  - Estado (Abierto/En progreso/Cerrado/Expirado)
+  - Prioridad (si existe)
+  - “Atendida por” (Agente Numaris #X) o “Sin asignar”
+  - “Creada por”
+  - “Expira” (si aplica)
+- Mostrar una banda informativa:
+  - “Acceso de soporte: Activo (Soporte – Admin limitado)” con icono
+  - Si expira o ticket cerrado: “Acceso de soporte: Inactivo”
+
+B) Listado de tickets:
+- Mantener columnas esenciales:
+  - Ticket, Motivo, Estado, Creada por, Atendida por, Expira
+- Estado con Tag de color y ordenable.
+
+C) Pestañas del ticket:
+- Resumen (metadatos)
+- Conversación (chat)
+- Actividad (timeline de eventos: creado, asignado, cambiado estado, comentario)
+- Cambios (tabla de cambios: módulo, acción, registro afectado, antes/después, timestamp)
+
+IMPLEMENTACIÓN (PROTOTIPO / MOCK)
+1) Modelos:
+- Agregar `profiles` con uno system:
+  - key: "support_admin_limited"
+  - name: "Soporte (Admin limitado)"
+  - type: "system"
+  - permissions: permitir edición solo en módulos operativos y lectura en lo demás
+- Tickets:
+  - id, code, category, description, status, priority, createdBy, assignedTo (opcional), expiresAt
+  - supportUserId (usuario temporal vinculado)
+- Users:
+  - campo `isTemporary`, `temporaryReason: "support_ticket"`, `expiresAt`, `linkedTicketId`
+
+2) Crear ticket:
+- En “Nuevo ticket de soporte”, al crear:
+  - Crear ticket (status: “Solicitado” o “Abierto”)
+  - Crear usuario temporal soporte:
+    - email no requerido (mock)
+    - name: “Agente Numaris (Temporal)”
+    - profileKey = "support_admin_limited"
+    - expiresAt = ticket.expiresAt (si se define) o +24h default
+    - linkedTicketId = ticket.id
+  - Vincular supportUserId al ticket
+
+3) Seguridad de navegación (simple guard):
+- Si currentUser.profileKey === "support_admin_limited":
+  - Ocultar/Deshabilitar menú lateral “Usuarios y permisos”, “Seguridad”, “Cuenta”
+  - Si intenta navegar por URL directa, mostrar página 403/“No autorizado”
+
+4) Auditoría de cambios:
+- Crea un helper `logTicketChange(ticketId, change)` que guarde en un store mock:
+  - { ticketId, actorUserId, actorName, module, action, entity, entityId, before, after, timestamp }
+- Cada acción “CRUD” de los módulos operativos (aunque sean mocks) debe llamar a `logTicketChange`.
+- “Cambios” tab lista estos eventos en tabla AntD con filtros por módulo y búsqueda.
+
+5) Cierre de ticket:
+- Botón “Cerrar ticket”:
+  - Cambia status a “Cerrado”
+  - Inhabilita el usuario temporal soporte (expiresAt=now, active=false)
+  - Pide encuesta: “¿Se resolvió satisfactoriamente?” (Sí/No + comentario opcional)
+  - Registra actividad “Ticket cerrado” + “Acceso de soporte desactivado”
+
+ENTREGABLE
+- Implementar perfil system support_admin_limited
+- Crear flujo de ticket que genera usuario temporal soporte con ese perfil
+- Guard de navegación + ocultar secciones sensibles
+- Tabs: Conversación/Actividad/Cambios funcionando con datos mock
+- Mantener estilo Ant Design y textos en español

@@ -3,14 +3,19 @@ import { Layout } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import TopNavigation from './TopNavigation';
 import { ModuleSidebar, SidebarEntry, SidebarGroup, SidebarItem } from '../common/ModuleComponents';
+import { useAuth } from '../../lib/authContext';
 
 const { Content } = Layout;
 
 const UsersModuleLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { currentUser } = useAuth(); // Assuming useAuth is available here or mocked if not imported
+  // But wait, useAuth is from context, let me import it.
+  
+  const isSupportAdmin = currentUser.profileId === 'support_admin_limited';
 
-  const sidebarItems: SidebarEntry[] = [
+  const baseSidebarItems: SidebarEntry[] = [
     { 
       key: '/config/profile', 
       label: 'Mi perfil', 
@@ -19,7 +24,9 @@ const UsersModuleLayout: React.FC = () => {
     { 
       key: '/usuarios/organizacion', 
       label: 'Organización', 
-      onClick: () => navigate('/usuarios/organizacion')
+      onClick: () => navigate('/usuarios/organizacion'),
+      // Hide for support admin
+      disabled: isSupportAdmin
     },
     {
       key: 'group-users',
@@ -40,6 +47,16 @@ const UsersModuleLayout: React.FC = () => {
       ]
     }
   ];
+
+  // Filter out sensitive items for support admin
+  const sidebarItems = baseSidebarItems.filter(item => {
+    if (isSupportAdmin) {
+      if (item.key === '/usuarios/organizacion') return false;
+      if (item.key === 'group-users') return false;
+    }
+    return true;
+  });
+
 
   // Helper to flatten items for active key search
   const getAllItems = (entries: SidebarEntry[]): SidebarItem[] => {

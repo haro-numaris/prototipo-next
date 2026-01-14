@@ -1,0 +1,83 @@
+Quiero que implementes una regla de seguridad (anti-escalamiento de privilegios) en el módulo de Usuarios/Perfiles de este prototipo (Next.js + Ant Design). Debe funcionar tanto en UI como en las rutas/API mock internas.
+
+CONTEXTO
+- Existen perfiles (roles) incluyendo el perfil "Administrador" (system).
+- Hay usuarios que pueden tener permiso de "Editar usuarios" sin ser administradores.
+- Necesitamos evitar que un usuario no-admin pueda asignar el perfil Administrador a otros (o a sí mismo).
+- También debemos evitar que la organización quede sin administradores.
+
+OBJETIVO (REGLAS)
+1) Solo un usuario que sea Administrador (o que tenga el permiso explícito `users.assign_admin=true`) puede asignar el perfil "Administrador" a cualquier usuario.
+2) Cualquier usuario con permiso de editar usuarios, pero que NO sea Administrador (y NO tenga `users.assign_admin`) puede asignar cualquier perfil EXCEPTO "Administrador".
+3) Validación dura en backend/mock API:
+   - Si un usuario no autorizado intenta asignar "Administrador", la API debe responder error (403) con mensaje claro.
+4) Regla de “mínimo 1 admin”:
+   - No se puede quitar el perfil Administrador a un usuario si eso dejaría a la organización con 0 administradores.
+   - Esto aplica aunque quien lo intente sea admin.
+   - Mensaje de error: “La organización debe tener al menos un Administrador.”
+5) UI/UX:
+   - En el dropdown de selección de perfil (en edición de usuario / invitación / asignación):
+     - La opción "Administrador" debe mostrarse pero DESHABILITADA para usuarios no autorizados (mejor que ocultarla).
+     - Agrega tooltip: “Solo un Administrador puede asignar este perfil”.
+   - Si el usuario actual sí es admin (o tiene `users.assign_admin`), "Administrador" debe estar habilitado.
+   - Si se intenta guardar un cambio inválido, mostrar notificación AntD (error) con el mensaje retornado por API.
+6) La lógica debe aplicarse en:
+   - Edición de usuario (detalle de usuario -> cambiar perfil)
+   - Invitación de usuario (modal/form -> elegir perfil inicial)
+   - Cualquier otro lugar donde exista un selector de perfil (tabla, drawer, modal).
+
+IMPLEMENTACIÓN (GUÍA)
+A) Identifica dónde se modela el usuario actual (currentUser) y sus permisos.
+   - Si no existe, crea un `AuthContext` simple o un `useCurrentUser()` que retorne:
+     - currentUser.profileId / profileKey
+     - currentUser.isAdmin boolean
+     - currentUser.permissions: { users: { edit: boolean, assign_admin?: boolean } }
+   - Para el prototipo, puedes hardcodear currentUser como:
+     - Caso 1: admin
+     - Caso 2: editor sin admin
+     (pero deja fácil alternarlo).
+
+B) Modelo de perfiles
+   - Asegúrate que el perfil Administrador sea identificable de forma única:
+     - profile.key === "admin" (preferido) o profile.isSystem && profile.name==="Administrador".
+   - Agrega/asegura campo:
+     - profile.type: "system" | "custom"
+     - profile.key: "admin" | "operator" | etc.
+
+C) UI: Dropdown de perfiles (AntD Select)
+   - Al renderizar opciones:
+     - Si option.key === "admin" y el currentUser NO está autorizado:
+       - disabled=true
+       - tooltip en el label
+   - Implementa helper:
+     - `canAssignAdmin(currentUser) => currentUser.isAdmin || currentUser.permissions.users?.assign_admin`
+   - Implementa helper:
+     - `canAssignProfile(targetProfileKey) => true si no es admin; si es admin requiere canAssignAdmin`
+
+D) API/mock backend
+   - Localiza donde se actualiza el usuario (ej: `/api/users/update`, `/api/users/[id]`, o mock functions).
+   - Antes de aplicar cambios:
+     1) Si requestedProfileKey === "admin" y !canAssignAdmin(currentUser):
+        - return 403 { message: "Solo un Administrador puede asignar este perfil." }
+     2) Si currentTargetUser currently admin y requestedProfileKey !== "admin":
+        - calcula adminsCount (usuarios con profileKey==="admin" y activos)
+        - si adminsCount === 1 (y el target es ese admin):
+          - return 409 { message: "La organización debe tener al menos un Administrador." }
+   - Asegúrate que UI consuma este error y lo muestre con notification AntD.
+
+E) Casos de prueba (rápidos)
+   1) Usuario no admin con permiso editar usuarios intenta asignar Admin -> UI lo bloquea (disabled). Si fuerza request -> API 403.
+   2) Admin asigna Admin a otro -> OK.
+   3) Último admin intenta cambiarse a Operador -> API 409 + UI muestra error.
+   4) Si hay 2 admins, uno puede quitar admin al otro -> OK.
+
+F) Ajustes visuales/microcopy
+   - Tooltip: “Solo un Administrador puede asignar este perfil”.
+   - Error 403 notification: “No tienes permisos para asignar el perfil Administrador.”
+   - Error 409 notification: “La organización debe tener al menos un Administrador.”
+
+ENTREGABLE
+- Cambios funcionales en UI y API mock.
+- Helpers reutilizables (canAssignAdmin / canAssignProfile).
+- No rompas el estilo visual actual (AntD).
+- Mantén todo en español (labels, tooltips, errores).

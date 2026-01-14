@@ -63,6 +63,16 @@ const INITIAL_PROFILES: ProfileData[] = [
     permissions: {},
     createdAt: '2022-12-31T00:00:00Z',
   },
+  {
+    id: 'support_admin_limited',
+    name: 'Soporte (Admin limitado)',
+    description: 'Acceso para diagnóstico y soporte técnico. Permite editar módulos operativos pero bloquea gestión de usuarios, seguridad y facturación.',
+    type: 'system',
+    status: 'active',
+    userCount: 0,
+    permissions: {},
+    createdAt: '2023-01-01T00:00:00Z',
+  },
 ];
 
 export const useProfileStore = create<ProfileStore>((set, get) => ({

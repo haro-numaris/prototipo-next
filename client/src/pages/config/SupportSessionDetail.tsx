@@ -1,18 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
-  Typography, Button, Card, Tag, Space, Row, Col, Tabs, Timeline, Modal, Select, Input, message, Alert, Radio, Avatar, Segmented, Badge, Tooltip
+  Typography, Button, Card, Tag, Space, Row, Col, Tabs, Timeline, Modal, Select, Input, message, Alert, Radio, Avatar, Segmented, Badge, Tooltip, Table
 } from 'antd';
 import { 
   CheckCircleOutlined, StopOutlined, ClockCircleOutlined, UserOutlined,
   PlayCircleOutlined, ExclamationCircleOutlined, GlobalOutlined, CopyOutlined,
   SendOutlined, LockOutlined, UnlockOutlined, HistoryOutlined, FileTextOutlined,
-  MessageOutlined, SafetyCertificateOutlined, UpOutlined, DownOutlined
+  MessageOutlined, SafetyCertificateOutlined, UpOutlined, DownOutlined,
+  SafetyOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { useSupportSessionsStore, TicketStatus, TicketPriority } from '../../lib/supportSessionsStore';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
 import { INITIAL_DATA } from '../../lib/mockData';
+import { useAuth } from '../../lib/authContext';
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -34,6 +36,7 @@ const SupportSessionDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const { sessions, updateSession, addLog, addMessage } = useSupportSessionsStore();
+  const { currentUser, setCurrentUserKey } = useAuth();
   
   const session = sessions.find(s => s.id === id);
   
@@ -42,6 +45,27 @@ const SupportSessionDetail: React.FC = () => {
   
   // Consent Mock State
   const [viewAs, setViewAs] = useState<'admin' | 'agent'>('admin');
+  
+  // Sync viewAs with actual Auth Context for full simulation
+  useEffect(() => {
+    if (currentUser.profileId === 'support_admin_limited') {
+      setViewAs('agent');
+    } else {
+      setViewAs('admin');
+    }
+  }, [currentUser.profileId]);
+
+  const handleViewAsChange = (val: 'admin' | 'agent') => {
+    setViewAs(val);
+    if (val === 'agent') {
+      setCurrentUserKey('support_agent');
+      message.info('Simulando sesión de Agente de Soporte (Admin Limitado)');
+    } else {
+      setCurrentUserKey('admin');
+      message.info('Volviendo a sesión de Administrador');
+    }
+  };
+
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
   const [requestReason, setRequestReason] = useState('');
   const [requestDuration, setRequestDuration] = useState<number>(30);
@@ -177,9 +201,9 @@ const SupportSessionDetail: React.FC = () => {
       data: { type: 'ticket_closed', comment: closeComment }
     });
 
-    addLog(session.id, { type: 'ended', message: 'Ticket cerrado por usuario' });
+    addLog(session.id, { type: 'ended', message: 'Ticket cerrado por usuario. Acceso de soporte desactivado.' });
     setIsCloseModalOpen(false);
-    message.success('Ticket cerrado');
+    message.success('Ticket cerrado y usuario temporal desactivado');
   };
 
   const renderMessage = (msg: any) => {
@@ -275,7 +299,7 @@ const SupportSessionDetail: React.FC = () => {
             
             <div style={{ marginRight: 16, padding: '4px 8px', background: '#fafafa', borderRadius: 6, border: '1px solid #f0f0f0' }}>
               <Space>
-                <Text style={{ fontSize: 12 }}>Vista preliminar:</Text>
+                <Text style={{ fontSize: 12 }}>Modo simulación:</Text>
                 <Segmented 
                   size="small"
                   options={[
@@ -283,7 +307,7 @@ const SupportSessionDetail: React.FC = () => {
                     { label: 'Agente', value: 'agent' }
                   ]}
                   value={viewAs}
-                  onChange={(val) => setViewAs(val as 'admin' | 'agent')}
+                  onChange={(val) => handleViewAsChange(val as 'admin' | 'agent')}
                 />
               </Space>
             </div>
@@ -295,8 +319,8 @@ const SupportSessionDetail: React.FC = () => {
 
         {/* Support Access Status Card */}
         <div style={{ 
-          background: session.consent.status === 'active' ? '#f6ffed' : '#fffbe6', 
-          border: `1px solid ${session.consent.status === 'active' ? '#b7eb8f' : '#ffe58f'}`,
+          background: session.status !== 'closed' ? '#f6ffed' : '#fffbe6', 
+          border: `1px solid ${session.status !== 'closed' ? '#b7eb8f' : '#ffe58f'}`,
           borderRadius: 8,
           padding: '12px 16px',
           display: 'flex',
@@ -305,32 +329,24 @@ const SupportSessionDetail: React.FC = () => {
           marginTop: 16
         }}>
           <Space>
-            {session.consent.status === 'active' ? <UnlockOutlined style={{ color: '#52c41a' }} /> : <LockOutlined style={{ color: '#faad14' }} />}
+            {session.status !== 'closed' ? <SafetyOutlined style={{ color: '#52c41a' }} /> : <LockOutlined style={{ color: '#faad14' }} />}
             <div>
               <Text strong>Estado de acceso: </Text>
               <Text>
-                {session.consent.status === 'read_only' && 'Solo lectura (Default)'}
-                {session.consent.status === 'pending' && 'Solicitud de edición pendiente'}
-                {session.consent.status === 'active' && 'Edición temporal activa'}
-                {session.consent.status === 'expired' && 'Permiso expirado (Solo lectura)'}
+                {session.status !== 'closed' 
+                  ? 'Activo (Soporte – Admin limitado)' 
+                  : 'Inactivo (Ticket cerrado)'}
               </Text>
-              {session.consent.status === 'active' && (
+              {session.status !== 'closed' && (
                 <Text type="secondary" style={{ marginLeft: 8 }}>
-                  Expira: {dayjs(session.consent.expiresAt).format('HH:mm')}
+                  El agente tiene permisos de diagnóstico y edición operativa. Acceso administrativo bloqueado.
                 </Text>
               )}
             </div>
           </Space>
           
           <Space>
-            {viewAs === 'agent' && session.consent.status === 'read_only' && (
-              <Button type="primary" size="small" onClick={() => setIsRequestModalOpen(true)}>
-                Solicitar permiso de edición
-              </Button>
-            )}
-            {session.consent.status === 'active' && (
-               <Button size="small" onClick={handleForceExpire} type="dashed" danger>Forzar expiración (Demo)</Button>
-            )}
+            {/* Removed manual requests since it's now automatic */}
           </Space>
         </div>
       </div>
@@ -482,17 +498,30 @@ const SupportSessionDetail: React.FC = () => {
               <div>
                 <Alert 
                   message="Registro de auditoría" 
-                  description="Aquí se mostrarán los cambios realizados por el agente cuando tenga permisos de edición activos."
+                  description="Aquí se registran automáticamente todos los cambios realizados por el agente de soporte (Admin limitado)."
                   type="info"
                   showIcon
                   style={{ marginBottom: 24 }}
                 />
+                
                 {session.changes.length > 0 ? (
-                  <div>{/* Table for changes would go here */}</div>
+                  <Table 
+                    dataSource={session.changes}
+                    rowKey="id"
+                    pagination={false}
+                    size="small"
+                    columns={[
+                      { title: 'Fecha', dataIndex: 'timestamp', render: (t) => dayjs(t).format('DD/MM/YYYY HH:mm:ss'), width: 160 },
+                      { title: 'Entidad', dataIndex: 'entity', render: (t) => <Tag>{t}</Tag> },
+                      { title: 'Campo', dataIndex: 'field' },
+                      { title: 'Antes', dataIndex: 'before', render: (t) => <Text type="secondary">{t}</Text> },
+                      { title: 'Después', dataIndex: 'after', render: (t) => <Text strong>{t}</Text> },
+                    ]}
+                  />
                 ) : (
                   <div style={{ textAlign: 'center', padding: 40, color: '#999' }}>
                     <FileTextOutlined style={{ fontSize: 32, marginBottom: 16 }} />
-                    <p>No se han registrado cambios en configuración o datos.</p>
+                    <p>No se han registrado cambios operativos en este ticket.</p>
                   </div>
                 )}
               </div>
