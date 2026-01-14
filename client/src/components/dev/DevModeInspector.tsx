@@ -392,20 +392,34 @@ export const DevModeInspector: React.FC = () => {
         data-dev-ignore="true"
       >
         <Button
-          type={enabled ? "primary" : "default"}
+          type="default" // Use default type so we can override styles easily without antd primary conflict
           shape="round"
-          icon={<BugOutlined />}
+          icon={<BugOutlined style={{ color: 'white' }} />}
           size="large"
           onClick={() => setEnabled(!enabled)}
           style={{ 
-            boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-            backgroundColor: enabled ? '#52c41a' : undefined,
-            borderColor: enabled ? '#52c41a' : undefined,
-            fontWeight: 500
+            boxShadow: enabled ? '0 0 15px rgba(255, 255, 255, 0.3)' : '0 4px 12px rgba(0,0,0,0.3)',
+            backgroundColor: '#111111',
+            borderColor: enabled ? 'rgba(255,255,255,0.8)' : '#111111',
+            color: 'white',
+            fontWeight: 500,
+            borderWidth: enabled ? 2 : 1,
+            height: 48,
+            paddingLeft: 20,
+            paddingRight: 20
           }}
+          className="dev-mode-fab"
           data-dev-ignore="true"
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = '#1A1A1A';
+            e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.4)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = '#111111';
+            e.currentTarget.style.boxShadow = enabled ? '0 0 15px rgba(255, 255, 255, 0.3)' : '0 4px 12px rgba(0,0,0,0.3)';
+          }}
         >
-          {enabled ? "Dev Mode Activo" : "Activar Dev Mode"}
+          {enabled ? "Dev Mode ON" : "Dev Mode"}
         </Button>
       </div>
 
