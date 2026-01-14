@@ -2,9 +2,6 @@ import React, { useState } from 'react';
 import { 
   Typography, Button, Select, Input, Tag, Space, Alert, message, Card, Radio
 } from 'antd';
-import { 
-  InfoCircleOutlined
-} from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useSupportSessionsStore, TicketPriority } from '../../lib/supportSessionsStore';
 import { INITIAL_DATA } from '../../lib/mockData';
@@ -29,10 +26,6 @@ const PRIORITIES = [
   { value: 'high', label: 'Alta' },
 ];
 
-const MODULE_OPTIONS = [
-  'Unidades', 'Zonas', 'Reglas', 'Eventos', 'Reportes', 'Dispositivos'
-];
-
 interface CloneData {
   category: string;
   description: string;
@@ -55,10 +48,6 @@ const SupportSessionNew: React.FC = () => {
   const [priority, setPriority] = useState<TicketPriority>('medium');
   const [description, setDescription] = useState(cloneData?.description || '');
   
-  // Access Control Mock State
-  const [accessScope, setAccessScope] = useState<'global' | 'limited'>('global');
-  const [mockModuleSelections, setMockModuleSelections] = useState<Record<string, { tags: string[], records: string[] }>>({});
-
   const handleCreate = () => {
     if (!subject || !category || description.trim().length === 0) {
       message.error('Por favor completa los campos obligatorios');
@@ -74,7 +63,7 @@ const SupportSessionNew: React.FC = () => {
       profileId: 'sys-support-readonly',
       profileName: 'Soporte (solo lectura)',
       accessRules: {
-        allowed: accessScope === 'global' ? ['global'] : [],
+        allowed: ['global'],
         restricted: []
       },
       createdBy: 'Carlos Mendoza',
@@ -164,77 +153,6 @@ const SupportSessionNew: React.FC = () => {
                   maxLength={500}
                 />
               </ConfigSection>
-            </ConfigCard>
-
-            <ConfigCard title="Acceso del soporte">
-              <Alert 
-                message="El agente inicia con acceso de solo lectura." 
-                type="info" 
-                showIcon 
-                style={{ marginBottom: 24 }}
-              />
-              
-              <ConfigSection>
-                <FormLabel label="Perfil del agente" />
-                <Select
-                  style={{ width: '100%' }}
-                  value="sys-support-readonly"
-                  disabled
-                  options={[{ value: 'sys-support-readonly', label: 'Soporte (solo lectura)' }]}
-                  size="large"
-                />
-              </ConfigSection>
-
-              <ConfigSection>
-                <FormLabel label="Control de acceso" />
-                <Radio.Group 
-                  value={accessScope} 
-                  onChange={(e) => setAccessScope(e.target.value)}
-                  optionType="button"
-                  buttonStyle="solid"
-                >
-                  <Radio.Button value="global">Global</Radio.Button>
-                  <Radio.Button value="limited">Limitado</Radio.Button>
-                </Radio.Group>
-              </ConfigSection>
-
-              {accessScope === 'limited' && (
-                <div style={{ 
-                  background: '#fafafa', 
-                  padding: 16, 
-                  borderRadius: 8,
-                  border: '1px solid #f0f0f0',
-                  marginTop: 16 
-                }}>
-                  <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
-                    Define los criterios de acceso para cada módulo (simulación):
-                  </Text>
-                  
-                  {MODULE_OPTIONS.map(module => (
-                    <div key={module} style={{ marginBottom: 12 }}>
-                      <Text strong style={{ display: 'block', marginBottom: 4 }}>{module}</Text>
-                      <Space style={{ width: '100%' }}>
-                        <Select 
-                          mode="multiple" 
-                          placeholder="Etiquetas..." 
-                          style={{ width: 250 }}
-                          options={[{label: 'Norte', value: 'norte'}, {label: 'Sur', value: 'sur'}]}
-                        />
-                        <Select 
-                          mode="multiple" 
-                          placeholder="Registros específicos..." 
-                          style={{ width: 250 }}
-                          options={[{label: 'Item 1', value: '1'}, {label: 'Item 2', value: '2'}]}
-                        />
-                      </Space>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <Text type="secondary" style={{ marginTop: 16, display: 'block', fontSize: 13 }}>
-                <InfoCircleOutlined /> Para editar o hacer cambios, el agente deberá solicitar permiso dentro del ticket y tú deberás aprobarlo.
-              </Text>
             </ConfigCard>
           </div>
         </div>
