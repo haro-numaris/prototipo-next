@@ -116,7 +116,6 @@ const SupportSessionDetail: React.FC = () => {
         cloneFrom: {
           category: session.category,
           description: session.description,
-          reference: session.reference,
           profileId: session.profileId,
           accessRules: session.accessRules
         }
@@ -171,7 +170,6 @@ const SupportSessionDetail: React.FC = () => {
                   <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Motivo</Text>
                   <Text strong>{session.category}</Text>
                   <Paragraph style={{ margin: '4px 0 0 0', fontSize: 13, color: '#666' }}>{session.description}</Paragraph>
-                  {session.reference && <Tag style={{ marginTop: 8 }}>{session.reference}</Tag>}
                 </div>
                 <div>
                   <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Expira</Text>

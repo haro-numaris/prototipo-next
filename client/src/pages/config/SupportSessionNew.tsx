@@ -55,7 +55,6 @@ const SupportSessionNew: React.FC = () => {
 
   const [category, setCategory] = useState<string>(cloneData?.category || '');
   const [description, setDescription] = useState(cloneData?.description || '');
-  const [reference, setReference] = useState(cloneData?.reference || '');
   
   const [sessionType] = useState<'open'>('open');
   // const [selectedProfileId, setSelectedProfileId] = useState<string>(cloneData?.profileId || ''); // Removed profile selection
@@ -93,7 +92,6 @@ const SupportSessionNew: React.FC = () => {
       status: 'requested',
       category,
       description,
-      reference: reference || undefined,
       profileId: defaultProfileId,
       profileName: profiles.find(p => p.id === defaultProfileId)?.name || 'Operador',
       accessRules: {
@@ -161,16 +159,6 @@ const SupportSessionNew: React.FC = () => {
                   onChange={(e) => setDescription(e.target.value)}
                   showCount
                   maxLength={500}
-                />
-              </ConfigSection>
-              
-              <ConfigSection style={{ marginBottom: 0 }}>
-                <FormLabel label="Referencia/Ticket (opcional)" />
-                <Input
-                  placeholder="Ej: TKT-2024-0891"
-                  value={reference}
-                  onChange={(e) => setReference(e.target.value)}
-                  size="large"
                 />
               </ConfigSection>
             </ConfigCard>
