@@ -110,19 +110,6 @@ const SupportSessionDetail: React.FC = () => {
     message.success('Ticket extendido');
   };
 
-  const handleClone = () => {
-    navigate('/usuarios/soporte/nueva', {
-      state: {
-        cloneFrom: {
-          category: session.category,
-          description: session.description,
-          profileId: session.profileId,
-          accessRules: session.accessRules
-        }
-      }
-    });
-  };
-
   const config = statusConfig[session.status];
   const isGlobalAccess = session.accessRules.allowed.length === 0 && session.accessRules.restricted.length === 0;
   const canPerformActions = session.status === 'requested' || session.status === 'active';
@@ -147,7 +134,7 @@ const SupportSessionDetail: React.FC = () => {
                 </>
               )}
               {!canPerformActions && (
-                <Button type="primary" onClick={handleClone}>Solicitar de nuevo</Button>
+                <Button onClick={() => navigate('/usuarios/soporte')}>Cerrar ticket</Button>
               )}
             </Space>
           }
