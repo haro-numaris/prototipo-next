@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { FloatButton, Modal, Tabs, Typography, Button, Descriptions, Tag, Space, message, Card, Input, Tooltip, Popover, ConfigProvider, theme, Switch, Badge, Row, Col } from 'antd';
-import { CopyOutlined, BugOutlined, CloseOutlined, PushpinOutlined, PushpinFilled, DeleteOutlined, ShrinkOutlined, FileTextOutlined, SearchOutlined, CheckOutlined } from '@ant-design/icons';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { FloatButton, Modal, Tabs, Typography, Button, Descriptions, Tag, Space, message, Card, Input, Tooltip, Popover, ConfigProvider, theme, Switch, Badge, Row, Col, Segmented, Spin } from 'antd';
+import { CopyOutlined, BugOutlined, CloseOutlined, PushpinOutlined, PushpinFilled, DeleteOutlined, ShrinkOutlined, FileTextOutlined, SearchOutlined, CheckOutlined, SyncOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 
 const { Text, Paragraph, Title } = Typography;
@@ -15,6 +15,8 @@ interface BoxModel {
   content: { width: number; height: number };
 }
 
+type Snapshot = Record<string, string>;
+
 interface InspectData {
   name: string | null;
   id: string | null;
@@ -23,10 +25,12 @@ interface InspectData {
   classes: string[];
   rect: DOMRect;
   boxModel: BoxModel;
-  styles: Record<string, string>; // All computed styles that are not default/empty
+  snapshots: {
+      base: Snapshot | null;
+      hover: Snapshot | null;
+  };
   raw: any;
   nodeRefId: string;
-  // Metadata for identity
   attributes: Record<string, string>;
 }
 
@@ -58,6 +62,16 @@ const ALL_RELEVANT_PROPS = Object.values(RELEVANT_PROPS_BY_CATEGORY).flat();
 
 const generateDevId = () => `dev-${Math.random().toString(36).substr(2, 9)}`;
 
+const snapshotComputed = (el: HTMLElement): Snapshot => {
+    const computed = window.getComputedStyle(el);
+    const styles: Snapshot = {};
+    for (let i = 0; i < computed.length; i++) {
+        const prop = computed[i];
+        styles[prop] = computed.getPropertyValue(prop);
+    }
+    return styles;
+};
+
 // --- Sub-components ---
 
 interface ComputedTabProps {
@@ -79,10 +93,37 @@ const ComputedTab: React.FC<ComputedTabProps> = ({
   activeCategory,
   setActiveCategory
 }) => {
+  const [viewMode, setViewMode] = useState<'Base' | 'Hover' | 'Diff'>('Base');
+
   const filteredProps = useMemo(() => {
       if (!inspectData) return [];
-      let props = Object.entries(inspectData.styles);
       
+      let sourceStyles: Snapshot = {};
+      let diffStyles: Record<string, { base: string, hover: string }> = {};
+
+      // Determine source
+      if (viewMode === 'Base') {
+          sourceStyles = inspectData.snapshots.base || {};
+      } else if (viewMode === 'Hover') {
+          sourceStyles = inspectData.snapshots.hover || {};
+      } else if (viewMode === 'Diff') {
+          const base = inspectData.snapshots.base || {};
+          const hover = inspectData.snapshots.hover || {};
+          
+          // Find diffs
+          const allKeys = new Set([...Object.keys(base), ...Object.keys(hover)]);
+          allKeys.forEach(key => {
+              if (base[key] !== hover[key]) {
+                  diffStyles[key] = { base: base[key], hover: hover[key] };
+              }
+          });
+      }
+
+      let props: [string, any][] = viewMode === 'Diff' 
+        ? Object.entries(diffStyles) 
+        : Object.entries(sourceStyles);
+      
+      // Filter Logic
       if (onlyRelevant) {
          props = props.filter(([key]) => ALL_RELEVANT_PROPS.includes(key));
       }
@@ -96,8 +137,8 @@ const ComputedTab: React.FC<ComputedTabProps> = ({
           props = props.filter(([key]) => key.includes(styleSearch.toLowerCase()));
       }
       
-      // Filter out defaults if "Only Relevant" is on
-      if (onlyRelevant) {
+      // Filter out defaults (only for Base/Hover view)
+      if (onlyRelevant && viewMode !== 'Diff') {
           props = props.filter(([key, val]) => {
               if (val === 'none' || val === 'auto' || val === 'normal' || val === '0px' || val === 'rgba(0, 0, 0, 0)' || val === 'static' || key.startsWith('-webkit')) return false;
               return true;
@@ -105,12 +146,25 @@ const ComputedTab: React.FC<ComputedTabProps> = ({
       }
 
       return props.sort((a, b) => a[0].localeCompare(b[0]));
-  }, [inspectData, styleSearch, onlyRelevant, activeCategory]);
+  }, [inspectData, styleSearch, onlyRelevant, activeCategory, viewMode]);
 
   if (!inspectData) return null;
 
+  const isBaseLoading = !inspectData.snapshots.base;
+
   return (
       <div style={{ display: 'flex', flexDirection: 'column', height: 400 }}>
+          <div style={{ marginBottom: 12 }}>
+             <Segmented 
+                options={['Base', 'Hover', 'Diff']} 
+                value={viewMode} 
+                onChange={(v) => setViewMode(v as any)} 
+                block 
+                style={{ background: '#222', color: '#ccc' }}
+             />
+             {isBaseLoading && viewMode === 'Base' && <div style={{ marginTop: 8, fontSize: 12, color: '#fa8c16' }}><Spin size="small" /> Capturando estilos base...</div>}
+          </div>
+
           <div style={{ display: 'flex', gap: 12, marginBottom: 12, alignItems: 'center' }}>
               <Input 
                   prefix={<SearchOutlined style={{ color: '#555' }} />} 
@@ -138,30 +192,46 @@ const ComputedTab: React.FC<ComputedTabProps> = ({
 
           <div style={{ flex: 1, overflowY: 'auto', border: '1px solid #222', borderRadius: 4 }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+                  {viewMode === 'Diff' && (
+                      <thead>
+                          <tr style={{ borderBottom: '1px solid #333', background: '#1a1a1a' }}>
+                              <th style={{ textAlign: 'left', padding: 8, color: '#888' }}>Propiedad</th>
+                              <th style={{ textAlign: 'left', padding: 8, color: '#888' }}>Base</th>
+                              <th style={{ textAlign: 'left', padding: 8, color: '#888' }}>Hover</th>
+                          </tr>
+                      </thead>
+                  )}
                   <tbody>
                       {filteredProps.map(([key, val]) => (
                           <tr key={key} style={{ borderBottom: '1px solid #222' }}>
-                              <td style={{ padding: '8px 12px', color: '#fa8c16', width: '40%' }}>{key}</td>
-                              <td style={{ padding: '8px 12px', color: '#ccc' }}>
-                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                          {(key.includes('color') || key.includes('background')) && (
-                                              <div style={{ width: 10, height: 10, background: val, border: '1px solid #555' }} />
-                                          )}
-                                          <span style={{ wordBreak: 'break-all' }}>{val}</span>
+                              <td style={{ padding: '8px 12px', color: '#fa8c16', width: viewMode === 'Diff' ? '30%' : '40%' }}>{key}</td>
+                              {viewMode === 'Diff' ? (
+                                  <>
+                                      <td style={{ padding: '8px 12px', color: '#aaa', width: '35%', wordBreak: 'break-all' }}>{(val as any).base}</td>
+                                      <td style={{ padding: '8px 12px', color: '#fff', width: '35%', wordBreak: 'break-all' }}>{(val as any).hover}</td>
+                                  </>
+                              ) : (
+                                  <td style={{ padding: '8px 12px', color: '#ccc' }}>
+                                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                              {(key.includes('color') || key.includes('background')) && (
+                                                  <div style={{ width: 10, height: 10, background: val as string, border: '1px solid #555' }} />
+                                              )}
+                                              <span style={{ wordBreak: 'break-all' }}>{val as string}</span>
+                                          </div>
+                                          <Button 
+                                            type="text" 
+                                            size="small" 
+                                            icon={<CopyOutlined style={{ color: '#555' }} />} 
+                                            onClick={() => { navigator.clipboard.writeText(val as string); message.success('Valor copiado'); }} 
+                                          />
                                       </div>
-                                      <Button 
-                                        type="text" 
-                                        size="small" 
-                                        icon={<CopyOutlined style={{ color: '#555' }} />} 
-                                        onClick={() => { navigator.clipboard.writeText(val); message.success('Valor copiado'); }} 
-                                      />
-                                  </div>
-                              </td>
+                                  </td>
+                              )}
                           </tr>
                       ))}
                       {filteredProps.length === 0 && (
-                          <tr><td colSpan={2} style={{ padding: 24, textAlign: 'center', color: '#555' }}>No hay propiedades que coincidan</td></tr>
+                          <tr><td colSpan={viewMode === 'Diff' ? 3 : 2} style={{ padding: 24, textAlign: 'center', color: '#555' }}>No hay propiedades que coincidan</td></tr>
                       )}
                   </tbody>
               </table>
@@ -186,6 +256,9 @@ export const DevModeInspector: React.FC = () => {
   const [hoveredRect, setHoveredRect] = useState<DOMRect | null>(null);
   const [hoveredEl, setHoveredEl] = useState<HTMLElement | null>(null);
   const [noteCreationPos, setNoteCreationPos] = useState<{x: number, y: number} | null>(null);
+  
+  // Selection logic ref
+  const selectedElRef = useRef<HTMLElement | null>(null);
 
   // Note creation state
   const [newNoteText, setNewNoteText] = useState('');
@@ -219,7 +292,7 @@ export const DevModeInspector: React.FC = () => {
 
   // --- Inspection Logic ---
 
-  const getElementInfo = (target: HTMLElement): InspectData => {
+  const getElementInfo = (target: HTMLElement, hoverSnapshot: Snapshot): InspectData => {
     // Normalize target
     let el = target;
     if (el.tagName.toLowerCase() === 'path' || el.tagName.toLowerCase() === 'svg') {
@@ -247,15 +320,6 @@ export const DevModeInspector: React.FC = () => {
                    height: rect.height - p(computed.borderTopWidth) - p(computed.borderBottomWidth) - p(computed.paddingTop) - p(computed.paddingBottom) }
     };
 
-    // Capture styles
-    const styles: Record<string, string> = {};
-    // Iterate over all computed properties
-    for (let i = 0; i < computed.length; i++) {
-        const prop = computed[i];
-        const val = computed.getPropertyValue(prop);
-        styles[prop] = val;
-    }
-
     // Attributes
     const attributes: Record<string, string> = {};
     Array.from(el.attributes).forEach(attr => {
@@ -270,7 +334,10 @@ export const DevModeInspector: React.FC = () => {
         classes: Array.from(el.classList),
         rect,
         boxModel,
-        styles,
+        snapshots: {
+            hover: hoverSnapshot,
+            base: null // To be captured later
+        },
         nodeRefId: devId,
         raw: { dataset: el.dataset, attrs: attributes },
         attributes
@@ -278,6 +345,32 @@ export const DevModeInspector: React.FC = () => {
   };
 
   // --- Interaction Handlers ---
+  
+  // Capture Base Snapshot when Modal Opens
+  useEffect(() => {
+      if (stylesModalOpen && selectedElRef.current) {
+          // 1. Blur active element to remove :focus
+          if (document.activeElement instanceof HTMLElement) {
+              document.activeElement.blur();
+          }
+
+          // 2. Wait for overlay to paint and block hover (2 frames)
+          requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                  if (selectedElRef.current) {
+                      const baseSnapshot = snapshotComputed(selectedElRef.current);
+                      setInspectData(prev => prev ? {
+                          ...prev,
+                          snapshots: {
+                              ...prev.snapshots,
+                              base: baseSnapshot
+                          }
+                      } : null);
+                  }
+              });
+          });
+      }
+  }, [stylesModalOpen]);
 
   useEffect(() => {
     if (!enabled) {
@@ -306,15 +399,28 @@ export const DevModeInspector: React.FC = () => {
         setHoveredRect(rect);
     };
 
-    const handleClick = (e: MouseEvent) => {
+    const handlePointerDown = (e: MouseEvent) => {
         const target = e.target as HTMLElement;
         if (target.closest('[data-dev-ignore="true"]')) return;
 
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
 
-        // Calculate fresh info on click
-        const info = getElementInfo(target);
+        // 1. Capture Hover Snapshot immediately
+        let el = target;
+        // Normalize logic same as getElementInfo
+        if (el.tagName.toLowerCase() === 'path' || el.tagName.toLowerCase() === 'svg') {
+            const parent = el.closest('button, a, [role="button"], .ant-btn, .ant-menu-item, [data-dev-name]') as HTMLElement;
+            if (parent) el = parent;
+        }
+        
+        const hoverSnapshot = snapshotComputed(el);
+        selectedElRef.current = el;
+
+        // 2. Set Data
+        const info = getElementInfo(el, hoverSnapshot);
         setInspectData(info);
+        
+        // 3. Open Modal
         setStylesModalOpen(true);
     };
 
@@ -325,25 +431,33 @@ export const DevModeInspector: React.FC = () => {
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
 
         setNoteCreationPos({ x: e.clientX, y: e.clientY });
-        const info = getElementInfo(target);
+        const hoverSnapshot = snapshotComputed(target); // Dummy snapshot for note creation context
+        const info = getElementInfo(target, hoverSnapshot);
         setInspectData(info);
         setNoteModalOpen(true);
     };
 
     document.addEventListener('pointermove', handlePointerMove, true);
-    document.addEventListener('click', handleClick, true);
+    document.addEventListener('pointerdown', handlePointerDown, true); // Changed from click to pointerdown
     document.addEventListener('contextmenu', handleContextMenu, true);
     document.addEventListener('mousedown', (e) => {
          if (!((e.target as HTMLElement).closest('[data-dev-ignore="true"]'))) {
              e.preventDefault(); e.stopPropagation();
          }
     }, true);
+    // Also block clicks to prevent navigation while enabled? maybe not
+    document.addEventListener('click', (e) => {
+        if (!((e.target as HTMLElement).closest('[data-dev-ignore="true"]')) && enabled) {
+            e.preventDefault(); e.stopPropagation();
+        }
+    }, true);
 
     return () => {
         document.removeEventListener('pointermove', handlePointerMove, true);
-        document.removeEventListener('click', handleClick, true);
+        document.removeEventListener('pointerdown', handlePointerDown, true);
         document.removeEventListener('contextmenu', handleContextMenu, true);
         document.removeEventListener('mousedown', () => {}, true);
+        document.removeEventListener('click', () => {}, true);
     };
   }, [enabled]);
 
@@ -380,7 +494,7 @@ export const DevModeInspector: React.FC = () => {
   // --- Renderers ---
 
   const renderHoverOverlay = () => {
-      if (!enabled || !hoveredEl || !hoveredRect) return null;
+      if (!enabled || !hoveredEl || !hoveredRect || stylesModalOpen) return null; // Hide overlay if modal is open
       
       const computed = window.getComputedStyle(hoveredEl);
       const p = (v: string) => parseFloat(v) || 0;
@@ -416,11 +530,11 @@ export const DevModeInspector: React.FC = () => {
       );
   };
 
-  // --- Modal Content Renderers ---
-
   const renderSummaryTab = () => {
       if (!inspectData) return null;
-      const { name, tagName, id, classes, rect, boxModel, styles, attributes } = inspectData;
+      // Use Hover snapshot for visual summary
+      const styles = inspectData.snapshots.hover || {};
+      const { name, tagName, id, classes, rect, boxModel, attributes } = inspectData;
       
       return (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
@@ -521,6 +635,7 @@ export const DevModeInspector: React.FC = () => {
   const renderBoxModelTab = () => {
       if (!inspectData) return null;
       const { margin: m, border: b, padding: p, content: c } = inspectData.boxModel;
+      const styles = inspectData.snapshots.hover || {};
 
       const BoxLayer = ({ name, color, bg, children, values }: any) => (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', background: bg, border: `1px solid ${color}`, borderRadius: 2, padding: 4, position: 'relative', width: '100%', height: '100%', justifyContent: 'center' }}>
@@ -549,9 +664,9 @@ export const DevModeInspector: React.FC = () => {
                   </BoxLayer>
               </div>
               <Space>
-                  {inspectData.styles.gap !== 'normal' && inspectData.styles.gap !== '0px' && <Tag color="blue">gap: {inspectData.styles.gap}</Tag>}
-                  {inspectData.styles.display === 'flex' && <Tag>flex</Tag>}
-                  {inspectData.styles.display === 'grid' && <Tag>grid</Tag>}
+                  {styles.gap !== 'normal' && styles.gap !== '0px' && <Tag color="blue">gap: {styles.gap}</Tag>}
+                  {styles.display === 'flex' && <Tag>flex</Tag>}
+                  {styles.display === 'grid' && <Tag>grid</Tag>}
               </Space>
           </div>
       );
@@ -568,7 +683,8 @@ export const DevModeInspector: React.FC = () => {
           Input: { colorBgContainer: '#111111', colorBorder: '#2A2A2A', colorTextPlaceholder: '#555555' },
           Tabs: { itemColor: '#A0A0A0', itemSelectedColor: '#ffffff', itemHoverColor: '#ffffff', inkBarColor: '#ffffff' },
           Switch: { colorPrimary: '#fa8c16', colorPrimaryHover: '#ff9c6e' },
-          Card: { colorBgContainer: '#111111', colorBorderSecondary: '#2A2A2A' }
+          Card: { colorBgContainer: '#111111', colorBorderSecondary: '#2A2A2A' },
+          Segmented: { itemSelectedBg: '#fa8c16', itemSelectedColor: '#fff', trackBg: '#111', itemColor: '#888' }
       }
   };
 
@@ -624,6 +740,7 @@ export const DevModeInspector: React.FC = () => {
             footer={null}
             width={750}
             maskClosable={true}
+            maskStyle={{ backdropFilter: 'blur(2px)', pointerEvents: 'auto' }} // BLOCK POINTER EVENTS
             data-dev-ignore="true"
             zIndex={100002}
             centered

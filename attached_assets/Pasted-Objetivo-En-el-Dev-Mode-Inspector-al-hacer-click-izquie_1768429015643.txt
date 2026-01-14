@@ -1,0 +1,134 @@
+Objetivo: En el Dev Mode Inspector, al hacer click izquierdo sobre un elemento, capturar y mostrar dos snapshots de estilos computados:
+
+Hover (capturado): estilos computados en el instante del click (incluye hover/focus/active si aplica).
+
+Base (sin hover): estilos computados una vez que el modal/overlay del inspector está abierto (debe “matar” el hover) y después de remover focus (blur) para evitar estilos :focus.
+
+Además:
+
+Eliminar la pestaña/funcionalidad de “Estados” (ya no se usa).
+
+En “Estilos Computados” agregar un selector Base / Hover / Diff.
+
+“Diff” debe mostrar solo las propiedades cuyo valor cambia entre Base y Hover.
+
+Asegurar que el overlay del inspector cubra toda la pantalla y tenga pointer-events: auto para que el mouse ya no esté sobre el elemento inspeccionado.
+
+Importante: NO modificar el elemento seleccionado agregando clases para highlight (eso contamina getComputedStyle). El highlight debe ser un overlay separado con getBoundingClientRect().
+
+Cambios funcionales requeridos
+
+Interceptar selección del elemento
+
+En Dev Mode activo, usar pointerdown (o mousedown) para seleccionar el target y capturar el snapshot “Hover”.
+
+Guardar referencia selectedEl.
+
+Abrir el modal inspector inmediatamente.
+
+Capturar Base al abrir modal
+
+Cuando el modal inspector se abra:
+
+Hacer document.activeElement?.blur() si es HTMLElement para eliminar focus.
+
+Esperar 2 frames (requestAnimationFrame doble) para asegurar que el overlay ya esté pintado y el hover se desactive.
+
+Capturar snapshot “Base” con getComputedStyle(selectedEl) y guardarlo.
+
+UI del Inspector
+
+Tabs: Resumen, Box Model, Estilos Computados, JSON (quitar Estados).
+
+Dentro de “Estilos Computados”:
+
+Agregar Segmented (AntD) con opciones: Base, Hover, Diff.
+
+Para Base/Hover: tabla de props como hoy.
+
+Para Diff: tabla solo con diferencias (columna Propiedad, Base, Hover).
+
+Agregar un pequeño aviso cuando Base aún no está listo: “Capturando estilos base…”.
+
+Reglas UX
+
+El modal de Dev Mode debe ser negro (como ya lo tienes) y su overlay debe bloquear hover.
+
+Si el usuario hace click en otro elemento mientras el modal está abierto, debe actualizar selección y recapturar ambos snapshots.
+
+Implementación técnica sugerida (hazlo así)
+A) Crear utilidad snapshotComputed(el)
+
+Debe devolver un objeto plano { [prop: string]: string }.
+
+Usar const cs = window.getComputedStyle(el);
+
+Iterar propiedades: for (const prop of cs) snapshot[prop] = cs.getPropertyValue(prop);
+
+Guardar también metadata: tag, id, className, devName (si usas data attribute), rect (boundingClientRect).
+
+B) Estado global del Inspector
+
+selectedEl: HTMLElement | null
+
+snapshots: { base: Snapshot|null; hover: Snapshot|null }
+
+stylesView: 'base'|'hover'|'diff'
+
+inspectorOpen: boolean
+
+C) Captura Hover (en pointerdown)
+
+En el handler del canvas/app:
+
+e.preventDefault(); e.stopPropagation();
+
+Encuentra el target inspeccionable (función getInspectableTarget que sube DOM hasta un nodo válido).
+
+hoverSnap = snapshotComputed(target)
+
+setSelectedEl(target); setSnapshots({ hover: hoverSnap, base: null }); openInspector();
+
+No agregar clases al target.
+
+D) Captura Base (useEffect cuando abre modal)
+
+useEffect(() => { if (!inspectorOpen || !selectedEl) return; blurActive(); requestAnimationFrame(()=>requestAnimationFrame(()=> setSnapshots(prev=>({...prev, base: snapshotComputed(selectedEl)})))); }, [inspectorOpen, selectedEl]);
+
+E) Overlay y hover kill
+
+Asegurar que el overlay/backdrop del modal tenga:
+
+position: fixed; inset: 0; pointer-events: auto;
+
+No usar overlay con pointer-events: none.
+
+F) Diff
+
+diffKeys = keys where base[prop] !== hover[prop]
+
+Mostrar tabla de diffs.
+
+Archivos a modificar
+
+Donde esté tu DevModeInspector / InspectorModal.
+
+Donde esté el handler de click/pointer para seleccionar elementos en dev mode.
+
+Si existe una pestaña Estados, eliminarla y limpiar su estado.
+
+Criterios de aceptación
+
+Al click en un elemento, “Hover” muestra valores que incluyen hover.
+
+“Base” muestra valores distintos cuando el hover cambia estilos.
+
+“Diff” lista solo propiedades que cambian entre Base y Hover.
+
+No existe pestaña “Estados”.
+
+El overlay bloquea hover: al abrir modal, el hover no debe seguir activo en el elemento.
+
+El highlight no altera estilos del elemento (no clases inyectadas).
+
+Implementa estos cambios ahora en el prototipo.
