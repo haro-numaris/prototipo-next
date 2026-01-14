@@ -8,11 +8,11 @@ import { useSupportSessionsStore, SessionStatus } from '../../lib/supportSession
 const { Text } = Typography;
 
 const statusConfig: Record<SessionStatus, { label: string; color: string }> = {
-  requested: { label: 'Solicitada', color: '#1890ff' },
-  active: { label: 'Activa', color: '#52c41a' },
-  ended: { label: 'Finalizada', color: '#8c8c8c' },
-  expired: { label: 'Expirada', color: '#faad14' },
-  cancelled: { label: 'Cancelada', color: '#ff4d4f' }
+  requested: { label: 'Solicitado', color: '#1890ff' },
+  active: { label: 'Activo', color: '#52c41a' },
+  ended: { label: 'Finalizado', color: '#8c8c8c' },
+  expired: { label: 'Expirado', color: '#faad14' },
+  cancelled: { label: 'Cancelado', color: '#ff4d4f' }
 };
 
 const SupportSessionsList: React.FC = () => {
@@ -59,11 +59,11 @@ const SupportSessionsList: React.FC = () => {
       width: 120,
       sorter: (a: any, b: any) => a.status.localeCompare(b.status),
       filters: [
-        { text: 'Solicitada', value: 'requested' },
-        { text: 'Activa', value: 'active' },
-        { text: 'Finalizada', value: 'ended' },
-        { text: 'Expirada', value: 'expired' },
-        { text: 'Cancelada', value: 'cancelled' },
+        { text: 'Solicitado', value: 'requested' },
+        { text: 'Activo', value: 'active' },
+        { text: 'Finalizado', value: 'ended' },
+        { text: 'Expirado', value: 'expired' },
+        { text: 'Cancelado', value: 'cancelled' },
       ],
       onFilter: (value: any, record: any) => record.status === value,
       render: (status: SessionStatus) => {

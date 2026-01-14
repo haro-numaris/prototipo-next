@@ -14,11 +14,11 @@ import { ModulePageHeader } from '../../components/common/ModuleComponents';
 const { Title, Text, Paragraph } = Typography;
 
 const statusConfig: Record<SessionStatus, { label: string; color: string }> = {
-  requested: { label: 'Solicitada', color: '#1890ff' },
-  active: { label: 'Activa', color: '#52c41a' },
-  ended: { label: 'Finalizada', color: '#8c8c8c' },
-  expired: { label: 'Expirada', color: '#faad14' },
-  cancelled: { label: 'Cancelada', color: '#ff4d4f' }
+  requested: { label: 'Solicitado', color: '#1890ff' },
+  active: { label: 'Activo', color: '#52c41a' },
+  ended: { label: 'Finalizado', color: '#8c8c8c' },
+  expired: { label: 'Expirado', color: '#faad14' },
+  cancelled: { label: 'Cancelado', color: '#ff4d4f' }
 };
 
 const DURATION_PRESETS = [
