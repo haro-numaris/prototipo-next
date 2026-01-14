@@ -22,6 +22,7 @@ import ReportsList from '@/pages/reports/ReportsList';
 import OrganizationSettings from '@/pages/config/OrganizationSettings';
 import NotFound from "@/pages/not-found";
 import { Toaster } from "@/components/ui/toaster";
+import { AuthProvider } from "./lib/authContext";
 
 function App() {
   return (
@@ -51,48 +52,50 @@ function App() {
       }}
     >
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Navigate to="/usuarios" replace />} />
-          
-          {/* Main Layout for Top Nav modules like Reports */}
-          <Route element={<MainLayout />}>
-            <Route path="/reportes" element={<ReportsList />} />
-          </Route>
+        <AuthProvider>
+          <Routes>
+            <Route path="/" element={<Navigate to="/usuarios" replace />} />
+            
+            {/* Main Layout for Top Nav modules like Reports */}
+            <Route element={<MainLayout />}>
+              <Route path="/reportes" element={<ReportsList />} />
+            </Route>
 
-          {/* Users Module Layout */}
-          <Route path="/usuarios" element={<UsersModuleLayout />}>
-             <Route index element={<UsersList />} />
-             <Route path="invite" element={<UserInvite />} />
-             <Route path=":id" element={<UserDetail />} />
-             <Route path=":id/edit" element={<UserEdit />} />
-             
-             {/* Profiles Sub-routes */}
-             <Route path="perfiles" element={<ProfilesList />} />
-             <Route path="perfiles/new" element={<ProfileFormPage />} />
-             <Route path="perfiles/:id" element={<ProfileDetail />} />
-             <Route path="perfiles/:id/edit" element={<ProfileFormPage />} />
-             
-             <Route path="alcance" element={<VisibilityScope />} />
-             <Route path="alcance/new" element={<ScopeFormPage />} />
-             <Route path="alcance/:id" element={<ScopeDetail />} />
-             <Route path="alcance/:id/editar" element={<ScopeFormPage />} />
-             
-             {/* Support Sessions */}
-             <Route path="soporte" element={<SupportSessionsList />} />
-             <Route path="soporte/nueva" element={<SupportSessionNew />} />
-             <Route path="soporte/:id" element={<SupportSessionDetail />} />
-             
-             {/* Organization Settings */}
-             <Route path="organizacion" element={<OrganizationSettings />} />
-          </Route>
+            {/* Users Module Layout */}
+            <Route path="/usuarios" element={<UsersModuleLayout />}>
+               <Route index element={<UsersList />} />
+               <Route path="invite" element={<UserInvite />} />
+               <Route path=":id" element={<UserDetail />} />
+               <Route path=":id/edit" element={<UserEdit />} />
+               
+               {/* Profiles Sub-routes */}
+               <Route path="perfiles" element={<ProfilesList />} />
+               <Route path="perfiles/new" element={<ProfileFormPage />} />
+               <Route path="perfiles/:id" element={<ProfileDetail />} />
+               <Route path="perfiles/:id/edit" element={<ProfileFormPage />} />
+               
+               <Route path="alcance" element={<VisibilityScope />} />
+               <Route path="alcance/new" element={<ScopeFormPage />} />
+               <Route path="alcance/:id" element={<ScopeDetail />} />
+               <Route path="alcance/:id/editar" element={<ScopeFormPage />} />
+               
+               {/* Support Sessions */}
+               <Route path="soporte" element={<SupportSessionsList />} />
+               <Route path="soporte/nueva" element={<SupportSessionNew />} />
+               <Route path="soporte/:id" element={<SupportSessionDetail />} />
+               
+               {/* Organization Settings */}
+               <Route path="organizacion" element={<OrganizationSettings />} />
+            </Route>
 
-          {/* Legacy/Config routes */}
-          <Route path="/config/*" element={<Navigate to="/usuarios" replace />} />
+            {/* Legacy/Config routes */}
+            <Route path="/config/*" element={<Navigate to="/usuarios" replace />} />
 
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+          <Toaster />
+        </AuthProvider>
       </BrowserRouter>
-      <Toaster />
     </ConfigProvider>
   );
 }

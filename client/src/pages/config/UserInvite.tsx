@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Form, Input, Button, Select, Radio, Row, Col, Typography, 
-  Divider, Space, Tag, Alert, Switch, DatePicker
+  Divider, Space, Tag, Alert, Switch, DatePicker, message, Tooltip
 } from 'antd';
 import { 
   UserOutlined, MailOutlined, SafetyCertificateOutlined, 
@@ -12,6 +12,9 @@ import { useNavigate } from 'react-router-dom';
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
 import { INITIAL_DATA } from '../../lib/mockData';
 import { useProfileStore } from '../../lib/profileStore';
+import { useUsersStore } from '../../lib/usersStore';
+import { useAuth } from '../../lib/authContext';
+import { canAssignProfile } from '../../lib/authUtils';
 import dayjs from 'dayjs';
 import { 
   ConfigCard, ConfigSection, FormLabel, ConfigRow, ConfigCol 
@@ -24,7 +27,10 @@ const { Option } = Select;
 const UserInvite: React.FC = () => {
   const navigate = useNavigate();
   const [form] = Form.useForm();
+  
   const profiles = useProfileStore((state) => state.profiles);
+  const { addUser } = useUsersStore();
+  const { currentUser } = useAuth();
   
   const activeProfiles = profiles.filter(p => p.status === 'active');
   
@@ -62,18 +68,30 @@ const UserInvite: React.FC = () => {
 
   const isAdminProfile = selectedProfile === 'sys-admin';
 
-  const handleSubmit = () => {
-    form.validateFields().then(values => {
-      console.log('User Values:', { 
-        ...values, 
-        scopeMode,
-        // Ensure we send arrays even if empty when in custom mode
-        allowedTags: scopeMode === 'custom' ? values.allowedTags : [],
-        deniedTags: scopeMode === 'custom' ? values.deniedTags : []
-      });
-      // Mock success
+  const handleSubmit = async () => {
+    try {
+      const values = await form.validateFields();
+      
+      const newUser = {
+         ...values,
+         status: 'pending',
+         lastAccess: new Date().toISOString(),
+         visibilityScope: scopeMode === 'custom' ? 'restricted' : 'full',
+         tags: scopeMode === 'custom' ? values.allowedTags : [],
+         // Ensure we send arrays even if empty when in custom mode
+         allowedTags: scopeMode === 'custom' ? values.allowedTags : [],
+         deniedTags: scopeMode === 'custom' ? values.deniedTags : [],
+         isTemporary,
+         expiresAt: isTemporary && values.expiresAt ? values.expiresAt.toISOString() : undefined,
+         temporaryReason: isTemporary ? values.temporaryReason : undefined
+      };
+
+      await addUser(newUser, currentUser);
+      message.success('Invitación enviada correctamente');
       navigate('/usuarios');
-    });
+    } catch (error: any) {
+      message.error(error.message);
+    }
   };
 
   return (
@@ -131,9 +149,18 @@ const UserInvite: React.FC = () => {
                   onChange={(val) => setSelectedProfile(val)}
                 >
                   <Select.OptGroup label="Sistema">
-                    {activeProfiles.filter(p => p.type === 'system').map(p => (
-                      <Option key={p.id} value={p.id}>{p.name}</Option>
-                    ))}
+                    {activeProfiles.filter(p => p.type === 'system').map(p => {
+                      const isDisabled = !canAssignProfile(p.id, currentUser);
+                      return (
+                        <Option key={p.id} value={p.id} disabled={isDisabled}>
+                           {isDisabled ? (
+                             <Tooltip title="Solo un Administrador puede asignar este perfil">
+                               {p.name}
+                             </Tooltip>
+                           ) : p.name}
+                        </Option>
+                      );
+                    })}
                   </Select.OptGroup>
                   {activeProfiles.filter(p => p.type === 'custom').length > 0 && (
                     <Select.OptGroup label="Personalizados">

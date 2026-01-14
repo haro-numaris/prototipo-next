@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { 
-  Form, Input, Select, Row, Col, Typography, message
+  Form, Input, Select, Row, Col, Typography, message, Tooltip
 } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
-import { INITIAL_DATA } from '../../lib/mockData';
 import { useProfileStore } from '../../lib/profileStore';
+import { useUsersStore } from '../../lib/usersStore';
+import { useAuth } from '../../lib/authContext';
+import { canAssignProfile } from '../../lib/authUtils';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -16,7 +18,10 @@ const UserEdit: React.FC = () => {
   const { id } = useParams();
   const [form] = Form.useForm();
   
-  const user = INITIAL_DATA.users.find(u => u.id === id);
+  const { users, updateUser } = useUsersStore();
+  const { currentUser } = useAuth();
+  
+  const user = users.find(u => u.id === id);
   const profiles = useProfileStore((state) => state.profiles);
   const activeProfiles = profiles.filter(p => p.status === 'active');
   
@@ -25,12 +30,16 @@ const UserEdit: React.FC = () => {
     return null;
   }
 
-  const handleSubmit = () => {
-    form.validateFields().then(values => {
-      console.log('Updated user:', { ...user, ...values });
+  const handleSubmit = async () => {
+    try {
+      const values = await form.validateFields();
+      await updateUser(user.id, values, currentUser);
       message.success('Usuario actualizado correctamente');
       navigate(`/usuarios/${id}`);
-    });
+    } catch (error: any) {
+      // Show notification for backend errors (403, 409)
+      message.error(error.message);
+    }
   };
 
   return (
@@ -95,9 +104,18 @@ const UserEdit: React.FC = () => {
               >
                 <Select size="large" placeholder="Seleccione un perfil" data-testid="select-user-profile">
                   <Select.OptGroup label="Sistema">
-                    {activeProfiles.filter(p => p.type === 'system').map(p => (
-                      <Option key={p.id} value={p.id}>{p.name}</Option>
-                    ))}
+                    {activeProfiles.filter(p => p.type === 'system').map(p => {
+                      const isDisabled = !canAssignProfile(p.id, currentUser);
+                      return (
+                        <Option key={p.id} value={p.id} disabled={isDisabled}>
+                          {isDisabled ? (
+                             <Tooltip title="Solo un Administrador puede asignar este perfil">
+                               {p.name}
+                             </Tooltip>
+                          ) : p.name}
+                        </Option>
+                      );
+                    })}
                   </Select.OptGroup>
                   {activeProfiles.filter(p => p.type === 'custom').length > 0 && (
                     <Select.OptGroup label="Personalizados">

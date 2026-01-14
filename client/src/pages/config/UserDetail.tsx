@@ -9,6 +9,7 @@ import dayjs from 'dayjs';
 import { useNavigate, useParams } from 'react-router-dom';
 import { INITIAL_DATA } from '../../lib/mockData';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
+import { useUsersStore } from '../../lib/usersStore';
 
 const { Title, Text } = Typography;
 
@@ -26,7 +27,9 @@ const UserDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   
-  const user = INITIAL_DATA.users.find(u => u.id === id) || INITIAL_DATA.users[0];
+  const { users, deleteUser } = useUsersStore();
+  
+  const user = users.find(u => u.id === id) || users[0];
   const profile = INITIAL_DATA.profiles.find(p => p.id === user.profileId);
   
   const [accessControl, setAccessControl] = useState<AccessControl>(() => {
@@ -149,6 +152,7 @@ const UserDetail: React.FC = () => {
       danger: true,
       icon: <DeleteOutlined />,
       onClick: () => {
+        deleteUser(user.id);
         message.success('Usuario eliminado');
         navigate('/usuarios');
       }

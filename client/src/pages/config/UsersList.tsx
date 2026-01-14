@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { 
-  Table, Input, Select, Tag, Button, Space, Avatar, Badge, Pagination, Dropdown, message
+  Table, Input, Select, Tag, Button, Space, Avatar, Badge, Pagination, Dropdown, message, Tooltip, Typography
 } from 'antd';
 import { 
   SearchOutlined, 
@@ -13,17 +13,25 @@ import {
   DeleteOutlined,
   SendOutlined,
   CloseCircleOutlined,
-  ClockCircleOutlined
+  ClockCircleOutlined,
+  ExperimentOutlined
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { INITIAL_DATA, User } from '../../lib/mockData';
+import { useUsersStore } from '../../lib/usersStore';
+import { useAuth, PERSONAS } from '../../lib/authContext';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 
 const { Option } = Select;
+const { Text } = Typography;
 
 const UsersList: React.FC = () => {
   const navigate = useNavigate();
-  const [users, setUsers] = useState<User[]>(INITIAL_DATA.users);
+  // Use store for users
+  const { users, updateUser, deleteUser } = useUsersStore();
+  // Use auth context for current user simulation
+  const { currentUser, setCurrentUserKey, currentUserKey } = useAuth();
+  
   const [searchText, setSearchText] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [profileFilter, setProfileFilter] = useState<string>('all');
@@ -67,7 +75,7 @@ const UsersList: React.FC = () => {
             icon: <CloseCircleOutlined />,
             danger: true,
             onClick: () => {
-              setUsers(prev => prev.filter(u => u.id !== record.id));
+              deleteUser(record.id);
               message.success('Invitación cancelada');
             }
           },
@@ -81,13 +89,17 @@ const UsersList: React.FC = () => {
           key: 'toggle',
           label: record.status === 'active' ? 'Desactivar' : 'Activar',
           icon: record.status === 'active' ? <StopOutlined /> : <CheckCircleOutlined />,
-          onClick: () => {
-            setUsers(prev => prev.map(u => 
-              u.id === record.id 
-                ? { ...u, status: u.status === 'active' ? 'inactive' : 'active' } 
-                : u
-            ));
-            message.success(record.status === 'active' ? 'Usuario desactivado' : 'Usuario activado');
+          onClick: async () => {
+            try {
+              await updateUser(
+                record.id, 
+                { status: record.status === 'active' ? 'inactive' : 'active' }, 
+                currentUser
+              );
+              message.success(record.status === 'active' ? 'Usuario desactivado' : 'Usuario activado');
+            } catch (error: any) {
+              message.error(error.message);
+            }
           }
         },
         { type: 'divider' as const },
@@ -97,8 +109,17 @@ const UsersList: React.FC = () => {
           icon: <DeleteOutlined />,
           danger: true,
           onClick: () => {
-            setUsers(prev => prev.filter(u => u.id !== record.id));
-            message.success('Usuario eliminado');
+             // In a real app we would check permissions here too, using the mock backend check
+             if (record.profileId === 'sys-admin' && record.status === 'active') {
+                // Quick check for last admin prevention on delete (though logic handles this too usually)
+                const activeAdmins = users.filter(u => u.profileId === 'sys-admin' && u.status === 'active').length;
+                if (activeAdmins <= 1) {
+                  message.error("La organización debe tener al menos un Administrador.");
+                  return;
+                }
+             }
+             deleteUser(record.id);
+             message.success('Usuario eliminado');
           }
         },
       ]
@@ -280,12 +301,27 @@ const UsersList: React.FC = () => {
         <ModulePageHeader 
           title="Usuarios" 
           searchBar={
-            <Input 
-              placeholder="Buscar..." 
-              prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
-              style={{ width: 240 }}
-              onChange={e => setSearchText(e.target.value)}
-            />
+            <div style={{ display: 'flex', gap: 16 }}>
+               <Input 
+                placeholder="Buscar..." 
+                prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
+                style={{ width: 240 }}
+                onChange={e => setSearchText(e.target.value)}
+              />
+              {/* User Persona Switcher for Prototyping */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#f5f5f5', padding: '4px 12px', borderRadius: 6, border: '1px solid #d9d9d9' }}>
+                <ExperimentOutlined style={{ color: '#faad14' }} />
+                <Text type="secondary" style={{ fontSize: 12 }}>Simular como:</Text>
+                <Select 
+                  size="small" 
+                  value={currentUserKey}
+                  onChange={setCurrentUserKey}
+                  bordered={false}
+                  style={{ width: 140 }}
+                  options={Object.entries(PERSONAS).map(([key, p]) => ({ label: p.name.split('(')[1].replace(')', ''), value: key }))}
+                />
+              </div>
+            </div>
           }
           primaryAction={{
             label: 'Invitar usuario',
