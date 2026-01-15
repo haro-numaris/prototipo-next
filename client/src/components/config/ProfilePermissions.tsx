@@ -5,6 +5,7 @@ import {
 import { LockOutlined } from '@ant-design/icons';
 import { ConfigSection, FormHelperText } from '../common/ConfigComponents';
 import { useAuth } from '../../lib/authContext';
+import { INITIAL_DATA } from '../../lib/mockData';
 
 const { Text, Title } = Typography;
 
@@ -18,6 +19,7 @@ export interface ModulePermission {
   custom?: {
     [key: string]: boolean;
   };
+  assignableProfiles?: string[]; // IDs of profiles that can be assigned
 }
 
 export interface ModuleDefinition {
@@ -284,16 +286,58 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
     ? module.actions.filter(a => permission.custom![a.value]).map(a => a.label)
     : [];
 
+  // Special handling for 'assign_profile' action in 'users' module
+  const canAssignProfile = module.key === 'users' && permission.custom?.['assign_profile'];
+  
+  const handleAssignableProfilesChange = (profileIds: string[]) => {
+     if (onChange) {
+         onChange({
+             ...permission,
+             assignableProfiles: profileIds
+         });
+     }
+  };
+
   const renderPermissionTags = () => {
     if (grantedLabels.length === 0) {
       return <Text type="secondary" style={{ fontSize: 13 }}>—</Text>;
     }
     
     return (
-      <Space size={[4, 4]} wrap>
-        {grantedLabels.map(label => (
-          <Tag key={label} style={{ margin: 0, fontSize: 12 }}>{label}</Tag>
-        ))}
+      <Space direction="vertical" style={{ width: '100%' }}>
+          <Space size={[4, 4]} wrap>
+            {grantedLabels.map(label => (
+              <Tag key={label} style={{ margin: 0, fontSize: 12 }}>{label}</Tag>
+            ))}
+          </Space>
+          
+          {canAssignProfile && !readOnly && (
+              <div style={{ marginTop: 8, padding: 8, background: '#f9f9f9', borderRadius: 6, border: '1px solid #eee' }}>
+                  <Text style={{ fontSize: 12, display: 'block', marginBottom: 4, color: '#666' }}>Perfiles que puede asignar:</Text>
+                  <Select
+                      mode="multiple"
+                      placeholder="Seleccionar perfiles..."
+                      style={{ width: '100%' }}
+                      size="small"
+                      value={permission.assignableProfiles || []}
+                      onChange={handleAssignableProfilesChange}
+                      options={INITIAL_DATA.profiles.map(p => ({ label: p.name, value: p.id }))}
+                      maxTagCount="responsive"
+                  />
+              </div>
+          )}
+          
+          {canAssignProfile && readOnly && permission.assignableProfiles && permission.assignableProfiles.length > 0 && (
+             <div style={{ marginTop: 4 }}>
+                 <Text type="secondary" style={{ fontSize: 11, marginRight: 4 }}>Puede asignar:</Text>
+                 <Space size={[2, 2]} wrap>
+                     {permission.assignableProfiles.map(pid => {
+                         const profileName = INITIAL_DATA.profiles.find(p => p.id === pid)?.name || pid;
+                         return <Tag key={pid} bordered={false} style={{ fontSize: 11, margin: 0 }}>{profileName}</Tag>;
+                     })}
+                 </Space>
+             </div>
+          )}
       </Space>
     );
   };
