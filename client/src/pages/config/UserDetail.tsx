@@ -279,7 +279,7 @@ const UserDetail: React.FC = () => {
 
           <Col span={24}>
             <Card title="Perfil Asignado" bordered style={{ height: '100%', borderColor: '#f0f0f0', boxShadow: 'none' }}>
-              <div style={{ padding: '0 20px' }}>
+              <div>
                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
                    <div>
                      <Title level={4} style={{ marginTop: 0 }}>{profile?.name}</Title>
