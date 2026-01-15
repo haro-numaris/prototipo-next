@@ -53,6 +53,8 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Configurar Acceso', value: 'config_scope' },
         ]
       },
+      /* 
+      // Hidden as per requirement
       { 
         key: 'profiles', 
         label: 'Perfiles',
@@ -62,7 +64,8 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
         ]
-      },
+      }, 
+      */
       { 
         key: 'logs', 
         label: 'Logs',
