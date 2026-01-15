@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { FloatButton, Modal, Tabs, Typography, Button, Descriptions, Tag, Space, message, Card, Input, Tooltip, Popover, ConfigProvider, theme, Switch, Badge, Row, Col, Segmented, Spin } from 'antd';
-import { CopyOutlined, BugOutlined, CloseOutlined, PushpinOutlined, PushpinFilled, DeleteOutlined, ShrinkOutlined, FileTextOutlined, SearchOutlined, CheckOutlined, SyncOutlined, CodeOutlined } from '@ant-design/icons';
+import { CopyOutlined, BugOutlined, CloseOutlined, PushpinOutlined, PushpinFilled, DeleteOutlined, ShrinkOutlined, FileTextOutlined, SearchOutlined, CheckOutlined, SyncOutlined, CodeOutlined, DownloadOutlined, UploadOutlined, MoreOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { MousePointer2, Code2 } from 'lucide-react';
 
@@ -438,6 +438,44 @@ export const DevModeInspector: React.FC = () => {
   const deleteNote = (id: string) => setNotes(prev => prev.filter(n => n.id !== id));
   const toggleMinimize = (id: string) => setNotes(prev => prev.map(n => n.id === id ? { ...n, minimized: !n.minimized } : n));
 
+  const exportNotes = () => {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(notes, null, 2));
+    const downloadAnchorNode = document.createElement('a');
+    downloadAnchorNode.setAttribute("href", dataStr);
+    downloadAnchorNode.setAttribute("download", `prototipo_notas_${dayjs().format('YYYY-MM-DD_HHmm')}.json`);
+    document.body.appendChild(downloadAnchorNode);
+    downloadAnchorNode.click();
+    downloadAnchorNode.remove();
+    message.success('Notas exportadas correctamente');
+  };
+
+  const importNotes = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const fileReader = new FileReader();
+      if (e.target.files && e.target.files[0]) {
+          fileReader.readAsText(e.target.files[0], "UTF-8");
+          fileReader.onload = (event) => {
+            try {
+                if (event.target?.result) {
+                    const importedNotes = JSON.parse(event.target.result as string);
+                    if (Array.isArray(importedNotes)) {
+                        // Merge avoiding duplicates by ID
+                        setNotes(prev => {
+                            const existingIds = new Set(prev.map(n => n.id));
+                            const newNotes = importedNotes.filter((n: any) => !existingIds.has(n.id));
+                            return [...prev, ...newNotes];
+                        });
+                        message.success(`Se importaron ${importedNotes.length} notas`);
+                    }
+                }
+            } catch (error) {
+                message.error('Error al leer el archivo JSON');
+            }
+          };
+      }
+      // Reset input
+      e.target.value = '';
+  };
+
   // --- Renderers ---
 
   const renderHoverOverlay = () => {
@@ -638,6 +676,60 @@ export const DevModeInspector: React.FC = () => {
   return (
     <>
     <div className="dev-mode-system" data-dev-ignore="true">
+      {/* Tools Menu Button */}
+      {enabled && (
+        <ConfigProvider theme={darkThemeConfig}>
+            <Popover 
+                content={
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 160 }}>
+                        <Button size="small" icon={<DownloadOutlined />} onClick={exportNotes} block style={{ textAlign: 'left' }}>Exportar Notas</Button>
+                        <Button size="small" icon={<UploadOutlined />} onClick={() => document.getElementById('import-notes-input')?.click()} block style={{ textAlign: 'left' }}>Importar Notas</Button>
+                        <Button size="small" danger icon={<DeleteOutlined />} onClick={() => { 
+                            if(window.confirm('¿Borrar todas las notas?')) { setNotes([]); message.success('Notas eliminadas'); }
+                        }} block style={{ textAlign: 'left' }}>Borrar Todo</Button>
+                        <div style={{ fontSize: 10, color: '#666', textAlign: 'center', marginTop: 4, borderTop: '1px solid #333', paddingTop: 4 }}>
+                            {notes.length} notas guardadas
+                        </div>
+                    </div>
+                } 
+                title="Gestión de Notas" 
+                trigger="click"
+                placement="topRight"
+                overlayStyle={{ zIndex: 100005 }}
+            >
+                <div 
+                    data-dev-ignore="true"
+                    style={{
+                        position: 'fixed',
+                        bottom: 90,
+                        right: 64,
+                        width: 44, 
+                        height: 44,
+                        borderRadius: '50%',
+                        backgroundColor: '#111',
+                        border: '1px solid #333',
+                        color: '#fff',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        zIndex: 100000,
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.3)'
+                    }}
+                >
+                    <MoreOutlined style={{ fontSize: 20 }} />
+                </div>
+            </Popover>
+            <input 
+                type="file" 
+                id="import-notes-input" 
+                style={{ display: 'none' }} 
+                accept=".json" 
+                onChange={importNotes} 
+            />
+        </ConfigProvider>
+      )}
+
       {/* 1) Toggle Switch */}
       <div 
         style={{ 
