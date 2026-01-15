@@ -1,0 +1,227 @@
+ACTUALIZAR MÓDULO “PERFILES” EN PROTOTIPO (Ant Design) — CREAR PERFIL + DETALLE PERFIL
+
+Contexto:
+- Ya existe un módulo de Usuarios/Perfiles/Control de Acceso en el prototipo.
+- Queremos actualizar la UI y la data para que los permisos reflejen la versión nueva:
+  Secciones:
+  A) Permisos de configuración
+  B) Permisos en módulos (operación)
+  C) Permisos generales (transversales)
+- Y actualizar la forma en que se seleccionan permisos por módulo: activar módulo => default solo lectura; luego seleccionar permisos específicos con dropdown/multi-select.
+- No cambiar estilos ni layout general más allá de lo necesario para mostrar esta nueva estructura.
+
+Objetivo:
+1) Actualizar pantalla “Crear perfil” para usar el nuevo catálogo de permisos.
+2) Actualizar pantalla “Detalle de perfil” (y “Editar perfil” si existe) para mostrar SOLO permisos que tiene, ordenados por secciones, y con el mismo catálogo.
+3) Mantener los perfiles tipo “Sistema” vs “Custom” (máx 10 total: 4 sistema + 6 custom).
+4) Respetar guardrail: solo Admin puede crear/editar perfiles (si el prototipo tiene "currentUser.isAdmin" o "currentProfile=Administrador", usarlo; si no, simular con un boolean).
+
+A) DEFINIR NUEVO CATÁLOGO DE PERMISOS (source of truth)
+Crear un archivo o constante central, por ejemplo:
+- src/constants/permissionsCatalog.ts
+
+Estructura sugerida:
+- Cada sección contiene módulos.
+- Cada módulo contiene: nombre, descripción corta (opcional), y permisos disponibles (keys + label).
+- Keys exactas (usar estas):
+
+A) Permisos de configuración
+1) Logs de sistema
+- Logs:Leer
+- Logs:Exportar
+
+2) Comandos (Configuración / gobernanza)
+- ComandosCfg:LeerCatalogo
+- ComandosCfg:VerHistorialGlobal (opcional)
+- ComandosCfg:AutorizarEjecucion (opcional)
+
+3) Sensores
+- Sensores:Leer
+- Sensores:Crear
+- Sensores:Editar
+- Sensores:Eliminar
+
+4) Geocoding
+- Geocoding:Leer
+- Geocoding:Crear
+- Geocoding:Editar
+- Geocoding:Eliminar
+
+5) Tickets de soporte
+- Soporte:Leer
+- Soporte:Crear
+- Soporte:Responder
+- Soporte:CerrarReabrir
+- Soporte:VerActividadCambios
+- Soporte:Administrar (opcional)
+
+B) Permisos en módulos (operación)
+1) Monitoreo
+- Monitoreo:Leer
+- Monitoreo:VerEtiquetas
+- Monitoreo:VerNotas
+
+2) Unidades
+- Unidades:Leer
+- Unidades:Crear
+- Unidades:Editar
+- Unidades:ConfiguracionAvanzada
+- Unidades:Eliminar
+- Unidades:CompartirUbicacion
+- Unidades:VerEtiquetas
+- Unidades:VerNotas
+- Unidades:VerSensores
+- Unidades:VerArchivosAdjuntos
+
+3) Dispositivos
+- Dispositivos:Leer
+- Dispositivos:CrearVincular
+- Dispositivos:Editar
+- Dispositivos:EliminarDesvincular
+- Dispositivos:VerComandos
+- Dispositivos:VerEtiquetas
+- Dispositivos:VerNotas
+- Dispositivos:VerArchivosAdjuntos
+
+4) Zonas
+- Zonas:Leer
+- Zonas:Crear
+- Zonas:Editar
+- Zonas:Eliminar
+- Zonas:VerEtiquetas
+- Zonas:VerNotas
+- Zonas:VerArchivosAdjuntos
+
+5) Reglas de evento
+- Reglas:Leer
+- Reglas:Crear
+- Reglas:Duplicar
+- Reglas:Editar
+- Reglas:Eliminar (nota: recomendado NO en V1; preferir desactivar, pero dejarlo en catálogo si ya existe)
+- Reglas:ActivarDesactivar
+- Reglas:VerEtiquetas
+- Reglas:VerNotas
+- Reglas:VerArchivosAdjuntos
+
+6) Eventos
+- Eventos:Leer
+- Eventos:CambiarEstado
+- Eventos:CambiarPrioridad (opcional)
+- Eventos:Exportar (opcional)
+- Eventos:VerEtiquetas
+- Eventos:VerNotas
+
+7) Reportes
+- Reportes:Leer
+- Reportes:Generar
+- Reportes:Exportar
+- Reportes:GuardarPlantilla
+- Reportes:VerEtiquetas
+
+C) Permisos generales (transversales)
+1) Etiquetas (global)
+- Etiquetas:LeerCatalogo
+- Etiquetas:Crear
+- Etiquetas:Editar
+- Etiquetas:Eliminar
+- Etiquetas:Asignar
+- Etiquetas:Desasignar
+- Etiquetas:GestionarTipos (opcional)
+
+2) Notas (global)
+- Notas:Leer
+- Notas:Crear
+- Notas:EditarPropias
+- Notas:EliminarPropias
+- Notas:EditarCualquiera (admin)
+- Notas:EliminarCualquiera (admin)
+
+3) Archivos Adjuntos (global)
+- ArchivosAdjuntos:Leer
+- ArchivosAdjuntos:Adjuntar
+- ArchivosAdjuntos:Descargar
+- ArchivosAdjuntos:Eliminar
+
+4) Comandos (general / ejecución)
+- Comandos:Ejecutar
+- Comandos:Cancelar (opcional)
+- Comandos:VerHistorial
+
+B) ACTUALIZAR PANTALLA “CREAR PERFIL”
+Requisitos UX:
+- La UI NO debe mostrar “grupos de permisos predefinidos”.
+- Debe mostrar secciones con:
+  Título + subtítulo
+  Lista de módulos y su selección de permisos.
+- Para cada módulo:
+  - Se muestra el nombre del módulo.
+  - Default al activar módulo: seleccionar automáticamente “Leer” si existe.
+  - Luego permitir seleccionar permisos adicionales con un dropdown multiselect (AntD Select mode="multiple") mostrando SOLO los permisos disponibles en ese módulo.
+  - Mostrar únicamente los permisos seleccionados (chips/tags debajo del select o dentro del select).
+
+Interacción:
+- No usar toggle. Considerar “módulo activo” cuando el usuario selecciona al menos 1 permiso en ese módulo.
+- Si el usuario elimina todos los permisos del módulo, el módulo se considera inactivo y no se guarda.
+- Guardrails:
+  - “Eliminar” (Reglas:Eliminar) debe mostrar warning (tooltip) “Recomendado desactivar en V1”.
+  - Si perfil tipo Sistema, deshabilitar edición (ver sección detalle).
+
+Datos:
+- Guardar el perfil como:
+  {
+    id, name, description, type: "system" | "custom",
+    permissions: string[] (lista plana de keys)
+  }
+- Validaciones:
+  - Nombre obligatorio
+  - Máximo 10 perfiles total (4 system + 6 custom). En prototipo bloquear “Crear” si ya hay 10 y mostrar mensaje.
+  - Para custom: permitir crear hasta 6. Si hay 6 custom, bloquear creación.
+
+Permisos de acceso a la pantalla:
+- Si el usuario actual NO es Admin:
+  - ocultar botón “Crear perfil”
+  - y si entra por URL, mostrar estado 403 / “No tienes permisos”.
+
+C) ACTUALIZAR “DETALLE DE PERFIL”
+Objetivo: que el detalle muestre lo que el perfil TIENE, no generalidades.
+
+1) Header del detalle:
+- Nombre del perfil
+- Badge “Sistema” o “Custom”
+- Descripción
+- Contador: “X permisos habilitados”
+- Acciones:
+  - Editar (solo si custom y user es Admin)
+  - Eliminar (solo si custom y user es Admin)
+
+2) Sección “Permisos”:
+- Mostrar en el mismo formato de secciones:
+  A) Configuración
+  B) Módulos
+  C) Generales
+- Dentro de cada sección:
+  - Mostrar solo los módulos que tengan al menos 1 permiso asignado.
+  - Para cada módulo, mostrar los permisos seleccionados como tags (chips) o en lista compacta.
+  - Si no hay permisos en toda una sección, ocultar la sección.
+
+3) Normalización:
+- El detalle debe leer del catálogo para:
+  - traducir keys -> labels
+  - mantener el orden de módulos y permisos.
+- Si el perfil tiene un permiso que no exista en el catálogo (legacy), mostrarlo en una sub-sección “Otros” con warning.
+
+D) EDITAR PERFIL (si existe)
+- Reutilizar exactamente el formulario de crear perfil.
+- Pre-cargar permisos existentes.
+- Si es perfil tipo Sistema: bloquear edición (read-only).
+
+E) AJUSTAR LISTADO DE PERFILES (si aplica)
+- Columna “Tipo” en lugar de “Estado”
+- Mostrar “Sistema” / “Custom”
+- Mostrar conteo de permisos (opcional)
+- Respetar límites (4 system, 6 custom)
+
+Entrega:
+- Implementar el catálogo y actualizar Crear Perfil + Detalle Perfil (y Editar si existe).
+- No romper navegación existente.
+- Mantener Ant Design.
