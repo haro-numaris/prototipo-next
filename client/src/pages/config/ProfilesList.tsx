@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { 
-  Table, Input, Dropdown, message, Modal, Space, Tag
+  Table, Input, Dropdown, message, Modal
 } from 'antd';
 import { SearchOutlined, PlusOutlined, MoreOutlined, EditOutlined, CopyOutlined, StopOutlined, CheckCircleOutlined, DeleteOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
@@ -106,13 +106,9 @@ const ProfilesList: React.FC = () => {
       ],
       onFilter: (value: any, record: ProfileData) => record.type === value,
       render: (_: any, record: ProfileData) => (
-        <Space>
-          {record.type === 'system' ? (
-              <Tag color="purple" bordered={false}>Sistema</Tag>
-          ) : (
-              <Tag color="cyan" bordered={false}>Personalizado</Tag>
-          )}
-        </Space>
+        <span style={{ fontSize: 13 }}>
+          {record.type === 'system' ? 'Sistema' : 'Personalizado'}
+        </span>
       ),
     },
     {

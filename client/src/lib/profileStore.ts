@@ -8,7 +8,7 @@ export interface ProfileData {
   type: 'system' | 'custom';
   status: 'active' | 'inactive';
   userCount: number;
-  permissions: any; // Flexible for refactor (was { [key: string]: ModulePermission })
+  permissions: { [key: string]: ModulePermission };
   createdAt: string;
 }
 

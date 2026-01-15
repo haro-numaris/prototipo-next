@@ -1,260 +1,360 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Form, Input, Button, Select, Row, Col, Typography, Space, message, Card, Tag, Tooltip, Alert, Badge
+  Form, Input, Button, Switch, Select, Row, Col, Typography, Space, message, Card, Tag, Collapse, Badge
 } from 'antd';
 import { 
-    InfoCircleOutlined, WarningOutlined, LockOutlined
+    SaveOutlined, WarningOutlined, ThunderboltOutlined, TeamOutlined, 
+    BarChartOutlined, DashboardOutlined, SafetyCertificateOutlined,
+    CaretRightOutlined, InfoCircleOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
+import { MODULES_V2, GOVERNANCE_MODULES, INITIAL_DATA } from '../../lib/mockData';
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
-import { useProfileStore } from '../../lib/profileStore';
-import { useAuth } from '../../lib/authContext';
-import { NEW_PERMISSIONS_CATALOG } from '../../constants/permissionsCatalog';
 
 const { Title, Text } = Typography;
-const { Option } = Select;
+const { CheckableTag } = Tag;
+const { Panel } = Collapse;
+const { Option, OptGroup } = Select;
+
+const DANGER_ACTIONS = ['delete', 'deactivate', 'exec_commands', 'authorize_exec', 'change_priority', 'toggle_active', 'export'];
+
+// Group definitions
+const GROUPS = [
+  {
+    key: 'critical',
+    title: 'Operación Crítica',
+    icon: <ThunderboltOutlined style={{ color: '#faad14' }} />,
+    modules: ['events_monitoring'],
+    description: 'Funciones de tiempo real y gestión de incidentes.'
+  },
+  {
+    key: 'assets',
+    title: 'Gestión de Activos e Inteligencia',
+    icon: <DashboardOutlined style={{ color: '#1890ff' }} />,
+    modules: ['units_devices', 'rules_zones'],
+    description: 'Configuración de flota, dispositivos y lógica de negocio.'
+  },
+  {
+    key: 'admin',
+    title: 'Administración y Reportes',
+    icon: <BarChartOutlined style={{ color: '#52c41a' }} />,
+    modules: ['users', 'reports_templates'],
+    description: 'Gestión de usuarios, auditoría y análisis de datos.'
+  }
+];
 
 const ProfileForm: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const [form] = Form.useForm();
-  const isEditing = id && id !== 'new';
   
-  const { profiles, addProfile, updateProfile, getProfile } = useProfileStore();
-  const { currentUser } = useAuth();
-  
-  // Permissions state: Map of moduleKey -> string[] (list of selected action values)
-  const [selectedPermissions, setSelectedPermissions] = useState<Record<string, string[]>>({});
-  
-  const existingProfile = isEditing ? getProfile(id!) : null;
-  const isSystemProfile = existingProfile?.type === 'system';
-  const isAdmin = currentUser?.isAdmin; // Or logic based on profile
+  // Initialize permissions state
+  const [permissions, setPermissions] = useState<Record<string, { enabled: boolean, actions: string[] }>>({});
+  const [initialPermissionsState, setInitialPermissionsState] = useState<Record<string, any>>({});
+  const [changesCount, setChangesCount] = useState(0);
 
-  // Redirect if not admin (guardrail)
   useEffect(() => {
-    if (!isAdmin) {
-      message.error('No tienes permisos para acceder a esta página');
-      navigate('/usuarios/perfiles');
-    }
-  }, [isAdmin, navigate]);
+    // Initialize state structure for all modules
+    const initialPermissions: Record<string, any> = {};
+    
+    [...MODULES_V2, ...GOVERNANCE_MODULES].forEach(mod => {
+      initialPermissions[mod.key] = {
+        enabled: false,
+        actions: [],
+      };
+    });
 
-  // Load data
+    if (id) {
+        const profile = INITIAL_DATA.profiles.find(p => p.id === id);
+        if (profile) {
+            form.setFieldsValue({
+                name: profile.name,
+                description: profile.description
+            });
+            // Simulate loading some permissions
+             // For demo purposes, enable some random modules if editing
+             if (initialPermissions['events_monitoring']) {
+                initialPermissions['events_monitoring'].enabled = true;
+                initialPermissions['events_monitoring'].actions = ['read', 'view_tags'];
+             }
+        }
+    }
+
+    setPermissions(initialPermissions);
+    setInitialPermissionsState(JSON.parse(JSON.stringify(initialPermissions)));
+  }, [id, form]);
+
   useEffect(() => {
-    if (existingProfile) {
-      form.setFieldsValue({
-        name: existingProfile.name,
-        description: existingProfile.description,
-      });
+    // Calculate changes count
+    let count = 0;
+    Object.keys(permissions).forEach(key => {
+        const curr = permissions[key];
+        const init = initialPermissionsState[key];
+        if (!init) return;
+        
+        if (curr.enabled !== init.enabled) count++;
+        else if (curr.actions.length !== init.actions.length) count++;
+        else if (!curr.actions.every((v: string) => init.actions.includes(v))) count++;
+    });
+    setChangesCount(count);
+  }, [permissions, initialPermissionsState]);
 
-      // Hydrate permissions
-      // Assuming existingProfile.permissions is an array of strings like "module:action"
-      // or we need to adapt if it's the old structure. 
-      // For this refactor, let's assume we start fresh or convert best-effort.
-      // Since we are refactoring, let's treat old data as empty or try to map.
-      // Ideally, the backend would migrate. Here we just init empty for simplicity 
-      // or map if we had a mapper function. 
-      // Let's assume for Custom profiles we store as new format.
-      // For System profiles, we don't edit them anyway.
-      
-      if (Array.isArray(existingProfile.permissions) && existingProfile.permissions.length > 0 && typeof existingProfile.permissions[0] === 'string') {
-          // Parse "module:action" strings
-          const newMap: Record<string, string[]> = {};
-          (existingProfile.permissions as string[]).forEach((permStr: string) => {
-              const [mod, act] = permStr.split(':');
-              if (mod && act) {
-                  if (!newMap[mod]) newMap[mod] = [];
-                  newMap[mod].push(act);
-              }
-          });
-          setSelectedPermissions(newMap);
-      }
+
+
+  const handleActionChange = (moduleKey: string, selectedValues: string[]) => {
+    let newActions = [...selectedValues];
+    const module = MODULES_V2.find(m => m.key === moduleKey) || GOVERNANCE_MODULES.find(m => m.key === moduleKey);
+    
+    // Determine the "read" permission key (usually 'read', 'read_catalog', or 'read_global')
+    let readKey = 'read';
+    if (module) {
+        if (module.actions.some(a => a.value === 'read')) readKey = 'read';
+        else if (module.actions.some(a => a.value === 'read_catalog')) readKey = 'read_catalog';
+        else if (module.actions.some(a => a.value === 'read_global')) readKey = 'read_global';
     }
-  }, [existingProfile, form]);
 
-  const handleModulePermissionChange = (moduleKey: string, values: string[]) => {
-      // Logic:
-      // 1. If user selects something and "read" is not present, check if we should add it?
-      // Requirement: "Default al activar módulo: seleccionar automáticamente “Leer” si existe."
-      // BUT this is usually when "Activating". Here we just have the multiselect.
-      // Let's implement: If "values" is not empty and "read" (or equivalent) is missing, and it was just added (length increased), add read.
-      // Actually, standard behavior: just let them select. 
-      // Requirement: "No usar toggle. Considerar “módulo activo” cuando el usuario selecciona al menos 1 permiso."
-      
-      const moduleDef = NEW_PERMISSIONS_CATALOG.flatMap(s => s.modules).find(m => m.key === moduleKey);
-      if (!moduleDef) return;
+    // Rule 1: If read permission is removed, disable the module entirely
+    if (!newActions.includes(readKey)) {
+        setPermissions(prev => ({
+            ...prev,
+            [moduleKey]: {
+                ...prev[moduleKey],
+                enabled: false,
+                actions: []
+            }
+        }));
+        return;
+    }
+    
+    // Rule: Sort so read is always first (for UI consistency)
+    if (newActions.includes(readKey)) {
+        newActions = [readKey, ...newActions.filter(a => a !== readKey)];
+    }
 
-      let newValues = [...values];
-      
-      // Auto-select read if starting from empty
-      const prevValues = selectedPermissions[moduleKey] || [];
-      const isActivating = prevValues.length === 0 && newValues.length > 0;
-      
-      if (isActivating) {
-          // Find read-like action
-          const readAction = moduleDef.actions.find(a => a.value.includes('read') || a.value === 'read');
-          if (readAction && !newValues.includes(readAction.value)) {
-              newValues = [readAction.value, ...newValues];
-          }
+    setPermissions(prev => ({
+      ...prev,
+      [moduleKey]: {
+        ...prev[moduleKey],
+        actions: newActions,
+        // If actions exist, module must be enabled
+        enabled: newActions.length > 0 ? true : prev[moduleKey]?.enabled
       }
-
-      // If user explicitly removes read, should we remove all? 
-      // Requirement: "Si el usuario elimina todos los permisos, el módulo se considera inactivo".
-      // Usually removing read makes other perms useless, but let's stick to simple multiselect behavior.
-
-      setSelectedPermissions(prev => ({
-          ...prev,
-          [moduleKey]: newValues
-      }));
+    }));
   };
+  
+  const handleTagToggle = (moduleKey: string, actionValue: string, checked: boolean) => {
+      const currentActions = permissions[moduleKey]?.actions || [];
+      const newActions = checked 
+        ? [...currentActions, actionValue]
+        : currentActions.filter(a => a !== actionValue);
+        
+      handleActionChange(moduleKey, newActions);
+  };
+
+  const toggleModule = (moduleKey: string, checked: boolean) => {
+    const module = MODULES_V2.find(m => m.key === moduleKey) || GOVERNANCE_MODULES.find(m => m.key === moduleKey);
+    let readKey = 'read';
+    if (module) {
+        if (module.actions.some(a => a.value === 'read')) readKey = 'read';
+        else if (module.actions.some(a => a.value === 'read_catalog')) readKey = 'read_catalog';
+        else if (module.actions.some(a => a.value === 'read_global')) readKey = 'read_global';
+    }
+
+    setPermissions(prev => ({
+      ...prev,
+      [moduleKey]: {
+        ...prev[moduleKey],
+        enabled: checked,
+        // Rule 1: Auto-add read on enable, Rule 4: Clear actions on disable
+        actions: checked ? [readKey] : [] 
+      }
+    }));
+    
+    if (checked) {
+        message.info('Se ha activado el permiso de lectura básico.');
+    }
+  };
+
 
   const onFinish = (values: any) => {
-      // Validate limits
-      if (!isEditing) {
-        const systemCount = profiles.filter(p => p.type === 'system').length;
-        const customCount = profiles.filter(p => p.type === 'custom').length;
-        if (customCount >= 6) {
-            message.error('Has alcanzado el límite de 6 perfiles personalizados.');
-            return;
-        }
-        if (profiles.length >= 10) {
-            message.error('Has alcanzado el límite total de 10 perfiles.');
-            return;
-        }
-      }
-
-      // Flatten permissions to "module:action"
-      const flatPermissions: string[] = [];
-      Object.entries(selectedPermissions).forEach(([modKey, actions]) => {
-          actions.forEach(act => {
-              flatPermissions.push(`${modKey}:${act}`);
-          });
-      });
-
-      const profileData = {
-          name: values.name,
-          description: values.description,
-          type: isEditing ? existingProfile!.type : 'custom', // Only create custom
-          permissions: flatPermissions,
-          // userCount managed by store/backend
-      };
-
-      if (isEditing) {
-          updateProfile(id!, profileData);
-          message.success('Perfil actualizado');
-      } else {
-          addProfile({ ...profileData, status: 'active' });
-          message.success('Perfil creado');
-      }
-      navigate('/usuarios/perfiles');
+    console.log('Profile saved:', values, permissions);
+    message.success('Perfil guardado correctamente');
+    navigate('/usuarios/perfiles');
   };
 
-  if (!isAdmin) return null;
+  const ModulePermissionRow = ({ moduleKey, label, actions }: { moduleKey: string, label: string, actions: any[] }) => {
+    const current = permissions[moduleKey] || { enabled: false, actions: [] };
+    
+    const standardActions = actions.filter(a => !DANGER_ACTIONS.includes(a.value));
+    const dangerActions = actions.filter(a => DANGER_ACTIONS.includes(a.value));
+
+    // Determine if this is a governance module for specific disabled text
+    const isGovernance = GOVERNANCE_MODULES.some(m => m.key === moduleKey);
+    const disabledText = isGovernance ? "Catálogo desactivado" : "Módulo desactivado";
+
+    return (
+      <div style={{ padding: '12px 16px', background: '#fff', borderBottom: '1px solid #f0f0f0' }}>
+        <Row gutter={[16, 16]} align="middle">
+          {/* Column 1: Name & Switch */}
+          <Col xs={24} sm={8} md={8} lg={7}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <Switch 
+                size="small"
+                checked={current.enabled} 
+                onChange={(checked) => toggleModule(moduleKey, checked)} 
+              />
+              <Text strong style={{ 
+                  fontSize: 14, 
+                  color: current.enabled ? 'rgba(0, 0, 0, 0.88)' : '#bfbfbf',
+                  transition: 'color 0.3s'
+                }}>
+                  {label}
+              </Text>
+            </div>
+          </Col>
+
+          {/* Column 2: Consolidated Actions Dropdown */}
+          <Col xs={24} sm={16} md={16} lg={17}>
+             {current.enabled ? (
+                 <Select
+                    mode="multiple"
+                    allowClear={false} // Prevent clearing all if read is mandatory
+                    style={{ width: '100%' }}
+                    placeholder="Seleccionar acciones..."
+                    value={current.actions}
+                    onChange={(vals) => handleActionChange(moduleKey, vals)}
+                    maxTagCount="responsive"
+                    optionLabelProp="label"
+                 >
+                    <OptGroup label="Básicos">
+                        {standardActions.map(action => (
+                            <Option key={action.value} value={action.value} label={action.label}>
+                                {action.label}
+                            </Option>
+                        ))}
+                    </OptGroup>
+                    
+                    {dangerActions.length > 0 && (
+                        <OptGroup label="Avanzados / Riesgo">
+                            {dangerActions.map(action => (
+                                <Option key={action.value} value={action.value} label={action.label}>
+                                    <Space>
+                                        <WarningOutlined style={{ color: '#cf1322', fontSize: 12 }} />
+                                        <span style={{ color: '#cf1322' }}>{action.label}</span>
+                                    </Space>
+                                </Option>
+                            ))}
+                        </OptGroup>
+                    )}
+                 </Select>
+             ) : (
+                <Text type="secondary" style={{ fontStyle: 'italic', fontSize: 13, paddingLeft: 12 }}>{disabledText}</Text>
+             )}
+          </Col>
+        </Row>
+      </div>
+    );
+  };
 
   return (
-    <ModuleFormPage
-      title={isEditing ? 'Editar Perfil' : 'Crear Perfil'}
-      onCancel={() => navigate('/usuarios/perfiles')}
-      onSave={() => form.submit()}
-      saveLabel="Guardar Perfil"
-      noContainer
-    >
-      <Form form={form} layout="vertical" onFinish={onFinish}>
-         {/* General Info */}
-         <Card bordered={false} style={{ marginBottom: 24, borderRadius: 8, boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
-            <Title level={5}>Información General</Title>
-            <Row gutter={24}>
-                <Col span={12}>
-                    <Form.Item name="name" label="Nombre" rules={[{ required: true, message: 'El nombre es obligatorio' }]}>
-                        <Input placeholder="Ej. Supervisor Regional" disabled={isSystemProfile} />
+    <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#f5f5f5' }}>
+        {/* ModuleFormPage handles the standard header now */}
+        <ModuleFormPage
+          title={id ? 'Editar perfil' : 'Crear perfil'}
+          onCancel={() => navigate('/usuarios/perfiles')}
+          onSave={() => form.submit()}
+          saveLabel="Guardar"
+          secondaryTitle={changesCount > 0 && (
+            <Tag color="orange" style={{ marginLeft: 8 }}>Has modificado {changesCount} permisos</Tag>
+          )}
+        >
+          <Form form={form} layout="vertical" onFinish={onFinish} initialValues={{ name: '', description: '' }}>
+              
+              {/* General Info */}
+              <div style={{ marginBottom: 24 }}>
+                <Title level={5} style={{ marginBottom: 24 }}>Información General</Title>
+                <Row gutter={24}>
+                    <Col span={12}>
+                    <Form.Item name="name" label="Nombre del perfil" rules={[{ required: true }]}>
+                        <Input placeholder="Ej. Supervisor de Zona" size="large" />
                     </Form.Item>
-                </Col>
-                <Col span={12}>
+                    </Col>
+                    <Col span={12}>
                     <Form.Item name="description" label="Descripción">
-                        <Input placeholder="Descripción corta del rol" disabled={isSystemProfile} />
+                        <Input placeholder="Breve descripción del rol" size="large" />
                     </Form.Item>
-                </Col>
-            </Row>
-            {isSystemProfile && (
-                <Alert type="info" message="Este es un perfil de Sistema. Sus permisos son de solo lectura." showIcon style={{ marginTop: 12 }} />
-            )}
-         </Card>
+                    </Col>
+                </Row>
+              </div>
 
-         {/* Permissions Sections */}
-         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-             {NEW_PERMISSIONS_CATALOG.map(section => (
-                 <Card 
-                    key={section.key} 
-                    title={
-                        <Space direction="vertical" size={0}>
-                            <Text strong style={{ fontSize: 16 }}>{section.title}</Text>
-                            <Text type="secondary" style={{ fontSize: 13, fontWeight: 400 }}>{section.subtitle}</Text>
-                        </Space>
-                    }
-                    bordered={false}
-                    style={{ borderRadius: 8, boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}
-                    bodyStyle={{ padding: '0 24px 24px' }}
-                 >
-                     {section.modules.map(module => {
-                         const currentSelected = selectedPermissions[module.key] || [];
-                         const isActive = currentSelected.length > 0;
+              {/* Module Groups with Collapse */}
+              <div style={{ marginBottom: 24 }}>
+                  <Collapse 
+                      defaultActiveKey={['critical', 'assets', 'admin']}
+                      expandIcon={({ isActive }) => <CaretRightOutlined rotate={isActive ? 90 : 0} />}
+                      style={{ background: 'transparent', border: 'none' }}
+                  >
+                      {GROUPS.map(group => (
+                          <Panel 
+                              key={group.key} 
+                              header={
+                                  <Space>
+                                      {group.icon} 
+                                      <Text strong>{group.title}</Text>
+                                      <Text type="secondary" style={{ fontSize: 12, fontWeight: 400 }}> - {group.description}</Text>
+                                  </Space>
+                              }
+                              style={{ 
+                                  marginBottom: 16, 
+                                  background: '#fff', 
+                                  borderRadius: 8, 
+                                  border: '1px solid #f0f0f0',
+                                  overflow: 'hidden'
+                              }}
+                          >
+                              <div style={{ margin: '-16px' }}> {/* Counteract Panel padding */}
+                                  {group.modules.map(modKey => {
+                                      const mod = MODULES_V2.find(m => m.key === modKey);
+                                      if (!mod) return null;
+                                      return (
+                                          <ModulePermissionRow 
+                                              key={mod.key} 
+                                              moduleKey={mod.key} 
+                                              label={mod.label} 
+                                              actions={mod.actions} 
+                                          />
+                                      );
+                                  })}
+                              </div>
+                          </Panel>
+                      ))}
+                  </Collapse>
+              </div>
 
-                         return (
-                             <div key={module.key} style={{ 
-                                 padding: '16px 0', 
-                                 borderBottom: '1px solid #f0f0f0',
-                                 display: 'flex',
-                                 alignItems: 'flex-start',
-                                 gap: 24
-                             }}>
-                                 <div style={{ width: 200, paddingTop: 4 }}>
-                                     <Text strong style={{ color: isActive ? '#1890ff' : 'inherit' }}>{module.label}</Text>
-                                     {module.description && <div style={{ fontSize: 12, color: '#888' }}>{module.description}</div>}
-                                 </div>
-                                 <div style={{ flex: 1 }}>
-                                     <Select
-                                         mode="multiple"
-                                         style={{ width: '100%' }}
-                                         placeholder="Seleccionar permisos..."
-                                         value={currentSelected}
-                                         onChange={(vals) => handleModulePermissionChange(module.key, vals)}
-                                         disabled={isSystemProfile}
-                                         optionLabelProp="label"
-                                         maxTagCount="responsive"
-                                     >
-                                         {module.actions.map(action => (
-                                             <Option key={action.value} value={action.value} label={action.label}>
-                                                 <Space>
-                                                     {action.label}
-                                                     {action.isDanger && <WarningOutlined style={{ color: '#ff4d4f' }} />}
-                                                     {action.value === 'delete' && <Tooltip title="Recomendado desactivar en V1"><InfoCircleOutlined style={{ color: '#faad14' }} /></Tooltip>}
-                                                 </Space>
-                                             </Option>
-                                         ))}
-                                     </Select>
-                                     {/* Selected tags display below (optional as Select handles it, but explicit list requested) */}
-                                     {isActive && (
-                                         <div style={{ marginTop: 8 }}>
-                                             <Space size={[0, 8]} wrap>
-                                                 {currentSelected.map(val => {
-                                                     const act = module.actions.find(a => a.value === val);
-                                                     return (
-                                                         <Tag key={val} color="blue" closable={!isSystemProfile} onClose={() => handleModulePermissionChange(module.key, currentSelected.filter(v => v !== val))}>
-                                                             {act?.label || val}
-                                                         </Tag>
-                                                     );
-                                                 })}
-                                             </Space>
-                                         </div>
-                                     )}
-                                 </div>
-                             </div>
-                         );
-                     })}
-                 </Card>
-             ))}
-         </div>
-      </Form>
-    </ModuleFormPage>
+              {/* Global Governance */}
+              <div style={{ marginBottom: 24 }}>
+                  <Title level={5} style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <SafetyCertificateOutlined /> Gobierno Global
+                  </Title>
+                  <div style={{ 
+                      background: '#fff', 
+                      borderRadius: 8, 
+                      border: '1px solid #f0f0f0',
+                      overflow: 'hidden'
+                  }}>
+                      {GOVERNANCE_MODULES.map(mod => (
+                          <ModulePermissionRow 
+                              key={mod.key} 
+                              moduleKey={mod.key} 
+                              label={mod.label} 
+                              actions={mod.actions} 
+                          />
+                      ))}
+                  </div>
+              </div>
+          </Form>
+        </ModuleFormPage>
+    </div>
   );
 };
 

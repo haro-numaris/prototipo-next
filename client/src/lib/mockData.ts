@@ -5,12 +5,16 @@ import { create } from 'zustand';
 export type PermissionLevel = 'none' | 'read' | 'read_write' | 'full';
 
 export interface Permission {
-  // Keeping this for backward compatibility if needed, but new system uses string keys
-  // For the refactor, we might want to change this to string[] or keep it flexible
-  module?: string;
-  enabled?: boolean;
-  level?: PermissionLevel;
-  actions?: any;
+  module: string;
+  enabled: boolean;
+  level: PermissionLevel;
+  actions: {
+    create: boolean;
+    read: boolean;
+    update: boolean;
+    delete: boolean;
+    [key: string]: boolean; // For custom actions like "export", "approve"
+  };
 }
 
 export type ProfileType = 'system' | 'custom';
@@ -22,7 +26,7 @@ export interface Profile {
   type: ProfileType;
   status: 'active' | 'inactive';
   userCount: number;
-  permissions: any[]; // Changed to any[] to support both old structure (temporarily) and new string[] keys
+  permissions: Permission[]; // simplified for mock
   createdAt: string;
 }
 
@@ -44,26 +48,11 @@ export interface User {
 
 // --- MOCK DATA ---
 
-// Helper to convert array of simple permission keys to the new complex structure (mocking it)
-// In a real scenario, we'd migrate data. Here we just adapt the mock.
-export const convertToNewPermissions = (simplePermissions: string[]) => {
-    // This is a placeholder since the requirement is to use the new catalog structure
-    // We will update the system profiles below to use a simpler structure compatible with the new form
-    return [];
-};
-
 export const ORGANIZATION = {
   name: 'Empresa Demo S.A.',
   timezone: 'America/Mexico_City',
   logoUrl: 'https://via.placeholder.com/150',
 };
-
-// Updated System Profiles using the new structure concept (implicitly)
-// The `permissions` field in Profile interface was `Permission[]`.
-// We need to update the `Permission` interface or change how we store it.
-// For the new requirement: "permissions: string[] (lista plana de keys)"
-// We will update the Profile interface to reflect this change in the next step or assume
-// we store keys as strings like "module:action".
 
 const SYSTEM_PROFILES: Profile[] = [
   {
@@ -73,7 +62,7 @@ const SYSTEM_PROFILES: Profile[] = [
     type: 'system',
     status: 'active',
     userCount: 5,
-    permissions: [], // Admin has full access logic override
+    permissions: [], // Implies full access in logic
     createdAt: '2023-01-01T00:00:00Z',
   },
   {
@@ -83,7 +72,7 @@ const SYSTEM_PROFILES: Profile[] = [
     type: 'system',
     status: 'active',
     userCount: 8,
-    permissions: [], // In new system, we'd list keys like ['rules:read', 'rules:create', ...]
+    permissions: [],
     createdAt: '2023-01-01T00:00:00Z',
   },
   {
