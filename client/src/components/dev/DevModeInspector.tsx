@@ -675,10 +675,24 @@ export const DevModeInspector: React.FC = () => {
 
   return (
     <>
-    <div className="dev-mode-system" data-dev-ignore="true">
+    <div 
+        className="dev-mode-system" 
+        data-dev-ignore="true"
+        style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: '100vw',
+            height: '100vh',
+            zIndex: 2147483647, // Max Z-Index for the container
+            pointerEvents: 'none', // Allow clicks to pass through
+            overflow: 'visible' // Ensure popovers aren't clipped
+        }}
+    >
       {/* Tools Menu Button */}
       {enabled && (
         <ConfigProvider theme={darkThemeConfig}>
+            <div style={{ pointerEvents: 'auto' }}>
             <Popover 
                 content={
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 160 }}>
@@ -695,7 +709,7 @@ export const DevModeInspector: React.FC = () => {
                 title="Gestión de Notas" 
                 trigger="click"
                 placement="topRight"
-                overlayStyle={{ zIndex: 100005 }}
+                overlayStyle={{ zIndex: 2147483647 }}
             >
                 <div 
                     data-dev-ignore="true"
@@ -713,13 +727,15 @@ export const DevModeInspector: React.FC = () => {
                         alignItems: 'center',
                         justifyContent: 'center',
                         cursor: 'pointer',
-                        zIndex: 100000,
-                        boxShadow: '0 4px 12px rgba(0,0,0,0.3)'
+                        zIndex: 2147483647,
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+                        pointerEvents: 'auto'
                     }}
                 >
                     <MoreOutlined style={{ fontSize: 20 }} />
                 </div>
             </Popover>
+            </div>
             <input 
                 type="file" 
                 id="import-notes-input" 
@@ -736,7 +752,7 @@ export const DevModeInspector: React.FC = () => {
           position: 'fixed', 
           bottom: 24, 
           right: 24, 
-          zIndex: 2147483647, // Max Z-Index
+          zIndex: 2147483647, 
           height: 52, 
           width: 130,
           background: '#111',
@@ -746,7 +762,8 @@ export const DevModeInspector: React.FC = () => {
           alignItems: 'center',
           padding: 4,
           cursor: 'pointer',
-          border: '1px solid rgba(255,255,255,0.2)'
+          border: '1px solid rgba(255,255,255,0.2)',
+          pointerEvents: 'auto'
         }} 
         className="dev-mode-toggle"
         data-dev-ignore="true"
