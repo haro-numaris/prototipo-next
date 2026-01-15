@@ -60,7 +60,7 @@ const SupportSessionDetail: React.FC = () => {
     setViewAs(val);
     if (val === 'agent') {
       setCurrentUserKey('support_agent');
-      message.info('Simulando sesión de Agente de Soporte (Admin Limitado)');
+      message.info('Simulando sesión de Agente de Soporte');
     } else {
       setCurrentUserKey('admin');
       message.info('Volviendo a sesión de Administrador');
@@ -317,39 +317,6 @@ const SupportSessionDetail: React.FC = () => {
             )}
           </Space>
         </div>
-
-        {/* Support Access Status Card */}
-        <div style={{ 
-          background: session.status !== 'closed' ? '#f6ffed' : '#fffbe6', 
-          border: `1px solid ${session.status !== 'closed' ? '#b7eb8f' : '#ffe58f'}`,
-          borderRadius: 8,
-          padding: '12px 16px',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginTop: 16
-        }}>
-          <Space>
-            {session.status !== 'closed' ? <SafetyOutlined style={{ color: '#52c41a' }} /> : <LockOutlined style={{ color: '#faad14' }} />}
-            <div>
-              <Text strong>Estado de acceso: </Text>
-              <Text>
-                {session.status !== 'closed' 
-                  ? 'Activo (Soporte – Admin limitado)' 
-                  : 'Inactivo (Ticket cerrado)'}
-              </Text>
-              {session.status !== 'closed' && (
-                <Text type="secondary" style={{ marginLeft: 8 }}>
-                  El agente tiene permisos de diagnóstico y edición operativa. Acceso administrativo bloqueado.
-                </Text>
-              )}
-            </div>
-          </Space>
-          
-          <Space>
-            {/* Removed manual requests since it's now automatic */}
-          </Space>
-        </div>
       </div>
 
       <div style={{ flex: 1, padding: 24, overflowY: 'auto' }}>
@@ -502,7 +469,7 @@ const SupportSessionDetail: React.FC = () => {
               <div>
                 <Alert 
                   message="Registro de auditoría" 
-                  description="Aquí se registran automáticamente todos los cambios realizados por el agente de soporte (Admin limitado)."
+                  description="Aquí se registran automáticamente todos los cambios realizados por el agente de soporte."
                   type="info"
                   showIcon
                   style={{ marginBottom: 24 }}
