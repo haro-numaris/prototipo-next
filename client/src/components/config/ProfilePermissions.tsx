@@ -53,9 +53,11 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'gov_commands', 
         label: 'Comandos (Configuración)',
         actions: [
-          { label: 'Leer Catálogo', value: 'read_catalog' },
-          { label: 'Ver Historial Global', value: 'view_global_history' },
-          { label: 'Autorizar Ejecución', value: 'authorize_exec' },
+          { label: 'Ver', value: 'read' },
+          { label: 'Crear', value: 'create' },
+          { label: 'Duplicar', value: 'duplicate' },
+          { label: 'Editar', value: 'update' },
+          { label: 'Eliminar', value: 'delete' },
         ]
       },
       { 
