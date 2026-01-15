@@ -38,43 +38,56 @@ export interface PermissionSection {
 export const PERMISSION_SECTIONS: PermissionSection[] = [
   {
     key: 'system',
-    title: 'Permisos del sistema',
-    subtitle: 'Gestión de usuarios, perfiles y auditoría',
+    title: 'Permisos de configuración',
+    subtitle: 'Logs, reportes y configuración del sistema',
     modules: [
-      /*
-      // Hidden as per requirement
       { 
-        key: 'users', 
-        label: 'Usuarios',
+        key: 'logs', 
+        label: 'Logs de sistema',
         actions: [
-          { label: 'Ver', value: 'read' },
-          { label: 'Invitar/Crear', value: 'create' },
-          { label: 'Editar', value: 'update' },
-          { label: 'Desactivar', value: 'deactivate' },
-          { label: 'Asignar Perfil', value: 'assign_profile' },
-          { label: 'Configurar Acceso', value: 'config_scope' },
+          { label: 'Leer', value: 'read' },
+          { label: 'Exportar', value: 'export' },
         ]
       },
-      */
-      /* 
-      // Hidden as per requirement
       { 
-        key: 'profiles', 
-        label: 'Perfiles',
+        key: 'gov_commands', 
+        label: 'Comandos (Configuración)',
         actions: [
-          { label: 'Ver', value: 'read' },
+          { label: 'Leer Catálogo', value: 'read_catalog' },
+          { label: 'Ver Historial Global', value: 'view_global_history' },
+          { label: 'Autorizar Ejecución', value: 'authorize_exec' },
+        ]
+      },
+      { 
+        key: 'sensors', 
+        label: 'Sensores',
+        actions: [
+          { label: 'Leer', value: 'read' },
           { label: 'Crear', value: 'create' },
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
         ]
-      }, 
-      */
+      },
       { 
-        key: 'logs', 
-        label: 'Logs',
+        key: 'geocoding', 
+        label: 'Geocoding',
         actions: [
-          { label: 'Ver', value: 'read' },
-          { label: 'Exportar', value: 'export' },
+          { label: 'Leer', value: 'read' },
+          { label: 'Crear', value: 'create' },
+          { label: 'Editar', value: 'update' },
+          { label: 'Eliminar', value: 'delete' },
+        ]
+      },
+      { 
+        key: 'support', 
+        label: 'Tickets de soporte',
+        actions: [
+          { label: 'Leer', value: 'read' },
+          { label: 'Crear', value: 'create' },
+          { label: 'Responder', value: 'reply' },
+          { label: 'Cerrar/Reabrir', value: 'close_reopen' },
+          { label: 'Ver Actividad', value: 'view_activity' },
+          { label: 'Administrar', value: 'admin' },
         ]
       },
     ]
@@ -82,24 +95,83 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
   {
     key: 'modules',
     title: 'Permisos por módulo',
-    subtitle: 'Acceso a módulos operativos y de configuración',
+    subtitle: 'Acceso a módulos operativos',
     modules: [
       { 
         key: 'monitoring', 
         label: 'Monitoreo',
         actions: [
-          { label: 'Ver', value: 'read' },
+          { label: 'Leer', value: 'read' },
           { label: 'Ver Etiquetas', value: 'view_tags' },
           { label: 'Ver Notas', value: 'view_notes' },
+        ]
+      },
+      { 
+        key: 'units', 
+        label: 'Unidades',
+        actions: [
+          { label: 'Leer', value: 'read' },
+          { label: 'Crear', value: 'create' },
+          { label: 'Editar', value: 'update' },
+          { label: 'Config. Avanzada', value: 'advanced_config' },
+          { label: 'Eliminar', value: 'delete' },
+          { label: 'Compartir Ubicación', value: 'share_location' },
+          { label: 'Ver Etiquetas', value: 'view_tags' },
+          { label: 'Ver Notas', value: 'view_notes' },
+          { label: 'Ver Sensores', value: 'view_sensors' },
+          { label: 'Ver Adjuntos', value: 'view_attachments' },
+        ]
+      },
+      { 
+        key: 'devices', 
+        label: 'Dispositivos',
+        actions: [
+          { label: 'Leer', value: 'read' },
+          { label: 'Crear/Vincular', value: 'create_link' },
+          { label: 'Editar', value: 'update' },
+          { label: 'Eliminar/Desvincular', value: 'delete_unlink' },
+          { label: 'Ver Comandos', value: 'view_commands' },
+          { label: 'Ver Etiquetas', value: 'view_tags' },
+          { label: 'Ver Notas', value: 'view_notes' },
+          { label: 'Ver Adjuntos', value: 'view_attachments' },
+        ]
+      },
+      { 
+        key: 'zones', 
+        label: 'Zonas',
+        actions: [
+          { label: 'Leer', value: 'read' },
+          { label: 'Crear', value: 'create' },
+          { label: 'Editar', value: 'update' },
+          { label: 'Eliminar', value: 'delete' },
+          { label: 'Ver Etiquetas', value: 'view_tags' },
+          { label: 'Ver Notas', value: 'view_notes' },
+          { label: 'Ver Adjuntos', value: 'view_attachments' },
+        ]
+      },
+      { 
+        key: 'rules', 
+        label: 'Reglas de evento',
+        actions: [
+          { label: 'Leer', value: 'read' },
+          { label: 'Crear', value: 'create' },
+          { label: 'Duplicar', value: 'duplicate' },
+          { label: 'Editar', value: 'update' },
+          { label: 'Eliminar', value: 'delete' },
+          { label: 'Activar/Desactivar', value: 'toggle_active' },
+          { label: 'Ver Etiquetas', value: 'view_tags' },
+          { label: 'Ver Notas', value: 'view_notes' },
+          { label: 'Ver Adjuntos', value: 'view_attachments' },
         ]
       },
       { 
         key: 'events', 
         label: 'Eventos',
         actions: [
-          { label: 'Ver', value: 'read' },
+          { label: 'Leer', value: 'read' },
           { label: 'Cambiar Estado', value: 'change_status' },
           { label: 'Cambiar Prioridad', value: 'change_priority' },
+          { label: 'Exportar', value: 'export' },
           { label: 'Ver Etiquetas', value: 'view_tags' },
           { label: 'Ver Notas', value: 'view_notes' },
         ]
@@ -108,76 +180,11 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'reports', 
         label: 'Reportes',
         actions: [
-          { label: 'Ver', value: 'read' },
+          { label: 'Leer', value: 'read' },
           { label: 'Generar', value: 'generate' },
           { label: 'Exportar', value: 'export' },
           { label: 'Guardar Plantilla', value: 'save_template' },
-        ]
-      },
-      { 
-        key: 'units', 
-        label: 'Unidades',
-        actions: [
-          { label: 'Ver', value: 'read' },
-          { label: 'Crear', value: 'create' },
-          { label: 'Editar', value: 'update' },
-          { label: 'Eliminar', value: 'delete' },
           { label: 'Ver Etiquetas', value: 'view_tags' },
-          { label: 'Ver Notas', value: 'view_notes' },
-        ]
-      },
-      { 
-        key: 'devices', 
-        label: 'Dispositivos',
-        actions: [
-          { label: 'Ver', value: 'read' },
-          { label: 'Crear', value: 'create' },
-          { label: 'Editar', value: 'update' },
-          { label: 'Eliminar', value: 'delete' },
-          { label: 'Ver Sensores', value: 'view_sensors' },
-          { label: 'Ejecutar Comandos', value: 'exec_commands' },
-        ]
-      },
-      { 
-        key: 'zones', 
-        label: 'Zonas',
-        actions: [
-          { label: 'Ver', value: 'read' },
-          { label: 'Crear', value: 'create' },
-          { label: 'Editar', value: 'update' },
-          { label: 'Eliminar', value: 'delete' },
-          { label: 'Ver Etiquetas', value: 'view_tags' },
-        ]
-      },
-      { 
-        key: 'addresses', 
-        label: 'Domicilios',
-        actions: [
-          { label: 'Ver', value: 'read' },
-          { label: 'Crear', value: 'create' },
-          { label: 'Editar', value: 'update' },
-          { label: 'Eliminar', value: 'delete' },
-        ]
-      },
-      { 
-        key: 'rules', 
-        label: 'Reglas',
-        actions: [
-          { label: 'Ver', value: 'read' },
-          { label: 'Crear', value: 'create' },
-          { label: 'Editar', value: 'update' },
-          { label: 'Eliminar', value: 'delete' },
-          { label: 'Activar/Desactivar', value: 'toggle_active' },
-        ]
-      },
-      { 
-        key: 'templates', 
-        label: 'Plantillas',
-        actions: [
-          { label: 'Ver', value: 'read' },
-          { label: 'Crear', value: 'create' },
-          { label: 'Editar', value: 'update' },
-          { label: 'Eliminar', value: 'delete' },
         ]
       },
     ]
@@ -185,23 +192,26 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
   {
     key: 'transversal',
     title: 'Permisos transversales',
-    subtitle: 'Funcionalidades globales que aplican en múltiples módulos',
+    subtitle: 'Funcionalidades globales',
     modules: [
       { 
         key: 'gov_tags', 
         label: 'Etiquetas',
         actions: [
-          { label: 'Ver Catálogo', value: 'read_catalog' },
+          { label: 'Leer Catálogo', value: 'read_catalog' },
           { label: 'Crear', value: 'create' },
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
-          { label: 'Asignar/Desasignar', value: 'assign' },
+          { label: 'Asignar', value: 'assign' },
+          { label: 'Desasignar', value: 'unassign' },
+          { label: 'Gestionar Tipos', value: 'manage_types' },
         ]
       },
       { 
         key: 'gov_notes', 
         label: 'Notas',
         actions: [
+          { label: 'Leer', value: 'read' },
           { label: 'Crear', value: 'create' },
           { label: 'Editar Propias', value: 'edit_own' },
           { label: 'Eliminar Propias', value: 'delete_own' },
@@ -209,15 +219,23 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Eliminar Cualquiera', value: 'delete_any' },
         ]
       },
-      { 
-        key: 'gov_commands', 
-        label: 'Comandos',
+      {
+        key: 'gov_attachments',
+        label: 'Archivos Adjuntos',
         actions: [
-          { label: 'Ver Catálogo', value: 'read_catalog' },
-          { label: 'Crear Plantilla', value: 'create_template' },
-          { label: 'Editar Plantilla', value: 'update_template' },
-          { label: 'Eliminar Plantilla', value: 'delete_template' },
-          { label: 'Autorizar Ejecución', value: 'authorize_exec' },
+          { label: 'Leer', value: 'read' },
+          { label: 'Adjuntar', value: 'upload' },
+          { label: 'Descargar', value: 'download' },
+          { label: 'Eliminar', value: 'delete' },
+        ]
+      },
+      { 
+        key: 'commands_exec', 
+        label: 'Comandos (Ejecución)',
+        actions: [
+          { label: 'Ejecutar', value: 'execute' },
+          { label: 'Cancelar', value: 'cancel' },
+          { label: 'Ver Historial', value: 'view_history' },
         ]
       },
     ]
@@ -235,7 +253,13 @@ export function getDefaultCustom(level: AccessLevel, module: ModuleDefinition): 
   module.actions.forEach(a => {
     if (level === 'none') custom[a.value] = false;
     else if (level === 'read') custom[a.value] = a.value === 'read' || a.value === 'read_catalog';
-    else if (level === 'edit') custom[a.value] = ['read', 'create', 'update', 'read_catalog', 'create_template', 'update_template', 'edit_own'].includes(a.value);
+    else if (level === 'edit') {
+      const editActions = [
+        'read', 'create', 'update', 'read_catalog', 'create_link', 'reply', 'change_status', 
+        'generate', 'assign', 'upload', 'edit_own', 'execute'
+      ];
+      custom[a.value] = editActions.includes(a.value);
+    }
     else if (level === 'full') custom[a.value] = true;
     else custom[a.value] = false;
   });
@@ -575,8 +599,8 @@ export function generateDefaultPermissions(level: 'admin' | 'config' | 'operator
           custom
         };
       } else if (level === 'config') {
-        const isConfigModule = ['rules', 'zones', 'addresses', 'templates', 'units', 'devices'].includes(mod.key);
-        const isReadOnly = ['users', 'logs', 'monitoring', 'events', 'reports'].includes(mod.key);
+        const isConfigModule = ['rules', 'zones', 'geocoding', 'sensors', 'units', 'devices', 'gov_commands', 'gov_tags'].includes(mod.key);
+        const isReadOnly = ['logs', 'monitoring', 'events', 'reports'].includes(mod.key);
         if (isConfigModule) {
           const custom = getDefaultCustom('full', mod);
           perm = {
@@ -605,7 +629,7 @@ export function generateDefaultPermissions(level: 'admin' | 'config' | 'operator
           };
         }
       } else if (level === 'operator') {
-        const isOperationModule = ['monitoring', 'events', 'reports'].includes(mod.key);
+        const isOperationModule = ['monitoring', 'events', 'reports', 'commands_exec'].includes(mod.key);
         if (isOperationModule) {
           const custom = getDefaultCustom('edit', mod);
           perm = {

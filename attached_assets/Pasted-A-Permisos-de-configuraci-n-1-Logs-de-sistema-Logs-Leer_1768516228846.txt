@@ -1,0 +1,121 @@
+A) Permisos de configuración
+1) Logs de sistema
+- Logs:Leer
+- Logs:Exportar
+
+2) Comandos (Configuración / gobernanza)
+- ComandosCfg:LeerCatalogo
+- ComandosCfg:VerHistorialGlobal (opcional)
+- ComandosCfg:AutorizarEjecucion (opcional)
+
+3) Sensores
+- Sensores:Leer
+- Sensores:Crear
+- Sensores:Editar
+- Sensores:Eliminar
+
+4) Geocoding
+- Geocoding:Leer
+- Geocoding:Crear
+- Geocoding:Editar
+- Geocoding:Eliminar
+
+5) Tickets de soporte
+- Soporte:Leer
+- Soporte:Crear
+- Soporte:Responder
+- Soporte:CerrarReabrir
+- Soporte:VerActividadCambios
+- Soporte:Administrar (opcional)
+
+B) Permisos en módulos (operación)
+1) Monitoreo
+- Monitoreo:Leer
+- Monitoreo:VerEtiquetas
+- Monitoreo:VerNotas
+
+2) Unidades
+- Unidades:Leer
+- Unidades:Crear
+- Unidades:Editar
+- Unidades:ConfiguracionAvanzada
+- Unidades:Eliminar
+- Unidades:CompartirUbicacion
+- Unidades:VerEtiquetas
+- Unidades:VerNotas
+- Unidades:VerSensores
+- Unidades:VerArchivosAdjuntos
+
+3) Dispositivos
+- Dispositivos:Leer
+- Dispositivos:CrearVincular
+- Dispositivos:Editar
+- Dispositivos:EliminarDesvincular
+- Dispositivos:VerComandos
+- Dispositivos:VerEtiquetas
+- Dispositivos:VerNotas
+- Dispositivos:VerArchivosAdjuntos
+
+4) Zonas
+- Zonas:Leer
+- Zonas:Crear
+- Zonas:Editar
+- Zonas:Eliminar
+- Zonas:VerEtiquetas
+- Zonas:VerNotas
+- Zonas:VerArchivosAdjuntos
+
+5) Reglas de evento
+- Reglas:Leer
+- Reglas:Crear
+- Reglas:Duplicar
+- Reglas:Editar
+- Reglas:Eliminar (nota: recomendado NO en V1; preferir desactivar, pero dejarlo en catálogo si ya existe)
+- Reglas:ActivarDesactivar
+- Reglas:VerEtiquetas
+- Reglas:VerNotas
+- Reglas:VerArchivosAdjuntos
+
+6) Eventos
+- Eventos:Leer
+- Eventos:CambiarEstado
+- Eventos:CambiarPrioridad (opcional)
+- Eventos:Exportar (opcional)
+- Eventos:VerEtiquetas
+- Eventos:VerNotas
+
+7) Reportes
+- Reportes:Leer
+- Reportes:Generar
+- Reportes:Exportar
+- Reportes:GuardarPlantilla
+- Reportes:VerEtiquetas
+
+C) Permisos generales (transversales)
+1) Etiquetas (global)
+- Etiquetas:LeerCatalogo
+- Etiquetas:Crear
+- Etiquetas:Editar
+- Etiquetas:Eliminar
+- Etiquetas:Asignar
+- Etiquetas:Desasignar
+- Etiquetas:GestionarTipos (opcional)
+
+2) Notas (global)
+- Notas:Leer
+- Notas:Crear
+- Notas:EditarPropias
+- Notas:EliminarPropias
+- Notas:EditarCualquiera (admin)
+- Notas:EliminarCualquiera (admin)
+
+3) Archivos Adjuntos (global)
+- ArchivosAdjuntos:Leer
+- ArchivosAdjuntos:Adjuntar
+- ArchivosAdjuntos:Descargar
+- ArchivosAdjuntos:Eliminar
+
+4) Comandos (general / ejecución)
+- Comandos:Ejecutar
+- Comandos:Cancelar (opcional)
+- Comandos:VerHistorial
