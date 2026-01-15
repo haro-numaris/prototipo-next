@@ -71,16 +71,6 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         ]
       },
       { 
-        key: 'geocoding', 
-        label: 'Geocoding',
-        actions: [
-          { label: 'Leer', value: 'read' },
-          { label: 'Crear', value: 'create' },
-          { label: 'Editar', value: 'update' },
-          { label: 'Eliminar', value: 'delete' },
-        ]
-      },
-      { 
         key: 'support', 
         label: 'Tickets de soporte',
         actions: [
@@ -598,7 +588,7 @@ export function generateDefaultPermissions(level: 'admin' | 'config' | 'operator
           custom
         };
       } else if (level === 'config') {
-        const isConfigModule = ['rules', 'zones', 'geocoding', 'sensors', 'units', 'devices', 'gov_commands', 'gov_tags'].includes(mod.key);
+        const isConfigModule = ['rules', 'zones', 'sensors', 'units', 'devices', 'gov_commands', 'gov_tags'].includes(mod.key);
         const isReadOnly = ['logs', 'monitoring', 'events', 'reports'].includes(mod.key);
         if (isConfigModule) {
           const custom = getDefaultCustom('full', mod);
