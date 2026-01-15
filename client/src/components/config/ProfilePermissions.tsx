@@ -51,7 +51,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
       },
       { 
         key: 'gov_commands', 
-        label: 'Comandos (Configuración)',
+        label: 'Configuración de comandos',
         actions: [
           { label: 'Ver', value: 'read' },
           { label: 'Crear', value: 'create' },
