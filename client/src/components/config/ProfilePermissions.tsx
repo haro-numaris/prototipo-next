@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { 
-  Switch, Select, Typography, Tag, Space, Popover, Divider
+  Switch, Select, Typography, Tag, Space, Popover, Divider, Tooltip
 } from 'antd';
+import { LockOutlined } from '@ant-design/icons';
 import { ConfigSection, FormHelperText } from '../common/ConfigComponents';
+import { useAuth } from '../../lib/authContext';
 
 const { Text, Title } = Typography;
 
@@ -245,8 +247,15 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
   onChange, 
   readOnly = false
 }) => {
+  const { currentUser } = useAuth();
+  
+  // Logic: Only admins can manage the 'profiles' module
+  const isProfilesModule = module.key === 'profiles';
+  const isAdmin = currentUser?.isAdmin; // Should be true if admin
+  const isRestricted = isProfilesModule && !isAdmin;
+
   const handleToggle = (checked: boolean) => {
-    if (!onChange) return;
+    if (!onChange || isRestricted) return;
     if (checked) {
       const defaultCustom = getDefaultCustom('read', module);
       onChange({
@@ -317,22 +326,33 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
       borderBottom: '1px solid #f5f5f5'
     }}>
       <div style={{ width: 40 }}>
-        <Switch 
-          checked={permission.enabled} 
-          onChange={handleToggle}
-          disabled={readOnly}
-          size="small"
-        />
+        {isRestricted ? (
+           <Tooltip title="Solo administradores pueden gestionar permisos de perfiles">
+             <Switch 
+               checked={permission.enabled} 
+               disabled={true}
+               size="small"
+             />
+           </Tooltip>
+        ) : (
+          <Switch 
+            checked={permission.enabled} 
+            onChange={handleToggle}
+            disabled={readOnly}
+            size="small"
+          />
+        )}
       </div>
-      <div style={{ width: 160 }}>
+      <div style={{ width: 160, display: 'flex', alignItems: 'center', gap: 6 }}>
         <Text style={{ fontWeight: 500, color: permission.enabled ? '#262626' : '#bfbfbf' }}>{module.label}</Text>
+        {isRestricted && <LockOutlined style={{ fontSize: 12, color: '#bfbfbf' }} />}
       </div>
       <div style={{ width: 220 }}>
         <Select
           mode="multiple"
           value={selectedValues}
           onChange={(values) => {
-            if (readOnly) return;
+            if (readOnly || isRestricted) return;
             const newCustom: { [key: string]: boolean } = {};
             module.actions.forEach(a => {
               newCustom[a.value] = values.includes(a.value);
@@ -355,7 +375,7 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
               custom: newCustom
             });
           }}
-          disabled={!permission.enabled}
+          disabled={!permission.enabled || isRestricted}
           size="small"
           style={{ width: '100%' }}
           placeholder="Seleccionar permisos"
