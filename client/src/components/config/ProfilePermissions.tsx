@@ -41,6 +41,8 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
     title: 'Permisos del sistema',
     subtitle: 'Gestión de usuarios, perfiles y auditoría',
     modules: [
+      /*
+      // Hidden as per requirement
       { 
         key: 'users', 
         label: 'Usuarios',
@@ -53,6 +55,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Configurar Acceso', value: 'config_scope' },
         ]
       },
+      */
       /* 
       // Hidden as per requirement
       { 
