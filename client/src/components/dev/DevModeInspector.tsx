@@ -736,18 +736,19 @@ export const DevModeInspector: React.FC = () => {
           position: 'fixed', 
           bottom: 24, 
           right: 24, 
-          zIndex: 100000, 
+          zIndex: 2147483647, // Max Z-Index
           height: 52, 
           width: 130,
           background: '#111',
           borderRadius: 9999,
-          boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
+          boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
           display: 'flex',
           alignItems: 'center',
           padding: 4,
           cursor: 'pointer',
-          border: '1px solid rgba(255,255,255,0.1)'
+          border: '1px solid rgba(255,255,255,0.2)'
         }} 
+        className="dev-mode-toggle"
         data-dev-ignore="true"
         onClick={() => setEnabled(!enabled)}
         role="switch"
