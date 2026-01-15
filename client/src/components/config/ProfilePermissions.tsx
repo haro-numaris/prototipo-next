@@ -82,12 +82,9 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'support', 
         label: 'Tickets de soporte',
         actions: [
-          { label: 'Leer', value: 'read' },
+          { label: 'Ver todos los tickets', value: 'read' },
           { label: 'Crear', value: 'create' },
-          { label: 'Responder', value: 'reply' },
-          { label: 'Cerrar/Reabrir', value: 'close_reopen' },
-          { label: 'Ver Actividad', value: 'view_activity' },
-          { label: 'Administrar', value: 'admin' },
+          { label: 'Eliminar', value: 'delete' },
         ]
       },
     ]
