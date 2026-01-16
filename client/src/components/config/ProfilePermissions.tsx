@@ -460,25 +460,27 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
       borderBottom: isLast ? 'none' : '1px solid #f5f5f5'
     }}>
       <div style={{ width: '60%', display: 'flex', alignItems: 'flex-start' }}>
-        <div style={{ width: 40, paddingTop: 2 }}>
-          {isRestricted ? (
-             <Tooltip title="Solo administradores pueden gestionar permisos de perfiles">
-               <Switch 
-                 checked={permission.enabled} 
-                 disabled={true}
-                 size="small"
-               />
-             </Tooltip>
-          ) : (
-            <Switch 
-              checked={permission.enabled} 
-              onChange={handleToggle}
-              disabled={readOnly}
-              size="small"
-            />
-          )}
-        </div>
-        <div style={{ width: 240, display: 'flex', alignItems: 'center', gap: 6, paddingTop: 2 }}>
+        {!readOnly && (
+          <div style={{ width: 40, paddingTop: 2 }}>
+            {isRestricted ? (
+               <Tooltip title="Solo administradores pueden gestionar permisos de perfiles">
+                 <Switch 
+                   checked={permission.enabled} 
+                   disabled={true}
+                   size="small"
+                 />
+               </Tooltip>
+            ) : (
+              <Switch 
+                checked={permission.enabled} 
+                onChange={handleToggle}
+                disabled={readOnly}
+                size="small"
+              />
+            )}
+          </div>
+        )}
+        <div style={{ width: readOnly ? 200 : 240, display: 'flex', alignItems: 'center', gap: 6, paddingTop: 2 }}>
           <Text style={{ fontWeight: 500, color: permission.enabled ? '#262626' : '#bfbfbf' }}>{module.label}</Text>
           {isRestricted && <LockOutlined style={{ fontSize: 12, color: '#bfbfbf' }} />}
         </div>
@@ -495,10 +497,18 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                   const defaultBg = '#fafafa';
                   const defaultColor = '#262626';
                   
-                  // Active styles (Blue for normal, Red for delete)
-                  const activeBorder = isDeleteAction ? '#ffccc7' : '#1890ff';
-                  const activeBg = isDeleteAction ? '#fff1f0' : '#e6f7ff';
-                  const activeColor = isDeleteAction ? '#ff4d4f' : '#1890ff';
+                  // Active styles
+                  let activeBorder, activeBg, activeColor;
+                  
+                  if (readOnly) {
+                    activeBorder = '#d9d9d9';
+                    activeBg = '#ffffff';
+                    activeColor = '#262626';
+                  } else {
+                    activeBorder = isDeleteAction ? '#ffccc7' : '#1890ff';
+                    activeBg = isDeleteAction ? '#fff1f0' : '#e6f7ff';
+                    activeColor = isDeleteAction ? '#ff4d4f' : '#1890ff';
+                  }
                   
                   const actionIcon = getActionIcon(action.value);
 
@@ -524,7 +534,13 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                       >
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                               {isChecked ? (
-                                <CheckOutlined style={{ fontSize: 10 }} />
+                                readOnly ? (
+                                   <span style={{ fontSize: 10, display: 'flex', alignItems: 'center', color: '#595959' }}>
+                                     {actionIcon}
+                                   </span>
+                                ) : (
+                                  <CheckOutlined style={{ fontSize: 10 }} />
+                                )
                               ) : (
                                 <span style={{ fontSize: 10, display: 'flex', alignItems: 'center', opacity: 0.7 }}>
                                   {actionIcon}
@@ -535,7 +551,7 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                       </CheckableTag>
                   );
 
-                  if (isDeleteAction) {
+                  if (isDeleteAction && !readOnly) {
                     return (
                       <Tooltip key={action.value} title="Permite eliminar registros de forma permanente. Esta acción no se puede deshacer.">
                         {tagContent}
@@ -561,10 +577,18 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                 const defaultBg = '#fafafa';
                 const defaultColor = '#262626';
                 
-                // Active styles (Blue for normal, Red for delete)
-                const activeBorder = isDeleteAction ? '#ffccc7' : '#1890ff';
-                const activeBg = isDeleteAction ? '#fff1f0' : '#e6f7ff';
-                const activeColor = isDeleteAction ? '#ff4d4f' : '#1890ff';
+                // Active styles
+                let activeBorder, activeBg, activeColor;
+                  
+                if (readOnly) {
+                  activeBorder = '#d9d9d9';
+                  activeBg = '#ffffff';
+                  activeColor = '#262626';
+                } else {
+                  activeBorder = isDeleteAction ? '#ffccc7' : '#1890ff';
+                  activeBg = isDeleteAction ? '#fff1f0' : '#e6f7ff';
+                  activeColor = isDeleteAction ? '#ff4d4f' : '#1890ff';
+                }
                 
                 const actionIcon = getActionIcon(action.value);
                 
@@ -590,7 +614,13 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                     >
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                             {isChecked ? (
-                              <CheckOutlined style={{ fontSize: 10 }} />
+                                readOnly ? (
+                                   <span style={{ fontSize: 10, display: 'flex', alignItems: 'center', color: '#595959' }}>
+                                     {actionIcon}
+                                   </span>
+                                ) : (
+                                  <CheckOutlined style={{ fontSize: 10 }} />
+                                )
                             ) : (
                               <span style={{ fontSize: 10, display: 'flex', alignItems: 'center', opacity: 0.7 }}>
                                 {actionIcon}
