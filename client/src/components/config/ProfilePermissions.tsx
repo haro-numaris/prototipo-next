@@ -262,7 +262,7 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
   const handleToggle = (checked: boolean) => {
     if (!onChange || isRestricted) return;
     if (checked) {
-      const defaultCustom = getDefaultCustom('read', module);
+      const defaultCustom = getDefaultCustom('full', module);
       onChange({
         ...permission,
         enabled: true,
@@ -288,10 +288,30 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
     const newCustom = { ...(permission.custom || {}) };
     newCustom[actionValue] = checked;
     
-    // Logic: if selecting 'read' or similar base permissions
-    if (checked) {
-        // Additional logic can be added here if needed, 
-        // e.g. selecting 'create' automatically selects 'read'
+    // Identify the "read" permission for this module
+    // Usually 'read', but 'read_catalog' for tags
+    const readAction = module.actions.find(a => 
+      a.value === 'read' || a.value === 'read_catalog'
+    );
+    const readValue = readAction?.value;
+
+    if (readValue) {
+      // 1. If activating any non-read permission, automatically activate read
+      if (checked && actionValue !== readValue) {
+        newCustom[readValue] = true;
+      }
+      
+      // 2. If deactivating the read permission, disable the entire module
+      if (!checked && actionValue === readValue) {
+        onChange({
+          ...permission,
+          enabled: false,
+          level: 'none',
+          granted: [],
+          custom: getDefaultCustom('none', module)
+        });
+        return; // Exit early as module is disabled
+      }
     }
 
     // Check if any permission is true to set enabled status
