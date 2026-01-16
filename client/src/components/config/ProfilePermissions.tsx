@@ -488,14 +488,14 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                   const isDeleteAction = action.value.includes('delete') || action.label.includes('Eliminar');
                   
                   // Base styles
-                  const defaultBorder = '#bae7ff';
-                  const defaultBg = '#ffffff';
-                  const defaultColor = '#69c0ff';
+                  const defaultBorder = '#d9d9d9';
+                  const defaultBg = '#fafafa';
+                  const defaultColor = '#262626';
                   
-                  // Active styles (Green for normal, Red for delete)
-                  const activeBorder = isDeleteAction ? '#ffccc7' : '#b7eb8f';
-                  const activeBg = isDeleteAction ? '#fff1f0' : '#f6ffed';
-                  const activeColor = isDeleteAction ? '#ff4d4f' : '#52c41a';
+                  // Active styles (Blue for normal, Red for delete)
+                  const activeBorder = isDeleteAction ? '#ffccc7' : '#1890ff';
+                  const activeBg = isDeleteAction ? '#fff1f0' : '#e6f7ff';
+                  const activeColor = isDeleteAction ? '#ff4d4f' : '#1890ff';
                   
                   const actionIcon = getActionIcon(action.value);
 
