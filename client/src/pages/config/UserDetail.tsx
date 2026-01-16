@@ -3,7 +3,7 @@ import {
   Typography, Button, Card, Row, Col, Avatar, Tag, Modal, Select, Space, message, Dropdown, MenuProps, Tooltip, Alert, DatePicker, Input
 } from 'antd';
 import { 
-  EditOutlined, StopOutlined, UserOutlined, GlobalOutlined, InfoCircleOutlined, MoreOutlined, DeleteOutlined, WarningOutlined, CheckCircleOutlined, MinusCircleOutlined, ClockCircleOutlined
+  EditOutlined, StopOutlined, UserOutlined, GlobalOutlined, InfoCircleOutlined, MoreOutlined, DeleteOutlined, WarningOutlined, CheckCircleOutlined, MinusCircleOutlined, ClockCircleOutlined, SwapOutlined, PauseCircleOutlined
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useNavigate, useParams, Link } from 'react-router-dom';
@@ -146,6 +146,26 @@ const UserDetail: React.FC = () => {
   const status = getAccessStatus();
 
   const moreItems: MenuProps['items'] = [
+    {
+      key: 'deactivate',
+      label: 'Desactivar usuario',
+      icon: <PauseCircleOutlined />,
+      onClick: () => {
+        message.success('Usuario desactivado');
+        // Implement deactivation logic here
+      }
+    },
+    {
+      key: 'changeProfile',
+      label: 'Cambiar perfil',
+      icon: <SwapOutlined />,
+      onClick: () => {
+        navigate(`/usuarios/${id}/edit`);
+      }
+    },
+    {
+      type: 'divider',
+    },
     {
       key: 'delete',
       label: 'Eliminar',
