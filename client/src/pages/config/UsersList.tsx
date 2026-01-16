@@ -208,7 +208,8 @@ const UsersList: React.FC = () => {
       onFilter: (value: any, record: User) => record.status === value,
       sorter: (a: User, b: User) => a.status.localeCompare(b.status),
       render: (status: string, record: User) => {
-        let color = '#d9d9d9';
+        let bgColor = '#f5f5f5';
+        let color = '#595959';
         let text = 'Desconocido';
         const isExpired = record.isTemporary && record.expiresAt && new Date(record.expiresAt) < new Date();
         const displayStatus = isExpired ? 'expired' : status;
@@ -216,20 +217,28 @@ const UsersList: React.FC = () => {
         switch (displayStatus) {
           case 'active': 
             if (record.isTemporary) {
-              color = '#1890ff'; text = 'Activo Temporal';
+              bgColor = '#e6f7ff'; color = '#1890ff'; text = 'Activo Temporal';
             } else {
-              color = '#52c41a'; text = 'Activo';
+              bgColor = '#f6ffed'; color = '#52c41a'; text = 'Activado';
             }
             break;
-          case 'pending': color = '#faad14'; text = 'Pendiente'; break;
-          case 'expired': color = '#ff4d4f'; text = 'Expirado'; break;
-          case 'inactive': color = '#595959'; text = 'Desactivado'; break;
+          case 'pending': bgColor = '#fffbe6'; color = '#faad14'; text = 'Pendiente'; break;
+          case 'expired': bgColor = '#fff1f0'; color = '#ff4d4f'; text = 'Expirado'; break;
+          case 'inactive': bgColor = '#f5f5f5'; color = '#595959'; text = 'Desactivado'; break;
         }
         return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: color, flexShrink: 0 }} />
-            <span>{text}</span>
-          </div>
+          <span style={{ 
+            display: 'inline-block',
+            padding: '2px 10px',
+            borderRadius: 12,
+            backgroundColor: bgColor,
+            color: color,
+            fontSize: 12,
+            fontWeight: 500,
+            lineHeight: '20px'
+          }}>
+            {text}
+          </span>
         );
       }
     },
