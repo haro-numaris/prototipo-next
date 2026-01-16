@@ -82,13 +82,14 @@ const ProfileFormPage: React.FC = () => {
       noContainer
     >
       <Form form={form} layout="vertical">
-        <ConfigCard>
+        <ConfigCard bodyStyle={{ paddingBottom: 12 }}>
           <Title level={5} style={{ marginBottom: 24 }}>Información del Perfil</Title>
           <Row gutter={24}>
             <Col span={12}>
               <Form.Item 
                 name="name" 
                 label={<FormLabel label="Nombre del perfil" style={{ marginBottom: 0 }} />}
+                style={{ marginBottom: 12 }}
                 rules={[{ required: true, message: 'El nombre es requerido' }]}
               >
                 <Input placeholder="Ej. Supervisor de Operaciones" size="large" data-testid="input-profile-name" />
@@ -98,6 +99,7 @@ const ProfileFormPage: React.FC = () => {
               <Form.Item 
                 name="description" 
                 label={<FormLabel label="Descripción (opcional)" style={{ marginBottom: 0 }} />}
+                style={{ marginBottom: 12 }}
               >
                 <Input 
                   size="large"
