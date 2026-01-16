@@ -169,7 +169,7 @@ const UserInvite: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <SafetyCertificateOutlined style={{ color: '#faad14' }} />
-                <span>Limitar acceso</span>
+                <span>Acceso controlado</span>
               </div>
               <Switch 
                 checked={scopeMode === 'custom'} 
