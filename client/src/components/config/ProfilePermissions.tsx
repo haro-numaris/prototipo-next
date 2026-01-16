@@ -402,7 +402,7 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
         gap: 16,
         borderBottom: '1px solid #f5f5f5'
       }}>
-        <div style={{ width: 160 }}>
+        <div style={{ width: 240 }}>
           <Text style={{ fontWeight: 500, color: '#262626' }}>{module.label}</Text>
         </div>
         <div style={{ flex: 1 }}>
@@ -447,7 +447,7 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
           />
         )}
       </div>
-      <div style={{ width: 160, display: 'flex', alignItems: 'center', gap: 6, paddingTop: 2 }}>
+      <div style={{ width: 240, display: 'flex', alignItems: 'center', gap: 6, paddingTop: 2 }}>
         <Text style={{ fontWeight: 500, color: permission.enabled ? '#262626' : '#bfbfbf' }}>{module.label}</Text>
         {isRestricted && <LockOutlined style={{ fontSize: 12, color: '#bfbfbf' }} />}
       </div>
@@ -619,7 +619,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
               marginBottom: 4
             }}>
               <div style={{ width: 40 }}></div>
-              <div style={{ width: 160 }}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></div>
+              <div style={{ width: 240 }}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></div>
               <div style={{ flex: 0.4, minWidth: 200 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos CRUD</Text></div>
               <div style={{ flex: 1 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos avanzados</Text></div>
             </div>
