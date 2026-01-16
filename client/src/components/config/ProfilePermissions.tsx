@@ -174,8 +174,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Crear', value: 'create' },
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
-          { label: 'Asignar', value: 'assign' },
-          { label: 'Desasignar', value: 'unassign' },
+          { label: 'Asignar/Remover', value: 'assign' },
         ]
       },
       { 
