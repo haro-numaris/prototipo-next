@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { 
-  Form, Input, Select, Row, Col, Typography, message, Tooltip
+  Form, Input, Select, Row, Col, Typography, message, Tooltip, Avatar, Tag
 } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
+import { 
+  UserOutlined 
+} from '@ant-design/icons';
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
 import { useProfileStore } from '../../lib/profileStore';
 import { useUsersStore } from '../../lib/usersStore';
@@ -60,34 +63,53 @@ const UserEdit: React.FC = () => {
         }}
       >
         <div style={{ marginBottom: 32 }}>
-          <Title level={5} style={{ marginBottom: 16 }}>Información del Usuario</Title>
-          <Row gutter={24}>
+          <Title level={5} style={{ marginBottom: 24 }}>Información general</Title>
+          <Row gutter={[24, 24]}>
             <Col span={12}>
-              <Form.Item 
-                name="name" 
-                label="Nombre completo" 
-                rules={[{ required: true, message: 'El nombre es requerido' }]}
-              >
-                <Input size="large" data-testid="input-user-name" disabled style={{ backgroundColor: '#f5f5f5' }} />
-              </Form.Item>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <Text strong style={{ display: 'block', marginBottom: 8 }}>Imagen de perfil</Text>
+                <Avatar size={64} src={user.avatar} icon={<UserOutlined />} />
+              </div>
             </Col>
             <Col span={12}>
-              <Form.Item label="Correo Electrónico">
-                <Input 
-                  size="large" 
-                  value={user.email} 
-                  disabled 
-                  style={{ backgroundColor: '#f5f5f5' }}
-                />
-                <Text type="secondary" style={{ fontSize: 12, marginTop: 4, display: 'block' }}>
-                  El correo electrónico no se puede modificar
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <Text strong style={{ display: 'block', marginBottom: 8 }}>Perfil:</Text>
+                <div>
+                  <Tag color="blue" style={{ fontSize: 13, padding: '4px 12px', borderRadius: 12, margin: 0 }}>
+                    {activeProfiles.find(p => p.id === user.profileId)?.name || user.profileId}
+                  </Tag>
+                </div>
+              </div>
+            </Col>
+            
+            <Col span={12}>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <Text strong style={{ display: 'block', marginBottom: 4 }}>Nombre</Text>
+                <Text type="secondary">{user.name}</Text>
+              </div>
+            </Col>
+            <Col span={12}>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <Text strong style={{ display: 'block', marginBottom: 4 }}>Email</Text>
+                <Text type="secondary">{user.email}</Text>
+              </div>
+            </Col>
+            
+            <Col span={12}>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <Text strong style={{ display: 'block', marginBottom: 4 }}>Creado por:</Text>
+                <Text type="secondary" style={{ fontSize: 13 }}>
+                  admin@numaris.com <span style={{ color: '#bfbfbf', marginLeft: 8 }}>31 de mayo de 2024, 06:00 p.m.</span>
                 </Text>
-              </Form.Item>
+              </div>
             </Col>
-            <Col span={24}>
-              <Form.Item name="description" label="Descripción / Cargo">
-                <TextArea rows={2} placeholder="Ej. Supervisor de turno nocturno..." data-testid="input-user-description" />
-              </Form.Item>
+            <Col span={12}>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <Text strong style={{ display: 'block', marginBottom: 4 }}>Modificado por:</Text>
+                <Text type="secondary" style={{ fontSize: 13 }}>
+                  john.doe@company.com <span style={{ color: '#bfbfbf', marginLeft: 8 }}>31 de mayo de 2024, 06:00 p.m.</span>
+                </Text>
+              </div>
             </Col>
           </Row>
         </div>
@@ -95,10 +117,15 @@ const UserEdit: React.FC = () => {
         <div style={{ marginBottom: 32 }}>
           <Title level={5} style={{ marginBottom: 16 }}>Sistema y Permisos</Title>
           <Row gutter={24}>
+            <Col span={24}>
+              <Form.Item name="description" label="Descripción / Cargo">
+                <TextArea rows={2} placeholder="Ej. Supervisor de turno nocturno..." data-testid="input-user-description" />
+              </Form.Item>
+            </Col>
             <Col span={12}>
               <Form.Item 
                 name="profileId" 
-                label="Perfil de Acceso" 
+                label="Cambiar Perfil" 
                 rules={[{ required: true, message: 'El perfil es requerido' }]}
                 extra="Define qué acciones puede realizar el usuario."
               >
@@ -144,32 +171,6 @@ const UserEdit: React.FC = () => {
                   </Select>
                 )}
               </Form.Item>
-            </Col>
-          </Row>
-        </div>
-
-        {/* Audit info footer */}
-        <div style={{ 
-          marginTop: 24, 
-          padding: 24, 
-          background: '#fafafa', 
-          borderRadius: 8,
-          border: '1px solid #f0f0f0'
-        }}>
-          <Row gutter={24}>
-            <Col span={12}>
-              <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 4 }}>Invitado por:</Text>
-              <div style={{ fontSize: 13, color: '#595959' }}>
-                <span style={{ fontWeight: 500 }}>david.barba@numaris.com</span>
-                <span style={{ marginLeft: 8, color: '#8c8c8c' }}>1 Octubre 2025, 11:42</span>
-              </div>
-            </Col>
-            <Col span={12}>
-              <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 4 }}>Modificado por:</Text>
-              <div style={{ fontSize: 13, color: '#595959' }}>
-                <span style={{ fontWeight: 500 }}>jesus.haro@numaris.com</span>
-                <span style={{ marginLeft: 8, color: '#8c8c8c' }}>1 Octubre 2025, 11:42</span>
-              </div>
             </Col>
           </Row>
         </div>
