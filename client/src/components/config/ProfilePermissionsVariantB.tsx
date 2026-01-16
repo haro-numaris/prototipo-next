@@ -227,7 +227,19 @@ export const ProfilePermissionsVariantB: React.FC<ProfilePermissionsVariantBProp
   };
 
   const renderModuleHeader = (module: ModuleDefinition, enabled: boolean, isRestricted: boolean) => (
-    <div style={{ display: 'flex', alignItems: 'center', width: '100%' }} onClick={e => e.stopPropagation()}>
+    <div 
+      style={{ 
+        display: 'flex', 
+        alignItems: 'center', 
+        width: '100%',
+        cursor: (readOnly || isRestricted) ? 'default' : 'pointer'
+      }} 
+      onClick={(e) => {
+        if (!readOnly && !isRestricted) {
+          handleModuleToggle(module.key, module, !enabled);
+        }
+      }}
+    >
       <div style={{ 
         marginRight: 16, 
         fontSize: 20, 
@@ -246,7 +258,7 @@ export const ProfilePermissionsVariantB: React.FC<ProfilePermissionsVariantBProp
           Gestionar {module.label.toLowerCase()}
         </Text>
       </div>
-      <div style={{ marginRight: 16 }}>
+      <div style={{ marginRight: 16 }} onClick={e => e.stopPropagation()}>
         <Switch 
           size="small"
           checked={enabled} 
