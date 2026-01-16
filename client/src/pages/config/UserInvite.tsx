@@ -125,9 +125,9 @@ const UserInvite: React.FC = () => {
                 <Input prefix={<MailOutlined style={{ color: '#bfbfbf' }} />} placeholder="juan.perez@empresa.com" size="large" />
               </Form.Item>
             </ConfigCol>
-            <ConfigCol span={24}>
+            <ConfigCol span={12}>
               <Form.Item name="description" label={<FormLabel label="Descripción / Cargo" style={{ marginBottom: 0 }} />}>
-                <TextArea rows={2} placeholder="Ej. Supervisor de turno nocturno..." />
+                <Input size="large" placeholder="Ej. Supervisor de turno nocturno..." />
               </Form.Item>
             </ConfigCol>
           </ConfigRow>
