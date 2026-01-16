@@ -180,7 +180,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
   },
   {
     key: 'transversal',
-    title: 'Permisos transversales',
+    title: 'Permisos generales',
     subtitle: 'Funcionalidades globales',
     modules: [
       { 
