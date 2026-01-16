@@ -329,6 +329,7 @@ export const ProfilePermissionsVariantB: React.FC<ProfilePermissionsVariantBProp
 
   return (
     <div className="profile-permissions-variant-b">
+      <Title level={5} style={{ marginBottom: 4 }}>Perfiles por módulos</Title>
       <Text type="secondary" style={{ display: 'block', marginBottom: 24 }}>
         Determina los accesos que tendrá este perfil sobre los módulos del sistema.
       </Text>
