@@ -201,7 +201,7 @@ const UserInvite: React.FC = () => {
                       <CheckCircleOutlined style={{ position: 'absolute', left: 12, top: 12, zIndex: 1, color: '#52c41a' }} />
                       <Select 
                         mode="multiple" 
-                        placeholder="    Ej. Zona Norte, Flota Walmart..." 
+                        placeholder="       Ej. Zona Norte, Flota Walmart..." 
                         size="large"
                         style={{ width: '100%' }}
                         options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
@@ -226,7 +226,7 @@ const UserInvite: React.FC = () => {
                       <Select 
                         mode="multiple" 
                         status="error"
-                        placeholder="    Ej. Vehículos en Taller, Zona Riesgo..." 
+                        placeholder="       Ej. Vehículos en Taller, Zona Riesgo..." 
                         size="large"
                         style={{ width: '100%' }}
                         options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
