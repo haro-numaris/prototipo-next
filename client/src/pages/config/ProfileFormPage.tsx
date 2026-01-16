@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Form, Input, message, Typography, Row, Col, Radio
+  Form, Input, message, Typography, Row, Col
 } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
@@ -9,8 +9,6 @@ import {
   generateDefaultPermissions,
   ModulePermission 
 } from '../../components/config/ProfilePermissions';
-import { ProfilePermissionsVariantB } from '../../components/config/ProfilePermissionsVariantB';
-import { ProfilePermissionsVariantC } from '../../components/config/ProfilePermissionsVariantC';
 import { useProfileStore } from '../../lib/profileStore';
 import { 
   ConfigCard, ConfigSection, FormLabel, FormHelperText 
@@ -33,8 +31,6 @@ const ProfileFormPage: React.FC = () => {
       ? existingProfile.permissions
       : generateDefaultPermissions('empty')
   );
-
-  const [viewVariant, setViewVariant] = useState<'A' | 'B' | 'C'>('A');
 
   useEffect(() => {
     if (existingProfile) {
@@ -113,38 +109,11 @@ const ProfileFormPage: React.FC = () => {
         </ConfigCard>
 
         <ConfigCard>
-          <div style={{ position: 'absolute', right: 24, top: 24, zIndex: 10 }}>
-            <Radio.Group 
-              value={viewVariant} 
-              onChange={e => setViewVariant(e.target.value)}
-              size="small"
-              buttonStyle="solid"
-            >
-              <Radio.Button value="A">Opción A</Radio.Button>
-              <Radio.Button value="B">Opción B</Radio.Button>
-              <Radio.Button value="C">Opción C</Radio.Button>
-            </Radio.Group>
-          </div>
-
-          {viewVariant === 'A' ? (
-            <ProfilePermissionsLayout 
-              permissions={permissions}
-              onChange={setPermissions}
-              readOnly={false}
-            />
-          ) : viewVariant === 'B' ? (
-            <ProfilePermissionsVariantB 
-              permissions={permissions}
-              onChange={setPermissions}
-              readOnly={false}
-            />
-          ) : (
-            <ProfilePermissionsVariantC 
-              permissions={permissions}
-              onChange={setPermissions}
-              readOnly={false}
-            />
-          )}
+          <ProfilePermissionsLayout 
+            permissions={permissions}
+            onChange={setPermissions}
+            readOnly={false}
+          />
         </ConfigCard>
       </Form>
     </ModuleFormPage>
