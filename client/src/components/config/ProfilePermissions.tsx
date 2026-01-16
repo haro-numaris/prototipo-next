@@ -83,6 +83,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Leer', value: 'read' },
           { label: 'Ver todos los tickets de la organización', value: 'read_all' },
           { label: 'Crear', value: 'create' },
+          { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
         ]
       },
