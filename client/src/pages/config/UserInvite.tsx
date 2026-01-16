@@ -194,26 +194,24 @@ const UserInvite: React.FC = () => {
                 <Col span={12}>
                   <Form.Item 
                     name="allowedTags"
-                    label={
-                      <Space>
-                        <CheckCircleOutlined style={{ color: '#52c41a' }} /> 
-                        <span style={{ fontWeight: 600 }}>Acceso permitido a:</span>
-                      </Space>
-                    }
+                    label={<span style={{ fontWeight: 600 }}>Acceso permitido a:</span>}
                     help="Etiquetas que definen el acceso base del usuario."
                   >
-                    <Select 
-                      mode="multiple" 
-                      placeholder="Ej. Zona Norte, Flota Walmart..." 
-                      size="large"
-                      style={{ width: '100%' }}
-                      options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
-                      tagRender={(props) => (
-                        <Tag color="success" closable={props.closable} onClose={props.onClose} style={{ marginRight: 3 }}>
-                          {props.label}
-                        </Tag>
-                      )}
-                    />
+                    <div style={{ position: 'relative' }}>
+                      <CheckCircleOutlined style={{ position: 'absolute', left: 12, top: 12, zIndex: 1, color: '#52c41a' }} />
+                      <Select 
+                        mode="multiple" 
+                        placeholder="    Ej. Zona Norte, Flota Walmart..." 
+                        size="large"
+                        style={{ width: '100%' }}
+                        options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
+                        tagRender={(props) => (
+                          <Tag color="success" closable={props.closable} onClose={props.onClose} style={{ marginRight: 3 }}>
+                            {props.label}
+                          </Tag>
+                        )}
+                      />
+                    </div>
                   </Form.Item>
                 </Col>
 
@@ -221,26 +219,24 @@ const UserInvite: React.FC = () => {
                 <Col span={12}>
                   <Form.Item 
                     name="deniedTags"
-                    label={
-                      <Space>
-                        <StopOutlined style={{ color: '#ff4d4f' }} /> 
-                        <span style={{ fontWeight: 600 }}>Acceso restringido a:</span>
-                      </Space>
-                    }
+                    label={<span style={{ fontWeight: 600 }}>Acceso restringido a:</span>}
                   >
-                    <Select 
-                      mode="multiple" 
-                      status="error"
-                      placeholder="Ej. Vehículos en Taller, Zona Riesgo..." 
-                      size="large"
-                      style={{ width: '100%' }}
-                      options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
-                      tagRender={(props) => (
-                        <Tag color="error" closable={props.closable} onClose={props.onClose} style={{ marginRight: 3 }}>
-                          {props.label}
-                        </Tag>
-                      )}
-                    />
+                    <div style={{ position: 'relative' }}>
+                      <StopOutlined style={{ position: 'absolute', left: 12, top: 12, zIndex: 1, color: '#ff4d4f' }} />
+                      <Select 
+                        mode="multiple" 
+                        status="error"
+                        placeholder="    Ej. Vehículos en Taller, Zona Riesgo..." 
+                        size="large"
+                        style={{ width: '100%' }}
+                        options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
+                        tagRender={(props) => (
+                          <Tag color="error" closable={props.closable} onClose={props.onClose} style={{ marginRight: 3 }}>
+                            {props.label}
+                          </Tag>
+                        )}
+                      />
+                    </div>
                   </Form.Item>
                 </Col>
               </Row>
