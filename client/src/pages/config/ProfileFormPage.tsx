@@ -10,6 +10,7 @@ import {
   ModulePermission 
 } from '../../components/config/ProfilePermissions';
 import { ProfilePermissionsVariantB } from '../../components/config/ProfilePermissionsVariantB';
+import { ProfilePermissionsVariantC } from '../../components/config/ProfilePermissionsVariantC';
 import { useProfileStore } from '../../lib/profileStore';
 import { 
   ConfigCard, ConfigSection, FormLabel, FormHelperText 
@@ -33,7 +34,7 @@ const ProfileFormPage: React.FC = () => {
       : generateDefaultPermissions('empty')
   );
 
-  const [viewVariant, setViewVariant] = useState<'A' | 'B'>('A');
+  const [viewVariant, setViewVariant] = useState<'A' | 'B' | 'C'>('A');
 
   useEffect(() => {
     if (existingProfile) {
@@ -121,6 +122,7 @@ const ProfileFormPage: React.FC = () => {
             >
               <Radio.Button value="A">Opción A</Radio.Button>
               <Radio.Button value="B">Opción B</Radio.Button>
+              <Radio.Button value="C">Opción C</Radio.Button>
             </Radio.Group>
           </div>
 
@@ -130,8 +132,14 @@ const ProfileFormPage: React.FC = () => {
               onChange={setPermissions}
               readOnly={false}
             />
-          ) : (
+          ) : viewVariant === 'B' ? (
             <ProfilePermissionsVariantB 
+              permissions={permissions}
+              onChange={setPermissions}
+              readOnly={false}
+            />
+          ) : (
+            <ProfilePermissionsVariantC 
               permissions={permissions}
               onChange={setPermissions}
               readOnly={false}
