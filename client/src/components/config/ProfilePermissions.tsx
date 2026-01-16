@@ -169,7 +169,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'gov_tags', 
         label: 'Etiquetas',
         actions: [
-          { label: 'Leer Catálogo', value: 'read_catalog' },
+          { label: 'Leer', value: 'read_catalog' },
           { label: 'Crear', value: 'create' },
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
