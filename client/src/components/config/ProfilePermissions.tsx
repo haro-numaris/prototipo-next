@@ -152,7 +152,9 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         label: 'Reportes',
         actions: [
           { label: 'Leer', value: 'read' },
-          { label: 'Generar', value: 'generate' },
+          { label: 'Crear', value: 'create' },
+          { label: 'Editar', value: 'update' },
+          { label: 'Eliminar', value: 'delete' },
           { label: 'Exportar', value: 'export' },
           { label: 'Guardar Plantilla', value: 'save_template' },
         ]
