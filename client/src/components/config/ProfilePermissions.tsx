@@ -110,9 +110,9 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         label: 'Dispositivos',
         actions: [
           { label: 'Ver Dispositivos', value: 'read' },
-          { label: 'Crear/Vincular', value: 'create_link' },
+          { label: 'Crear', value: 'create' },
           { label: 'Editar', value: 'update' },
-          { label: 'Eliminar/Desvincular', value: 'delete_unlink' },
+          { label: 'Eliminar', value: 'delete' },
         ]
       },
       { 
