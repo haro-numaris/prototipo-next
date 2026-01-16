@@ -100,10 +100,8 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Ver Unidades', value: 'read' },
           { label: 'Crear', value: 'create' },
           { label: 'Editar', value: 'update' },
-          { label: 'Config. Avanzada', value: 'advanced_config' },
           { label: 'Eliminar', value: 'delete' },
           { label: 'Compartir Ubicación', value: 'share_location' },
-          { label: 'Ver Sensores', value: 'view_sensors' },
         ]
       },
       { 
