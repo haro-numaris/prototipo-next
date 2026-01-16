@@ -108,11 +108,11 @@ const ModulePanelContent: React.FC<{
     <div style={{ padding: '0 0 16px 0' }}>
       <Divider style={{ margin: '0 0 16px 0' }} />
       
-      {/* Section 1: CRUD Actions (Renamed to Configuración avanzada) */}
+      {/* Section 1: CRUD Actions (Renamed to Configuración:) */}
       {crudActions.length > 0 && (
         <div style={{ marginBottom: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text strong>Configuración avanzada</Text>
+            <Text strong>Configuración:</Text>
             
             <Space size={16} wrap>
                {crudActions.map(action => {
@@ -147,10 +147,10 @@ const ModulePanelContent: React.FC<{
         </div>
       )}
 
-      {/* Section 2: Advanced Actions (Renamed to Configuración general) */}
+      {/* Section 2: Advanced Actions (Renamed to Avanzada:) */}
       {advancedActions.length > 0 && (
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text strong>Configuración general</Text>
+          <Text strong>Avanzada:</Text>
           <Space size={16} wrap>
             {advancedActions.map(action => {
                const isChecked = permission.custom?.[action.value] || false;
