@@ -107,62 +107,66 @@ const ModulePanelContent: React.FC<{
   return (
     <div style={{ padding: '0 0 16px 0' }}>
       <Divider style={{ margin: '0 0 16px 0' }} />
-      <div style={{ marginBottom: 16 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <Text strong>Configuración detallada</Text>
-          
-          {/* CRUD Checkboxes */}
-          <Space size={16}>
-             {crudActions.map(action => {
-                const isChecked = permission.custom?.[action.value] || false;
-                const isDelete = action.value.includes('delete');
-                
-                const checkbox = (
-                  <Checkbox 
-                    key={action.value}
-                    checked={isChecked}
-                    disabled={readOnly || isRestricted}
-                    onChange={(e) => handlePermissionClick(action.value, e.target.checked)}
-                    style={{ 
-                      color: isChecked && isDelete ? '#ff4d4f' : undefined 
-                    }}
-                  >
-                    {action.label}
-                  </Checkbox>
-                );
-
-                if (isDelete) {
-                  return (
-                    <Tooltip key={action.value} title="Permite eliminar registros de forma permanente">
-                      {checkbox}
-                    </Tooltip>
+      
+      {/* Section 1: CRUD Actions (Renamed to Configuración avanzada) */}
+      {crudActions.length > 0 && (
+        <div style={{ marginBottom: 16 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text strong>Configuración avanzada</Text>
+            
+            <Space size={16} wrap>
+               {crudActions.map(action => {
+                  const isChecked = permission.custom?.[action.value] || false;
+                  const isDelete = action.value.includes('delete');
+                  
+                  const checkbox = (
+                    <Checkbox 
+                      key={action.value}
+                      checked={isChecked}
+                      disabled={readOnly || isRestricted}
+                      onChange={(e) => handlePermissionClick(action.value, e.target.checked)}
+                      style={{ 
+                        color: isChecked && isDelete ? '#ff4d4f' : undefined 
+                      }}
+                    >
+                      {action.label}
+                    </Checkbox>
                   );
-                }
-                return checkbox;
-             })}
-          </Space>
-        </div>
-        <Text type="secondary" style={{ fontSize: 13 }}>Selecciona las opciones específicas para este módulo</Text>
-      </div>
 
-      {/* Advanced Actions Grid */}
+                  if (isDelete) {
+                    return (
+                      <Tooltip key={action.value} title="Permite eliminar registros de forma permanente">
+                        {checkbox}
+                      </Tooltip>
+                    );
+                  }
+                  return checkbox;
+               })}
+            </Space>
+          </div>
+        </div>
+      )}
+
+      {/* Section 2: Advanced Actions (Renamed to Configuración general) */}
       {advancedActions.length > 0 && (
-        <Row gutter={[24, 16]}>
-          {advancedActions.map(action => {
-             const isChecked = permission.custom?.[action.value] || false;
-             return (
-               <Col span={8} key={action.value}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text strong>Configuración general</Text>
+          <Space size={16} wrap>
+            {advancedActions.map(action => {
+               const isChecked = permission.custom?.[action.value] || false;
+               return (
                  <Checkbox 
+                    key={action.value}
                     checked={isChecked}
                     disabled={readOnly || isRestricted}
                     onChange={(e) => handlePermissionClick(action.value, e.target.checked)}
                  >
                    {action.label}
                  </Checkbox>
-               </Col>
-             );
-          })}
-        </Row>
+               );
+            })}
+          </Space>
+        </div>
       )}
     </div>
   );
