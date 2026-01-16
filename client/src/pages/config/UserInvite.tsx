@@ -164,17 +164,17 @@ const UserInvite: React.FC = () => {
                 <Col span={12}>
                   <Form.Item 
                     name="allowedTags"
-                    label={
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <CheckCircleOutlined style={{ color: '#52c41a' }} />
-                        <span style={{ fontWeight: 600 }}>Acceso permitido a:</span>
-                      </div>
-                    }
+                    label={<span style={{ fontWeight: 600 }}>Acceso permitido a:</span>}
                     help="Etiquetas que definen el acceso base del usuario."
                   >
                     <Select 
                       mode="multiple" 
-                      placeholder="Ej. Zona Norte, Flota Walmart..." 
+                      placeholder={
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <CheckCircleOutlined style={{ color: '#52c41a' }} />
+                          <span>Ej. Zona Norte, Flota Walmart...</span>
+                        </div>
+                      }
                       size="large"
                       style={{ width: '100%' }}
                       options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
@@ -191,17 +191,17 @@ const UserInvite: React.FC = () => {
                 <Col span={12}>
                   <Form.Item 
                     name="deniedTags"
-                    label={
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <StopOutlined style={{ color: '#ff4d4f' }} />
-                        <span style={{ fontWeight: 600 }}>Acceso restringido a:</span>
-                      </div>
-                    }
+                    label={<span style={{ fontWeight: 600 }}>Acceso restringido a:</span>}
                   >
                     <Select 
                       mode="multiple" 
                       status="error"
-                      placeholder="Ej. Vehículos en Taller, Zona Riesgo..." 
+                      placeholder={
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <StopOutlined style={{ color: '#ff4d4f' }} />
+                          <span>Ej. Vehículos en Taller, Zona Riesgo...</span>
+                        </div>
+                      }
                       size="large"
                       style={{ width: '100%' }}
                       options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
