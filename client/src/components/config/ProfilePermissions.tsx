@@ -383,8 +383,17 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
       <Space direction="vertical" style={{ width: '100%' }}>
           <Space size={[4, 4]} wrap>
             {grantedActions.map(action => (
-              <Tag key={action.value} style={{ margin: 0, fontSize: 12, display: 'flex', alignItems: 'center' }}>
-                <span style={{ marginRight: 4, fontSize: 10, display: 'flex', alignItems: 'center' }}>
+              <Tag key={action.value} style={{ 
+                margin: 0, 
+                fontSize: 12, 
+                display: 'flex', 
+                alignItems: 'center',
+                background: '#ffffff',
+                border: '1px solid #d9d9d9',
+                color: '#262626',
+                padding: '2px 8px'
+              }}>
+                <span style={{ marginRight: 6, fontSize: 10, display: 'flex', alignItems: 'center', color: '#595959' }}>
                     {getActionIcon(action.value)}
                 </span>
                 {action.label}
@@ -720,7 +729,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
                       permission={perm}
                       readOnly={true}
                       isLast={index === enabledModules.length - 1}
-                      forceTableLayout={true}
+                      forceTableLayout={false}
                     />
                   );
                 })}
