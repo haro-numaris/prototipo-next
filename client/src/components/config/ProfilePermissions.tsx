@@ -91,7 +91,6 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         label: 'Monitoreo',
         actions: [
           { label: 'Leer', value: 'read' },
-          { label: 'Ver Notas', value: 'view_notes' },
         ]
       },
       { 
@@ -104,9 +103,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Config. Avanzada', value: 'advanced_config' },
           { label: 'Eliminar', value: 'delete' },
           { label: 'Compartir Ubicación', value: 'share_location' },
-          { label: 'Ver Notas', value: 'view_notes' },
           { label: 'Ver Sensores', value: 'view_sensors' },
-          { label: 'Ver Adjuntos', value: 'view_attachments' },
         ]
       },
       { 
@@ -117,9 +114,6 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Crear/Vincular', value: 'create_link' },
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar/Desvincular', value: 'delete_unlink' },
-          { label: 'Ver Comandos', value: 'view_commands' },
-          { label: 'Ver Notas', value: 'view_notes' },
-          { label: 'Ver Adjuntos', value: 'view_attachments' },
         ]
       },
       { 
@@ -130,8 +124,6 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Crear', value: 'create' },
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
-          { label: 'Ver Notas', value: 'view_notes' },
-          { label: 'Ver Adjuntos', value: 'view_attachments' },
         ]
       },
       { 
@@ -144,8 +136,6 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
           { label: 'Activar/Desactivar', value: 'toggle_active' },
-          { label: 'Ver Notas', value: 'view_notes' },
-          { label: 'Ver Adjuntos', value: 'view_attachments' },
         ]
       },
       { 
@@ -156,7 +146,6 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Cambiar Estado', value: 'change_status' },
           { label: 'Cambiar Prioridad', value: 'change_priority' },
           { label: 'Exportar', value: 'export' },
-          { label: 'Ver Notas', value: 'view_notes' },
         ]
       },
       { 
