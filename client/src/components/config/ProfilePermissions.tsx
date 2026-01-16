@@ -555,7 +555,7 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                 // Base styles
                 const defaultBorder = '#d9d9d9';
                 const defaultBg = '#fafafa';
-                const defaultColor = '#8c8c8c';
+                const defaultColor = '#262626';
                 
                 // Active styles (Blue for normal, Red for delete)
                 const activeBorder = isDeleteAction ? '#ffccc7' : '#1890ff';
