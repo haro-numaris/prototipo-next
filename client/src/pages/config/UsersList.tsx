@@ -197,7 +197,6 @@ const UsersList: React.FC = () => {
       filters: [
         { text: 'Activo', value: 'active' },
         { text: 'Pendiente', value: 'pending' },
-        { text: 'Expirado', value: 'expired' },
         { text: 'Desactivado', value: 'inactive' },
       ],
       onFilter: (value: any, record: User) => record.status === value,
@@ -206,19 +205,13 @@ const UsersList: React.FC = () => {
         let bgColor = '#f5f5f5';
         let color = '#595959';
         let text = 'Desconocido';
-        const isExpired = record.isTemporary && record.expiresAt && new Date(record.expiresAt) < new Date();
-        const displayStatus = isExpired ? 'expired' : status;
+        const displayStatus = status;
         
         switch (displayStatus) {
           case 'active': 
-            if (record.isTemporary) {
-              bgColor = '#e6f7ff'; color = '#1890ff'; text = 'Activo Temporal';
-            } else {
               bgColor = '#f6ffed'; color = '#52c41a'; text = 'Activo';
-            }
             break;
           case 'pending': bgColor = '#fffbe6'; color = '#faad14'; text = 'Pendiente'; break;
-          case 'expired': bgColor = '#fff1f0'; color = '#ff4d4f'; text = 'Expirado'; break;
           case 'inactive': bgColor = '#f5f5f5'; color = '#595959'; text = 'Desactivado'; break;
         }
         return (

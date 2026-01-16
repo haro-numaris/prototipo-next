@@ -35,15 +35,12 @@ export interface User {
   name: string;
   email: string;
   profileId: string;
-  status: 'active' | 'pending' | 'inactive' | 'expired';
+  status: 'active' | 'pending' | 'inactive';
   lastAccess: string;
   visibilityScope: 'full' | 'restricted';
   tags: string[]; // IDs of tags for visibility
   isOwner?: boolean;
   avatar?: string;
-  isTemporary?: boolean;
-  expiresAt?: string;
-  temporaryReason?: string;
 }
 
 // --- MOCK DATA ---
@@ -148,52 +145,8 @@ const MOCK_USERS: User[] = USER_NAMES.map((name, i) => {
   };
 });
 
-// Add some temporary users for demo
-const TEMP_USERS: User[] = [
-  {
-    id: 'temp-1',
-    name: 'Soporte Técnico Ext.',
-    email: 'soporte.externo@proveedor.com',
-    profileId: 'sys-operator',
-    status: 'active',
-    lastAccess: new Date().toISOString(),
-    visibilityScope: 'restricted',
-    tags: ['Zona Norte'],
-    isTemporary: true,
-    expiresAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(), // 3 days from now
-    temporaryReason: 'Soporte técnico - Ticket #4521'
-  },
-  {
-    id: 'temp-2',
-    name: 'Sergio Van Brofft',
-    email: 's.vanbrofft@numaris.com',
-    profileId: 'sys-auditor',
-    status: 'active',
-    lastAccess: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-    visibilityScope: 'full',
-    tags: [],
-    isTemporary: true,
-    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 days from now
-    temporaryReason: 'Auditoría Q1 2026',
-    avatar: '/sergio-avatar.png'
-  },
-  {
-    id: 'temp-3',
-    name: 'Consultor GPS',
-    email: 'consultor@gps-solutions.com',
-    profileId: 'sys-config',
-    status: 'expired',
-    lastAccess: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
-    visibilityScope: 'restricted',
-    tags: ['Flota Premium'],
-    isTemporary: true,
-    expiresAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), // Expired 2 days ago
-    temporaryReason: 'Configuración de dispositivos'
-  }
-];
-
 // Combine regular and temporary users
-const ALL_USERS = [...MOCK_USERS, ...TEMP_USERS];
+const ALL_USERS = [...MOCK_USERS];
 
 // --- STORE (using vanilla React state/context in the app, but exporting data here) ---
 // For a simple mock, we can just export these arrays and let the components manage state 

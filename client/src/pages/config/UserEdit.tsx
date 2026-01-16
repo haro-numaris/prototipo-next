@@ -57,7 +57,6 @@ const UserEdit: React.FC = () => {
         layout="vertical"
         initialValues={{
           name: user.name,
-          description: user.description || '',
           profileId: user.profileId,
           status: user.status
         }}
