@@ -412,6 +412,15 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
     );
   }
 
+  // Helper to split actions
+  const crudActions = module.actions.filter(a => 
+    ['read', 'read_catalog', 'read_all', 'create', 'create_link', 'update', 'edit_own', 'delete', 'delete_own', 'delete_unlink'].includes(a.value)
+  );
+  
+  const advancedActions = module.actions.filter(a => 
+    !['read', 'read_catalog', 'read_all', 'create', 'create_link', 'update', 'edit_own', 'delete', 'delete_own', 'delete_unlink'].includes(a.value)
+  );
+
   return (
     <div style={{ 
       padding: '12px 0', 
@@ -442,9 +451,40 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
         <Text style={{ fontWeight: 500, color: permission.enabled ? '#262626' : '#bfbfbf' }}>{module.label}</Text>
         {isRestricted && <LockOutlined style={{ fontSize: 12, color: '#bfbfbf' }} />}
       </div>
+      
+      {/* CRUD Permissions Column */}
+      <div style={{ flex: 0.4, minWidth: 200 }}>
+        <Space size={[8, 8]} wrap>
+            {crudActions.map(action => {
+                const isChecked = permission.custom?.[action.value] || false;
+                return (
+                    <CheckableTag
+                        key={action.value}
+                        checked={isChecked}
+                        onChange={(checked) => handlePermissionClick(action.value, checked)}
+                        className={`permission-tag ${isChecked ? 'permission-tag-checked' : ''} ${readOnly || isRestricted ? 'permission-tag-disabled' : ''}`}
+                        style={{
+                            border: isChecked ? '1px solid #1890ff' : '1px solid #d9d9d9',
+                            background: isChecked ? '#e6f7ff' : '#fafafa',
+                            color: isChecked ? '#1890ff' : '#8c8c8c',
+                            margin: 0,
+                            padding: '2px 10px',
+                            fontSize: 12,
+                            borderRadius: 4,
+                            cursor: readOnly || isRestricted ? 'not-allowed' : 'pointer'
+                        }}
+                    >
+                        {action.label}
+                    </CheckableTag>
+                );
+            })}
+        </Space>
+      </div>
+
+      {/* Advanced Permissions Column */}
       <div style={{ flex: 1 }}>
         <Space size={[8, 8]} wrap>
-            {module.actions.map(action => {
+            {advancedActions.map(action => {
                 const isChecked = permission.custom?.[action.value] || false;
                 return (
                     <CheckableTag
@@ -482,6 +522,7 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                      onChange={handleAssignableProfilesChange}
                      options={INITIAL_DATA.profiles.map(p => ({ label: p.name, value: p.id }))}
                      maxTagCount="responsive"
+                     style={{ width: '100%' }}
                  />
              </div>
          )}
@@ -579,7 +620,8 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
             }}>
               <div style={{ width: 40 }}></div>
               <div style={{ width: 160 }}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></div>
-              <div style={{ flex: 1 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos disponibles</Text></div>
+              <div style={{ flex: 0.4, minWidth: 200 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos CRUD</Text></div>
+              <div style={{ flex: 1 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos avanzados</Text></div>
             </div>
             {section.modules.map(mod => {
               const perm = permissions[mod.key] || {
