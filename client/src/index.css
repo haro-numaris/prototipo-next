@@ -136,3 +136,11 @@
 .permission-tag-checked:not(.permission-tag-disabled):hover {
   background-color: #d6e4ff !important;
 }
+
+.permission-tag-delete:not(.permission-tag-disabled):hover {
+  border-color: #ff4d4f !important;
+  color: #ff4d4f !important;
+}
+.permission-tag-delete.permission-tag-checked:not(.permission-tag-disabled):hover {
+  background-color: #fff1f0 !important;
+}

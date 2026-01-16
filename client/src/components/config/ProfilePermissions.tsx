@@ -477,7 +477,7 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                           key={action.value}
                           checked={isChecked}
                           onChange={(checked) => handlePermissionClick(action.value, checked)}
-                          className={`permission-tag ${isChecked ? 'permission-tag-checked' : ''} ${readOnly || isRestricted ? 'permission-tag-disabled' : ''}`}
+                          className={`permission-tag ${isChecked ? 'permission-tag-checked' : ''} ${isDeleteAction ? 'permission-tag-delete' : ''} ${readOnly || isRestricted ? 'permission-tag-disabled' : ''}`}
                           style={{
                               border: isChecked ? `1px solid ${activeBorder}` : `1px solid ${defaultBorder}`,
                               background: isChecked ? activeBg : defaultBg,
