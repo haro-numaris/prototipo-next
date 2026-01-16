@@ -75,7 +75,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         label: 'Tickets de soporte',
         actions: [
           { label: 'Ver mis tickets', value: 'read' },
-          { label: 'Ver todos los tickets', value: 'read_all' },
+          { label: 'Ver todos los tickets de la organización', value: 'read_all' },
           { label: 'Crear', value: 'create' },
           { label: 'Eliminar', value: 'delete' },
         ]
@@ -414,11 +414,11 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
 
   // Helper to split actions
   const crudActions = module.actions.filter(a => 
-    ['read', 'read_catalog', 'read_all', 'create', 'create_link', 'update', 'edit_own', 'delete', 'delete_own', 'delete_unlink'].includes(a.value)
+    ['read', 'read_catalog', 'create', 'create_link', 'update', 'edit_own', 'delete', 'delete_own', 'delete_unlink'].includes(a.value)
   );
   
   const advancedActions = module.actions.filter(a => 
-    !['read', 'read_catalog', 'read_all', 'create', 'create_link', 'update', 'edit_own', 'delete', 'delete_own', 'delete_unlink'].includes(a.value)
+    !['read', 'read_catalog', 'create', 'create_link', 'update', 'edit_own', 'delete', 'delete_own', 'delete_unlink'].includes(a.value)
   );
 
   return (
