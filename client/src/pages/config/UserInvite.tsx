@@ -126,11 +126,6 @@ const UserInvite: React.FC = () => {
               </Form.Item>
             </ConfigCol>
             <ConfigCol span={12}>
-              <Form.Item name="description" label={<FormLabel label="Descripción / Cargo" style={{ marginBottom: 0 }} />}>
-                <Input size="large" placeholder="Ej. Supervisor de turno nocturno..." />
-              </Form.Item>
-            </ConfigCol>
-            <ConfigCol span={12}>
               <Form.Item 
                 name="profileId" 
                 label={<FormLabel label="Seleccionar Perfil" style={{ marginBottom: 0 }} />}
