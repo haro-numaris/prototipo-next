@@ -147,6 +147,11 @@ const ModulePanelContent: React.FC<{
         </div>
       )}
 
+      {/* Divider if both exist */}
+      {crudActions.length > 0 && advancedActions.length > 0 && (
+         <Divider style={{ margin: '16px 0' }} />
+      )}
+
       {/* Section 2: Advanced Actions (Renamed to Avanzada:) */}
       {advancedActions.length > 0 && (
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
