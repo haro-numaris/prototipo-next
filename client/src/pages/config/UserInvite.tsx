@@ -165,17 +165,22 @@ const UserInvite: React.FC = () => {
 
         {/* 3. Control de Acceso */}
         <ConfigCard title="Control de Acceso">
-          <Form.Item label={<FormLabel label="Nivel de Acceso" style={{ marginBottom: 0 }} />} name="scopeMode" style={{ marginBottom: 24 }}>
-            <Select
-              size="large"
-              value={scopeMode}
-              onChange={(value) => setScopeMode(value)}
-              options={[
-                { label: 'Acceso Total', value: 'full' },
-                { label: 'Personalizado', value: 'custom' },
-              ]}
+          <Text type="secondary" style={{ display: 'block', marginBottom: 24 }}>
+            Por default este usuario puede ver todos los registros disponibles conforme a su perfil.
+          </Text>
+
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            alignItems: 'center',
+            marginBottom: scopeMode === 'custom' ? 24 : 0
+          }}>
+            <Text strong>Limitar acceso</Text>
+            <Switch 
+              checked={scopeMode === 'custom'} 
+              onChange={(checked) => setScopeMode(checked ? 'custom' : 'full')} 
             />
-          </Form.Item>
+          </div>
 
           {/* Conditional Logic Phrase Container */}
           {scopeMode === 'custom' && (
