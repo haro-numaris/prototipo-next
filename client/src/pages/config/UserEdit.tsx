@@ -97,7 +97,7 @@ const UserEdit: React.FC = () => {
             
             <Col span={12}>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <Text strong style={{ display: 'block', marginBottom: 4 }}>Creado por:</Text>
+                <Text strong style={{ display: 'block', marginBottom: 4 }}>Invitado por:</Text>
                 <Text type="secondary" style={{ fontSize: 13 }}>
                   admin@numaris.com <span style={{ color: '#bfbfbf', marginLeft: 8 }}>31 de mayo de 2024, 06:00 p.m.</span>
                 </Text>
