@@ -164,23 +164,23 @@ const UserInvite: React.FC = () => {
         </ConfigCard>
 
         {/* 3. Control de Acceso */}
-        <ConfigCard title="Control de Acceso">
-          <Text type="secondary" style={{ display: 'block', marginBottom: 24 }}>
+        <ConfigCard 
+          title={
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <SafetyCertificateOutlined style={{ color: '#faad14' }} />
+                <span>Limitar acceso</span>
+              </div>
+              <Switch 
+                checked={scopeMode === 'custom'} 
+                onChange={(checked) => setScopeMode(checked ? 'custom' : 'full')} 
+              />
+            </div>
+          }
+        >
+          <Text type="secondary" style={{ display: 'block', marginBottom: scopeMode === 'custom' ? 24 : 0 }}>
             Por default este usuario puede ver todos los registros disponibles conforme a su perfil.
           </Text>
-
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'space-between', 
-            alignItems: 'center',
-            marginBottom: scopeMode === 'custom' ? 24 : 0
-          }}>
-            <Text strong>Limitar acceso</Text>
-            <Switch 
-              checked={scopeMode === 'custom'} 
-              onChange={(checked) => setScopeMode(checked ? 'custom' : 'full')} 
-            />
-          </div>
 
           {/* Conditional Logic Phrase Container */}
           {scopeMode === 'custom' && (
