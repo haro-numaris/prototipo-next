@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { 
   Switch, Select, Typography, Tag, Space, Popover, Divider, Tooltip
 } from 'antd';
-import { LockOutlined } from '@ant-design/icons';
+import { LockOutlined, CheckOutlined } from '@ant-design/icons';
 import { ConfigSection, FormHelperText } from '../common/ConfigComponents';
 import { useAuth } from '../../lib/authContext';
 import { INITIAL_DATA } from '../../lib/mockData';
@@ -358,7 +358,10 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
       <Space direction="vertical" style={{ width: '100%' }}>
           <Space size={[4, 4]} wrap>
             {grantedLabels.map(label => (
-              <Tag key={label} style={{ margin: 0, fontSize: 12 }}>{label}</Tag>
+              <Tag key={label} style={{ margin: 0, fontSize: 12 }}>
+                <CheckOutlined style={{ marginRight: 4, fontSize: 10 }} />
+                {label}
+              </Tag>
             ))}
           </Space>
           
@@ -472,9 +475,12 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                               padding: '2px 10px',
                               fontSize: 12,
                               borderRadius: 4,
-                              cursor: readOnly || isRestricted ? 'not-allowed' : 'pointer'
+                              cursor: readOnly || isRestricted ? 'not-allowed' : 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center'
                           }}
                       >
+                          {isChecked && <CheckOutlined style={{ marginRight: 4, fontSize: 10 }} />}
                           {action.label}
                       </CheckableTag>
                   );
@@ -502,9 +508,12 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                             padding: '2px 10px',
                             fontSize: 12,
                             borderRadius: 4,
-                            cursor: readOnly || isRestricted ? 'not-allowed' : 'pointer'
+                            cursor: readOnly || isRestricted ? 'not-allowed' : 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center'
                         }}
                     >
+                        {isChecked && <CheckOutlined style={{ marginRight: 4, fontSize: 10 }} />}
                         {action.label}
                     </CheckableTag>
                 );
