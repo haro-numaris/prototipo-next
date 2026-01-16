@@ -111,7 +111,7 @@ const UserInvite: React.FC = () => {
         }}
       >
         {/* 1. Información General */}
-        <ConfigCard title="Información General">
+        <ConfigCard title="Información General" headStyle={{ borderBottom: 0 }}>
           <ConfigRow gutter={24}>
             <ConfigCol span={12}>
               <Form.Item 
@@ -165,6 +165,7 @@ const UserInvite: React.FC = () => {
 
         {/* 3. Control de Acceso */}
         <ConfigCard 
+          headStyle={{ borderBottom: 0 }}
           title={
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -253,6 +254,7 @@ const UserInvite: React.FC = () => {
 
         {/* 4. Acceso Temporal */}
         <ConfigCard 
+          headStyle={{ borderBottom: 0 }}
           title={
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
