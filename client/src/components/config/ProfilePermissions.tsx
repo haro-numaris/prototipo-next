@@ -472,7 +472,7 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                   const activeBg = isDeleteAction ? '#fff1f0' : '#e6f7ff';
                   const activeColor = isDeleteAction ? '#ff4d4f' : '#1890ff';
                   
-                  return (
+                  const tagContent = (
                       <CheckableTag
                           key={action.value}
                           checked={isChecked}
@@ -495,6 +495,16 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                           {action.label}
                       </CheckableTag>
                   );
+
+                  if (isDeleteAction) {
+                    return (
+                      <Tooltip key={action.value} title="Permite eliminar registros de forma permanente. Esta acción no se puede deshacer.">
+                        {tagContent}
+                      </Tooltip>
+                    );
+                  }
+                  
+                  return tagContent;
               })}
           </Space>
         </div>
@@ -517,7 +527,7 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                 const activeBg = isDeleteAction ? '#fff1f0' : '#e6f7ff';
                 const activeColor = isDeleteAction ? '#ff4d4f' : '#1890ff';
                 
-                return (
+                const tagContent = (
                     <CheckableTag
                         key={action.value}
                         checked={isChecked}
@@ -540,6 +550,16 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                         {action.label}
                     </CheckableTag>
                 );
+
+                if (isDeleteAction) {
+                    return (
+                        <Tooltip key={action.value} title="Permite eliminar registros de forma permanente. Esta acción no se puede deshacer.">
+                            {tagContent}
+                        </Tooltip>
+                    );
+                }
+                
+                return tagContent;
             })}
         </Space>
         
