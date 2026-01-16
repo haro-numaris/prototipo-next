@@ -34,6 +34,24 @@ const UserDetail: React.FC = () => {
   const user = users.find(u => u.id === id) || users[0];
   const profile = INITIAL_DATA.profiles.find(p => p.id === user.profileId);
   
+  // State for Change Profile Modal
+  const [isChangeProfileModalOpen, setIsChangeProfileModalOpen] = useState(false);
+  const [selectedNewProfileId, setSelectedNewProfileId] = useState<string>(user.profileId);
+  const activeProfiles = INITIAL_DATA.profiles.filter(p => p.status === 'active');
+  
+  // Update selectedNewProfileId when user changes or modal opens
+  React.useEffect(() => {
+    if (user) {
+      setSelectedNewProfileId(user.profileId);
+    }
+  }, [user]);
+
+  const handleChangeProfile = () => {
+    updateUser(user.id, { profileId: selectedNewProfileId }, currentUser);
+    message.success('Perfil actualizado correctamente');
+    setIsChangeProfileModalOpen(false);
+  };
+
   const [accessControl, setAccessControl] = useState<AccessControl>(() => {
     if (user.visibilityScope === 'restricted' && user.tags.length > 0) {
       const allowed: AccessControlTag[] = [];
@@ -163,7 +181,7 @@ const UserDetail: React.FC = () => {
       label: 'Cambiar perfil',
       icon: <SwapOutlined />,
       onClick: () => {
-        navigate(`/usuarios/${id}/edit`);
+        setIsChangeProfileModalOpen(true);
       }
     },
     {
@@ -444,6 +462,49 @@ const UserDetail: React.FC = () => {
                 <Select.Option key={scope} value={scope}>{scope}</Select.Option>
               ))}
             </Select>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
+        title="Cambiar perfil de usuario"
+        open={isChangeProfileModalOpen}
+        onOk={handleChangeProfile}
+        onCancel={() => setIsChangeProfileModalOpen(false)}
+        okText="Guardar cambios"
+        cancelText="Cancelar"
+      >
+        <div style={{ padding: '12px 0' }}>
+          <Text style={{ display: 'block', marginBottom: 12 }}>
+            Selecciona el nuevo perfil para <strong>{user.name}</strong>. Esto actualizará sus permisos y accesos inmediatamente.
+          </Text>
+          <Select
+            style={{ width: '100%' }}
+            size="large"
+            value={selectedNewProfileId}
+            onChange={setSelectedNewProfileId}
+            placeholder="Selecciona un perfil"
+          >
+            <Select.OptGroup label="Sistema">
+              {activeProfiles.filter(p => p.type === 'system').map(p => (
+                <Select.Option key={p.id} value={p.id}>{p.name}</Select.Option>
+              ))}
+            </Select.OptGroup>
+            {activeProfiles.filter(p => p.type === 'custom').length > 0 && (
+              <Select.OptGroup label="Personalizados">
+                {activeProfiles.filter(p => p.type === 'custom').map(p => (
+                  <Select.Option key={p.id} value={p.id}>{p.name}</Select.Option>
+                ))}
+              </Select.OptGroup>
+            )}
+          </Select>
+          <div style={{ marginTop: 16, padding: '12px', background: '#e6f7ff', borderRadius: 8, border: '1px solid #91d5ff' }}>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <InfoCircleOutlined style={{ color: '#1890ff', marginTop: 4 }} />
+              <Text style={{ fontSize: 13, color: '#0050b3' }}>
+                El usuario recibirá una notificación sobre el cambio de perfil y sus nuevos permisos se aplicarán en su próxima sesión o recarga.
+              </Text>
+            </div>
           </div>
         </div>
       </Modal>
