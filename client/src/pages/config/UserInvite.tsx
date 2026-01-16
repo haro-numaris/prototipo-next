@@ -171,20 +171,16 @@ const UserInvite: React.FC = () => {
 
         {/* 3. Control de Acceso */}
         <ConfigCard title="Control de Acceso">
-          <Form.Item name="scopeMode" style={{ marginBottom: 24 }}>
-            <Radio.Group 
-              onChange={(e) => setScopeMode(e.target.value)} 
+          <Form.Item label={<FormLabel label="Nivel de Acceso" style={{ marginBottom: 0 }} />} name="scopeMode" style={{ marginBottom: 24 }}>
+            <Select
+              size="large"
               value={scopeMode}
-              optionType="button"
-              buttonStyle="solid"
-            >
-              <Radio.Button value="full" style={{ padding: '0 24px' }}>
-                <Space><GlobalOutlined /> Total (Ver toda la flota)</Space>
-              </Radio.Button>
-              <Radio.Button value="custom" style={{ padding: '0 24px' }}>
-                <Space><SafetyCertificateOutlined /> Personalizado (Definir reglas)</Space>
-              </Radio.Button>
-            </Radio.Group>
+              onChange={(value) => setScopeMode(value)}
+              options={[
+                { label: 'Acceso Total', value: 'full' },
+                { label: 'Personalizado', value: 'custom' },
+              ]}
+            />
           </Form.Item>
 
           {/* Conditional Logic Phrase Container */}
