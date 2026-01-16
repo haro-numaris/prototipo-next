@@ -184,12 +184,7 @@ const UserInvite: React.FC = () => {
 
           {/* Conditional Logic Phrase Container */}
           {scopeMode === 'custom' && (
-            <div style={{ 
-              background: '#fafafa', 
-              padding: 24, 
-              borderRadius: 8, 
-              border: '1px solid #f0f0f0' 
-            }}>
+            <>
               <Row gutter={24}>
                 {/* Campo 1: Inclusión */}
                 <Col span={12}>
@@ -252,7 +247,7 @@ const UserInvite: React.FC = () => {
                   La restricción siempre prevalece: si un activo coincide con una etiqueta de exclusión, no será visible aunque también tenga una etiqueta permitida.
                 </Text>
               </div>
-            </div>
+            </>
           )}
         </ConfigCard>
 
@@ -278,12 +273,7 @@ const UserInvite: React.FC = () => {
           }
         >
           {isTemporary ? (
-            <div style={{ 
-              background: '#f0f5ff', 
-              padding: 24, 
-              borderRadius: 8, 
-              border: '1px solid #adc6ff' 
-            }}>
+            <>
               {isAdminProfile && (
                 <Alert
                   type="error"
@@ -341,7 +331,7 @@ const UserInvite: React.FC = () => {
                   El acceso se revoca automáticamente al vencer. El usuario podrá ver la fecha de expiración en su perfil.
                 </Text>
               </div>
-            </div>
+            </>
           ) : (
             <Text type="secondary">Active esta opción para otorgar acceso temporal al usuario.</Text>
           )}
