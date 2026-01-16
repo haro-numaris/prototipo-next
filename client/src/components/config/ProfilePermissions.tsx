@@ -712,10 +712,9 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
             <div key={section.key}>
               <div style={{ marginBottom: 16 }}>
                 <Title level={5} style={{ margin: 0, marginBottom: 0 }}>{section.title}</Title>
-                <Text type="secondary" style={{ fontSize: 13 }}>{section.subtitle}</Text>
               </div>
               <div style={{ 
-                background: '#fff', 
+                background: '#fff',  
                 border: '1px solid #f0f0f0', 
                 borderRadius: 8, 
                 padding: '8px 20px'

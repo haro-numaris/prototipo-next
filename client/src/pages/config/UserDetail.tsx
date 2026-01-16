@@ -500,7 +500,7 @@ const UserDetail: React.FC = () => {
       >
         {selectedProfileDetail && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            <div style={{ background: '#f5f5f5', padding: 16, borderRadius: 8 }}>
+            <div style={{ padding: '0 16px' }}>
                <Row gutter={[16, 16]}>
                  <Col span={24}>
                    <Text type="secondary" style={{ fontSize: 12 }}>Descripción</Text>
