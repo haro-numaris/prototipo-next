@@ -165,7 +165,7 @@ const UserEdit: React.FC = () => {
                   </Select>
                 ) : (
                   <Select size="large" data-testid="select-user-status">
-                    <Option value="active">Activado</Option>
+                    <Option value="active">Activo</Option>
                     <Option value="inactive">Desactivado</Option>
                   </Select>
                 )}

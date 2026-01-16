@@ -214,7 +214,7 @@ const UsersList: React.FC = () => {
             if (record.isTemporary) {
               bgColor = '#e6f7ff'; color = '#1890ff'; text = 'Activo Temporal';
             } else {
-              bgColor = '#f6ffed'; color = '#52c41a'; text = 'Activado';
+              bgColor = '#f6ffed'; color = '#52c41a'; text = 'Activo';
             }
             break;
           case 'pending': bgColor = '#fffbe6'; color = '#faad14'; text = 'Pendiente'; break;
