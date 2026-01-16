@@ -105,7 +105,7 @@ const ModulePanelContent: React.FC<{
   };
 
   return (
-    <div style={{ padding: '0 0 16px 0' }}>
+    <div style={{ padding: '0 0 4px 0' }}>
       <Divider style={{ margin: '0 0 16px 0' }} />
       
       {/* Section 1: CRUD Actions (Renamed to Configuración:) */}
@@ -299,7 +299,7 @@ export const ProfilePermissionsVariantB: React.FC<ProfilePermissionsVariantBProp
                key={module.key}
                header={renderModuleHeader(module, perm.enabled, isRestricted)}
                style={{ 
-                 marginBottom: 12, 
+                 marginBottom: 8, 
                  background: '#fff', 
                  border: '1px solid #f0f0f0', 
                  borderRadius: 8,
