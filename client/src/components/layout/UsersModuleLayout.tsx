@@ -18,11 +18,6 @@ const UsersModuleLayout: React.FC = () => {
 
   const baseSidebarItems: SidebarEntry[] = [
     { 
-      key: '/config/profile', 
-      label: 'Mi perfil', 
-      onClick: () => {} // Placeholder
-    },
-    { 
       key: '/usuarios/organizacion', 
       label: 'Organización', 
       onClick: () => navigate('/usuarios/organizacion'),
