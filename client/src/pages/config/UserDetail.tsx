@@ -305,11 +305,11 @@ const UserDetail: React.FC = () => {
                 </Col>
 
                 <Col span={12}>
-                   <div style={{ display: 'flex', flexDirection: 'column' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <Text strong style={{ display: 'block', marginBottom: 4 }}>Estado</Text>
                     <div>
                         <Tag color={user.status === 'active' ? 'success' : user.status === 'expired' ? 'error' : 'default'}>
-                          {user.status === 'expired' ? 'EXPIRADO' : user.status === 'active' ? 'ACTIVO' : user.status.toUpperCase()}
+                          {user.status === 'expired' ? 'Expirado' : user.status === 'active' ? 'Activo' : user.status.charAt(0).toUpperCase() + user.status.slice(1)}
                         </Tag>
                         {user.isTemporary && (
                           <Tag icon={<ClockCircleOutlined />} color="processing">Temporal</Tag>
