@@ -7,6 +7,7 @@ import {
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useAuth } from '../../lib/authContext';
 import { INITIAL_DATA } from '../../lib/mockData';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
 import { useUsersStore } from '../../lib/usersStore';
@@ -27,7 +28,8 @@ const UserDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   
-  const { users, deleteUser } = useUsersStore();
+  const { users, deleteUser, updateUser } = useUsersStore();
+  const { currentUser } = useAuth();
   
   const user = users.find(u => u.id === id) || users[0];
   const profile = INITIAL_DATA.profiles.find(p => p.id === user.profileId);
@@ -148,11 +150,12 @@ const UserDetail: React.FC = () => {
   const moreItems: MenuProps['items'] = [
     {
       key: 'deactivate',
-      label: 'Desactivar usuario',
-      icon: <PauseCircleOutlined />,
+      label: user.status === 'inactive' ? 'Activar usuario' : 'Desactivar usuario',
+      icon: user.status === 'inactive' ? <CheckCircleOutlined /> : <PauseCircleOutlined />,
       onClick: () => {
-        message.success('Usuario desactivado');
-        // Implement deactivation logic here
+        const newStatus = user.status === 'inactive' ? 'active' : 'inactive';
+        updateUser(user.id, { status: newStatus }, currentUser);
+        message.success(user.status === 'inactive' ? 'Usuario activado' : 'Usuario desactivado');
       }
     },
     {
