@@ -37,34 +37,7 @@ const UserInvite: React.FC = () => {
   // 'full' = Total (Ver toda la flota)
   // 'custom' = Personalizado (Definir reglas de acceso)
   const [scopeMode, setScopeMode] = useState<'full' | 'custom'>('full');
-  const [isTemporary, setIsTemporary] = useState(false);
-  const [duration, setDuration] = useState<string>('3d');
   const [selectedProfile, setSelectedProfile] = useState<string>('sys-operator');
-
-  const durationOptions = [
-    { label: '24 horas', value: '24h' },
-    { label: '3 días', value: '3d' },
-    { label: '7 días', value: '7d' },
-    { label: '14 días', value: '14d' },
-    { label: 'Personalizado', value: 'custom' }
-  ];
-
-  const calculateExpiration = (dur: string) => {
-    const now = dayjs();
-    switch (dur) {
-      case '24h': return now.add(24, 'hour');
-      case '3d': return now.add(3, 'day');
-      case '7d': return now.add(7, 'day');
-      case '14d': return now.add(14, 'day');
-      default: return now.add(3, 'day');
-    }
-  };
-
-  useEffect(() => {
-    if (isTemporary && duration !== 'custom') {
-      form.setFieldValue('expiresAt', calculateExpiration(duration));
-    }
-  }, [duration, isTemporary]);
 
   const isAdminProfile = selectedProfile === 'sys-admin';
 
@@ -81,9 +54,6 @@ const UserInvite: React.FC = () => {
          // Ensure we send arrays even if empty when in custom mode
          allowedTags: scopeMode === 'custom' ? values.allowedTags : [],
          deniedTags: scopeMode === 'custom' ? values.deniedTags : [],
-         isTemporary,
-         expiresAt: isTemporary && values.expiresAt ? values.expiresAt.toISOString() : undefined,
-         temporaryReason: isTemporary ? values.temporaryReason : undefined
       };
 
       await addUser(newUser, currentUser);
@@ -194,24 +164,26 @@ const UserInvite: React.FC = () => {
                 <Col span={12}>
                   <Form.Item 
                     name="allowedTags"
-                    label={<span style={{ fontWeight: 600 }}>Acceso permitido a:</span>}
+                    label={
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <CheckCircleOutlined style={{ color: '#52c41a' }} />
+                        <span style={{ fontWeight: 600 }}>Acceso permitido a:</span>
+                      </div>
+                    }
                     help="Etiquetas que definen el acceso base del usuario."
                   >
-                    <div style={{ position: 'relative' }}>
-                      <CheckCircleOutlined style={{ position: 'absolute', left: 12, top: 12, zIndex: 1, color: '#52c41a' }} />
-                      <Select 
-                        mode="multiple" 
-                        placeholder="       Ej. Zona Norte, Flota Walmart..." 
-                        size="large"
-                        style={{ width: '100%' }}
-                        options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
-                        tagRender={(props) => (
-                          <Tag color="success" closable={props.closable} onClose={props.onClose} style={{ marginRight: 3 }}>
-                            {props.label}
-                          </Tag>
-                        )}
-                      />
-                    </div>
+                    <Select 
+                      mode="multiple" 
+                      placeholder="Ej. Zona Norte, Flota Walmart..." 
+                      size="large"
+                      style={{ width: '100%' }}
+                      options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
+                      tagRender={(props) => (
+                        <Tag color="success" closable={props.closable} onClose={props.onClose} style={{ marginRight: 3 }}>
+                          {props.label}
+                        </Tag>
+                      )}
+                    />
                   </Form.Item>
                 </Col>
 
@@ -219,24 +191,26 @@ const UserInvite: React.FC = () => {
                 <Col span={12}>
                   <Form.Item 
                     name="deniedTags"
-                    label={<span style={{ fontWeight: 600 }}>Acceso restringido a:</span>}
+                    label={
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <StopOutlined style={{ color: '#ff4d4f' }} />
+                        <span style={{ fontWeight: 600 }}>Acceso restringido a:</span>
+                      </div>
+                    }
                   >
-                    <div style={{ position: 'relative' }}>
-                      <StopOutlined style={{ position: 'absolute', left: 12, top: 12, zIndex: 1, color: '#ff4d4f' }} />
-                      <Select 
-                        mode="multiple" 
-                        status="error"
-                        placeholder="       Ej. Vehículos en Taller, Zona Riesgo..." 
-                        size="large"
-                        style={{ width: '100%' }}
-                        options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
-                        tagRender={(props) => (
-                          <Tag color="error" closable={props.closable} onClose={props.onClose} style={{ marginRight: 3 }}>
-                            {props.label}
-                          </Tag>
-                        )}
-                      />
-                    </div>
+                    <Select 
+                      mode="multiple" 
+                      status="error"
+                      placeholder="Ej. Vehículos en Taller, Zona Riesgo..." 
+                      size="large"
+                      style={{ width: '100%' }}
+                      options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
+                      tagRender={(props) => (
+                        <Tag color="error" closable={props.closable} onClose={props.onClose} style={{ marginRight: 3 }}>
+                          {props.label}
+                        </Tag>
+                      )}
+                    />
                   </Form.Item>
                 </Col>
               </Row>
@@ -248,96 +222,6 @@ const UserInvite: React.FC = () => {
                 </Text>
               </div>
             </>
-          )}
-        </ConfigCard>
-
-        {/* 4. Acceso Temporal */}
-        <ConfigCard 
-          headStyle={{ borderBottom: 0 }}
-          bodyStyle={{ paddingTop: 0 }}
-          title={
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span>Acceso Temporal <Text type="secondary" style={{ fontWeight: 'normal', fontSize: '14px' }}>(opcional)</Text></span>
-              </div>
-              <Switch 
-                checked={isTemporary} 
-                onChange={(checked) => {
-                  setIsTemporary(checked);
-                  if (!checked) {
-                    form.setFieldValue('expiresAt', undefined);
-                    form.setFieldValue('temporaryReason', undefined);
-                  }
-                }}
-              />
-            </div>
-          }
-        >
-          {isTemporary ? (
-            <>
-              {isAdminProfile && (
-                <Alert
-                  type="error"
-                  showIcon
-                  message="No se permite acceso temporal para Administradores"
-                  description="Por seguridad, los usuarios con perfil Administrador no pueden tener acceso temporal. Seleccione otro perfil o desactive el acceso temporal."
-                  style={{ marginBottom: 16 }}
-                />
-              )}
-
-              <Row gutter={24}>
-                <Col span={12}>
-                  <Form.Item label="Duración">
-                    <Select 
-                      size="large"
-                      value={duration}
-                      onChange={(val) => setDuration(val)}
-                      options={durationOptions}
-                      style={{ width: '100%' }}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item 
-                    name="expiresAt" 
-                    label="Expira el"
-                    rules={[{ required: isTemporary, message: 'La fecha de expiración es requerida' }]}
-                  >
-                    <DatePicker 
-                      showTime 
-                      size="large"
-                      style={{ width: '100%' }}
-                      format="DD/MM/YYYY HH:mm"
-                      disabled={duration !== 'custom'}
-                      placeholder="Seleccionar fecha y hora"
-                    />
-                  </Form.Item>
-                </Col>
-                <Col span={24}>
-                  <Form.Item 
-                    name="temporaryReason" 
-                    label="Motivo (opcional)"
-                  >
-                    <TextArea 
-                      rows={2} 
-                      placeholder="Ej. Soporte técnico / Ticket #1234 / Auditoría externa..." 
-                    />
-                  </Form.Item>
-                </Col>
-              </Row>
-
-              <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-                <ClockCircleOutlined style={{ color: '#1890ff', marginTop: 3 }} />
-                <Text type="secondary" style={{ fontSize: 13 }}>
-                  El acceso se revoca automáticamente al vencer. El usuario podrá ver la fecha de expiración en su perfil.
-                </Text>
-              </div>
-            </>
-          ) : (
-            <Text type="secondary">
-              <ClockCircleOutlined style={{ marginRight: 8 }} />
-              Active esta opción para otorgar acceso temporal al usuario.
-            </Text>
           )}
         </ConfigCard>
       </Form>
