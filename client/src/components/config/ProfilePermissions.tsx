@@ -519,10 +519,12 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                           }}
                       >
                           {isChecked ? (
-                            <CheckOutlined style={{ marginRight: 4, fontSize: 10 }} />
+                            <span style={{ display: 'flex', alignItems: 'center', marginRight: 4 }}>
+                              <CheckOutlined style={{ fontSize: 10 }} />
+                            </span>
                           ) : (
-                            <span style={{ marginRight: 4, fontSize: 10, display: 'inline-flex', opacity: 0.7 }}>
-                              {actionIcon}
+                            <span style={{ display: 'flex', alignItems: 'center', marginRight: 4, opacity: 0.7 }}>
+                              <span style={{ fontSize: 10, display: 'flex' }}>{actionIcon}</span>
                             </span>
                           )}
                           {action.label}
@@ -582,10 +584,12 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                         }}
                     >
                         {isChecked ? (
-                          <CheckOutlined style={{ marginRight: 4, fontSize: 10 }} />
+                          <span style={{ display: 'flex', alignItems: 'center', marginRight: 4 }}>
+                            <CheckOutlined style={{ fontSize: 10 }} />
+                          </span>
                         ) : (
-                          <span style={{ marginRight: 4, fontSize: 10, display: 'inline-flex', opacity: 0.7 }}>
-                            {actionIcon}
+                          <span style={{ display: 'flex', alignItems: 'center', marginRight: 4, opacity: 0.7 }}>
+                            <span style={{ fontSize: 10, display: 'flex' }}>{actionIcon}</span>
                           </span>
                         )}
                         {action.label}
