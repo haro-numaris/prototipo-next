@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { 
-  Switch, Select, Typography, Tag, Space, Popover, Divider, Tooltip, Checkbox
+  Switch, Select, Typography, Tag, Space, Popover, Divider, Tooltip
 } from 'antd';
 import { LockOutlined, CheckOutlined } from '@ant-design/icons';
 import { ConfigSection, FormHelperText } from '../common/ConfigComponents';
@@ -457,36 +457,31 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
         
         {/* CRUD Permissions Column */}
         <div style={{ flex: 1 }}>
-          <Space size={[16, 8]} wrap>
+          <Space size={[8, 8]} wrap>
               {crudActions.map(action => {
                   const isChecked = permission.custom?.[action.value] || false;
-                  const isRead = ['read', 'read_catalog'].includes(action.value);
-                  const width = isRead ? 160 : 100;
-
                   return (
-                      <div key={action.value} style={{ width }}>
-                          <CheckableTag
-                              checked={isChecked}
-                              onChange={(checked) => handlePermissionClick(action.value, checked)}
-                              className={`permission-tag ${isChecked ? 'permission-tag-checked' : ''} ${readOnly || isRestricted ? 'permission-tag-disabled' : ''}`}
-                              style={{
-                                  border: isChecked ? '1px solid #1890ff' : '1px solid #d9d9d9',
-                                  background: isChecked ? '#e6f7ff' : '#fafafa',
-                                  color: isChecked ? '#1890ff' : '#8c8c8c',
-                                  margin: 0,
-                                  padding: '2px 10px',
-                                  fontSize: 12,
-                                  borderRadius: 4,
-                                  cursor: readOnly || isRestricted ? 'not-allowed' : 'pointer',
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  width: '100%'
-                              }}
-                          >
-                              {isChecked && <CheckOutlined style={{ marginRight: 4, fontSize: 10 }} />}
-                              {action.label}
-                          </CheckableTag>
-                      </div>
+                      <CheckableTag
+                          key={action.value}
+                          checked={isChecked}
+                          onChange={(checked) => handlePermissionClick(action.value, checked)}
+                          className={`permission-tag ${isChecked ? 'permission-tag-checked' : ''} ${readOnly || isRestricted ? 'permission-tag-disabled' : ''}`}
+                          style={{
+                              border: isChecked ? '1px solid #1890ff' : '1px solid #d9d9d9',
+                              background: isChecked ? '#e6f7ff' : '#fafafa',
+                              color: isChecked ? '#1890ff' : '#8c8c8c',
+                              margin: 0,
+                              padding: '2px 10px',
+                              fontSize: 12,
+                              borderRadius: 4,
+                              cursor: readOnly || isRestricted ? 'not-allowed' : 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center'
+                          }}
+                      >
+                          {isChecked && <CheckOutlined style={{ marginRight: 4, fontSize: 10 }} />}
+                          {action.label}
+                      </CheckableTag>
                   );
               })}
           </Space>
@@ -495,32 +490,31 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
 
       {/* Advanced Permissions Column */}
       <div style={{ width: '50%', paddingLeft: 24 }}>
-        <Space size={[16, 8]} wrap>
+        <Space size={[8, 8]} wrap>
             {advancedActions.map(action => {
                 const isChecked = permission.custom?.[action.value] || false;
                 return (
-                    <div key={action.value} style={{ minWidth: 140 }}>
-                        <CheckableTag
-                            checked={isChecked}
-                            onChange={(checked) => handlePermissionClick(action.value, checked)}
-                            className={`permission-tag ${isChecked ? 'permission-tag-checked' : ''} ${readOnly || isRestricted ? 'permission-tag-disabled' : ''}`}
-                            style={{
-                                border: isChecked ? '1px solid #1890ff' : '1px solid #d9d9d9',
-                                background: isChecked ? '#e6f7ff' : '#fafafa',
-                                color: isChecked ? '#1890ff' : '#8c8c8c',
-                                margin: 0,
-                                padding: '2px 10px',
-                                fontSize: 12,
-                                borderRadius: 4,
-                                cursor: readOnly || isRestricted ? 'not-allowed' : 'pointer',
-                                display: 'inline-flex',
-                                alignItems: 'center'
-                            }}
-                        >
-                            {isChecked && <CheckOutlined style={{ marginRight: 4, fontSize: 10 }} />}
-                            {action.label}
-                        </CheckableTag>
-                    </div>
+                    <CheckableTag
+                        key={action.value}
+                        checked={isChecked}
+                        onChange={(checked) => handlePermissionClick(action.value, checked)}
+                        className={`permission-tag ${isChecked ? 'permission-tag-checked' : ''} ${readOnly || isRestricted ? 'permission-tag-disabled' : ''}`}
+                        style={{
+                            border: isChecked ? '1px solid #1890ff' : '1px solid #d9d9d9',
+                            background: isChecked ? '#e6f7ff' : '#fafafa',
+                            color: isChecked ? '#1890ff' : '#8c8c8c',
+                            margin: 0,
+                            padding: '2px 10px',
+                            fontSize: 12,
+                            borderRadius: 4,
+                            cursor: readOnly || isRestricted ? 'not-allowed' : 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center'
+                        }}
+                    >
+                        {isChecked && <CheckOutlined style={{ marginRight: 4, fontSize: 10 }} />}
+                        {action.label}
+                    </CheckableTag>
                 );
             })}
         </Space>
