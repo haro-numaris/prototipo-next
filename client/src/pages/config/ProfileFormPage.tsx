@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Form, Input, message, Typography
+  Form, Input, message, Typography, Row, Col
 } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
@@ -80,25 +80,29 @@ const ProfileFormPage: React.FC = () => {
     >
       <Form form={form} layout="vertical">
         <ConfigCard title="Información del Perfil">
-          <div style={{ maxWidth: 600 }}>
-            <Form.Item 
-              name="name" 
-              label={<FormLabel label="Nombre del perfil" style={{ marginBottom: 0 }} />}
-              rules={[{ required: true, message: 'El nombre es requerido' }]}
-            >
-              <Input placeholder="Ej. Supervisor de Operaciones" size="large" data-testid="input-profile-name" />
-            </Form.Item>
-          </div>
-          <Form.Item 
-            name="description" 
-            label={<FormLabel label="Descripción (opcional)" style={{ marginBottom: 0 }} />}
-          >
-            <TextArea 
-              rows={3} 
-              placeholder="Describe brevemente el rol y responsabilidades de este perfil..."
-              data-testid="input-profile-description"
-            />
-          </Form.Item>
+          <Row gutter={24}>
+            <Col span={12}>
+              <Form.Item 
+                name="name" 
+                label={<FormLabel label="Nombre del perfil" style={{ marginBottom: 0 }} />}
+                rules={[{ required: true, message: 'El nombre es requerido' }]}
+              >
+                <Input placeholder="Ej. Supervisor de Operaciones" size="large" data-testid="input-profile-name" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item 
+                name="description" 
+                label={<FormLabel label="Descripción (opcional)" style={{ marginBottom: 0 }} />}
+              >
+                <Input 
+                  size="large"
+                  placeholder="Describe brevemente el rol y responsabilidades..."
+                  data-testid="input-profile-description"
+                />
+              </Form.Item>
+            </Col>
+          </Row>
         </ConfigCard>
 
         <ConfigCard title="Permisos">
