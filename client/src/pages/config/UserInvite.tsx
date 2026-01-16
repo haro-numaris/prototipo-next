@@ -111,12 +111,13 @@ const UserInvite: React.FC = () => {
         }}
       >
         {/* 1. Información General */}
-        <ConfigCard title="Información General" headStyle={{ borderBottom: 0 }} bodyStyle={{ paddingTop: 0 }}>
+        <ConfigCard title="Información General" headStyle={{ borderBottom: 0 }} bodyStyle={{ paddingTop: 0, paddingBottom: 12 }}>
           <ConfigRow gutter={24}>
             <ConfigCol span={12}>
               <Form.Item 
                 name="email" 
                 label={<FormLabel label="Correo Electrónico" style={{ marginBottom: 0 }} />}
+                style={{ marginBottom: 12 }}
                 rules={[
                   { required: true, message: 'El correo es requerido' },
                   { type: 'email', message: 'Ingrese un correo válido' }
@@ -129,6 +130,7 @@ const UserInvite: React.FC = () => {
               <Form.Item 
                 name="profileId" 
                 label={<FormLabel label="Seleccionar Perfil" style={{ marginBottom: 0 }} />}
+                style={{ marginBottom: 12 }}
                 rules={[{ required: true }]}
               >
                 <Select 
