@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import { 
   Switch, Select, Typography, Tag, Space, Popover, Divider, Tooltip
 } from 'antd';
-import { LockOutlined, CheckOutlined } from '@ant-design/icons';
+import { 
+  LockOutlined, CheckOutlined, EyeOutlined, PlusOutlined, 
+  EditOutlined, DeleteOutlined, DownloadOutlined, SaveOutlined,
+  CopyOutlined, ShareAltOutlined, SwapOutlined, ArrowUpOutlined,
+  UserAddOutlined, UploadOutlined, PlayCircleOutlined, StopOutlined,
+  HistoryOutlined, TeamOutlined, UserOutlined
+} from '@ant-design/icons';
 import { ConfigSection, FormHelperText } from '../common/ConfigComponents';
 import { useAuth } from '../../lib/authContext';
 import { INITIAL_DATA } from '../../lib/mockData';
@@ -245,6 +251,24 @@ interface PermissionModuleRowProps {
 
 const { CheckableTag } = Tag;
 
+const getActionIcon = (value: string) => {
+  if (value.includes('read') || value.includes('view')) return <EyeOutlined />;
+  if (value.includes('create') || value.includes('add')) return <PlusOutlined />;
+  if (value.includes('update') || value.includes('edit')) return <EditOutlined />;
+  if (value.includes('delete') || value.includes('remove')) return <DeleteOutlined />;
+  if (value.includes('export') || value.includes('download')) return <DownloadOutlined />;
+  if (value.includes('save')) return <SaveOutlined />;
+  if (value.includes('duplicate')) return <CopyOutlined />;
+  if (value.includes('share')) return <ShareAltOutlined />;
+  if (value.includes('toggle') || value.includes('change')) return <SwapOutlined />;
+  if (value.includes('assign')) return <UserAddOutlined />;
+  if (value.includes('upload')) return <UploadOutlined />;
+  if (value.includes('execute')) return <PlayCircleOutlined />;
+  if (value.includes('cancel')) return <StopOutlined />;
+  if (value.includes('history')) return <HistoryOutlined />;
+  return <CheckOutlined />;
+};
+
 const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({ 
   module, 
   permission, 
@@ -473,6 +497,8 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                   const activeBg = isDeleteAction ? '#fff1f0' : '#e6f7ff';
                   const activeColor = isDeleteAction ? '#ff4d4f' : '#1890ff';
                   
+                  const actionIcon = getActionIcon(action.value);
+
                   const tagContent = (
                       <CheckableTag
                           key={action.value}
@@ -492,7 +518,13 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                               alignItems: 'center'
                           }}
                       >
-                          {isChecked && <CheckOutlined style={{ marginRight: 4, fontSize: 10 }} />}
+                          {isChecked ? (
+                            <CheckOutlined style={{ marginRight: 4, fontSize: 10 }} />
+                          ) : (
+                            <span style={{ marginRight: 4, fontSize: 10, display: 'inline-flex', opacity: 0.7 }}>
+                              {actionIcon}
+                            </span>
+                          )}
                           {action.label}
                       </CheckableTag>
                   );
@@ -528,6 +560,8 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                 const activeBg = isDeleteAction ? '#fff1f0' : '#e6f7ff';
                 const activeColor = isDeleteAction ? '#ff4d4f' : '#1890ff';
                 
+                const actionIcon = getActionIcon(action.value);
+                
                 const tagContent = (
                     <CheckableTag
                         key={action.value}
@@ -547,7 +581,13 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                             alignItems: 'center'
                         }}
                     >
-                        {isChecked && <CheckOutlined style={{ marginRight: 4, fontSize: 10 }} />}
+                        {isChecked ? (
+                          <CheckOutlined style={{ marginRight: 4, fontSize: 10 }} />
+                        ) : (
+                          <span style={{ marginRight: 4, fontSize: 10, display: 'inline-flex', opacity: 0.7 }}>
+                            {actionIcon}
+                          </span>
+                        )}
                         {action.label}
                     </CheckableTag>
                 );
