@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import { 
-  Switch, Select, Typography, Tag, Space, Popover, Divider, Tooltip, Tabs, Collapse, Checkbox, Row, Col, Card
+  Switch, Select, Typography, Tag, Space, Popover, Divider, Tooltip
 } from 'antd';
-import { LockOutlined, DownOutlined, UpOutlined, CarOutlined, MobileOutlined, EnvironmentOutlined, BellOutlined, FileTextOutlined, ToolOutlined, TagsOutlined, PaperClipOutlined, PlayCircleOutlined, SafetyCertificateOutlined, UserOutlined, QuestionCircleOutlined, DatabaseOutlined, HistoryOutlined } from '@ant-design/icons';
+import { LockOutlined } from '@ant-design/icons';
 import { ConfigSection, FormHelperText } from '../common/ConfigComponents';
 import { useAuth } from '../../lib/authContext';
 import { INITIAL_DATA } from '../../lib/mockData';
 
 const { Text, Title } = Typography;
-const { Panel } = Collapse;
 
 export type AccessLevel = 'none' | 'read' | 'edit' | 'full' | 'custom';
 
@@ -26,7 +25,6 @@ export interface ModulePermission {
 export interface ModuleDefinition {
   key: string;
   label: string;
-  description?: string;
   actions: { label: string; value: string }[];
 }
 
@@ -37,54 +35,52 @@ export interface PermissionSection {
   modules: ModuleDefinition[];
 }
 
-// Helper to get icon for module
-const getModuleIcon = (key: string) => {
-  const icons: Record<string, React.ReactNode> = {
-    monitoring: <DatabaseOutlined />,
-    units: <CarOutlined />,
-    devices: <MobileOutlined />,
-    zones: <EnvironmentOutlined />,
-    events: <BellOutlined />,
-    reports: <FileTextOutlined />,
-    rules: <SafetyCertificateOutlined />,
-    templates: <FileTextOutlined />,
-    users: <UserOutlined />,
-    logs: <HistoryOutlined />,
-    gov_commands: <ToolOutlined />,
-    sensors: <ToolOutlined />,
-    geocoding: <EnvironmentOutlined />,
-    support: <QuestionCircleOutlined />,
-    gov_tags: <TagsOutlined />,
-    gov_notes: <FileTextOutlined />,
-    gov_attachments: <PaperClipOutlined />,
-    commands_exec: <PlayCircleOutlined />,
-  };
-  return icons[key] || <DatabaseOutlined />;
-};
-
-const getModuleDescription = (key: string) => {
-  const descriptions: Record<string, string> = {
-    monitoring: 'Visualización en tiempo real y rastreo',
-    units: 'Gestionar vehículos y activos',
-    devices: 'Administrar dispositivos GPS',
-    zones: 'Geocercas y puntos de interés',
-    events: 'Gestión de alertas y notificaciones',
-    reports: 'Generación y exportación de datos',
-    rules: 'Configuración de reglas de negocio',
-    users: 'Gestión de usuarios de la plataforma',
-    logs: 'Auditoría y registros del sistema',
-    gov_commands: 'Gestionar catálogo de comandos',
-    sensors: 'Configuración de sensores',
-    support: 'Gestión de tickets de ayuda',
-    gov_tags: 'Gestionar etiquetas del sistema',
-    gov_notes: 'Gestionar notas y comentarios',
-    gov_attachments: 'Gestionar archivos adjuntos',
-    commands_exec: 'Ejecución de comandos en dispositivos',
-  };
-  return descriptions[key] || 'Configuración del módulo';
-};
-
 export const PERMISSION_SECTIONS: PermissionSection[] = [
+  {
+    key: 'system',
+    title: 'Permisos de configuración',
+    subtitle: 'Logs, reportes y configuración del sistema',
+    modules: [
+      { 
+        key: 'logs', 
+        label: 'Logs de sistema',
+        actions: [
+          { label: 'Leer', value: 'read' },
+          { label: 'Exportar', value: 'export' },
+        ]
+      },
+      { 
+        key: 'gov_commands', 
+        label: 'Configuración de comandos',
+        actions: [
+          { label: 'Ver', value: 'read' },
+          { label: 'Crear', value: 'create' },
+          { label: 'Duplicar', value: 'duplicate' },
+          { label: 'Editar', value: 'update' },
+          { label: 'Eliminar', value: 'delete' },
+        ]
+      },
+      { 
+        key: 'sensors', 
+        label: 'Sensores',
+        actions: [
+          { label: 'Leer', value: 'read' },
+          { label: 'Crear', value: 'create' },
+          { label: 'Editar', value: 'update' },
+          { label: 'Eliminar', value: 'delete' },
+        ]
+      },
+      { 
+        key: 'support', 
+        label: 'Tickets de soporte',
+        actions: [
+          { label: 'Ver todos los tickets', value: 'read' },
+          { label: 'Crear', value: 'create' },
+          { label: 'Eliminar', value: 'delete' },
+        ]
+      },
+    ]
+  },
   {
     key: 'modules',
     title: 'Permisos por módulo',
@@ -233,51 +229,6 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
       },
     ]
   },
-  {
-    key: 'system',
-    title: 'Permisos de configuración',
-    subtitle: 'Logs, reportes y configuración del sistema',
-    modules: [
-      { 
-        key: 'logs', 
-        label: 'Logs de sistema',
-        actions: [
-          { label: 'Leer', value: 'read' },
-          { label: 'Exportar', value: 'export' },
-        ]
-      },
-      { 
-        key: 'gov_commands', 
-        label: 'Configuración de comandos',
-        actions: [
-          { label: 'Ver', value: 'read' },
-          { label: 'Crear', value: 'create' },
-          { label: 'Duplicar', value: 'duplicate' },
-          { label: 'Editar', value: 'update' },
-          { label: 'Eliminar', value: 'delete' },
-        ]
-      },
-      { 
-        key: 'sensors', 
-        label: 'Sensores',
-        actions: [
-          { label: 'Leer', value: 'read' },
-          { label: 'Crear', value: 'create' },
-          { label: 'Editar', value: 'update' },
-          { label: 'Eliminar', value: 'delete' },
-        ]
-      },
-      { 
-        key: 'support', 
-        label: 'Tickets de soporte',
-        actions: [
-          { label: 'Ver todos los tickets', value: 'read' },
-          { label: 'Crear', value: 'create' },
-          { label: 'Eliminar', value: 'delete' },
-        ]
-      },
-    ]
-  },
 ];
 
 export function getGrantedText(module: ModuleDefinition, custom?: { [key: string]: boolean }): string {
@@ -319,8 +270,9 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
 }) => {
   const { currentUser } = useAuth();
   
+  // Logic: Only admins can manage the 'profiles' module
   const isProfilesModule = module.key === 'profiles';
-  const isAdmin = currentUser?.isAdmin; 
+  const isAdmin = currentUser?.isAdmin; // Should be true if admin
   const isRestricted = isProfilesModule && !isAdmin;
 
   const handleToggle = (checked: boolean) => {
@@ -345,38 +297,17 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
     }
   };
 
-  const handleCustomChange = (value: string, checked: boolean) => {
-    if (readOnly || isRestricted || !onChange) return;
-    
-    const newCustom = { ...permission.custom, [value]: checked };
-    
-    // Auto-enable read if other actions are enabled
-    if (checked && !newCustom['read'] && !newCustom['read_catalog']) {
-       if (module.actions.some(a => a.value === 'read')) {
-         newCustom['read'] = true;
-       } else if (module.actions.some(a => a.value === 'read_catalog')) {
-         newCustom['read_catalog'] = true;
-       }
-    }
-    
-    const hasAnySelected = Object.values(newCustom).some(v => v);
-    
-    onChange({
-      ...permission,
-      enabled: hasAnySelected, 
-      level: hasAnySelected ? 'custom' : 'none',
-      granted: getGrantedText(module, newCustom).split(', '),
-      custom: newCustom
-    });
-  };
+  const selectedValues = permission.custom 
+    ? module.actions.filter(a => permission.custom![a.value]).map(a => a.value)
+    : [];
 
-  const CRUD_KEYS = ['read', 'create', 'update', 'delete', 'read_catalog', 'duplicate'];
-  
-  const crudActions = module.actions.filter(a => CRUD_KEYS.includes(a.value));
-  const extraActions = module.actions.filter(a => !CRUD_KEYS.includes(a.value));
-  
+  const grantedLabels = permission.custom 
+    ? module.actions.filter(a => permission.custom![a.value]).map(a => a.label)
+    : [];
+
+  // Special handling for 'assign_profile' action in 'users' module
   const canAssignProfile = module.key === 'users' && permission.custom?.['assign_profile'];
-
+  
   const handleAssignableProfilesChange = (profileIds: string[]) => {
      if (onChange) {
          onChange({
@@ -385,116 +316,140 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
          });
      }
   };
-  
-  const genExtra = () => (
-    <div onClick={e => e.stopPropagation()}>
-      {isRestricted ? (
-         <Tooltip title="Solo administradores pueden gestionar permisos de perfiles">
-           <Switch 
-             checked={permission.enabled} 
-             disabled={true}
-             size="small"
-           />
-         </Tooltip>
-      ) : (
-        <Switch 
-          checked={permission.enabled} 
-          onChange={handleToggle}
-          disabled={readOnly}
-          size="small"
-        />
-      )}
-    </div>
-  );
 
-  return (
-    <div style={{ marginBottom: 16 }}>
-      <Collapse 
-        defaultActiveKey={permission.enabled ? [module.key] : []}
-        expandIconPosition="end"
-        style={{ background: '#fff' }}
-        className="permission-card"
-      >
-        <Panel 
-          key={module.key}
-          header={
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <div style={{ 
-                width: 32, height: 32, 
-                borderRadius: '50%', 
-                background: '#f5f5f5', 
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: '#666'
-              }}>
-                {getModuleIcon(module.key)}
+  const renderPermissionTags = () => {
+    if (grantedLabels.length === 0) {
+      return <Text type="secondary" style={{ fontSize: 13 }}>—</Text>;
+    }
+    
+    return (
+      <Space direction="vertical" style={{ width: '100%' }}>
+          <Space size={[4, 4]} wrap>
+            {grantedLabels.map(label => (
+              <Tag key={label} style={{ margin: 0, fontSize: 12 }}>{label}</Tag>
+            ))}
+          </Space>
+          
+          {canAssignProfile && !readOnly && (
+              <div style={{ marginTop: 8, padding: 8, background: '#f9f9f9', borderRadius: 6, border: '1px solid #eee' }}>
+                  <Text style={{ fontSize: 12, display: 'block', marginBottom: 4, color: '#666' }}>Perfiles que puede asignar:</Text>
+                  <Select
+                      mode="multiple"
+                      placeholder="Seleccionar perfiles..."
+                      style={{ width: '100%' }}
+                      size="small"
+                      value={permission.assignableProfiles || []}
+                      onChange={handleAssignableProfilesChange}
+                      options={INITIAL_DATA.profiles.map(p => ({ label: p.name, value: p.id }))}
+                      maxTagCount="responsive"
+                  />
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <Text strong>{module.label}</Text>
-                <Text type="secondary" style={{ fontSize: 12 }}>{getModuleDescription(module.key)}</Text>
-              </div>
-            </div>
-          }
-          extra={genExtra()}
-        >
-          {/* Detailed Configuration (CRUD) */}
-          {crudActions.length > 0 && (
-            <div style={{ marginBottom: 16, paddingBottom: 16, borderBottom: extraActions.length > 0 ? '1px solid #f0f0f0' : 'none' }}>
-              <Row align="middle" gutter={[16, 16]}>
-                <Col flex="200px">
-                  <Text strong style={{ fontSize: 13 }}>Configuración detallada</Text>
-                  <div style={{ fontSize: 12, color: '#8c8c8c' }}>Selecciona las opciones básicas</div>
-                </Col>
-                <Col flex="auto">
-                  <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                    {crudActions.map(action => (
-                      <Checkbox 
-                        key={action.value}
-                        checked={permission.custom?.[action.value]}
-                        onChange={e => handleCustomChange(action.value, e.target.checked)}
-                        disabled={!permission.enabled || readOnly || isRestricted}
-                      >
-                        {action.label}
-                      </Checkbox>
-                    ))}
-                  </div>
-                </Col>
-              </Row>
-            </div>
           )}
-
-          {/* Extra Actions */}
-          {extraActions.length > 0 && (
-             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {extraActions.map(action => (
-                  <div key={action.value} style={{ display: 'flex', alignItems: 'center' }}>
-                    <Checkbox
-                      checked={permission.custom?.[action.value]}
-                      onChange={e => handleCustomChange(action.value, e.target.checked)}
-                      disabled={!permission.enabled || readOnly || isRestricted}
-                    >
-                      {action.label}
-                    </Checkbox>
-                    {action.value === 'assign_profile' && canAssignProfile && (
-                      <div style={{ marginLeft: 24, width: '100%', maxWidth: 400 }}>
-                         <Select
-                            mode="multiple"
-                            placeholder="Seleccionar perfiles..."
-                            style={{ width: '100%' }}
-                            size="small"
-                            value={permission.assignableProfiles || []}
-                            onChange={handleAssignableProfilesChange}
-                            disabled={readOnly}
-                            options={INITIAL_DATA.profiles.map(p => ({ label: p.name, value: p.id }))}
-                            maxTagCount="responsive"
-                        />
-                      </div>
-                    )}
-                  </div>
-                ))}
+          
+          {canAssignProfile && readOnly && permission.assignableProfiles && permission.assignableProfiles.length > 0 && (
+             <div style={{ marginTop: 4 }}>
+                 <Text type="secondary" style={{ fontSize: 11, marginRight: 4 }}>Puede asignar:</Text>
+                 <Space size={[2, 2]} wrap>
+                     {permission.assignableProfiles.map(pid => {
+                         const profileName = INITIAL_DATA.profiles.find(p => p.id === pid)?.name || pid;
+                         return <Tag key={pid} bordered={false} style={{ fontSize: 11, margin: 0 }}>{profileName}</Tag>;
+                     })}
+                 </Space>
              </div>
           )}
-        </Panel>
-      </Collapse>
+      </Space>
+    );
+  };
+
+  if (readOnly) {
+    return (
+      <div style={{ 
+        padding: '12px 0', 
+        display: 'flex',
+        alignItems: 'center',
+        gap: 16,
+        borderBottom: '1px solid #f5f5f5'
+      }}>
+        <div style={{ width: 160 }}>
+          <Text style={{ fontWeight: 500, color: '#262626' }}>{module.label}</Text>
+        </div>
+        <div style={{ flex: 1 }}>
+          {renderPermissionTags()}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ 
+      padding: '12px 0', 
+      display: 'flex',
+      alignItems: 'center',
+      gap: 4,
+      borderBottom: '1px solid #f5f5f5'
+    }}>
+      <div style={{ width: 40 }}>
+        {isRestricted ? (
+           <Tooltip title="Solo administradores pueden gestionar permisos de perfiles">
+             <Switch 
+               checked={permission.enabled} 
+               disabled={true}
+               size="small"
+             />
+           </Tooltip>
+        ) : (
+          <Switch 
+            checked={permission.enabled} 
+            onChange={handleToggle}
+            disabled={readOnly}
+            size="small"
+          />
+        )}
+      </div>
+      <div style={{ width: 160, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <Text style={{ fontWeight: 500, color: permission.enabled ? '#262626' : '#bfbfbf' }}>{module.label}</Text>
+        {isRestricted && <LockOutlined style={{ fontSize: 12, color: '#bfbfbf' }} />}
+      </div>
+      <div style={{ width: 220 }}>
+        <Select
+          mode="multiple"
+          value={selectedValues}
+          onChange={(values) => {
+            if (readOnly || isRestricted) return;
+            const newCustom: { [key: string]: boolean } = {};
+            module.actions.forEach(a => {
+              newCustom[a.value] = values.includes(a.value);
+            });
+            
+            if (values.length > 0 && !newCustom['read'] && !newCustom['read_catalog']) {
+              if (module.actions.some(a => a.value === 'read')) {
+                newCustom['read'] = true;
+              } else if (module.actions.some(a => a.value === 'read_catalog')) {
+                newCustom['read_catalog'] = true;
+              }
+            }
+            
+            const hasAnySelected = values.length > 0;
+            onChange?.({
+              ...permission,
+              enabled: hasAnySelected,
+              level: hasAnySelected ? 'custom' : 'none',
+              granted: getGrantedText(module, newCustom).split(', '),
+              custom: newCustom
+            });
+          }}
+          disabled={!permission.enabled || isRestricted}
+          size="small"
+          style={{ width: '100%' }}
+          placeholder="Seleccionar permisos"
+          maxTagCount={1}
+          maxTagPlaceholder={(omitted) => `+${omitted.length}`}
+          options={module.actions.map(a => ({ label: a.label, value: a.value }))}
+        />
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        {renderPermissionTags()}
+      </div>
     </div>
   );
 };
@@ -519,65 +474,100 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
     });
   };
 
-  const getSectionContent = (sectionKey: string) => {
-    const section = PERMISSION_SECTIONS.find(s => s.key === sectionKey);
-    if (!section) return null;
+  const getEnabledModulesForSection = (section: PermissionSection) => {
+    return section.modules.filter(mod => {
+      const perm = permissions[mod.key];
+      return perm && perm.enabled;
+    });
+  };
 
+  if (readOnly) {
     return (
-      <div style={{ padding: '24px 0' }}>
-        <div style={{ marginBottom: 24 }}>
-          <Title level={5} style={{ margin: 0, marginBottom: 4 }}>{section.title}</Title>
-          <Text type="secondary">{section.subtitle}</Text>
-        </div>
-        
-        {section.modules.map(mod => {
-          const perm = permissions[mod.key] || {
-            moduleKey: mod.key,
-            enabled: false,
-            level: 'none' as AccessLevel,
-            granted: [],
-            custom: {}
-          };
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
+        {PERMISSION_SECTIONS.map(section => {
+          const enabledModules = getEnabledModulesForSection(section);
+          if (enabledModules.length === 0) return null;
+          
           return (
-            <PermissionModuleRow
-              key={mod.key}
-              module={mod}
-              permission={perm}
-              onChange={(p) => handlePermissionChange(mod.key, p)}
-              readOnly={readOnly}
-            />
+            <div key={section.key}>
+              <div style={{ marginBottom: 16 }}>
+                <Title level={5} style={{ margin: 0, marginBottom: 0 }}>{section.title}</Title>
+                <Text type="secondary" style={{ fontSize: 13 }}>{section.subtitle}</Text>
+              </div>
+              <div style={{ 
+                background: '#fff', 
+                border: '1px solid #f0f0f0', 
+                borderRadius: 8, 
+                padding: '8px 20px'
+              }}>
+                {enabledModules.map(mod => {
+                  const perm = permissions[mod.key];
+                  return (
+                    <PermissionModuleRow
+                      key={mod.key}
+                      module={mod}
+                      permission={perm}
+                      readOnly={true}
+                    />
+                  );
+                })}
+              </div>
+            </div>
           );
         })}
       </div>
     );
-  };
-
-  const tabItems = [
-    {
-      key: 'modules',
-      label: 'Módulos principales',
-      children: getSectionContent('modules'),
-    },
-    {
-      key: 'transversal',
-      label: 'Funcionalidad de módulos',
-      children: getSectionContent('transversal'),
-    },
-    {
-      key: 'system',
-      label: 'Módulos del sistema',
-      children: getSectionContent('system'),
-    },
-  ];
-
-  if (readOnly) {
-     return (
-       <Tabs items={tabItems} />
-     );
   }
 
   return (
-    <Tabs items={tabItems} />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
+      {PERMISSION_SECTIONS.map(section => (
+        <ConfigSection key={section.key} style={{ marginBottom: 0 }}>
+          <div style={{ marginBottom: 16 }}>
+            <Title level={5} style={{ margin: 0, marginBottom: 0 }}>{section.title}</Title>
+            <FormHelperText style={{ marginTop: 0 }}>{section.subtitle}</FormHelperText>
+          </div>
+          <div style={{ 
+            background: '#fff', 
+            border: '1px solid #f0f0f0', 
+            borderRadius: 8, 
+            padding: '8px 20px'
+          }}>
+            <div style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              gap: 8, 
+              padding: '8px 0',
+              borderBottom: '1px solid #f0f0f0',
+              marginBottom: 4
+            }}>
+              <div style={{ width: 40 }}></div>
+              <div style={{ width: 160 }}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></div>
+              <div style={{ width: 220 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos</Text></div>
+              <div style={{ flex: 1 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos concedidos</Text></div>
+            </div>
+            {section.modules.map(mod => {
+              const perm = permissions[mod.key] || {
+                moduleKey: mod.key,
+                enabled: false,
+                level: 'none' as AccessLevel,
+                granted: [],
+                custom: {}
+              };
+              return (
+                <PermissionModuleRow
+                  key={mod.key}
+                  module={mod}
+                  permission={perm}
+                  onChange={(p) => handlePermissionChange(mod.key, p)}
+                  readOnly={readOnly}
+                />
+              );
+            })}
+          </div>
+        </ConfigSection>
+      ))}
+    </div>
   );
 };
 
