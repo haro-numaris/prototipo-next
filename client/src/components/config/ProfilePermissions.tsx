@@ -460,6 +460,18 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
           <Space size={[8, 8]} wrap>
               {crudActions.map(action => {
                   const isChecked = permission.custom?.[action.value] || false;
+                  const isDeleteAction = action.value.includes('delete') || action.label.includes('Eliminar');
+                  
+                  // Base styles
+                  const defaultBorder = '#d9d9d9';
+                  const defaultBg = '#fafafa';
+                  const defaultColor = '#8c8c8c';
+                  
+                  // Active styles (Blue for normal, Red for delete)
+                  const activeBorder = isDeleteAction ? '#ffccc7' : '#1890ff';
+                  const activeBg = isDeleteAction ? '#fff1f0' : '#e6f7ff';
+                  const activeColor = isDeleteAction ? '#ff4d4f' : '#1890ff';
+                  
                   return (
                       <CheckableTag
                           key={action.value}
@@ -467,9 +479,9 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                           onChange={(checked) => handlePermissionClick(action.value, checked)}
                           className={`permission-tag ${isChecked ? 'permission-tag-checked' : ''} ${readOnly || isRestricted ? 'permission-tag-disabled' : ''}`}
                           style={{
-                              border: isChecked ? '1px solid #1890ff' : '1px solid #d9d9d9',
-                              background: isChecked ? '#e6f7ff' : '#fafafa',
-                              color: isChecked ? '#1890ff' : '#8c8c8c',
+                              border: isChecked ? `1px solid ${activeBorder}` : `1px solid ${defaultBorder}`,
+                              background: isChecked ? activeBg : defaultBg,
+                              color: isChecked ? activeColor : defaultColor,
                               margin: 0,
                               padding: '2px 10px',
                               fontSize: 12,
@@ -493,6 +505,18 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
         <Space size={[8, 8]} wrap>
             {advancedActions.map(action => {
                 const isChecked = permission.custom?.[action.value] || false;
+                const isDeleteAction = action.value.includes('delete') || action.label.includes('Eliminar');
+                
+                // Base styles
+                const defaultBorder = '#d9d9d9';
+                const defaultBg = '#fafafa';
+                const defaultColor = '#8c8c8c';
+                
+                // Active styles (Blue for normal, Red for delete)
+                const activeBorder = isDeleteAction ? '#ffccc7' : '#1890ff';
+                const activeBg = isDeleteAction ? '#fff1f0' : '#e6f7ff';
+                const activeColor = isDeleteAction ? '#ff4d4f' : '#1890ff';
+                
                 return (
                     <CheckableTag
                         key={action.value}
@@ -500,9 +524,9 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                         onChange={(checked) => handlePermissionClick(action.value, checked)}
                         className={`permission-tag ${isChecked ? 'permission-tag-checked' : ''} ${readOnly || isRestricted ? 'permission-tag-disabled' : ''}`}
                         style={{
-                            border: isChecked ? '1px solid #1890ff' : '1px solid #d9d9d9',
-                            background: isChecked ? '#e6f7ff' : '#fafafa',
-                            color: isChecked ? '#1890ff' : '#8c8c8c',
+                            border: isChecked ? `1px solid ${activeBorder}` : `1px solid ${defaultBorder}`,
+                            background: isChecked ? activeBg : defaultBg,
+                            color: isChecked ? activeColor : defaultColor,
                             margin: 0,
                             padding: '2px 10px',
                             fontSize: 12,
