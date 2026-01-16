@@ -590,7 +590,7 @@ const UserDetail: React.FC = () => {
         </div>
       </Modal>
       <Modal
-        title="Detalle del Perfil"
+        title={`Detalle de perfil ${selectedProfileDetail?.name || ''}`}
         open={isProfileDetailModalOpen}
         onCancel={() => setIsProfileDetailModalOpen(false)}
         footer={[
@@ -606,18 +606,6 @@ const UserDetail: React.FC = () => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <div style={{ background: '#f5f5f5', padding: 16, borderRadius: 8 }}>
                <Row gutter={[16, 16]}>
-                 <Col span={12}>
-                   <Text type="secondary" style={{ fontSize: 12 }}>Nombre del perfil</Text>
-                   <Title level={5} style={{ margin: 0 }}>{selectedProfileDetail.name}</Title>
-                 </Col>
-                 <Col span={12}>
-                   <Text type="secondary" style={{ fontSize: 12 }}>Tipo</Text>
-                   <div>
-                     <Tag color={selectedProfileDetail.type === 'system' ? 'blue' : 'green'}>
-                       {selectedProfileDetail.type === 'system' ? 'Sistema' : 'Personalizado'}
-                     </Tag>
-                   </div>
-                 </Col>
                  <Col span={24}>
                    <Text type="secondary" style={{ fontSize: 12 }}>Descripción</Text>
                    <Text style={{ display: 'block' }}>{selectedProfileDetail.description || 'Sin descripción'}</Text>

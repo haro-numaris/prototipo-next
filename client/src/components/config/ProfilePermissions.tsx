@@ -249,6 +249,7 @@ interface PermissionModuleRowProps {
   onChange?: (permission: ModulePermission) => void;
   readOnly?: boolean;
   isLast?: boolean;
+  forceTableLayout?: boolean;
 }
 
 const { CheckableTag } = Tag;
@@ -276,7 +277,8 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
   permission, 
   onChange, 
   readOnly = false,
-  isLast = false
+  isLast = false,
+  forceTableLayout = false
 }) => {
   const { currentUser } = useAuth();
   
@@ -421,7 +423,7 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
     );
   };
 
-  if (readOnly) {
+  if (readOnly && !forceTableLayout) {
     return (
       <div style={{ 
         padding: '12px 0', 
@@ -688,6 +690,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
                       permission={perm}
                       readOnly={true}
                       isLast={index === enabledModules.length - 1}
+                      forceTableLayout={true}
                     />
                   );
                 })}
