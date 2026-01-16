@@ -248,6 +248,7 @@ interface PermissionModuleRowProps {
   permission: ModulePermission;
   onChange?: (permission: ModulePermission) => void;
   readOnly?: boolean;
+  isLast?: boolean;
 }
 
 const { CheckableTag } = Tag;
@@ -274,7 +275,8 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
   module, 
   permission, 
   onChange, 
-  readOnly = false
+  readOnly = false,
+  isLast = false
 }) => {
   const { currentUser } = useAuth();
   
@@ -426,7 +428,7 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
         display: 'flex',
         alignItems: 'center',
         gap: 16,
-        borderBottom: '1px solid #f5f5f5'
+        borderBottom: isLast ? 'none' : '1px solid #f5f5f5'
       }}>
         <div style={{ width: 240 }}>
           <Text style={{ fontWeight: 500, color: '#262626' }}>{module.label}</Text>
@@ -453,7 +455,7 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
       display: 'flex',
       alignItems: 'flex-start', // Align top for better layout with tags
       gap: 0,
-      borderBottom: '1px solid #f5f5f5'
+      borderBottom: isLast ? 'none' : '1px solid #f5f5f5'
     }}>
       <div style={{ width: '60%', display: 'flex', alignItems: 'flex-start' }}>
         <div style={{ width: 40, paddingTop: 2 }}>
@@ -677,7 +679,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
                 borderRadius: 8, 
                 padding: '8px 20px'
               }}>
-                {enabledModules.map(mod => {
+                {enabledModules.map((mod, index) => {
                   const perm = permissions[mod.key];
                   return (
                     <PermissionModuleRow
@@ -685,6 +687,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
                       module={mod}
                       permission={perm}
                       readOnly={true}
+                      isLast={index === enabledModules.length - 1}
                     />
                   );
                 })}
@@ -725,7 +728,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
               </div>
               <div style={{ width: '40%', paddingLeft: 24 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos avanzados</Text></div>
             </div>
-            {section.modules.map(mod => {
+            {section.modules.map((mod, index) => {
               const perm = permissions[mod.key] || {
                 moduleKey: mod.key,
                 enabled: false,
@@ -740,6 +743,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
                   permission={perm}
                   onChange={(p) => handlePermissionChange(mod.key, p)}
                   readOnly={readOnly}
+                  isLast={index === section.modules.length - 1}
                 />
               );
             })}
