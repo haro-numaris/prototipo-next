@@ -124,9 +124,6 @@ const ProfileFormPage: React.FC = () => {
 
           {viewVariant === 'A' ? (
             <>
-              <FormHelperText style={{ marginBottom: 16, marginTop: 0 }}>
-                Configura los permisos por módulo. Activa el acceso y selecciona el nivel correspondiente.
-              </FormHelperText>
               <ProfilePermissionsLayout 
                 permissions={permissions}
                 onChange={setPermissions}
