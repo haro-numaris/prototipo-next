@@ -252,10 +252,15 @@ export const ProfilePermissionsVariantB: React.FC<ProfilePermissionsVariantBProp
     const section = PERMISSION_SECTIONS.find(s => s.key === sectionKey);
     if (!section) return null;
 
+    const activeKeys = section.modules
+      .filter(m => permissions[m.key]?.enabled)
+      .map(m => m.key);
+
     return (
       <Collapse 
         ghost 
-        expandIconPosition="end"
+        activeKey={activeKeys}
+        expandIcon={() => null}
         style={{ background: 'transparent' }}
       >
         {section.modules.map(module => {
