@@ -24,6 +24,8 @@ interface AccessControl {
   deniedTags: AccessControlTag[];
 }
 
+import { ProfilePermissionsLayout } from '../../components/config/ProfilePermissions';
+
 const UserDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -38,6 +40,10 @@ const UserDetail: React.FC = () => {
   const [isChangeProfileModalOpen, setIsChangeProfileModalOpen] = useState(false);
   const [selectedNewProfileId, setSelectedNewProfileId] = useState<string>(user.profileId);
   const activeProfiles = INITIAL_DATA.profiles.filter(p => p.status === 'active');
+
+  // State for Profile Detail Modal
+  const [isProfileDetailModalOpen, setIsProfileDetailModalOpen] = useState(false);
+  const [selectedProfileDetail, setSelectedProfileDetail] = useState<any>(null);
   
   // Update selectedNewProfileId when user changes or modal opens
   React.useEffect(() => {
@@ -50,6 +56,13 @@ const UserDetail: React.FC = () => {
     updateUser(user.id, { profileId: selectedNewProfileId }, currentUser);
     message.success('Perfil actualizado correctamente');
     setIsChangeProfileModalOpen(false);
+  };
+
+  const handleOpenProfileDetail = () => {
+    if (profile) {
+      setSelectedProfileDetail(profile);
+      setIsProfileDetailModalOpen(true);
+    }
   };
 
   const [accessControl, setAccessControl] = useState<AccessControl>(() => {
@@ -288,9 +301,15 @@ const UserDetail: React.FC = () => {
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <Text strong style={{ display: 'block', marginBottom: 8 }}>Perfil:</Text>
                     <div>
-                      <Link to={`/usuarios/perfiles/${user.profileId}`} style={{ fontSize: 14 }}>
+                      <a 
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleOpenProfileDetail();
+                        }} 
+                        style={{ fontSize: 14, color: '#1890ff', cursor: 'pointer' }}
+                      >
                         {profile?.name || user.profileId}
-                      </Link>
+                      </a>
                     </div>
                   </div>
                 </Col>
@@ -569,6 +588,51 @@ const UserDetail: React.FC = () => {
             </Text>
           </div>
         </div>
+      </Modal>
+      <Modal
+        title="Detalle del Perfil"
+        open={isProfileDetailModalOpen}
+        onCancel={() => setIsProfileDetailModalOpen(false)}
+        footer={[
+          <Button key="close" onClick={() => setIsProfileDetailModalOpen(false)}>
+            Cerrar
+          </Button>
+        ]}
+        width={800}
+        style={{ top: 20 }}
+        bodyStyle={{ maxHeight: '80vh', overflowY: 'auto' }}
+      >
+        {selectedProfileDetail && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <div style={{ background: '#f5f5f5', padding: 16, borderRadius: 8 }}>
+               <Row gutter={[16, 16]}>
+                 <Col span={12}>
+                   <Text type="secondary" style={{ fontSize: 12 }}>Nombre del perfil</Text>
+                   <Title level={5} style={{ margin: 0 }}>{selectedProfileDetail.name}</Title>
+                 </Col>
+                 <Col span={12}>
+                   <Text type="secondary" style={{ fontSize: 12 }}>Tipo</Text>
+                   <div>
+                     <Tag color={selectedProfileDetail.type === 'system' ? 'blue' : 'green'}>
+                       {selectedProfileDetail.type === 'system' ? 'Sistema' : 'Personalizado'}
+                     </Tag>
+                   </div>
+                 </Col>
+                 <Col span={24}>
+                   <Text type="secondary" style={{ fontSize: 12 }}>Descripción</Text>
+                   <Text style={{ display: 'block' }}>{selectedProfileDetail.description || 'Sin descripción'}</Text>
+                 </Col>
+               </Row>
+            </div>
+
+            <div>
+              <ProfilePermissionsLayout 
+                permissions={selectedProfileDetail.permissions} 
+                readOnly={true} 
+              />
+            </div>
+          </div>
+        )}
       </Modal>
     </div>
   );
