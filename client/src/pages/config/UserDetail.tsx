@@ -6,7 +6,7 @@ import {
   EditOutlined, StopOutlined, UserOutlined, GlobalOutlined, InfoCircleOutlined, MoreOutlined, DeleteOutlined, WarningOutlined, CheckCircleOutlined, MinusCircleOutlined, ClockCircleOutlined
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, Link } from 'react-router-dom';
 import { INITIAL_DATA } from '../../lib/mockData';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
 import { useUsersStore } from '../../lib/usersStore';
@@ -243,9 +243,9 @@ const UserDetail: React.FC = () => {
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <Text strong style={{ display: 'block', marginBottom: 8 }}>Perfil:</Text>
                     <div>
-                      <Tag color="blue" style={{ fontSize: 13, padding: '4px 12px', borderRadius: 12, margin: 0 }}>
+                      <Link to={`/usuarios/perfiles/${user.profileId}`} style={{ fontSize: 14 }}>
                         {profile?.name || user.profileId}
-                      </Tag>
+                      </Link>
                     </div>
                   </div>
                 </Col>

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { 
   Form, Input, Select, Row, Col, Typography, message, Tooltip, Avatar, Tag
 } from 'antd';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, Link } from 'react-router-dom';
 import { 
   UserOutlined 
 } from '@ant-design/icons';
@@ -75,9 +75,9 @@ const UserEdit: React.FC = () => {
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <Text strong style={{ display: 'block', marginBottom: 8 }}>Perfil:</Text>
                 <div>
-                  <Tag color="blue" style={{ fontSize: 13, padding: '4px 12px', borderRadius: 12, margin: 0 }}>
+                  <Link to={`/usuarios/perfiles/${user.profileId}`} style={{ fontSize: 14 }}>
                     {activeProfiles.find(p => p.id === user.profileId)?.name || user.profileId}
-                  </Tag>
+                  </Link>
                 </div>
               </div>
             </Col>
