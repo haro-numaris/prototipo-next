@@ -100,11 +100,6 @@ const UserEdit: React.FC = () => {
         <div style={{ marginBottom: 32 }}>
           <Title level={5} style={{ marginBottom: 16 }}>Sistema y Permisos</Title>
           <Row gutter={24}>
-            <Col span={24}>
-              <Form.Item name="description" label="Descripción / Cargo">
-                <TextArea rows={2} placeholder="Ej. Supervisor de turno nocturno..." data-testid="input-user-description" />
-              </Form.Item>
-            </Col>
             <Col span={12}>
               <Form.Item 
                 name="profileId" 
