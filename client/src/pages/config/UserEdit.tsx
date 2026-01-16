@@ -147,6 +147,32 @@ const UserEdit: React.FC = () => {
             </Col>
           </Row>
         </div>
+
+        {/* Audit info footer */}
+        <div style={{ 
+          marginTop: 24, 
+          padding: 24, 
+          background: '#fafafa', 
+          borderRadius: 8,
+          border: '1px solid #f0f0f0'
+        }}>
+          <Row gutter={24}>
+            <Col span={12}>
+              <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 4 }}>Invitado por:</Text>
+              <div style={{ fontSize: 13, color: '#595959' }}>
+                <span style={{ fontWeight: 500 }}>david.barba@numaris.com</span>
+                <span style={{ marginLeft: 8, color: '#8c8c8c' }}>1 Octubre 2025, 11:42</span>
+              </div>
+            </Col>
+            <Col span={12}>
+              <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 4 }}>Modificado por:</Text>
+              <div style={{ fontSize: 13, color: '#595959' }}>
+                <span style={{ fontWeight: 500 }}>jesus.haro@numaris.com</span>
+                <span style={{ marginLeft: 8, color: '#8c8c8c' }}>1 Octubre 2025, 11:42</span>
+              </div>
+            </Col>
+          </Row>
+        </div>
       </Form>
     </ModuleFormPage>
   );
