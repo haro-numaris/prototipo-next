@@ -327,30 +327,31 @@ export const ProfilePermissionsVariantB: React.FC<ProfilePermissionsVariantBProp
     );
   };
 
-  const items = [
-    {
-      key: 'modules',
-      label: 'Módulos principales',
-      children: renderSection('modules'),
-    },
-    {
-      key: 'functional',
-      label: 'Funcionalidad de módulos',
-      children: renderSection('transversal'),
-    },
-    {
-      key: 'system',
-      label: 'Módulos del sistema',
-      children: renderSection('system'),
-    },
-  ];
-
   return (
     <div className="profile-permissions-variant-b">
-      <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
+      <Text type="secondary" style={{ display: 'block', marginBottom: 24 }}>
         Determina los accesos que tendrá este perfil sobre los módulos del sistema.
       </Text>
-      <Tabs defaultActiveKey="modules" items={items} />
+      
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
+        <div>
+          <Title level={5} style={{ marginBottom: 0 }}>Módulos principales</Title>
+          <Divider style={{ margin: '12px 0 24px 0' }} />
+          {renderSection('modules')}
+        </div>
+
+        <div>
+          <Title level={5} style={{ marginBottom: 0 }}>Funcionalidad de módulos</Title>
+          <Divider style={{ margin: '12px 0 24px 0' }} />
+          {renderSection('transversal')}
+        </div>
+
+        <div>
+          <Title level={5} style={{ marginBottom: 0 }}>Módulos del sistema</Title>
+          <Divider style={{ margin: '12px 0 24px 0' }} />
+          {renderSection('system')}
+        </div>
+      </div>
     </div>
   );
 };
