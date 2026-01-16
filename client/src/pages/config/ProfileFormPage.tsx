@@ -82,7 +82,8 @@ const ProfileFormPage: React.FC = () => {
       noContainer
     >
       <Form form={form} layout="vertical">
-        <ConfigCard title="Información del Perfil">
+        <ConfigCard>
+          <Title level={5} style={{ marginBottom: 24 }}>Información del Perfil</Title>
           <Row gutter={24}>
             <Col span={12}>
               <Form.Item 
@@ -108,9 +109,9 @@ const ProfileFormPage: React.FC = () => {
           </Row>
         </ConfigCard>
 
-        <ConfigCard 
-          title="Permisos" 
-          extra={
+        <ConfigCard>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+            <Title level={5} style={{ margin: 0 }}>Permisos</Title>
             <Radio.Group 
               value={viewVariant} 
               onChange={e => setViewVariant(e.target.value)}
@@ -120,8 +121,8 @@ const ProfileFormPage: React.FC = () => {
               <Radio.Button value="A">Opción A</Radio.Button>
               <Radio.Button value="B">Opción B</Radio.Button>
             </Radio.Group>
-          }
-        >
+          </div>
+
           {viewVariant === 'A' ? (
             <>
               <FormHelperText style={{ marginBottom: 16, marginTop: 0 }}>
