@@ -45,7 +45,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'logs', 
         label: 'Logs de sistema',
         actions: [
-          { label: 'Leer', value: 'read' },
+          { label: 'Ver Logs', value: 'read' },
           { label: 'Exportar', value: 'export' },
         ]
       },
@@ -53,7 +53,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'gov_commands', 
         label: 'Configuración de comandos',
         actions: [
-          { label: 'Ver', value: 'read' },
+          { label: 'Ver Comandos', value: 'read' },
           { label: 'Crear', value: 'create' },
           { label: 'Duplicar', value: 'duplicate' },
           { label: 'Editar', value: 'update' },
@@ -64,7 +64,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'sensors', 
         label: 'Sensores',
         actions: [
-          { label: 'Leer', value: 'read' },
+          { label: 'Ver Sensores', value: 'read' },
           { label: 'Crear', value: 'create' },
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
@@ -97,7 +97,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'units', 
         label: 'Unidades',
         actions: [
-          { label: 'Leer', value: 'read' },
+          { label: 'Ver Unidades', value: 'read' },
           { label: 'Crear', value: 'create' },
           { label: 'Editar', value: 'update' },
           { label: 'Config. Avanzada', value: 'advanced_config' },
@@ -110,7 +110,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'devices', 
         label: 'Dispositivos',
         actions: [
-          { label: 'Leer', value: 'read' },
+          { label: 'Ver Dispositivos', value: 'read' },
           { label: 'Crear/Vincular', value: 'create_link' },
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar/Desvincular', value: 'delete_unlink' },
@@ -120,7 +120,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'zones', 
         label: 'Zonas',
         actions: [
-          { label: 'Leer', value: 'read' },
+          { label: 'Ver Zonas', value: 'read' },
           { label: 'Crear', value: 'create' },
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
@@ -130,7 +130,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'rules', 
         label: 'Reglas de evento',
         actions: [
-          { label: 'Leer', value: 'read' },
+          { label: 'Ver Reglas', value: 'read' },
           { label: 'Crear', value: 'create' },
           { label: 'Duplicar', value: 'duplicate' },
           { label: 'Editar', value: 'update' },
@@ -142,7 +142,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'events', 
         label: 'Eventos',
         actions: [
-          { label: 'Leer', value: 'read' },
+          { label: 'Ver Eventos', value: 'read' },
           { label: 'Cambiar Estado', value: 'change_status' },
           { label: 'Cambiar Prioridad', value: 'change_priority' },
           { label: 'Exportar', value: 'export' },
@@ -152,7 +152,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'reports', 
         label: 'Reportes',
         actions: [
-          { label: 'Leer', value: 'read' },
+          { label: 'Ver Reportes', value: 'read' },
           { label: 'Generar', value: 'generate' },
           { label: 'Exportar', value: 'export' },
           { label: 'Guardar Plantilla', value: 'save_template' },
