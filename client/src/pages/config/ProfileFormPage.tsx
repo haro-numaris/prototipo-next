@@ -110,8 +110,7 @@ const ProfileFormPage: React.FC = () => {
         </ConfigCard>
 
         <ConfigCard>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-            <Title level={5} style={{ margin: 0 }}>Permisos</Title>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginBottom: 24 }}>
             <Radio.Group 
               value={viewVariant} 
               onChange={e => setViewVariant(e.target.value)}
