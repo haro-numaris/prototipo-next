@@ -219,6 +219,7 @@ export const ProfilePermissionsVariantC: React.FC<ProfilePermissionsVariantCProp
     >
       <div style={{ marginRight: 16 }} onClick={e => e.stopPropagation()}>
         <Switch 
+          size="small"
           checked={enabled} 
           disabled={readOnly || isRestricted}
           onChange={(checked) => handleModuleToggle(module.key, module, checked)}
