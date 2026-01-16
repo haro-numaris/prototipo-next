@@ -172,7 +172,6 @@ const UserInvite: React.FC = () => {
           title={
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <EyeOutlined style={{ color: '#000000' }} />
                 <span>Acceso controlado</span>
               </div>
               <Switch  
@@ -183,6 +182,7 @@ const UserInvite: React.FC = () => {
           }
         >
           <Text type="secondary" style={{ display: 'block', marginBottom: scopeMode === 'custom' ? 24 : 0 }}>
+             <EyeOutlined style={{ marginRight: 8 }} />
             Por default este usuario puede ver todos los registros disponibles conforme a su perfil.
           </Text>
 
@@ -262,7 +262,6 @@ const UserInvite: React.FC = () => {
           title={
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <ClockCircleOutlined style={{ color: '#000000' }} />
                 <span>Acceso Temporal <Text type="secondary" style={{ fontWeight: 'normal', fontSize: '14px' }}>(opcional)</Text></span>
               </div>
               <Switch 
@@ -332,14 +331,17 @@ const UserInvite: React.FC = () => {
               </Row>
 
               <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-                <InfoCircleOutlined style={{ color: '#1890ff', marginTop: 3 }} />
+                <ClockCircleOutlined style={{ color: '#1890ff', marginTop: 3 }} />
                 <Text type="secondary" style={{ fontSize: 13 }}>
                   El acceso se revoca automáticamente al vencer. El usuario podrá ver la fecha de expiración en su perfil.
                 </Text>
               </div>
             </>
           ) : (
-            <Text type="secondary">Active esta opción para otorgar acceso temporal al usuario.</Text>
+            <Text type="secondary">
+              <ClockCircleOutlined style={{ marginRight: 8 }} />
+              Active esta opción para otorgar acceso temporal al usuario.
+            </Text>
           )}
         </ConfigCard>
       </Form>
