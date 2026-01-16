@@ -181,13 +181,8 @@ const UsersList: React.FC = () => {
         const profile = INITIAL_DATA.profiles.find(p => p.id === profileId);
         return (
           <span style={{ 
-            display: 'inline-block', 
-            padding: '2px 8px', 
-            background: '#f5f5f5', 
-            border: '1px solid #d9d9d9', 
-            borderRadius: 4, 
             color: '#595959',
-            fontSize: 12
+            fontSize: 13
           }}>
             {profile?.name || profileId}
           </span>
