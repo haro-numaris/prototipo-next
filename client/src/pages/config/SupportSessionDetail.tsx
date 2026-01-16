@@ -44,29 +44,6 @@ const SupportSessionDetail: React.FC = () => {
   const [activeTab, setActiveTab] = useState('conversation');
   const [newMessage, setNewMessage] = useState('');
   
-  // Consent Mock State
-  const [viewAs, setViewAs] = useState<'admin' | 'agent'>('admin');
-  
-  // Sync viewAs with actual Auth Context for full simulation
-  useEffect(() => {
-    if (currentUser.profileId === 'support_admin_limited') {
-      setViewAs('agent');
-    } else {
-      setViewAs('admin');
-    }
-  }, [currentUser.profileId]);
-
-  const handleViewAsChange = (val: 'admin' | 'agent') => {
-    setViewAs(val);
-    if (val === 'agent') {
-      setCurrentUserKey('support_agent');
-      message.info('Simulando sesión de Agente de Soporte');
-    } else {
-      setCurrentUserKey('admin');
-      message.info('Volviendo a sesión de Administrador');
-    }
-  };
-
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
   const [requestReason, setRequestReason] = useState('');
   const [requestDuration, setRequestDuration] = useState<number>(30);
@@ -103,7 +80,7 @@ const SupportSessionDetail: React.FC = () => {
     if (!newMessage.trim()) return;
     
     addMessage(session.id, {
-      sender: viewAs === 'admin' ? 'user' : 'agent',
+      sender: 'user',
       text: newMessage
     });
     setNewMessage('');
@@ -227,14 +204,11 @@ const SupportSessionDetail: React.FC = () => {
                 <Text type="secondary" style={{ display: 'block', fontSize: 12, marginBottom: 8 }}>
                   Motivo: {msg.data.reason} ({msg.data.duration} min)
                 </Text>
-                {viewAs === 'admin' && session.consent.status === 'pending' && (
+                {session.consent.status === 'pending' && (
                   <Space size="small">
                     <Button size="small" type="primary" onClick={handleApproveAccess}>Aprobar</Button>
                     <Button size="small" onClick={handleRejectAccess}>Rechazar</Button>
                   </Space>
-                )}
-                {viewAs === 'agent' && session.consent.status === 'pending' && (
-                  <Tag color="processing">Pendiente de aprobación</Tag>
                 )}
               </div>
             )}
@@ -246,7 +220,7 @@ const SupportSessionDetail: React.FC = () => {
       );
     }
 
-    const isMe = (viewAs === 'admin' && msg.sender === 'user') || (viewAs === 'agent' && msg.sender === 'agent');
+    const isMe = msg.sender === 'user';
     
     return (
       <div key={msg.id} style={{ 
@@ -298,20 +272,6 @@ const SupportSessionDetail: React.FC = () => {
               <Text type="secondary">{config.label}</Text>
             </div>
             
-            <div style={{ marginRight: 16, padding: '4px 8px', background: '#fafafa', borderRadius: 6, border: '1px solid #f0f0f0' }}>
-              <Space>
-                <Text style={{ fontSize: 12 }}>Modo simulación:</Text>
-                <Segmented 
-                  size="small"
-                  options={[
-                    { label: 'Admin', value: 'admin' },
-                    { label: 'Agente', value: 'agent' }
-                  ]}
-                  value={viewAs}
-                  onChange={(val) => handleViewAsChange(val as 'admin' | 'agent')}
-                />
-              </Space>
-            </div>
             {session.status !== 'closed' && (
               <Button danger onClick={() => setIsCloseModalOpen(true)}>Cerrar ticket</Button>
             )}
