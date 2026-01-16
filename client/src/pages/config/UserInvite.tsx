@@ -168,7 +168,7 @@ const UserInvite: React.FC = () => {
           title={
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <SafetyCertificateOutlined style={{ color: '#faad14' }} />
+                <SafetyCertificateOutlined style={{ color: '#000000' }} />
                 <span>Acceso controlado</span>
               </div>
               <Switch 
@@ -256,7 +256,7 @@ const UserInvite: React.FC = () => {
           title={
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <ClockCircleOutlined style={{ color: '#1890ff' }} />
+                <ClockCircleOutlined style={{ color: '#000000' }} />
                 <span>Acceso Temporal <Text type="secondary" style={{ fontWeight: 'normal', fontSize: '14px' }}>(opcional)</Text></span>
               </div>
               <Switch 
