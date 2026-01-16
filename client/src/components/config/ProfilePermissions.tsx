@@ -262,6 +262,8 @@ interface PermissionModuleRowProps {
   readOnly?: boolean;
 }
 
+const { CheckableTag } = Tag;
+
 const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({ 
   module, 
   permission, 
@@ -296,6 +298,34 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
       });
     }
   };
+  
+  const handlePermissionClick = (actionValue: string, checked: boolean) => {
+    if (!onChange || isRestricted || readOnly) return;
+    
+    // Copy existing custom permissions or start fresh if undefined
+    const newCustom = { ...(permission.custom || {}) };
+    newCustom[actionValue] = checked;
+    
+    // Logic: if selecting 'read' or similar base permissions
+    if (checked) {
+        // Additional logic can be added here if needed, 
+        // e.g. selecting 'create' automatically selects 'read'
+    }
+
+    // Check if any permission is true to set enabled status
+    const hasAnySelected = Object.values(newCustom).some(val => val === true);
+    
+    // Calculate new granted text
+    const newGranted = getGrantedText(module, newCustom).split(', ');
+
+    onChange({
+        ...permission,
+        enabled: hasAnySelected, // If any permission is selected, module is enabled
+        level: hasAnySelected ? 'custom' : 'none',
+        granted: newGranted,
+        custom: newCustom
+    });
+  };
 
   const selectedValues = permission.custom 
     ? module.actions.filter(a => permission.custom![a.value]).map(a => a.value)
@@ -317,6 +347,7 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
      }
   };
 
+  // Only used for read-only view in the list below or if explicitly readOnly
   const renderPermissionTags = () => {
     if (grantedLabels.length === 0) {
       return <Text type="secondary" style={{ fontSize: 13 }}>—</Text>;
@@ -384,11 +415,11 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
     <div style={{ 
       padding: '12px 0', 
       display: 'flex',
-      alignItems: 'center',
+      alignItems: 'flex-start', // Align top for better layout with tags
       gap: 4,
       borderBottom: '1px solid #f5f5f5'
     }}>
-      <div style={{ width: 40 }}>
+      <div style={{ width: 40, paddingTop: 2 }}>
         {isRestricted ? (
            <Tooltip title="Solo administradores pueden gestionar permisos de perfiles">
              <Switch 
@@ -406,49 +437,52 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
           />
         )}
       </div>
-      <div style={{ width: 160, display: 'flex', alignItems: 'center', gap: 6 }}>
+      <div style={{ width: 160, display: 'flex', alignItems: 'center', gap: 6, paddingTop: 2 }}>
         <Text style={{ fontWeight: 500, color: permission.enabled ? '#262626' : '#bfbfbf' }}>{module.label}</Text>
         {isRestricted && <LockOutlined style={{ fontSize: 12, color: '#bfbfbf' }} />}
       </div>
-      <div style={{ width: 220 }}>
-        <Select
-          mode="multiple"
-          value={selectedValues}
-          onChange={(values) => {
-            if (readOnly || isRestricted) return;
-            const newCustom: { [key: string]: boolean } = {};
-            module.actions.forEach(a => {
-              newCustom[a.value] = values.includes(a.value);
-            });
-            
-            if (values.length > 0 && !newCustom['read'] && !newCustom['read_catalog']) {
-              if (module.actions.some(a => a.value === 'read')) {
-                newCustom['read'] = true;
-              } else if (module.actions.some(a => a.value === 'read_catalog')) {
-                newCustom['read_catalog'] = true;
-              }
-            }
-            
-            const hasAnySelected = values.length > 0;
-            onChange?.({
-              ...permission,
-              enabled: hasAnySelected,
-              level: hasAnySelected ? 'custom' : 'none',
-              granted: getGrantedText(module, newCustom).split(', '),
-              custom: newCustom
-            });
-          }}
-          disabled={!permission.enabled || isRestricted}
-          size="small"
-          style={{ width: '100%' }}
-          placeholder="Seleccionar permisos"
-          maxTagCount={1}
-          maxTagPlaceholder={(omitted) => `+${omitted.length}`}
-          options={module.actions.map(a => ({ label: a.label, value: a.value }))}
-        />
-      </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        {renderPermissionTags()}
+      <div style={{ flex: 1 }}>
+        <Space size={[8, 8]} wrap>
+            {module.actions.map(action => {
+                const isChecked = permission.custom?.[action.value] || false;
+                return (
+                    <CheckableTag
+                        key={action.value}
+                        checked={isChecked}
+                        onChange={(checked) => handlePermissionClick(action.value, checked)}
+                        style={{
+                            border: isChecked ? '1px solid #1890ff' : '1px solid #d9d9d9',
+                            background: isChecked ? '#e6f7ff' : '#fafafa',
+                            color: isChecked ? '#1890ff' : '#8c8c8c',
+                            margin: 0,
+                            padding: '2px 10px',
+                            fontSize: 12,
+                            borderRadius: 4,
+                            cursor: readOnly || isRestricted ? 'not-allowed' : 'pointer'
+                        }}
+                    >
+                        {action.label}
+                    </CheckableTag>
+                );
+            })}
+        </Space>
+        
+        {/* Render assignable profiles selector if applicable */}
+        {canAssignProfile && !readOnly && permission.enabled && (
+             <div style={{ marginTop: 12, maxWidth: 400, padding: 8, background: '#f9f9f9', borderRadius: 6, border: '1px solid #eee' }}>
+                 <Text style={{ fontSize: 12, display: 'block', marginBottom: 4, color: '#666' }}>Perfiles que puede asignar:</Text>
+                 <Select
+                     mode="multiple"
+                     placeholder="Seleccionar perfiles..."
+                     style={{ width: '100%' }}
+                     size="small"
+                     value={permission.assignableProfiles || []}
+                     onChange={handleAssignableProfilesChange}
+                     options={INITIAL_DATA.profiles.map(p => ({ label: p.name, value: p.id }))}
+                     maxTagCount="responsive"
+                 />
+             </div>
+         )}
       </div>
     </div>
   );
@@ -543,8 +577,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
             }}>
               <div style={{ width: 40 }}></div>
               <div style={{ width: 160 }}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></div>
-              <div style={{ width: 220 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos</Text></div>
-              <div style={{ flex: 1 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos concedidos</Text></div>
+              <div style={{ flex: 1 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos disponibles</Text></div>
             </div>
             {section.modules.map(mod => {
               const perm = permissions[mod.key] || {
