@@ -455,7 +455,7 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
       gap: 0,
       borderBottom: '1px solid #f5f5f5'
     }}>
-      <div style={{ width: '65%', display: 'flex', alignItems: 'flex-start' }}>
+      <div style={{ width: '60%', display: 'flex', alignItems: 'flex-start' }}>
         <div style={{ width: 40, paddingTop: 2 }}>
           {isRestricted ? (
              <Tooltip title="Solo administradores pueden gestionar permisos de perfiles">
@@ -546,7 +546,7 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
       </div>
 
       {/* Advanced Permissions Column */}
-      <div style={{ width: '35%', paddingLeft: 24 }}>
+      <div style={{ width: '40%', paddingLeft: 24 }}>
         <Space size={[8, 8]} wrap>
             {advancedActions.map(action => {
                 const isChecked = permission.custom?.[action.value] || false;
@@ -718,12 +718,12 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
               borderBottom: '1px solid #f0f0f0',
               marginBottom: 4
             }}>
-              <div style={{ width: '65%', display: 'flex', alignItems: 'center' }}>
+              <div style={{ width: '60%', display: 'flex', alignItems: 'center' }}>
                 <div style={{ width: 40 }}></div>
                 <div style={{ width: 240 }}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></div>
                 <div style={{ flex: 1 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos CRUD</Text></div>
               </div>
-              <div style={{ width: '35%', paddingLeft: 24 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos avanzados</Text></div>
+              <div style={{ width: '40%', paddingLeft: 24 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos avanzados</Text></div>
             </div>
             {section.modules.map(mod => {
               const perm = permissions[mod.key] || {
