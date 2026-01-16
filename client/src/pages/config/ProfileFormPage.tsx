@@ -110,33 +110,11 @@ const ProfileFormPage: React.FC = () => {
         </ConfigCard>
 
         <ConfigCard>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginBottom: 24 }}>
-            <Radio.Group 
-              value={viewVariant} 
-              onChange={e => setViewVariant(e.target.value)}
-              size="small"
-              buttonStyle="solid"
-            >
-              <Radio.Button value="A">Opción A</Radio.Button>
-              <Radio.Button value="B">Opción B</Radio.Button>
-            </Radio.Group>
-          </div>
-
-          {viewVariant === 'A' ? (
-            <>
-              <ProfilePermissionsLayout 
-                permissions={permissions}
-                onChange={setPermissions}
-                readOnly={false}
-              />
-            </>
-          ) : (
-            <ProfilePermissionsVariantB 
-              permissions={permissions}
-              onChange={setPermissions}
-              readOnly={false}
-            />
-          )}
+          <ProfilePermissionsLayout 
+            permissions={permissions}
+            onChange={setPermissions}
+            readOnly={false}
+          />
         </ConfigCard>
       </Form>
     </ModuleFormPage>
