@@ -24,7 +24,7 @@ interface AccessControl {
   deniedTags: AccessControlTag[];
 }
 
-import { ProfilePermissionsLayout } from '../../components/config/ProfilePermissions';
+import { ProfilePermissionsLayout, generateDefaultPermissions } from '../../components/config/ProfilePermissions';
 
 const UserDetail: React.FC = () => {
   const navigate = useNavigate();
@@ -60,7 +60,37 @@ const UserDetail: React.FC = () => {
 
   const handleOpenProfileDetail = () => {
     if (profile) {
-      setSelectedProfileDetail(profile);
+      let displayPermissions = profile.permissions;
+
+      // Check if permissions are in the old array format or empty (mock data)
+      // and convert/generate them for the display component
+      if (Array.isArray(profile.permissions) || !profile.permissions || Object.keys(profile.permissions).length === 0) {
+        
+        // Map system profile IDs to permission levels
+        const levelMap: Record<string, 'admin' | 'config' | 'operator' | 'auditor'> = {
+          'sys-admin': 'admin',
+          'sys-config': 'config',
+          'sys-operator': 'operator',
+          'sys-auditor': 'auditor'
+        };
+        
+        const level = levelMap[profile.id];
+        
+        if (level) {
+          // Generate full permissions object for system profiles
+          displayPermissions = generateDefaultPermissions(level);
+        } else {
+          // For custom profiles or unknown system profiles, we might need a fallback
+          // But usually custom profiles should have data. If mock data is missing, 
+          // we'll show empty or maybe generate 'empty' level.
+           displayPermissions = generateDefaultPermissions('empty');
+        }
+      }
+
+      setSelectedProfileDetail({
+        ...profile,
+        permissions: displayPermissions
+      });
       setIsProfileDetailModalOpen(true);
     }
   };
