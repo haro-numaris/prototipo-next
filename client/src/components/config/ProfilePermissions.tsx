@@ -460,16 +460,20 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
           <Space size={[16, 8]} wrap>
               {crudActions.map(action => {
                   const isChecked = permission.custom?.[action.value] || false;
+                  const isRead = ['read', 'read_catalog'].includes(action.value);
+                  const width = isRead ? 160 : 100;
+
                   return (
-                      <Checkbox
-                          key={action.value}
-                          checked={isChecked}
-                          onChange={(e) => handlePermissionClick(action.value, e.target.checked)}
-                          disabled={readOnly || isRestricted}
-                          style={{ margin: 0, fontSize: 13 }}
-                      >
-                          {action.label}
-                      </Checkbox>
+                      <div key={action.value} style={{ width }}>
+                          <Checkbox
+                              checked={isChecked}
+                              onChange={(e) => handlePermissionClick(action.value, e.target.checked)}
+                              disabled={readOnly || isRestricted}
+                              style={{ margin: 0, fontSize: 13 }}
+                          >
+                              {action.label}
+                          </Checkbox>
+                      </div>
                   );
               })}
           </Space>
@@ -482,15 +486,16 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
             {advancedActions.map(action => {
                 const isChecked = permission.custom?.[action.value] || false;
                 return (
-                    <Checkbox
-                        key={action.value}
-                        checked={isChecked}
-                        onChange={(e) => handlePermissionClick(action.value, e.target.checked)}
-                        disabled={readOnly || isRestricted}
-                        style={{ margin: 0, fontSize: 13 }}
-                    >
-                        {action.label}
-                    </Checkbox>
+                    <div key={action.value} style={{ minWidth: 140 }}>
+                        <Checkbox
+                            checked={isChecked}
+                            onChange={(e) => handlePermissionClick(action.value, e.target.checked)}
+                            disabled={readOnly || isRestricted}
+                            style={{ margin: 0, fontSize: 13 }}
+                        >
+                            {action.label}
+                        </Checkbox>
+                    </div>
                 );
             })}
         </Space>
