@@ -225,69 +225,81 @@ const UserDetail: React.FC = () => {
         <Row gutter={[24, 24]}>
           <Col span={24}>
             <Card title="Información General" bordered style={{ height: '100%', borderColor: '#f0f0f0', boxShadow: 'none' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-                  <Avatar 
-                    size={80} 
-                    src={user.avatar} 
-                    icon={!user.avatar ? <UserOutlined /> : undefined} 
-                    style={!user.avatar ? { backgroundColor: '#f0f0f0', color: '#bfbfbf' } : undefined} 
-                  />
-                  <div style={{ flex: 1, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 16 }}>
-                    <div>
-                      <Text type="secondary">Email</Text>
-                      <div>{user.email}</div>
+              <Row gutter={[24, 24]}>
+                <Col span={12}>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <Text strong style={{ display: 'block', marginBottom: 8 }}>Imagen de perfil</Text>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                      <Avatar 
+                        size={64} 
+                        src={user.avatar} 
+                        icon={!user.avatar ? <UserOutlined /> : undefined} 
+                        style={!user.avatar ? { backgroundColor: '#f0f0f0', color: '#bfbfbf' } : undefined} 
+                      />
                     </div>
+                  </div>
+                </Col>
+                <Col span={12}>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <Text strong style={{ display: 'block', marginBottom: 8 }}>Perfil:</Text>
                     <div>
-                      <Text type="secondary">Estado</Text>
-                      <div>
+                      <Tag color="blue" style={{ fontSize: 13, padding: '4px 12px', borderRadius: 12, margin: 0 }}>
+                        {profile?.name || user.profileId}
+                      </Tag>
+                    </div>
+                  </div>
+                </Col>
+                
+                <Col span={12}>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <Text strong style={{ display: 'block', marginBottom: 4 }}>Nombre</Text>
+                    <Text type="secondary">{user.name}</Text>
+                  </div>
+                </Col>
+                <Col span={12}>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <Text strong style={{ display: 'block', marginBottom: 4 }}>Email</Text>
+                    <Text type="secondary">{user.email}</Text>
+                  </div>
+                </Col>
+
+                <Col span={12}>
+                   <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <Text strong style={{ display: 'block', marginBottom: 4 }}>Estado</Text>
+                    <div>
                         <Tag color={user.status === 'active' ? 'success' : user.status === 'expired' ? 'error' : 'default'}>
                           {user.status === 'expired' ? 'EXPIRADO' : user.status.toUpperCase()}
                         </Tag>
                         {user.isTemporary && (
                           <Tag icon={<ClockCircleOutlined />} color="processing">Temporal</Tag>
                         )}
-                      </div>
                     </div>
-                    <div>
-                      <Text type="secondary">Último acceso</Text>
-                      <div>{new Date(user.lastAccess).toLocaleString()}</div>
-                    </div>
-                    <div>
-                      <Text type="secondary">ID Usuario</Text>
-                      <div style={{ fontFamily: 'monospace', color: '#888' }}>{user.id}</div>
-                    </div>
-                    {user.isTemporary && user.expiresAt && (
-                      <div>
-                        <Text type="secondary">Expira el</Text>
-                        <div style={{ color: user.status === 'expired' ? '#ff4d4f' : '#595959' }}>
-                          {new Date(user.expiresAt).toLocaleString()}
-                        </div>
-                      </div>
-                    )}
-                    {user.isTemporary && user.temporaryReason && (
-                      <div>
-                        <Text type="secondary">Motivo</Text>
-                        <div>{user.temporaryReason}</div>
-                      </div>
-                    )}
                   </div>
-                </div>
-              </div>
-            </Card>
-          </Col>
-
-          <Col span={24}>
-            <Card title="Perfil Asignado" bordered style={{ height: '100%', borderColor: '#f0f0f0', boxShadow: 'none' }}>
-              <div>
-                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
-                   <div>
-                     <Title level={4} style={{ marginTop: 0 }}>{profile?.name}</Title>
-                     <Text type="secondary" style={{ display: 'block' }}>{profile?.description}</Text>
-                   </div>
-                   <Button onClick={() => navigate(`/usuarios/perfiles/${profile?.id}`)}>Ver permisos del perfil</Button>
-                 </div>
-              </div>
+                </Col>
+                <Col span={12}>
+                   <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <Text strong style={{ display: 'block', marginBottom: 4 }}>Último acceso</Text>
+                    <Text type="secondary">{new Date(user.lastAccess).toLocaleString()}</Text>
+                  </div>
+                </Col>
+                
+                <Col span={12}>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <Text strong style={{ display: 'block', marginBottom: 4 }}>Creado por:</Text>
+                    <Text type="secondary" style={{ fontSize: 13 }}>
+                      admin@numaris.com <span style={{ color: '#bfbfbf', marginLeft: 8 }}>31 de mayo de 2024, 06:00 p.m.</span>
+                    </Text>
+                  </div>
+                </Col>
+                <Col span={12}>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <Text strong style={{ display: 'block', marginBottom: 4 }}>Modificado por:</Text>
+                    <Text type="secondary" style={{ fontSize: 13 }}>
+                      john.doe@company.com <span style={{ color: '#bfbfbf', marginLeft: 8 }}>31 de mayo de 2024, 06:00 p.m.</span>
+                    </Text>
+                  </div>
+                </Col>
+              </Row>
             </Card>
           </Col>
 
