@@ -90,7 +90,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'monitoring', 
         label: 'Monitoreo',
         actions: [
-          { label: 'Leer', value: 'read' },
+          { label: 'Ver Módulo', value: 'read' },
         ]
       },
       { 
