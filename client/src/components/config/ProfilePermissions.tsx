@@ -515,19 +515,20 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                               borderRadius: 4,
                               cursor: readOnly || isRestricted ? 'not-allowed' : 'pointer',
                               display: 'inline-flex',
-                              alignItems: 'center'
+                              alignItems: 'center',
+                              justifyContent: 'center'
                           }}
                       >
-                          {isChecked ? (
-                            <span style={{ marginRight: 4, fontSize: 10, display: 'flex', alignItems: 'center' }}>
-                              <CheckOutlined />
-                            </span>
-                          ) : (
-                            <span style={{ marginRight: 4, fontSize: 12, display: 'flex', alignItems: 'center', opacity: 0.7 }}>
-                              {actionIcon}
-                            </span>
-                          )}
-                          {action.label}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                              {isChecked ? (
+                                <CheckOutlined style={{ fontSize: 10 }} />
+                              ) : (
+                                <span style={{ fontSize: 10, display: 'flex', alignItems: 'center', opacity: 0.7 }}>
+                                  {actionIcon}
+                                </span>
+                              )}
+                              <span>{action.label}</span>
+                          </div>
                       </CheckableTag>
                   );
 
@@ -580,17 +581,20 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                             borderRadius: 4,
                             cursor: readOnly || isRestricted ? 'not-allowed' : 'pointer',
                             display: 'inline-flex',
-                            alignItems: 'center'
+                            alignItems: 'center',
+                            justifyContent: 'center'
                         }}
                     >
-                        {isChecked ? (
-                          <CheckOutlined style={{ marginRight: 4, fontSize: 10 }} />
-                        ) : (
-                          <span style={{ marginRight: 4, fontSize: 10, display: 'inline-flex', opacity: 0.7 }}>
-                            {actionIcon}
-                          </span>
-                        )}
-                        {action.label}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                            {isChecked ? (
+                              <CheckOutlined style={{ fontSize: 10 }} />
+                            ) : (
+                              <span style={{ fontSize: 10, display: 'flex', alignItems: 'center', opacity: 0.7 }}>
+                                {actionIcon}
+                              </span>
+                            )}
+                            <span>{action.label}</span>
+                        </div>
                     </CheckableTag>
                 );
 
