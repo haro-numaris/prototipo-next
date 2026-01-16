@@ -95,7 +95,7 @@ const ProfileFormPage: React.FC = () => {
             <Col span={12}>
               <Form.Item 
                 name="description" 
-                label={<FormLabel label="Descripción (opcional)" style={{ marginBottom: 0 }} />}
+                label={<FormLabel label="Descripción (Recomendado)" style={{ marginBottom: 0 }} />}
                 style={{ marginBottom: 12 }}
               >
                 <Input 
