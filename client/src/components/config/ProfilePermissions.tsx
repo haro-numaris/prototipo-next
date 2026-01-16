@@ -45,7 +45,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'logs', 
         label: 'Logs de sistema',
         actions: [
-          { label: 'Ver Logs', value: 'read' },
+          { label: 'Leer', value: 'read' },
           { label: 'Exportar', value: 'export' },
         ]
       },
@@ -53,7 +53,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'gov_commands', 
         label: 'Configuración de comandos',
         actions: [
-          { label: 'Ver Comandos', value: 'read' },
+          { label: 'Leer', value: 'read' },
           { label: 'Crear', value: 'create' },
           { label: 'Duplicar', value: 'duplicate' },
           { label: 'Editar', value: 'update' },
@@ -64,7 +64,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'sensors', 
         label: 'Sensores',
         actions: [
-          { label: 'Ver Sensores', value: 'read' },
+          { label: 'Leer', value: 'read' },
           { label: 'Crear', value: 'create' },
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
@@ -74,7 +74,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'support', 
         label: 'Tickets de soporte',
         actions: [
-          { label: 'Ver mis tickets', value: 'read' },
+          { label: 'Leer', value: 'read' },
           { label: 'Ver todos los tickets de la organización', value: 'read_all' },
           { label: 'Crear', value: 'create' },
           { label: 'Eliminar', value: 'delete' },
@@ -91,14 +91,14 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'monitoring', 
         label: 'Monitoreo',
         actions: [
-          { label: 'Ver Módulo', value: 'read' },
+          { label: 'Leer', value: 'read' },
         ]
       },
       { 
         key: 'units', 
         label: 'Unidades',
         actions: [
-          { label: 'Ver Unidades', value: 'read' },
+          { label: 'Leer', value: 'read' },
           { label: 'Crear', value: 'create' },
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
@@ -109,7 +109,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'devices', 
         label: 'Dispositivos',
         actions: [
-          { label: 'Ver Dispositivos', value: 'read' },
+          { label: 'Leer', value: 'read' },
           { label: 'Crear', value: 'create' },
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
@@ -119,7 +119,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'zones', 
         label: 'Zonas',
         actions: [
-          { label: 'Ver Zonas', value: 'read' },
+          { label: 'Leer', value: 'read' },
           { label: 'Crear', value: 'create' },
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
@@ -129,7 +129,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'rules', 
         label: 'Reglas de evento',
         actions: [
-          { label: 'Ver Reglas', value: 'read' },
+          { label: 'Leer', value: 'read' },
           { label: 'Crear', value: 'create' },
           { label: 'Duplicar', value: 'duplicate' },
           { label: 'Editar', value: 'update' },
@@ -141,7 +141,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'events', 
         label: 'Eventos',
         actions: [
-          { label: 'Ver Eventos', value: 'read' },
+          { label: 'Leer', value: 'read' },
           { label: 'Cambiar Estado', value: 'change_status' },
           { label: 'Cambiar Prioridad', value: 'change_priority' },
           { label: 'Exportar', value: 'export' },
@@ -151,7 +151,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         key: 'reports', 
         label: 'Reportes',
         actions: [
-          { label: 'Ver Reportes', value: 'read' },
+          { label: 'Leer', value: 'read' },
           { label: 'Generar', value: 'generate' },
           { label: 'Exportar', value: 'export' },
           { label: 'Guardar Plantilla', value: 'save_template' },
