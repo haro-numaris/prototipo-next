@@ -130,16 +130,10 @@ const UserInvite: React.FC = () => {
                 <Input size="large" placeholder="Ej. Supervisor de turno nocturno..." />
               </Form.Item>
             </ConfigCol>
-          </ConfigRow>
-        </ConfigCard>
-
-        {/* 2. Sistema (Perfil) */}
-        <ConfigCard title="Sistema y Permisos">
-          <ConfigRow gutter={24}>
             <ConfigCol span={12}>
               <Form.Item 
                 name="profileId" 
-                label={<FormLabel label="Perfil de Acceso" style={{ marginBottom: 0 }} />}
+                label={<FormLabel label="Seleccionar Perfil" style={{ marginBottom: 0 }} />}
                 rules={[{ required: true }]}
                 extra="Define qué acciones puede realizar el usuario (Crear, Editar, Ver)."
               >
