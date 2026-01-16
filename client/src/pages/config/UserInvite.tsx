@@ -193,7 +193,7 @@ const UserInvite: React.FC = () => {
             }}>
               <Row gutter={24}>
                 {/* Campo 1: Inclusión */}
-                <Col span={24} style={{ marginBottom: 24 }}>
+                <Col span={12}>
                   <Form.Item 
                     name="allowedTags"
                     label={
@@ -220,7 +220,7 @@ const UserInvite: React.FC = () => {
                 </Col>
 
                 {/* Campo 2: Exclusión */}
-                <Col span={24}>
+                <Col span={12}>
                   <Form.Item 
                     name="deniedTags"
                     label={
