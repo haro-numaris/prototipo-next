@@ -130,7 +130,6 @@ const UserInvite: React.FC = () => {
                 name="profileId" 
                 label={<FormLabel label="Seleccionar Perfil" style={{ marginBottom: 0 }} />}
                 rules={[{ required: true }]}
-                extra="Define qué acciones puede realizar el usuario (Crear, Editar, Ver)."
               >
                 <Select 
                   size="large" 

@@ -127,7 +127,6 @@ const UserEdit: React.FC = () => {
                 name="profileId" 
                 label="Cambiar Perfil" 
                 rules={[{ required: true, message: 'El perfil es requerido' }]}
-                extra="Define qué acciones puede realizar el usuario."
               >
                 <Select size="large" placeholder="Seleccione un perfil" data-testid="select-user-profile">
                   <Select.OptGroup label="Sistema">
