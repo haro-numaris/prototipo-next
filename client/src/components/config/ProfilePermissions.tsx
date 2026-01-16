@@ -426,63 +426,65 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
       padding: '12px 0', 
       display: 'flex',
       alignItems: 'flex-start', // Align top for better layout with tags
-      gap: 4,
+      gap: 0,
       borderBottom: '1px solid #f5f5f5'
     }}>
-      <div style={{ width: 40, paddingTop: 2 }}>
-        {isRestricted ? (
-           <Tooltip title="Solo administradores pueden gestionar permisos de perfiles">
-             <Switch 
-               checked={permission.enabled} 
-               disabled={true}
-               size="small"
-             />
-           </Tooltip>
-        ) : (
-          <Switch 
-            checked={permission.enabled} 
-            onChange={handleToggle}
-            disabled={readOnly}
-            size="small"
-          />
-        )}
-      </div>
-      <div style={{ width: 240, display: 'flex', alignItems: 'center', gap: 6, paddingTop: 2 }}>
-        <Text style={{ fontWeight: 500, color: permission.enabled ? '#262626' : '#bfbfbf' }}>{module.label}</Text>
-        {isRestricted && <LockOutlined style={{ fontSize: 12, color: '#bfbfbf' }} />}
-      </div>
-      
-      {/* CRUD Permissions Column */}
-      <div style={{ flex: 0.4, minWidth: 200 }}>
-        <Space size={[8, 8]} wrap>
-            {crudActions.map(action => {
-                const isChecked = permission.custom?.[action.value] || false;
-                return (
-                    <CheckableTag
-                        key={action.value}
-                        checked={isChecked}
-                        onChange={(checked) => handlePermissionClick(action.value, checked)}
-                        className={`permission-tag ${isChecked ? 'permission-tag-checked' : ''} ${readOnly || isRestricted ? 'permission-tag-disabled' : ''}`}
-                        style={{
-                            border: isChecked ? '1px solid #1890ff' : '1px solid #d9d9d9',
-                            background: isChecked ? '#e6f7ff' : '#fafafa',
-                            color: isChecked ? '#1890ff' : '#8c8c8c',
-                            margin: 0,
-                            padding: '2px 10px',
-                            fontSize: 12,
-                            borderRadius: 4,
-                            cursor: readOnly || isRestricted ? 'not-allowed' : 'pointer'
-                        }}
-                    >
-                        {action.label}
-                    </CheckableTag>
-                );
-            })}
-        </Space>
+      <div style={{ width: '50%', display: 'flex', alignItems: 'flex-start' }}>
+        <div style={{ width: 40, paddingTop: 2 }}>
+          {isRestricted ? (
+             <Tooltip title="Solo administradores pueden gestionar permisos de perfiles">
+               <Switch 
+                 checked={permission.enabled} 
+                 disabled={true}
+                 size="small"
+               />
+             </Tooltip>
+          ) : (
+            <Switch 
+              checked={permission.enabled} 
+              onChange={handleToggle}
+              disabled={readOnly}
+              size="small"
+            />
+          )}
+        </div>
+        <div style={{ width: 240, display: 'flex', alignItems: 'center', gap: 6, paddingTop: 2 }}>
+          <Text style={{ fontWeight: 500, color: permission.enabled ? '#262626' : '#bfbfbf' }}>{module.label}</Text>
+          {isRestricted && <LockOutlined style={{ fontSize: 12, color: '#bfbfbf' }} />}
+        </div>
+        
+        {/* CRUD Permissions Column */}
+        <div style={{ flex: 1 }}>
+          <Space size={[8, 8]} wrap>
+              {crudActions.map(action => {
+                  const isChecked = permission.custom?.[action.value] || false;
+                  return (
+                      <CheckableTag
+                          key={action.value}
+                          checked={isChecked}
+                          onChange={(checked) => handlePermissionClick(action.value, checked)}
+                          className={`permission-tag ${isChecked ? 'permission-tag-checked' : ''} ${readOnly || isRestricted ? 'permission-tag-disabled' : ''}`}
+                          style={{
+                              border: isChecked ? '1px solid #1890ff' : '1px solid #d9d9d9',
+                              background: isChecked ? '#e6f7ff' : '#fafafa',
+                              color: isChecked ? '#1890ff' : '#8c8c8c',
+                              margin: 0,
+                              padding: '2px 10px',
+                              fontSize: 12,
+                              borderRadius: 4,
+                              cursor: readOnly || isRestricted ? 'not-allowed' : 'pointer'
+                          }}
+                      >
+                          {action.label}
+                      </CheckableTag>
+                  );
+              })}
+          </Space>
+        </div>
       </div>
 
       {/* Advanced Permissions Column */}
-      <div style={{ flex: 1 }}>
+      <div style={{ width: '50%', paddingLeft: 24 }}>
         <Space size={[8, 8]} wrap>
             {advancedActions.map(action => {
                 const isChecked = permission.custom?.[action.value] || false;
@@ -613,15 +615,17 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
             <div style={{ 
               display: 'flex', 
               alignItems: 'center', 
-              gap: 8, 
+              gap: 0,
               padding: '8px 0',
               borderBottom: '1px solid #f0f0f0',
               marginBottom: 4
             }}>
-              <div style={{ width: 40 }}></div>
-              <div style={{ width: 240 }}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></div>
-              <div style={{ flex: 0.4, minWidth: 200 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos CRUD</Text></div>
-              <div style={{ flex: 1 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos avanzados</Text></div>
+              <div style={{ width: '50%', display: 'flex', alignItems: 'center' }}>
+                <div style={{ width: 40 }}></div>
+                <div style={{ width: 240 }}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></div>
+                <div style={{ flex: 1 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos CRUD</Text></div>
+              </div>
+              <div style={{ width: '50%', paddingLeft: 24 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos avanzados</Text></div>
             </div>
             {section.modules.map(mod => {
               const perm = permissions[mod.key] || {
