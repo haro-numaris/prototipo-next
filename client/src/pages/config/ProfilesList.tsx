@@ -1,18 +1,28 @@
 import React, { useState } from 'react';
 import { 
-  Table, Input, Dropdown, message, Modal
+  Table, Input, Dropdown, message, Modal, Select, Typography, Alert, Space
 } from 'antd';
 import { SearchOutlined, PlusOutlined, MoreOutlined, EditOutlined, CopyOutlined, StopOutlined, CheckCircleOutlined, DeleteOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useProfileStore, ProfileData } from '../../lib/profileStore';
+import { useUsersStore } from '../../lib/usersStore';
+import { useAuth } from '../../lib/authContext';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
+
+const { Text } = Typography;
+const { Option } = Select;
 
 const ProfilesList: React.FC = () => {
   const navigate = useNavigate();
   const profiles = useProfileStore((state) => state.profiles);
   const { deleteProfile, toggleStatus, duplicateProfile } = useProfileStore();
+  const { users, updateUser } = useUsersStore();
+  const { currentUser } = useAuth();
+  
   const [searchText, setSearchText] = useState('');
   const [toggleModal, setToggleModal] = useState<{ open: boolean; profile: ProfileData | null }>({ open: false, profile: null });
+  const [deleteModal, setDeleteModal] = useState<{ open: boolean; profile: ProfileData | null }>({ open: false, profile: null });
+  const [targetProfileId, setTargetProfileId] = useState<string>('');
 
   const handleToggleConfirm = () => {
     if (toggleModal.profile) {
@@ -20,6 +30,42 @@ const ProfilesList: React.FC = () => {
       message.success(toggleModal.profile.status === 'active' ? 'Perfil desactivado' : 'Perfil activado');
     }
     setToggleModal({ open: false, profile: null });
+  };
+
+  const handleDeleteClick = (record: ProfileData) => {
+    setDeleteModal({ open: true, profile: record });
+    setTargetProfileId('');
+  };
+
+  const handleConfirmDelete = async () => {
+    const profile = deleteModal.profile;
+    if (!profile) return;
+
+    const usersInProfile = users.filter(u => u.profileId === profile.id);
+    const hasUsers = usersInProfile.length > 0;
+
+    if (hasUsers) {
+      if (!targetProfileId) {
+        message.error('Debes seleccionar un perfil para reasignar a los usuarios');
+        return;
+      }
+
+      // Reassign users
+      try {
+        const updatePromises = usersInProfile.map(user => 
+          updateUser(user.id, { profileId: targetProfileId }, currentUser)
+        );
+        await Promise.all(updatePromises);
+        message.success(`${usersInProfile.length} usuarios reasignados correctamente`);
+      } catch (error: any) {
+        message.error('Error al reasignar usuarios: ' + error.message);
+        return;
+      }
+    }
+
+    deleteProfile(profile.id);
+    message.success('Perfil eliminado');
+    setDeleteModal({ open: false, profile: null });
   };
 
   const filteredProfiles = profiles.filter(profile => {
@@ -58,15 +104,7 @@ const ProfilesList: React.FC = () => {
         label: 'Eliminar',
         icon: <DeleteOutlined />,
         danger: true,
-        disabled: record.userCount > 0,
-        onClick: () => {
-          if (record.userCount > 0) {
-            message.error('No se puede eliminar un perfil con usuarios asignados');
-          } else {
-            deleteProfile(record.id);
-            message.success('Perfil eliminado');
-          }
-        }
+        onClick: () => handleDeleteClick(record)
       }]),
     ]
   });
@@ -234,6 +272,64 @@ const ProfilesList: React.FC = () => {
             Al activar el perfil <strong>"{toggleModal.profile?.name}"</strong>, este volverá a estar 
             disponible en el listado de perfiles al invitar o editar usuarios.
           </p>
+        )}
+      </Modal>
+
+      {/* Delete / Reassign Modal */}
+      <Modal
+        title={
+          <span>
+             <DeleteOutlined style={{ color: '#ff4d4f', marginRight: 8 }} />
+             Eliminar Perfil
+          </span>
+        }
+        open={deleteModal.open}
+        onOk={handleConfirmDelete}
+        onCancel={() => setDeleteModal({ open: false, profile: null })}
+        okText="Eliminar"
+        okButtonProps={{ danger: true }}
+        cancelText="Cancelar"
+      >
+        {deleteModal.profile && (
+          <div>
+             <p>¿Estás seguro que deseas eliminar el perfil <strong>{deleteModal.profile.name}</strong>?</p>
+             
+             {deleteModal.profile.userCount > 0 ? (
+               <div style={{ marginTop: 16 }}>
+                 <Alert
+                   type="warning"
+                   showIcon
+                   message="Acción requerida"
+                   description={
+                     <div style={{ marginTop: 8 }}>
+                       <Text>
+                         Este perfil tiene <strong>{deleteModal.profile.userCount} usuarios</strong> asignados. 
+                         Debes reasignarlos a otro perfil antes de eliminarlo.
+                       </Text>
+                       <div style={{ marginTop: 12 }}>
+                         <Text strong style={{ display: 'block', marginBottom: 4 }}>Nuevo perfil para los usuarios:</Text>
+                         <Select
+                           style={{ width: '100%' }}
+                           placeholder="Selecciona un perfil"
+                           value={targetProfileId}
+                           onChange={setTargetProfileId}
+                         >
+                           {profiles
+                             .filter(p => p.id !== deleteModal.profile?.id && p.status === 'active')
+                             .map(p => (
+                               <Option key={p.id} value={p.id}>{p.name}</Option>
+                             ))
+                           }
+                         </Select>
+                       </div>
+                     </div>
+                   }
+                 />
+               </div>
+             ) : (
+               <p style={{ color: '#666' }}>Esta acción no se puede deshacer.</p>
+             )}
+          </div>
         )}
       </Modal>
     </div>
