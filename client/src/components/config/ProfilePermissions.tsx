@@ -388,8 +388,8 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                 fontSize: 12, 
                 display: 'flex', 
                 alignItems: 'center',
-                background: '#ffffff',
-                border: '1px solid #d9d9d9',
+                background: '#f5f5f5',
+                border: 'none',
                 color: '#262626',
                 padding: '2px 8px'
               }}>
