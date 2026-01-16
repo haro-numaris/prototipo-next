@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Form, Input, Button, Select, Radio, Row, Col, Typography, 
-  Divider, Space, Tag, Alert, Switch, DatePicker, message, Tooltip
+  Divider, Space, Tag, Alert, Switch, DatePicker, message, Tooltip, Modal
 } from 'antd';
 import { 
   UserOutlined, MailOutlined, EyeOutlined, 
@@ -15,6 +15,7 @@ import { useProfileStore } from '../../lib/profileStore';
 import { useUsersStore } from '../../lib/usersStore';
 import { useAuth } from '../../lib/authContext';
 import { canAssignProfile } from '../../lib/authUtils';
+import { ProfilePermissionsLayout, generateDefaultPermissions } from '../../components/config/ProfilePermissions';
 import dayjs from 'dayjs';
 import { 
   ConfigCard, ConfigSection, FormLabel, ConfigRow, ConfigCol 
@@ -39,7 +40,46 @@ const UserInvite: React.FC = () => {
   const [scopeMode, setScopeMode] = useState<'full' | 'custom'>('full');
   const [selectedProfile, setSelectedProfile] = useState<string>('sys-operator');
 
+  // State for Profile Detail Modal
+  const [isProfileDetailModalOpen, setIsProfileDetailModalOpen] = useState(false);
+  const [selectedProfileDetail, setSelectedProfileDetail] = useState<any>(null);
+
   const isAdminProfile = selectedProfile === 'sys-admin';
+
+  const handleOpenProfileDetail = () => {
+    const profile = activeProfiles.find(p => p.id === selectedProfile);
+    if (profile) {
+      let displayPermissions = profile.permissions;
+
+      // Check if permissions are in the old array format or empty (mock data)
+      // and convert/generate them for the display component
+      if (Array.isArray(profile.permissions) || !profile.permissions || Object.keys(profile.permissions).length === 0) {
+        
+        // Map system profile IDs to permission levels
+        const levelMap: Record<string, 'admin' | 'config' | 'operator' | 'auditor'> = {
+          'sys-admin': 'admin',
+          'sys-config': 'config',
+          'sys-operator': 'operator',
+          'sys-auditor': 'auditor'
+        };
+        
+        const level = levelMap[profile.id];
+        
+        if (level) {
+          // Generate full permissions object for system profiles
+          displayPermissions = generateDefaultPermissions(level);
+        } else {
+           displayPermissions = generateDefaultPermissions('empty');
+        }
+      }
+
+      setSelectedProfileDetail({
+        ...profile,
+        permissions: displayPermissions
+      });
+      setIsProfileDetailModalOpen(true);
+    }
+  };
 
   const handleSubmit = async () => {
     try {
@@ -99,7 +139,12 @@ const UserInvite: React.FC = () => {
             <ConfigCol span={12}>
               <Form.Item 
                 name="profileId" 
-                label={<FormLabel label="Seleccionar Perfil" style={{ marginBottom: 0 }} />}
+                label={
+                  <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+                    <FormLabel label="Seleccionar Perfil" style={{ marginBottom: 0 }} />
+                    <a onClick={handleOpenProfileDetail} style={{ fontSize: 13 }}>Ver detalle</a>
+                  </div>
+                }
                 style={{ marginBottom: 12 }}
                 rules={[{ required: true }]}
               >
@@ -225,6 +270,39 @@ const UserInvite: React.FC = () => {
           )}
         </ConfigCard>
       </Form>
+      <Modal
+        title={`Detalle de perfil ${selectedProfileDetail?.name || ''}`}
+        open={isProfileDetailModalOpen}
+        onCancel={() => setIsProfileDetailModalOpen(false)}
+        footer={[
+          <Button key="close" onClick={() => setIsProfileDetailModalOpen(false)}>
+            Cerrar
+          </Button>
+        ]}
+        width={800}
+        style={{ top: 20 }}
+        bodyStyle={{ maxHeight: '80vh', overflowY: 'auto' }}
+      >
+        {selectedProfileDetail && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <div style={{ padding: '0 16px' }}>
+               <Row gutter={[16, 16]}>
+                 <Col span={24}>
+                   <Text type="secondary" style={{ fontSize: 12 }}>Descripción</Text>
+                   <Text style={{ display: 'block' }}>{selectedProfileDetail.description || 'Sin descripción'}</Text>
+                 </Col>
+               </Row>
+            </div>
+
+            <div>
+              <ProfilePermissionsLayout 
+                permissions={selectedProfileDetail.permissions} 
+                readOnly={true} 
+              />
+            </div>
+          </div>
+        )}
+      </Modal>
     </ModuleFormPage>
   );
 };
