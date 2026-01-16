@@ -264,7 +264,12 @@ const UserDetail: React.FC = () => {
 
         <Row gutter={[24, 24]}>
           <Col span={24}>
-            <Card title="Información General" bordered style={{ height: '100%', borderColor: '#f0f0f0', boxShadow: 'none' }}>
+            <Card 
+              title="Información General" 
+              bordered 
+              style={{ height: '100%', borderColor: '#f0f0f0', boxShadow: 'none' }}
+              headStyle={{ borderBottom: 'none' }}
+            >
               <Row gutter={[24, 24]}>
                 <Col span={12}>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -332,6 +337,7 @@ const UserDetail: React.FC = () => {
               bordered 
               extra={<Button type="link" onClick={openScopeModal}>Editar acceso</Button>}
               style={{ height: '100%', borderColor: '#f0f0f0', boxShadow: 'none' }}
+              headStyle={{ borderBottom: 'none' }}
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
