@@ -4,7 +4,7 @@ import {
   Divider, Space, Tag, Alert, Switch, DatePicker, message, Tooltip
 } from 'antd';
 import { 
-  UserOutlined, MailOutlined, SafetyCertificateOutlined, 
+  UserOutlined, MailOutlined, EyeOutlined, 
   GlobalOutlined, CheckCircleOutlined, StopOutlined, InfoCircleOutlined,
   ClockCircleOutlined
 } from '@ant-design/icons';
@@ -170,10 +170,10 @@ const UserInvite: React.FC = () => {
           title={
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <SafetyCertificateOutlined style={{ color: '#000000' }} />
+                <EyeOutlined style={{ color: '#000000' }} />
                 <span>Acceso controlado</span>
               </div>
-              <Switch 
+              <Switch  
                 checked={scopeMode === 'custom'} 
                 onChange={(checked) => setScopeMode(checked ? 'custom' : 'full')} 
               />
