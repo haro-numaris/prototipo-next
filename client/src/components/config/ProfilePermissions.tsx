@@ -353,12 +353,8 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
     });
   };
 
-  const selectedValues = permission.custom 
-    ? module.actions.filter(a => permission.custom![a.value]).map(a => a.value)
-    : [];
-
-  const grantedLabels = permission.custom 
-    ? module.actions.filter(a => permission.custom![a.value]).map(a => a.label)
+  const grantedActions = permission.custom 
+    ? module.actions.filter(a => permission.custom![a.value])
     : [];
 
   // Special handling for 'assign_profile' action in 'users' module
@@ -375,17 +371,19 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
 
   // Only used for read-only view in the list below or if explicitly readOnly
   const renderPermissionTags = () => {
-    if (grantedLabels.length === 0) {
+    if (grantedActions.length === 0) {
       return <Text type="secondary" style={{ fontSize: 13 }}>—</Text>;
     }
     
     return (
       <Space direction="vertical" style={{ width: '100%' }}>
           <Space size={[4, 4]} wrap>
-            {grantedLabels.map(label => (
-              <Tag key={label} style={{ margin: 0, fontSize: 12 }}>
-                <CheckOutlined style={{ marginRight: 4, fontSize: 10 }} />
-                {label}
+            {grantedActions.map(action => (
+              <Tag key={action.value} style={{ margin: 0, fontSize: 12, display: 'flex', alignItems: 'center' }}>
+                <span style={{ marginRight: 4, fontSize: 10, display: 'flex', alignItems: 'center' }}>
+                    {getActionIcon(action.value)}
+                </span>
+                {action.label}
               </Tag>
             ))}
           </Space>
