@@ -1,6 +1,6 @@
 import React from 'react';
 import { 
-  Switch, Typography, Space, Tabs, Collapse, Checkbox, Row, Col, Tooltip 
+  Switch, Typography, Space, Tabs, Collapse, Checkbox, Row, Col, Tooltip, Divider
 } from 'antd';
 import { 
   CarOutlined, MobileOutlined, CodeOutlined, UserOutlined, 
@@ -105,7 +105,8 @@ const ModulePanelContent: React.FC<{
   };
 
   return (
-    <div style={{ padding: '16px 0' }}>
+    <div style={{ padding: '0 0 16px 0' }}>
+      <Divider style={{ margin: '0 0 16px 0' }} />
       <div style={{ marginBottom: 16 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
           <Text strong>Configuración detallada</Text>
