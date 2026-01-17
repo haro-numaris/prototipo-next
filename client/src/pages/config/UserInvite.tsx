@@ -152,17 +152,26 @@ const UserInvite: React.FC = () => {
                   size="large" 
                   placeholder="Seleccione un perfil"
                   onChange={(val) => setSelectedProfile(val)}
+                  optionLabelProp="label"
                 >
                   <Select.OptGroup label="Sistema">
                     {activeProfiles.filter(p => p.type === 'system').map(p => {
                       const isDisabled = !canAssignProfile(p.id, currentUser);
                       return (
-                        <Option key={p.id} value={p.id} disabled={isDisabled}>
+                        <Option key={p.id} value={p.id} disabled={isDisabled} label={p.name}>
                            {isDisabled ? (
                              <Tooltip title="Solo un Administrador puede asignar este perfil">
-                               {p.name}
+                               <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                                 <span style={{ fontWeight: 500 }}>{p.name}</span>
+                                 <span style={{ fontSize: 12, color: '#8c8c8c', lineHeight: '1.2' }}>{p.description}</span>
+                               </div>
                              </Tooltip>
-                           ) : p.name}
+                           ) : (
+                             <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                               <span style={{ fontWeight: 500 }}>{p.name}</span>
+                               <span style={{ fontSize: 12, color: '#8c8c8c', lineHeight: '1.2' }}>{p.description}</span>
+                             </div>
+                           )}
                         </Option>
                       );
                     })}
@@ -170,7 +179,12 @@ const UserInvite: React.FC = () => {
                   {activeProfiles.filter(p => p.type === 'custom').length > 0 && (
                     <Select.OptGroup label="Personalizados">
                       {activeProfiles.filter(p => p.type === 'custom').map(p => (
-                        <Option key={p.id} value={p.id}>{p.name}</Option>
+                        <Option key={p.id} value={p.id} label={p.name}>
+                          <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                            <span style={{ fontWeight: 500 }}>{p.name}</span>
+                            <span style={{ fontSize: 12, color: '#8c8c8c', lineHeight: '1.2' }}>{p.description}</span>
+                          </div>
+                        </Option>
                       ))}
                     </Select.OptGroup>
                   )}
