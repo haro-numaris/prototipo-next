@@ -140,9 +140,9 @@ const UserInvite: React.FC = () => {
               <Form.Item 
                 name="profileId" 
                 label={
-                  <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: 12 }}>
                     <FormLabel label="Seleccionar Perfil" style={{ marginBottom: 0 }} />
-                    <a onClick={handleOpenProfileDetail} style={{ fontSize: 13 }}>Ver detalle</a>
+                    <a onClick={handleOpenProfileDetail} style={{ fontSize: 13, fontWeight: 400 }}>Ver detalle</a>
                   </div>
                 }
                 style={{ marginBottom: 12 }}
