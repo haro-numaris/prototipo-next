@@ -183,7 +183,7 @@ const UserInvite: React.FC = () => {
         {/* 3. Control de Acceso */}
         <ConfigCard 
           headStyle={{ borderBottom: 0 }}
-          bodyStyle={{ paddingTop: 0 }}
+          bodyStyle={{ paddingTop: 0, marginTop: -12 }}
           title={
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
