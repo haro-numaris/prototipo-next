@@ -82,16 +82,6 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         ]
       },
       { 
-        key: 'rules', 
-        label: 'Reglas de evento',
-        actions: [
-          { label: 'Leer', value: 'read' },
-          { label: 'Crear', value: 'create' },
-          { label: 'Editar', value: 'update' },
-          { label: 'Eliminar', value: 'delete' },
-        ]
-      },
-      { 
         key: 'events', 
         label: 'Eventos',
         actions: [
@@ -116,6 +106,16 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Eliminar', value: 'delete' },
           { label: 'Exportar', value: 'export' },
           { label: 'Guardar Plantilla', value: 'save_template' },
+        ]
+      },
+      { 
+        key: 'rules', 
+        label: 'Reglas de evento',
+        actions: [
+          { label: 'Leer', value: 'read' },
+          { label: 'Crear', value: 'create' },
+          { label: 'Editar', value: 'update' },
+          { label: 'Eliminar', value: 'delete' },
         ]
       },
     ]
