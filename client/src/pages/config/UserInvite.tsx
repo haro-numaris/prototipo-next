@@ -247,8 +247,11 @@ const UserInvite: React.FC = () => {
                         </Tag>
                       )}
                     >
-                      {INITIAL_DATA.tags.map(t => {
-                        const scope = INITIAL_DATA.scopes.find(s => s.tags.includes(t)) || { description: 'Etiqueta de acceso personalizada' };
+                      {INITIAL_DATA.tags.filter(t => {
+                        const scope = INITIAL_DATA.scopes.find(s => s.tags.includes(t));
+                        return scope && scope.strategy === 'inclusion';
+                      }).map(t => {
+                        const scope = INITIAL_DATA.scopes.find(s => s.tags.includes(t))!;
                         return (
                           <Option key={t} value={t} label={t}>
                             <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
@@ -286,8 +289,11 @@ const UserInvite: React.FC = () => {
                         </Tag>
                       )}
                     >
-                      {INITIAL_DATA.tags.map(t => {
-                        const scope = INITIAL_DATA.scopes.find(s => s.tags.includes(t)) || { description: 'Etiqueta de acceso personalizada' };
+                      {INITIAL_DATA.tags.filter(t => {
+                        const scope = INITIAL_DATA.scopes.find(s => s.tags.includes(t));
+                        return scope && scope.strategy === 'exclusion';
+                      }).map(t => {
+                        const scope = INITIAL_DATA.scopes.find(s => s.tags.includes(t))!;
                         return (
                           <Option key={t} value={t} label={t}>
                             <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
