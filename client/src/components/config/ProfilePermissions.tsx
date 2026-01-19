@@ -43,53 +43,6 @@ export interface PermissionSection {
 
 export const PERMISSION_SECTIONS: PermissionSection[] = [
   {
-    key: 'system',
-    title: 'Permisos de configuración',
-    subtitle: 'Logs, reportes y configuración del sistema',
-    modules: [
-      { 
-        key: 'logs', 
-        label: 'Logs de sistema',
-        actions: [
-          { label: 'Leer', value: 'read' },
-          { label: 'Exportar', value: 'export' },
-        ]
-      },
-      { 
-        key: 'gov_commands', 
-        label: 'Configuración de comandos',
-        actions: [
-          { label: 'Leer', value: 'read' },
-          { label: 'Crear', value: 'create' },
-          { label: 'Duplicar', value: 'duplicate' },
-          { label: 'Editar', value: 'update' },
-          { label: 'Eliminar', value: 'delete' },
-        ]
-      },
-      { 
-        key: 'sensors', 
-        label: 'Sensores',
-        actions: [
-          { label: 'Leer', value: 'read' },
-          { label: 'Crear', value: 'create' },
-          { label: 'Editar', value: 'update' },
-          { label: 'Eliminar', value: 'delete' },
-        ]
-      },
-      { 
-        key: 'support', 
-        label: 'Tickets de soporte',
-        actions: [
-          { label: 'Leer', value: 'read' },
-          { label: 'Ver todos los tickets de la organización', value: 'read_all' },
-          { label: 'Crear', value: 'create' },
-          { label: 'Editar', value: 'update' },
-          { label: 'Eliminar', value: 'delete' },
-        ]
-      },
-    ]
-  },
-  {
     key: 'modules',
     title: 'Permisos por módulo',
     subtitle: 'Acceso a módulos operativos',
@@ -164,6 +117,53 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Eliminar', value: 'delete' },
           { label: 'Exportar', value: 'export' },
           { label: 'Guardar Plantilla', value: 'save_template' },
+        ]
+      },
+    ]
+  },
+  {
+    key: 'system',
+    title: 'Permisos de configuración',
+    subtitle: 'Logs, reportes y configuración del sistema',
+    modules: [
+      { 
+        key: 'logs', 
+        label: 'Logs de sistema',
+        actions: [
+          { label: 'Leer', value: 'read' },
+          { label: 'Exportar', value: 'export' },
+        ]
+      },
+      { 
+        key: 'gov_commands', 
+        label: 'Configuración de comandos',
+        actions: [
+          { label: 'Leer', value: 'read' },
+          { label: 'Crear', value: 'create' },
+          { label: 'Duplicar', value: 'duplicate' },
+          { label: 'Editar', value: 'update' },
+          { label: 'Eliminar', value: 'delete' },
+        ]
+      },
+      { 
+        key: 'sensors', 
+        label: 'Sensores',
+        actions: [
+          { label: 'Leer', value: 'read' },
+          { label: 'Crear', value: 'create' },
+          { label: 'Editar', value: 'update' },
+          { label: 'Eliminar', value: 'delete' },
+        ]
+      },
+      { 
+        key: 'support', 
+        label: 'Tickets de soporte',
+        actions: [
+          { label: 'Leer', value: 'read' },
+          { label: 'Ver todos los tickets de la organización', value: 'read_all' },
+          { label: 'Crear', value: 'create' },
+          { label: 'Editar', value: 'update' },
+          { label: 'Eliminar', value: 'delete' },
         ]
       },
     ]
