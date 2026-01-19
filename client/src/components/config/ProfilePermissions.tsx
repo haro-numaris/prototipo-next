@@ -153,6 +153,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Duplicar', value: 'duplicate' },
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
+          { label: 'Activar/Desactivar', value: 'toggle_active' },
         ]
       },
       { 
