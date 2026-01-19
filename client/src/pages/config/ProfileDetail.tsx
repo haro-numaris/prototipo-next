@@ -144,7 +144,7 @@ const ProfileDetail: React.FC = () => {
                             <Text>{profile.description || 'Sin descripción'}</Text>
                           </div>
                         </div>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 24 }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24 }}>
                           <div>
                             <Text type="secondary" style={{ fontSize: 12 }}>Tipo de Perfil</Text>
                             <div style={{ marginTop: 4 }}>
@@ -163,12 +163,6 @@ const ProfileDetail: React.FC = () => {
                             <Text type="secondary" style={{ fontSize: 12 }}>Fecha de creación</Text>
                             <div style={{ marginTop: 4 }}>
                               <Text>{new Date(profile.createdAt).toLocaleDateString()}</Text>
-                            </div>
-                          </div>
-                          <div>
-                            <Text type="secondary" style={{ fontSize: 12 }}>Usuarios asignados</Text>
-                            <div style={{ marginTop: 4 }}>
-                              <Text strong>{users.length}</Text>
                             </div>
                           </div>
                         </div>
