@@ -355,7 +355,7 @@ const UserDetail: React.FC = () => {
                   <Row gutter={24}>
                     {accessControl.allowedTags.length > 0 && (
                       <Col span={accessControl.deniedTags.length > 0 ? 12 : 24}>
-                        <div style={{ background: '#fff', border: '1px solid #f0f0f0', borderRadius: 8, padding: 16 }}>
+                        <div style={{ background: '#fff', border: '1px solid #d9d9d9', borderRadius: 8, padding: 16 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
                             <CheckCircleOutlined style={{ color: '#52c41a' }} />
                             <Text strong>Permitir acceso a</Text>
@@ -379,7 +379,7 @@ const UserDetail: React.FC = () => {
                     )}
                     {accessControl.deniedTags.length > 0 && (
                       <Col span={accessControl.allowedTags.length > 0 ? 12 : 24}>
-                        <div style={{ background: '#fff', border: '1px solid #f0f0f0', borderRadius: 8, padding: 16 }}>
+                        <div style={{ background: '#fff', border: '1px solid #d9d9d9', borderRadius: 8, padding: 16 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
                             <StopOutlined style={{ color: '#ff4d4f' }} />
                             <Text strong>Restringir acceso a</Text>
