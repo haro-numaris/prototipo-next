@@ -112,7 +112,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido
                    className="sidebar-group-header"
                  >
                    {group.label}
-                   {isExpanded ? <MinusOutlined style={{ fontSize: 12, color: '#999' }} /> : <PlusOutlined style={{ fontSize: 12, color: '#999' }} />}
+                   {isExpanded ? <MinusOutlined style={{ fontSize: 12, color: '#262626' }} /> : <PlusOutlined style={{ fontSize: 12, color: '#262626' }} />}
                  </div>
                  
                  {isExpanded && (
