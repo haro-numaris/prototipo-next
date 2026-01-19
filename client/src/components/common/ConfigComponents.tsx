@@ -13,7 +13,8 @@ export const ConfigCard: React.FC<ConfigCardProps> = ({ children, style, ...prop
     <Card 
       bordered
       style={{ 
-        borderRadius: 8, 
+        borderRadius: 12, 
+        borderColor: '#d9d9d9',
         boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
         marginBottom: 24, // Added separation
         ...style 

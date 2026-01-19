@@ -233,7 +233,7 @@ const UserDetail: React.FC = () => {
             <Card 
               title="Información General" 
               bordered 
-              style={{ height: '100%', borderColor: '#f0f0f0', boxShadow: 'none' }}
+              style={{ height: '100%', borderColor: '#d9d9d9', borderRadius: 12, boxShadow: 'none' }}
               headStyle={{ borderBottom: 'none', marginBottom: 0, paddingBottom: 0 }}
               bodyStyle={{ paddingTop: 0 }}
             >
@@ -323,7 +323,7 @@ const UserDetail: React.FC = () => {
                   Editar acceso
                 </Button>
               }
-              style={{ height: '100%', borderColor: '#f0f0f0', boxShadow: 'none' }}
+              style={{ height: '100%', borderColor: '#d9d9d9', borderRadius: 12, boxShadow: 'none' }}
               headStyle={{ borderBottom: 'none', marginBottom: 0, paddingBottom: 0 }}
               bodyStyle={{ paddingTop: 0 }}
             >

@@ -226,3 +226,9 @@
 .module-page .ant-btn {
   border-radius: 8px !important;
 }
+
+/* Global card override for module pages if they use standard ant-card */
+.module-page .ant-card {
+  border-radius: 12px !important;
+  border-color: #d9d9d9 !important;
+}
