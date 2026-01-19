@@ -104,8 +104,6 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         actions: [
           { label: 'Leer', value: 'read' },
           { label: 'Cambiar Estado', value: 'change_status' },
-          { label: 'Cambiar Prioridad', value: 'change_priority' },
-          { label: 'Exportar', value: 'export' },
         ]
       },
       { 
