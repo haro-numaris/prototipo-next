@@ -175,13 +175,21 @@ export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, prima
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           {backAction && (
             <Button 
-              type="text" 
-              icon={<ArrowLeftOutlined />} 
+              icon={<ArrowLeftOutlined style={{ fontSize: 14 }} />} 
               onClick={backAction} 
-              style={{ fontSize: 16, marginRight: -8 }}
+              style={{ 
+                borderRadius: 8,
+                width: 32,
+                height: 32,
+                padding: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderColor: '#d9d9d9'
+              }}
             />
           )}
-          <Title level={4} style={{ margin: 0, fontWeight: 600 }}>{title}</Title>
+          <Title level={4} style={{ margin: 0, fontWeight: 600, fontSize: 18 }}>{title}</Title>
         </div>
         
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
