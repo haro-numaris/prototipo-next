@@ -51,12 +51,16 @@
 
 /* Sort Icon Styling */
 .module-table .ant-table-column-sorter {
-  color: #bfbfbf; /* Light grey for inactive sort */
+  color: #bfbfbf !important; /* Light grey for inactive sort */
+}
+
+.module-table .ant-table-column-sorter-inner {
+  color: #bfbfbf !important;
 }
 
 .module-table .ant-table-column-sorter-up.active,
 .module-table .ant-table-column-sorter-down.active {
-  color: #1867FF; /* Blue for active sort */
+  color: #1867FF !important; /* Blue for active sort */
 }
 
 /* Filter Icon Styling */
