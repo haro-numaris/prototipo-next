@@ -228,7 +228,7 @@ const UserInvite: React.FC = () => {
                   <Form.Item 
                     name="allowedTags"
                     label={<span style={{ fontWeight: 600 }}>Acceso permitido a:</span>}
-                    help="Etiquetas que definen el acceso base del usuario."
+                    help="Selecciona las reglas de acceso que delimitan lo que puede ver este usuario."
                   >
                     <Select 
                       mode="multiple" 
