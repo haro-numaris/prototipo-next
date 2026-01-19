@@ -803,10 +803,9 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
                             background: '#fffbe6', 
                             border: '1px solid #ffe58f', 
                             borderRadius: 6, 
-                            marginTop: 0,
-                            marginBottom: 12,
-                            marginLeft: 40,
-                            marginRight: 40,
+                            marginTop: -4,
+                            marginBottom: 16,
+                            width: '100%',
                             display: 'flex',
                             alignItems: 'center'
                         }}>
@@ -819,6 +818,9 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
                  }
               }
 
+              const isLastModule = index === section.modules.length - 1;
+              const suppressRowBorder = !!warningElement || isLastModule;
+
               return (
                 <React.Fragment key={mod.key}>
                   <PermissionModuleRow
@@ -826,9 +828,12 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
                     permission={perm}
                     onChange={(p) => handlePermissionChange(mod.key, p)}
                     readOnly={readOnly}
-                    isLast={index === section.modules.length - 1 && !warningElement}
+                    isLast={suppressRowBorder}
                   />
                   {warningElement}
+                  {warningElement && !isLastModule && (
+                      <div style={{ height: 1, backgroundColor: '#f5f5f5', width: '100%' }} />
+                  )}
                 </React.Fragment>
               );
             })}
