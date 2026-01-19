@@ -136,10 +136,6 @@ const ScopeDetail: React.FC = () => {
                           <div style={{ borderTop: '1px solid #f0f0f0', marginTop: 16, paddingTop: 16 }}>
                             <ConfigRow gutter={[24, 12]}>
                               <ConfigCol span={12}>
-                                <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>ID</Text>
-                                <Text style={{ fontFamily: 'monospace' }}>{scope.id}</Text>
-                              </ConfigCol>
-                              <ConfigCol span={12}>
                                 <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Creado por</Text>
                                 <Text>{scope.createdBy}</Text>
                               </ConfigCol>
