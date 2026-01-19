@@ -48,13 +48,6 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
     subtitle: 'Acceso a módulos operativos',
     modules: [
       { 
-        key: 'monitoring', 
-        label: 'Monitoreo',
-        actions: [
-          { label: 'Leer', value: 'read' },
-        ]
-      },
-      { 
         key: 'units', 
         label: 'Unidades',
         actions: [
@@ -116,6 +109,13 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Eliminar', value: 'delete' },
           { label: 'Exportar', value: 'export' },
           { label: 'Guardar Plantilla', value: 'save_template' },
+        ]
+      },
+      { 
+        key: 'monitoring', 
+        label: 'Monitoreo',
+        actions: [
+          { label: 'Leer', value: 'read' },
         ]
       },
     ]
