@@ -119,6 +119,28 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
     ]
   },
   {
+    key: 'device_console',
+    title: 'Permisos de consola de dispositivo',
+    subtitle: 'Acciones dentro de la consola',
+    modules: [
+      {
+        key: 'device_activity',
+        label: 'Actividad',
+        actions: [
+          { label: 'Leer', value: 'read' },
+        ]
+      },
+      {
+        key: 'device_commands',
+        label: 'Comandos',
+        actions: [
+          { label: 'Leer', value: 'read' },
+          { label: 'Enviar comandos', value: 'send_command' },
+        ]
+      }
+    ]
+  },
+  {
     key: 'system',
     title: 'Permisos de configuración',
     subtitle: 'Logs, reportes y configuración del sistema',
@@ -210,28 +232,6 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Ver Historial', value: 'view_history' },
         ]
       },
-    ]
-  },
-  {
-    key: 'device_console',
-    title: 'Permisos de consola de dispositivo',
-    subtitle: 'Acciones dentro de la consola',
-    modules: [
-      {
-        key: 'device_activity',
-        label: 'Actividad',
-        actions: [
-          { label: 'Leer', value: 'read' },
-        ]
-      },
-      {
-        key: 'device_commands',
-        label: 'Comandos',
-        actions: [
-          { label: 'Leer', value: 'read' },
-          { label: 'Enviar comandos', value: 'send_command' },
-        ]
-      }
     ]
   },
 ];
