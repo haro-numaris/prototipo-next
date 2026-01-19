@@ -99,7 +99,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido
                    style={{ 
                      padding: '10px 16px', 
                      fontSize: 14, 
-                     fontWeight: 400, 
+                     fontWeight: 600, 
                      color: 'rgba(0, 0, 0, .85)',
                      cursor: 'pointer',
                      display: 'flex',
