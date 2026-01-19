@@ -137,6 +137,11 @@ span, div, p {
   color: #ffffff !important;
 }
 
+/* Fix for Button Text Color Inheritance */
+.ant-btn span {
+  color: inherit;
+}
+
 /* Ant Design Overrides to match Shadcn/Tailwind if needed */
 .ant-layout {
   background: #f0f2f5;
