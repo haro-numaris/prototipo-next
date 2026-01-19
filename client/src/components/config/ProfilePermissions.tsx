@@ -810,7 +810,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
                             alignItems: 'center'
                         }}>
                             <InfoCircleOutlined style={{ color: '#faad14', marginRight: 8, fontSize: 14 }} />
-                            <Text style={{ fontSize: 12, color: '#faad14' }}>
+                            <Text style={{ fontSize: 12, color: '#262626' }}>
                                 Este módulo está relacionado con Unidades, Zonas y Eventos. Es necesario tener activo al menos uno de estos módulos para usarlo.
                             </Text>
                         </div>
