@@ -147,6 +147,16 @@ span, div, p {
   background: #f0f2f5;
 }
 
+/* Global Hover Color for Links */
+a:hover {
+  color: #1867FF !important;
+}
+
+/* Ant Design Tab Hover */
+.ant-tabs-tab:hover {
+  color: #1867FF !important;
+}
+
 /* Permission Tags Hover Effects */
 .permission-tag {
   transition: all 0.2s;
