@@ -267,7 +267,11 @@ const UsersList: React.FC = () => {
       render: (date: string) => <span style={{ color: '#8c8c8c' }}>{new Date(date).toLocaleDateString()}</span>,
     },
     {
-      title: <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />,
+      title: (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+          <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />
+        </div>
+      ),
       key: 'actions',
       width: 48,
       fixed: 'right' as const,

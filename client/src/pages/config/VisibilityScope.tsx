@@ -101,7 +101,11 @@ const VisibilityScope: React.FC = () => {
       )
     },
     {
-      title: <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />,
+      title: (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+          <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />
+        </div>
+      ),
       key: 'actions',
       width: 48,
       render: (_: any, record: any) => (

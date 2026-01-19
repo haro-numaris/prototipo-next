@@ -174,7 +174,11 @@ const ProfilesList: React.FC = () => {
       sorter: (a: ProfileData, b: ProfileData) => a.userCount - b.userCount,
     },
     {
-      title: <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />,
+      title: (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+          <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />
+        </div>
+      ),
       key: 'actions',
       width: 48,
       fixed: 'right' as const,
