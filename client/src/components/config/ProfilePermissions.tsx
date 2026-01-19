@@ -774,8 +774,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
               marginBottom: 4
             }}>
               <div style={{ width: '60%', display: 'flex', alignItems: 'center' }}>
-                <div style={{ width: 40 }}></div>
-                <div style={{ width: 240 }}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></div>
+                <div style={{ width: 280 }}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></div>
                 <div style={{ flex: 1 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos Generales</Text></div>
               </div>
               <div style={{ width: '40%', paddingLeft: 24 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos avanzados</Text></div>
