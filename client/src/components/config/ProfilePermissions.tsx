@@ -64,7 +64,6 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Eliminar', value: 'delete' },
           { label: 'Compartir Ubicación', value: 'share_location' },
           { label: 'Actualizar odómetro', value: 'update_odometer' },
-          { label: 'Asignar/Desasignar dispositivo', value: 'assign_device' },
         ]
       },
       { 
@@ -76,6 +75,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
           { label: 'Editar configuración avanzada', value: 'edit_advanced' },
+          { label: 'Asignar/Remover', value: 'assign_device' },
         ]
       },
       { 
