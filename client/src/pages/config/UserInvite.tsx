@@ -199,13 +199,17 @@ const UserInvite: React.FC = () => {
           headStyle={{ borderBottom: 0 }}
           bodyStyle={{ paddingTop: 0, marginTop: -12 }}
           title={
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div 
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer' }}
+              onClick={() => setScopeMode(scopeMode === 'custom' ? 'full' : 'custom')}
+            >
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span>Acceso controlado</span>
               </div>
               <Switch  
                 checked={scopeMode === 'custom'} 
-                onChange={(checked) => setScopeMode(checked ? 'custom' : 'full')} 
+                onChange={(checked) => setScopeMode(checked ? 'custom' : 'full')}
+                onClick={(checked, e) => e.stopPropagation()} 
               />
             </div>
           }
