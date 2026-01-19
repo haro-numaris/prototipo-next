@@ -133,7 +133,7 @@ const ProfilesList: React.FC = () => {
       title: 'Descripción',
       dataIndex: 'description',
       key: 'description',
-      render: (text: string) => <span style={{ color: '#666' }}>{text}</span>,
+      render: (text: string) => <span style={{ color: '#3F3F3F' }}>{text}</span>,
     },
     {
       title: 'Tipo',
@@ -161,7 +161,7 @@ const ProfilesList: React.FC = () => {
       ],
       onFilter: (value: any, record: ProfileData) => record.status === value,
       render: (status: string) => (
-        <span style={{ color: status === 'active' ? '#262626' : '#bfbfbf' }}>
+        <span style={{ color: status === 'active' ? '#3F3F3F' : '#bfbfbf' }}>
           {status === 'active' ? 'Visible' : 'Oculto'}
         </span>
       ),
@@ -328,7 +328,7 @@ const ProfilesList: React.FC = () => {
                  />
                </div>
              ) : (
-               <p style={{ color: '#666' }}>Esta acción no se puede deshacer.</p>
+               <p style={{ color: '#3F3F3F' }}>Esta acción no se puede deshacer.</p>
              )}
           </div>
         )}

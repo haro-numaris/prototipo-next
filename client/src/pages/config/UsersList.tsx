@@ -168,7 +168,7 @@ const UsersList: React.FC = () => {
       key: 'email',
       width: '22%',
       sorter: (a: User, b: User) => a.email.localeCompare(b.email),
-      render: (text: string) => <span style={{ color: '#595959' }}>{text}</span>,
+      render: (text: string) => <span style={{ color: '#3F3F3F' }}>{text}</span>,
     },
     {
       title: 'Perfil',
@@ -182,7 +182,7 @@ const UsersList: React.FC = () => {
         const profile = INITIAL_DATA.profiles.find(p => p.id === profileId);
         return (
           <span style={{ 
-            color: '#595959',
+            color: '#3F3F3F',
             fontSize: 13
           }}>
             {profile?.name || profileId}
@@ -204,7 +204,7 @@ const UsersList: React.FC = () => {
       sorter: (a: User, b: User) => a.status.localeCompare(b.status),
       render: (status: string, record: User) => {
         let bgColor = '#f5f5f5';
-        let color = '#595959';
+        let color = '#3F3F3F';
         let text = 'Desconocido';
         const displayStatus = status;
         
@@ -213,7 +213,7 @@ const UsersList: React.FC = () => {
               bgColor = '#f6ffed'; color = '#52c41a'; text = 'Activo';
             break;
           case 'pending': bgColor = '#fffbe6'; color = '#faad14'; text = 'Pendiente'; break;
-          case 'inactive': bgColor = '#f5f5f5'; color = '#595959'; text = 'Desactivado'; break;
+          case 'inactive': bgColor = '#f5f5f5'; color = '#3F3F3F'; text = 'Desactivado'; break;
         }
         return (
           <span style={{ 

@@ -120,6 +120,17 @@
   }
 }
 
+/* Global Text Color Override */
+body, 
+.ant-typography,
+.ant-typography-secondary,
+.ant-table-thead > tr > th,
+.ant-table-tbody > tr > td,
+h1, h2, h3, h4, h5, h6,
+span, div, p {
+  color: #3F3F3F;
+}
+
 /* Ant Design Overrides to match Shadcn/Tailwind if needed */
 .ant-layout {
   background: #f0f2f5;

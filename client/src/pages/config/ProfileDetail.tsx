@@ -156,7 +156,7 @@ const ProfileDetail: React.FC = () => {
                           <div>
                             <Text type="secondary" style={{ fontSize: 12 }}>Visibilidad</Text>
                             <div style={{ marginTop: 4 }}>
-                              <span style={{ color: profile.status === 'active' ? '#262626' : '#bfbfbf' }}>
+                              <span style={{ color: profile.status === 'active' ? '#3F3F3F' : '#bfbfbf' }}>
                                 {profile.status === 'active' ? 'Visible' : 'Oculto'}
                               </span>
                             </div>
@@ -217,7 +217,7 @@ const ProfileDetail: React.FC = () => {
                           dataIndex: 'status', 
                           key: 'status', 
                           render: (s: string) => {
-                            let color = '#595959';
+                            let color = '#3F3F3F';
                             let text = 'Desactivado';
                             if (s === 'active') { color = '#52c41a'; text = 'Activo'; }
                             else if (s === 'pending') { color = '#faad14'; text = 'Pendiente'; }

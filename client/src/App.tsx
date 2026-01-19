@@ -32,6 +32,10 @@ function App() {
       theme={{
         token: {
           colorPrimary: '#1890ff',
+          colorText: '#3F3F3F',
+          colorTextHeading: '#3F3F3F',
+          colorTextDescription: '#3F3F3F',
+          colorTextSecondary: '#3F3F3F', // As per instruction to make gray texts this color too
           fontFamily: '"Source Sans 3", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
           borderRadius: 6,
         },
