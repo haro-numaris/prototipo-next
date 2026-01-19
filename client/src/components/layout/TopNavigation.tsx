@@ -122,16 +122,14 @@ const TopNavigation: React.FC = () => {
           <Button type="text" icon={<SettingOutlined style={{ fontSize: 18, color: '#595959' }} />} />
           <Button type="text" icon={<BellOutlined style={{ fontSize: 18, color: '#595959' }} />} />
           <div style={{ marginLeft: 8 }}>
-            <Badge dot offset={[-6, 6]} color="#ff4d4f">
-              <Avatar 
-                icon={<UserOutlined />} 
-                style={{ 
-                  cursor: 'pointer', 
-                  backgroundColor: '#d9d9d9',
-                  color: '#fff' 
-                }} 
-              />
-            </Badge>
+            <Avatar 
+              icon={<UserOutlined />} 
+              style={{ 
+                cursor: 'pointer', 
+                backgroundColor: '#d9d9d9',
+                color: '#fff' 
+              }} 
+            />
           </div>
         </div>
 
