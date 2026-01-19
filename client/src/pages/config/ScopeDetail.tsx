@@ -109,7 +109,11 @@ const ScopeDetail: React.FC = () => {
                    <Row gutter={[24, 24]}>
                      <Col span={24}>
                         {/* Información General */}
-                        <ConfigCard title="Información General">
+                        <ConfigCard 
+                          title="Información General"
+                          headStyle={{ borderBottom: 'none', marginBottom: 0, paddingBottom: 0 }}
+                          bodyStyle={{ paddingTop: 0 }}
+                        >
                           <ConfigSection>
                             <FormLabel label="Descripción" style={{ marginBottom: 4 }} />
                             <Paragraph style={{ marginBottom: 0 }}>
@@ -153,7 +157,11 @@ const ScopeDetail: React.FC = () => {
                         </ConfigCard>
 
                         {/* Criterios de acceso por módulo */}
-                        <ConfigCard title="Criterios de acceso por módulo">
+                        <ConfigCard 
+                          title="Criterios de acceso por módulo"
+                          headStyle={{ borderBottom: 'none', marginBottom: 0, paddingBottom: 0 }}
+                          bodyStyle={{ paddingTop: 0 }}
+                        >
                            {(() => {
                              const ALL_MODULES = [
                                { key: 'Unidades', label: 'Unidades', icon: <CarOutlined style={{ color: '#8c8c8c' }} /> },
