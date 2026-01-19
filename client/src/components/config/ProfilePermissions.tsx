@@ -716,7 +716,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
               </div>
               <div style={{ 
                 background: '#fff',  
-                border: '1px solid #f0f0f0', 
+                border: '1px solid #d9d9d9', 
                 borderRadius: 8, 
                 padding: '8px 20px'
               }}>
@@ -751,7 +751,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
           </div>
           <div style={{ 
             background: '#fff', 
-            border: '1px solid #f0f0f0', 
+            border: '1px solid #d9d9d9', 
             borderRadius: 8, 
             padding: '8px 20px'
           }}>
