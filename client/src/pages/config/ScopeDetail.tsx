@@ -90,7 +90,7 @@ const ScopeDetail: React.FC = () => {
             <Space>
               <Button icon={<EditOutlined />} onClick={() => navigate(`/usuarios/alcance/${scope.id}/editar`)}>Editar</Button>
               <Dropdown menu={{ items: moreItems }} placement="bottomRight" arrow>
-                <Button icon={<MoreOutlined />} />
+                <Button icon={<MoreOutlined />} className="module-icon-button" />
               </Dropdown>
             </Space>
           }

@@ -175,18 +175,9 @@ export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, prima
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           {backAction && (
             <Button 
-              icon={<ArrowLeftOutlined style={{ fontSize: 14 }} />} 
+              icon={<ArrowLeftOutlined />} 
               onClick={backAction} 
-              style={{ 
-                borderRadius: 8,
-                width: 32,
-                height: 32,
-                padding: 0,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderColor: '#d9d9d9'
-              }}
+              className="module-icon-button"
             />
           )}
           <Title level={4} style={{ margin: 0, fontWeight: 600, fontSize: 18 }}>{title}</Title>

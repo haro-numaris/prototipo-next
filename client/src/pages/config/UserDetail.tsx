@@ -220,7 +220,7 @@ const UserDetail: React.FC = () => {
           extraAction={
             <Space>
               <Dropdown menu={{ items: moreItems }} placement="bottomRight" arrow>
-                <Button icon={<MoreOutlined />} />
+                <Button icon={<MoreOutlined />} className="module-icon-button" />
               </Dropdown>
             </Space>
           }
