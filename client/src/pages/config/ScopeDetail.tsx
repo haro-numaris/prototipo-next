@@ -187,7 +187,7 @@ const ScopeDetail: React.FC = () => {
                                      <div 
                                        key={mod.key} 
                                        style={{ 
-                                         padding: '12px 0',
+                                         padding: '6px 0',
                                          borderBottom: index < modulesWithTags.length - 1 ? '1px solid #f0f0f0' : 'none'
                                        }}
                                      >
