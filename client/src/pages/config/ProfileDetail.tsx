@@ -188,12 +188,11 @@ const ProfileDetail: React.FC = () => {
               label: `Usuarios Asignados (${users.length})`,
               children: (
                 <div style={{ paddingTop: 16 }}>
-                  <div style={{ background: '#fff', padding: 20, borderRadius: 12, border: '1px solid #d9d9d9' }}>
+                  <div style={{ background: '#fff', padding: 0, borderRadius: 12, border: '1px solid #d9d9d9', overflow: 'hidden' }}>
                     <Table 
                       dataSource={users}
                       rowKey="id"
                       pagination={false}
-                      size="small"
                       columns={[
                         { 
                           title: 'Nombre', 
