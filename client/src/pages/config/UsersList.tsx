@@ -299,7 +299,7 @@ const UsersList: React.FC = () => {
           title="Usuarios" 
           searchBar={
             <Input 
-              placeholder="Buscar..." 
+              placeholder="Buscar usuario..." 
               prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
               style={{ width: 240 }}
               onChange={e => setSearchText(e.target.value)}
