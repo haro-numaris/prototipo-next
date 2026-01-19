@@ -208,8 +208,8 @@ const UserDetail: React.FC = () => {
     }
   ];
 
-  const availableLimits = INITIAL_DATA.scopes.filter(s => s.strategy === 'inclusion').map(s => s.name);
-  const availableRestrictions = INITIAL_DATA.scopes.filter(s => s.strategy === 'exclusion').map(s => s.name);
+  const availableLimits = INITIAL_DATA.scopes.filter(s => s.strategy === 'inclusion');
+  const availableRestrictions = INITIAL_DATA.scopes.filter(s => s.strategy === 'exclusion');
 
   return (
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
@@ -358,7 +358,7 @@ const UserDetail: React.FC = () => {
                         <div style={{ background: '#fff', border: '1px solid #f0f0f0', borderRadius: 8, padding: 16 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
                             <CheckCircleOutlined style={{ color: '#52c41a' }} />
-                            <Text strong>Reglas de acceso permitido</Text>
+                            <Text strong>Permitir acceso a</Text>
                           </div>
                           <Space wrap size={[8, 8]}>
                             {accessControl.allowedTags.map(tag => (
@@ -382,7 +382,7 @@ const UserDetail: React.FC = () => {
                         <div style={{ background: '#fff', border: '1px solid #f0f0f0', borderRadius: 8, padding: 16 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
                             <StopOutlined style={{ color: '#ff4d4f' }} />
-                            <Text strong>Reglas de acceso restringido</Text>
+                            <Text strong>Restringir acceso a</Text>
                           </div>
                           <Space wrap size={[8, 8]}>
                             {accessControl.deniedTags.map(tag => (
@@ -418,7 +418,7 @@ const UserDetail: React.FC = () => {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
               <CheckCircleOutlined style={{ color: '#52c41a' }} />
-              <Text strong>Reglas de acceso permitido</Text>
+              <Text strong>Permitir acceso a</Text>
             </div>
             <Text type="secondary" style={{ display: 'block', marginBottom: 8, fontSize: 12 }}>
               Delimita la visibilidad del usuario a registros específicos. Si está vacío, tiene acceso global.
@@ -429,9 +429,15 @@ const UserDetail: React.FC = () => {
               placeholder="Seleccionar reglas de acceso permitido..."
               value={editAllowedTags}
               onChange={setEditAllowedTags}
+              optionLabelProp="label"
             >
               {availableLimits.map(scope => (
-                <Select.Option key={scope} value={scope}>{scope}</Select.Option>
+                <Select.Option key={scope.name} value={scope.name} label={scope.name}>
+                  <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                    <Text strong>{scope.name}</Text>
+                    <Text type="secondary" style={{ fontSize: 12 }}>{scope.description}</Text>
+                  </div>
+                </Select.Option>
               ))}
             </Select>
           </div>
@@ -439,7 +445,7 @@ const UserDetail: React.FC = () => {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
               <StopOutlined style={{ color: '#ff4d4f' }} />
-              <Text strong>Reglas de acceso restringido</Text>
+              <Text strong>Restringir acceso a</Text>
             </div>
             <Text type="secondary" style={{ display: 'block', marginBottom: 8, fontSize: 12 }}>
               Excluye la visibilidad del usuario sobre registros específicos. El acceso restringido siempre prevalece.
@@ -450,9 +456,15 @@ const UserDetail: React.FC = () => {
               placeholder="Seleccionar reglas de acceso restringido..."
               value={editDeniedTags}
               onChange={setEditDeniedTags}
+              optionLabelProp="label"
             >
               {availableRestrictions.map(scope => (
-                <Select.Option key={scope} value={scope}>{scope}</Select.Option>
+                <Select.Option key={scope.name} value={scope.name} label={scope.name}>
+                  <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                    <Text strong>{scope.name}</Text>
+                    <Text type="secondary" style={{ fontSize: 12 }}>{scope.description}</Text>
+                  </div>
+                </Select.Option>
               ))}
             </Select>
           </div>
