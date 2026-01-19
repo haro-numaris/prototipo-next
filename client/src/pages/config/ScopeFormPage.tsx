@@ -330,7 +330,7 @@ const ScopeFormPage: React.FC = () => {
             <Title level={5} style={{ margin: 0, marginBottom: 20 }}>Información general</Title>
             
             <Row gutter={24}>
-              <Col span={24}>
+              <Col span={12}>
                 <div style={{ marginBottom: 16 }}>
                   <Text style={{ display: 'block', marginBottom: 8 }}>
                     <span style={{ color: '#ff4d4f' }}>*</span> Nombre
@@ -342,19 +342,20 @@ const ScopeFormPage: React.FC = () => {
                   />
                 </div>
               </Col>
+              <Col span={12}>
+                <div>
+                  <Text style={{ display: 'block', marginBottom: 8 }}>Descripción</Text>
+                  <TextArea 
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Describe el propósito de esta regla de acceso..."
+                    rows={3}
+                    showCount
+                    maxLength={350}
+                  />
+                </div>
+              </Col>
             </Row>
-
-            <div>
-              <Text style={{ display: 'block', marginBottom: 8 }}>Descripción</Text>
-              <TextArea 
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe el propósito de esta regla de acceso..."
-                rows={3}
-                showCount
-                maxLength={350}
-              />
-            </div>
           </div>
 
           {/* Configuración por módulo */}
