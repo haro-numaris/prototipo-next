@@ -21,7 +21,7 @@ const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
 
 const statusConfig: Record<TicketStatus, { label: string; color: string }> = {
-  open: { label: 'Abierto', color: '#1890ff' },
+  open: { label: 'Abierto', color: '#1867FF' },
   waiting: { label: 'En espera', color: '#faad14' },
   resolved: { label: 'Resuelto', color: '#52c41a' },
   closed: { label: 'Cerrado', color: '#8c8c8c' }
@@ -236,7 +236,7 @@ const SupportSessionDetail: React.FC = () => {
         }}>
           <div style={{ 
             background: isMe ? '#e6f7ff' : '#fff',
-            border: isMe ? '1px solid #1890ff' : '1px solid #d9d9d9',
+            border: isMe ? '1px solid #1867FF' : '1px solid #d9d9d9',
             padding: '12px 16px',
             borderRadius: isMe ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
             boxShadow: '0 1px 2px rgba(0,0,0,0.05)'

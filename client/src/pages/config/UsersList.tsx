@@ -140,22 +140,22 @@ const UsersList: React.FC = () => {
             icon={!record.avatar ? <UserOutlined /> : undefined} 
             style={!record.avatar ? { backgroundColor: '#f0f0f0', color: '#bfbfbf', flexShrink: 0 } : { flexShrink: 0 }} 
           />
-          <a 
-            onClick={(e) => {
-              e.stopPropagation();
-              navigate(`/usuarios/${record.id}`);
-            }}
-            style={{ 
-              color: '#1890ff', 
-              fontWeight: 500,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              flex: 1,
-              minWidth: 0
-            }}
-            title={record.status === 'pending' ? record.email : record.name}
-          >
+            <a 
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/usuarios/${record.id}`);
+              }}
+              style={{ 
+                color: '#1867FF', 
+                fontWeight: 500,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+                flex: 1,
+                minWidth: 0
+              }}
+              title={record.status === 'pending' ? record.email : record.name}
+            >
             {record.status === 'pending' ? record.email : record.name}
           </a>
         </div>

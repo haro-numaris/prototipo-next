@@ -122,7 +122,7 @@ const ProfilesList: React.FC = () => {
             e.stopPropagation();
             navigate(`/usuarios/perfiles/${record.id}`);
           }}
-          style={{ color: '#1890ff', fontWeight: 500 }}
+          style={{ color: '#1867FF', fontWeight: 500 }}
         >
           {text}
         </a>

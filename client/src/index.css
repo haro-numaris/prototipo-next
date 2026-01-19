@@ -130,8 +130,8 @@
   transition: all 0.2s;
 }
 .permission-tag:not(.permission-tag-disabled):hover {
-  border-color: #1890ff !important;
-  color: #1890ff !important;
+  border-color: #1867FF !important;
+  color: #1867FF !important;
 }
 .permission-tag-checked:not(.permission-tag-disabled):hover {
   background-color: #d6e4ff !important;

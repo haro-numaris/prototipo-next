@@ -243,7 +243,7 @@ export const ProfilePermissionsVariantB: React.FC<ProfilePermissionsVariantBProp
       <div style={{ 
         marginRight: 16, 
         fontSize: 20, 
-        color: enabled ? '#1890ff' : '#bfbfbf',
+        color: enabled ? '#1867FF' : '#bfbfbf',
         display: 'flex',
         alignItems: 'center'
       }}>

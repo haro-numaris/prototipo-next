@@ -142,8 +142,8 @@ const UserDetail: React.FC = () => {
     if (!hasAllowed && !hasDenied) {
       return {
         title: 'Global',
-        icon: <GlobalOutlined style={{ fontSize: 20, color: '#1890ff' }} />,
-        color: '#1890ff',
+        icon: <GlobalOutlined style={{ fontSize: 20, color: '#1867FF' }} />,
+        color: '#1867FF',
         subcopy: 'Sin etiquetas configuradas. Acceso a todo lo permitido por su perfil.'
       };
     }
@@ -260,7 +260,7 @@ const UserDetail: React.FC = () => {
                           e.preventDefault();
                           handleOpenProfileDetail();
                         }} 
-                        style={{ fontSize: 14, color: '#1890ff', cursor: 'pointer' }}
+                        style={{ fontSize: 14, color: '#1867FF', cursor: 'pointer' }}
                       >
                         {profile?.name || user.profileId}
                       </a>
@@ -476,7 +476,7 @@ const UserDetail: React.FC = () => {
           </Select>
           <div style={{ marginTop: 16, padding: '12px', background: '#e6f7ff', borderRadius: 8, border: '1px solid #91d5ff' }}>
             <div style={{ display: 'flex', gap: 8 }}>
-              <InfoCircleOutlined style={{ color: '#1890ff', marginTop: 4 }} />
+              <InfoCircleOutlined style={{ color: '#1867FF', marginTop: 4 }} />
               <Text style={{ fontSize: 13, color: '#0050b3' }}>
                 El usuario recibirá una notificación sobre el cambio de perfil y sus nuevos permisos se aplicarán en su próxima sesión o recarga.
               </Text>

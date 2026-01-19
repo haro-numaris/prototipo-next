@@ -206,7 +206,7 @@ const ProfileDetail: React.FC = () => {
                                 icon={!r.avatar ? <UserOutlined /> : undefined}
                                 style={!r.avatar ? { backgroundColor: '#f0f0f0', color: '#bfbfbf' } : undefined}
                               />
-                              <a onClick={() => navigate(`/usuarios/${r.id}`)} style={{ color: '#1890ff' }}>{t}</a>
+                              <a onClick={() => navigate(`/usuarios/${r.id}`)} style={{ color: '#1867FF' }}>{t}</a>
                             </Space>
                           )
                         },

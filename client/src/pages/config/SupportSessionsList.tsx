@@ -9,7 +9,7 @@ import { DevWrap } from '../../components/dev/DevWrap';
 const { Text } = Typography;
 
 const statusConfig: Record<TicketStatus, { label: string; color: string }> = {
-  open: { label: 'Abierto', color: '#1890ff' },
+  open: { label: 'Abierto', color: '#1867FF' },
   waiting: { label: 'En espera', color: '#faad14' },
   resolved: { label: 'Resuelto', color: '#52c41a' },
   closed: { label: 'Cerrado', color: '#8c8c8c' }
