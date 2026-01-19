@@ -63,6 +63,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
           { label: 'Compartir Ubicación', value: 'share_location' },
+          { label: 'Actualizar odómetro', value: 'update_odometer' },
         ]
       },
       { 
