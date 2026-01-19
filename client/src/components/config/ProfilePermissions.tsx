@@ -100,6 +100,13 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         ]
       },
       { 
+        key: 'monitoring', 
+        label: 'Monitoreo',
+        actions: [
+          { label: 'Leer', value: 'read' },
+        ]
+      },
+      { 
         key: 'reports', 
         label: 'Reportes',
         actions: [
@@ -109,13 +116,6 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Eliminar', value: 'delete' },
           { label: 'Exportar', value: 'export' },
           { label: 'Guardar Plantilla', value: 'save_template' },
-        ]
-      },
-      { 
-        key: 'monitoring', 
-        label: 'Monitoreo',
-        actions: [
-          { label: 'Leer', value: 'read' },
         ]
       },
     ]
