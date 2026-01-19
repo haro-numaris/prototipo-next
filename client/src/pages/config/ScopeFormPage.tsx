@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Form, Input, Button, Select, 
-  Typography, Space, Row, Col, Tag, message, Radio, Modal, Transfer, Popover
+  Typography, Space, Row, Col, Tag, message, Radio, Modal, Transfer, Popover, Divider
 } from 'antd';
 import type { TransferProps } from 'antd';
 import { 
@@ -268,57 +268,6 @@ const ScopeFormPage: React.FC = () => {
       {/* Form Content */}
       <div style={{ flex: 1, overflow: 'auto', padding: 24 }}>
         <div style={{ maxWidth: '98%', margin: '0 auto' }}>
-          {/* Tipo de regla - Cards selector */}
-          <div style={{ marginBottom: 24 }}>
-            <Text style={{ display: 'block', marginBottom: 12 }}>
-              <span style={{ color: '#ff4d4f' }}>*</span> Tipo de regla
-            </Text>
-            <Row gutter={16}>
-              <Col span={12}>
-                <div 
-                  onClick={() => setStrategy('inclusion')}
-                  style={{ 
-                    padding: 20,
-                    border: strategy === 'inclusion' ? '2px solid #52c41a' : '1px solid #d9d9d9',
-                    borderRadius: 8,
-                    cursor: 'pointer',
-                    background: strategy === 'inclusion' ? '#f6ffed' : '#fff',
-                    transition: 'all 0.2s'
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                    <CheckCircleOutlined style={{ fontSize: 20, color: '#52c41a' }} />
-                    <Text strong style={{ fontSize: 15 }}>Acceso permitido</Text>
-                  </div>
-                  <Text type="secondary" style={{ fontSize: 13 }}>
-                    El usuario solo podrá ver los registros que coincidan con las etiquetas seleccionadas.
-                  </Text>
-                </div>
-              </Col>
-              <Col span={12}>
-                <div 
-                  onClick={() => setStrategy('exclusion')}
-                  style={{ 
-                    padding: 20,
-                    border: strategy === 'exclusion' ? '2px solid #ff4d4f' : '1px solid #d9d9d9',
-                    borderRadius: 8,
-                    cursor: 'pointer',
-                    background: strategy === 'exclusion' ? '#fff2f0' : '#fff',
-                    transition: 'all 0.2s'
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                    <StopOutlined style={{ fontSize: 20, color: '#ff4d4f' }} />
-                    <Text strong style={{ fontSize: 15 }}>Acceso restringido</Text>
-                  </div>
-                  <Text type="secondary" style={{ fontSize: 13 }}>
-                    El usuario verá todo excepto los registros que coincidan con las etiquetas seleccionadas.
-                  </Text>
-                </div>
-              </Col>
-            </Row>
-          </div>
-
           {/* Información general */}
           <div style={{ 
             background: '#fff', 
@@ -357,6 +306,59 @@ const ScopeFormPage: React.FC = () => {
                 </div>
               </Col>
             </Row>
+
+            <Divider style={{ margin: '16px 0 24px 0' }} />
+
+            {/* Tipo de regla - Cards selector */}
+            <div style={{ marginBottom: 0 }}>
+              <Text style={{ display: 'block', marginBottom: 12 }}>
+                <span style={{ color: '#ff4d4f' }}>*</span> Tipo de regla
+              </Text>
+              <Row gutter={16}>
+                <Col span={12}>
+                  <div 
+                    onClick={() => setStrategy('inclusion')}
+                    style={{ 
+                      padding: 20,
+                      border: strategy === 'inclusion' ? '2px solid #52c41a' : '1px solid #d9d9d9',
+                      borderRadius: 8,
+                      cursor: 'pointer',
+                      background: strategy === 'inclusion' ? '#f6ffed' : '#fff',
+                      transition: 'all 0.2s'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                      <CheckCircleOutlined style={{ fontSize: 20, color: '#52c41a' }} />
+                      <Text strong style={{ fontSize: 15 }}>Acceso permitido</Text>
+                    </div>
+                    <Text type="secondary" style={{ fontSize: 13 }}>
+                      El usuario solo podrá ver los registros que coincidan con las etiquetas seleccionadas.
+                    </Text>
+                  </div>
+                </Col>
+                <Col span={12}>
+                  <div 
+                    onClick={() => setStrategy('exclusion')}
+                    style={{ 
+                      padding: 20,
+                      border: strategy === 'exclusion' ? '2px solid #ff4d4f' : '1px solid #d9d9d9',
+                      borderRadius: 8,
+                      cursor: 'pointer',
+                      background: strategy === 'exclusion' ? '#fff2f0' : '#fff',
+                      transition: 'all 0.2s'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                      <StopOutlined style={{ fontSize: 20, color: '#ff4d4f' }} />
+                      <Text strong style={{ fontSize: 15 }}>Acceso restringido</Text>
+                    </div>
+                    <Text type="secondary" style={{ fontSize: 13 }}>
+                      El usuario verá todo excepto los registros que coincidan con las etiquetas seleccionadas.
+                    </Text>
+                  </div>
+                </Col>
+              </Row>
+            </div>
           </div>
 
           {/* Configuración por módulo */}
