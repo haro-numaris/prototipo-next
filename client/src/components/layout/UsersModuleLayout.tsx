@@ -183,15 +183,15 @@ const UsersModuleLayout: React.FC = () => {
   if (isUserDetail) {
     currentSidebarItems = detailSidebarItems;
     currentActiveKey = 'info';
-    sidebarTitle = 'Detalles del Usuario';
+    sidebarTitle = 'Contenido';
   } else if (isProfileDetail) {
     currentSidebarItems = profileDetailSidebarItems;
     currentActiveKey = 'info';
-    sidebarTitle = 'Detalles del Perfil';
+    sidebarTitle = 'Contenido';
   } else if (isScopeDetail) {
     currentSidebarItems = scopeDetailSidebarItems;
     currentActiveKey = 'info';
-    sidebarTitle = 'Detalles de Acceso';
+    sidebarTitle = 'Contenido';
   } else if (isOrganizationSettings) {
     currentSidebarItems = organizationSidebarItems;
     currentActiveKey = 'identity'; // Default active
