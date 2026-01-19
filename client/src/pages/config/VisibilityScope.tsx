@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { useScopesStore } from '../../lib/scopesStore';
 
-const { Text } = Typography;
+const { Text, Title } = Typography;
 
 const VisibilityScope: React.FC = () => {
   const navigate = useNavigate();
@@ -113,27 +113,29 @@ const VisibilityScope: React.FC = () => {
   return (
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
-        <ModulePageHeader 
-          title="Reglas de acceso" 
-          primaryAction={{
-            label: 'Nueva regla',
-            onClick: () => navigate('/usuarios/alcance/new'),
-            icon: <PlusOutlined />
-          }}
-        />
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+          <Title level={4} style={{ margin: 0 }}>Reglas de acceso</Title>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+            <Input 
+              prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+              placeholder="Buscar reglas..." 
+              allowClear
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              style={{ width: 250 }}
+            />
+            <Button 
+              type="primary" 
+              icon={<PlusOutlined />} 
+              onClick={() => navigate('/usuarios/alcance/new')}
+            >
+              Nueva regla
+            </Button>
+          </div>
+        </div>
       </div>
       
       <div style={{ flex: 1, padding: '0 24px 24px 24px', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ marginBottom: 16, maxWidth: 400 }}>
-          <Input 
-            prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
-            placeholder="Buscar reglas..." 
-            allowClear
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-            size="large"
-          />
-        </div>
         <ModulePanel padding={0}>
           <Table 
             className="module-table"
