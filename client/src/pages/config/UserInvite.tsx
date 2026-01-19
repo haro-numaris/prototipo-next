@@ -240,13 +240,25 @@ const UserInvite: React.FC = () => {
                       }
                       size="large"
                       style={{ width: '100%' }}
-                      options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
+                      optionLabelProp="label"
                       tagRender={(props) => (
                         <Tag color="success" closable={props.closable} onClose={props.onClose} style={{ marginRight: 3 }}>
                           {props.label}
                         </Tag>
                       )}
-                    />
+                    >
+                      {INITIAL_DATA.tags.map(t => {
+                        const scope = INITIAL_DATA.scopes.find(s => s.tags.includes(t)) || { description: 'Etiqueta de acceso personalizada' };
+                        return (
+                          <Option key={t} value={t} label={t}>
+                            <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                              <span style={{ fontWeight: 500 }}>{t}</span>
+                              <span style={{ fontSize: 12, color: '#8c8c8c', lineHeight: '1.2' }}>{scope.description}</span>
+                            </div>
+                          </Option>
+                        );
+                      })}
+                    </Select>
                   </Form.Item>
                 </Col>
 
@@ -267,13 +279,25 @@ const UserInvite: React.FC = () => {
                       }
                       size="large"
                       style={{ width: '100%' }}
-                      options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
+                      optionLabelProp="label"
                       tagRender={(props) => (
                         <Tag color="error" closable={props.closable} onClose={props.onClose} style={{ marginRight: 3 }}>
                           {props.label}
                         </Tag>
                       )}
-                    />
+                    >
+                      {INITIAL_DATA.tags.map(t => {
+                        const scope = INITIAL_DATA.scopes.find(s => s.tags.includes(t)) || { description: 'Etiqueta de acceso personalizada' };
+                        return (
+                          <Option key={t} value={t} label={t}>
+                            <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                              <span style={{ fontWeight: 500 }}>{t}</span>
+                              <span style={{ fontSize: 12, color: '#8c8c8c', lineHeight: '1.2' }}>{scope.description}</span>
+                            </div>
+                          </Option>
+                        );
+                      })}
+                    </Select>
                   </Form.Item>
                 </Col>
               </Row>

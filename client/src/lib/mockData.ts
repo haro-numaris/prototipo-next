@@ -172,11 +172,35 @@ export const SCOPES = [
   },
   {
     id: '4',
-    name: 'Sin Ventas',
+    name: 'Ventas',
     description: 'Acceso global excepto departamento de ventas.',
     strategy: 'exclusion',
     tags: ['Ventas'],
     color: '#faad14'
+  },
+  {
+    id: '5',
+    name: 'Zona Sur',
+    description: 'Limitado a unidades y operaciones en la región sur.',
+    strategy: 'inclusion',
+    tags: ['Zona Sur'],
+    color: '#1890ff'
+  },
+  {
+    id: '6',
+    name: 'Transporte Pesado',
+    description: 'Acceso a unidades de transporte de carga pesada.',
+    strategy: 'inclusion',
+    tags: ['Transporte Pesado'],
+    color: '#722ed1'
+  },
+  {
+    id: '7',
+    name: 'Logística',
+    description: 'Acceso a módulos y datos de logística.',
+    strategy: 'inclusion',
+    tags: ['Logística'],
+    color: '#52c41a'
   }
 ];
 
