@@ -131,6 +131,12 @@ span, div, p {
   color: #3F3F3F;
 }
 
+/* Fix for Primary Button Text Color */
+.ant-btn-primary span, 
+.ant-btn-primary {
+  color: #ffffff !important;
+}
+
 /* Ant Design Overrides to match Shadcn/Tailwind if needed */
 .ant-layout {
   background: #f0f2f5;
