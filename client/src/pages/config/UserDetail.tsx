@@ -310,7 +310,7 @@ const UserDetail: React.FC = () => {
                   icon={<EditOutlined />} 
                   onClick={openScopeModal} 
                   style={{ 
-                    borderRadius: 4,
+                    borderRadius: 8,
                     borderColor: '#1867FF',
                     color: '#1867FF',
                     display: 'flex',

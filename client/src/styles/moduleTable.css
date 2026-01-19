@@ -221,3 +221,8 @@
   background: #1867FF !important;
   height: 2px !important;
 }
+
+/* Global button override for module pages */
+.module-page .ant-btn {
+  border-radius: 8px !important;
+}
