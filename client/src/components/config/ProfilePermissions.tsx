@@ -92,10 +92,8 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         actions: [
           { label: 'Leer', value: 'read' },
           { label: 'Crear', value: 'create' },
-          { label: 'Duplicar', value: 'duplicate' },
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
-          { label: 'Activar/Desactivar', value: 'toggle_active' },
         ]
       },
       { 
@@ -139,7 +137,6 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         actions: [
           { label: 'Leer', value: 'read' },
           { label: 'Crear', value: 'create' },
-          { label: 'Duplicar', value: 'duplicate' },
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
         ]
@@ -150,10 +147,8 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
         actions: [
           { label: 'Leer', value: 'read' },
           { label: 'Crear', value: 'create' },
-          { label: 'Duplicar', value: 'duplicate' },
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
-          { label: 'Activar/Desactivar', value: 'toggle_active' },
         ]
       },
       { 
