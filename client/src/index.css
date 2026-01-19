@@ -151,6 +151,14 @@ span, div, p {
 .permission-tag {
   transition: all 0.2s;
 }
+
+/* Ensure inner elements inherit color to respect active states */
+.permission-tag span,
+.permission-tag div,
+.permission-tag svg {
+  color: inherit !important;
+}
+
 .permission-tag:not(.permission-tag-disabled):hover {
   border-color: #1867FF !important;
   color: #1867FF !important;

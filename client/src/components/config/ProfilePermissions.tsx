@@ -514,7 +514,7 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                     activeBg = '#ffffff';
                     activeColor = '#262626';
                   } else {
-                    activeBorder = isDeleteAction ? '#ffccc7' : '#1867FF';
+                    activeBorder = isDeleteAction ? '#ff4d4f' : '#1867FF';
                     activeBg = isDeleteAction ? '#fff1f0' : '#e6f7ff';
                     activeColor = isDeleteAction ? '#ff4d4f' : '#1867FF';
                   }
@@ -594,7 +594,7 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                   activeBg = '#ffffff';
                   activeColor = '#262626';
                 } else {
-                  activeBorder = isDeleteAction ? '#ffccc7' : '#1890ff';
+                  activeBorder = isDeleteAction ? '#ff4d4f' : '#1890ff';
                   activeBg = isDeleteAction ? '#fff1f0' : '#e6f7ff';
                   activeColor = isDeleteAction ? '#ff4d4f' : '#1890ff';
                 }
