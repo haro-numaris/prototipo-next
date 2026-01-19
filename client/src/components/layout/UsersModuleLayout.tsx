@@ -17,12 +17,23 @@ const UsersModuleLayout: React.FC = () => {
   const isSupportAdmin = currentUser.profileId === 'support_admin_limited';
 
   const baseSidebarItems: SidebarEntry[] = [
-    { 
-      key: '/usuarios/organizacion', 
-      label: 'Organización', 
-      onClick: () => navigate('/usuarios/organizacion'),
-      // Hide for support admin
-      disabled: isSupportAdmin
+    {
+      key: 'group-general',
+      label: 'General',
+      type: 'group',
+      children: [
+        { 
+          key: '/usuarios/organizacion', 
+          label: 'Organización', 
+          onClick: () => navigate('/usuarios/organizacion'),
+          disabled: isSupportAdmin
+        },
+        { 
+          key: '/usuarios/logs', 
+          label: 'Logs del sistema', 
+          onClick: () => navigate('/usuarios/logs') 
+        },
+      ]
     },
     {
       key: 'group-users',
@@ -31,7 +42,7 @@ const UsersModuleLayout: React.FC = () => {
       children: [
         { key: '/usuarios', label: 'Usuarios', onClick: () => navigate('/usuarios') },
         { key: '/usuarios/perfiles', label: 'Perfiles', onClick: () => navigate('/usuarios/perfiles') },
-        { key: '/usuarios/alcance', label: 'Reglas de acceso', onClick: () => navigate('/usuarios/alcance') },
+        { key: '/usuarios/alcance', label: 'Control de acceso', onClick: () => navigate('/usuarios/alcance') },
       ]
     },
     {
@@ -39,6 +50,9 @@ const UsersModuleLayout: React.FC = () => {
       label: 'Avanzado',
       type: 'group',
       children: [
+        { key: '/usuarios/comandos', label: 'Comandos', onClick: () => navigate('/usuarios/comandos') },
+        { key: '/usuarios/sensores', label: 'Sensores', onClick: () => navigate('/usuarios/sensores') },
+        { key: '/usuarios/geocoding', label: 'Geocoding', onClick: () => navigate('/usuarios/geocoding') },
         { key: '/usuarios/soporte', label: 'Tickets de soporte', onClick: () => navigate('/usuarios/soporte') },
       ]
     }
@@ -47,10 +61,34 @@ const UsersModuleLayout: React.FC = () => {
   // Filter out sensitive items for support admin
   const sidebarItems = baseSidebarItems.filter(item => {
     if (isSupportAdmin) {
-      if (item.key === '/usuarios/organizacion') return false;
+      if (item.key === 'group-general') {
+        // If it's a group, we might need to filter its children or hide the group entirely
+        // For simplicity here, let's assume we keep the structure but filter children if needed
+        // But the previous logic was simpler. Let's adjust.
+        const group = item as SidebarGroup;
+        // Filter children
+        const filteredChildren = group.children.filter(child => {
+           if (child.key === '/usuarios/organizacion') return false;
+           return true;
+        });
+        
+        // If no children left, remove group? Or just update it.
+        // But SidebarEntry is read-only effectively here.
+        // We'll reconstruct.
+        return true; 
+      }
       if (item.key === 'group-users') return false;
     }
     return true;
+  }).map(item => {
+      // Deep clone/modify for filtering children if needed
+       if (item.type === 'group' && isSupportAdmin && item.key === 'group-general') {
+           return {
+               ...item,
+               children: (item as SidebarGroup).children.filter(c => c.key !== '/usuarios/organizacion')
+           };
+       }
+       return item;
   });
 
 
