@@ -344,12 +344,13 @@ const ScopeFormPage: React.FC = () => {
               </Col>
               <Col span={12}>
                 <div>
-                  <Text style={{ display: 'block', marginBottom: 8 }}>Descripción</Text>
-                  <TextArea 
+                  <Text style={{ display: 'block', marginBottom: 8 }}>
+                    Descripción <span style={{ color: '#8c8c8c', fontSize: 12, fontWeight: 400 }}>(Recomendado)</span>
+                  </Text>
+                  <Input 
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Describe el propósito de esta regla de acceso..."
-                    rows={3}
                     showCount
                     maxLength={350}
                   />
