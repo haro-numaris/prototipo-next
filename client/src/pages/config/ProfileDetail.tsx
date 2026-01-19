@@ -127,6 +127,7 @@ const ProfileDetail: React.FC = () => {
 
       <div style={{ flex: 1, padding: '0 24px 24px 24px', overflowY: 'auto' }}>
         <Tabs 
+          className="module-tabs"
           items={[
             {
               key: 'general',

@@ -177,3 +177,35 @@
   font-size: 14px !important;
   line-height: 1 !important;
 }
+
+/* Module Tabs Styles */
+.module-tabs .ant-tabs-nav {
+  margin-bottom: 0 !important; /* Reduce gap below tabs */
+}
+
+.module-tabs .ant-tabs-nav::before {
+  border-bottom-color: #f0f0f0 !important;
+}
+
+.module-tabs .ant-tabs-tab {
+  padding: 12px 0 !important; /* Adjust padding */
+  margin: 0 32px 0 0 !important; /* Spacing between tabs */
+  font-size: 14px !important;
+  color: #595959 !important; /* Inactive color */
+  transition: all 0.2s !important;
+}
+
+.module-tabs .ant-tabs-tab:hover {
+  color: #1867FF !important;
+}
+
+.module-tabs .ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: #1867FF !important;
+  font-weight: 600 !important; /* Bold active tab */
+  text-shadow: none !important; /* Remove ant design default text shadow */
+}
+
+.module-tabs .ant-tabs-ink-bar {
+  background: #1867FF !important;
+  height: 2px !important;
+}
