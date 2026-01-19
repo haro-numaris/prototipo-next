@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Typography, Button, Table, Tag, Space, Avatar, Dropdown, message, Modal, Input } from 'antd';
-import { PlusOutlined, CheckCircleOutlined, StopOutlined, MoreOutlined, CopyOutlined, DeleteOutlined, SearchOutlined } from '@ant-design/icons';
+import { PlusOutlined, CheckCircleOutlined, StopOutlined, MoreOutlined, CopyOutlined, DeleteOutlined, SearchOutlined, SettingOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { useScopesStore } from '../../lib/scopesStore';
@@ -100,7 +100,7 @@ const VisibilityScope: React.FC = () => {
       )
     },
     {
-      title: '',
+      title: <SettingOutlined style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />,
       key: 'actions',
       width: 48,
       render: (_: any, record: any) => (

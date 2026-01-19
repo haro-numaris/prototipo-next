@@ -266,7 +266,7 @@ const UsersList: React.FC = () => {
       render: (date: string) => <span style={{ color: '#8c8c8c' }}>{new Date(date).toLocaleDateString()}</span>,
     },
     {
-      title: '',
+      title: <SettingOutlined style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />,
       key: 'actions',
       width: 48,
       fixed: 'right' as const,

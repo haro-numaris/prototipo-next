@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { 
   Table, Input, Dropdown, message, Modal, Select, Typography, Alert, Space
 } from 'antd';
-import { SearchOutlined, PlusOutlined, MoreOutlined, EditOutlined, CopyOutlined, StopOutlined, CheckCircleOutlined, DeleteOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
+import { SearchOutlined, PlusOutlined, MoreOutlined, EditOutlined, CopyOutlined, StopOutlined, CheckCircleOutlined, DeleteOutlined, ExclamationCircleOutlined, SettingOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useProfileStore, ProfileData } from '../../lib/profileStore';
 import { useUsersStore } from '../../lib/usersStore';
@@ -173,7 +173,7 @@ const ProfilesList: React.FC = () => {
       sorter: (a: ProfileData, b: ProfileData) => a.userCount - b.userCount,
     },
     {
-      title: '',
+      title: <SettingOutlined style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />,
       key: 'actions',
       width: 48,
       fixed: 'right' as const,
