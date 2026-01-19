@@ -73,6 +73,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Crear', value: 'create' },
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
+          { label: 'Ver consola de dispositivo', value: 'view_console' },
         ]
       },
       { 
