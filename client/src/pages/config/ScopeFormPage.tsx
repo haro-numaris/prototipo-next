@@ -260,7 +260,7 @@ const ScopeFormPage: React.FC = () => {
             ←
           </Button>
           <Title level={5} style={{ margin: 0 }}>
-            {isEditMode ? 'Editar regla de acceso' : 'Nueva regla de acceso'}
+            {isEditMode ? 'Editar control de acceso' : 'Nuevo control de acceso'}
           </Title>
         </div>
         <Space>
@@ -316,7 +316,7 @@ const ScopeFormPage: React.FC = () => {
             {/* Tipo de regla - Cards selector */}
             <div style={{ marginBottom: 0 }}>
               <Text style={{ display: 'block', marginBottom: 12 }}>
-                <span style={{ color: '#ff4d4f' }}>*</span> Tipo de regla
+                <span style={{ color: '#ff4d4f' }}>*</span> Tipo de control de acceso
               </Text>
               <Row gutter={16}>
                 <Col span={12}>

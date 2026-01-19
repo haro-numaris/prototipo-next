@@ -73,9 +73,9 @@ const ScopeDetail: React.FC = () => {
   const scope = MOCK_SCOPES.find(s => s.id === id) || MOCK_SCOPES[0];
 
   const moreItems: MenuProps['items'] = [
-    { key: 'duplicate', label: 'Duplicar regla' },
+    { key: 'duplicate', label: 'Duplicar control' },
     { key: 'delete', label: 'Eliminar', danger: true, icon: <DeleteOutlined />, onClick: () => {
-      message.success('Regla eliminada');
+      message.success('Control eliminado');
       navigate('/usuarios/alcance');
     } },
   ];
@@ -116,7 +116,7 @@ const ScopeDetail: React.FC = () => {
                             </Paragraph>
                           </ConfigSection>
                           <ConfigSection>
-                            <FormLabel label="Tipo" style={{ marginBottom: 4 }} />
+                            <FormLabel label="Tipo de control de acceso" style={{ marginBottom: 4 }} />
                             <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
                               {scope.strategy === 'inclusion' ? (
                                 <CheckCircleOutlined style={{ color: '#52c41a' }} />

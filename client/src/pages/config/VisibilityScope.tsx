@@ -61,7 +61,7 @@ const VisibilityScope: React.FC = () => {
       render: (text: string) => <Text type="secondary" style={{ fontSize: 13 }}>{text}</Text>
     },
     {
-      title: 'Tipo',
+      title: 'Tipo de control de acceso',
       dataIndex: 'strategy',
       key: 'strategy',
       filters: [
@@ -111,11 +111,11 @@ const VisibilityScope: React.FC = () => {
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-          <Title level={4} style={{ margin: 0 }}>Reglas de acceso</Title>
+          <Title level={4} style={{ margin: 0 }}>Control de acceso</Title>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
             <Input 
               prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
-              placeholder="Buscar reglas..." 
+              placeholder="Buscar controles de acceso..." 
               allowClear
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
@@ -126,7 +126,7 @@ const VisibilityScope: React.FC = () => {
               icon={<PlusOutlined />} 
               onClick={() => navigate('/usuarios/alcance/new')}
             >
-              Nueva regla
+              Nuevo control
             </Button>
           </div>
         </div>
