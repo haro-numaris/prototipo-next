@@ -166,6 +166,7 @@
   border-color: #d9d9d9 !important;
   background-color: #fff !important;
   transition: all 0.2s !important;
+  line-height: 1 !important;
 }
 
 .module-icon-button:hover {
@@ -176,6 +177,17 @@
 .module-icon-button .anticon {
   font-size: 14px !important;
   line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Specific fix for SVG alignment inside icon */
+.module-icon-button .anticon svg {
+  margin: 0 auto !important;
+  display: block !important;
 }
 
 /* Module Tabs Styles */
