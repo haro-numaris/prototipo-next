@@ -204,7 +204,7 @@ const UserInvite: React.FC = () => {
               onClick={() => setScopeMode(scopeMode === 'custom' ? 'full' : 'custom')}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span>Acceso controlado</span>
+                <span>Limitar acceso</span>
               </div>
               <Switch  
                 checked={scopeMode === 'custom'} 
