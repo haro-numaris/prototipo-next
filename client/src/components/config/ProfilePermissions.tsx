@@ -7,7 +7,7 @@ import {
   EditOutlined, DeleteOutlined, DownloadOutlined, SaveOutlined,
   CopyOutlined, ShareAltOutlined, SwapOutlined, ArrowUpOutlined,
   UserAddOutlined, UploadOutlined, PlayCircleOutlined, StopOutlined,
-  HistoryOutlined, TeamOutlined, UserOutlined
+  HistoryOutlined, TeamOutlined, UserOutlined, SendOutlined
 } from '@ant-design/icons';
 import { ConfigSection, FormHelperText } from '../common/ConfigComponents';
 import { useAuth } from '../../lib/authContext';
@@ -212,6 +212,28 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
       },
     ]
   },
+  {
+    key: 'device_console',
+    title: 'Permisos de consola de dispositivo',
+    subtitle: 'Acciones dentro de la consola',
+    modules: [
+      {
+        key: 'device_activity',
+        label: 'Actividad',
+        actions: [
+          { label: 'Leer', value: 'read' },
+        ]
+      },
+      {
+        key: 'device_commands',
+        label: 'Comandos',
+        actions: [
+          { label: 'Leer', value: 'read' },
+          { label: 'Enviar comandos', value: 'send_command' },
+        ]
+      }
+    ]
+  },
 ];
 
 export function getGrantedText(module: ModuleDefinition, custom?: { [key: string]: boolean }): string {
@@ -264,6 +286,7 @@ const getActionIcon = (value: string) => {
   if (value.includes('execute')) return <PlayCircleOutlined />;
   if (value.includes('cancel')) return <StopOutlined />;
   if (value.includes('history')) return <HistoryOutlined />;
+  if (value.includes('send')) return <SendOutlined />;
   return <CheckOutlined />;
 };
 
