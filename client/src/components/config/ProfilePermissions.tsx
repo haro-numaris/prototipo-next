@@ -188,7 +188,6 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Crear', value: 'create' },
           { label: 'Editar Propias', value: 'edit_own' },
           { label: 'Eliminar Propias', value: 'delete_own' },
-          { label: 'Editar Cualquiera', value: 'edit_any' },
           { label: 'Eliminar Cualquiera', value: 'delete_any' },
         ]
       },
