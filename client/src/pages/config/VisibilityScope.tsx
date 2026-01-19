@@ -71,8 +71,34 @@ const VisibilityScope: React.FC = () => {
       onFilter: (value: any, record: any) => record.strategy === value,
       render: (strategy: string) => (
         strategy === 'inclusion' 
-          ? <Tag icon={<CheckCircleOutlined />} style={{ color: '#595959', background: '#f5f5f5', borderColor: '#d9d9d9' }}>Acceso permitido</Tag>
-          : <Tag icon={<StopOutlined />} color="error">Acceso restringido</Tag>
+          ? <span style={{ 
+              display: 'inline-block',
+              padding: '2px 10px',
+              borderRadius: 12,
+              backgroundColor: '#f6ffed',
+              color: '#52c41a',
+              fontSize: 12,
+              fontWeight: 500,
+              lineHeight: '20px',
+              border: '1px solid #b7eb8f'
+            }}>
+              <CheckCircleOutlined style={{ marginRight: 6 }} />
+              Acceso permitido
+            </span>
+          : <span style={{ 
+              display: 'inline-block',
+              padding: '2px 10px',
+              borderRadius: 12,
+              backgroundColor: '#fff1f0',
+              color: '#ff4d4f',
+              fontSize: 12,
+              fontWeight: 500,
+              lineHeight: '20px',
+              border: '1px solid #ffa39e'
+            }}>
+              <StopOutlined style={{ marginRight: 6 }} />
+              Acceso restringido
+            </span>
       )
     },
     {
