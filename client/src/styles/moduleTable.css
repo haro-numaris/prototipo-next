@@ -56,7 +56,7 @@
 
 .module-table .ant-table-column-sorter-up.active,
 .module-table .ant-table-column-sorter-down.active {
-  color: #1890ff; /* Blue for active sort */
+  color: #1867FF; /* Blue for active sort */
 }
 
 /* Filter Icon Styling */
@@ -65,7 +65,7 @@
 }
 
 .module-table .ant-table-filter-trigger.active {
-  color: #1890ff;
+  color: #1867FF;
 }
 
 /* Remove default vertical dividers in header if preferred, or keep them subtle */
@@ -128,7 +128,7 @@
 
 /* Links in table */
 .module-table a {
-  color: #1890ff !important;
+  color: #1867FF !important;
   font-weight: 500 !important;
 }
 
