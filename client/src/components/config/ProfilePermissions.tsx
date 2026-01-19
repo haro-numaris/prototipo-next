@@ -224,15 +224,6 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Eliminar', value: 'delete' },
         ]
       },
-      { 
-        key: 'commands_exec', 
-        label: 'Comandos (Ejecución)',
-        actions: [
-          { label: 'Ejecutar', value: 'execute' },
-          { label: 'Cancelar', value: 'cancel' },
-          { label: 'Ver Historial', value: 'view_history' },
-        ]
-      },
     ]
   },
 ];
