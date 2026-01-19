@@ -305,7 +305,24 @@ const UserDetail: React.FC = () => {
             <Card 
               title="Control de acceso" 
               bordered 
-              extra={<Button type="link" onClick={openScopeModal} style={{ paddingRight: 0 }}>Editar acceso</Button>}
+              extra={
+                <Button 
+                  icon={<EditOutlined />} 
+                  onClick={openScopeModal} 
+                  style={{ 
+                    borderRadius: 4,
+                    borderColor: '#1867FF',
+                    color: '#1867FF',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    height: 32,
+                    padding: '0 12px'
+                  }}
+                >
+                  Editar acceso
+                </Button>
+              }
               style={{ height: '100%', borderColor: '#f0f0f0', boxShadow: 'none' }}
               headStyle={{ borderBottom: 'none', marginBottom: 0, paddingBottom: 0 }}
               bodyStyle={{ paddingTop: 0 }}
