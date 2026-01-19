@@ -807,12 +807,17 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
                             marginBottom: 16,
                             width: '100%',
                             display: 'flex',
-                            alignItems: 'center'
+                            alignItems: 'center',
+                            gap: 8
                         }}>
-                            <InfoCircleOutlined style={{ color: '#faad14', marginRight: 8, fontSize: 14 }} />
-                            <Text style={{ fontSize: 12, color: '#262626' }}>
-                                Este módulo está relacionado con Unidades, Zonas y Eventos. Es necesario tener activo al menos uno de estos módulos para usarlo.
-                            </Text>
+                            <div style={{ display: 'flex', alignItems: 'center', height: '100%' }}>
+                                <InfoCircleOutlined style={{ color: '#faad14', fontSize: 14 }} />
+                            </div>
+                            <div style={{ flex: 1, display: 'flex', alignItems: 'center' }}>
+                                <Text style={{ fontSize: 12, color: '#262626', lineHeight: '1.2', margin: 0 }}>
+                                    Este módulo está relacionado con Unidades, Zonas y Eventos. Es necesario tener activo al menos uno de estos módulos para usarlo.
+                                </Text>
+                            </div>
                         </div>
                      );
                  }
