@@ -79,8 +79,7 @@ const VisibilityScope: React.FC = () => {
               color: '#52c41a',
               fontSize: 12,
               fontWeight: 500,
-              lineHeight: '20px',
-              border: '1px solid #b7eb8f'
+              lineHeight: '20px'
             }}>
               <CheckCircleOutlined style={{ marginRight: 6 }} />
               Acceso permitido
@@ -93,8 +92,7 @@ const VisibilityScope: React.FC = () => {
               color: '#ff4d4f',
               fontSize: 12,
               fontWeight: 500,
-              lineHeight: '20px',
-              border: '1px solid #ffa39e'
+              lineHeight: '20px'
             }}>
               <StopOutlined style={{ marginRight: 6 }} />
               Acceso restringido
