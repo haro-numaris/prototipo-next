@@ -21,6 +21,7 @@ import { INITIAL_DATA, User } from '../../lib/mockData';
 import { useUsersStore } from '../../lib/usersStore';
 import { useAuth, PERSONAS } from '../../lib/authContext';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
+import { TableConfigIcon } from '../../components/common/CustomIcons';
 
 const { Option } = Select;
 const { Text } = Typography;
@@ -266,7 +267,7 @@ const UsersList: React.FC = () => {
       render: (date: string) => <span style={{ color: '#8c8c8c' }}>{new Date(date).toLocaleDateString()}</span>,
     },
     {
-      title: <SettingOutlined style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />,
+      title: <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />,
       key: 'actions',
       width: 48,
       fixed: 'right' as const,

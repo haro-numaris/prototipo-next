@@ -4,6 +4,7 @@ import { PlusOutlined, CheckCircleOutlined, StopOutlined, MoreOutlined, CopyOutl
 import { useNavigate } from 'react-router-dom';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { useScopesStore } from '../../lib/scopesStore';
+import { TableConfigIcon } from '../../components/common/CustomIcons';
 
 const { Text, Title } = Typography;
 
@@ -100,7 +101,7 @@ const VisibilityScope: React.FC = () => {
       )
     },
     {
-      title: <SettingOutlined style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />,
+      title: <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />,
       key: 'actions',
       width: 48,
       render: (_: any, record: any) => (

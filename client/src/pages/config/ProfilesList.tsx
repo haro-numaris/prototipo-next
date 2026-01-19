@@ -8,6 +8,7 @@ import { useProfileStore, ProfileData } from '../../lib/profileStore';
 import { useUsersStore } from '../../lib/usersStore';
 import { useAuth } from '../../lib/authContext';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
+import { TableConfigIcon } from '../../components/common/CustomIcons';
 
 const { Text } = Typography;
 const { Option } = Select;
@@ -173,7 +174,7 @@ const ProfilesList: React.FC = () => {
       sorter: (a: ProfileData, b: ProfileData) => a.userCount - b.userCount,
     },
     {
-      title: <SettingOutlined style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />,
+      title: <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />,
       key: 'actions',
       width: 48,
       fixed: 'right' as const,
