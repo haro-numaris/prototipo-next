@@ -796,14 +796,14 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
   );
 };
 
-export function generateDefaultPermissions(level: 'admin' | 'config' | 'operator' | 'auditor' | 'empty'): { [key: string]: ModulePermission } {
+export function generateDefaultPermissions(level: 'admin' | 'config' | 'operator' | 'auditor' | 'empty' | 'owner'): { [key: string]: ModulePermission } {
   const perms: { [key: string]: ModulePermission } = {};
   
   PERMISSION_SECTIONS.forEach(section => {
     section.modules.forEach(mod => {
       let perm: ModulePermission;
       
-      if (level === 'admin') {
+      if (level === 'admin' || level === 'owner') {
         const custom = getDefaultCustom('full', mod);
         perm = {
           moduleKey: mod.key,

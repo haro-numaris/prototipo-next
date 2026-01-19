@@ -53,6 +53,16 @@ export const ORGANIZATION = {
 
 const SYSTEM_PROFILES: Profile[] = [
   {
+    id: 'sys-owner',
+    name: 'Owner',
+    description: 'Dueño de la cuenta. Acceso total e irrestricto.',
+    type: 'system',
+    status: 'active',
+    userCount: 1,
+    permissions: [],
+    createdAt: '2023-01-01T00:00:00Z',
+  },
+  {
     id: 'sys-admin',
     name: 'Administrador',
     description: 'Control total sobre usuarios, activos y configuración de la cuenta. Acceso global automático.',
@@ -119,7 +129,8 @@ const MOCK_USERS: User[] = USER_NAMES.map((name, i) => {
   
   let profileId = 'sys-operator'; // Default
   // María González (index 1) is the Owner (isOwner flag, not a separate profile)
-  if (i < 5) profileId = 'sys-admin';
+  if (i === 3) profileId = 'sys-owner';
+  else if (i < 5) profileId = 'sys-admin';
   else if (i < 13) profileId = 'sys-config';
   else if (i < 28) profileId = 'sys-operator';
   else profileId = 'sys-auditor';
@@ -140,7 +151,7 @@ const MOCK_USERS: User[] = USER_NAMES.map((name, i) => {
     lastAccess: new Date(Date.now() - Math.random() * 10000000000).toISOString(),
     visibilityScope: i % 3 === 0 ? 'restricted' : 'full',
     tags: i % 3 === 0 ? ['Zona Norte', 'Flota Premium'].slice(0, Math.floor(Math.random() * 2) + 1) : [],
-    isOwner: i === 1, // Set second user (active admin) as owner instead of first (inactive)
+    isOwner: i === 3, // Ana Lopez is Owner
     avatar: avatar,
   };
 });

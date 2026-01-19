@@ -37,6 +37,7 @@ const ProfileDetail: React.FC = () => {
       return profile.permissions;
     }
     switch (profile.id) {
+      case 'sys-owner': return generateDefaultPermissions('owner');
       case 'sys-admin': return generateDefaultPermissions('admin');
       case 'sys-config': return generateDefaultPermissions('config');
       case 'sys-operator': return generateDefaultPermissions('operator');
