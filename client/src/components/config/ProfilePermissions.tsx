@@ -7,7 +7,7 @@ import {
   EditOutlined, DeleteOutlined, DownloadOutlined, SaveOutlined,
   CopyOutlined, ShareAltOutlined, SwapOutlined, ArrowUpOutlined,
   UserAddOutlined, UploadOutlined, PlayCircleOutlined, StopOutlined,
-  HistoryOutlined, TeamOutlined, UserOutlined, SendOutlined
+  HistoryOutlined, TeamOutlined, UserOutlined, SendOutlined, InfoCircleOutlined
 } from '@ant-design/icons';
 import { ConfigSection, FormHelperText } from '../common/ConfigComponents';
 import { useAuth } from '../../lib/authContext';
@@ -788,15 +788,48 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
                 granted: [],
                 custom: {}
               };
+
+              let warningElement = null;
+              if (mod.key === 'monitoring' && !readOnly) {
+                 const isMonitoringEnabled = perm.enabled;
+                 const isUnitsEnabled = permissions['units']?.enabled;
+                 const isZonesEnabled = permissions['zones']?.enabled;
+                 const isEventsEnabled = permissions['events']?.enabled;
+
+                 if (isMonitoringEnabled && !isUnitsEnabled && !isZonesEnabled && !isEventsEnabled) {
+                     warningElement = (
+                        <div style={{ 
+                            padding: '8px 12px', 
+                            background: '#fffbe6', 
+                            border: '1px solid #ffe58f', 
+                            borderRadius: 6, 
+                            marginTop: 0,
+                            marginBottom: 12,
+                            marginLeft: 40,
+                            marginRight: 40,
+                            display: 'flex',
+                            alignItems: 'center'
+                        }}>
+                            <InfoCircleOutlined style={{ color: '#faad14', marginRight: 8, fontSize: 14 }} />
+                            <Text style={{ fontSize: 12, color: '#faad14' }}>
+                                Este módulo está relacionado con Unidades, Zonas y Eventos. Es necesario tener activo al menos uno de estos módulos para usarlo.
+                            </Text>
+                        </div>
+                     );
+                 }
+              }
+
               return (
-                <PermissionModuleRow
-                  key={mod.key}
-                  module={mod}
-                  permission={perm}
-                  onChange={(p) => handlePermissionChange(mod.key, p)}
-                  readOnly={readOnly}
-                  isLast={index === section.modules.length - 1}
-                />
+                <React.Fragment key={mod.key}>
+                  <PermissionModuleRow
+                    module={mod}
+                    permission={perm}
+                    onChange={(p) => handlePermissionChange(mod.key, p)}
+                    readOnly={readOnly}
+                    isLast={index === section.modules.length - 1 && !warningElement}
+                  />
+                  {warningElement}
+                </React.Fragment>
               );
             })}
           </div>
