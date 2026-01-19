@@ -47,7 +47,7 @@ function App() {
           },
           Menu: {
             itemSelectedBg: '#e6f7ff',
-            itemSelectedColor: '#1890ff',
+            itemSelectedColor: '#1867FF',
           },
           Table: {
             headerBg: '#fafafa',

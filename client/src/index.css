@@ -153,7 +153,15 @@ a:hover {
 }
 
 /* Ant Design Tab Hover */
-.ant-tabs-tab:hover {
+.ant-tabs-tab:hover,
+.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: #1867FF !important;
+}
+
+/* Ant Design Menu Selected Item */
+.ant-menu-item-selected, 
+.ant-menu-item-selected a,
+.ant-menu-item-selected span {
   color: #1867FF !important;
 }
 
