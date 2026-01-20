@@ -5,7 +5,7 @@ import {
 } from 'antd';
 import { 
   PlusOutlined, DeleteOutlined, InfoCircleOutlined, 
-  CheckCircleOutlined, StopOutlined, EyeOutlined, SaveOutlined, SearchOutlined
+  CheckCircleOutlined, StopOutlined, EyeOutlined, SaveOutlined, SearchOutlined, CloseOutlined
 } from '@ant-design/icons';
 import { INITIAL_DATA, MODULES } from '../../lib/mockData';
 import type { TransferDirection } from 'antd/es/transfer';
@@ -284,17 +284,9 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     key={mod.id} 
                     size="small" 
                     style={{ background: '#f9f9f9', borderColor: '#d9d9d9' }}
-                    extra={state.modules.length > 1 && (
-                        <Button 
-                            type="text" 
-                            danger 
-                            icon={<DeleteOutlined />} 
-                            onClick={() => handleRemoveModule(mod.id)} 
-                        />
-                    )}
                 >
                     <Row gutter={[16, 16]}>
-                        <Col span={8}>
+                        <Col span={7}>
                             <Text style={{ fontSize: 12, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
                                 Módulo al que aplica el límite
                             </Text>
@@ -350,6 +342,17 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                 />
                             </div>
                         </Col>
+                        
+                        {state.modules.length > 1 && (
+                            <Col span={1} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 22 }}>
+                                <Button 
+                                    type="text" 
+                                    danger 
+                                    icon={<CloseOutlined />} 
+                                    onClick={() => handleRemoveModule(mod.id)} 
+                                />
+                            </Col>
+                        )}
                     </Row>
                 </Card>
             ))}
