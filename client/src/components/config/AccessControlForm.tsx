@@ -514,159 +514,6 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
     </div>
   );
 
-  const renderPreview = () => {
-    let previewModules: AccessModuleConfig[] = [];
-
-    if (state.mode === 'custom') {
-        previewModules = state.modules;
-    } else {
-        // In rules mode, we need to construct a preview from selected rules
-        // For simplicity, we'll map the selected rules' tags to a generic 'units' module
-        // or just show the tags.
-        const ruleIds = state.limitType === 'allow' ? state.selectedRuleIds : state.selectedRestrictionRuleIds;
-        const selectedScopes = INITIAL_DATA.scopes.filter(s => ruleIds.includes(s.id));
-
-        if (selectedScopes.length > 0) {
-            // Aggregate tags and records by moduleKey from selected scopes
-            const moduleMap = new Map<string, { tags: Set<string>, records: Set<string> }>();
-
-            selectedScopes.forEach(scope => {
-                // @ts-ignore - 'modules' property exists in updated mockData but TS interface might need update
-                const scopeModules = scope.modules || [];
-                
-                scopeModules.forEach((m: any) => {
-                    if (!m.moduleKey) return;
-                    
-                    if (!moduleMap.has(m.moduleKey)) {
-                        moduleMap.set(m.moduleKey, { tags: new Set(), records: new Set() });
-                    }
-                    
-                    const entry = moduleMap.get(m.moduleKey)!;
-                    if (m.tags) m.tags.forEach((t: string) => entry.tags.add(t));
-                    if (m.records) m.records.forEach((r: string) => entry.records.add(r));
-                });
-
-                // Fallback for scopes without explicit modules (legacy compatibility)
-                if (scopeModules.length === 0 && scope.tags && scope.tags.length > 0) {
-                    const fallbackKey = 'units'; // Default fallback
-                    if (!moduleMap.has(fallbackKey)) {
-                        moduleMap.set(fallbackKey, { tags: new Set(), records: new Set() });
-                    }
-                    const entry = moduleMap.get(fallbackKey)!;
-                    scope.tags.forEach(t => entry.tags.add(t));
-                }
-            });
-
-            // Convert map to previewModules
-            previewModules = Array.from(moduleMap.entries()).map(([key, data]) => ({
-                id: `preview-${key}`,
-                moduleKey: key,
-                tags: Array.from(data.tags),
-                records: Array.from(data.records)
-            }));
-        }
-    }
-
-    const hasConfig = previewModules.some(m => m.moduleKey && (m.tags.length > 0 || m.records.length > 0));
-    
-    if (!hasConfig && state.mode === 'custom') return null;
-    if (!hasConfig && state.mode === 'rules') return null;
-
-    return (
-        <div style={{ marginTop: 24, borderTop: '1px solid #f0f0f0', paddingTop: 24 }}>
-            <Title level={5} style={{ fontSize: 14 }}>Resumen de acceso</Title>
-            
-            <div style={{ background: '#fff', border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
-                <div style={{ padding: '12px 16px', background: '#fafafa', borderBottom: '1px solid #f0f0f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                     <Space align="start">
-                        {state.limitType === 'allow' ? (
-                             <ExclamationCircleOutlined style={{ color: '#faad14', marginTop: 4 }} />
-                        ) : (
-                             <StopOutlined style={{ color: '#ff4d4f', marginTop: 4 }} />
-                        )}
-                        <Text strong>
-                            {state.limitType === 'allow' 
-                                ? 'Acceso limitado; El usuario solo podrá ver los siguientes registros en los módulos especificados.' 
-                                : 'Acceso restringido; El usuario no podrá ver los siguientes registros.'}
-                        </Text>
-                     </Space>
-                </div>
-                
-                <div style={{ padding: '16px' }}>
-                    {previewModules.map((mod, idx) => {
-                        if (!mod.moduleKey) return null;
-                        const moduleName = MODULES.find(m => m.key === mod.moduleKey)?.label || mod.moduleKey;
-                        const hasTags = mod.tags.length > 0;
-                        const hasRecords = mod.records.length > 0;
-                        
-                        if (!hasTags && !hasRecords) return null;
-
-                        return (
-                            <div key={mod.id} style={{ marginBottom: idx < previewModules.length - 1 ? 16 : 0 }}>
-                                <Text strong style={{ fontSize: 13, marginBottom: 8, display: 'block' }}>{moduleName}</Text>
-                                <Space direction="vertical" style={{ width: '100%' }} size={4}>
-                                    {hasTags && (
-                                        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-                                            <Text type="secondary" style={{ minWidth: 70, fontSize: 12 }}>Etiquetas:</Text>
-                                            <Space wrap size={[4, 4]}>
-                                                {mod.tags.map(t => <Tag key={t} style={{ margin: 0 }}>{t}</Tag>)}
-                                            </Space>
-                                        </div>
-                                    )}
-                                    {hasRecords && (
-                                        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-                                            <Text type="secondary" style={{ minWidth: 70, fontSize: 12 }}>Registros:</Text>
-                                             <Space wrap size={[4, 4]}>
-                                                {mod.records.map(rId => {
-                                                    const rName = MOCK_RECORDS.find(rec => rec.key === rId)?.title || rId;
-                                                    return <Tag key={rId} style={{ margin: 0 }}>{rName}</Tag>;
-                                                })}
-                                            </Space>
-                                        </div>
-                                    )}
-                                </Space>
-                            </div>
-                        );
-                    })}
-                </div>
-            </div>
-
-             {/* 6. Guardar como regla de acceso - Only show in custom mode */}
-             {state.mode === 'custom' && (
-             <div style={{ marginTop: 16 }}>
-                <Checkbox 
-                    checked={state.saveAsRule} 
-                    onChange={e => updateState({ saveAsRule: e.target.checked })}
-                >
-                    Guardar como regla de acceso para reutilizarla con otros usuarios
-                </Checkbox>
-                
-                {state.saveAsRule && (
-                    <div style={{ marginTop: 12, paddingLeft: 24 }}>
-                        <Row gutter={16}>
-                            <Col span={12}>
-                                <Input 
-                                    placeholder="Nombre de la regla" 
-                                    value={state.newRuleName}
-                                    onChange={e => updateState({ newRuleName: e.target.value })}
-                                />
-                            </Col>
-                            <Col span={12}>
-                                <Input 
-                                    placeholder="Descripción (Recomendado)" 
-                                    value={state.newRuleDescription}
-                                    onChange={e => updateState({ newRuleDescription: e.target.value })}
-                                />
-                            </Col>
-                        </Row>
-                    </div>
-                )}
-             </div>
-             )}
-        </div>
-    );
-  };
-
   return (
     <div>
        {/* 2. Activar “Limitar acceso” */}
@@ -791,7 +638,38 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                  renderCustomLimitFlow()
              )}
 
-             {state.mode === 'custom' || state.mode === 'rules' ? renderPreview() : null}
+             {/* 6. Guardar como regla de acceso - Only show in custom mode */}
+             {state.mode === 'custom' && (
+             <div style={{ marginTop: 16 }}>
+                <Checkbox 
+                    checked={state.saveAsRule} 
+                    onChange={e => updateState({ saveAsRule: e.target.checked })}
+                >
+                    Guardar como regla de acceso para reutilizarla con otros usuarios
+                </Checkbox>
+                
+                {state.saveAsRule && (
+                    <div style={{ marginTop: 12, paddingLeft: 24 }}>
+                        <Row gutter={16}>
+                            <Col span={12}>
+                                <Input 
+                                    placeholder="Nombre de la regla" 
+                                    value={state.newRuleName}
+                                    onChange={e => updateState({ newRuleName: e.target.value })}
+                                />
+                            </Col>
+                            <Col span={12}>
+                                <Input 
+                                    placeholder="Descripción (Recomendado)" 
+                                    value={state.newRuleDescription}
+                                    onChange={e => updateState({ newRuleDescription: e.target.value })}
+                                />
+                            </Col>
+                        </Row>
+                    </div>
+                )}
+             </div>
+             )}
            </>
        )}
     </div>
