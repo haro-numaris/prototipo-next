@@ -279,7 +279,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, height: '100%' }}>
                 <CheckCircleOutlined style={{ fontSize: 20, color: '#52c41a' }} />
-                <Text strong style={{ display: 'block', lineHeight: 1.2 }}>Permitir acceso a los registros seleccionados</Text>
+                <Text strong style={{ display: 'block', lineHeight: 1.2 }}>Limitar acceso a "Ver solo registros seleccionados"</Text>
               </div>
             </Card>
           </Col>
