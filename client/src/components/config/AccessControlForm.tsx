@@ -292,6 +292,39 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
     setSelectedKeys([...sourceSelectedKeys, ...targetSelectedKeys]);
   };
 
+  const getModuleConfig = (moduleKey: string) => {
+    return state.modules.find(m => m.moduleKey === moduleKey) || { 
+      id: moduleKey, 
+      moduleKey, 
+      tags: [], 
+      records: [] 
+    };
+  };
+
+  const handleUpdateModuleConfig = (moduleKey: string, updates: Partial<AccessModuleConfig>) => {
+    const existingIndex = state.modules.findIndex(m => m.moduleKey === moduleKey);
+    let newModules = [...state.modules];
+
+    if (existingIndex >= 0) {
+      newModules[existingIndex] = { ...newModules[existingIndex], ...updates };
+    } else {
+      newModules.push({ 
+        id: moduleKey, 
+        moduleKey, 
+        tags: [], 
+        records: [], 
+        ...updates 
+      });
+    }
+
+    // Clean up empty configs if we want to save space, but for UI stability it's fine to keep them
+    // or we can filter them out only on submit.
+    // However, the `getModuleConfig` relies on finding them or returning default.
+    // If we update state, it will be reflected.
+
+    updateState({ modules: newModules });
+  };
+
   const renderCustomLimitFlow = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, marginTop: 0 }}>
       {/* 4.2 Límite por módulo */}
@@ -302,101 +335,80 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ background: '#fff', border: '1px solid #d9d9d9', borderRadius: 8 }}>
-                {state.modules.map((mod, index) => (
-                    <React.Fragment key={mod.id}>
-                        {index > 0 && <Divider style={{ margin: 0 }} />}
-                        <div style={{ padding: 16 }}>
-                            <Row gutter={[16, 16]}>
-                                <Col span={7}>
-                                    <Text style={{ fontSize: 14, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
-                                        Módulo al que aplica el límite
-                                    </Text>
-                                    <Select
-                                        placeholder="Seleccionar módulo"
-                                        style={{ width: '100%' }}
-                                        size="large"
-                                        value={mod.moduleKey}
-                                        onChange={(val) => updateModule(mod.id, { moduleKey: val })}
-                                    >
-                                        {MODULES.map(m => (
-                                            <Option key={m.key} value={m.key}>{m.label}</Option>
-                                        ))}
-                                    </Select>
-                                </Col>
-                                
-                                <Col span={8}>
-                                     <Text style={{ fontSize: 14, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
-                                        Limitar por etiquetas
-                                    </Text>
-                                    <TagSelector
-                                        value={mod.tags}
-                                        onChange={(val) => updateModule(mod.id, { tags: val })}
-                                        options={INITIAL_DATA.tags}
-                                        disabled={!mod.moduleKey}
-                                    />
-                                </Col>
-                                
-                                <Col span={8}>
-                                     <Text style={{ fontSize: 14, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
-                                        Limitar a registros específicos
-                                    </Text>
-                                    <div 
-                                        onClick={() => mod.moduleKey && openRecordModal(mod.id, mod.records)}
-                                        style={{ cursor: mod.moduleKey ? 'pointer' : 'not-allowed' }}
-                                    >
-                                        <Select
-                                            mode="multiple"
-                                            placeholder="Buscar registros..."
-                                            style={{ width: '100%', pointerEvents: 'none' }}
-                                            disabled={!mod.moduleKey}
-                                            value={mod.records}
-                                            size="large"
-                                            open={false}
-                                            options={MOCK_RECORDS.map(r => ({ label: r.title, value: r.key }))}
-                                            tagRender={(props) => (
-                                                <Tag 
-                                                    color="blue" 
-                                                    closable={false}
-                                                    style={{ marginRight: 3 }}
-                                                >
-                                                    {props.label}
-                                                </Tag>
-                                            )}
+                {MODULES.map((moduleDef, index) => {
+                    const modConfig = getModuleConfig(moduleDef.key);
+                    return (
+                        <React.Fragment key={moduleDef.key}>
+                            {index > 0 && <Divider style={{ margin: 0 }} />}
+                            <div style={{ padding: 16 }}>
+                                <Row gutter={[16, 16]}>
+                                    <Col span={8}>
+                                        <Text style={{ fontSize: 14, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
+                                            {moduleDef.label}
+                                        </Text>
+                                        <Text type="secondary" style={{ fontSize: 12 }}>
+                                            Configurar acceso a {moduleDef.label.toLowerCase()}
+                                        </Text>
+                                    </Col>
+                                    
+                                    <Col span={8}>
+                                         <Text style={{ fontSize: 14, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
+                                            Limitar por etiquetas
+                                        </Text>
+                                        <TagSelector
+                                            value={modConfig.tags}
+                                            onChange={(val) => handleUpdateModuleConfig(moduleDef.key, { tags: val })}
+                                            options={INITIAL_DATA.tags}
+                                            disabled={false}
                                         />
-                                    </div>
-                                </Col>
-                                
-                                <Col span={1} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 26 }}>
-                                    <Button 
-                                        type="text" 
-                                        danger={state.modules.length > 1}
-                                        disabled={state.modules.length <= 1}
-                                        icon={<CloseOutlined />} 
-                                        onClick={() => state.modules.length > 1 && handleRemoveModule(mod.id)} 
-                                    />
-                                </Col>
-                            </Row>
-                        </div>
-                    </React.Fragment>
-                ))}
+                                    </Col>
+                                    
+                                    <Col span={8}>
+                                         <Text style={{ fontSize: 14, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
+                                            Limitar a registros específicos
+                                        </Text>
+                                        <div 
+                                            onClick={() => openRecordModal(moduleDef.key, modConfig.records)}
+                                            style={{ cursor: 'pointer' }}
+                                        >
+                                            <Select
+                                                mode="multiple"
+                                                placeholder="Buscar registros..."
+                                                style={{ width: '100%', pointerEvents: 'none' }}
+                                                value={modConfig.records}
+                                                size="large"
+                                                open={false}
+                                                options={MOCK_RECORDS.map(r => ({ label: r.title, value: r.key }))}
+                                                tagRender={(props) => (
+                                                    <Tag 
+                                                        color="blue" 
+                                                        closable={false}
+                                                        style={{ marginRight: 3 }}
+                                                    >
+                                                        {props.label}
+                                                    </Tag>
+                                                )}
+                                            />
+                                        </div>
+                                    </Col>
+                                </Row>
+                            </div>
+                        </React.Fragment>
+                    );
+                })}
             </div>
-            
-            <Button 
-                type="dashed" 
-                onClick={handleAddModule} 
-                icon={<PlusOutlined />}
-                block
-                style={{ borderColor: '#1867FF', color: '#1867FF', background: '#e6f7ff' }}
-            >
-                Agregar otro módulo
-            </Button>
         </div>
       </div>
 
       <Modal
         title="Seleccionar registros"
         open={modalVisible}
-        onOk={handleModalOk}
+        onOk={() => {
+            if (currentModuleId) {
+              handleUpdateModuleConfig(currentModuleId, { records: targetKeys });
+            }
+            setModalVisible(false);
+        }}
         onCancel={handleModalCancel}
         width={800}
         okText="Continuar"
