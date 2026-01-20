@@ -456,14 +456,16 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
             
             <div style={{ background: '#fff', border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
                 <div style={{ padding: '12px 16px', background: '#fafafa', borderBottom: '1px solid #f0f0f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                     <Space>
+                     <Space align="start">
                         {state.limitType === 'allow' ? (
-                             <CheckCircleOutlined style={{ color: '#52c41a' }} />
+                             <ExclamationCircleOutlined style={{ color: '#faad14', marginTop: 4 }} />
                         ) : (
-                             <StopOutlined style={{ color: '#ff4d4f' }} />
+                             <StopOutlined style={{ color: '#ff4d4f', marginTop: 4 }} />
                         )}
                         <Text strong>
-                            {state.limitType === 'allow' ? 'Permitir acceso solo a:' : 'Restringir acceso a:'}
+                            {state.limitType === 'allow' 
+                                ? 'Acceso limitado; El usuario solo podrá ver los siguientes registros en los módulos especificados.' 
+                                : 'Acceso restringido; El usuario no podrá ver los siguientes registros.'}
                         </Text>
                      </Space>
                 </div>
