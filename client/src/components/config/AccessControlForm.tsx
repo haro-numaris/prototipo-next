@@ -140,7 +140,7 @@ const TagSelector: React.FC<{
         <div style={{ 
             border: '1px solid #d9d9d9', 
             borderRadius: 6, 
-            padding: '3px 11px', 
+            padding: '4px 11px', 
             minHeight: 32,
             cursor: disabled ? 'not-allowed' : 'pointer',
             background: disabled ? '#f5f5f5' : '#fff',
@@ -152,7 +152,7 @@ const TagSelector: React.FC<{
             {value.length === 0 && (
                 <span style={{ 
                     color: '#bfbfbf', 
-                    fontSize: 14,
+                    fontSize: 14, // Matches standard input font size
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
@@ -317,17 +317,18 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
             {state.modules.map((mod, index) => (
                 <Card 
                     key={mod.id} 
-                    size="small" 
                     style={{ background: '#fff', borderColor: '#d9d9d9' }}
+                    styles={{ body: { padding: '16px' } }}
                 >
                     <Row gutter={[16, 16]}>
                         <Col span={7}>
-                            <Text style={{ fontSize: 12, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
+                            <Text style={{ fontSize: 14, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
                                 Módulo al que aplica el límite
                             </Text>
                             <Select
                                 placeholder="Seleccionar módulo"
                                 style={{ width: '100%' }}
+                                size="middle"
                                 value={mod.moduleKey}
                                 onChange={(val) => updateModule(mod.id, { moduleKey: val })}
                             >
@@ -338,7 +339,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                         </Col>
                         
                         <Col span={8}>
-                             <Text style={{ fontSize: 12, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
+                             <Text style={{ fontSize: 14, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
                                 Limitar por etiquetas
                             </Text>
                             <TagSelector
@@ -350,7 +351,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                         </Col>
                         
                         <Col span={8}>
-                             <Text style={{ fontSize: 12, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
+                             <Text style={{ fontSize: 14, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
                                 Limitar a registros específicos
                             </Text>
                             <div 
@@ -363,6 +364,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                     style={{ width: '100%', pointerEvents: 'none' }}
                                     disabled={!mod.moduleKey}
                                     value={mod.records}
+                                    size="middle"
                                     open={false}
                                     options={MOCK_RECORDS.map(r => ({ label: r.title, value: r.key }))}
                                     tagRender={(props) => (
@@ -378,7 +380,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                             </div>
                         </Col>
                         
-                        <Col span={1} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 22 }}>
+                        <Col span={1} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 26 }}>
                             <Button 
                                 type="text" 
                                 danger={state.modules.length > 1}
