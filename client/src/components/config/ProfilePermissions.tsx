@@ -186,6 +186,21 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Eliminar', value: 'delete' },
         ]
       },
+      {
+        key: 'org_profile',
+        label: 'Perfil de la organización',
+        actions: [
+          { label: 'Leer', value: 'read' },
+        ]
+      },
+      {
+        key: 'geocoding',
+        label: 'Geocoding',
+        actions: [
+            { label: 'Leer', value: 'read' },
+            { label: 'Editar', value: 'update' },
+        ]
+      }
     ]
   },
   {
@@ -295,8 +310,11 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
   
   // Logic: Only admins can manage the 'profiles' module
   const isProfilesModule = module.key === 'profiles';
+  // New logic: Organization Profile and Geocoding are always active and read-only (locked enabled)
+  const isAlwaysActive = ['org_profile', 'geocoding'].includes(module.key);
+  
   const isAdmin = currentUser?.isAdmin; // Should be true if admin
-  const isRestricted = isProfilesModule && !isAdmin;
+  const isRestricted = (isProfilesModule && !isAdmin) || isAlwaysActive;
 
   const handleToggle = (checked: boolean) => {
     if (!onChange || isRestricted) return;
@@ -321,8 +339,17 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
   };
   
   const handlePermissionClick = (actionValue: string, checked: boolean) => {
-    if (!onChange || isRestricted || readOnly) return;
+    if (!onChange || (isRestricted && !isAlwaysActive) || readOnly) return;
     
+    // For always active modules, we might want to prevent disabling specific permissions if requested
+    // "Permanecen activados sin posibilidad de desactivar" implies the module itself and its default permissions.
+    // Assuming "Leer" and "Editar" for Geocoding are mandatory if mentioned as "always active".
+    // Or maybe just the module is enabled, and permissions can be toggled?
+    // "Permanecen activados sin posibilidad de desactivar" refers to the module usually.
+    // But the request says: "Geocoding [Leer] [Editar] Permanecen activados sin posibilidad de desactivar"
+    // So permissions themselves should be locked to true.
+    if (isAlwaysActive) return;
+
     // Copy existing custom permissions or start fresh if undefined
     const newCustom = { ...(permission.custom || {}) };
     newCustom[actionValue] = checked;
@@ -334,7 +361,7 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
     );
     const readValue = readAction?.value;
 
-    if (readValue) {
+    if (readValue && !isAlwaysActive) {
       // 1. If activating any non-read permission, automatically activate read
       if (checked && actionValue !== readValue) {
         newCustom[readValue] = true;
@@ -483,15 +510,15 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
         {!readOnly && (
           <div style={{ width: 40, paddingTop: 2 }}>
             {isRestricted ? (
-               <Tooltip title="Solo administradores pueden gestionar permisos de perfiles">
+               <Tooltip title={isAlwaysActive ? "Este módulo es obligatorio para el sistema" : "Solo administradores pueden gestionar permisos de perfiles"}>
                  <Switch 
-                   checked={permission.enabled} 
+                   checked={permission.enabled || isAlwaysActive} 
                    disabled={true}
                    size="small"
                  />
                </Tooltip>
             ) : (
-              <Switch 
+              <Switch  
                 checked={permission.enabled} 
                 onChange={handleToggle}
                 disabled={readOnly}
@@ -524,6 +551,20 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                     activeBorder = '#d9d9d9';
                     activeBg = '#ffffff';
                     activeColor = '#262626';
+                  } else if (isAlwaysActive) {
+                      // Forced active style for always active modules
+                    activeBorder = '#d9d9d9'; // Keeping it neutral as they are effectively read-only/mandatory
+                    activeBg = '#f5f5f5';
+                    activeColor = '#262626'; 
+                     // Or maybe simulate active state but disabled interaction?
+                     // Request: "Permanecen activados" -> visually active?
+                     // Let's make them look active but maybe a bit different to show locked?
+                     // If I use standard active colors, user might think they can click.
+                     // But cursor will be not-allowed.
+                     // Let's stick to standard active colors if `isChecked` is true, which it should be.
+                     activeBorder = isDeleteAction ? '#ff4d4f' : '#1867FF';
+                     activeBg = isDeleteAction ? '#fff1f0' : '#e6f7ff';
+                     activeColor = isDeleteAction ? '#ff4d4f' : '#1867FF';
                   } else {
                     activeBorder = isDeleteAction ? '#ff4d4f' : '#1867FF';
                     activeBg = isDeleteAction ? '#fff1f0' : '#e6f7ff';
@@ -604,6 +645,10 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                   activeBorder = '#d9d9d9';
                   activeBg = '#ffffff';
                   activeColor = '#262626';
+                } else if (isAlwaysActive) {
+                     activeBorder = isDeleteAction ? '#ff4d4f' : '#1867FF';
+                     activeBg = isDeleteAction ? '#fff1f0' : '#e6f7ff';
+                     activeColor = isDeleteAction ? '#ff4d4f' : '#1867FF';
                 } else {
                   activeBorder = isDeleteAction ? '#ff4d4f' : '#1890ff';
                   activeBg = isDeleteAction ? '#fff1f0' : '#e6f7ff';
@@ -780,12 +825,15 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
               <div style={{ width: '40%', paddingLeft: 24 }}><Text type="secondary" style={{ fontSize: 12 }}>Permisos avanzados</Text></div>
             </div>
             {section.modules.map((mod, index) => {
+              // Special handling for always active modules
+              const isAlwaysActive = ['org_profile', 'geocoding'].includes(mod.key);
+              
               const perm = permissions[mod.key] || {
                 moduleKey: mod.key,
-                enabled: false,
-                level: 'none' as AccessLevel,
-                granted: [],
-                custom: {}
+                enabled: isAlwaysActive, // Default enabled if always active
+                level: isAlwaysActive ? 'custom' : 'none' as AccessLevel,
+                granted: isAlwaysActive ? mod.actions.map(a => a.label) : [],
+                custom: isAlwaysActive ? mod.actions.reduce((acc, a) => ({ ...acc, [a.value]: true }), {}) : {}
               };
 
               let warningElement = null;
@@ -866,7 +914,7 @@ export function generateDefaultPermissions(level: 'admin' | 'config' | 'operator
           custom
         };
       } else if (level === 'config') {
-        const isConfigModule = ['rules', 'zones', 'sensors', 'units', 'devices', 'gov_commands', 'gov_tags'].includes(mod.key);
+        const isConfigModule = ['rules', 'zones', 'sensors', 'units', 'devices', 'gov_commands', 'gov_tags', 'org_profile', 'geocoding'].includes(mod.key);
         const isReadOnly = ['logs', 'monitoring', 'events', 'reports'].includes(mod.key);
         if (isConfigModule) {
           const custom = getDefaultCustom('full', mod);
@@ -896,7 +944,7 @@ export function generateDefaultPermissions(level: 'admin' | 'config' | 'operator
           };
         }
       } else if (level === 'operator') {
-        const isOperationModule = ['monitoring', 'events', 'reports', 'commands_exec'].includes(mod.key);
+        const isOperationModule = ['monitoring', 'events', 'reports', 'commands_exec', 'org_profile', 'geocoding'].includes(mod.key);
         if (isOperationModule) {
           const custom = getDefaultCustom('edit', mod);
           perm = {
