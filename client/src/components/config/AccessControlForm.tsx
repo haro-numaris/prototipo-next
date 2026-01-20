@@ -274,14 +274,9 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                 height: '100%'
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-                <CheckCircleOutlined style={{ fontSize: 20, color: '#52c41a', marginTop: 2 }} />
-                <div>
-                  <Text strong style={{ display: 'block', marginBottom: 4 }}>Acceso permitido</Text>
-                  <Text type="secondary" style={{ fontSize: 12, lineHeight: '1.4' }}>
-                    El usuario solo podrá ver los registros que coincidan con las etiquetas seleccionadas.
-                  </Text>
-                </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, height: '100%', minHeight: 40 }}>
+                <CheckCircleOutlined style={{ fontSize: 20, color: '#52c41a' }} />
+                <Text strong style={{ display: 'block', lineHeight: 1.2 }}>Permitir acceso a los registros seleccionados</Text>
               </div>
             </Card>
           </Col>
@@ -297,14 +292,9 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                 height: '100%'
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-                <StopOutlined style={{ fontSize: 20, color: '#ff4d4f', marginTop: 2 }} />
-                <div>
-                  <Text strong style={{ display: 'block', marginBottom: 4 }}>Acceso restringido</Text>
-                  <Text type="secondary" style={{ fontSize: 12, lineHeight: '1.4' }}>
-                    El usuario verá todo excepto los registros que coincidan con las etiquetas seleccionadas.
-                  </Text>
-                </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, height: '100%', minHeight: 40 }}>
+                <StopOutlined style={{ fontSize: 20, color: '#ff4d4f' }} />
+                <Text strong style={{ display: 'block', lineHeight: 1.2 }}>Restringir acceso a los registros seleccionados</Text>
               </div>
             </Card>
           </Col>
