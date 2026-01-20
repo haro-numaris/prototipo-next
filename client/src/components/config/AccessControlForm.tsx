@@ -249,27 +249,54 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
       {/* 4.1 Tipo de límite */}
       <div>
         <Text strong style={{ display: 'block', marginBottom: 8 }}>Tipo de límite</Text>
-        <Radio.Group 
-          value={state.limitType} 
-          onChange={e => updateState({ limitType: e.target.value })}
-          buttonStyle="solid"
-          style={{ width: '100%' }}
-        >
-            <Space direction="vertical" style={{ width: '100%' }}>
-                <Radio value="allow">
-                    Permitir acceso solo a
-                    <Text type="secondary" style={{ display: 'block', paddingLeft: 24, fontSize: 12 }}>
-                        El usuario solo verá los registros seleccionados.
-                    </Text>
-                </Radio>
-                <Radio value="restrict">
-                    Restringir acceso a
-                    <Text type="secondary" style={{ display: 'block', paddingLeft: 24, fontSize: 12 }}>
-                        El usuario verá todo excepto los registros seleccionados.
-                    </Text>
-                </Radio>
-            </Space>
-        </Radio.Group>
+        <Row gutter={16}>
+          <Col span={12}>
+            <Card 
+              hoverable
+              size="small"
+              onClick={() => updateState({ limitType: 'allow' })}
+              style={{ 
+                borderColor: state.limitType === 'allow' ? '#52c41a' : '#d9d9d9',
+                background: state.limitType === 'allow' ? '#f6ffed' : '#fff',
+                cursor: 'pointer',
+                height: '100%'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+                <CheckCircleOutlined style={{ fontSize: 20, color: '#52c41a', marginTop: 2 }} />
+                <div>
+                  <Text strong style={{ display: 'block', marginBottom: 4 }}>Acceso permitido</Text>
+                  <Text type="secondary" style={{ fontSize: 12, lineHeight: '1.4' }}>
+                    El usuario solo podrá ver los registros que coincidan con las etiquetas seleccionadas.
+                  </Text>
+                </div>
+              </div>
+            </Card>
+          </Col>
+          <Col span={12}>
+            <Card 
+              hoverable
+              size="small"
+              onClick={() => updateState({ limitType: 'restrict' })}
+              style={{ 
+                borderColor: state.limitType === 'restrict' ? '#ff4d4f' : '#d9d9d9',
+                background: state.limitType === 'restrict' ? '#fff1f0' : '#fff',
+                cursor: 'pointer',
+                height: '100%'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+                <StopOutlined style={{ fontSize: 20, color: '#ff4d4f', marginTop: 2 }} />
+                <div>
+                  <Text strong style={{ display: 'block', marginBottom: 4 }}>Acceso restringido</Text>
+                  <Text type="secondary" style={{ fontSize: 12, lineHeight: '1.4' }}>
+                    El usuario verá todo excepto los registros que coincidan con las etiquetas seleccionadas.
+                  </Text>
+                </div>
+              </div>
+            </Card>
+          </Col>
+        </Row>
       </div>
 
       {/* 4.2 Límite por módulo */}
