@@ -234,7 +234,7 @@ const UserInvite: React.FC = () => {
                   }}
                   style={{ width: '100%' }}
                 >
-                  <Option value="global">Global (acceso sin límites)</Option>
+                  <Option value="global">El usuario puede ver todos los registros sin restricciones.</Option>
                   <Option value="custom">Acceso personalizado (selecciona registros específicos)</Option>
                   <Option value="rules">Limitar con reglas de acceso (aplica reglas predefinidas)</Option>
                 </Select>
