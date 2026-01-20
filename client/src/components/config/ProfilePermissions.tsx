@@ -744,10 +744,62 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
 }) => {
   const handlePermissionChange = (moduleKey: string, permission: ModulePermission) => {
     if (!onChange) return;
-    onChange({
+
+    let newPermissions = {
       ...permissions,
       [moduleKey]: permission
-    });
+    };
+
+    // Logic: Activating "assign/remove device" (devices) also activates "read" (units)
+    if (moduleKey === 'devices') {
+        const assignDeviceEnabled = permission.custom?.['assign_device'];
+        if (assignDeviceEnabled) {
+            const unitsModuleDef = PERMISSION_SECTIONS.flatMap(s => s.modules).find(m => m.key === 'units');
+            if (unitsModuleDef) {
+                const unitsPerm = newPermissions['units'] || {
+                    moduleKey: 'units',
+                    enabled: false,
+                    level: 'none',
+                    granted: [],
+                    custom: getDefaultCustom('none', unitsModuleDef)
+                };
+                
+                const currentUnitsCustom = unitsPerm.custom || {};
+                
+                if (!unitsPerm.enabled || !currentUnitsCustom['read']) {
+                     const newUnitsCustom = { ...currentUnitsCustom, read: true };
+                     newPermissions['units'] = {
+                         ...unitsPerm,
+                         enabled: true,
+                         level: 'custom',
+                         custom: newUnitsCustom,
+                         granted: getGrantedText(unitsModuleDef, newUnitsCustom).split(', ')
+                     };
+                }
+            }
+        }
+    }
+
+    // Logic: Deactivating "read" (units) also deactivates "assign/remove device" (devices)
+    if (moduleKey === 'units') {
+        const readUnitsEnabled = permission.enabled && permission.custom?.['read'];
+        if (!readUnitsEnabled) {
+             const devicesPerm = newPermissions['devices'];
+             if (devicesPerm && devicesPerm.enabled && devicesPerm.custom?.['assign_device']) {
+                 const devicesModuleDef = PERMISSION_SECTIONS.flatMap(s => s.modules).find(m => m.key === 'devices');
+                 if (devicesModuleDef) {
+                     const newDevicesCustom = { ...devicesPerm.custom, assign_device: false };
+                     newPermissions['devices'] = {
+                         ...devicesPerm,
+                         custom: newDevicesCustom,
+                         granted: getGrantedText(devicesModuleDef, newDevicesCustom).split(', ')
+                     };
+                 }
+             }
+        }
+    }
+
+    onChange(newPermissions);
   };
 
   const getEnabledModulesForSection = (section: PermissionSection) => {
