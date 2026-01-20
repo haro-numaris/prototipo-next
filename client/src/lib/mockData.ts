@@ -171,6 +171,7 @@ export const SCOPES = [
     description: 'Limitado a unidades y operaciones en la región norte.',
     strategy: 'inclusion',
     tags: ['Zona Norte'],
+    modules: [{ moduleKey: 'units', tags: ['Zona Norte'], records: [] }],
     color: '#1890ff'
   },
   { 
@@ -179,6 +180,7 @@ export const SCOPES = [
     description: 'Acceso exclusivo a vehículos de gama alta.',
     strategy: 'inclusion',
     tags: ['Flota Premium'],
+    modules: [{ moduleKey: 'units', tags: ['Flota Premium'], records: [] }],
     color: '#722ed1'
   },
   {
@@ -187,6 +189,7 @@ export const SCOPES = [
     description: 'Acceso global excepto departamento de ventas.',
     strategy: 'exclusion',
     tags: ['Ventas'],
+    modules: [{ moduleKey: 'reports', tags: ['Ventas'], records: [] }],
     color: '#faad14'
   },
   {
@@ -195,6 +198,7 @@ export const SCOPES = [
     description: 'Limitado a unidades y operaciones en la región sur.',
     strategy: 'inclusion',
     tags: ['Zona Sur'],
+    modules: [{ moduleKey: 'units', tags: ['Zona Sur'], records: [] }, { moduleKey: 'zones', tags: ['Zona Sur'], records: [] }],
     color: '#1890ff'
   },
   {
@@ -203,6 +207,7 @@ export const SCOPES = [
     description: 'Acceso a unidades de transporte de carga pesada.',
     strategy: 'inclusion',
     tags: ['Transporte Pesado'],
+    modules: [{ moduleKey: 'units', tags: ['Transporte Pesado'], records: [] }],
     color: '#722ed1'
   },
   {
@@ -211,6 +216,7 @@ export const SCOPES = [
     description: 'Acceso a módulos y datos de logística.',
     strategy: 'inclusion',
     tags: ['Logística'],
+    modules: [{ moduleKey: 'reports', tags: ['Logística'], records: [] }, { moduleKey: 'commands', tags: ['Logística'], records: [] }],
     color: '#52c41a'
   }
 ];

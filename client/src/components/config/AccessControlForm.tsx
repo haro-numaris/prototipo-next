@@ -502,19 +502,43 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
         const selectedScopes = INITIAL_DATA.scopes.filter(s => ruleIds.includes(s.id));
 
         if (selectedScopes.length > 0) {
-            // Aggregate all tags from selected scopes
-            // We'll create a dummy module entry for "Unidades" (as per screenshot)
-            // to display the tags.
-            const allTags = Array.from(new Set(selectedScopes.flatMap(s => s.tags)));
-            
-            if (allTags.length > 0) {
-                previewModules = [{
-                    id: 'preview-rule',
-                    moduleKey: 'units', // Defaulting to 'units' for visualization
-                    tags: allTags,
-                    records: []
-                }];
-            }
+            // Aggregate tags and records by moduleKey from selected scopes
+            const moduleMap = new Map<string, { tags: Set<string>, records: Set<string> }>();
+
+            selectedScopes.forEach(scope => {
+                // @ts-ignore - 'modules' property exists in updated mockData but TS interface might need update
+                const scopeModules = scope.modules || [];
+                
+                scopeModules.forEach((m: any) => {
+                    if (!m.moduleKey) return;
+                    
+                    if (!moduleMap.has(m.moduleKey)) {
+                        moduleMap.set(m.moduleKey, { tags: new Set(), records: new Set() });
+                    }
+                    
+                    const entry = moduleMap.get(m.moduleKey)!;
+                    if (m.tags) m.tags.forEach((t: string) => entry.tags.add(t));
+                    if (m.records) m.records.forEach((r: string) => entry.records.add(r));
+                });
+
+                // Fallback for scopes without explicit modules (legacy compatibility)
+                if (scopeModules.length === 0 && scope.tags && scope.tags.length > 0) {
+                    const fallbackKey = 'units'; // Default fallback
+                    if (!moduleMap.has(fallbackKey)) {
+                        moduleMap.set(fallbackKey, { tags: new Set(), records: new Set() });
+                    }
+                    const entry = moduleMap.get(fallbackKey)!;
+                    scope.tags.forEach(t => entry.tags.add(t));
+                }
+            });
+
+            // Convert map to previewModules
+            previewModules = Array.from(moduleMap.entries()).map(([key, data]) => ({
+                id: `preview-${key}`,
+                moduleKey: key,
+                tags: Array.from(data.tags),
+                records: Array.from(data.records)
+            }));
         }
     }
 
@@ -582,7 +606,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                 </div>
             </div>
 
-             {/* 6. Guardar como regla de acceso */}
+             {/* 6. Guardar como regla de acceso - Only show in custom mode */}
+             {state.mode === 'custom' && (
              <div style={{ marginTop: 16 }}>
                 <Checkbox 
                     checked={state.saveAsRule} 
@@ -612,6 +637,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     </div>
                 )}
              </div>
+             )}
         </div>
     );
   };
