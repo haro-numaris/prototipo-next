@@ -677,7 +677,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                 allowClear
                                 optionLabelProp="label"
                               >
-                                   {INITIAL_DATA.scopes.map(scope => (
+                                   {INITIAL_DATA.scopes.filter(s => s.strategy === 'inclusion').map(scope => (
                                        <Option 
                                         key={scope.id} 
                                         value={scope.id}
@@ -714,7 +714,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                 allowClear
                                 optionLabelProp="label"
                               >
-                                   {INITIAL_DATA.scopes.map(scope => (
+                                   {INITIAL_DATA.scopes.filter(s => s.strategy === 'exclusion').map(scope => (
                                        <Option 
                                         key={scope.id} 
                                         value={scope.id}
