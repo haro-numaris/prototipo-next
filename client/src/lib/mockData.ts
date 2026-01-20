@@ -320,17 +320,13 @@ export const GOVERNANCE_MODULES = [
 ];
 
 export const MODULES = [
-  { key: 'monitoring', label: 'Monitoreo' },
   { key: 'units', label: 'Unidades' },
   { key: 'devices', label: 'Dispositivos' },
   { key: 'zones', label: 'Zonas' },
   { key: 'events', label: 'Eventos' },
   { key: 'reports', label: 'Reportes' },
   { key: 'rules', label: 'Reglas' },
-  { key: 'addresses', label: 'Domicilios' },
-  { key: 'templates', label: 'Plantillas' },
-  { key: 'users', label: 'Usuarios' },
-  { key: 'logs', label: 'Logs' },
+  { key: 'commands', label: 'Comandos' },
 ];
 
 export const FUNCTIONALITIES = [
