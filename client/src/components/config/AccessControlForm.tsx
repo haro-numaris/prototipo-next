@@ -216,6 +216,17 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
 
   useEffect(() => {
+    if (initialState) {
+        setState(prev => ({
+            ...prev,
+            ...initialState,
+            // Ensure mode is updated if provided in initialState
+            mode: initialState.mode || prev.mode
+        }));
+    }
+  }, [initialState]);
+
+  useEffect(() => {
     if (onChange) {
       onChange(state);
     }
