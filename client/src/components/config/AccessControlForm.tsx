@@ -316,7 +316,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                 <Card 
                     key={mod.id} 
                     size="small" 
-                    style={{ background: '#f9f9f9', borderColor: '#d9d9d9' }}
+                    style={{ background: '#fff', borderColor: '#d9d9d9' }}
                 >
                     <Row gutter={[16, 16]}>
                         <Col span={7}>
