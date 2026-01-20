@@ -271,14 +271,14 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
               onClick={() => updateState({ limitType: 'allow' })}
               styles={{ body: { padding: '8px 12px' } }}
               style={{ 
-                borderColor: state.limitType === 'allow' ? '#52c41a' : '#d9d9d9',
-                background: state.limitType === 'allow' ? '#f6ffed' : '#fff',
+                borderColor: state.limitType === 'allow' ? '#faad14' : '#d9d9d9',
+                background: state.limitType === 'allow' ? '#fffbe6' : '#fff',
                 cursor: 'pointer',
                 height: '100%'
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, height: '100%' }}>
-                <CheckCircleOutlined style={{ fontSize: 20, color: '#52c41a' }} />
+                <InfoCircleOutlined style={{ fontSize: 20, color: '#faad14' }} />
                 <Text strong style={{ display: 'block', lineHeight: 1.2 }}>Limitar acceso a "Ver solo registros seleccionados"</Text>
               </div>
             </Card>
