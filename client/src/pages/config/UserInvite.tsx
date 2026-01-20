@@ -40,6 +40,7 @@ const UserInvite: React.FC = () => {
     enabled: false,
     mode: 'custom',
     selectedRuleId: null,
+    selectedRestrictionRuleId: null,
     limitType: 'allow',
     modules: [{ id: '1', moduleKey: null, tags: [], records: [] }],
     saveAsRule: false,

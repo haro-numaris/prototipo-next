@@ -25,6 +25,7 @@ export interface AccessControlFormState {
   enabled: boolean;
   mode: 'custom' | 'rules';
   selectedRuleId: string | null;
+  selectedRestrictionRuleId: string | null;
   limitType: 'allow' | 'restrict';
   modules: AccessModuleConfig[];
   saveAsRule: boolean;
@@ -189,6 +190,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
     enabled: initialState?.enabled || false,
     mode: initialState?.mode || 'custom',
     selectedRuleId: initialState?.selectedRuleId || null,
+    selectedRestrictionRuleId: initialState?.selectedRestrictionRuleId || null,
     limitType: initialState?.limitType || 'allow',
     modules: initialState?.modules || [{ id: '1', moduleKey: null, tags: [], records: [] }],
     saveAsRule: false,
@@ -582,23 +584,46 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
              )}
 
              {state.mode === 'rules' ? (
-                 <div style={{ marginTop: hideControls ? 0 : 24 }}>
-                      {!hideControls && <Text strong style={{ display: 'block', marginBottom: 8 }}>Seleccionar regla existente</Text>}
-                      <Select
-                        placeholder="Seleccionar regla..."
-                        style={{ width: '100%' }}
-                        value={state.selectedRuleId}
-                        onChange={val => updateState({ selectedRuleId: val })}
-                      >
-                           {INITIAL_DATA.scopes.map(scope => (
-                               <Option key={scope.id} value={scope.id}>
-                                   <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
-                                       <Text strong>{scope.name}</Text>
-                                       <Text type="secondary" style={{ fontSize: 12 }}>{scope.description}</Text>
-                                   </div>
-                               </Option>
-                           ))}
-                      </Select>
+                 <div style={{ marginTop: hideControls ? 0 : 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+                      <div>
+                          <Text strong style={{ display: 'block', marginBottom: 8 }}>Aplicar reglas de límite de acceso</Text>
+                          <Select
+                            placeholder="Seleccionar regla..."
+                            style={{ width: '100%' }}
+                            value={state.selectedRuleId}
+                            onChange={val => updateState({ selectedRuleId: val })}
+                            allowClear
+                          >
+                               {INITIAL_DATA.scopes.map(scope => (
+                                   <Option key={scope.id} value={scope.id}>
+                                       <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                                           <Text strong>{scope.name}</Text>
+                                           <Text type="secondary" style={{ fontSize: 12 }}>{scope.description}</Text>
+                                       </div>
+                                   </Option>
+                               ))}
+                          </Select>
+                      </div>
+
+                      <div>
+                          <Text strong style={{ display: 'block', marginBottom: 8 }}>Aplicar reglas de restricción de acceso</Text>
+                          <Select
+                            placeholder="Seleccionar regla..."
+                            style={{ width: '100%' }}
+                            value={state.selectedRestrictionRuleId}
+                            onChange={val => updateState({ selectedRestrictionRuleId: val })}
+                            allowClear
+                          >
+                               {INITIAL_DATA.scopes.map(scope => (
+                                   <Option key={scope.id} value={scope.id}>
+                                       <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                                           <Text strong>{scope.name}</Text>
+                                           <Text type="secondary" style={{ fontSize: 12 }}>{scope.description}</Text>
+                                       </div>
+                                   </Option>
+                               ))}
+                          </Select>
+                      </div>
                  </div>
              ) : (
                  renderCustomLimitFlow()
