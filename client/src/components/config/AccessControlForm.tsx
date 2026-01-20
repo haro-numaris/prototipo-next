@@ -153,7 +153,7 @@ const TagSelector: React.FC<{
             border: '1px solid #d9d9d9', 
             borderRadius: 6, 
             padding: '4px 11px', 
-            minHeight: 32,
+            minHeight: 40,
             cursor: disabled ? 'not-allowed' : 'pointer',
             background: disabled ? '#f5f5f5' : '#fff',
             display: 'flex',
@@ -340,7 +340,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                             <Select
                                 placeholder="Seleccionar módulo"
                                 style={{ width: '100%' }}
-                                size="middle"
+                                size="large"
                                 value={mod.moduleKey}
                                 onChange={(val) => updateModule(mod.id, { moduleKey: val })}
                             >
@@ -376,7 +376,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                     style={{ width: '100%', pointerEvents: 'none' }}
                                     disabled={!mod.moduleKey}
                                     value={mod.records}
-                                    size="middle"
+                                    size="large"
                                     open={false}
                                     options={MOCK_RECORDS.map(r => ({ label: r.title, value: r.key }))}
                                     tagRender={(props) => (
