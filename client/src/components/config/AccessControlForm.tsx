@@ -605,15 +605,30 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                           <Col span={12}>
                               <Text strong style={{ display: 'block', marginBottom: 8 }}>Aplicar reglas de límite de acceso</Text>
                               <Select
-                                placeholder="Seleccionar regla..."
+                                placeholder={
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                        <ExclamationCircleOutlined style={{ color: '#faad14' }} />
+                                        <span>Seleccionar regla...</span>
+                                    </div>
+                                }
                                 style={{ width: '100%' }}
+                                size="large"
                                 value={state.selectedRuleId}
                                 onChange={val => updateState({ selectedRuleId: val })}
                                 allowClear
-                                suffixIcon={<ExclamationCircleOutlined style={{ color: '#faad14' }} />}
+                                optionLabelProp="label"
                               >
                                    {INITIAL_DATA.scopes.map(scope => (
-                                       <Option key={scope.id} value={scope.id}>
+                                       <Option 
+                                        key={scope.id} 
+                                        value={scope.id}
+                                        label={
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <ExclamationCircleOutlined style={{ color: '#faad14' }} />
+                                                <span>{scope.name}</span>
+                                            </div>
+                                        }
+                                       >
                                            <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
                                                <Text strong>{scope.name}</Text>
                                                <Text type="secondary" style={{ fontSize: 12 }}>{scope.description}</Text>
@@ -626,15 +641,30 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                           <Col span={12}>
                               <Text strong style={{ display: 'block', marginBottom: 8 }}>Aplicar reglas de restricción de acceso</Text>
                               <Select
-                                placeholder="Seleccionar regla..."
+                                placeholder={
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                        <StopOutlined style={{ color: '#ff4d4f' }} />
+                                        <span>Seleccionar regla...</span>
+                                    </div>
+                                }
                                 style={{ width: '100%' }}
+                                size="large"
                                 value={state.selectedRestrictionRuleId}
                                 onChange={val => updateState({ selectedRestrictionRuleId: val })}
                                 allowClear
-                                suffixIcon={<StopOutlined style={{ color: '#ff4d4f' }} />}
+                                optionLabelProp="label"
                               >
                                    {INITIAL_DATA.scopes.map(scope => (
-                                       <Option key={scope.id} value={scope.id}>
+                                       <Option 
+                                        key={scope.id} 
+                                        value={scope.id}
+                                        label={
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <StopOutlined style={{ color: '#ff4d4f' }} />
+                                                <span>{scope.name}</span>
+                                            </div>
+                                        }
+                                       >
                                            <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
                                                <Text strong>{scope.name}</Text>
                                                <Text type="secondary" style={{ fontSize: 12 }}>{scope.description}</Text>
