@@ -161,7 +161,14 @@ a:hover {
 /* Ant Design Menu Selected Item */
 .ant-menu-item-selected, 
 .ant-menu-item-selected a,
-.ant-menu-item-selected span {
+.ant-menu-item-selected span,
+.ant-menu-item:hover,
+.ant-menu-item:hover a,
+.ant-menu-item:hover span,
+.ant-menu-submenu-title:hover,
+.ant-menu-submenu-title:hover span,
+.ant-menu-submenu-selected .ant-menu-submenu-title,
+.ant-menu-submenu-selected .ant-menu-submenu-title span {
   color: #1867FF !important;
 }
 
