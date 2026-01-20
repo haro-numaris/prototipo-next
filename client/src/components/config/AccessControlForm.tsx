@@ -6,7 +6,8 @@ import {
 import { 
   PlusOutlined, DeleteOutlined, InfoCircleOutlined, 
   CheckCircleOutlined, StopOutlined, EyeOutlined, SaveOutlined, SearchOutlined, CloseOutlined,
-  ExclamationCircleOutlined
+  ExclamationCircleOutlined,
+  CarOutlined, ApiOutlined, EnvironmentOutlined, BellOutlined, FileTextOutlined, CodeOutlined, RocketOutlined
 } from '@ant-design/icons';
 import { INITIAL_DATA, MODULES } from '../../lib/mockData';
 import type { TransferDirection } from 'antd/es/transfer';
@@ -325,6 +326,19 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
     updateState({ modules: newModules });
   };
 
+  const getModuleIcon = (moduleKey: string) => {
+    switch (moduleKey) {
+      case 'units': return <CarOutlined />;
+      case 'devices': return <ApiOutlined />;
+      case 'zones': return <EnvironmentOutlined />;
+      case 'events': return <BellOutlined />;
+      case 'reports': return <FileTextOutlined />;
+      case 'rules': return <CodeOutlined />;
+      case 'commands': return <RocketOutlined />;
+      default: return <InfoCircleOutlined />;
+    }
+  };
+
   const renderCustomLimitFlow = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, marginTop: 0 }}>
       {/* 4.2 Límite por módulo */}
@@ -343,12 +357,23 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                             <div style={{ padding: 16 }}>
                                 <Row gutter={[16, 16]}>
                                     <Col span={8}>
-                                        <Text style={{ fontSize: 14, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
-                                            {moduleDef.label}
-                                        </Text>
-                                        <Text type="secondary" style={{ fontSize: 12 }}>
-                                            Configurar acceso a {moduleDef.label.toLowerCase()}
-                                        </Text>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                            <div style={{ 
+                                                width: 32, 
+                                                height: 32, 
+                                                background: '#f0f5ff', 
+                                                borderRadius: 6, 
+                                                display: 'flex', 
+                                                alignItems: 'center', 
+                                                justifyContent: 'center',
+                                                color: '#1890ff'
+                                            }}>
+                                                {getModuleIcon(moduleDef.key)}
+                                            </div>
+                                            <Text style={{ fontSize: 14, fontWeight: 500, color: '#595959' }}>
+                                                {moduleDef.label}
+                                            </Text>
+                                        </div>
                                     </Col>
                                     
                                     <Col span={8}>
