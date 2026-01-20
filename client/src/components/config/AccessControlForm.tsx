@@ -575,7 +575,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     optionType="button"
                     buttonStyle="solid"
                  >
-                     <Radio.Button value="custom">Límite personalizado</Radio.Button>
+                     <Radio.Button value="custom">Acceso personalizado</Radio.Button>
                      <Radio.Button value="rules">Aplicar reglas de acceso</Radio.Button>
                  </Radio.Group>
              </div>

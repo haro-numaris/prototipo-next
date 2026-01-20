@@ -234,7 +234,7 @@ const UserInvite: React.FC = () => {
                   style={{ width: '100%' }}
                 >
                   <Option value="global">Global (acceso sin límites)</Option>
-                  <Option value="custom">Límite personalizado (selecciona registros específicos)</Option>
+                  <Option value="custom">Acceso personalizado (selecciona registros específicos)</Option>
                   <Option value="rules">Limitar con reglas de acceso (aplica reglas predefinidas)</Option>
                 </Select>
               </div>
@@ -244,7 +244,7 @@ const UserInvite: React.FC = () => {
 
         {/* 3. Control de Acceso */}
         {accessConfig.enabled && (
-        <ConfigCard title={accessConfig.mode === 'rules' ? "Límite con reglas de acceso" : "Límite personalizado"}>
+        <ConfigCard title={accessConfig.mode === 'rules' ? "Límite con reglas de acceso" : "Acceso personalizado"}>
           <AccessControlForm 
             initialState={accessConfig}
             onChange={setAccessConfig}
