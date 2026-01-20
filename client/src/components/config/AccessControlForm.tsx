@@ -565,14 +565,13 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                 placeholder={
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                         <ExclamationCircleOutlined style={{ color: '#faad14' }} />
-                                        <span>Seleccionar reglas...</span>
+                                        <span>Seleccionar regla...</span>
                                     </div>
                                 }
                                 style={{ width: '100%' }}
                                 size="large"
-                                mode="multiple"
-                                value={state.selectedRuleIds}
-                                onChange={val => updateState({ selectedRuleIds: val })}
+                                value={state.selectedRuleIds[0]}
+                                onChange={val => updateState({ selectedRuleIds: val ? [val] : [] })}
                                 allowClear
                                 optionLabelProp="label"
                               >
@@ -602,14 +601,13 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                 placeholder={
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                         <StopOutlined style={{ color: '#ff4d4f' }} />
-                                        <span>Seleccionar reglas...</span>
+                                        <span>Seleccionar regla...</span>
                                     </div>
                                 }
                                 style={{ width: '100%' }}
                                 size="large"
-                                mode="multiple"
-                                value={state.selectedRestrictionRuleIds}
-                                onChange={val => updateState({ selectedRestrictionRuleIds: val })}
+                                value={state.selectedRestrictionRuleIds[0]}
+                                onChange={val => updateState({ selectedRestrictionRuleIds: val ? [val] : [] })}
                                 allowClear
                                 optionLabelProp="label"
                               >
