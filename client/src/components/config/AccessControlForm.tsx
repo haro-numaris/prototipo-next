@@ -217,12 +217,20 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
 
   useEffect(() => {
     if (initialState) {
-        setState(prev => ({
-            ...prev,
-            ...initialState,
-            // Ensure mode is updated if provided in initialState
-            mode: initialState.mode || prev.mode
-        }));
+        setState(prev => {
+            const nextState = {
+                ...prev,
+                ...initialState,
+                // Ensure mode is updated if provided in initialState
+                mode: initialState.mode || prev.mode
+            };
+            
+            // Prevent infinite loop by checking if state actually changed
+            if (JSON.stringify(prev) === JSON.stringify(nextState)) {
+                return prev;
+            }
+            return nextState;
+        });
     }
   }, [initialState]);
 
