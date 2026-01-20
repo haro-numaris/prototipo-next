@@ -267,6 +267,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
               hoverable
               size="small"
               onClick={() => updateState({ limitType: 'allow' })}
+              styles={{ body: { padding: '8px 12px' } }}
               style={{ 
                 borderColor: state.limitType === 'allow' ? '#52c41a' : '#d9d9d9',
                 background: state.limitType === 'allow' ? '#f6ffed' : '#fff',
@@ -274,7 +275,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                 height: '100%'
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, height: '100%', minHeight: 40 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, height: '100%' }}>
                 <CheckCircleOutlined style={{ fontSize: 20, color: '#52c41a' }} />
                 <Text strong style={{ display: 'block', lineHeight: 1.2 }}>Permitir acceso a los registros seleccionados</Text>
               </div>
@@ -285,6 +286,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
               hoverable
               size="small"
               onClick={() => updateState({ limitType: 'restrict' })}
+              styles={{ body: { padding: '8px 12px' } }}
               style={{ 
                 borderColor: state.limitType === 'restrict' ? '#ff4d4f' : '#d9d9d9',
                 background: state.limitType === 'restrict' ? '#fff1f0' : '#fff',
@@ -292,7 +294,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                 height: '100%'
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, height: '100%', minHeight: 40 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, height: '100%' }}>
                 <StopOutlined style={{ fontSize: 20, color: '#ff4d4f' }} />
                 <Text strong style={{ display: 'block', lineHeight: 1.2 }}>Restringir acceso a los registros seleccionados</Text>
               </div>
