@@ -828,13 +828,27 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
               // Special handling for always active modules
               const isAlwaysActive = ['org_profile', 'geocoding'].includes(mod.key);
               
-              const perm = permissions[mod.key] || {
-                moduleKey: mod.key,
-                enabled: isAlwaysActive, // Default enabled if always active
-                level: isAlwaysActive ? 'custom' : 'none' as AccessLevel,
-                granted: isAlwaysActive ? mod.actions.map(a => a.label) : [],
-                custom: isAlwaysActive ? mod.actions.reduce((acc, a) => ({ ...acc, [a.value]: true }), {}) : {}
-              };
+              let perm = permissions[mod.key];
+
+              if (!perm) {
+                perm = {
+                  moduleKey: mod.key,
+                  enabled: isAlwaysActive, // Default enabled if always active
+                  level: isAlwaysActive ? 'custom' : 'none' as AccessLevel,
+                  granted: isAlwaysActive ? mod.actions.map(a => a.label) : [],
+                  custom: isAlwaysActive ? mod.actions.reduce((acc, a) => ({ ...acc, [a.value]: true }), {}) : {}
+                };
+              } else if (isAlwaysActive) {
+                // Ensure always active modules are properly set regardless of state
+                perm = {
+                    ...perm,
+                    enabled: true,
+                    level: 'custom',
+                    // Force all permissions to true for always active modules
+                    custom: mod.actions.reduce((acc, a) => ({ ...acc, [a.value]: true }), {}),
+                    granted: mod.actions.map(a => a.label)
+                };
+              }
 
               let warningElement = null;
               if (mod.key === 'monitoring' && !readOnly) {
