@@ -483,18 +483,23 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                 </Checkbox>
                 
                 {state.saveAsRule && (
-                    <div style={{ marginTop: 12, paddingLeft: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
-                        <Input 
-                            placeholder="Nombre de la regla" 
-                            value={state.newRuleName}
-                            onChange={e => updateState({ newRuleName: e.target.value })}
-                        />
-                        <Input.TextArea 
-                            placeholder="Descripción (Opcional)" 
-                            rows={2}
-                            value={state.newRuleDescription}
-                            onChange={e => updateState({ newRuleDescription: e.target.value })}
-                        />
+                    <div style={{ marginTop: 12, paddingLeft: 24 }}>
+                        <Row gutter={16}>
+                            <Col span={12}>
+                                <Input 
+                                    placeholder="Nombre de la regla" 
+                                    value={state.newRuleName}
+                                    onChange={e => updateState({ newRuleName: e.target.value })}
+                                />
+                            </Col>
+                            <Col span={12}>
+                                <Input 
+                                    placeholder="Descripción (Recomendado)" 
+                                    value={state.newRuleDescription}
+                                    onChange={e => updateState({ newRuleDescription: e.target.value })}
+                                />
+                            </Col>
+                        </Row>
                     </div>
                 )}
              </div>
