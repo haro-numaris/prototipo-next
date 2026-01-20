@@ -374,16 +374,15 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                             </div>
                         </Col>
                         
-                        {state.modules.length > 1 && (
-                            <Col span={1} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 22 }}>
-                                <Button 
-                                    type="text" 
-                                    danger 
-                                    icon={<CloseOutlined />} 
-                                    onClick={() => handleRemoveModule(mod.id)} 
-                                />
-                            </Col>
-                        )}
+                        <Col span={1} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 22 }}>
+                            <Button 
+                                type="text" 
+                                danger={state.modules.length > 1}
+                                disabled={state.modules.length <= 1}
+                                icon={<CloseOutlined />} 
+                                onClick={() => state.modules.length > 1 && handleRemoveModule(mod.id)} 
+                            />
+                        </Col>
                     </Row>
                 </Card>
             ))}
