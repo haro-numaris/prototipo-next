@@ -141,7 +141,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     )}
                 >
                     <Row gutter={[16, 16]}>
-                        <Col span={24}>
+                        <Col span={8}>
                             <Text style={{ fontSize: 12, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
                                 Módulo al que aplica el límite
                             </Text>
@@ -157,7 +157,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                             </Select>
                         </Col>
                         
-                        <Col span={12}>
+                        <Col span={8}>
                              <Text style={{ fontSize: 12, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
                                 Limitar por etiquetas
                             </Text>
@@ -172,7 +172,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                             />
                         </Col>
                         
-                        <Col span={12}>
+                        <Col span={8}>
                              <Text style={{ fontSize: 12, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
                                 Limitar a registros específicos
                             </Text>
