@@ -20,6 +20,7 @@ import dayjs from 'dayjs';
 import { 
   ConfigCard, ConfigSection, FormLabel, ConfigRow, ConfigCol 
 } from '../../components/common/ConfigComponents';
+import { AccessControlForm, AccessControlFormState } from '../../components/config/AccessControlForm';
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -35,9 +36,17 @@ const UserInvite: React.FC = () => {
   
   const activeProfiles = profiles.filter(p => p.status === 'active');
   
-  // 'full' = Total (Ver toda la flota)
-  // 'custom' = Personalizado (Definir reglas de acceso)
-  const [scopeMode, setScopeMode] = useState<'full' | 'custom'>('full');
+  const [accessConfig, setAccessConfig] = useState<AccessControlFormState>({
+    enabled: false,
+    mode: 'custom',
+    selectedRuleId: null,
+    limitType: 'allow',
+    modules: [{ id: '1', moduleKey: null, tags: [], records: [] }],
+    saveAsRule: false,
+    newRuleName: '',
+    newRuleDescription: ''
+  });
+
   const [selectedProfile, setSelectedProfile] = useState<string>('sys-operator');
 
   // State for Profile Detail Modal
@@ -86,15 +95,31 @@ const UserInvite: React.FC = () => {
     try {
       const values = await form.validateFields();
       
+      // Map new config structure to legacy 'tags' for compatibility with mock backend
+      // In a real app, we would save the full accessConfig structure
+      let mappedTags: string[] = [];
+      
+      if (accessConfig.enabled) {
+          if (accessConfig.mode === 'rules' && accessConfig.selectedRuleId) {
+             // Find rule tags
+             const rule = INITIAL_DATA.scopes.find(s => s.id === accessConfig.selectedRuleId);
+             if (rule) mappedTags = rule.tags;
+          } else {
+             // Collect all tags from modules
+             mappedTags = accessConfig.modules.flatMap(m => m.tags);
+          }
+      }
+
       const newUser = {
          ...values,
          status: 'pending',
          lastAccess: new Date().toISOString(),
-         visibilityScope: scopeMode === 'custom' ? 'restricted' : 'full',
-         tags: scopeMode === 'custom' ? values.allowedTags : [],
-         // Ensure we send arrays even if empty when in custom mode
-         allowedTags: scopeMode === 'custom' ? values.allowedTags : [],
-         deniedTags: scopeMode === 'custom' ? values.deniedTags : [],
+         visibilityScope: accessConfig.enabled ? 'restricted' : 'full',
+         tags: mappedTags, 
+         // Legacy structure - in real implementation these fields would store the granular config
+         allowedTags: mappedTags,
+         deniedTags: [], // Simplified for mock
+         accessConfig: accessConfig // Save the full config to persist state in this mockup session if we were using a real store
       };
 
       await addUser(newUser, currentUser);
@@ -118,7 +143,6 @@ const UserInvite: React.FC = () => {
         layout="vertical" 
         initialValues={{ 
           profileId: 'sys-operator',
-          scopeMode: 'full'
         }}
       >
         {/* 1. Información General */}
@@ -199,124 +223,11 @@ const UserInvite: React.FC = () => {
         <ConfigCard 
           headStyle={{ borderBottom: 0 }}
           bodyStyle={{ paddingTop: 0, marginTop: -12 }}
-          title={
-            <div 
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer' }}
-              onClick={() => setScopeMode(scopeMode === 'custom' ? 'full' : 'custom')}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span>Limitar acceso</span>
-              </div>
-              <Switch  
-                checked={scopeMode === 'custom'} 
-                onChange={(checked) => setScopeMode(checked ? 'custom' : 'full')}
-                onClick={(checked, e) => e.stopPropagation()} 
-              />
-            </div>
-          }
         >
-          <Text type="secondary" style={{ display: 'block', marginBottom: scopeMode === 'custom' ? 24 : 0 }}>
-             <EyeOutlined style={{ marginRight: 8 }} />
-            Por default este usuario puede ver todos los registros disponibles conforme a su perfil.
-          </Text>
-
-          {/* Conditional Logic Phrase Container */}
-          {scopeMode === 'custom' && (
-            <>
-              <Row gutter={24}>
-                {/* Campo 1: Inclusión */}
-                <Col span={12}>
-                  <Form.Item 
-                    name="allowedTags"
-                    label={<span style={{ fontWeight: 600 }}>Acceso permitido a:</span>}
-                    help="Selecciona las reglas de acceso que delimitan lo que puede ver este usuario."
-                  >
-                    <Select 
-                      mode="multiple" 
-                      placeholder={
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <CheckCircleOutlined style={{ color: '#52c41a' }} />
-                          <span>Ej. Zona Norte, Flota Walmart...</span>
-                        </div>
-                      }
-                      size="large"
-                      style={{ width: '100%' }}
-                      optionLabelProp="label"
-                      tagRender={(props) => (
-                        <Tag color="success" closable={props.closable} onClose={props.onClose} style={{ marginRight: 3 }}>
-                          {props.label}
-                        </Tag>
-                      )}
-                    >
-                      {INITIAL_DATA.tags.filter(t => {
-                        const scope = INITIAL_DATA.scopes.find(s => s.tags.includes(t));
-                        return scope && scope.strategy === 'inclusion';
-                      }).map(t => {
-                        const scope = INITIAL_DATA.scopes.find(s => s.tags.includes(t))!;
-                        return (
-                          <Option key={t} value={t} label={t}>
-                            <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
-                              <span style={{ fontWeight: 500 }}>{t}</span>
-                              <span style={{ fontSize: 12, color: '#8c8c8c', lineHeight: '1.2' }}>{scope.description}</span>
-                            </div>
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </Form.Item>
-                </Col>
-
-                {/* Campo 2: Exclusión */}
-                <Col span={12}>
-                  <Form.Item 
-                    name="deniedTags"
-                    label={<span style={{ fontWeight: 600 }}>Acceso restringido a:</span>}
-                  >
-                    <Select 
-                      mode="multiple" 
-                      status="error"
-                      placeholder={
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <StopOutlined style={{ color: '#ff4d4f' }} />
-                          <span>Ej. Vehículos en Taller, Zona Riesgo...</span>
-                        </div>
-                      }
-                      size="large"
-                      style={{ width: '100%' }}
-                      optionLabelProp="label"
-                      tagRender={(props) => (
-                        <Tag color="error" closable={props.closable} onClose={props.onClose} style={{ marginRight: 3 }}>
-                          {props.label}
-                        </Tag>
-                      )}
-                    >
-                      {INITIAL_DATA.tags.filter(t => {
-                        const scope = INITIAL_DATA.scopes.find(s => s.tags.includes(t));
-                        return scope && scope.strategy === 'exclusion';
-                      }).map(t => {
-                        const scope = INITIAL_DATA.scopes.find(s => s.tags.includes(t))!;
-                        return (
-                          <Option key={t} value={t} label={t}>
-                            <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
-                              <span style={{ fontWeight: 500 }}>{t}</span>
-                              <span style={{ fontSize: 12, color: '#8c8c8c', lineHeight: '1.2' }}>{scope.description}</span>
-                            </div>
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </Form.Item>
-                </Col>
-              </Row>
-              
-              <div style={{ marginTop: 16, display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-                <InfoCircleOutlined style={{ color: '#faad14', marginTop: 3 }} />
-                <Text type="secondary" style={{ fontSize: 13 }}>
-                  La restricción siempre prevalece: si un activo coincide con una etiqueta de exclusión, no será visible aunque también tenga una etiqueta permitida.
-                </Text>
-              </div>
-            </>
-          )}
+          <AccessControlForm 
+            initialState={accessConfig}
+            onChange={setAccessConfig}
+          />
         </ConfigCard>
       </Form>
       <Modal

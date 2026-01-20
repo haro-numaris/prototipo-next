@@ -1,0 +1,128 @@
+Cambios a implementar
+1. Punto de entrada
+
+Aplica los cambios en dos lugares existentes:
+
+Flujo de Invitar nuevo usuario
+
+Modal de Editar control de acceso en el detalle de un usuario
+
+Ambos deben compartir la misma lógica y componentes, solo cambia el contexto.
+
+2. Activar “Limitar acceso”
+
+Al activar el switch Limitar acceso:
+
+Mostrar un selector inicial con dos opciones:
+
+Límite personalizado
+
+Aplicar reglas de acceso
+
+Agregar microcopy:
+
+“Limita la visibilidad del usuario sobre datos y registros de la plataforma.”
+
+3. Aplicar reglas de acceso
+
+Mostrar selector de reglas existentes (comportamiento actual).
+
+No modificar la lógica existente, solo integrarla como opción.
+
+4. Límite personalizado
+
+Al seleccionar Límite personalizado, mostrar el siguiente flujo:
+
+4.1 Tipo de límite
+
+Selector con dos opciones:
+
+Permitir acceso solo a
+
+Restringir acceso a
+
+Mostrar helper text dinámico:
+
+Permitir acceso solo a → “El usuario solo verá los registros seleccionados.”
+
+Restringir acceso a → “El usuario verá todo excepto los registros seleccionados.”
+
+4.2 Límite por módulo
+
+Mostrar un bloque repetible con:
+
+Selector de módulo
+Label: “Módulo al que aplica el límite”
+Placeholder: “Seleccionar módulo”
+
+Campos deshabilitados hasta seleccionar módulo:
+
+Limitar por etiquetas
+
+Limitar a registros específicos
+
+Al seleccionar un módulo:
+
+Habilitar ambos campos
+
+Permitir seleccionar etiquetas y/o registros específicos de ese módulo
+
+4.3 Múltiples módulos
+
+Permitir agregar múltiples bloques de módulo
+
+Cada bloque es independiente
+
+5. Preview del control de acceso
+
+Al final del flujo mostrar un preview resumen con:
+
+Tipo de límite (permitir / restringir)
+
+Por cada módulo:
+
+Etiquetas seleccionadas
+
+Registros específicos seleccionados
+
+Ejemplo de estructura:
+
+Modo: Permitir acceso solo a
+
+Unidades: Etiquetas (Zona Norte)
+
+Flotas: Registros específicos (Flota Premium)
+
+6. Guardar como regla de acceso
+
+En el preview final:
+
+Mostrar opción: “Guardar como regla de acceso”
+
+Al activarla, mostrar campos:
+
+Nombre de la regla
+
+Descripción
+
+Esta acción debe crear una regla reutilizable, pero seguir permitiendo guardar sin crear regla.
+
+Reglas importantes
+
+No romper el diseño visual existente.
+
+Reutilizar componentes actuales cuando sea posible.
+
+Mantener el comportamiento actual de permisos (las restricciones siempre prevalecen).
+
+Priorizar claridad de UX sobre complejidad técnica.
+
+Resultado esperado
+
+Un flujo claro, guiado y consistente
+
+Misma experiencia en invitación y edición
+
+Control de acceso flexible, modular y reutilizable
+
+Si hay ambigüedad, prioriza claridad para usuarios no técnicos.

@@ -1,0 +1,364 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Switch, Select, Radio, Button, Typography, Space, Card, 
+  Row, Col, Input, Checkbox, Tag, Divider, Tooltip, Form 
+} from 'antd';
+import { 
+  PlusOutlined, DeleteOutlined, InfoCircleOutlined, 
+  CheckCircleOutlined, StopOutlined, EyeOutlined, SaveOutlined
+} from '@ant-design/icons';
+import { INITIAL_DATA, MODULES } from '../../lib/mockData';
+
+const { Text, Title, Paragraph } = Typography;
+const { Option } = Select;
+
+export interface AccessModuleConfig {
+  id: string; // unique id for list rendering
+  moduleKey: string | null;
+  tags: string[];
+  records: string[];
+}
+
+export interface AccessControlFormState {
+  enabled: boolean;
+  mode: 'custom' | 'rules';
+  selectedRuleId: string | null;
+  limitType: 'allow' | 'restrict';
+  modules: AccessModuleConfig[];
+  saveAsRule: boolean;
+  newRuleName: string;
+  newRuleDescription: string;
+}
+
+interface AccessControlFormProps {
+  initialState?: Partial<AccessControlFormState>;
+  onChange?: (state: AccessControlFormState) => void;
+}
+
+// Mock records for the "Specific Records" selector
+const MOCK_RECORDS = [
+  { id: '1', name: 'Unidad 001 - Freightliner' },
+  { id: '2', name: 'Unidad 002 - Kenworth' },
+  { id: '3', name: 'Unidad 003 - Volvo' },
+  { id: '4', name: 'Almacén Central' },
+  { id: '5', name: 'Centro de Distribución Norte' },
+  { id: '6', name: 'Sensor de Temperatura A1' },
+];
+
+export const AccessControlForm: React.FC<AccessControlFormProps> = ({ 
+  initialState, 
+  onChange 
+}) => {
+  const [state, setState] = useState<AccessControlFormState>({
+    enabled: initialState?.enabled || false,
+    mode: initialState?.mode || 'custom',
+    selectedRuleId: initialState?.selectedRuleId || null,
+    limitType: initialState?.limitType || 'allow',
+    modules: initialState?.modules || [{ id: '1', moduleKey: null, tags: [], records: [] }],
+    saveAsRule: false,
+    newRuleName: '',
+    newRuleDescription: ''
+  });
+
+  useEffect(() => {
+    if (onChange) {
+      onChange(state);
+    }
+  }, [state, onChange]);
+
+  const updateState = (updates: Partial<AccessControlFormState>) => {
+    setState(prev => ({ ...prev, ...updates }));
+  };
+
+  const handleAddModule = () => {
+    updateState({
+      modules: [
+        ...state.modules, 
+        { id: Math.random().toString(36).substr(2, 9), moduleKey: null, tags: [], records: [] }
+      ]
+    });
+  };
+
+  const handleRemoveModule = (id: string) => {
+    updateState({
+      modules: state.modules.filter(m => m.id !== id)
+    });
+  };
+
+  const updateModule = (id: string, updates: Partial<AccessModuleConfig>) => {
+    updateState({
+      modules: state.modules.map(m => m.id === id ? { ...m, ...updates } : m)
+    });
+  };
+
+  const renderCustomLimitFlow = () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, marginTop: 16 }}>
+      {/* 4.1 Tipo de límite */}
+      <div>
+        <Text strong style={{ display: 'block', marginBottom: 8 }}>Tipo de límite</Text>
+        <Radio.Group 
+          value={state.limitType} 
+          onChange={e => updateState({ limitType: e.target.value })}
+          buttonStyle="solid"
+          style={{ width: '100%' }}
+        >
+            <Space direction="vertical" style={{ width: '100%' }}>
+                <Radio value="allow">
+                    Permitir acceso solo a
+                    <Text type="secondary" style={{ display: 'block', paddingLeft: 24, fontSize: 12 }}>
+                        El usuario solo verá los registros seleccionados.
+                    </Text>
+                </Radio>
+                <Radio value="restrict">
+                    Restringir acceso a
+                    <Text type="secondary" style={{ display: 'block', paddingLeft: 24, fontSize: 12 }}>
+                        El usuario verá todo excepto los registros seleccionados.
+                    </Text>
+                </Radio>
+            </Space>
+        </Radio.Group>
+      </div>
+
+      {/* 4.2 Límite por módulo */}
+      <div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+            <Text strong>Configuración por módulo</Text>
+        </div>
+        
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {state.modules.map((mod, index) => (
+                <Card 
+                    key={mod.id} 
+                    size="small" 
+                    style={{ background: '#f9f9f9', borderColor: '#d9d9d9' }}
+                    extra={state.modules.length > 1 && (
+                        <Button 
+                            type="text" 
+                            danger 
+                            icon={<DeleteOutlined />} 
+                            onClick={() => handleRemoveModule(mod.id)} 
+                        />
+                    )}
+                >
+                    <Row gutter={[16, 16]}>
+                        <Col span={24}>
+                            <Text style={{ fontSize: 12, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
+                                Módulo al que aplica el límite
+                            </Text>
+                            <Select
+                                placeholder="Seleccionar módulo"
+                                style={{ width: '100%' }}
+                                value={mod.moduleKey}
+                                onChange={(val) => updateModule(mod.id, { moduleKey: val })}
+                            >
+                                {MODULES.map(m => (
+                                    <Option key={m.key} value={m.key}>{m.label}</Option>
+                                ))}
+                            </Select>
+                        </Col>
+                        
+                        <Col span={12}>
+                             <Text style={{ fontSize: 12, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
+                                Limitar por etiquetas
+                            </Text>
+                            <Select
+                                mode="multiple"
+                                placeholder="Seleccionar etiquetas"
+                                style={{ width: '100%' }}
+                                disabled={!mod.moduleKey}
+                                value={mod.tags}
+                                onChange={(val) => updateModule(mod.id, { tags: val })}
+                                options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
+                            />
+                        </Col>
+                        
+                        <Col span={12}>
+                             <Text style={{ fontSize: 12, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
+                                Limitar a registros específicos
+                            </Text>
+                            <Select
+                                mode="multiple"
+                                placeholder="Buscar registros..."
+                                style={{ width: '100%' }}
+                                disabled={!mod.moduleKey}
+                                value={mod.records}
+                                onChange={(val) => updateModule(mod.id, { records: val })}
+                                options={MOCK_RECORDS.map(r => ({ label: r.name, value: r.id }))}
+                            />
+                        </Col>
+                    </Row>
+                </Card>
+            ))}
+            
+            <Button 
+                type="dashed" 
+                onClick={handleAddModule} 
+                icon={<PlusOutlined />}
+                block
+                style={{ borderColor: '#1867FF', color: '#1867FF', background: '#e6f7ff' }}
+            >
+                Agregar otro módulo
+            </Button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderPreview = () => {
+    const hasConfig = state.modules.some(m => m.moduleKey && (m.tags.length > 0 || m.records.length > 0));
+    
+    if (!hasConfig && state.mode === 'custom') return null;
+
+    return (
+        <div style={{ marginTop: 24, borderTop: '1px solid #f0f0f0', paddingTop: 24 }}>
+            <Title level={5} style={{ fontSize: 14 }}>Resumen de acceso</Title>
+            
+            <div style={{ background: '#fff', border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
+                <div style={{ padding: '12px 16px', background: '#fafafa', borderBottom: '1px solid #f0f0f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                     <Space>
+                        {state.limitType === 'allow' ? (
+                             <CheckCircleOutlined style={{ color: '#52c41a' }} />
+                        ) : (
+                             <StopOutlined style={{ color: '#ff4d4f' }} />
+                        )}
+                        <Text strong>
+                            {state.limitType === 'allow' ? 'Permitir acceso solo a:' : 'Restringir acceso a:'}
+                        </Text>
+                     </Space>
+                </div>
+                
+                <div style={{ padding: '16px' }}>
+                    {state.modules.map((mod, idx) => {
+                        if (!mod.moduleKey) return null;
+                        const moduleName = MODULES.find(m => m.key === mod.moduleKey)?.label || mod.moduleKey;
+                        const hasTags = mod.tags.length > 0;
+                        const hasRecords = mod.records.length > 0;
+                        
+                        if (!hasTags && !hasRecords) return null;
+
+                        return (
+                            <div key={mod.id} style={{ marginBottom: idx < state.modules.length - 1 ? 16 : 0 }}>
+                                <Text strong style={{ fontSize: 13, marginBottom: 8, display: 'block' }}>{moduleName}</Text>
+                                <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                                    {hasTags && (
+                                        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+                                            <Text type="secondary" style={{ minWidth: 70, fontSize: 12 }}>Etiquetas:</Text>
+                                            <Space wrap size={[4, 4]}>
+                                                {mod.tags.map(t => <Tag key={t} style={{ margin: 0 }}>{t}</Tag>)}
+                                            </Space>
+                                        </div>
+                                    )}
+                                    {hasRecords && (
+                                        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+                                            <Text type="secondary" style={{ minWidth: 70, fontSize: 12 }}>Registros:</Text>
+                                             <Space wrap size={[4, 4]}>
+                                                {mod.records.map(rId => {
+                                                    const rName = MOCK_RECORDS.find(rec => rec.id === rId)?.name || rId;
+                                                    return <Tag key={rId} style={{ margin: 0 }}>{rName}</Tag>;
+                                                })}
+                                            </Space>
+                                        </div>
+                                    )}
+                                </Space>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+
+             {/* 6. Guardar como regla de acceso */}
+             <div style={{ marginTop: 16 }}>
+                <Checkbox 
+                    checked={state.saveAsRule} 
+                    onChange={e => updateState({ saveAsRule: e.target.checked })}
+                >
+                    Guardar como regla de acceso
+                </Checkbox>
+                
+                {state.saveAsRule && (
+                    <div style={{ marginTop: 12, paddingLeft: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                        <Input 
+                            placeholder="Nombre de la regla" 
+                            value={state.newRuleName}
+                            onChange={e => updateState({ newRuleName: e.target.value })}
+                        />
+                        <Input.TextArea 
+                            placeholder="Descripción (Opcional)" 
+                            rows={2}
+                            value={state.newRuleDescription}
+                            onChange={e => updateState({ newRuleDescription: e.target.value })}
+                        />
+                    </div>
+                )}
+             </div>
+        </div>
+    );
+  };
+
+  return (
+    <div>
+       {/* 2. Activar “Limitar acceso” */}
+       <div 
+        style={{ 
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            alignItems: 'center', 
+            marginBottom: state.enabled ? 24 : 0,
+            cursor: 'pointer' 
+        }}
+        onClick={() => updateState({ enabled: !state.enabled })}
+       >
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Text strong style={{ fontSize: 16 }}>Limitar acceso</Text>
+            </div>
+            <Text type="secondary" style={{ fontSize: 13 }}>
+                Limita la visibilidad del usuario sobre datos y registros de la plataforma.
+            </Text>
+          </div>
+          <Switch checked={state.enabled} />
+       </div>
+
+       {state.enabled && (
+           <>
+             <div style={{ background: '#fff', padding: 4 }}>
+                 <Radio.Group 
+                    value={state.mode} 
+                    onChange={e => updateState({ mode: e.target.value })}
+                    optionType="button"
+                    buttonStyle="solid"
+                 >
+                     <Radio.Button value="custom">Límite personalizado</Radio.Button>
+                     <Radio.Button value="rules">Aplicar reglas de acceso</Radio.Button>
+                 </Radio.Group>
+             </div>
+
+             {state.mode === 'rules' ? (
+                 <div style={{ marginTop: 24 }}>
+                      <Text strong style={{ display: 'block', marginBottom: 8 }}>Seleccionar regla existente</Text>
+                      <Select
+                        placeholder="Seleccionar regla..."
+                        style={{ width: '100%' }}
+                        value={state.selectedRuleId}
+                        onChange={val => updateState({ selectedRuleId: val })}
+                      >
+                           {INITIAL_DATA.scopes.map(scope => (
+                               <Option key={scope.id} value={scope.id}>
+                                   <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                                       <Text strong>{scope.name}</Text>
+                                       <Text type="secondary" style={{ fontSize: 12 }}>{scope.description}</Text>
+                                   </div>
+                               </Option>
+                           ))}
+                      </Select>
+                 </div>
+             ) : (
+                 renderCustomLimitFlow()
+             )}
+
+             {state.mode === 'custom' && renderPreview()}
+           </>
+       )}
+    </div>
+  );
+};

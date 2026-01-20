@@ -1,29 +1,19 @@
 import React, { useState, useMemo } from 'react';
 import { 
-  Typography, Button, Card, Row, Col, Avatar, Tag, Modal, Select, Space, message, Dropdown, MenuProps, Tooltip
+  Typography, Button, Card, Row, Col, Avatar, Tag, Modal, Select, Space, message, Dropdown, MenuProps, Tooltip, Alert
 } from 'antd';
 import { 
-  EditOutlined, StopOutlined, UserOutlined, GlobalOutlined, InfoCircleOutlined, MoreOutlined, DeleteOutlined, CheckCircleOutlined, MinusCircleOutlined, SwapOutlined, PauseCircleOutlined
+  EditOutlined, StopOutlined, UserOutlined, GlobalOutlined, InfoCircleOutlined, MoreOutlined, DeleteOutlined, CheckCircleOutlined, MinusCircleOutlined, SwapOutlined, PauseCircleOutlined, WarningOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useAuth } from '../../lib/authContext';
 import { INITIAL_DATA } from '../../lib/mockData';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
 import { useUsersStore } from '../../lib/usersStore';
+import { AccessControlForm, AccessControlFormState } from '../../components/config/AccessControlForm';
+import { ProfilePermissionsLayout, generateDefaultPermissions } from '../../components/config/ProfilePermissions';
 
 const { Title, Text } = Typography;
-
-interface AccessControlTag {
-  id: string;
-  name: string;
-}
-
-interface AccessControl {
-  allowedTags: AccessControlTag[];
-  deniedTags: AccessControlTag[];
-}
-
-import { ProfilePermissionsLayout, generateDefaultPermissions } from '../../components/config/ProfilePermissions';
 
 const UserDetail: React.FC = () => {
   const navigate = useNavigate();
@@ -59,7 +49,7 @@ const UserDetail: React.FC = () => {
 
   const handleOpenProfileDetail = () => {
     if (profile) {
-      let displayPermissions = profile.permissions;
+      let displayPermissions: any = profile.permissions;
 
       // Check if permissions are in the old array format or empty (mock data)
       // and convert/generate them for the display component
@@ -79,9 +69,6 @@ const UserDetail: React.FC = () => {
           // Generate full permissions object for system profiles
           displayPermissions = generateDefaultPermissions(level);
         } else {
-          // For custom profiles or unknown system profiles, we might need a fallback
-          // But usually custom profiles should have data. If mock data is missing, 
-          // we'll show empty or maybe generate 'empty' level.
            displayPermissions = generateDefaultPermissions('empty');
         }
       }
@@ -94,52 +81,65 @@ const UserDetail: React.FC = () => {
     }
   };
 
-  const [accessControl, setAccessControl] = useState<AccessControl>(() => {
-    if (user.visibilityScope === 'restricted' && user.tags.length > 0) {
-      const allowed: AccessControlTag[] = [];
-      const denied: AccessControlTag[] = [];
-      user.tags.forEach(tagName => {
-        const scope = INITIAL_DATA.scopes.find(s => s.name === tagName);
-        const tag = { id: tagName, name: tagName };
-        if (scope?.strategy === 'exclusion') {
-          denied.push(tag);
-        } else {
-          allowed.push(tag);
-        }
-      });
-      return { allowedTags: allowed, deniedTags: denied };
-    }
-    return { allowedTags: [], deniedTags: [] };
-  });
-  
+  // Convert legacy user tags to form state
+  const getInitialAccessState = (): AccessControlFormState => {
+      const isRestricted = user.visibilityScope === 'restricted';
+      // Basic adaptation: if restricted and tags exist, put them in a generic module block
+      // In a real app we would parse specific structure
+      const initialModules = isRestricted && user.tags.length > 0 
+          ? [{ id: '1', moduleKey: 'units', tags: user.tags, records: [] }] 
+          : [{ id: '1', moduleKey: null, tags: [], records: [] }];
+      
+      return {
+          enabled: isRestricted,
+          mode: 'custom',
+          selectedRuleId: null,
+          limitType: 'allow', // Default to allow for legacy data
+          modules: initialModules,
+          saveAsRule: false,
+          newRuleName: '',
+          newRuleDescription: ''
+      };
+  };
+
+  const [accessConfig, setAccessConfig] = useState<AccessControlFormState>(getInitialAccessState());
   const [isScopeModalOpen, setIsScopeModalOpen] = useState(false);
-  const [editAllowedTags, setEditAllowedTags] = useState<string[]>([]);
-  const [editDeniedTags, setEditDeniedTags] = useState<string[]>([]);
-  
+
+  // Reset form state when modal opens
   const openScopeModal = () => {
-    setEditAllowedTags(accessControl.allowedTags.map(t => t.name));
-    setEditDeniedTags(accessControl.deniedTags.map(t => t.name));
-    setIsScopeModalOpen(true);
+      setAccessConfig(getInitialAccessState());
+      setIsScopeModalOpen(true);
   };
 
   const handleSaveScope = () => {
-    setAccessControl({
-      allowedTags: editAllowedTags.map(name => ({ id: name, name })),
-      deniedTags: editDeniedTags.map(name => ({ id: name, name }))
-    });
+    // Map form state back to user model (simplified for mock)
+    let mappedTags: string[] = [];
+    if (accessConfig.enabled) {
+        if (accessConfig.mode === 'rules' && accessConfig.selectedRuleId) {
+             const rule = INITIAL_DATA.scopes.find(s => s.id === accessConfig.selectedRuleId);
+             if (rule) mappedTags = rule.tags;
+        } else {
+             mappedTags = accessConfig.modules.flatMap(m => m.tags);
+        }
+    }
+
+    updateUser(user.id, {
+        visibilityScope: accessConfig.enabled ? 'restricted' : 'full',
+        tags: mappedTags,
+        // In real app, we would save the full config structure
+        // accessConfig: accessConfig 
+    }, currentUser);
+
     message.success('Control de acceso actualizado');
     setIsScopeModalOpen(false);
   };
-
-  const conflictTags = accessControl.allowedTags.filter(at => 
-    accessControl.deniedTags.some(dt => dt.name === at.name)
-  );
-
+  
+  // Legacy status helpers for display
   const getAccessStatus = () => {
-    const hasAllowed = accessControl.allowedTags.length > 0;
-    const hasDenied = accessControl.deniedTags.length > 0;
+    const isRestricted = user.visibilityScope === 'restricted';
+    const tagCount = user.tags.length;
 
-    if (!hasAllowed && !hasDenied) {
+    if (!isRestricted) {
       return {
         title: 'Global',
         icon: <GlobalOutlined style={{ fontSize: 20, color: '#1867FF' }} />,
@@ -147,31 +147,37 @@ const UserDetail: React.FC = () => {
         subcopy: 'Sin etiquetas configuradas. Acceso a todo lo permitido por su perfil.'
       };
     }
-    if (hasAllowed && !hasDenied) {
-      return {
+    
+    // Simplification for display as we don't store full structure in user object yet
+    return {
         title: 'Limitado',
         icon: <CheckCircleOutlined style={{ fontSize: 20, color: '#faad14' }} />,
         color: '#faad14',
-        subcopy: 'Estas son las condiciones que limitan lo que este usuario puede ver:'
-      };
-    }
-    if (!hasAllowed && hasDenied) {
-      return {
-        title: 'Limitado',
-        icon: <MinusCircleOutlined style={{ fontSize: 20, color: '#faad14' }} />,
-        color: '#faad14',
-        subcopy: `Acceso global con ${accessControl.deniedTags.length} restricción${accessControl.deniedTags.length > 1 ? 'es' : ''}.`
-      };
-    }
-    return {
-      title: 'Limitado',
-      icon: <MinusCircleOutlined style={{ fontSize: 20, color: '#faad14' }} />,
-      color: '#faad14',
-      subcopy: 'Estas son las condiciones que limitan lo que este usuario puede ver:'
+        subcopy: `El usuario tiene acceso limitado a ${tagCount} regla${tagCount !== 1 ? 's' : ''} de visibilidad.`
     };
   };
 
   const status = getAccessStatus();
+
+  // Derive allowed/denied tags for display
+  const allowedTagsList: {id: string, name: string}[] = [];
+  const deniedTagsList: {id: string, name: string}[] = [];
+  
+  if (user.visibilityScope === 'restricted') {
+      user.tags.forEach(tagName => {
+        const scope = INITIAL_DATA.scopes.find(s => s.name === tagName);
+        const tag = { id: tagName, name: tagName };
+        if (scope?.strategy === 'exclusion') {
+          deniedTagsList.push(tag);
+        } else {
+          allowedTagsList.push(tag);
+        }
+      });
+  }
+  
+  const conflictTags = allowedTagsList.filter(at => 
+    deniedTagsList.some(dt => dt.name === at.name)
+  );
 
   const moreItems: MenuProps['items'] = [
     {
@@ -351,17 +357,17 @@ const UserDetail: React.FC = () => {
                   />
                 )}
 
-                {(accessControl.allowedTags.length > 0 || accessControl.deniedTags.length > 0) && (
+                {(allowedTagsList.length > 0 || deniedTagsList.length > 0) && (
                   <Row gutter={24}>
-                    {accessControl.allowedTags.length > 0 && (
-                      <Col span={accessControl.deniedTags.length > 0 ? 12 : 24}>
+                    {allowedTagsList.length > 0 && (
+                      <Col span={deniedTagsList.length > 0 ? 12 : 24}>
                         <div style={{ background: '#fff', border: '1px solid #d9d9d9', borderRadius: 8, padding: 16 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
                             <CheckCircleOutlined style={{ color: '#52c41a' }} />
                             <Text strong>Permitir acceso a</Text>
                           </div>
                           <Space wrap size={[8, 8]}>
-                            {accessControl.allowedTags.map(tag => (
+                            {allowedTagsList.map(tag => (
                               <Tag 
                                 key={tag.id} 
                                 color="success"
@@ -377,15 +383,15 @@ const UserDetail: React.FC = () => {
                         </div>
                       </Col>
                     )}
-                    {accessControl.deniedTags.length > 0 && (
-                      <Col span={accessControl.allowedTags.length > 0 ? 12 : 24}>
+                    {deniedTagsList.length > 0 && (
+                      <Col span={allowedTagsList.length > 0 ? 12 : 24}>
                         <div style={{ background: '#fff', border: '1px solid #d9d9d9', borderRadius: 8, padding: 16 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
                             <StopOutlined style={{ color: '#ff4d4f' }} />
                             <Text strong>Restringir acceso a</Text>
                           </div>
                           <Space wrap size={[8, 8]}>
-                            {accessControl.deniedTags.map(tag => (
+                            {deniedTagsList.map(tag => (
                               <Tag key={tag.id} color="error">{tag.name}</Tag>
                             ))}
                           </Space>
@@ -410,65 +416,14 @@ const UserDetail: React.FC = () => {
         open={isScopeModalOpen}
         onOk={handleSaveScope}
         onCancel={() => setIsScopeModalOpen(false)}
-        width={600}
+        width={700}
         okText="Guardar"
         cancelText="Cancelar"
       >
-        <div style={{ padding: '12px 0', display: 'flex', flexDirection: 'column', gap: 24 }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-              <CheckCircleOutlined style={{ color: '#52c41a' }} />
-              <Text strong>Permitir acceso a</Text>
-            </div>
-            <Text type="secondary" style={{ display: 'block', marginBottom: 8, fontSize: 12 }}>
-              Delimita la visibilidad del usuario a registros específicos. Si está vacío, tiene acceso global.
-            </Text>
-            <Select
-              mode="multiple"
-              style={{ width: '100%' }}
-              placeholder="Seleccionar reglas de acceso permitido..."
-              value={editAllowedTags}
-              onChange={setEditAllowedTags}
-              optionLabelProp="label"
-            >
-              {availableLimits.map(scope => (
-                <Select.Option key={scope.name} value={scope.name} label={scope.name}>
-                  <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
-                    <Text strong>{scope.name}</Text>
-                    <Text type="secondary" style={{ fontSize: 12 }}>{scope.description}</Text>
-                  </div>
-                </Select.Option>
-              ))}
-            </Select>
-          </div>
-
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-              <StopOutlined style={{ color: '#ff4d4f' }} />
-              <Text strong>Restringir acceso a</Text>
-            </div>
-            <Text type="secondary" style={{ display: 'block', marginBottom: 8, fontSize: 12 }}>
-              Excluye la visibilidad del usuario sobre registros específicos. El acceso restringido siempre prevalece.
-            </Text>
-            <Select
-              mode="multiple"
-              style={{ width: '100%' }}
-              placeholder="Seleccionar reglas de acceso restringido..."
-              value={editDeniedTags}
-              onChange={setEditDeniedTags}
-              optionLabelProp="label"
-            >
-              {availableRestrictions.map(scope => (
-                <Select.Option key={scope.name} value={scope.name} label={scope.name}>
-                  <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
-                    <Text strong>{scope.name}</Text>
-                    <Text type="secondary" style={{ fontSize: 12 }}>{scope.description}</Text>
-                  </div>
-                </Select.Option>
-              ))}
-            </Select>
-          </div>
-        </div>
+          <AccessControlForm 
+            initialState={accessConfig}
+            onChange={setAccessConfig}
+          />
       </Modal>
 
       <Modal
