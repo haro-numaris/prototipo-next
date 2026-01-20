@@ -376,12 +376,11 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                             <div style={{ 
                                                 width: 32, 
                                                 height: 32, 
-                                                background: '#f0f5ff', 
-                                                borderRadius: 6, 
                                                 display: 'flex', 
                                                 alignItems: 'center', 
                                                 justifyContent: 'center',
-                                                color: '#1890ff'
+                                                color: '#000000',
+                                                fontSize: '18px'
                                             }}>
                                                 {getModuleIcon(moduleDef.key)}
                                             </div>
