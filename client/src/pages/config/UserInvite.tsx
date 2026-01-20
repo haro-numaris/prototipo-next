@@ -216,7 +216,7 @@ const UserInvite: React.FC = () => {
                 </Select>
               </Form.Item>
             </ConfigCol>
-            <ConfigCol span={24}>
+            <ConfigCol span={12}>
               <div style={{ marginBottom: 12 }}>
                 <FormLabel label="Acceso a registros" style={{ marginBottom: 8 }} />
                 <Select
