@@ -244,7 +244,11 @@ const UserInvite: React.FC = () => {
 
         {/* 3. Control de Acceso */}
         {accessConfig.enabled && (
-        <ConfigCard title={accessConfig.mode === 'rules' ? "Límite con reglas de acceso" : "Acceso personalizado"}>
+        <ConfigCard 
+          title={accessConfig.mode === 'rules' ? "Límite con reglas de acceso" : "Acceso personalizado"}
+          headStyle={{ borderBottom: 0 }}
+          bodyStyle={{ paddingTop: 0 }}
+        >
           <AccessControlForm 
             initialState={accessConfig}
             onChange={setAccessConfig}

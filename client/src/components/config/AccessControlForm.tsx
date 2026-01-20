@@ -259,7 +259,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
   };
 
   const renderCustomLimitFlow = () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, marginTop: 16 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, marginTop: 0 }}>
       {/* 4.1 Tipo de límite */}
       <div>
         <Text strong style={{ display: 'block', marginBottom: 8 }}>Tipo de límite</Text>
