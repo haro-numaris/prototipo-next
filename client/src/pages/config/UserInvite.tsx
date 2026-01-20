@@ -39,8 +39,8 @@ const UserInvite: React.FC = () => {
   const [accessConfig, setAccessConfig] = useState<AccessControlFormState>({
     enabled: false,
     mode: 'custom',
-    selectedRuleId: null,
-    selectedRestrictionRuleId: null,
+    selectedRuleIds: [],
+    selectedRestrictionRuleIds: [],
     limitType: 'allow',
     modules: [{ id: '1', moduleKey: null, tags: [], records: [] }],
     saveAsRule: false,
@@ -101,10 +101,10 @@ const UserInvite: React.FC = () => {
       let mappedTags: string[] = [];
       
       if (accessConfig.enabled) {
-          if (accessConfig.mode === 'rules' && accessConfig.selectedRuleId) {
+          if (accessConfig.mode === 'rules' && accessConfig.selectedRuleIds.length > 0) {
              // Find rule tags
-             const rule = INITIAL_DATA.scopes.find(s => s.id === accessConfig.selectedRuleId);
-             if (rule) mappedTags = rule.tags;
+             const rules = INITIAL_DATA.scopes.filter(s => accessConfig.selectedRuleIds.includes(s.id));
+             mappedTags = rules.flatMap(r => r.tags);
           } else {
              // Collect all tags from modules
              mappedTags = accessConfig.modules.flatMap(m => m.tags);

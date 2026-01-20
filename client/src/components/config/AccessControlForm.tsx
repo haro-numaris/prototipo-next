@@ -24,8 +24,8 @@ export interface AccessModuleConfig {
 export interface AccessControlFormState {
   enabled: boolean;
   mode: 'custom' | 'rules';
-  selectedRuleId: string | null;
-  selectedRestrictionRuleId: string | null;
+  selectedRuleIds: string[];
+  selectedRestrictionRuleIds: string[];
   limitType: 'allow' | 'restrict';
   modules: AccessModuleConfig[];
   saveAsRule: boolean;
@@ -201,8 +201,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
   const [state, setState] = useState<AccessControlFormState>({
     enabled: initialState?.enabled || false,
     mode: initialState?.mode || 'custom',
-    selectedRuleId: initialState?.selectedRuleId || null,
-    selectedRestrictionRuleId: initialState?.selectedRestrictionRuleId || null,
+    selectedRuleIds: initialState?.selectedRuleIds || [],
+    selectedRestrictionRuleIds: initialState?.selectedRestrictionRuleIds || [],
     limitType: initialState?.limitType || 'allow',
     modules: initialState?.modules || [{ id: '1', moduleKey: null, tags: [], records: [] }],
     saveAsRule: false,
@@ -489,9 +489,38 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
   );
 
   const renderPreview = () => {
-    const hasConfig = state.modules.some(m => m.moduleKey && (m.tags.length > 0 || m.records.length > 0));
+    let previewModules: AccessModuleConfig[] = [];
+
+    if (state.mode === 'custom') {
+        previewModules = state.modules;
+    } else {
+        // In rules mode, we need to construct a preview from selected rules
+        // For simplicity, we'll map the selected rules' tags to a generic 'units' module
+        // or just show the tags.
+        const ruleIds = state.limitType === 'allow' ? state.selectedRuleIds : state.selectedRestrictionRuleIds;
+        const selectedScopes = INITIAL_DATA.scopes.filter(s => ruleIds.includes(s.id));
+
+        if (selectedScopes.length > 0) {
+            // Aggregate all tags from selected scopes
+            // We'll create a dummy module entry for "Unidades" (as per screenshot)
+            // to display the tags.
+            const allTags = Array.from(new Set(selectedScopes.flatMap(s => s.tags)));
+            
+            if (allTags.length > 0) {
+                previewModules = [{
+                    id: 'preview-rule',
+                    moduleKey: 'units', // Defaulting to 'units' for visualization
+                    tags: allTags,
+                    records: []
+                }];
+            }
+        }
+    }
+
+    const hasConfig = previewModules.some(m => m.moduleKey && (m.tags.length > 0 || m.records.length > 0));
     
     if (!hasConfig && state.mode === 'custom') return null;
+    if (!hasConfig && state.mode === 'rules') return null;
 
     return (
         <div style={{ marginTop: 24, borderTop: '1px solid #f0f0f0', paddingTop: 24 }}>
@@ -514,7 +543,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                 </div>
                 
                 <div style={{ padding: '16px' }}>
-                    {state.modules.map((mod, idx) => {
+                    {previewModules.map((mod, idx) => {
                         if (!mod.moduleKey) return null;
                         const moduleName = MODULES.find(m => m.key === mod.moduleKey)?.label || mod.moduleKey;
                         const hasTags = mod.tags.length > 0;
@@ -523,7 +552,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                         if (!hasTags && !hasRecords) return null;
 
                         return (
-                            <div key={mod.id} style={{ marginBottom: idx < state.modules.length - 1 ? 16 : 0 }}>
+                            <div key={mod.id} style={{ marginBottom: idx < previewModules.length - 1 ? 16 : 0 }}>
                                 <Text strong style={{ fontSize: 13, marginBottom: 8, display: 'block' }}>{moduleName}</Text>
                                 <Space direction="vertical" style={{ width: '100%' }} size={4}>
                                     {hasTags && (
@@ -637,13 +666,14 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                 placeholder={
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                         <ExclamationCircleOutlined style={{ color: '#faad14' }} />
-                                        <span>Seleccionar regla...</span>
+                                        <span>Seleccionar reglas...</span>
                                     </div>
                                 }
                                 style={{ width: '100%' }}
                                 size="large"
-                                value={state.selectedRuleId}
-                                onChange={val => updateState({ selectedRuleId: val })}
+                                mode="multiple"
+                                value={state.selectedRuleIds}
+                                onChange={val => updateState({ selectedRuleIds: val })}
                                 allowClear
                                 optionLabelProp="label"
                               >
@@ -673,13 +703,14 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                 placeholder={
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                         <StopOutlined style={{ color: '#ff4d4f' }} />
-                                        <span>Seleccionar regla...</span>
+                                        <span>Seleccionar reglas...</span>
                                     </div>
                                 }
                                 style={{ width: '100%' }}
                                 size="large"
-                                value={state.selectedRestrictionRuleId}
-                                onChange={val => updateState({ selectedRestrictionRuleId: val })}
+                                mode="multiple"
+                                value={state.selectedRestrictionRuleIds}
+                                onChange={val => updateState({ selectedRestrictionRuleIds: val })}
                                 allowClear
                                 optionLabelProp="label"
                               >
