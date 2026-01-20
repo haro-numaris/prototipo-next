@@ -34,6 +34,7 @@ export interface AccessControlFormState {
 interface AccessControlFormProps {
   initialState?: Partial<AccessControlFormState>;
   onChange?: (state: AccessControlFormState) => void;
+  hideControls?: boolean;
 }
 
 // Mock records for the "Specific Records" selector
@@ -180,7 +181,8 @@ const TagSelector: React.FC<{
 
 export const AccessControlForm: React.FC<AccessControlFormProps> = ({ 
   initialState, 
-  onChange 
+  onChange,
+  hideControls = false
 }) => {
   const [state, setState] = useState<AccessControlFormState>({
     enabled: initialState?.enabled || false,
@@ -540,6 +542,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
   return (
     <div>
        {/* 2. Activar “Limitar acceso” */}
+       {!hideControls && (
        <div 
         style={{ 
             display: 'flex', 
@@ -560,9 +563,11 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
           </div>
           <Switch checked={state.enabled} />
        </div>
+       )}
 
        {state.enabled && (
            <>
+             {!hideControls && (
              <div style={{ background: '#fff', padding: 4 }}>
                  <Radio.Group 
                     value={state.mode} 
@@ -574,10 +579,11 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                      <Radio.Button value="rules">Aplicar reglas de acceso</Radio.Button>
                  </Radio.Group>
              </div>
+             )}
 
              {state.mode === 'rules' ? (
-                 <div style={{ marginTop: 24 }}>
-                      <Text strong style={{ display: 'block', marginBottom: 8 }}>Seleccionar regla existente</Text>
+                 <div style={{ marginTop: hideControls ? 0 : 24 }}>
+                      {!hideControls && <Text strong style={{ display: 'block', marginBottom: 8 }}>Seleccionar regla existente</Text>}
                       <Select
                         placeholder="Seleccionar regla..."
                         style={{ width: '100%' }}

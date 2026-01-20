@@ -216,16 +216,42 @@ const UserInvite: React.FC = () => {
                 </Select>
               </Form.Item>
             </ConfigCol>
+            <ConfigCol span={24}>
+              <div style={{ marginBottom: 12 }}>
+                <FormLabel label="Acceso a registros" style={{ marginBottom: 8 }} />
+                <Select
+                  size="large"
+                  value={!accessConfig.enabled ? 'global' : accessConfig.mode}
+                  onChange={(val) => {
+                    if (val === 'global') {
+                      setAccessConfig(prev => ({ ...prev, enabled: false }));
+                    } else if (val === 'custom') {
+                      setAccessConfig(prev => ({ ...prev, enabled: true, mode: 'custom' }));
+                    } else if (val === 'rules') {
+                      setAccessConfig(prev => ({ ...prev, enabled: true, mode: 'rules' }));
+                    }
+                  }}
+                  style={{ width: '100%' }}
+                >
+                  <Option value="global">Global (acceso sin límites)</Option>
+                  <Option value="custom">Límite personalizado (selecciona registros específicos)</Option>
+                  <Option value="rules">Limitar con reglas de acceso (aplica reglas predefinidas)</Option>
+                </Select>
+              </div>
+            </ConfigCol>
           </ConfigRow>
         </ConfigCard>
 
         {/* 3. Control de Acceso */}
+        {accessConfig.enabled && (
         <ConfigCard>
           <AccessControlForm 
             initialState={accessConfig}
             onChange={setAccessConfig}
+            hideControls={true}
           />
         </ConfigCard>
+        )}
       </Form>
       <Modal
         title={`Detalle de perfil ${selectedProfileDetail?.name || ''}`}
