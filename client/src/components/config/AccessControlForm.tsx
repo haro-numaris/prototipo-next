@@ -740,7 +740,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                  renderCustomLimitFlow()
              )}
 
-             {state.mode === 'custom' && renderPreview()}
+             {state.mode === 'custom' || state.mode === 'rules' ? renderPreview() : null}
            </>
        )}
     </div>
