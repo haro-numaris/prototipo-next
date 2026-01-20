@@ -220,10 +220,7 @@ const UserInvite: React.FC = () => {
         </ConfigCard>
 
         {/* 3. Control de Acceso */}
-        <ConfigCard 
-          headStyle={{ borderBottom: 0 }}
-          bodyStyle={{ paddingTop: 0, marginTop: -12 }}
-        >
+        <ConfigCard>
           <AccessControlForm 
             initialState={accessConfig}
             onChange={setAccessConfig}
