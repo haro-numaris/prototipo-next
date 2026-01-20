@@ -158,14 +158,15 @@ const TagSelector: React.FC<{
             cursor: disabled ? 'not-allowed' : 'pointer',
             background: disabled ? '#f5f5f5' : '#fff',
             display: 'flex',
-            flexWrap: 'wrap',
+            flexWrap: 'nowrap',
             gap: 4,
-            alignItems: 'center'
+            alignItems: 'center',
+            overflow: 'hidden'
         }}>
             {value.length === 0 && (
                 <span style={{ 
                     color: '#bfbfbf', 
-                    fontSize: 14, // Matches standard input font size
+                    fontSize: 14, 
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
@@ -175,7 +176,7 @@ const TagSelector: React.FC<{
                     Seleccionar etiquetas
                 </span>
             )}
-            {value.map(tag => (
+            {value.slice(0, 2).map(tag => (
                 <Tag 
                     key={tag} 
                     closable={!disabled}
@@ -184,11 +185,14 @@ const TagSelector: React.FC<{
                         handleToggleTag(tag);
                     }}
                     color="blue"
-                    style={{ marginRight: 0 }}
+                    style={{ marginRight: 0, flexShrink: 0 }}
                 >
                     {tag}
                 </Tag>
             ))}
+            {value.length > 2 && (
+                <Tag style={{ marginRight: 0 }}>+{value.length - 2}</Tag>
+            )}
         </div>
     </Popover>
   )
@@ -439,6 +443,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                                 value={modConfig.records}
                                                 size="large"
                                                 open={false}
+                                                maxTagCount={1}
+                                                maxTagPlaceholder={(omittedValues) => `+${omittedValues.length}`}
                                                 options={MOCK_RECORDS.map(r => ({ label: r.title, value: r.key }))}
                                                 tagRender={(props) => (
                                                     <Tag 
