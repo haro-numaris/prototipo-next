@@ -99,27 +99,39 @@ const TagSelector: React.FC<{
          <a onClick={handleClear} style={{ fontSize: 13 }}>Limpiar</a>
       </div>
       <Divider style={{ margin: '8px 0' }} />
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, padding: '0 8px', maxHeight: 200, overflowY: 'auto' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '0 8px', maxHeight: 200, overflowY: 'auto' }}>
         {filteredOptions.length > 0 ? filteredOptions.map(tag => {
             const isSelected = value.includes(tag);
             const color = getTagColor(tag);
             return (
-                <Tag
+                <div
                     key={tag}
-                    color={color}
                     onClick={() => handleToggleTag(tag)}
                     style={{ 
-                        margin: 0, 
-                        fontSize: 13, 
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '6px 12px',
                         cursor: 'pointer',
-                        padding: '2px 8px',
-                        opacity: isSelected ? 1 : 0.6,
-                        border: isSelected ? '2px solid' : '1px solid transparent',
-                        boxShadow: isSelected ? '0 0 3px rgba(0,0,0,0.2)' : 'none'
+                        borderRadius: 4,
+                        background: isSelected ? '#e6f7ff' : 'transparent',
+                        transition: 'background 0.2s',
+                    }}
+                    onMouseEnter={e => {
+                        if (!isSelected) e.currentTarget.style.background = '#f5f5f5';
+                    }}
+                    onMouseLeave={e => {
+                        if (!isSelected) e.currentTarget.style.background = 'transparent';
                     }}
                 >
-                    {tag}
-                </Tag>
+                    <Tag
+                        color={color}
+                        style={{ margin: 0 }}
+                    >
+                        {tag}
+                    </Tag>
+                    {isSelected && <CheckCircleOutlined style={{ color: '#1890ff' }} />}
+                </div>
             )
         }) : (
             <Text type="secondary" style={{ fontSize: 12, padding: 8 }}>No se encontraron etiquetas</Text>
