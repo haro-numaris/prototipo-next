@@ -5,7 +5,8 @@ import {
 } from 'antd';
 import { 
   PlusOutlined, DeleteOutlined, InfoCircleOutlined, 
-  CheckCircleOutlined, StopOutlined, EyeOutlined, SaveOutlined, SearchOutlined, CloseOutlined
+  CheckCircleOutlined, StopOutlined, EyeOutlined, SaveOutlined, SearchOutlined, CloseOutlined,
+  ExclamationCircleOutlined
 } from '@ant-design/icons';
 import { INITIAL_DATA, MODULES } from '../../lib/mockData';
 import type { TransferDirection } from 'antd/es/transfer';
@@ -276,7 +277,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, height: '100%' }}>
-                <InfoCircleOutlined style={{ fontSize: 20, color: '#faad14' }} />
+                <ExclamationCircleOutlined style={{ fontSize: 20, color: '#faad14' }} />
                 <Text strong style={{ display: 'block', lineHeight: 1.2 }}>Limitar acceso a "Ver solo registros seleccionados"</Text>
               </div>
             </Card>
