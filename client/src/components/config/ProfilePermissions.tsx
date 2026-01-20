@@ -650,9 +650,9 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                      activeBg = isDeleteAction ? '#fff1f0' : '#e6f7ff';
                      activeColor = isDeleteAction ? '#ff4d4f' : '#1867FF';
                 } else {
-                  activeBorder = isDeleteAction ? '#ff4d4f' : '#1890ff';
+                  activeBorder = isDeleteAction ? '#ff4d4f' : '#1867FF';
                   activeBg = isDeleteAction ? '#fff1f0' : '#e6f7ff';
-                  activeColor = isDeleteAction ? '#ff4d4f' : '#1890ff';
+                  activeColor = isDeleteAction ? '#ff4d4f' : '#1867FF';
                 }
                 
                 const actionIcon = getActionIcon(action.value);
