@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Switch, Select, Radio, Button, Typography, Space, Card, 
-  Row, Col, Input, Checkbox, Tag, Divider, Tooltip, Form, Modal, Transfer
+  Row, Col, Input, Checkbox, Tag, Divider, Tooltip, Form, Modal, Transfer, Popover
 } from 'antd';
 import { 
   PlusOutlined, DeleteOutlined, InfoCircleOutlined, 
-  CheckCircleOutlined, StopOutlined, EyeOutlined, SaveOutlined
+  CheckCircleOutlined, StopOutlined, EyeOutlined, SaveOutlined, SearchOutlined
 } from '@ant-design/icons';
 import { INITIAL_DATA, MODULES } from '../../lib/mockData';
 import type { TransferDirection } from 'antd/es/transfer';
@@ -45,6 +45,126 @@ const MOCK_RECORDS = [
   { key: '5', title: 'Centro de Distribución Norte', description: 'Centro de Distribución Norte' },
   { key: '6', title: 'Sensor de Temperatura A1', description: 'Sensor de Temperatura A1' },
 ];
+
+const getTagColor = (tag: string) => {
+  const colors = [
+    'blue', 'cyan', 'gold', 'green', 'lime', 'magenta', 'orange', 'purple', 'red', 'volcano', 'geekblue'
+  ];
+  let hash = 0;
+  for (let i = 0; i < tag.length; i++) {
+    hash = tag.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return colors[Math.abs(hash) % colors.length];
+};
+
+const TagSelector: React.FC<{
+  value: string[];
+  onChange: (value: string[]) => void;
+  options: string[];
+  disabled?: boolean;
+}> = ({ value = [], onChange, options, disabled }) => {
+  const [open, setOpen] = useState(false);
+  const [searchText, setSearchText] = useState('');
+
+  const filteredOptions = options.filter(opt => 
+    opt.toLowerCase().includes(searchText.toLowerCase())
+  );
+
+  const handleToggleTag = (tag: string) => {
+    const newValue = value.includes(tag)
+      ? value.filter(t => t !== tag)
+      : [...value, tag];
+    onChange(newValue);
+  };
+
+  const handleClear = () => {
+    onChange([]);
+    setSearchText('');
+  };
+
+  const content = (
+    <div style={{ width: 300, padding: '8px 0' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, padding: '0 8px' }}>
+         <Input 
+           prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
+           placeholder="Busca una etiqueta" 
+           bordered={false}
+           value={searchText}
+           onChange={e => setSearchText(e.target.value)}
+           style={{ paddingLeft: 0, width: 200 }}
+         />
+         <a onClick={handleClear} style={{ fontSize: 13 }}>Limpiar</a>
+      </div>
+      <Divider style={{ margin: '8px 0' }} />
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, padding: '0 8px', maxHeight: 200, overflowY: 'auto' }}>
+        {filteredOptions.length > 0 ? filteredOptions.map(tag => {
+            const isSelected = value.includes(tag);
+            const color = getTagColor(tag);
+            return (
+                <Tag
+                    key={tag}
+                    color={color}
+                    onClick={() => handleToggleTag(tag)}
+                    style={{ 
+                        margin: 0, 
+                        fontSize: 13, 
+                        cursor: 'pointer',
+                        padding: '2px 8px',
+                        opacity: isSelected ? 1 : 0.6,
+                        border: isSelected ? '2px solid' : '1px solid transparent',
+                        boxShadow: isSelected ? '0 0 3px rgba(0,0,0,0.2)' : 'none'
+                    }}
+                >
+                    {tag}
+                </Tag>
+            )
+        }) : (
+            <Text type="secondary" style={{ fontSize: 12, padding: 8 }}>No se encontraron etiquetas</Text>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <Popover
+        content={content}
+        trigger="click"
+        open={open && !disabled}
+        onOpenChange={(visible) => !disabled && setOpen(visible)}
+        placement="bottomLeft"
+        overlayInnerStyle={{ padding: 0 }}
+    >
+        <div style={{ 
+            border: '1px solid #d9d9d9', 
+            borderRadius: 6, 
+            padding: '3px 11px', 
+            minHeight: 32,
+            cursor: disabled ? 'not-allowed' : 'pointer',
+            background: disabled ? '#f5f5f5' : '#fff',
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 4,
+            alignItems: 'center'
+        }}>
+            {value.length === 0 && <span style={{ color: '#bfbfbf', fontSize: 14 }}>Seleccionar etiquetas</span>}
+            {value.map(tag => (
+                <Tag 
+                    key={tag} 
+                    closable={!disabled}
+                    onClose={(e) => {
+                        e.stopPropagation();
+                        handleToggleTag(tag);
+                    }}
+                    color="blue"
+                    style={{ marginRight: 0 }}
+                >
+                    {tag}
+                </Tag>
+            ))}
+        </div>
+    </Popover>
+  )
+};
 
 export const AccessControlForm: React.FC<AccessControlFormProps> = ({ 
   initialState, 
@@ -194,24 +314,11 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                              <Text style={{ fontSize: 12, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
                                 Limitar por etiquetas
                             </Text>
-                            <Select
-                                mode="multiple"
-                                placeholder="Seleccionar etiquetas"
-                                style={{ width: '100%' }}
-                                disabled={!mod.moduleKey}
+                            <TagSelector
                                 value={mod.tags}
                                 onChange={(val) => updateModule(mod.id, { tags: val })}
-                                options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
-                                tagRender={(props) => (
-                                    <Tag 
-                                        color="blue" 
-                                        closable={props.closable} 
-                                        onClose={props.onClose} 
-                                        style={{ marginRight: 3 }}
-                                    >
-                                        {props.label}
-                                    </Tag>
-                                )}
+                                options={INITIAL_DATA.tags}
+                                disabled={!mod.moduleKey}
                             />
                         </Col>
                         
