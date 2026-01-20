@@ -70,8 +70,8 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido
         cursor: 'pointer',
         borderRadius: 6,
         fontSize: 14,
-        color: activeKey === item.key ? '#333' : 'rgba(0, 0, 0, .85)',
-        background: activeKey === item.key ? '#f0f0f0' : 'transparent',
+        color: activeKey === item.key ? '#1867FF' : 'rgba(0, 0, 0, .85)',
+        background: activeKey === item.key ? '#e6f7ff' : 'transparent',
         fontWeight: activeKey === item.key ? 500 : 400,
         transition: 'all 0.2s',
       }}
@@ -128,11 +128,11 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido
       </div>
       <style>{`
         .sidebar-item-hover:hover {
-          background: #fafafa !important;
-          color: #333 !important;
+          background: #e6f7ff !important;
+          color: #1867FF !important;
         }
         .sidebar-group-header:hover {
-          background: #fafafa !important;
+          background: #f0f0f0 !important;
           color: #333 !important;
         }
       `}</style>
