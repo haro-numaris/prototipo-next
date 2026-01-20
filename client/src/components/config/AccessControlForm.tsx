@@ -349,13 +349,28 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ background: '#fff', border: '1px solid #d9d9d9', borderRadius: 8 }}>
+                <div style={{ padding: '16px 16px 12px 16px' }}>
+                    <Row gutter={[16, 16]}>
+                        <Col span={8}>
+                            <Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text>
+                        </Col>
+                        <Col span={8}>
+                            <Text type="secondary" style={{ fontSize: 12 }}>Limitar por etiquetas</Text>
+                        </Col>
+                        <Col span={8}>
+                            <Text type="secondary" style={{ fontSize: 12 }}>Limitar a registros específicos</Text>
+                        </Col>
+                    </Row>
+                </div>
+                <Divider style={{ margin: 0 }} />
+                
                 {MODULES.map((moduleDef, index) => {
                     const modConfig = getModuleConfig(moduleDef.key);
                     return (
                         <React.Fragment key={moduleDef.key}>
                             {index > 0 && <Divider style={{ margin: 0 }} />}
                             <div style={{ padding: 16 }}>
-                                <Row gutter={[16, 16]}>
+                                <Row gutter={[16, 16]} align="middle">
                                     <Col span={8}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                             <div style={{ 
@@ -377,9 +392,6 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                     </Col>
                                     
                                     <Col span={8}>
-                                         <Text style={{ fontSize: 14, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
-                                            Limitar por etiquetas
-                                        </Text>
                                         <TagSelector
                                             value={modConfig.tags}
                                             onChange={(val) => handleUpdateModuleConfig(moduleDef.key, { tags: val })}
@@ -389,9 +401,6 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                     </Col>
                                     
                                     <Col span={8}>
-                                         <Text style={{ fontSize: 14, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
-                                            Limitar a registros específicos
-                                        </Text>
                                         <div 
                                             onClick={() => openRecordModal(moduleDef.key, modConfig.records)}
                                             style={{ cursor: 'pointer' }}
