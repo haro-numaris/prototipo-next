@@ -514,6 +514,105 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
     </div>
   );
 
+  const renderRuleDetailsTable = () => {
+    // Only show if at least one rule (inclusion or exclusion) is selected
+    if (state.selectedRuleIds.length === 0 && state.selectedRestrictionRuleIds.length === 0) {
+        return null;
+    }
+
+    const selectedLimitRuleId = state.selectedRuleIds[0];
+    const selectedLimitScope = INITIAL_DATA.scopes.find(s => s.id === selectedLimitRuleId);
+    
+    return (
+       <div style={{ marginTop: 24, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
+           {/* Header */}
+           <div style={{ padding: '12px 16px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
+               <Row gutter={[16, 16]}>
+                   <Col span={12}>
+                       <Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text>
+                   </Col>
+                   <Col span={12}>
+                       <Text type="secondary" style={{ fontSize: 12 }}>Acceso</Text>
+                   </Col>
+               </Row>
+           </div>
+           
+           {/* Body */}
+           <div style={{ background: '#fff' }}>
+               {MODULES.map((moduleDef, index) => {
+                   // Determine access for this module
+                   // Default: All Access (Blue Tag)
+                   let accessNode: React.ReactNode = (
+                       <Tag color="blue" style={{ margin: 0 }}>
+                           {getModuleAccessText(moduleDef.key, 0, 0)} 
+                       </Tag>
+                   );
+                   
+                   if (selectedLimitScope) {
+                       // Find config for this module in the scope
+                       // @ts-ignore - modules property exists in mockData
+                       const moduleConfig = selectedLimitScope.modules?.find((m: any) => m.moduleKey === moduleDef.key);
+                       
+                       if (moduleConfig) {
+                           const hasTags = moduleConfig.tags && moduleConfig.tags.length > 0;
+                           const hasRecords = moduleConfig.records && moduleConfig.records.length > 0;
+                           
+                           if (hasTags || hasRecords) {
+                               // Limited
+                               accessNode = (
+                                   <Space direction="vertical" size={2} style={{ width: '100%' }}>
+                                       {hasTags && (
+                                           <div style={{ fontSize: 13, color: '#595959' }}>
+                                               Limitado por etiquetas: <Text strong>{moduleConfig.tags.join(', ')}</Text>
+                                           </div>
+                                       )}
+                                       {hasRecords && (
+                                            <div style={{ fontSize: 13, color: '#595959' }}>
+                                               Limitado por registros: <Text strong>{moduleConfig.records.length} seleccionados</Text>
+                                            </div>
+                                       )}
+                                   </Space>
+                               );
+                           }
+                       }
+                   }
+
+                   return (
+                       <React.Fragment key={moduleDef.key}>
+                           {index > 0 && <Divider style={{ margin: 0 }} />}
+                           <div style={{ padding: '12px 16px' }}>
+                               <Row gutter={[16, 16]} align="middle">
+                                   <Col span={12}>
+                                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                           <div style={{ 
+                                               width: 32, 
+                                               height: 32, 
+                                               display: 'flex', 
+                                               alignItems: 'center', 
+                                               justifyContent: 'center',
+                                               color: '#000000',
+                                               fontSize: '18px'
+                                           }}>
+                                               {getModuleIcon(moduleDef.key)}
+                                           </div>
+                                           <Text style={{ fontSize: 14, fontWeight: 500, color: '#595959' }}>
+                                               {moduleDef.label}
+                                           </Text>
+                                       </div>
+                                   </Col>
+                                   <Col span={12}>
+                                       {accessNode}
+                                   </Col>
+                               </Row>
+                           </div>
+                       </React.Fragment>
+                   );
+               })}
+           </div>
+       </div>
+    );
+  };
+
   return (
     <div>
        {/* 2. Activar “Limitar acceso” */}
@@ -631,6 +730,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                               </Select>
                           </Col>
                       </Row>
+                      
+                      {renderRuleDetailsTable()}
                  </div>
              ) : (
                  renderCustomLimitFlow()
