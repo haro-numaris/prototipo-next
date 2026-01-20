@@ -169,6 +169,16 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                 value={mod.tags}
                                 onChange={(val) => updateModule(mod.id, { tags: val })}
                                 options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
+                                tagRender={(props) => (
+                                    <Tag 
+                                        color="blue" 
+                                        closable={props.closable} 
+                                        onClose={props.onClose} 
+                                        style={{ marginRight: 3 }}
+                                    >
+                                        {props.label}
+                                    </Tag>
+                                )}
                             />
                         </Col>
                         
@@ -184,6 +194,16 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                 value={mod.records}
                                 onChange={(val) => updateModule(mod.id, { records: val })}
                                 options={MOCK_RECORDS.map(r => ({ label: r.name, value: r.id }))}
+                                tagRender={(props) => (
+                                    <Tag 
+                                        color="blue" 
+                                        closable={props.closable} 
+                                        onClose={props.onClose} 
+                                        style={{ marginRight: 3 }}
+                                    >
+                                        {props.label}
+                                    </Tag>
+                                )}
                             />
                         </Col>
                     </Row>
