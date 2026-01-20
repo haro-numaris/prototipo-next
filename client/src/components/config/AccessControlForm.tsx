@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Switch, Select, Radio, Button, Typography, Space, Card, 
-  Row, Col, Input, Checkbox, Tag, Divider, Tooltip, Form 
+  Row, Col, Input, Checkbox, Tag, Divider, Tooltip, Form, Modal, Transfer
 } from 'antd';
 import { 
   PlusOutlined, DeleteOutlined, InfoCircleOutlined, 
   CheckCircleOutlined, StopOutlined, EyeOutlined, SaveOutlined
 } from '@ant-design/icons';
 import { INITIAL_DATA, MODULES } from '../../lib/mockData';
+import type { TransferDirection } from 'antd/es/transfer';
 
 const { Text, Title, Paragraph } = Typography;
 const { Option } = Select;
@@ -37,12 +38,12 @@ interface AccessControlFormProps {
 
 // Mock records for the "Specific Records" selector
 const MOCK_RECORDS = [
-  { id: '1', name: 'Unidad 001 - Freightliner' },
-  { id: '2', name: 'Unidad 002 - Kenworth' },
-  { id: '3', name: 'Unidad 003 - Volvo' },
-  { id: '4', name: 'Almacén Central' },
-  { id: '5', name: 'Centro de Distribución Norte' },
-  { id: '6', name: 'Sensor de Temperatura A1' },
+  { key: '1', title: 'Unidad 001 - Freightliner', description: 'Unidad 001 - Freightliner' },
+  { key: '2', title: 'Unidad 002 - Kenworth', description: 'Unidad 002 - Kenworth' },
+  { key: '3', title: 'Unidad 003 - Volvo', description: 'Unidad 003 - Volvo' },
+  { key: '4', title: 'Almacén Central', description: 'Almacén Central' },
+  { key: '5', title: 'Centro de Distribución Norte', description: 'Centro de Distribución Norte' },
+  { key: '6', title: 'Sensor de Temperatura A1', description: 'Sensor de Temperatura A1' },
 ];
 
 export const AccessControlForm: React.FC<AccessControlFormProps> = ({ 
@@ -59,6 +60,11 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
     newRuleName: '',
     newRuleDescription: ''
   });
+
+  const [modalVisible, setModalVisible] = useState(false);
+  const [currentModuleId, setCurrentModuleId] = useState<string | null>(null);
+  const [targetKeys, setTargetKeys] = useState<string[]>([]);
+  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
 
   useEffect(() => {
     if (onChange) {
@@ -89,6 +95,33 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
     updateState({
       modules: state.modules.map(m => m.id === id ? { ...m, ...updates } : m)
     });
+  };
+
+  const openRecordModal = (moduleId: string, currentRecords: string[]) => {
+    setCurrentModuleId(moduleId);
+    setTargetKeys(currentRecords);
+    setModalVisible(true);
+  };
+
+  const handleModalOk = () => {
+    if (currentModuleId) {
+      updateModule(currentModuleId, { records: targetKeys });
+    }
+    setModalVisible(false);
+  };
+
+  const handleModalCancel = () => {
+    setModalVisible(false);
+    setCurrentModuleId(null);
+    setTargetKeys([]);
+  };
+
+  const handleTransferChange = (nextTargetKeys: string[], direction: TransferDirection, moveKeys: string[]) => {
+    setTargetKeys(nextTargetKeys);
+  };
+
+  const handleTransferSelectChange = (sourceSelectedKeys: string[], targetSelectedKeys: string[]) => {
+    setSelectedKeys([...sourceSelectedKeys, ...targetSelectedKeys]);
   };
 
   const renderCustomLimitFlow = () => (
@@ -186,25 +219,29 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                              <Text style={{ fontSize: 12, fontWeight: 500, color: '#595959', display: 'block', marginBottom: 4 }}>
                                 Limitar a registros específicos
                             </Text>
-                            <Select
-                                mode="multiple"
-                                placeholder="Buscar registros..."
-                                style={{ width: '100%' }}
-                                disabled={!mod.moduleKey}
-                                value={mod.records}
-                                onChange={(val) => updateModule(mod.id, { records: val })}
-                                options={MOCK_RECORDS.map(r => ({ label: r.name, value: r.id }))}
-                                tagRender={(props) => (
-                                    <Tag 
-                                        color="blue" 
-                                        closable={props.closable} 
-                                        onClose={props.onClose} 
-                                        style={{ marginRight: 3 }}
-                                    >
-                                        {props.label}
-                                    </Tag>
-                                )}
-                            />
+                            <div 
+                                onClick={() => mod.moduleKey && openRecordModal(mod.id, mod.records)}
+                                style={{ cursor: mod.moduleKey ? 'pointer' : 'not-allowed' }}
+                            >
+                                <Select
+                                    mode="multiple"
+                                    placeholder="Buscar registros..."
+                                    style={{ width: '100%', pointerEvents: 'none' }}
+                                    disabled={!mod.moduleKey}
+                                    value={mod.records}
+                                    open={false}
+                                    options={MOCK_RECORDS.map(r => ({ label: r.title, value: r.key }))}
+                                    tagRender={(props) => (
+                                        <Tag 
+                                            color="blue" 
+                                            closable={false}
+                                            style={{ marginRight: 3 }}
+                                        >
+                                            {props.label}
+                                        </Tag>
+                                    )}
+                                />
+                            </div>
                         </Col>
                     </Row>
                 </Card>
@@ -221,6 +258,46 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
             </Button>
         </div>
       </div>
+
+      <Modal
+        title="Seleccionar registros"
+        open={modalVisible}
+        onOk={handleModalOk}
+        onCancel={handleModalCancel}
+        width={800}
+        okText="Continuar"
+        cancelText="Cancelar"
+      >
+        <Typography.Paragraph type="secondary">
+          Selecciona los registros que deseas incluir en esta regla de acceso. Puedes elegir todos o solo algunos del total disponible.
+        </Typography.Paragraph>
+        <Transfer
+          dataSource={MOCK_RECORDS}
+          titles={['Disponibles', 'Seleccionados']}
+          targetKeys={targetKeys}
+          selectedKeys={selectedKeys}
+          onChange={handleTransferChange}
+          onSelectChange={handleTransferSelectChange}
+          render={item => item.title}
+          listStyle={{
+            width: '100%',
+            height: 300,
+          }}
+          showSearch
+          filterOption={(inputValue, item) =>
+            item.title.indexOf(inputValue) > -1
+          }
+          locale={{
+              itemUnit: 'registro',
+              itemsUnit: 'registros',
+              searchPlaceholder: 'Buscar...',
+              notFoundContent: 'Sin resultados'
+          }}
+        />
+        <div style={{ marginTop: 16 }}>
+            <Text>Registros seleccionados: {targetKeys.length}</Text>
+        </div>
+      </Modal>
     </div>
   );
 
@@ -273,7 +350,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                             <Text type="secondary" style={{ minWidth: 70, fontSize: 12 }}>Registros:</Text>
                                              <Space wrap size={[4, 4]}>
                                                 {mod.records.map(rId => {
-                                                    const rName = MOCK_RECORDS.find(rec => rec.id === rId)?.name || rId;
+                                                    const rName = MOCK_RECORDS.find(rec => rec.key === rId)?.title || rId;
                                                     return <Tag key={rId} style={{ margin: 0 }}>{rName}</Tag>;
                                                 })}
                                             </Space>
