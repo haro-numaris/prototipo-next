@@ -146,7 +146,19 @@ const TagSelector: React.FC<{
             gap: 4,
             alignItems: 'center'
         }}>
-            {value.length === 0 && <span style={{ color: '#bfbfbf', fontSize: 14 }}>Seleccionar etiquetas</span>}
+            {value.length === 0 && (
+                <span style={{ 
+                    color: '#bfbfbf', 
+                    fontSize: 14,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    maxWidth: '100%',
+                    display: 'inline-block' 
+                }}>
+                    Seleccionar etiquetas
+                </span>
+            )}
             {value.map(tag => (
                 <Tag 
                     key={tag} 
