@@ -340,8 +340,18 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
       {/* 4.2 Límite por módulo */}
       <div>
         <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 16 }}>
-            <Text strong>Limitar registros por módulo</Text>
-            <Text type="secondary" style={{ fontSize: 13 }}>En caso de no especificar un límite a un módulo, el usuario podrá ver todos los registros de este.</Text>
+            <Text strong>
+              {state.limitType === 'allow' 
+                ? 'Limitar registros por módulo' 
+                : 'Restringir registros por módulo'
+              }
+            </Text>
+            <Text type="secondary" style={{ fontSize: 13 }}>
+              {state.limitType === 'allow'
+                ? 'En caso de no especificar un límite a un módulo, el usuario podrá ver todos los registros de este.'
+                : 'El usuario tendrá acceso a todos los registros excepto a los especificados a continuación.'
+              }
+            </Text>
         </div>
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
