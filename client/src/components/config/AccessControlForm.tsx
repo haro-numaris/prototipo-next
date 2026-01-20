@@ -587,7 +587,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     checked={state.saveAsRule} 
                     onChange={e => updateState({ saveAsRule: e.target.checked })}
                 >
-                    Guardar como regla de acceso
+                    Guardar como regla de acceso para reutilizarla con otros usuarios
                 </Checkbox>
                 
                 {state.saveAsRule && (
