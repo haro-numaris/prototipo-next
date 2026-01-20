@@ -294,49 +294,6 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
 
   const renderCustomLimitFlow = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, marginTop: 0 }}>
-      <div>
-        <Row gutter={16}>
-          <Col span={12}>
-            <Card 
-              hoverable
-              size="small"
-              onClick={() => updateState({ limitType: 'allow' })}
-              styles={{ body: { padding: '8px 12px' } }}
-              style={{ 
-                borderColor: state.limitType === 'allow' ? '#faad14' : '#d9d9d9',
-                background: state.limitType === 'allow' ? '#fffbe6' : '#fff',
-                cursor: 'pointer',
-                height: '100%'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, height: '100%' }}>
-                <ExclamationCircleOutlined style={{ fontSize: 20, color: '#faad14' }} />
-                <Text strong style={{ display: 'block', lineHeight: 1.2 }}>Limitar acceso a "Ver solo registros seleccionados"</Text>
-              </div>
-            </Card>
-          </Col>
-          <Col span={12}>
-            <Card 
-              hoverable
-              size="small"
-              onClick={() => updateState({ limitType: 'restrict' })}
-              styles={{ body: { padding: '8px 12px' } }}
-              style={{ 
-                borderColor: state.limitType === 'restrict' ? '#ff4d4f' : '#d9d9d9',
-                background: state.limitType === 'restrict' ? '#fff1f0' : '#fff',
-                cursor: 'pointer',
-                height: '100%'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, height: '100%' }}>
-                <StopOutlined style={{ fontSize: 20, color: '#ff4d4f' }} />
-                <Text strong style={{ display: 'block', lineHeight: 1.2 }}>Restringir acceso a los registros seleccionados</Text>
-              </div>
-            </Card>
-          </Col>
-        </Row>
-      </div>
-
       {/* 4.2 Límite por módulo */}
       <div>
         <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 16 }}>
