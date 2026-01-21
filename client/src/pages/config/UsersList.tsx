@@ -153,7 +153,6 @@ const UsersList: React.FC = () => {
                 icon: <ExclamationCircleOutlined />,
                 content: `El usuario "${record.name}" no podrá acceder al sistema mientras esté desactivado.`,
                 okText: 'Desactivar',
-                okButtonProps: { danger: true, style: { color: 'white' } },
                 cancelText: 'Cancelar',
                 onOk: () => {
                   updateUserMutation.mutate(
