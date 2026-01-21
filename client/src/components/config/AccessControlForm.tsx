@@ -339,6 +339,27 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
     updateState({ modules: newModules });
   };
 
+  const handleAddRestriction = () => {
+    updateState({
+        customRestrictions: [
+            ...state.customRestrictions,
+            { id: Math.random().toString(36).substr(2, 9), moduleKey: null, tags: [], records: [] }
+        ]
+    });
+  };
+
+  const handleRemoveRestriction = (id: string) => {
+      updateState({
+          customRestrictions: state.customRestrictions.filter(r => r.id !== id)
+      });
+  };
+
+  const handleUpdateRestriction = (id: string, updates: Partial<AccessRestrictionConfig>) => {
+      updateState({
+          customRestrictions: state.customRestrictions.map(r => r.id === id ? { ...r, ...updates } : r)
+      });
+  };
+
   const getModuleIcon = (moduleKey: string) => {
     switch (moduleKey) {
       case 'units': return <CarOutlined />;
