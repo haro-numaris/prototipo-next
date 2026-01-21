@@ -360,25 +360,21 @@ const UsersList: React.FC = () => {
         />
       </div>
       
-      <div style={{ flex: 1, padding: '0 24px 24px 24px', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ padding: '0 24px 24px 24px' }}>
         <ModulePanel padding={0}>
-          <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-            <Spin spinning={isLoading}>
-              <Table 
-                className="module-table"
-                columns={columns} 
-                dataSource={paginatedUsers} 
-                rowKey="id"
-                pagination={false}
-                scroll={{ y: 'calc(100vh - 280px)' }}
-                style={{ flex: 1, overflow: 'hidden' }}
-                onRow={(record) => ({
-                  onClick: () => navigate(`/usuarios/${record.id}`),
-                  style: { cursor: 'pointer' }
-                })}
-              />
-            </Spin>
-          </div>
+          <Spin spinning={isLoading}>
+            <Table 
+              className="module-table"
+              columns={columns} 
+              dataSource={paginatedUsers} 
+              rowKey="id"
+              pagination={false}
+              onRow={(record) => ({
+                onClick: () => navigate(`/usuarios/${record.id}`),
+                style: { cursor: 'pointer' }
+              })}
+            />
+          </Spin>
         </ModulePanel>
         <div style={{ marginTop: 16, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
           <CustomPagination
