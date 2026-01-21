@@ -338,6 +338,46 @@ export const DevModeInspector: React.FC = () => {
   const [onlyRelevant, setOnlyRelevant] = useState(true);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
+  // Quick Look State
+  const [quickLookVisible, setQuickLookVisible] = useState(false);
+  const [quickLookData, setQuickLookData] = useState<{
+      typography: {
+          fontFamily: string;
+          fontSize: string;
+          fontWeight: string;
+          color: string;
+      };
+      background: string;
+      rect: DOMRect;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!enabled || !hoveredEl || stylesModalOpen || noteModalOpen || guideMode) {
+        setQuickLookVisible(false);
+        return;
+    }
+
+    const timer = setTimeout(() => {
+        const computed = window.getComputedStyle(hoveredEl);
+        setQuickLookData({
+            typography: {
+                fontFamily: computed.fontFamily,
+                fontSize: computed.fontSize,
+                fontWeight: computed.fontWeight,
+                color: computed.color,
+            },
+            background: computed.backgroundColor,
+            rect: hoveredEl.getBoundingClientRect(),
+        });
+        setQuickLookVisible(true);
+    }, 3000);
+
+    return () => {
+        clearTimeout(timer);
+        setQuickLookVisible(false);
+    };
+  }, [hoveredEl, enabled, stylesModalOpen, noteModalOpen, guideMode]);
+
   // Initialize from LocalStorage
   useEffect(() => {
     const savedNotes = localStorage.getItem('dev_mode_notes');
@@ -1124,6 +1164,52 @@ export const DevModeInspector: React.FC = () => {
 
       {/* 2) Hover Overlay */}
       {renderHoverOverlay()}
+
+      {/* Quick Look Popover */}
+      {quickLookVisible && quickLookData && (
+         <ConfigProvider theme={darkThemeConfig}>
+          <Popover
+            content={
+              <div style={{ width: 250 }}>
+                 <Descriptions title="Estilos Rápidos" size="small" column={1} contentStyle={{ fontSize: 12, color: '#ccc' }} labelStyle={{ fontSize: 12, color: '#888' }}>
+                    <Descriptions.Item label="Font"><span style={{ wordBreak: 'break-word' }}>{quickLookData.typography.fontFamily}</span></Descriptions.Item>
+                    <Descriptions.Item label="Size">{quickLookData.typography.fontSize} ({quickLookData.typography.fontWeight})</Descriptions.Item>
+                    <Descriptions.Item label="Color">
+                        <Space>
+                            <div style={{ width: 12, height: 12, background: quickLookData.typography.color, border: '1px solid #555' }} />
+                            <span style={{ wordBreak: 'break-all' }}>{quickLookData.typography.color}</span>
+                        </Space>
+                    </Descriptions.Item>
+                    <Descriptions.Item label="Bg">
+                        <Space>
+                            <div style={{ width: 12, height: 12, background: quickLookData.background, border: '1px solid #555' }} />
+                            <span style={{ wordBreak: 'break-all' }}>{quickLookData.background}</span>
+                        </Space>
+                    </Descriptions.Item>
+                 </Descriptions>
+              </div>
+            }
+            title={null}
+            open={true}
+            placement="rightTop"
+            overlayStyle={{ zIndex: 100001 }}
+            color="#111"
+            getPopupContainer={(triggerNode) => triggerNode.parentElement || document.body}
+          >
+            <div
+              style={{
+                position: 'fixed',
+                left: quickLookData.rect.left,
+                top: quickLookData.rect.top,
+                width: quickLookData.rect.width,
+                height: quickLookData.rect.height,
+                pointerEvents: 'none',
+                zIndex: 99990
+              }}
+            />
+          </Popover>
+         </ConfigProvider>
+      )}
       {renderGuidelines()}
 
       <ConfigProvider theme={darkThemeConfig}>
