@@ -128,7 +128,7 @@ const UsersList: React.FC = () => {
                 icon: <ExclamationCircleOutlined />,
                 content: `Se cancelará la invitación para "${record.name}". Esta acción no se puede deshacer.`,
                 okText: 'Cancelar invitación',
-                okButtonProps: { danger: true },
+                okButtonProps: { danger: true, style: { color: 'white' } },
                 cancelText: 'Volver',
                 onOk: () => {
                   deleteUserMutation.mutate(record.id);
@@ -153,7 +153,7 @@ const UsersList: React.FC = () => {
                 icon: <ExclamationCircleOutlined />,
                 content: `El usuario "${record.name}" no podrá acceder al sistema mientras esté desactivado.`,
                 okText: 'Desactivar',
-                okButtonProps: { danger: true },
+                okButtonProps: { danger: true, style: { color: 'white' } },
                 cancelText: 'Cancelar',
                 onOk: () => {
                   updateUserMutation.mutate(
@@ -190,7 +190,7 @@ const UsersList: React.FC = () => {
               icon: <ExclamationCircleOutlined />,
               content: `Se eliminará permanentemente a "${record.name}". Esta acción no se puede deshacer.`,
               okText: 'Eliminar',
-              okButtonProps: { danger: true },
+              okButtonProps: { danger: true, style: { color: 'white' } },
               cancelText: 'Cancelar',
               onOk: () => {
                 deleteUserMutation.mutate(record.id);

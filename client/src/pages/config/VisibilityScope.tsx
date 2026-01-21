@@ -35,7 +35,7 @@ const VisibilityScope: React.FC = () => {
       title: '¿Eliminar regla?',
       content: `Se eliminará la regla "${record.name}". Esta acción no se puede deshacer.`,
       okText: 'Eliminar',
-      okButtonProps: { danger: true },
+      okButtonProps: { danger: true, style: { color: 'white' } },
       cancelText: 'Cancelar',
       onOk: () => {
         deleteScope(record.id);

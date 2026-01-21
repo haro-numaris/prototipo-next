@@ -296,7 +296,7 @@ const ProfilesList: React.FC = () => {
         onOk={handleConfirmDelete}
         onCancel={() => setDeleteModal({ open: false, profile: null })}
         okText="Eliminar"
-        okButtonProps={{ danger: true }}
+        okButtonProps={{ danger: true, style: { color: 'white' } }}
         cancelText="Cancelar"
       >
         {deleteModal.profile && (

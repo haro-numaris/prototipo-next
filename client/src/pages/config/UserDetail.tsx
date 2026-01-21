@@ -264,7 +264,7 @@ const UserDetail: React.FC = () => {
           icon: <ExclamationCircleOutlined />,
           content: `Se eliminará permanentemente a "${user.name}". Esta acción no se puede deshacer.`,
           okText: 'Eliminar',
-          okButtonProps: { danger: true },
+          okButtonProps: { danger: true, style: { color: 'white' } },
           cancelText: 'Cancelar',
           onOk: () => {
             deleteUser(user.id);
