@@ -246,7 +246,7 @@ const UsersList: React.FC = () => {
         const isGlobal = scope === 'full';
         return (
           <span style={{ 
-            color: isGlobal ? '#1890ff' : '#faad14',
+            color: isGlobal ? '#1867FF' : '#faad14',
             background: isGlobal ? '#e6f7ff' : '#fff7e6',
             padding: '2px 8px',
             borderRadius: 8,

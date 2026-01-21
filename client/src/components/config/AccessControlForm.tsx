@@ -141,7 +141,7 @@ const TagSelector: React.FC<{
                     >
                         {tag}
                     </Tag>
-                    {isSelected && <CheckCircleOutlined style={{ color: '#1890ff' }} />}
+                    {isSelected && <CheckCircleOutlined style={{ color: '#1867FF' }} />}
                 </div>
             )
         }) : (

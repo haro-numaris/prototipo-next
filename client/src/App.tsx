@@ -31,7 +31,7 @@ function App() {
       locale={esES}
       theme={{
         token: {
-          colorPrimary: '#1890ff',
+          colorPrimary: '#1867FF',
           colorText: '#3F3F3F',
           colorTextHeading: '#3F3F3F',
           colorTextDescription: '#3F3F3F',
