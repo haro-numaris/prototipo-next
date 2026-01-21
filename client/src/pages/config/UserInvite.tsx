@@ -34,7 +34,7 @@ const UserInvite: React.FC = () => {
   const { addUser } = useUsersStore();
   const { currentUser } = useAuth();
   
-  const activeProfiles = profiles.filter(p => p.status === 'active');
+  const activeProfiles = profiles.filter(p => p.status === 'active' && p.id !== 'owner');
   
   const [accessConfig, setAccessConfig] = useState<AccessControlFormState>({
     enabled: false,
