@@ -229,7 +229,20 @@ const UserInvite: React.FC = () => {
           <AccessControlForm 
             initialState={accessConfig}
             onChange={setAccessConfig}
-            hideControls={false}
+            showMainControl={true}
+            showRestrictions={false}
+          />
+        </ConfigCard>
+
+        {/* 4. Restricciones */}
+        <ConfigCard 
+          bodyStyle={{ paddingTop: 24 }}
+        >
+          <AccessControlForm 
+            initialState={accessConfig}
+            onChange={setAccessConfig}
+            showMainControl={false}
+            showRestrictions={true}
           />
         </ConfigCard>
       </Form>

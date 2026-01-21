@@ -46,6 +46,8 @@ interface AccessControlFormProps {
   initialState?: Partial<AccessControlFormState>;
   onChange?: (state: AccessControlFormState) => void;
   hideControls?: boolean;
+  showMainControl?: boolean;
+  showRestrictions?: boolean;
 }
 
 // Mock records for the "Specific Records" selector
@@ -209,8 +211,15 @@ const TagSelector: React.FC<{
 export const AccessControlForm: React.FC<AccessControlFormProps> = ({ 
   initialState, 
   onChange,
-  hideControls = false
+  hideControls = false,
+  showMainControl,
+  showRestrictions
 }) => {
+  // Determine visibility based on props, defaulting to true if not specified
+  // If hideControls is explicitly true, it overrides showMainControl to false (legacy support)
+  const shouldShowMainControl = showMainControl !== undefined ? showMainControl : !hideControls;
+  const shouldShowRestrictions = showRestrictions !== undefined ? showRestrictions : !hideControls;
+
   const [state, setState] = useState<AccessControlFormState>({
     enabled: initialState?.enabled || false,
     mode: initialState?.mode || 'custom',
@@ -635,10 +644,10 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
   return (
     <div>
        {/* 2. Control de Acceso - Replaces Limitar Acceso Switch */}
-       {!hideControls && (
+       {shouldShowMainControl && (
        <div style={{ marginBottom: 24 }}>
           <div style={{ marginBottom: 8 }}>
-            <Text type="secondary" style={{ fontSize: 14 }}>Acceso a registros</Text>
+            <Text type="secondary" style={{ fontSize: 14 }}>Visibilidad de registros</Text>
           </div>
           <Select
             size="large"
@@ -661,10 +670,10 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
        </div>
        )}
 
-       {state.enabled && (
+       {state.enabled && shouldShowMainControl && (
            <>
              {state.mode === 'rules' ? (
-                 <div style={{ marginTop: hideControls ? 0 : 24 }}>
+                 <div style={{ marginTop: !shouldShowMainControl ? 0 : 24 }}>
                       <Row gutter={16}>
                           <Col span={24}>
                               <Text strong style={{ display: 'block', marginBottom: 8 }}>Aplicar reglas de límite de acceso</Text>
@@ -719,8 +728,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
        )}
       
        {/* 7. New Restrictions Section - Now separated from Limit Access flow */}
-       {!hideControls && (
-        <div style={{ marginTop: 32, borderTop: '1px solid #f0f0f0', paddingTop: 24 }}>
+       {shouldShowRestrictions && (
+        <div style={{ marginTop: 32, borderTop: shouldShowMainControl ? '1px solid #f0f0f0' : 'none', paddingTop: shouldShowMainControl ? 24 : 0 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                 <div>
                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
