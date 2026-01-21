@@ -1,13 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import { 
-  Typography, Button, Card, Row, Col, Avatar, Tag, Modal, Select, Space, message, Dropdown, MenuProps, Tooltip, Alert
+  Typography, Button, Card, Row, Col, Avatar, Tag, Modal, Select, Space, message, Dropdown, MenuProps, Tooltip, Alert, Divider
 } from 'antd';
 import { 
-  EditOutlined, StopOutlined, UserOutlined, GlobalOutlined, InfoCircleOutlined, MoreOutlined, DeleteOutlined, CheckCircleOutlined, MinusCircleOutlined, SwapOutlined, PauseCircleOutlined, WarningOutlined
+  EditOutlined, StopOutlined, UserOutlined, GlobalOutlined, InfoCircleOutlined, MoreOutlined, DeleteOutlined, CheckCircleOutlined, MinusCircleOutlined, SwapOutlined, PauseCircleOutlined, WarningOutlined,
+  CarOutlined, ApiOutlined, EnvironmentOutlined, BellOutlined, FileTextOutlined, CodeOutlined, RocketOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useAuth } from '../../lib/authContext';
-import { INITIAL_DATA } from '../../lib/mockData';
+import { INITIAL_DATA, MODULES } from '../../lib/mockData';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
 import { useUsersStore } from '../../lib/usersStore';
 import { AccessControlForm, AccessControlFormState } from '../../components/config/AccessControlForm';
@@ -217,6 +218,19 @@ const UserDetail: React.FC = () => {
   const availableLimits = INITIAL_DATA.scopes.filter(s => s.strategy === 'inclusion');
   const availableRestrictions = INITIAL_DATA.scopes.filter(s => s.strategy === 'exclusion');
 
+  const getModuleIcon = (moduleKey: string) => {
+    switch (moduleKey) {
+      case 'units': return <CarOutlined />;
+      case 'devices': return <ApiOutlined />;
+      case 'zones': return <EnvironmentOutlined />;
+      case 'events': return <BellOutlined />;
+      case 'reports': return <FileTextOutlined />;
+      case 'rules': return <CodeOutlined />;
+      case 'commands': return <RocketOutlined />;
+      default: return <InfoCircleOutlined />;
+    }
+  };
+
   return (
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
@@ -358,47 +372,88 @@ const UserDetail: React.FC = () => {
                 )}
 
                 {(allowedTagsList.length > 0 || deniedTagsList.length > 0) && (
-                  <Row gutter={24}>
-                    {allowedTagsList.length > 0 && (
-                      <Col span={deniedTagsList.length > 0 ? 12 : 24}>
-                        <div style={{ background: '#fff', border: '1px solid #d9d9d9', borderRadius: 8, padding: 16 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                            <CheckCircleOutlined style={{ color: '#52c41a' }} />
-                            <Text strong>Permitir acceso a</Text>
-                          </div>
-                          <Space wrap size={[8, 8]}>
-                            {allowedTagsList.map(tag => (
-                              <Tag 
-                                key={tag.id} 
-                                color="success"
-                                style={{ 
-                                  borderColor: conflictTags.some(c => c.name === tag.name) ? '#faad14' : undefined,
-                                  borderWidth: conflictTags.some(c => c.name === tag.name) ? 2 : 1
-                                }}
-                              >
-                                {tag.name}
-                              </Tag>
-                            ))}
-                          </Space>
-                        </div>
-                      </Col>
-                    )}
-                    {deniedTagsList.length > 0 && (
-                      <Col span={allowedTagsList.length > 0 ? 12 : 24}>
-                        <div style={{ background: '#fff', border: '1px solid #d9d9d9', borderRadius: 8, padding: 16 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                            <StopOutlined style={{ color: '#ff4d4f' }} />
-                            <Text strong>Restringir acceso a</Text>
-                          </div>
-                          <Space wrap size={[8, 8]}>
-                            {deniedTagsList.map(tag => (
-                              <Tag key={tag.id} color="error">{tag.name}</Tag>
-                            ))}
-                          </Space>
-                        </div>
-                      </Col>
-                    )}
-                  </Row>
+                  <div style={{ marginTop: 24, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
+                      <div style={{ padding: '12px 16px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
+                          <Row gutter={[16, 16]}>
+                              <Col span={12}>
+                                  <Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text>
+                              </Col>
+                              <Col span={12}>
+                                  <Text type="secondary" style={{ fontSize: 12 }}>Acceso</Text>
+                              </Col>
+                          </Row>
+                      </div>
+                      
+                      <div style={{ background: '#fff' }}>
+                          {MODULES.map((moduleDef, index) => {
+                              const isUnits = moduleDef.key === 'units';
+                              const hasAllowedTags = allowedTagsList.length > 0;
+                              const hasDeniedTags = deniedTagsList.length > 0;
+                              
+                              let accessNode;
+                              
+                              if (isUnits && (hasAllowedTags || hasDeniedTags)) {
+                                  accessNode = (
+                                      <Space direction="vertical" size={2} style={{ width: '100%' }}>
+                                          {hasAllowedTags && (
+                                              <div style={{ fontSize: 13, color: '#595959' }}>
+                                                  Limitado por etiquetas: <Text strong>{allowedTagsList.map(t => t.name).join(', ')}</Text>
+                                              </div>
+                                          )}
+                                          {hasDeniedTags && (
+                                               <div style={{ fontSize: 13, color: '#595959' }}>
+                                                  Restricciones: <Text strong>{deniedTagsList.map(t => t.name).join(', ')}</Text>
+                                               </div>
+                                          )}
+                                      </Space>
+                                  );
+                              } else {
+                                  let text = 'Todos';
+                                  switch (moduleDef.key) {
+                                    case 'units': text = 'Todas las unidades'; break;
+                                    case 'devices': text = 'Todos los dispositivos'; break;
+                                    case 'zones': text = 'Todas las zonas'; break;
+                                    case 'events': text = 'Todos los eventos'; break;
+                                    case 'reports': text = 'Todos los reportes'; break;
+                                    case 'rules': text = 'Todas las reglas'; break;
+                                    case 'commands': text = 'Todos los comandos'; break;
+                                  }
+                                  accessNode = <Tag color="blue" style={{ margin: 0 }}>{text}</Tag>;
+                              }
+
+                              return (
+                                  <React.Fragment key={moduleDef.key}>
+                                      {index > 0 && <Divider style={{ margin: 0 }} />}
+                                      <div style={{ padding: '12px 16px' }}>
+                                          <Row gutter={[16, 16]} align="middle">
+                                              <Col span={12}>
+                                                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                      <div style={{ 
+                                                          width: 32, 
+                                                          height: 32, 
+                                                          display: 'flex', 
+                                                          alignItems: 'center', 
+                                                          justifyContent: 'center',
+                                                          color: '#000000',
+                                                          fontSize: '18px'
+                                                      }}>
+                                                          {getModuleIcon(moduleDef.key)}
+                                                      </div>
+                                                      <Text style={{ fontSize: 14, fontWeight: 500, color: '#595959' }}>
+                                                          {moduleDef.label}
+                                                      </Text>
+                                                  </div>
+                                              </Col>
+                                              <Col span={12}>
+                                                  {accessNode}
+                                              </Col>
+                                          </Row>
+                                      </div>
+                                  </React.Fragment>
+                              );
+                          })}
+                      </div>
+                  </div>
                 )}
 
                 <Text type="secondary" style={{ fontSize: 12 }}>
