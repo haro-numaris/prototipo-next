@@ -199,3 +199,10 @@ a:hover {
 .permission-tag-delete.permission-tag-checked:not(.permission-tag-disabled):hover {
   background-color: #fff1f0 !important;
 }
+
+/* Danger menu item - white text on hover */
+.ant-dropdown-menu-item-danger:hover,
+.ant-dropdown-menu-item-danger:hover .ant-dropdown-menu-item-icon,
+.ant-dropdown-menu-item-danger:hover .anticon {
+  color: white !important;
+}
