@@ -634,46 +634,35 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
 
   return (
     <div>
-       {/* 2. Activar “Limitar acceso” */}
+       {/* 2. Control de Acceso - Replaces Limitar Acceso Switch */}
        {!hideControls && (
-       <div 
-        style={{ 
-            display: 'flex', 
-            justifyContent: 'space-between', 
-            alignItems: 'center', 
-            marginBottom: state.enabled ? 24 : 0,
-            cursor: 'pointer' 
-        }}
-        onClick={() => updateState({ enabled: !state.enabled })}
-       >
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Text strong style={{ fontSize: 16 }}>Limitar acceso</Text>
-            </div>
-            <Text type="secondary" style={{ fontSize: 13 }}>
-                Limita la visibilidad del usuario sobre datos y registros de la plataforma.
-            </Text>
+       <div style={{ marginBottom: 24 }}>
+          <div style={{ marginBottom: 8 }}>
+            <Text type="secondary" style={{ fontSize: 14 }}>Acceso a registros</Text>
           </div>
-          <Switch checked={state.enabled} />
+          <Select
+            size="large"
+            value={!state.enabled ? 'global' : state.mode}
+            onChange={(val) => {
+              if (val === 'global') {
+                updateState({ enabled: false });
+              } else if (val === 'custom') {
+                updateState({ enabled: true, mode: 'custom' });
+              } else if (val === 'rules') {
+                updateState({ enabled: true, mode: 'rules' });
+              }
+            }}
+            style={{ width: '100%' }}
+          >
+            <Option value="global">Global (el usuario puede ver todos los registros sin restricciones)</Option>
+            <Option value="custom">Acceso personalizado (selecciona registros específicos)</Option>
+            <Option value="rules">Limitar con reglas de acceso (aplica reglas predefinidas)</Option>
+          </Select>
        </div>
        )}
 
        {state.enabled && (
            <>
-             {!hideControls && (
-             <div style={{ background: '#fff', padding: 4 }}>
-                 <Radio.Group 
-                    value={state.mode} 
-                    onChange={e => updateState({ mode: e.target.value })}
-                    optionType="button"
-                    buttonStyle="solid"
-                 >
-                     <Radio.Button value="custom">Acceso personalizado</Radio.Button>
-                     <Radio.Button value="rules">Aplicar reglas de acceso</Radio.Button>
-                 </Radio.Group>
-             </div>
-             )}
-
              {state.mode === 'rules' ? (
                  <div style={{ marginTop: hideControls ? 0 : 24 }}>
                       <Row gutter={16}>
