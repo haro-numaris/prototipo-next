@@ -326,8 +326,6 @@ const ScopeFormPage: React.FC = () => {
               </Col>
             </Row>
 
-            <Divider style={{ margin: '16px 0 24px 0' }} />
-
           </div>
 
           {/* Configuración por módulo */}
