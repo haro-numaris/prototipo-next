@@ -142,7 +142,7 @@ const ScopeFormPage: React.FC = () => {
   const existingScope = isEditMode ? scopes.find(s => s.id === id) || MOCK_SCOPES.find(s => s.id === id) : null;
   
   const [form] = Form.useForm();
-  const [strategy, setStrategy] = useState<'inclusion' | 'exclusion' | null>(existingScope?.strategy || null);
+  const [strategy, setStrategy] = useState<'inclusion' | 'exclusion' | null>(existingScope?.strategy || 'inclusion');
   // We don't really need selectedModules state for rendering anymore, but we can keep it if needed for compatibility
   // Just ignoring it for now as we iterate MODULE_OPTIONS
   // @ts-ignore
@@ -326,56 +326,6 @@ const ScopeFormPage: React.FC = () => {
 
             <Divider style={{ margin: '16px 0 24px 0' }} />
 
-            {/* Tipo de regla - Cards selector */}
-            <div style={{ marginBottom: 0 }}>
-              <Text style={{ display: 'block', marginBottom: 12 }}>
-                <span style={{ color: '#ff4d4f' }}>*</span> Tipo de regla de acceso
-              </Text>
-              <Row gutter={16}>
-                <Col span={12}>
-                  <div 
-                    onClick={() => setStrategy('inclusion')}
-                    style={{ 
-                      padding: 20,
-                      border: strategy === 'inclusion' ? '2px solid #52c41a' : '1px solid #d9d9d9',
-                      borderRadius: 8,
-                      cursor: 'pointer',
-                      background: strategy === 'inclusion' ? '#f6ffed' : '#fff',
-                      transition: 'all 0.2s'
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                      <CheckCircleOutlined style={{ fontSize: 20, color: '#52c41a' }} />
-                      <Text strong style={{ fontSize: 15 }}>Acceso permitido</Text>
-                    </div>
-                    <Text type="secondary" style={{ fontSize: 13 }}>
-                      El usuario solo podrá ver los registros que coincidan con las etiquetas seleccionadas.
-                    </Text>
-                  </div>
-                </Col>
-                <Col span={12}>
-                  <div 
-                    onClick={() => setStrategy('exclusion')}
-                    style={{ 
-                      padding: 20,
-                      border: strategy === 'exclusion' ? '2px solid #ff4d4f' : '1px solid #d9d9d9',
-                      borderRadius: 8,
-                      cursor: 'pointer',
-                      background: strategy === 'exclusion' ? '#fff2f0' : '#fff',
-                      transition: 'all 0.2s'
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                      <StopOutlined style={{ fontSize: 20, color: '#ff4d4f' }} />
-                      <Text strong style={{ fontSize: 15 }}>Acceso restringido</Text>
-                    </div>
-                    <Text type="secondary" style={{ fontSize: 13 }}>
-                      El usuario verá todo excepto los registros que coincidan con las etiquetas seleccionadas.
-                    </Text>
-                  </div>
-                </Col>
-              </Row>
-            </div>
           </div>
 
           {/* Configuración por módulo */}
