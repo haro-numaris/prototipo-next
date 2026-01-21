@@ -76,7 +76,8 @@ const TagSelector: React.FC<{
   onChange: (value: string[]) => void;
   options: string[];
   disabled?: boolean;
-}> = ({ value = [], onChange, options, disabled }) => {
+  placeholder?: string;
+}> = ({ value = [], onChange, options, disabled, placeholder = 'Seleccionar etiquetas' }) => {
   const [open, setOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
 
@@ -183,7 +184,7 @@ const TagSelector: React.FC<{
                     maxWidth: '100%',
                     display: 'inline-block' 
                 }}>
-                    Seleccionar etiquetas
+                    {placeholder}
                 </span>
             )}
             {value.slice(0, 2).map(tag => (
@@ -458,6 +459,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                             onChange={(val) => handleUpdateModuleConfig(moduleDef.key, { tags: val })}
                                             options={INITIAL_DATA.tags}
                                             disabled={false}
+                                            placeholder={`Etiquetas de ${moduleDef.label.toLowerCase()}`}
                                         />
                                     </Col>
                                     
@@ -468,7 +470,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                         >
                                             <Select
                                                 mode="multiple"
-                                                placeholder="Buscar registros..."
+                                                placeholder={`${moduleDef.label} ${moduleDef.label.endsWith('as') || moduleDef.label.endsWith('a') ? 'específicas' : 'específicos'}`}
                                                 style={{ width: '100%', pointerEvents: 'none' }}
                                                 value={modConfig.records}
                                                 size="large"
@@ -736,7 +738,12 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {state.customRestrictions.map((restriction) => (
+                {state.customRestrictions.map((restriction) => {
+                    const restrictionModuleDef = MODULES.find(m => m.key === restriction.moduleKey);
+                    const moduleLabel = restrictionModuleDef ? restrictionModuleDef.label : 'registros';
+                    const suffix = moduleLabel.endsWith('as') || moduleLabel.endsWith('a') ? 'específicas' : 'específicos';
+
+                    return (
                     <div key={restriction.id} style={{ 
                         display: 'flex', 
                         gap: 12, 
@@ -765,7 +772,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                             <Select
                                 size="large"
                                 mode="multiple"
-                                placeholder="Seleccionar etiquetas"
+                                placeholder={`Etiquetas de ${moduleLabel.toLowerCase()}`}
                                 style={{ width: '100%' }}
                                 value={restriction.tags}
                                 onChange={val => handleUpdateRestriction(restriction.id, { tags: val })}
@@ -778,7 +785,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                              <Select
                                 size="large"
                                 mode="multiple"
-                                placeholder="Buscar registros..."
+                                placeholder={`${moduleLabel} ${suffix}`}
                                 style={{ width: '100%' }}
                                 value={restriction.records}
                                 onChange={val => handleUpdateRestriction(restriction.id, { records: val })}
@@ -794,7 +801,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                             />
                         </div>
                     </div>
-                ))}
+                )})}
                 
                 <Button 
                     onClick={handleAddRestriction}
