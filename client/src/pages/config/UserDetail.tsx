@@ -731,7 +731,8 @@ const UserDetail: React.FC = () => {
         open={isScopeModalOpen}
         onOk={handleSaveScope}
         onCancel={() => setIsScopeModalOpen(false)}
-        width={700}
+        width={800}
+        centered
         okText="Guardar"
         cancelText="Cancelar"
       >
