@@ -663,7 +663,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
             }}
             style={{ width: '100%' }}
           >
-            <Option value="global">Global (el usuario puede ver todos los registros sin restricciones)</Option>
+            <Option value="global">Global (el usuario puede ver todos los registros conforme a los módulos que tiene activos en su perfil)</Option>
             <Option value="custom">Acceso personalizado (selecciona registros específicos)</Option>
             <Option value="rules">Limitar con reglas de acceso (aplica reglas predefinidas)</Option>
           </Select>
