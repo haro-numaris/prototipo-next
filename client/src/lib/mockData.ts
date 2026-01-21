@@ -149,8 +149,8 @@ const MOCK_USERS: User[] = USER_NAMES.map((name, i) => {
     profileId: profileId,
     status: status as 'active' | 'pending' | 'inactive' | 'expired',
     lastAccess: new Date(Date.now() - Math.random() * 10000000000).toISOString(),
-    visibilityScope: i % 3 === 0 ? 'restricted' : 'full',
-    tags: i % 3 === 0 ? ['Zona Norte', 'Flota Premium'].slice(0, Math.floor(Math.random() * 2) + 1) : [],
+    visibilityScope: (i % 3 === 0 && i !== 3) ? 'restricted' : 'full',
+    tags: (i % 3 === 0 && i !== 3) ? ['Zona Norte', 'Flota Premium'].slice(0, Math.floor(Math.random() * 2) + 1) : [],
     isOwner: i === 3, // Ana Lopez is Owner
     avatar: avatar,
   };
