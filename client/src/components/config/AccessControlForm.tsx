@@ -734,7 +734,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
         <div style={{ marginTop: 32, borderTop: '1px solid #f0f0f0', paddingTop: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                 <div>
-                     <Text strong style={{ fontSize: 16 }}>Restringir registros</Text>
+                     <Text strong style={{ fontSize: 16 }}>Control de acceso</Text>
                      <div style={{ marginTop: 4 }}>
                          <Text type="secondary" style={{ fontSize: 13 }}>
                              Define restricciones específicas que bloquean el acceso a ciertos registros, independientemente de los permisos globales.
@@ -801,14 +801,22 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     </div>
                 ))}
                 
-                <Button 
-                    type="dashed" 
+                <Divider style={{ margin: '12px 0' }} />
+
+                <div 
+                    style={{ 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        gap: 8, 
+                        cursor: 'pointer',
+                        color: '#1890ff',
+                        width: 'fit-content'
+                    }}
                     onClick={handleAddRestriction}
-                    icon={<PlusOutlined />}
-                    style={{ width: '100%' }}
                 >
-                    Agregar restricción
-                </Button>
+                    <PlusOutlined />
+                    <Text type="secondary" style={{ cursor: 'pointer' }}>Agregar restricción</Text>
+                </div>
             </div>
         </div>
        )}
