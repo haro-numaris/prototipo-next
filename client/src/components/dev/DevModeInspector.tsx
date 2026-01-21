@@ -1171,19 +1171,25 @@ export const DevModeInspector: React.FC = () => {
           <Popover
             content={
               <div style={{ width: 250 }}>
-                 <Descriptions title="Estilos Rápidos" size="small" column={1} contentStyle={{ fontSize: 12, color: '#ccc' }} labelStyle={{ fontSize: 12, color: '#888' }}>
-                    <Descriptions.Item label="Font"><span style={{ wordBreak: 'break-word' }}>{quickLookData.typography.fontFamily}</span></Descriptions.Item>
-                    <Descriptions.Item label="Size">{quickLookData.typography.fontSize} ({quickLookData.typography.fontWeight})</Descriptions.Item>
+                 <Descriptions 
+                    title={<span style={{ color: '#fff' }}>Estilos Rápidos</span>} 
+                    size="small" 
+                    column={1} 
+                    contentStyle={{ fontSize: 12, color: '#ffffff' }} 
+                    labelStyle={{ fontSize: 12, color: '#d9d9d9' }}
+                 >
+                    <Descriptions.Item label="Font"><span style={{ wordBreak: 'break-word', color: '#ffffff' }}>{quickLookData.typography.fontFamily}</span></Descriptions.Item>
+                    <Descriptions.Item label="Size"><span style={{ color: '#ffffff' }}>{quickLookData.typography.fontSize} ({quickLookData.typography.fontWeight})</span></Descriptions.Item>
                     <Descriptions.Item label="Color">
                         <Space>
                             <div style={{ width: 12, height: 12, background: quickLookData.typography.color, border: '1px solid #555' }} />
-                            <span style={{ wordBreak: 'break-all' }}>{quickLookData.typography.color}</span>
+                            <span style={{ wordBreak: 'break-all', color: '#ffffff' }}>{quickLookData.typography.color}</span>
                         </Space>
                     </Descriptions.Item>
                     <Descriptions.Item label="Bg">
                         <Space>
                             <div style={{ width: 12, height: 12, background: quickLookData.background, border: '1px solid #555' }} />
-                            <span style={{ wordBreak: 'break-all' }}>{quickLookData.background}</span>
+                            <span style={{ wordBreak: 'break-all', color: '#ffffff' }}>{quickLookData.background}</span>
                         </Space>
                     </Descriptions.Item>
                  </Descriptions>
