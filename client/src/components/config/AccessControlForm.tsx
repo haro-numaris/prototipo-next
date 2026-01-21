@@ -801,8 +801,6 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     </div>
                 ))}
                 
-                <Divider style={{ margin: '12px 0' }} />
-
                 <div 
                     style={{ 
                         display: 'flex', 
