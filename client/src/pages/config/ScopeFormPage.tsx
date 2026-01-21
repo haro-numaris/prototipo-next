@@ -302,6 +302,7 @@ const ScopeFormPage: React.FC = () => {
                     <span style={{ color: '#ff4d4f' }}>*</span> Nombre
                   </Text>
                   <Input 
+                    size="large"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Ej: Zona Norte"
@@ -314,6 +315,7 @@ const ScopeFormPage: React.FC = () => {
                     Descripción <span style={{ color: '#8c8c8c', fontSize: 12, fontWeight: 400 }}>(Recomendado)</span>
                   </Text>
                   <Input 
+                    size="large"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Describe el propósito de esta regla de acceso..."
@@ -407,6 +409,7 @@ const ScopeFormPage: React.FC = () => {
                                     
                                     <Col span={6}>
                                         <Select
+                                            size="large"
                                             mode="multiple"
                                             placeholder="Seleccionar etiquetas"
                                             style={{ width: '100%' }}
@@ -428,7 +431,7 @@ const ScopeFormPage: React.FC = () => {
                                                 placeholder="Buscar registros..."
                                                 style={{ width: '100%', pointerEvents: 'none' }}
                                                 value={currentRecords}
-                                                size="middle"
+                                                size="large"
                                                 open={false}
                                                 maxTagCount={1}
                                                 maxTagPlaceholder={(omittedValues) => `+${omittedValues.length}`}
