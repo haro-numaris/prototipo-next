@@ -205,6 +205,13 @@ export const DevModeInspector: React.FC = () => {
   // Guidelines State
   const [guidelines, setGuidelines] = useState<GuideLine[]>([]);
   const [guideMode, setGuideMode] = useState<'horizontal' | 'vertical' | null>(null);
+  const guideModeRef = useRef<'horizontal' | 'vertical' | null>(null);
+  
+  // Keep ref in sync
+  useEffect(() => {
+    guideModeRef.current = guideMode;
+  }, [guideMode]);
+
   const [mousePos, setMousePos] = useState<{x: number, y: number}>({ x: 0, y: 0 });
 
   // Selection State
@@ -338,6 +345,9 @@ export const DevModeInspector: React.FC = () => {
     };
 
     const handlePointerDown = (e: MouseEvent) => {
+        // If in guide mode, don't trigger inspector logic
+        if (guideModeRef.current) return;
+
         // Only trigger inspection on Left Click
         if (e.button !== 0) return;
 
