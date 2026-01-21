@@ -803,7 +803,6 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     <Button 
                         onClick={handleAddRestriction}
                         icon={<PlusOutlined />}
-                        size="small"
                         style={{ 
                             borderRadius: 6,
                             borderColor: '#1867FF',
@@ -811,9 +810,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                             display: 'flex',
                             alignItems: 'center',
                             gap: 6,
-                            height: 28,
-                            padding: '0 10px',
-                            fontSize: 13
+                            height: 32,
+                            padding: '0 12px'
                         }}
                     >
                         Agregar restricción
