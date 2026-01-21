@@ -921,76 +921,23 @@ export const DevModeInspector: React.FC = () => {
           display: 'flex',
           gap: 12,
           alignItems: 'center',
-          pointerEvents: 'auto'
+          pointerEvents: 'auto',
+          flexDirection: 'row-reverse' // This ensures the menu appears to the right (visually, but we want it behind?)
+          // Wait, if we want the menu to appear behind the toggle and push the toggle left:
+          // We can use flex-direction: row, and animate the menu width.
+          // Container is right-aligned. So if width grows, it grows to the left.
         }}
         data-dev-ignore="true"
       >
-        {/* Toggle Switch */}
-        <div 
-          style={{ 
-            height: 52, 
-            width: 104, // Compact: 4 (padding) + 44 (thumb) + 8 (gap) + 44 (thumb) + 4 (padding) = 104 approx
-            background: '#111',
-            borderRadius: 9999,
-            boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
-            display: 'flex',
-            alignItems: 'center',
-            padding: 4,
-            cursor: 'pointer',
-            border: '1px solid rgba(255,255,255,0.2)',
-            position: 'relative'
-          }} 
-          className="dev-mode-toggle"
-          onClick={() => setEnabled(!enabled)}
-          role="switch"
-          aria-checked={enabled}
-        >
-          {/* Thumb */}
+        {/* Tools Menu Button (Integrated) */}
           <div style={{
-              position: 'absolute',
-              left: 4,
-              width: 44, // Round thumb
-              height: 44,
-              background: '#fff',
-              borderRadius: '50%',
-              transition: 'transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1)',
-              transform: enabled ? 'translateX(50px)' : 'translateX(0)',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
-              zIndex: 0
-          }} />
-
-          {/* Left Icon (Cursor/Nav) */}
-          <div style={{
-              width: 44,
-              height: 44,
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              zIndex: 1,
-              color: enabled ? '#666' : '#000',
-              transition: 'color 0.3s',
-              marginRight: 6
+              width: enabled ? 52 : 0,
+              opacity: enabled ? 1 : 0,
+              transform: enabled ? 'translateX(0)' : 'translateX(-20px)',
+              transition: 'all 0.3s cubic-bezier(0.4, 0.0, 0.2, 1)',
+              overflow: 'hidden',
+              pointerEvents: enabled ? 'auto' : 'none'
           }}>
-              <MousePointer2 size={20} strokeWidth={2.5} />
-          </div>
-
-          {/* Right Icon (Code/Dev) */}
-          <div style={{
-              width: 44,
-              height: 44,
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              zIndex: 1,
-              color: enabled ? '#000' : '#666',
-              transition: 'color 0.3s'
-          }}>
-              <Code2 size={20} strokeWidth={2.5} />
-          </div>
-        </div>
-
-      {/* Tools Menu Button (Integrated) */}
-      {enabled && (
         <ConfigProvider theme={darkThemeConfig}>
             <Popover 
                 content={
@@ -1102,7 +1049,72 @@ export const DevModeInspector: React.FC = () => {
                 onChange={importNotes} 
             />
         </ConfigProvider>
-      )}
+          </div>
+
+        {/* Toggle Switch */}
+        <div 
+          style={{ 
+            height: 52, 
+            width: 104, // Compact: 4 (padding) + 44 (thumb) + 8 (gap) + 44 (thumb) + 4 (padding) = 104 approx
+            background: '#111',
+            borderRadius: 9999,
+            boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
+            display: 'flex',
+            alignItems: 'center',
+            padding: 4,
+            cursor: 'pointer',
+            border: '1px solid rgba(255,255,255,0.2)',
+            position: 'relative',
+            zIndex: 2
+          }} 
+          className="dev-mode-toggle"
+          onClick={() => setEnabled(!enabled)}
+          role="switch"
+          aria-checked={enabled}
+        >
+          {/* Thumb */}
+          <div style={{
+              position: 'absolute',
+              left: 4,
+              width: 44, // Round thumb
+              height: 44,
+              background: '#fff',
+              borderRadius: '50%',
+              transition: 'transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1)',
+              transform: enabled ? 'translateX(50px)' : 'translateX(0)',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
+              zIndex: 0
+          }} />
+
+          {/* Left Icon (Cursor/Nav) */}
+          <div style={{
+              width: 44,
+              height: 44,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              zIndex: 1,
+              color: enabled ? '#666' : '#000',
+              transition: 'color 0.3s',
+              marginRight: 6
+          }}>
+              <MousePointer2 size={20} strokeWidth={2.5} />
+          </div>
+
+          {/* Right Icon (Code/Dev) */}
+          <div style={{
+              width: 44,
+              height: 44,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              zIndex: 1,
+              color: enabled ? '#000' : '#666',
+              transition: 'color 0.3s'
+          }}>
+              <Code2 size={20} strokeWidth={2.5} />
+          </div>
+        </div>
 
       </div>
 
