@@ -1,0 +1,83 @@
+# replit.md
+
+## Overview
+
+This is a React + TypeScript web application for a fleet management platform called "Numaris/NEXT". It implements a comprehensive user management module with role-based access control (RBAC) and relationship-based access control (ReBAC). The platform includes modules for Users, Profiles, Access Control, Support Tickets, and a Development Mode Inspector for UI debugging.
+
+Key features:
+- User management with profiles and permission matrices
+- Access control with "Open by Default" ReBAC model
+- Support ticket system with conversation threads
+- Dev Mode Inspector for component inspection and annotation
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React with TypeScript, bundled with Vite
+- **UI Library**: Ant Design (antd v6) as the primary component library
+- **Additional UI**: Radix UI primitives with shadcn/ui components (new-york style)
+- **Styling**: Tailwind CSS with PostCSS, CSS variables for theming
+- **State Management**: React hooks (useState/useMemo), React Query for server state
+- **Routing**: React Router v6 with nested layouts
+
+### Backend Architecture
+- **Runtime**: Node.js with Express
+- **Language**: TypeScript with ESM modules
+- **API Pattern**: RESTful endpoints
+- **Session Management**: express-session with connect-pg-simple for PostgreSQL session storage
+
+### Data Storage
+- **Database**: PostgreSQL
+- **ORM**: Drizzle ORM with drizzle-kit for migrations
+- **Schema Location**: `shared/schema.ts`
+- **Migrations**: Stored in `./migrations` directory
+
+### Project Structure
+```
+client/           # Frontend React application
+  src/
+    components/   # UI components including config/ProfilePermissions
+    lib/          # Utility functions
+    hooks/        # Custom React hooks
+server/           # Express backend
+shared/           # Shared types and schema (Drizzle)
+script/           # Build scripts
+attached_assets/  # Design specifications and prompts
+```
+
+### Build System
+- Development: `tsx` for TypeScript execution, Vite dev server on port 5000
+- Production: Custom build script using esbuild for server, Vite for client
+- Output: `dist/` directory with `dist/public` for static assets
+
+### Key Design Patterns
+- Module-based layout with sidebar navigation per module
+- Permission matrix with categories: System, Modules, Cross-functional
+- Access levels: None, Read-only, Read+Edit, Full Access, Custom
+- ReBAC with "Open by Default" - users see everything unless explicitly restricted
+
+## External Dependencies
+
+### Database
+- PostgreSQL via `DATABASE_URL` environment variable
+- Drizzle ORM for type-safe database operations
+- Session storage via connect-pg-simple
+
+### UI Libraries
+- Ant Design v6 for enterprise UI components
+- Radix UI primitives for accessible components
+- Lucide React for icons
+- Tailwind CSS for utility styling
+
+### Development Tools
+- Replit-specific plugins: runtime-error-modal, cartographer, dev-banner
+- Custom meta-images plugin for OpenGraph tags
+
+### Build Dependencies
+- Vite with React plugin
+- esbuild for server bundling
+- TypeScript with strict mode enabled
