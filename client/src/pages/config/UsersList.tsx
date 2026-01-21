@@ -22,6 +22,7 @@ import { useUsersStore } from '../../lib/usersStore';
 import { useAuth, PERSONAS } from '../../lib/authContext';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { TableConfigIcon } from '../../components/common/CustomIcons';
+import { CustomPagination } from '../../components/common/CustomPagination';
 
 const { Option } = Select;
 const { Text } = Typography;
@@ -336,17 +337,13 @@ const UsersList: React.FC = () => {
             />
           </div>
         </ModulePanel>
-        <div style={{ marginTop: 16, display: 'flex', justifyContent: 'flex-end', flexShrink: 0 }}>
-          <Pagination
+        <div style={{ marginTop: 16, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
+          <CustomPagination
             current={currentPage}
             pageSize={pageSize}
             total={filteredUsers.length}
-            onChange={(page, size) => {
-              setCurrentPage(page);
-              setPageSize(size);
-            }}
-            showTotal={(total, range) => `${range[0]}-${range[1]} de ${total} Usuarios`}
-            showSizeChanger={false}
+            onChange={(page) => setCurrentPage(page)}
+            itemName="Usuarios"
           />
         </div>
       </div>

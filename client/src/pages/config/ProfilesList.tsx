@@ -9,6 +9,7 @@ import { useUsersStore } from '../../lib/usersStore';
 import { useAuth } from '../../lib/authContext';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { TableConfigIcon } from '../../components/common/CustomIcons';
+import { CustomPagination } from '../../components/common/CustomPagination';
 
 const { Text } = Typography;
 const { Option } = Select;
@@ -21,6 +22,8 @@ const ProfilesList: React.FC = () => {
   const { currentUser } = useAuth();
   
   const [searchText, setSearchText] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [toggleModal, setToggleModal] = useState<{ open: boolean; profile: ProfileData | null }>({ open: false, profile: null });
   const [deleteModal, setDeleteModal] = useState<{ open: boolean; profile: ProfileData | null }>({ open: false, profile: null });
   const [targetProfileId, setTargetProfileId] = useState<string>('');
@@ -72,6 +75,8 @@ const ProfilesList: React.FC = () => {
   const filteredProfiles = profiles.filter(profile => {
     return profile.name.toLowerCase().includes(searchText.toLowerCase());
   });
+
+  const paginatedProfiles = filteredProfiles.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const isAdmin = (record: ProfileData) => record.id === 'sys-admin';
 
@@ -231,15 +236,9 @@ const ProfilesList: React.FC = () => {
             <Table 
               className="module-table"
               columns={columns} 
-              dataSource={filteredProfiles} 
+              dataSource={paginatedProfiles} 
               rowKey="id"
-              pagination={{ 
-                position: ['bottomRight'], 
-                defaultPageSize: 10,
-                showSizeChanger: false,
-                showTotal: (total, range) => `${range[0]}-${range[1]} de ${total} Perfiles`,
-                style: { padding: '16px 24px' }
-              }}
+              pagination={false}
               scroll={{ y: 'calc(100vh - 280px)' }}
               style={{ flex: 1, overflow: 'hidden' }}
               onRow={(record) => ({
@@ -249,6 +248,15 @@ const ProfilesList: React.FC = () => {
             />
           </div>
         </ModulePanel>
+        <div style={{ marginTop: 16, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
+          <CustomPagination
+            current={currentPage}
+            pageSize={pageSize}
+            total={filteredProfiles.length}
+            onChange={(page) => setCurrentPage(page)}
+            itemName="Perfiles"
+          />
+        </div>
       </div>
 
       <Modal
