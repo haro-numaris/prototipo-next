@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { FloatButton, Modal, Tabs, Typography, Button, Descriptions, Tag, Space, message, Card, Input, Tooltip, Popover, ConfigProvider, theme, Switch, Badge, Row, Col, Segmented, Spin } from 'antd';
 import { CopyOutlined, BugOutlined, CloseOutlined, PushpinOutlined, PushpinFilled, DeleteOutlined, ShrinkOutlined, FileTextOutlined, SearchOutlined, CheckOutlined, SyncOutlined, CodeOutlined, DownloadOutlined, UploadOutlined, MoreOutlined, ColumnHeightOutlined, DashOutlined, ClearOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
@@ -51,6 +52,7 @@ interface DevNote {
   position: { x: number; y: number };
   positionMode?: 'fixed' | 'absolute';
   relativePosition?: { x: number; y: number };
+  path?: string;
 }
 
 const isFixed = (el: HTMLElement): boolean => {
@@ -303,6 +305,7 @@ const NoteRenderer: React.FC<{ note: DevNote; deleteNote: (id: string) => void; 
 // --- Component ---
 
 export const DevModeInspector: React.FC = () => {
+  const location = useLocation();
   const [messageApi, contextHolder] = message.useMessage();
   const [enabled, setEnabled] = useState(false);
   const [inspectData, setInspectData] = useState<InspectData | null>(null);
@@ -610,7 +613,8 @@ export const DevModeInspector: React.FC = () => {
           devName: inspectData.name || inspectData.tagName,
           position: { x: noteCreationPos.x, y: noteCreationPos.y },
           positionMode: noteCreationPos.mode,
-          relativePosition: noteCreationPos.relative
+          relativePosition: noteCreationPos.relative,
+          path: location.pathname
       };
       
       setNotes(prev => [...prev, note]);
@@ -1179,7 +1183,9 @@ export const DevModeInspector: React.FC = () => {
       </ConfigProvider>
 
       {/* 5) Persistent Notes */}
-      {enabled && notes.map((note) => (
+      {enabled && notes
+        .filter(n => !n.path || n.path === location.pathname)
+        .map((note) => (
           <NoteRenderer 
             key={note.id} 
             note={note} 
