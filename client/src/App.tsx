@@ -5,6 +5,7 @@ import esES from 'antd/locale/es_ES';
 import MainLayout from '@/components/layout/MainLayout';
 import UsersModuleLayout from '@/components/layout/UsersModuleLayout';
 
+import Login from '@/pages/Login';
 import ProfilesList from '@/pages/config/ProfilesList';
 import ProfileDetail from '@/pages/config/ProfileDetail';
 import ProfileFormPage from '@/pages/config/ProfileFormPage';
@@ -60,6 +61,7 @@ function App() {
         <AuthProvider>
           <DevModeInspector />
           <Routes>
+            <Route path="/login" element={<Login />} />
             <Route path="/" element={<Navigate to="/usuarios" replace />} />
             
             {/* Main Layout for Top Nav modules like Reports */}
