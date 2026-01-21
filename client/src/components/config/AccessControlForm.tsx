@@ -723,10 +723,13 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
         <div style={{ marginTop: 32, borderTop: '1px solid #f0f0f0', paddingTop: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                 <div>
-                     <Text strong style={{ fontSize: 16 }}>Restricciones</Text>
+                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <StopOutlined style={{ color: '#faad14', fontSize: '16px' }} />
+                        <Text strong style={{ fontSize: 16 }}>Aplicar restricción</Text>
+                     </div>
                      <div style={{ marginTop: 4 }}>
                          <Text type="secondary" style={{ fontSize: 13 }}>
-                             Define restricciones específicas que bloquean el acceso a ciertos registros, independientemente de los permisos globales.
+                             Puedes restringir el acceso a registros específicos para que el usuario no pueda visualizarlos.
                          </Text>
                      </div>
                 </div>
