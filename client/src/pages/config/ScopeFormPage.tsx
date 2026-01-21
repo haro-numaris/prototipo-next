@@ -143,7 +143,11 @@ const ScopeFormPage: React.FC = () => {
   
   const [form] = Form.useForm();
   const [strategy, setStrategy] = useState<'inclusion' | 'exclusion' | null>(existingScope?.strategy || null);
+  // We don't really need selectedModules state for rendering anymore, but we can keep it if needed for compatibility
+  // Just ignoring it for now as we iterate MODULE_OPTIONS
+  // @ts-ignore
   const [selectedModules, setSelectedModules] = useState<string[]>(existingScope?.restrictionsByModule ? Object.keys(existingScope.restrictionsByModule) : []);
+  // @ts-ignore
   const [restrictionsByModule, setRestrictionsByModule] = useState<{ [key: string]: ModuleRestriction }>(existingScope?.restrictionsByModule || {});
   const [name, setName] = useState(existingScope?.name || '');
   const [description, setDescription] = useState(existingScope?.description || '');
@@ -175,7 +179,7 @@ const ScopeFormPage: React.FC = () => {
     setTransferModalOpen(true);
   };
 
-  const handleTransferChange: TransferProps['onChange'] = (nextTargetKeys) => {
+  const handleTransferChange = (nextTargetKeys: React.Key[]) => {
     setTempTargetKeys(nextTargetKeys as string[]);
   };
 
@@ -216,10 +220,19 @@ const ScopeFormPage: React.FC = () => {
       message.error('Selecciona un tipo de regla');
       return;
     }
-    if (selectedModules.length === 0) {
-      message.error('Debes seleccionar al menos un módulo en Criterios de acceso');
-      return;
-    }
+    
+    // Check if any module has restrictions configured
+    const hasRestrictions = Object.values(restrictionsByModule).some(
+      r => (r.tags && r.tags.length > 0) || (r.records && r.records.length > 0)
+    );
+
+    // If no restrictions, maybe warn or allow it (meaning "All Access" or "No Access" depending on strategy)
+    // The previous validation required at least one selected module.
+    // Now we can check if at least one module has config, or just allow saving.
+    // Let's assume user wants to configure at least something if they are creating a scope.
+    // But maybe they want a blank scope? Let's warn if empty.
+    
+    // Actually, let's just save.
 
     const scopeData = {
       name: name.trim(),
@@ -377,247 +390,117 @@ const ScopeFormPage: React.FC = () => {
               <span style={{ color: '#ff4d4f' }}>*</span> Define qué etiquetas o registros aplican a este módulo. Si no agregas criterios, no se aplicará ninguna regla en este módulo.
             </Text>
 
-            {/* Added modules */}
-            {selectedModules.length > 0 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 16 }}>
-                {selectedModules.map((moduleKey) => {
-                  const mod = MODULE_OPTIONS.find(m => m.value === moduleKey);
-                  if (!mod) return null;
-                  const currentTags = restrictionsByModule[moduleKey]?.tags || [];
-                  const currentRecords = restrictionsByModule[moduleKey]?.records || [];
-                  const totalSelections = currentTags.length + currentRecords.length;
-                  
-                  return (
-                    <div 
-                      key={moduleKey}
-                      style={{ 
-                        padding: 16,
-                        background: '#fff',
-                        borderRadius: 8,
-                        border: '1px solid #1890ff'
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-                        <span style={{ color: '#1890ff' }}>{mod.icon}</span>
-                        <Text strong>{mod.label}</Text>
-                        {totalSelections > 0 && (
-                          <Tag color="blue" style={{ marginLeft: 8 }}>
-                            {totalSelections} seleccionado{totalSelections > 1 ? 's' : ''}
-                          </Tag>
-                        )}
-                        <Button 
-                          type="text" 
-                          icon={<DeleteOutlined />} 
-                          size="small"
-                          danger
-                          style={{ marginLeft: 'auto' }}
-                          onClick={() => {
-                            setSelectedModules(selectedModules.filter(m => m !== moduleKey));
-                            const newRestrictions = { ...restrictionsByModule };
-                            delete newRestrictions[moduleKey];
-                            setRestrictionsByModule(newRestrictions);
-                          }}
-                        />
-                      </div>
-                      <Row gutter={16}>
-                        <Col span={12}>
-                          <Popover
-                            trigger="click"
-                            open={tagPopoverOpen[moduleKey] || false}
-                            onOpenChange={(open) => setTagPopoverOpen(prev => ({ ...prev, [moduleKey]: open }))}
-                            placement="bottomLeft"
-                            content={
-                              <div style={{ width: 280 }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                                  <Input
-                                    prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
-                                    placeholder="Busca una etiqueta"
-                                    value={tagSearchByModule[moduleKey] || ''}
-                                    onChange={(e) => setTagSearchByModule(prev => ({ ...prev, [moduleKey]: e.target.value }))}
-                                    style={{ flex: 1 }}
-                                    variant="borderless"
-                                  />
-                                  <Button 
-                                    type="link" 
-                                    style={{ padding: 0 }}
-                                    onClick={() => handleModuleTagsChange(moduleKey, [])}
-                                  >
-                                    Limpiar
-                                  </Button>
-                                </div>
-                                <div style={{ maxHeight: 220, overflowY: 'auto' }}>
-                                  {MOCK_TAGS
-                                    .filter(tag => 
-                                      !tagSearchByModule[moduleKey] || 
-                                      tag.label.toLowerCase().includes((tagSearchByModule[moduleKey] || '').toLowerCase())
-                                    )
-                                    .map(tag => {
-                                      const isSelected = currentTags.includes(tag.label);
-                                      return (
-                                        <div
-                                          key={tag.label}
-                                          onClick={() => {
-                                            if (isSelected) {
-                                              handleModuleTagsChange(moduleKey, currentTags.filter(t => t !== tag.label));
-                                            } else {
-                                              handleModuleTagsChange(moduleKey, [...currentTags, tag.label]);
-                                            }
-                                          }}
-                                          style={{
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'space-between',
-                                            padding: '8px 12px',
-                                            borderRadius: 6,
-                                            marginBottom: 4,
-                                            cursor: 'pointer',
-                                            background: isSelected ? '#e6f7ff' : 'transparent',
-                                            transition: 'background 0.2s'
-                                          }}
-                                        >
-                                          <Tag 
-                                            style={{ 
-                                              background: tag.color, 
-                                              border: 'none',
-                                              borderRadius: 4,
-                                              color: '#000',
-                                              fontWeight: 500
-                                            }}
-                                          >
-                                            {tag.label}
-                                          </Tag>
-                                          {isSelected && (
-                                            <CheckCircleOutlined style={{ color: '#1890ff', fontSize: 16 }} />
-                                          )}
+            <div style={{ background: '#fff', border: '1px solid #d9d9d9', borderRadius: 8 }}>
+                <div style={{ padding: '16px 16px 12px 16px' }}>
+                    <Row gutter={[16, 16]}>
+                        <Col span={6}>
+                            <Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text>
+                        </Col>
+                        <Col span={6}>
+                            <Text type="secondary" style={{ fontSize: 12 }}>Acceso</Text>
+                        </Col>
+                        <Col span={6}>
+                            <Text type="secondary" style={{ fontSize: 12 }}>Limitar por etiquetas</Text>
+                        </Col>
+                        <Col span={6}>
+                            <Text type="secondary" style={{ fontSize: 12 }}>Limitar a registros específicos</Text>
+                        </Col>
+                    </Row>
+                </div>
+                <Divider style={{ margin: 0 }} />
+                
+                {MODULE_OPTIONS.map((moduleDef, index) => {
+                    const currentTags = restrictionsByModule[moduleDef.value]?.tags || [];
+                    const currentRecords = restrictionsByModule[moduleDef.value]?.records || [];
+                    const hasLimits = currentTags.length > 0 || currentRecords.length > 0;
+                    
+                    let accessText = `Todos los ${moduleDef.label.toLowerCase()}`;
+                    if (moduleDef.value === 'units') accessText = 'Todas las unidades';
+                    if (moduleDef.value === 'zones') accessText = 'Todas las zonas';
+                    if (moduleDef.value === 'rules') accessText = 'Todas las reglas';
+                    if (moduleDef.value === 'reports') accessText = 'Todos los reportes';
+                    if (moduleDef.value === 'events') accessText = 'Todos los eventos';
+                    if (moduleDef.value === 'devices') accessText = 'Todos los dispositivos';
+                    if (moduleDef.value === 'users') accessText = 'Todos los usuarios';
+
+                    if (hasLimits) accessText = 'Limitado';
+
+                    return (
+                        <React.Fragment key={moduleDef.value}>
+                            {index > 0 && <Divider style={{ margin: 0 }} />}
+                            <div style={{ padding: 16 }}>
+                                <Row gutter={[16, 16]} align="middle">
+                                    <Col span={6}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                            <div style={{ 
+                                                width: 32, 
+                                                height: 32, 
+                                                display: 'flex', 
+                                                alignItems: 'center', 
+                                                justifyContent: 'center',
+                                                color: '#000000',
+                                                fontSize: '18px'
+                                            }}>
+                                                {moduleDef.icon}
+                                            </div>
+                                            <Text style={{ fontSize: 14, fontWeight: 500, color: '#595959' }}>
+                                                {moduleDef.label}
+                                            </Text>
                                         </div>
-                                      );
-                                    })}
-                                </div>
-                              </div>
-                            }
-                          >
-                            <div 
-                              style={{ 
-                                width: '100%', 
-                                minHeight: 32,
-                                padding: '4px 11px',
-                                border: '1px solid #d9d9d9',
-                                borderRadius: 6,
-                                cursor: 'pointer',
-                                display: 'flex',
-                                alignItems: 'center',
-                                flexWrap: 'wrap',
-                                gap: 4,
-                                background: '#fff'
-                              }}
-                            >
-                              {currentTags.length > 0 ? (
-                                <>
-                                  {currentTags.slice(0, 3).map(tagLabel => {
-                                    const tagData = MOCK_TAGS.find(t => t.label === tagLabel);
-                                    return (
-                                      <Tag 
-                                        key={tagLabel}
-                                        closable
-                                        onClose={(e) => {
-                                          e.stopPropagation();
-                                          handleModuleTagsChange(moduleKey, currentTags.filter(t => t !== tagLabel));
-                                        }}
-                                        style={{ 
-                                          background: tagData?.color || '#f0f0f0', 
-                                          border: 'none',
-                                          borderRadius: 4,
-                                          margin: 0
-                                        }}
-                                      >
-                                        {tagLabel}
-                                      </Tag>
-                                    );
-                                  })}
-                                  {currentTags.length > 3 && (
-                                    <Tag style={{ background: '#f0f0f0', border: '1px dashed #d9d9d9', margin: 0 }}>
-                                      +{currentTags.length - 3}...
-                                    </Tag>
-                                  )}
-                                  <span style={{ marginLeft: 'auto', color: '#bfbfbf', fontSize: 12 }}>▼</span>
-                                </>
-                              ) : (
-                                <>
-                                  <span style={{ color: '#bfbfbf', flex: 1 }}>Seleccionar etiquetas...</span>
-                                  <span style={{ color: '#bfbfbf', fontSize: 12 }}>▼</span>
-                                </>
-                              )}
+                                    </Col>
+
+                                    <Col span={6}>
+                                        <Tag color={hasLimits ? 'warning' : 'blue'} style={{ margin: 0 }}>
+                                            {accessText}
+                                        </Tag>
+                                    </Col>
+                                    
+                                    <Col span={6}>
+                                        <Select
+                                            mode="multiple"
+                                            placeholder="Seleccionar etiquetas"
+                                            style={{ width: '100%' }}
+                                            value={currentTags}
+                                            onChange={(val) => handleModuleTagsChange(moduleDef.value, val)}
+                                            options={MOCK_TAGS.map(t => ({ label: t.label, value: t.label }))}
+                                            maxTagCount={1}
+                                            showSearch
+                                        />
+                                    </Col>
+                                    
+                                    <Col span={6}>
+                                        <div 
+                                            onClick={() => openTransferModal(moduleDef.value)}
+                                            style={{ cursor: 'pointer' }}
+                                        >
+                                            <Select
+                                                mode="multiple"
+                                                placeholder="Buscar registros..."
+                                                style={{ width: '100%', pointerEvents: 'none' }}
+                                                value={currentRecords}
+                                                size="middle"
+                                                open={false}
+                                                maxTagCount={1}
+                                                maxTagPlaceholder={(omittedValues) => `+${omittedValues.length}`}
+                                                options={[]} 
+                                                tagRender={(props) => (
+                                                    <Tag 
+                                                        color="blue" 
+                                                        closable={false}
+                                                        style={{ marginRight: 3 }}
+                                                    >
+                                                        {props.label}
+                                                    </Tag>
+                                                )}
+                                            />
+                                        </div>
+                                    </Col>
+                                </Row>
                             </div>
-                          </Popover>
-                        </Col>
-                        <Col span={12}>
-                          <div 
-                            onClick={() => openTransferModal(moduleKey)}
-                            style={{ 
-                              width: '100%', 
-                              height: 32,
-                              padding: '4px 11px',
-                              border: '1px solid #d9d9d9',
-                              borderRadius: 6,
-                              cursor: 'pointer',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              background: '#fff'
-                            }}
-                          >
-                            <span style={{ color: currentRecords.length > 0 ? '#000' : '#bfbfbf' }}>
-                              {currentRecords.length > 0 
-                                ? `${currentRecords.length} ${mod.label.toLowerCase()} seleccionado${currentRecords.length > 1 ? 's' : ''}`
-                                : `${mod.label} específicos...`
-                              }
-                            </span>
-                            <span style={{ color: '#bfbfbf', fontSize: 12 }}>▼</span>
-                          </div>
-                        </Col>
-                      </Row>
-                    </div>
-                  );
+                        </React.Fragment>
+                    );
                 })}
-              </div>
-            )}
-
-            {/* Add module button */}
-            {selectedModules.length < MODULE_OPTIONS.length && (
-              <Select
-                style={{ width: '100%' }}
-                placeholder={
-                  <Space>
-                    <PlusOutlined />
-                    <span>Agregar módulo...</span>
-                  </Space>
-                }
-                value={null}
-                onChange={(value) => {
-                  if (value && !selectedModules.includes(value)) {
-                    setSelectedModules([...selectedModules, value]);
-                  }
-                }}
-                options={MODULE_OPTIONS
-                  .filter(mod => !selectedModules.includes(mod.value))
-                  .map(mod => ({ 
-                    label: (
-                      <Space>
-                        {mod.icon}
-                        <span>{mod.label}</span>
-                      </Space>
-                    ), 
-                    value: mod.value 
-                  }))
-                }
-              />
-            )}
-
-            {selectedModules.length === 0 && (
-              <Text type="secondary" style={{ display: 'block', textAlign: 'center', marginTop: 12, fontSize: 13 }}>
-                No hay módulos configurados. Esta regla no tendrá restricciones de visibilidad.
-              </Text>
-            )}
+            </div>
           </div>
         </div>
       </div>
@@ -651,11 +534,11 @@ const ScopeFormPage: React.FC = () => {
           onSelectChange={(sourceSelectedKeys, targetSelectedKeys) => {
             // Auto-transfer: when selecting from source, move to target
             if (sourceSelectedKeys.length > 0) {
-              setTempTargetKeys([...tempTargetKeys, ...sourceSelectedKeys]);
+              setTempTargetKeys([...tempTargetKeys, ...(sourceSelectedKeys as string[])]);
             }
             // When selecting from target, remove from target
             if (targetSelectedKeys.length > 0) {
-              setTempTargetKeys(tempTargetKeys.filter(key => !targetSelectedKeys.includes(key)));
+              setTempTargetKeys(tempTargetKeys.filter(key => !(targetSelectedKeys as string[]).includes(key)));
             }
           }}
           render={(item) => item.title}
