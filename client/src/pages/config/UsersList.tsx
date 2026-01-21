@@ -268,7 +268,7 @@ const UsersList: React.FC = () => {
     },
     {
       title: (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
           <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />
         </div>
       ),

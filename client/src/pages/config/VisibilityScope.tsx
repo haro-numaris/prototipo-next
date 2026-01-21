@@ -102,36 +102,38 @@ const VisibilityScope: React.FC = () => {
     },
     {
       title: (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
           <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />
         </div>
       ),
       key: 'actions',
       width: 48,
       render: (_: any, record: any) => (
-        <Dropdown
-          menu={{
-            items: [
-              { 
-                key: 'duplicate', 
-                label: 'Duplicar regla', 
-                icon: <CopyOutlined />,
-                onClick: () => handleDuplicate(record)
-              },
-              { 
-                key: 'delete', 
-                label: 'Eliminar', 
-                icon: <DeleteOutlined />, 
-                danger: true,
-                onClick: () => handleDelete(record)
-              }
-            ]
-          }}
-          trigger={['click']}
-          placement="bottomRight"
-        >
-          <Button type="text" icon={<MoreOutlined />} style={{ color: '#8c8c8c' }} />
-        </Dropdown>
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <Dropdown
+            menu={{
+              items: [
+                { 
+                  key: 'duplicate', 
+                  label: 'Duplicar regla', 
+                  icon: <CopyOutlined />,
+                  onClick: () => handleDuplicate(record)
+                },
+                { 
+                  key: 'delete', 
+                  label: 'Eliminar', 
+                  icon: <DeleteOutlined />, 
+                  danger: true,
+                  onClick: () => handleDelete(record)
+                }
+              ]
+            }}
+            trigger={['click']}
+            placement="bottomRight"
+          >
+            <Button type="text" icon={<MoreOutlined />} style={{ color: '#8c8c8c' }} />
+          </Dropdown>
+        </div>
       )
     }
   ];
