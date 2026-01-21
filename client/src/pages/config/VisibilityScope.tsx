@@ -63,14 +63,15 @@ const VisibilityScope: React.FC = () => {
     },
     {
       title: (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
           <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />
         </div>
       ),
       key: 'actions',
       width: 48,
+      align: 'center' as const,
       render: (_: any, record: any) => (
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
           <Dropdown
             menu={{
               items: [
