@@ -769,15 +769,11 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                         </div>
                         <div style={{ flex: 1 }}>
                             <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Limitar por etiquetas</Text>
-                            <Select
-                                size="large"
-                                mode="multiple"
-                                placeholder={`Etiquetas de ${moduleLabel.toLowerCase()}`}
-                                style={{ width: '100%' }}
+                            <TagSelector
                                 value={restriction.tags}
                                 onChange={val => handleUpdateRestriction(restriction.id, { tags: val })}
-                                options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
-                                maxTagCount={1}
+                                options={INITIAL_DATA.tags}
+                                placeholder={`Etiquetas de ${moduleLabel.toLowerCase()}`}
                             />
                         </div>
                         <div style={{ flex: 1 }}>
