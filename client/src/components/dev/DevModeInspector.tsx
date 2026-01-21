@@ -911,10 +911,87 @@ export const DevModeInspector: React.FC = () => {
             overflow: 'visible' // Ensure popovers aren't clipped
         }}
     >
-      {/* Tools Menu Button */}
+      {/* 1) Toggle Switch Container */}
+      <div 
+        style={{ 
+          position: 'fixed', 
+          bottom: 24, 
+          right: 24, 
+          zIndex: 2147483647,
+          display: 'flex',
+          gap: 12,
+          alignItems: 'center',
+          pointerEvents: 'auto'
+        }}
+        data-dev-ignore="true"
+      >
+        {/* Toggle Switch */}
+        <div 
+          style={{ 
+            height: 52, 
+            width: 104, // Compact: 4 (padding) + 44 (thumb) + 8 (gap) + 44 (thumb) + 4 (padding) = 104 approx
+            background: '#111',
+            borderRadius: 9999,
+            boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
+            display: 'flex',
+            alignItems: 'center',
+            padding: 4,
+            cursor: 'pointer',
+            border: '1px solid rgba(255,255,255,0.2)',
+            position: 'relative'
+          }} 
+          className="dev-mode-toggle"
+          onClick={() => setEnabled(!enabled)}
+          role="switch"
+          aria-checked={enabled}
+        >
+          {/* Thumb */}
+          <div style={{
+              position: 'absolute',
+              left: 4,
+              width: 44, // Round thumb
+              height: 44,
+              background: '#fff',
+              borderRadius: '50%',
+              transition: 'transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1)',
+              transform: enabled ? 'translateX(50px)' : 'translateX(0)',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
+              zIndex: 0
+          }} />
+
+          {/* Left Icon (Cursor/Nav) */}
+          <div style={{
+              width: 44,
+              height: 44,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              zIndex: 1,
+              color: enabled ? '#666' : '#000',
+              transition: 'color 0.3s',
+              marginRight: 6
+          }}>
+              <MousePointer2 size={20} strokeWidth={2.5} />
+          </div>
+
+          {/* Right Icon (Code/Dev) */}
+          <div style={{
+              width: 44,
+              height: 44,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              zIndex: 1,
+              color: enabled ? '#000' : '#666',
+              transition: 'color 0.3s'
+          }}>
+              <Code2 size={20} strokeWidth={2.5} />
+          </div>
+        </div>
+
+      {/* Tools Menu Button (Integrated) */}
       {enabled && (
         <ConfigProvider theme={darkThemeConfig}>
-            <div style={{ pointerEvents: 'auto' }}>
             <Popover 
                 content={
                     <div data-dev-ignore="true" style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 200, pointerEvents: 'auto' }}>
@@ -1000,28 +1077,23 @@ export const DevModeInspector: React.FC = () => {
                 <div 
                     data-dev-ignore="true"
                     style={{
-                        position: 'fixed',
-                        bottom: 90,
-                        right: 64,
-                        width: 44, 
-                        height: 44,
+                        width: 52, 
+                        height: 52,
                         borderRadius: '50%',
                         backgroundColor: '#111',
-                        border: '1px solid #333',
+                        border: '1px solid rgba(255,255,255,0.2)',
                         color: '#fff',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         cursor: 'pointer',
-                        zIndex: 2147483647,
                         boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
                         pointerEvents: 'auto'
                     }}
                 >
-                    <MoreOutlined style={{ fontSize: 20 }} />
+                    <MoreOutlined style={{ fontSize: 24 }} />
                 </div>
             </Popover>
-            </div>
             <input 
                 type="file" 
                 id="import-notes-input" 
@@ -1032,69 +1104,6 @@ export const DevModeInspector: React.FC = () => {
         </ConfigProvider>
       )}
 
-      {/* 1) Toggle Switch */}
-      <div 
-        style={{ 
-          position: 'fixed', 
-          bottom: 24, 
-          right: 24, 
-          zIndex: 2147483647, 
-          height: 52, 
-          width: 130,
-          background: '#111',
-          borderRadius: 9999,
-          boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
-          display: 'flex',
-          alignItems: 'center',
-          padding: 4,
-          cursor: 'pointer',
-          border: '1px solid rgba(255,255,255,0.2)',
-          pointerEvents: 'auto'
-        }} 
-        className="dev-mode-toggle"
-        data-dev-ignore="true"
-        onClick={() => setEnabled(!enabled)}
-        role="switch"
-        aria-checked={enabled}
-      >
-        {/* Thumb */}
-        <div style={{
-            position: 'absolute',
-            left: 4,
-            width: 60,
-            height: 44,
-            background: '#fff',
-            borderRadius: 9999,
-            transition: 'transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1)',
-            transform: enabled ? 'translateX(62px)' : 'translateX(0)',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.2)'
-        }} />
-
-        {/* Left Icon (Cursor/Nav) */}
-        <div style={{
-            flex: 1,
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            zIndex: 1,
-            color: enabled ? '#666' : '#000',
-            transition: 'color 0.3s'
-        }}>
-            <MousePointer2 size={20} strokeWidth={2.5} />
-        </div>
-
-        {/* Right Icon (Code/Dev) */}
-        <div style={{
-            flex: 1,
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            zIndex: 1,
-            color: enabled ? '#000' : '#666',
-            transition: 'color 0.3s'
-        }}>
-            <Code2 size={20} strokeWidth={2.5} />
-        </div>
       </div>
 
       {/* 2) Hover Overlay */}
