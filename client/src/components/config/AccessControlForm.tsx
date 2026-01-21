@@ -588,53 +588,6 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
     </div>
   );
 
-      <Modal
-        title="Seleccionar registros"
-        open={modalVisible}
-        onOk={() => {
-            if (currentModuleId) {
-              handleUpdateModuleConfig(currentModuleId, { records: targetKeys });
-            }
-            setModalVisible(false);
-        }}
-        onCancel={handleModalCancel}
-        width={800}
-        okText="Continuar"
-        cancelText="Cancelar"
-      >
-        <Typography.Paragraph type="secondary">
-          Selecciona los registros que deseas incluir en esta regla de acceso. Puedes elegir todos o solo algunos del total disponible.
-        </Typography.Paragraph>
-        <Transfer
-          dataSource={MOCK_RECORDS}
-          titles={['Disponibles', 'Seleccionados']}
-          targetKeys={targetKeys}
-          selectedKeys={selectedKeys}
-          onChange={handleTransferChange}
-          onSelectChange={handleTransferSelectChange}
-          render={item => item.title}
-          listStyle={{
-            width: '100%',
-            height: 300,
-          }}
-          showSearch
-          filterOption={(inputValue, item) =>
-            item.title.indexOf(inputValue) > -1
-          }
-          locale={{
-              itemUnit: 'registro',
-              itemsUnit: 'registros',
-              searchPlaceholder: 'Buscar...',
-              notFoundContent: 'Sin resultados'
-          }}
-        />
-        <div style={{ marginTop: 16 }}>
-            <Text>Registros seleccionados: {targetKeys.length}</Text>
-        </div>
-      </Modal>
-    </div>
-  );
-
   const renderRuleDetailsTable = () => {
     // Only show if at least one rule (inclusion or exclusion) is selected
     if (state.selectedRuleIds.length === 0 && state.selectedRestrictionRuleIds.length === 0) {
@@ -830,6 +783,52 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
              )}
            </>
        )}
+      
+      <Modal
+        title="Seleccionar registros"
+        open={modalVisible}
+        onOk={() => {
+            if (currentModuleId) {
+              handleUpdateModuleConfig(currentModuleId, { records: targetKeys });
+            }
+            setModalVisible(false);
+        }}
+        onCancel={handleModalCancel}
+        width={800}
+        okText="Continuar"
+        cancelText="Cancelar"
+      >
+        <Typography.Paragraph type="secondary">
+          Selecciona los registros que deseas incluir en esta regla de acceso. Puedes elegir todos o solo algunos del total disponible.
+        </Typography.Paragraph>
+        <Transfer
+          dataSource={MOCK_RECORDS}
+          titles={['Disponibles', 'Seleccionados']}
+          targetKeys={targetKeys}
+          selectedKeys={selectedKeys}
+          onChange={handleTransferChange}
+          onSelectChange={handleTransferSelectChange}
+          render={item => item.title}
+          listStyle={{
+            width: '100%',
+            height: 300,
+          }}
+          showSearch
+          filterOption={(inputValue, item) =>
+            item.title.indexOf(inputValue) > -1
+          }
+          locale={{
+              itemUnit: 'registro',
+              itemsUnit: 'registros',
+              searchPlaceholder: 'Buscar...',
+              notFoundContent: 'Sin resultados'
+          }}
+        />
+        <div style={{ marginTop: 16 }}>
+            <Text>Registros seleccionados: {targetKeys.length}</Text>
+        </div>
+      </Modal>
+
     </div>
   );
 };
