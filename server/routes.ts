@@ -11,10 +11,9 @@ import {
 } from "@shared/schema";
 
 // Middleware to check if user is authenticated
+// NOTE: Disabled for prototype demo - all routes are public
 function requireAuth(req: Request, res: Response, next: NextFunction) {
-  if (!req.session.userId) {
-    return res.status(401).json({ message: "Unauthorized" });
-  }
+  // Authentication disabled for demo purposes
   next();
 }
 
