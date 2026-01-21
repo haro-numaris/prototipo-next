@@ -100,7 +100,8 @@ const darkThemeConfig = {
         Tabs: { itemColor: '#A0A0A0', itemSelectedColor: '#ffffff', itemHoverColor: '#ffffff', inkBarColor: '#ffffff' },
         Switch: { colorPrimary: '#fa8c16', colorPrimaryHover: '#ff9c6e' },
         Card: { colorBgContainer: '#111111', colorBorderSecondary: '#2A2A2A' },
-        Segmented: { itemSelectedBg: '#fa8c16', itemSelectedColor: '#fff', trackBg: '#111', itemColor: '#888' }
+        Segmented: { itemSelectedBg: '#fa8c16', itemSelectedColor: '#fff', trackBg: '#111', itemColor: '#888' },
+        Message: { contentBg: '#000000', colorText: '#ffffff' }
     }
 };
 
@@ -114,6 +115,7 @@ interface ComputedTabProps {
   setOnlyRelevant: (val: boolean) => void;
   activeCategory: string | null;
   setActiveCategory: (val: string | null) => void;
+  messageApi: any;
 }
 
 const ComputedTab: React.FC<ComputedTabProps> = ({ 
@@ -123,7 +125,8 @@ const ComputedTab: React.FC<ComputedTabProps> = ({
   onlyRelevant, 
   setOnlyRelevant,
   activeCategory,
-  setActiveCategory
+  setActiveCategory,
+  messageApi
 }) => {
   const filteredProps = useMemo(() => {
       if (!inspectData) return [];
@@ -202,7 +205,7 @@ const ComputedTab: React.FC<ComputedTabProps> = ({
                                         type="text" 
                                         size="small" 
                                         icon={<CopyOutlined style={{ color: '#555' }} />} 
-                                        onClick={() => { navigator.clipboard.writeText(val as string); message.success('Valor copiado'); }} 
+                                        onClick={() => { navigator.clipboard.writeText(val as string); messageApi.success('Valor copiado'); }} 
                                       />
                                   </div>
                               </td>
@@ -292,6 +295,7 @@ const NoteRenderer: React.FC<{ note: DevNote; deleteNote: (id: string) => void; 
 // --- Component ---
 
 export const DevModeInspector: React.FC = () => {
+  const [messageApi, contextHolder] = message.useMessage();
   const [enabled, setEnabled] = useState(false);
   const [inspectData, setInspectData] = useState<InspectData | null>(null);
   
@@ -879,8 +883,9 @@ export const DevModeInspector: React.FC = () => {
   // --- Theme ---
 
   return (
-    <>
-    <div 
+    <ConfigProvider theme={darkThemeConfig}>
+      {contextHolder}
+      <div 
         className="dev-mode-system" 
         data-dev-ignore="true"
         style={{
@@ -904,13 +909,13 @@ export const DevModeInspector: React.FC = () => {
                         <div style={{ fontSize: 12, fontWeight: 600, color: '#888', paddingBottom: 4, borderBottom: '1px solid #333', marginBottom: 4 }}>Guías</div>
                         <Button size="small" icon={<DashOutlined />} onClick={() => { setGuideMode('horizontal'); setNoteModalOpen(false); }} block style={{ textAlign: 'left', background: guideMode === 'horizontal' ? '#222' : undefined }}>Guía Horizontal</Button>
                         <Button size="small" icon={<ColumnHeightOutlined />} onClick={() => { setGuideMode('vertical'); setNoteModalOpen(false); }} block style={{ textAlign: 'left', background: guideMode === 'vertical' ? '#222' : undefined }}>Guía Vertical</Button>
-                        <Button size="small" danger icon={<ClearOutlined />} onClick={() => { setGuidelines([]); message.success('Guías eliminadas'); }} block style={{ textAlign: 'left' }}>Borrar Guías</Button>
+                        <Button size="small" danger icon={<ClearOutlined />} onClick={() => { setGuidelines([]); messageApi.success('Guías eliminadas'); }} block style={{ textAlign: 'left' }}>Borrar Guías</Button>
                         
                         <div style={{ fontSize: 12, fontWeight: 600, color: '#888', paddingBottom: 4, borderBottom: '1px solid #333', marginBottom: 4, marginTop: 8 }}>Notas</div>
                         <Button size="small" icon={<DownloadOutlined />} onClick={exportNotes} block style={{ textAlign: 'left' }}>Exportar Notas</Button>
                         <Button size="small" icon={<UploadOutlined />} onClick={() => document.getElementById('import-notes-input')?.click()} block style={{ textAlign: 'left' }}>Importar Notas</Button>
                         <Button size="small" danger icon={<DeleteOutlined />} onClick={() => { 
-                            if(window.confirm('¿Borrar todas las notas?')) { setNotes([]); message.success('Notas eliminadas'); }
+                            if(window.confirm('¿Borrar todas las notas?')) { setNotes([]); messageApi.success('Notas eliminadas'); }
                         }} block style={{ textAlign: 'left' }}>Borrar Todo</Button>
                         <div style={{ fontSize: 10, color: '#666', textAlign: 'center', marginTop: 4, borderTop: '1px solid #333', paddingTop: 4 }}>
                             {notes.length} notas guardadas
@@ -1044,8 +1049,8 @@ export const DevModeInspector: React.FC = () => {
                   </Space>
                   {inspectData && (
                       <Space>
-                           <Tooltip title="Copiar Selector"><Button size="small" icon={<SearchOutlined />} onClick={() => { navigator.clipboard.writeText(`${inspectData.tagName}${inspectData.id ? `#${inspectData.id}` : ''}${inspectData.classes.length ? `.${inspectData.classes.join('.')}` : ''}`); message.success('Selector copiado'); }} /></Tooltip>
-                           <Tooltip title="Copiar JSON"><Button size="small" icon={<FileTextOutlined />} onClick={() => { navigator.clipboard.writeText(JSON.stringify(inspectData, null, 2)); message.success('JSON copiado'); }} /></Tooltip>
+                           <Tooltip title="Copiar Selector"><Button size="small" icon={<SearchOutlined />} onClick={() => { navigator.clipboard.writeText(`${inspectData.tagName}${inspectData.id ? `#${inspectData.id}` : ''}${inspectData.classes.length ? `.${inspectData.classes.join('.')}` : ''}`); messageApi.success('Selector copiado'); }} /></Tooltip>
+                           <Tooltip title="Copiar JSON"><Button size="small" icon={<FileTextOutlined />} onClick={() => { navigator.clipboard.writeText(JSON.stringify(inspectData, null, 2)); messageApi.success('JSON copiado'); }} /></Tooltip>
                       </Space>
                   )}
               </div>
@@ -1075,6 +1080,7 @@ export const DevModeInspector: React.FC = () => {
                         setOnlyRelevant={setOnlyRelevant}
                         activeCategory={activeCategory}
                         setActiveCategory={setActiveCategory}
+                        messageApi={messageApi}
                     />
                 ) },
                 { key: 'json', label: 'JSON', children: <TextArea readOnly value={JSON.stringify(inspectData, null, 2)} rows={15} style={{ background: '#111', color: '#ccc', fontFamily: 'monospace', fontSize: 11 }} /> }
@@ -1117,6 +1123,6 @@ export const DevModeInspector: React.FC = () => {
       ))}
 
     </div>
-    </>
+    </ConfigProvider>
   );
 };
