@@ -645,7 +645,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
     <div>
        {/* 2. Control de Acceso - Replaces Limitar Acceso Switch */}
        {shouldShowMainControl && (
-       <div style={{ marginBottom: 24 }}>
+       <div style={{ marginBottom: state.enabled ? 24 : 0 }}>
           <div style={{ marginBottom: 8 }}>
             <Text type="secondary" style={{ fontSize: 14 }}>Visibilidad de registros</Text>
           </div>
