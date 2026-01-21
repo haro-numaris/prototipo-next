@@ -615,9 +615,18 @@ const UserDetail: React.FC = () => {
               extra={
                 !isOwner && deniedTagsList.length === 0 && (
                   <Button 
-                    type="link" 
                     icon={<PlusOutlined />}
                     onClick={openRestrictionsModal}
+                    style={{ 
+                      borderRadius: 8,
+                      borderColor: '#1867FF',
+                      color: '#1867FF',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      height: 32,
+                      padding: '0 12px'
+                    }}
                   >
                     Agregar restricción
                   </Button>
