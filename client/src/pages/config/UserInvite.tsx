@@ -164,57 +164,60 @@ const UserInvite: React.FC = () => {
             </ConfigCol>
             <ConfigCol span={12}>
               <Form.Item 
-                name="profileId" 
-                label={
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: 12 }}>
-                    <FormLabel label="Seleccionar Perfil" style={{ marginBottom: 0 }} />
-                    <a onClick={handleOpenProfileDetail} style={{ fontSize: 13, fontWeight: 400 }}>Ver detalle</a>
-                  </div>
-                }
+                label={<FormLabel label="Seleccionar Perfil" style={{ marginBottom: 0 }} />}
                 style={{ marginBottom: 12 }}
-                rules={[{ required: true }]}
+                required
               >
-                <Select 
-                  size="large" 
-                  placeholder="Seleccione un perfil"
-                  onChange={(val) => setSelectedProfile(val)}
-                  optionLabelProp="label"
-                >
-                  <Select.OptGroup label="Sistema">
-                    {activeProfiles.filter(p => p.type === 'system').map(p => {
-                      const isDisabled = !canAssignProfile(p.id, currentUser);
-                      return (
-                        <Option key={p.id} value={p.id} disabled={isDisabled} label={p.name}>
-                           {isDisabled ? (
-                             <Tooltip title="Solo un Administrador puede asignar este perfil">
-                               <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
-                                 <span style={{ fontWeight: 500 }}>{p.name}</span>
-                                 <span style={{ fontSize: 12, color: '#8c8c8c', lineHeight: '1.2' }}>{p.description}</span>
-                               </div>
-                             </Tooltip>
-                           ) : (
-                             <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
-                               <span style={{ fontWeight: 500 }}>{p.name}</span>
-                               <span style={{ fontSize: 12, color: '#8c8c8c', lineHeight: '1.2' }}>{p.description}</span>
-                             </div>
-                           )}
-                        </Option>
-                      );
-                    })}
-                  </Select.OptGroup>
-                  {activeProfiles.filter(p => p.type === 'custom').length > 0 && (
-                    <Select.OptGroup label="Personalizados">
-                      {activeProfiles.filter(p => p.type === 'custom').map(p => (
-                        <Option key={p.id} value={p.id} label={p.name}>
-                          <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
-                            <span style={{ fontWeight: 500 }}>{p.name}</span>
-                            <span style={{ fontSize: 12, color: '#8c8c8c', lineHeight: '1.2' }}>{p.description}</span>
-                          </div>
-                        </Option>
-                      ))}
-                    </Select.OptGroup>
-                  )}
-                </Select>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <Form.Item 
+                    name="profileId"
+                    noStyle
+                    rules={[{ required: true }]}
+                  >
+                    <Select 
+                      size="large" 
+                      placeholder="Seleccione un perfil"
+                      onChange={(val) => setSelectedProfile(val)}
+                      optionLabelProp="label"
+                    >
+                      <Select.OptGroup label="Sistema">
+                        {activeProfiles.filter(p => p.type === 'system').map(p => {
+                          const isDisabled = !canAssignProfile(p.id, currentUser);
+                          return (
+                            <Option key={p.id} value={p.id} disabled={isDisabled} label={p.name}>
+                               {isDisabled ? (
+                                 <Tooltip title="Solo un Administrador puede asignar este perfil">
+                                   <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                                     <span style={{ fontWeight: 500 }}>{p.name}</span>
+                                     <span style={{ fontSize: 12, color: '#8c8c8c', lineHeight: '1.2' }}>{p.description}</span>
+                                   </div>
+                                 </Tooltip>
+                               ) : (
+                                 <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                                   <span style={{ fontWeight: 500 }}>{p.name}</span>
+                                   <span style={{ fontSize: 12, color: '#8c8c8c', lineHeight: '1.2' }}>{p.description}</span>
+                                 </div>
+                               )}
+                            </Option>
+                          );
+                        })}
+                      </Select.OptGroup>
+                      {activeProfiles.filter(p => p.type === 'custom').length > 0 && (
+                        <Select.OptGroup label="Personalizados">
+                          {activeProfiles.filter(p => p.type === 'custom').map(p => (
+                            <Option key={p.id} value={p.id} label={p.name}>
+                              <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                                <span style={{ fontWeight: 500 }}>{p.name}</span>
+                                <span style={{ fontSize: 12, color: '#8c8c8c', lineHeight: '1.2' }}>{p.description}</span>
+                              </div>
+                            </Option>
+                          ))}
+                        </Select.OptGroup>
+                      )}
+                    </Select>
+                  </Form.Item>
+                  <Button onClick={handleOpenProfileDetail} size="large">Ver detalle</Button>
+                </div>
               </Form.Item>
             </ConfigCol>
           </ConfigRow>
