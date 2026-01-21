@@ -88,6 +88,22 @@ const snapshotComputed = (el: HTMLElement): Snapshot => {
     return styles;
 };
 
+// --- Theme ---
+
+const darkThemeConfig = {
+    token: { colorPrimary: '#ffffff', colorBgBase: '#0B0B0B', colorTextBase: '#ffffff', colorBorder: '#2A2A2A', colorBgContainer: '#111111', colorBgElevated: '#111111' },
+    algorithm: theme.darkAlgorithm,
+    components: {
+        Modal: { contentBg: '#0B0B0B', headerBg: '#0B0B0B', footerBg: '#0B0B0B', titleFontSize: 16, titleColor: '#ffffff' },
+        Button: { defaultBorderColor: '#2A2A2A', defaultBg: 'transparent', defaultColor: '#ffffff' },
+        Input: { colorBgContainer: '#111111', colorBorder: '#2A2A2A', colorTextPlaceholder: '#555555' },
+        Tabs: { itemColor: '#A0A0A0', itemSelectedColor: '#ffffff', itemHoverColor: '#ffffff', inkBarColor: '#ffffff' },
+        Switch: { colorPrimary: '#fa8c16', colorPrimaryHover: '#ff9c6e' },
+        Card: { colorBgContainer: '#111111', colorBorderSecondary: '#2A2A2A' },
+        Segmented: { itemSelectedBg: '#fa8c16', itemSelectedColor: '#fff', trackBg: '#111', itemColor: '#888' }
+    }
+};
+
 // --- Sub-components ---
 
 interface ComputedTabProps {
@@ -861,20 +877,6 @@ export const DevModeInspector: React.FC = () => {
   };
 
   // --- Theme ---
-  
-  const darkThemeConfig = {
-      token: { colorPrimary: '#ffffff', colorBgBase: '#0B0B0B', colorTextBase: '#ffffff', colorBorder: '#2A2A2A', colorBgContainer: '#111111', colorBgElevated: '#111111' },
-      algorithm: theme.darkAlgorithm,
-      components: {
-          Modal: { contentBg: '#0B0B0B', headerBg: '#0B0B0B', footerBg: '#0B0B0B', titleFontSize: 16, titleColor: '#ffffff' },
-          Button: { defaultBorderColor: '#2A2A2A', defaultBg: 'transparent', defaultColor: '#ffffff' },
-          Input: { colorBgContainer: '#111111', colorBorder: '#2A2A2A', colorTextPlaceholder: '#555555' },
-          Tabs: { itemColor: '#A0A0A0', itemSelectedColor: '#ffffff', itemHoverColor: '#ffffff', inkBarColor: '#ffffff' },
-          Switch: { colorPrimary: '#fa8c16', colorPrimaryHover: '#ff9c6e' },
-          Card: { colorBgContainer: '#111111', colorBorderSecondary: '#2A2A2A' },
-          Segmented: { itemSelectedBg: '#fa8c16', itemSelectedColor: '#fff', trackBg: '#111', itemColor: '#888' }
-      }
-  };
 
   return (
     <>
