@@ -33,6 +33,7 @@ const UserDetail: React.FC = () => {
     if (Array.isArray(profile.permissions) || !profile.permissions || Object.keys(profile.permissions).length === 0) {
         // Map system profile IDs to permission levels
         const levelMap: Record<string, 'admin' | 'config' | 'operator' | 'auditor'> = {
+          'sys-owner': 'admin',
           'sys-admin': 'admin',
           'sys-config': 'config',
           'sys-operator': 'operator',
