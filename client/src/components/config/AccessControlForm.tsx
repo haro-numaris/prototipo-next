@@ -814,7 +814,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     onClick={handleAddRestriction}
                 >
                     <PlusOutlined />
-                    <Text type="secondary" style={{ cursor: 'pointer' }}>Agregar restricción</Text>
+                    <Text style={{ cursor: 'pointer', color: '#1890ff' }}>Agregar restricción</Text>
                 </div>
             </div>
         </div>
