@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { FloatButton, Modal, Tabs, Typography, Button, Descriptions, Tag, Space, message, Card, Input, Tooltip, Popover, ConfigProvider, theme, Switch, Badge, Row, Col, Segmented, Spin } from 'antd';
-import { CopyOutlined, BugOutlined, CloseOutlined, PushpinOutlined, PushpinFilled, DeleteOutlined, ShrinkOutlined, FileTextOutlined, SearchOutlined, CheckOutlined, SyncOutlined, CodeOutlined, DownloadOutlined, UploadOutlined, MoreOutlined, ColumnHeightOutlined, DashOutlined, ClearOutlined } from '@ant-design/icons';
+import { CopyOutlined, BugOutlined, CloseOutlined, PushpinOutlined, PushpinFilled, DeleteOutlined, ShrinkOutlined, FileTextOutlined, SearchOutlined, CheckOutlined, SyncOutlined, CodeOutlined, DownloadOutlined, UploadOutlined, MoreOutlined, ColumnHeightOutlined, DashOutlined, ClearOutlined, CheckCircleOutlined, CloseCircleOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { MousePointer2, Code2, Ruler } from 'lucide-react';
 
@@ -111,7 +111,7 @@ const darkThemeConfig = {
         Switch: { colorPrimary: '#fa8c16', colorPrimaryHover: '#ff9c6e' },
         Card: { colorBgContainer: '#111111', colorBorderSecondary: '#2A2A2A' },
         Segmented: { itemSelectedBg: '#fa8c16', itemSelectedColor: '#fff', trackBg: '#111', itemColor: '#888' },
-        Message: { contentBg: '#000000', colorText: '#ffffff' }
+        Message: { contentBg: '#000000', colorText: '#ffffff', borderRadius: 8 }
     }
 };
 
@@ -215,7 +215,7 @@ const ComputedTab: React.FC<ComputedTabProps> = ({
                                         type="text" 
                                         size="small" 
                                         icon={<CopyOutlined style={{ color: '#555' }} />} 
-                                        onClick={() => { navigator.clipboard.writeText(val as string); messageApi.success('Valor copiado'); }} 
+                                        onClick={() => { navigator.clipboard.writeText(val as string); showToast('Valor copiado', 'success'); }} 
                                       />
                                   </div>
                               </td>
@@ -309,6 +309,35 @@ export const DevModeInspector: React.FC = () => {
   const [messageApi, contextHolder] = message.useMessage();
   const [enabled, setEnabled] = useState(false);
   const [inspectData, setInspectData] = useState<InspectData | null>(null);
+
+  const showToast = (text: string, type: 'info' | 'success' | 'error' | 'guide' = 'info', icon?: React.ReactNode) => {
+      const key = Math.random().toString();
+      let iconNode = icon;
+      if (!iconNode) {
+          if (type === 'success') iconNode = <CheckCircleOutlined style={{ color: '#52c41a' }} />;
+          else if (type === 'error') iconNode = <CloseCircleOutlined style={{ color: '#ff4d4f' }} />;
+          else if (type === 'guide') iconNode = <Ruler style={{ color: '#fa8c16' }} size={16} />;
+          else iconNode = <InfoCircleOutlined style={{ color: '#fa8c16' }} />;
+      }
+
+      messageApi.open({
+          key,
+          content: (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', minWidth: 240 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                      {iconNode}
+                      <span style={{ color: '#fff', fontSize: 13 }}>{text}</span>
+                  </div>
+                  <CloseOutlined 
+                    style={{ color: '#1890ff', cursor: 'pointer', marginLeft: 16, fontSize: 14 }} 
+                    onClick={() => messageApi.destroy(key)} 
+                  />
+              </div>
+          ),
+          duration: type === 'guide' ? 5 : 3,
+          style: { marginTop: 60 }
+      });
+  };
   
   // UI States
   const [stylesModalOpen, setStylesModalOpen] = useState(false);
@@ -623,7 +652,7 @@ export const DevModeInspector: React.FC = () => {
     const handleEscape = (e: KeyboardEvent) => {
         if (e.key === 'Escape') {
             setGuideMode(null);
-            messageApi.info('Modo guías desactivado');
+            showToast('Modo guías desactivado', 'info');
         }
     };
 
@@ -639,7 +668,7 @@ export const DevModeInspector: React.FC = () => {
 
   const addNote = () => {
       if (!inspectData || !noteCreationPos) return;
-      if (!newNoteAuthor.trim()) { messageApi.error('El nombre es obligatorio'); return; }
+      if (!newNoteAuthor.trim()) { showToast('El nombre es obligatorio', 'error'); return; }
       
       const note: DevNote = {
           id: Date.now().toString(),
@@ -662,7 +691,7 @@ export const DevModeInspector: React.FC = () => {
       setNoteModalOpen(false);
       setNewNoteText('');
       setNoteCreationPos(null);
-      messageApi.success('Nota creada');
+      showToast('Nota creada', 'success');
   };
 
   const deleteNote = (id: string) => setNotes(prev => prev.filter(n => n.id !== id));
@@ -676,7 +705,7 @@ export const DevModeInspector: React.FC = () => {
     document.body.appendChild(downloadAnchorNode);
     downloadAnchorNode.click();
     downloadAnchorNode.remove();
-    messageApi.success('Notas exportadas correctamente');
+    showToast('Notas exportadas correctamente', 'success');
   };
 
   const importNotes = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -694,11 +723,11 @@ export const DevModeInspector: React.FC = () => {
                             const newNotes = importedNotes.filter((n: any) => !existingIds.has(n.id));
                             return [...prev, ...newNotes];
                         });
-                        messageApi.success(`Se importaron ${importedNotes.length} notas`);
+                        showToast(`Se importaron ${importedNotes.length} notas`, 'success');
                     }
                 }
             } catch (error) {
-                messageApi.error('Error al leer el archivo JSON');
+                showToast('Error al leer el archivo JSON', 'error');
             }
           };
       }
@@ -995,7 +1024,7 @@ export const DevModeInspector: React.FC = () => {
                                         type="text" 
                                         size="small" 
                                         icon={<DashOutlined />} 
-                                        onClick={() => { setGuideMode('horizontal'); setNoteModalOpen(false); }} 
+                                        onClick={() => { setGuideMode('horizontal'); setNoteModalOpen(false); showToast('Horizontal Guide Mode — Click anywhere to place', 'guide'); }} 
                                         style={{ color: guideMode === 'horizontal' ? '#fa8c16' : '#fff' }}
                                     />
                                 </Tooltip>
@@ -1004,7 +1033,7 @@ export const DevModeInspector: React.FC = () => {
                                         type="text" 
                                         size="small" 
                                         icon={<ColumnHeightOutlined />} 
-                                        onClick={() => { setGuideMode('vertical'); setNoteModalOpen(false); }} 
+                                        onClick={() => { setGuideMode('vertical'); setNoteModalOpen(false); showToast('Vertical Guide Mode — Click anywhere to place', 'guide'); }} 
                                         style={{ color: guideMode === 'vertical' ? '#fa8c16' : '#fff' }}
                                     />
                                 </Tooltip>
@@ -1014,7 +1043,7 @@ export const DevModeInspector: React.FC = () => {
                                         size="small" 
                                         danger 
                                         icon={<ClearOutlined />} 
-                                        onClick={() => { setGuidelines([]); messageApi.success('Guías eliminadas'); }} 
+                                        onClick={() => { setGuidelines([]); showToast('Guías eliminadas', 'success'); }} 
                                     />
                                 </Tooltip>
                              </Space>
@@ -1048,7 +1077,7 @@ export const DevModeInspector: React.FC = () => {
                                         danger 
                                         icon={<DeleteOutlined />} 
                                         onClick={() => { 
-                                            if(window.confirm('¿Borrar todas las notas?')) { setNotes([]); messageApi.success('Notas eliminadas'); }
+                                            if(window.confirm('¿Borrar todas las notas?')) { setNotes([]); showToast('Notas eliminadas', 'success'); }
                                         }} 
                                     />
                                 </Tooltip>
@@ -1236,8 +1265,8 @@ export const DevModeInspector: React.FC = () => {
                   </Space>
                   {inspectData && (
                       <Space>
-                           <Tooltip title="Copiar Selector"><Button size="small" icon={<SearchOutlined />} onClick={() => { navigator.clipboard.writeText(`${inspectData.tagName}${inspectData.id ? `#${inspectData.id}` : ''}${inspectData.classes.length ? `.${inspectData.classes.join('.')}` : ''}`); messageApi.success('Selector copiado'); }} /></Tooltip>
-                           <Tooltip title="Copiar JSON"><Button size="small" icon={<FileTextOutlined />} onClick={() => { navigator.clipboard.writeText(JSON.stringify(inspectData, null, 2)); messageApi.success('JSON copiado'); }} /></Tooltip>
+                           <Tooltip title="Copiar Selector"><Button size="small" icon={<SearchOutlined />} onClick={() => { navigator.clipboard.writeText(`${inspectData.tagName}${inspectData.id ? `#${inspectData.id}` : ''}${inspectData.classes.length ? `.${inspectData.classes.join('.')}` : ''}`); showToast('Selector copiado', 'success'); }} /></Tooltip>
+                           <Tooltip title="Copiar JSON"><Button size="small" icon={<FileTextOutlined />} onClick={() => { navigator.clipboard.writeText(JSON.stringify(inspectData, null, 2)); showToast('JSON copiado', 'success'); }} /></Tooltip>
                       </Space>
                   )}
               </div>
