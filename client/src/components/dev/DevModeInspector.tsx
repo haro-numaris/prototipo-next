@@ -370,7 +370,7 @@ export const DevModeInspector: React.FC = () => {
             rect: hoveredEl.getBoundingClientRect(),
         });
         setQuickLookVisible(true);
-    }, 3000);
+    }, 2000);
 
     return () => {
         clearTimeout(timer);
