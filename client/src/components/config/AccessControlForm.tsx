@@ -799,7 +799,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     </div>
                 )})}
                 
-                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 6 }}>
+                <div style={{ display: 'flex', justifyContent: 'flex-start', marginTop: 6 }}>
                     <Button 
                         onClick={handleAddRestriction}
                         icon={<PlusOutlined />}
