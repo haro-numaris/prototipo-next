@@ -181,8 +181,8 @@ const UsersList: React.FC = () => {
         { type: 'divider' as const },
         {
           key: 'delete',
-          label: 'Eliminar',
-          icon: <DeleteOutlined />,
+          label: <span style={{ color: 'white' }}>Eliminar</span>,
+          icon: <DeleteOutlined style={{ color: 'white' }} />,
           danger: true,
           onClick: () => {
             Modal.confirm({
