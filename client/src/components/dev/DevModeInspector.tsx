@@ -1000,7 +1000,7 @@ export const DevModeInspector: React.FC = () => {
             destroyOnClose
             okText="Guardar"
             cancelText="Cancelar"
-            okButtonProps={{ style: { background: '#fff', color: '#000', border: 'none' } }}
+            okButtonProps={{ style: { background: '#fa8c16', color: '#fff', border: 'none' } }}
             cancelButtonProps={{ style: { background: 'transparent', borderColor: '#333', color: '#fff' } }}
           >
             <Space direction="vertical" style={{ width: '100%' }} size="large">
