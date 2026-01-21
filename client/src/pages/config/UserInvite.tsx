@@ -216,7 +216,7 @@ const UserInvite: React.FC = () => {
                       )}
                     </Select>
                   </Form.Item>
-                  <Button onClick={handleOpenProfileDetail} size="large">Ver detalle</Button>
+                  <Button onClick={handleOpenProfileDetail} size="large">Ver permisos</Button>
                 </div>
               </Form.Item>
             </ConfigCol>
