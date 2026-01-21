@@ -150,11 +150,27 @@ const UserDetail: React.FC = () => {
     }
     
     // Simplification for display as we don't store full structure in user object yet
+    let ruleName = 'Personalizada';
+    const matchingScope = INITIAL_DATA.scopes.find(s => 
+        s.strategy === 'inclusion' && 
+        s.tags.some(t => user.tags.includes(t))
+    );
+    
+    if (matchingScope) {
+        ruleName = matchingScope.name;
+    } else if (user.tags.length > 0) {
+        ruleName = user.tags[0];
+    }
+
     return {
         title: 'Limitado',
         icon: <CheckCircleOutlined style={{ fontSize: 20, color: '#faad14' }} />,
         color: '#faad14',
-        subcopy: `El usuario tiene acceso limitado a ${tagCount} regla${tagCount !== 1 ? 's' : ''} de visibilidad.`
+        subcopy: (
+            <span>
+                El usuario tiene acceso limitado por la regla de acceso <Text strong>{ruleName}</Text>.
+            </span>
+        )
     };
   };
 
