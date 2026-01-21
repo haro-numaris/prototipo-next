@@ -239,7 +239,7 @@ const UserInvite: React.FC = () => {
 
         {/* 4. Restricciones */}
         <ConfigCard 
-          bodyStyle={{ paddingTop: 24 }}
+          bodyStyle={{ paddingTop: 12, paddingBottom: 12 }}
         >
           <AccessControlForm 
             initialState={accessConfig}
