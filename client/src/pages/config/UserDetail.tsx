@@ -471,11 +471,6 @@ const UserDetail: React.FC = () => {
                       </div>
                   </div>
                 )}
-
-                <Text type="secondary" style={{ fontSize: 12 }}>
-                  <InfoCircleOutlined style={{ marginRight: 4 }} />
-                  La visibilidad en la plataforma es la suma de las reglas de acceso asignadas sobre los módulos especificados en el perfil del usuario.
-                </Text>
               </div>
             </Card>
           </Col>
