@@ -529,82 +529,6 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
          </div>
         )}
 
-        {/* 7. New Restrictions Section */}
-        <div style={{ marginTop: 24 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                <Text strong style={{ fontSize: 14 }}>Restricciones de acceso</Text>
-                {/* Add restriction button */}
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {state.customRestrictions.map((restriction) => (
-                    <div key={restriction.id} style={{ 
-                        display: 'flex', 
-                        gap: 12, 
-                        alignItems: 'flex-start',
-                        background: '#fafafa',
-                        padding: 12,
-                        borderRadius: 6,
-                        border: '1px solid #f0f0f0'
-                    }}>
-                        <div style={{ flex: 1 }}>
-                            <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Módulo al que aplica el límite</Text>
-                            <Select
-                                placeholder="Seleccionar módulo"
-                                style={{ width: '100%' }}
-                                value={restriction.moduleKey}
-                                onChange={val => handleUpdateRestriction(restriction.id, { moduleKey: val })}
-                            >
-                                {MODULES.map(m => (
-                                    <Option key={m.key} value={m.key}>{m.label}</Option>
-                                ))}
-                            </Select>
-                        </div>
-                        <div style={{ flex: 1 }}>
-                            <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Limitar por etiquetas</Text>
-                            <Select
-                                mode="multiple"
-                                placeholder="Seleccionar etiquetas"
-                                style={{ width: '100%' }}
-                                value={restriction.tags}
-                                onChange={val => handleUpdateRestriction(restriction.id, { tags: val })}
-                                options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
-                                maxTagCount={1}
-                            />
-                        </div>
-                        <div style={{ flex: 1 }}>
-                            <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Limitar a registros específicos</Text>
-                             <Select
-                                mode="multiple"
-                                placeholder="Buscar registros..."
-                                style={{ width: '100%' }}
-                                value={restriction.records}
-                                onChange={val => handleUpdateRestriction(restriction.id, { records: val })}
-                                options={MOCK_RECORDS.map(r => ({ label: r.title, value: r.key }))}
-                                maxTagCount={1}
-                            />
-                        </div>
-                        <div style={{ marginTop: 22 }}>
-                            <Button 
-                                type="text" 
-                                icon={<CloseOutlined style={{ color: '#ff4d4f' }} />} 
-                                onClick={() => handleRemoveRestriction(restriction.id)}
-                            />
-                        </div>
-                    </div>
-                ))}
-                
-                <Button 
-                    type="dashed" 
-                    onClick={handleAddRestriction}
-                    icon={<PlusOutlined />}
-                    style={{ width: '100%' }}
-                >
-                    Agregar restricción
-                </Button>
-            </div>
-        </div>
-
       </div>
     </div>
   );
@@ -805,6 +729,90 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
            </>
        )}
       
+       {/* 7. New Restrictions Section - Now separated from Limit Access flow */}
+       {!hideControls && (
+        <div style={{ marginTop: 32, borderTop: '1px solid #f0f0f0', paddingTop: 24 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                <div>
+                     <Text strong style={{ fontSize: 16 }}>Restringir registros</Text>
+                     <div style={{ marginTop: 4 }}>
+                         <Text type="secondary" style={{ fontSize: 13 }}>
+                             Define restricciones específicas que bloquean el acceso a ciertos registros, independientemente de los permisos globales.
+                         </Text>
+                     </div>
+                </div>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {state.customRestrictions.map((restriction) => (
+                    <div key={restriction.id} style={{ 
+                        display: 'flex', 
+                        gap: 12, 
+                        alignItems: 'flex-start',
+                        background: '#fafafa',
+                        padding: 12,
+                        borderRadius: 6,
+                        border: '1px solid #f0f0f0'
+                    }}>
+                        <div style={{ flex: 1 }}>
+                            <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Módulo al que aplica el límite</Text>
+                            <Select
+                                placeholder="Seleccionar módulo"
+                                style={{ width: '100%' }}
+                                value={restriction.moduleKey}
+                                onChange={val => handleUpdateRestriction(restriction.id, { moduleKey: val })}
+                            >
+                                {MODULES.map(m => (
+                                    <Option key={m.key} value={m.key}>{m.label}</Option>
+                                ))}
+                            </Select>
+                        </div>
+                        <div style={{ flex: 1 }}>
+                            <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Limitar por etiquetas</Text>
+                            <Select
+                                mode="multiple"
+                                placeholder="Seleccionar etiquetas"
+                                style={{ width: '100%' }}
+                                value={restriction.tags}
+                                onChange={val => handleUpdateRestriction(restriction.id, { tags: val })}
+                                options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
+                                maxTagCount={1}
+                            />
+                        </div>
+                        <div style={{ flex: 1 }}>
+                            <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Limitar a registros específicos</Text>
+                             <Select
+                                mode="multiple"
+                                placeholder="Buscar registros..."
+                                style={{ width: '100%' }}
+                                value={restriction.records}
+                                onChange={val => handleUpdateRestriction(restriction.id, { records: val })}
+                                options={MOCK_RECORDS.map(r => ({ label: r.title, value: r.key }))}
+                                maxTagCount={1}
+                            />
+                        </div>
+                        <div style={{ marginTop: 22 }}>
+                            <Button 
+                                type="text" 
+                                icon={<CloseOutlined style={{ color: '#ff4d4f' }} />} 
+                                onClick={() => handleRemoveRestriction(restriction.id)}
+                            />
+                        </div>
+                    </div>
+                ))}
+                
+                <Button 
+                    type="dashed" 
+                    onClick={handleAddRestriction}
+                    icon={<PlusOutlined />}
+                    style={{ width: '100%' }}
+                >
+                    Agregar restricción
+                </Button>
+            </div>
+        </div>
+       )}
+
       <Modal
         title="Seleccionar registros"
         open={modalVisible}
