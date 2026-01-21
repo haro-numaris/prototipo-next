@@ -433,7 +433,7 @@ export const DevModeInspector: React.FC = () => {
              setMousePos({ x: e.clientX, y: e.clientY });
         }
         const target = e.target as HTMLElement;
-        if (target.closest('[data-dev-ignore="true"]')) {
+        if (target.closest('[data-dev-ignore="true"]') || target.closest('.ant-tooltip') || target.closest('.ant-popover') || target.closest('.ant-modal')) {
              setHoveredRect(null); setHoveredEl(null); return; 
         }
 
@@ -459,7 +459,7 @@ export const DevModeInspector: React.FC = () => {
         if (e.button !== 0) return;
 
         const target = e.target as HTMLElement;
-        if (target.closest('[data-dev-ignore="true"]')) return;
+        if (target.closest('[data-dev-ignore="true"]') || target.closest('.ant-tooltip') || target.closest('.ant-popover') || target.closest('.ant-modal')) return;
 
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
 
@@ -484,7 +484,7 @@ export const DevModeInspector: React.FC = () => {
     const handleContextMenu = (e: MouseEvent) => {
         const target = e.target as HTMLElement;
         // Check if we are clicking on the DevTools UI itself (like the toggle or modal)
-        if (target.closest('[data-dev-ignore="true"]')) return;
+        if (target.closest('[data-dev-ignore="true"]') || target.closest('.ant-tooltip') || target.closest('.ant-popover') || target.closest('.ant-modal')) return;
 
         // Force prevent default immediately to stop browser menu
         e.preventDefault(); 
