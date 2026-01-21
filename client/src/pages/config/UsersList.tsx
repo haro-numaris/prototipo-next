@@ -268,7 +268,7 @@ const UsersList: React.FC = () => {
     },
     {
       title: (
-        <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
           <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />
         </div>
       ),
@@ -285,9 +285,9 @@ const UsersList: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
             style={{ 
               cursor: 'pointer', 
-              padding: '4px 8px',
+              padding: '4px 0',
               display: 'flex',
-              justifyContent: 'center'
+              justifyContent: 'flex-end'
             }}
           >
             <MoreOutlined style={{ fontSize: 16 }} />
