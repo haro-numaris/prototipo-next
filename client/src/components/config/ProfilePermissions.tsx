@@ -956,7 +956,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
               );
             })}
           </div>
-          <Divider style={{ margin: '32px 0' }} />
+          {index < PERMISSION_SECTIONS.length - 1 && <Divider style={{ margin: '32px 0' }} />}
         </div>
       ))}
     </div>
