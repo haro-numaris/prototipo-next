@@ -145,7 +145,7 @@ const UserDetail: React.FC = () => {
         title: 'Global',
         icon: <GlobalOutlined style={{ fontSize: 20, color: '#1867FF' }} />,
         color: '#1867FF',
-        subcopy: 'Sin etiquetas configuradas. Acceso a todo lo permitido por su perfil.'
+        subcopy: 'El usuario puede ver todos los registros conforme a los módulos que tiene activos en su perfil.'
       };
     }
     
