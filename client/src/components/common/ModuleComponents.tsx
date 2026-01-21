@@ -128,8 +128,8 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido
       </div>
       <style>{`
         .sidebar-item-hover:hover {
-          background: #e6f7ff !important;
-          color: #1867FF !important;
+          background: #f5f5f5 !important;
+          color: #333333 !important;
         }
         .sidebar-group-header:hover {
           background: #f0f0f0 !important;
