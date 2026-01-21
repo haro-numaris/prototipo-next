@@ -122,7 +122,7 @@ const VisibilityScope: React.FC = () => {
         />
       </div>
       
-      <div style={{ flex: 1, padding: '0 24px 24px 24px', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ padding: '0 24px 24px 24px' }}>
         <ModulePanel padding={0}>
           <Table 
             className="module-table"
