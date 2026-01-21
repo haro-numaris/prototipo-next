@@ -70,9 +70,9 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido
         cursor: 'pointer',
         borderRadius: 6,
         fontSize: 14,
-        color: activeKey === item.key ? '#1867FF' : 'rgba(0, 0, 0, .85)',
-        background: activeKey === item.key ? '#e6f7ff' : 'transparent',
-        fontWeight: activeKey === item.key ? 500 : 400,
+        color: activeKey === item.key ? '#262626' : 'rgba(0, 0, 0, .85)',
+        background: activeKey === item.key ? '#f5f5f5' : 'transparent',
+        fontWeight: activeKey === item.key ? 600 : 400,
         transition: 'all 0.2s',
       }}
       className="sidebar-item-hover"
