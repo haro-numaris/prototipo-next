@@ -355,10 +355,10 @@ export const DevModeInspector: React.FC = () => {
     }
 
     // Assign ID
-    let devId = el.getAttribute('data-dev-id') || el.dataset.__devAutoId;
+    let devId = el.getAttribute('data-dev-id');
     if (!devId) {
         devId = generateDevId();
-        el.dataset.__devAutoId = devId;
+        el.setAttribute('data-dev-id', devId);
     }
 
     const computed = window.getComputedStyle(el);
