@@ -758,6 +758,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                         <div style={{ flex: 1 }}>
                             <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Módulo al que aplica el límite</Text>
                             <Select
+                                size="large"
                                 placeholder="Seleccionar módulo"
                                 style={{ width: '100%' }}
                                 value={restriction.moduleKey}
@@ -771,6 +772,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                         <div style={{ flex: 1 }}>
                             <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Limitar por etiquetas</Text>
                             <Select
+                                size="large"
                                 mode="multiple"
                                 placeholder="Seleccionar etiquetas"
                                 style={{ width: '100%' }}
@@ -783,6 +785,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                         <div style={{ flex: 1 }}>
                             <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Limitar a registros específicos</Text>
                              <Select
+                                size="large"
                                 mode="multiple"
                                 placeholder="Buscar registros..."
                                 style={{ width: '100%' }}
