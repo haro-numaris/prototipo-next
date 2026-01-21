@@ -53,7 +53,7 @@ const UserDetail: React.FC = () => {
   // State for Change Profile Modal
   const [isChangeProfileModalOpen, setIsChangeProfileModalOpen] = useState(false);
   const [selectedNewProfileId, setSelectedNewProfileId] = useState<string>(user.profileId);
-  const activeProfiles = INITIAL_DATA.profiles.filter(p => p.status === 'active' && p.id !== 'owner');
+  const activeProfiles = INITIAL_DATA.profiles.filter(p => p.status === 'active' && p.id !== 'sys-owner');
 
   // State for Profile Detail Modal
   const [isProfileDetailModalOpen, setIsProfileDetailModalOpen] = useState(false);

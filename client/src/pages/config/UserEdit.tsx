@@ -26,7 +26,7 @@ const UserEdit: React.FC = () => {
   
   const user = users.find(u => u.id === id);
   const profiles = useProfileStore((state) => state.profiles);
-  const activeProfiles = profiles.filter(p => p.status === 'active' && p.id !== 'owner');
+  const activeProfiles = profiles.filter(p => p.status === 'active' && p.id !== 'sys-owner');
   
   if (!user) {
     navigate('/usuarios');
