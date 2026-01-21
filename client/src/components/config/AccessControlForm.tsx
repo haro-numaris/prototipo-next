@@ -32,6 +32,14 @@ export interface AccessControlFormState {
   saveAsRule: boolean;
   newRuleName: string;
   newRuleDescription: string;
+  customRestrictions: AccessRestrictionConfig[];
+}
+
+export interface AccessRestrictionConfig {
+  id: string;
+  moduleKey: string | null;
+  tags: string[];
+  records: string[];
 }
 
 interface AccessControlFormProps {
@@ -212,7 +220,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
     modules: initialState?.modules || [{ id: '1', moduleKey: null, tags: [], records: [] }],
     saveAsRule: false,
     newRuleName: '',
-    newRuleDescription: ''
+    newRuleDescription: '',
+    customRestrictions: initialState?.customRestrictions || []
   });
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -465,7 +474,119 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                 })}
             </div>
         </div>
+
+        {/* 6. Guardar como regla de acceso - Only show in custom mode */}
+        {state.mode === 'custom' && (
+         <div style={{ marginTop: 16 }}>
+            <Checkbox 
+                checked={state.saveAsRule} 
+                onChange={e => updateState({ saveAsRule: e.target.checked })}
+            >
+                Guardar como regla de acceso para reutilizarla con otros usuarios
+            </Checkbox>
+            
+            {state.saveAsRule && (
+                <div style={{ marginTop: 12, paddingLeft: 24 }}>
+                    <Row gutter={16}>
+                        <Col span={12}>
+                            <Input 
+                                placeholder="Nombre de la regla" 
+                                value={state.newRuleName}
+                                onChange={e => updateState({ newRuleName: e.target.value })}
+                            />
+                        </Col>
+                        <Col span={12}>
+                            <Input 
+                                placeholder="Descripción (Recomendado)" 
+                                value={state.newRuleDescription}
+                                onChange={e => updateState({ newRuleDescription: e.target.value })}
+                            />
+                        </Col>
+                    </Row>
+                </div>
+            )}
+         </div>
+        )}
+
+        {/* 7. New Restrictions Section */}
+        <div style={{ marginTop: 24 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                <Text strong style={{ fontSize: 14 }}>Restricciones de acceso</Text>
+                {/* Add restriction button */}
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {state.customRestrictions.map((restriction) => (
+                    <div key={restriction.id} style={{ 
+                        display: 'flex', 
+                        gap: 12, 
+                        alignItems: 'flex-start',
+                        background: '#fafafa',
+                        padding: 12,
+                        borderRadius: 6,
+                        border: '1px solid #f0f0f0'
+                    }}>
+                        <div style={{ flex: 1 }}>
+                            <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Módulo al que aplica el límite</Text>
+                            <Select
+                                placeholder="Seleccionar módulo"
+                                style={{ width: '100%' }}
+                                value={restriction.moduleKey}
+                                onChange={val => handleUpdateRestriction(restriction.id, { moduleKey: val })}
+                            >
+                                {MODULES.map(m => (
+                                    <Option key={m.key} value={m.key}>{m.label}</Option>
+                                ))}
+                            </Select>
+                        </div>
+                        <div style={{ flex: 1 }}>
+                            <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Limitar por etiquetas</Text>
+                            <Select
+                                mode="multiple"
+                                placeholder="Seleccionar etiquetas"
+                                style={{ width: '100%' }}
+                                value={restriction.tags}
+                                onChange={val => handleUpdateRestriction(restriction.id, { tags: val })}
+                                options={INITIAL_DATA.tags.map(t => ({ label: t, value: t }))}
+                                maxTagCount={1}
+                            />
+                        </div>
+                        <div style={{ flex: 1 }}>
+                            <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Limitar a registros específicos</Text>
+                             <Select
+                                mode="multiple"
+                                placeholder="Buscar registros..."
+                                style={{ width: '100%' }}
+                                value={restriction.records}
+                                onChange={val => handleUpdateRestriction(restriction.id, { records: val })}
+                                options={MOCK_RECORDS.map(r => ({ label: r.title, value: r.key }))}
+                                maxTagCount={1}
+                            />
+                        </div>
+                        <div style={{ marginTop: 22 }}>
+                            <Button 
+                                type="text" 
+                                icon={<CloseOutlined style={{ color: '#ff4d4f' }} />} 
+                                onClick={() => handleRemoveRestriction(restriction.id)}
+                            />
+                        </div>
+                    </div>
+                ))}
+                
+                <Button 
+                    type="dashed" 
+                    onClick={handleAddRestriction}
+                    icon={<PlusOutlined />}
+                    style={{ width: '100%' }}
+                >
+                    Agregar restricción
+                </Button>
+            </div>
+        </div>
+
       </div>
+    </div>
+  );
 
       <Modal
         title="Seleccionar registros"
@@ -658,7 +779,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
              {state.mode === 'rules' ? (
                  <div style={{ marginTop: hideControls ? 0 : 24 }}>
                       <Row gutter={16}>
-                          <Col span={12}>
+                          <Col span={24}>
                               <Text strong style={{ display: 'block', marginBottom: 8 }}>Aplicar reglas de límite de acceso</Text>
                               <Select
                                 placeholder={
@@ -693,42 +814,6 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                    ))}
                               </Select>
                           </Col>
-
-                          <Col span={12}>
-                              <Text strong style={{ display: 'block', marginBottom: 8 }}>Aplicar reglas de restricción de acceso</Text>
-                              <Select
-                                placeholder={
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                        <StopOutlined style={{ color: '#ff4d4f' }} />
-                                        <span>Seleccionar regla...</span>
-                                    </div>
-                                }
-                                style={{ width: '100%' }}
-                                size="large"
-                                value={state.selectedRestrictionRuleIds[0]}
-                                onChange={val => updateState({ selectedRestrictionRuleIds: val ? [val] : [] })}
-                                allowClear
-                                optionLabelProp="label"
-                              >
-                                   {INITIAL_DATA.scopes.filter(s => s.strategy === 'exclusion').map(scope => (
-                                       <Option 
-                                        key={scope.id} 
-                                        value={scope.id}
-                                        label={
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <StopOutlined style={{ color: '#ff4d4f' }} />
-                                                <span>{scope.name}</span>
-                                            </div>
-                                        }
-                                       >
-                                           <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
-                                               <Text strong>{scope.name}</Text>
-                                               <Text type="secondary" style={{ fontSize: 12 }}>{scope.description}</Text>
-                                           </div>
-                                       </Option>
-                                   ))}
-                              </Select>
-                          </Col>
                       </Row>
                       
                       {renderRuleDetailsTable()}
@@ -740,33 +825,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
              {/* 6. Guardar como regla de acceso - Only show in custom mode */}
              {state.mode === 'custom' && (
              <div style={{ marginTop: 16 }}>
-                <Checkbox 
-                    checked={state.saveAsRule} 
-                    onChange={e => updateState({ saveAsRule: e.target.checked })}
-                >
-                    Guardar como regla de acceso para reutilizarla con otros usuarios
-                </Checkbox>
-                
-                {state.saveAsRule && (
-                    <div style={{ marginTop: 12, paddingLeft: 24 }}>
-                        <Row gutter={16}>
-                            <Col span={12}>
-                                <Input 
-                                    placeholder="Nombre de la regla" 
-                                    value={state.newRuleName}
-                                    onChange={e => updateState({ newRuleName: e.target.value })}
-                                />
-                            </Col>
-                            <Col span={12}>
-                                <Input 
-                                    placeholder="Descripción (Recomendado)" 
-                                    value={state.newRuleDescription}
-                                    onChange={e => updateState({ newRuleDescription: e.target.value })}
-                                />
-                            </Col>
-                        </Row>
-                    </div>
-                )}
+                {/* Checkbox moved inside renderCustomLimitFlow to be before restrictions */}
              </div>
              )}
            </>
