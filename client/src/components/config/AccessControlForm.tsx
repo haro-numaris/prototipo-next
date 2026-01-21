@@ -738,7 +738,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                      </div>
                      <div style={{ marginTop: 4 }}>
                          <Text type="secondary" style={{ fontSize: 13 }}>
-                             Puedes restringir el acceso a registros específicos para que el usuario no pueda visualizarlos.
+                             Al agregar una restricción el usuario dejará de tener acceso a el o los registros especificados.
                          </Text>
                      </div>
                 </div>

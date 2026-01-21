@@ -4,7 +4,7 @@ import {
 } from 'antd';
 import { 
   EditOutlined, StopOutlined, UserOutlined, GlobalOutlined, InfoCircleOutlined, MoreOutlined, DeleteOutlined, CheckCircleOutlined, MinusCircleOutlined, SwapOutlined, PauseCircleOutlined, WarningOutlined,
-  CarOutlined, ApiOutlined, EnvironmentOutlined, BellOutlined, FileTextOutlined, CodeOutlined, RocketOutlined
+  CarOutlined, ApiOutlined, EnvironmentOutlined, BellOutlined, FileTextOutlined, CodeOutlined, RocketOutlined, PlusOutlined, CloseOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useAuth } from '../../lib/authContext';
@@ -94,7 +94,7 @@ const UserDetail: React.FC = () => {
       return {
           enabled: isRestricted,
           mode: 'custom',
-          selectedRuleId: null,
+          selectedRuleIds: [],
           limitType: 'allow', // Default to allow for legacy data
           modules: initialModules,
           saveAsRule: false,
@@ -116,8 +116,8 @@ const UserDetail: React.FC = () => {
     // Map form state back to user model (simplified for mock)
     let mappedTags: string[] = [];
     if (accessConfig.enabled) {
-        if (accessConfig.mode === 'rules' && accessConfig.selectedRuleId) {
-             const rule = INITIAL_DATA.scopes.find(s => s.id === accessConfig.selectedRuleId);
+        if (accessConfig.mode === 'rules' && accessConfig.selectedRuleIds.length > 0) {
+             const rule = INITIAL_DATA.scopes.find(s => s.id === accessConfig.selectedRuleIds[0]);
              if (rule) mappedTags = rule.tags;
         } else {
              mappedTags = accessConfig.modules.flatMap(m => m.tags);
@@ -245,6 +245,89 @@ const UserDetail: React.FC = () => {
       case 'commands': return <RocketOutlined />;
       default: return <InfoCircleOutlined />;
     }
+  };
+
+/* REMOVED PREVIOUS CODE */
+  const [isRestrictionsModalOpen, setIsRestrictionsModalOpen] = useState(false);
+  const [restrictionsConfig, setRestrictionsConfig] = useState<AccessControlFormState>({
+    enabled: true,
+    mode: 'custom',
+    selectedRuleIds: [],
+    limitType: 'allow',
+    modules: [],
+    customRestrictions: [], // We will initialize this on open
+    saveAsRule: false,
+    newRuleName: '',
+    newRuleDescription: ''
+  });
+
+  const openRestrictionsModal = () => {
+     // Prepare existing restrictions from user tags
+     // Simplified logic: find tags that are exclusions and map them back to form state
+     const existingRestrictions: any[] = [];
+     
+     // Group exclusion tags by potential module or just list them
+     // Since we don't have the full original structure, we'll try to reconstruct meaningful restrictions
+     // For this mock, if there are denied tags, we create a single restriction entry with them
+     if (deniedTagsList.length > 0) {
+         existingRestrictions.push({
+             id: '1',
+             moduleKey: null, // Global or unknown module
+             tags: deniedTagsList.map(t => t.name),
+             records: []
+         });
+     } else {
+         // Default empty restriction row
+         existingRestrictions.push({
+             id: Date.now().toString(),
+             moduleKey: null,
+             tags: [],
+             records: []
+         });
+     }
+
+     setRestrictionsConfig({
+         ...getInitialAccessState(),
+         customRestrictions: existingRestrictions
+     });
+     setIsRestrictionsModalOpen(true);
+  };
+
+  const handleSaveRestrictions = () => {
+    // Merge new restrictions with existing allowed tags
+    const restrictionTags = restrictionsConfig.customRestrictions?.flatMap(r => r.tags) || [];
+    const allowedTags = allowedTagsList.map(t => t.name);
+    
+    // Combine them (in a real app, we'd manage inclusion/exclusion sets separately and more robustly)
+    // Here we just update the user's tags. Note: we need to ensure these tags exist as exclusions in INITIAL_DATA if we want them to persist as such in this mock
+    
+    // For the mock to work visually, we might need to "mock" saving these as exclusion scopes if they don't exist
+    // But for now, let's just update the user tags. 
+    // IMPORTANT: The current mock logic separates allowed/denied based on whether the scope definition says 'inclusion' or 'exclusion'.
+    // If we add a new tag here that isn't in scopes, it won't show up as denied unless we add a scope definition too.
+    
+    // Hack for mock: Ensure any new restriction tag is treated as exclusion in our "database"
+    restrictionTags.forEach(tag => {
+        if (!INITIAL_DATA.scopes.find(s => s.name === tag)) {
+            INITIAL_DATA.scopes.push({
+                id: `mock-scope-${Date.now()}-${tag}`,
+                name: tag,
+                description: 'Auto-generated restriction',
+                type: 'limit',
+                strategy: 'exclusion',
+                tags: [tag]
+            });
+        }
+    });
+
+    updateUser(user.id, {
+        visibilityScope: 'restricted', // Ensure restricted mode is on if we have restrictions? Or independent?
+        // Actually, user.tags usually contains both allowed and denied tags in this flat model
+        tags: [...allowedTags, ...restrictionTags]
+    }, currentUser);
+
+    message.success('Restricciones actualizadas');
+    setIsRestrictionsModalOpen(false);
   };
 
   return (
@@ -474,8 +557,110 @@ const UserDetail: React.FC = () => {
               </div>
             </Card>
           </Col>
+          <Col span={24}>
+            <Card 
+              title="Restricciones"
+              bordered 
+              extra={
+                deniedTagsList.length === 0 && (
+                  <Button 
+                    type="link" 
+                    icon={<PlusOutlined />}
+                    onClick={openRestrictionsModal}
+                  >
+                    Agregar restricción
+                  </Button>
+                )
+              }
+              style={{ height: '100%', borderColor: '#d9d9d9', borderRadius: 12, boxShadow: 'none' }}
+              headStyle={{ borderBottom: 'none', marginBottom: 0, paddingBottom: 0 }}
+              bodyStyle={{ paddingTop: 0 }}
+            >
+              <div style={{ padding: '0 0 12px 0' }}>
+                {deniedTagsList.length === 0 ? (
+                   <Text type="secondary">Sin restricción</Text>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                     <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                         <Button 
+                            type="link" 
+                            icon={<EditOutlined />}
+                            onClick={openRestrictionsModal}
+                            style={{ padding: 0 }}
+                          >
+                            Editar restricciones
+                          </Button>
+                     </div>
+                     
+                     <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
+                          <div style={{ padding: '12px 16px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
+                              <Row gutter={[16, 16]}>
+                                  <Col span={12}>
+                                      <Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text>
+                                  </Col>
+                                  <Col span={12}>
+                                      <Text type="secondary" style={{ fontSize: 12 }}>Restricción</Text>
+                                  </Col>
+                              </Row>
+                          </div>
+                          
+                          <div style={{ background: '#fff', padding: '12px 16px' }}>
+                               {/* Simplified display of restrictions */}
+                               {deniedTagsList.length > 0 && (
+                                   <Row gutter={[16, 16]} align="middle">
+                                      <Col span={12}>
+                                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                              <div style={{ 
+                                                  width: 32, 
+                                                  height: 32, 
+                                                  display: 'flex', 
+                                                  alignItems: 'center', 
+                                                  justifyContent: 'center',
+                                                  color: '#000000',
+                                                  fontSize: '18px'
+                                              }}>
+                                                  <StopOutlined style={{ color: '#faad14' }} />
+                                              </div>
+                                              <Text style={{ fontSize: 14, fontWeight: 500, color: '#595959' }}>
+                                                  Unidades y Dispositivos
+                                              </Text>
+                                          </div>
+                                      </Col>
+                                      <Col span={12}>
+                                          <Space direction="vertical" size={2}>
+                                             <div style={{ fontSize: 13, color: '#595959' }}>
+                                                  Restricciones: <Text strong>{deniedTagsList.map(t => t.name).join(', ')}</Text>
+                                               </div>
+                                          </Space>
+                                      </Col>
+                                   </Row>
+                               )}
+                          </div>
+                     </div>
+                  </div>
+                )}
+              </div>
+            </Card>
+          </Col>
         </Row>
       </div>
+
+      <Modal
+        title="Editar restricciones"
+        open={isRestrictionsModalOpen}
+        onOk={handleSaveRestrictions}
+        onCancel={() => setIsRestrictionsModalOpen(false)}
+        width={800}
+        okText="Guardar"
+        cancelText="Cancelar"
+      >
+          <AccessControlForm 
+            initialState={restrictionsConfig}
+            onChange={setRestrictionsConfig}
+            showMainControl={false}
+            showRestrictions={true}
+          />
+      </Modal>
 
       <Modal
         title="Editar control de acceso"
