@@ -526,13 +526,13 @@ const UserDetail: React.FC = () => {
                   <div style={{ marginTop: 4, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
                       <div style={{ padding: '12px 16px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
                           <Row gutter={[16, 16]}>
-                              <Col span={8}>
+                              <Col span={6}>
                                   <Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text>
                               </Col>
                               <Col span={6}>
                                   <Text type="secondary" style={{ fontSize: 12 }}>Acceso de perfil</Text>
                               </Col>
-                              <Col span={10}>
+                              <Col span={12}>
                                   <Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text>
                               </Col>
                           </Row>
@@ -585,7 +585,7 @@ const UserDetail: React.FC = () => {
                                       {index > 0 && <Divider style={{ margin: 0 }} />}
                                       <div style={{ padding: '12px 16px' }}>
                                           <Row gutter={[16, 16]} align="middle">
-                                              <Col span={8}>
+                                              <Col span={6}>
                                                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                       <div style={{ 
                                                           width: 32, 
@@ -616,7 +616,7 @@ const UserDetail: React.FC = () => {
                                                       </div>
                                                   )}
                                               </Col>
-                                              <Col span={10}>
+                                              <Col span={12}>
                                                   {accessNode}
                                               </Col>
                                           </Row>
