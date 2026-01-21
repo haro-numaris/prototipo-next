@@ -799,7 +799,7 @@ export const DevModeInspector: React.FC = () => {
             <div style={{ pointerEvents: 'auto' }}>
             <Popover 
                 content={
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 180 }}>
+                    <div data-dev-ignore="true" style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 180, pointerEvents: 'auto' }}>
                         <div style={{ fontSize: 12, fontWeight: 600, color: '#888', paddingBottom: 4, borderBottom: '1px solid #333', marginBottom: 4 }}>Guías</div>
                         <Button size="small" icon={<DashOutlined />} onClick={() => { setGuideMode('horizontal'); setNoteModalOpen(false); }} block style={{ textAlign: 'left', background: guideMode === 'horizontal' ? '#222' : undefined }}>Guía Horizontal</Button>
                         <Button size="small" icon={<ColumnHeightOutlined />} onClick={() => { setGuideMode('vertical'); setNoteModalOpen(false); }} block style={{ textAlign: 'left', background: guideMode === 'vertical' ? '#222' : undefined }}>Guía Vertical</Button>
