@@ -913,19 +913,77 @@ export const DevModeInspector: React.FC = () => {
             <div style={{ pointerEvents: 'auto' }}>
             <Popover 
                 content={
-                    <div data-dev-ignore="true" style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 180, pointerEvents: 'auto' }}>
-                        <div style={{ fontSize: 12, fontWeight: 600, color: '#888', paddingBottom: 4, borderBottom: '1px solid #333', marginBottom: 4 }}>Guías</div>
-                        <Button size="small" icon={<DashOutlined />} onClick={() => { setGuideMode('horizontal'); setNoteModalOpen(false); }} block style={{ textAlign: 'left', background: guideMode === 'horizontal' ? '#222' : undefined }}>Guía Horizontal</Button>
-                        <Button size="small" icon={<ColumnHeightOutlined />} onClick={() => { setGuideMode('vertical'); setNoteModalOpen(false); }} block style={{ textAlign: 'left', background: guideMode === 'vertical' ? '#222' : undefined }}>Guía Vertical</Button>
-                        <Button size="small" danger icon={<ClearOutlined />} onClick={() => { setGuidelines([]); messageApi.success('Guías eliminadas'); }} block style={{ textAlign: 'left' }}>Borrar Guías</Button>
+                    <div data-dev-ignore="true" style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 200, pointerEvents: 'auto' }}>
                         
-                        <div style={{ fontSize: 12, fontWeight: 600, color: '#888', paddingBottom: 4, borderBottom: '1px solid #333', marginBottom: 4, marginTop: 8 }}>Notas</div>
-                        <Button size="small" icon={<DownloadOutlined />} onClick={exportNotes} block style={{ textAlign: 'left' }}>Exportar Notas</Button>
-                        <Button size="small" icon={<UploadOutlined />} onClick={() => document.getElementById('import-notes-input')?.click()} block style={{ textAlign: 'left' }}>Importar Notas</Button>
-                        <Button size="small" danger icon={<DeleteOutlined />} onClick={() => { 
-                            if(window.confirm('¿Borrar todas las notas?')) { setNotes([]); messageApi.success('Notas eliminadas'); }
-                        }} block style={{ textAlign: 'left' }}>Borrar Todo</Button>
-                        <div style={{ fontSize: 10, color: '#666', textAlign: 'center', marginTop: 4, borderTop: '1px solid #333', paddingTop: 4 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 4, borderBottom: '1px solid #333', marginBottom: 4 }}>
+                             <div style={{ fontSize: 12, fontWeight: 600, color: '#888' }}>Guías</div>
+                             <Space size={2}>
+                                <Tooltip title="Guía Horizontal">
+                                    <Button 
+                                        type="text" 
+                                        size="small" 
+                                        icon={<DashOutlined />} 
+                                        onClick={() => { setGuideMode('horizontal'); setNoteModalOpen(false); }} 
+                                        style={{ color: guideMode === 'horizontal' ? '#fa8c16' : '#fff' }}
+                                    />
+                                </Tooltip>
+                                <Tooltip title="Guía Vertical">
+                                    <Button 
+                                        type="text" 
+                                        size="small" 
+                                        icon={<ColumnHeightOutlined />} 
+                                        onClick={() => { setGuideMode('vertical'); setNoteModalOpen(false); }} 
+                                        style={{ color: guideMode === 'vertical' ? '#fa8c16' : '#fff' }}
+                                    />
+                                </Tooltip>
+                                <Tooltip title="Borrar Guías">
+                                    <Button 
+                                        type="text" 
+                                        size="small" 
+                                        danger 
+                                        icon={<ClearOutlined />} 
+                                        onClick={() => { setGuidelines([]); messageApi.success('Guías eliminadas'); }} 
+                                    />
+                                </Tooltip>
+                             </Space>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 4, borderBottom: '1px solid #333', marginBottom: 4 }}>
+                             <div style={{ fontSize: 12, fontWeight: 600, color: '#888' }}>Notas</div>
+                             <Space size={2}>
+                                <Tooltip title="Importar Notas">
+                                    <Button 
+                                        type="text" 
+                                        size="small" 
+                                        icon={<UploadOutlined />} 
+                                        onClick={() => document.getElementById('import-notes-input')?.click()} 
+                                        style={{ color: '#fff' }}
+                                    />
+                                </Tooltip>
+                                <Tooltip title="Exportar Notas">
+                                    <Button 
+                                        type="text" 
+                                        size="small" 
+                                        icon={<DownloadOutlined />} 
+                                        onClick={exportNotes} 
+                                        style={{ color: '#fff' }}
+                                    />
+                                </Tooltip>
+                                <Tooltip title="Borrar Todo">
+                                    <Button 
+                                        type="text" 
+                                        size="small" 
+                                        danger 
+                                        icon={<DeleteOutlined />} 
+                                        onClick={() => { 
+                                            if(window.confirm('¿Borrar todas las notas?')) { setNotes([]); messageApi.success('Notas eliminadas'); }
+                                        }} 
+                                    />
+                                </Tooltip>
+                             </Space>
+                        </div>
+                        
+                        <div style={{ fontSize: 10, color: '#666', textAlign: 'center', marginTop: 0 }}>
                             {notes.length} notas guardadas
                         </div>
                     </div>
