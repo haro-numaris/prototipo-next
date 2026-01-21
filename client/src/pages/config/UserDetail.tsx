@@ -487,7 +487,7 @@ const UserDetail: React.FC = () => {
                       gap: 8,
                       height: 32,
                       padding: '0 12px',
-                      marginTop: 6
+                      marginTop: 16
                     }}
                   >
                     Editar acceso
@@ -648,7 +648,7 @@ const UserDetail: React.FC = () => {
                       gap: 8,
                       height: 32,
                       padding: '0 12px',
-                      marginTop: 6
+                      marginTop: 16
                     }}
                   >
                     Agregar restricción
