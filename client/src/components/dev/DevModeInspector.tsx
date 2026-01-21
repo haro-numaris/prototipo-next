@@ -1,13 +1,19 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { FloatButton, Modal, Tabs, Typography, Button, Descriptions, Tag, Space, message, Card, Input, Tooltip, Popover, ConfigProvider, theme, Switch, Badge, Row, Col, Segmented, Spin } from 'antd';
-import { CopyOutlined, BugOutlined, CloseOutlined, PushpinOutlined, PushpinFilled, DeleteOutlined, ShrinkOutlined, FileTextOutlined, SearchOutlined, CheckOutlined, SyncOutlined, CodeOutlined, DownloadOutlined, UploadOutlined, MoreOutlined } from '@ant-design/icons';
+import { CopyOutlined, BugOutlined, CloseOutlined, PushpinOutlined, PushpinFilled, DeleteOutlined, ShrinkOutlined, FileTextOutlined, SearchOutlined, CheckOutlined, SyncOutlined, CodeOutlined, DownloadOutlined, UploadOutlined, MoreOutlined, ColumnHeightOutlined, DashOutlined, ClearOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
-import { MousePointer2, Code2 } from 'lucide-react';
+import { MousePointer2, Code2, Ruler } from 'lucide-react';
 
 const { Text, Paragraph, Title } = Typography;
 const { TextArea } = Input;
 
 // --- Interfaces ---
+
+interface GuideLine {
+  id: string;
+  type: 'horizontal' | 'vertical';
+  position: number;
+}
 
 interface BoxModel {
   margin: { top: number; right: number; bottom: number; left: number };
@@ -196,6 +202,11 @@ export const DevModeInspector: React.FC = () => {
   const [noteModalOpen, setNoteModalOpen] = useState(false);
   const [notes, setNotes] = useState<DevNote[]>([]);
   
+  // Guidelines State
+  const [guidelines, setGuidelines] = useState<GuideLine[]>([]);
+  const [guideMode, setGuideMode] = useState<'horizontal' | 'vertical' | null>(null);
+  const [mousePos, setMousePos] = useState<{x: number, y: number}>({ x: 0, y: 0 });
+
   // Selection State
   const [hoveredRect, setHoveredRect] = useState<DOMRect | null>(null);
   const [hoveredEl, setHoveredEl] = useState<HTMLElement | null>(null);
@@ -304,6 +315,9 @@ export const DevModeInspector: React.FC = () => {
     if (!enabled) return;
 
     const handlePointerMove = (e: Event) => {
+        if (e instanceof MouseEvent) {
+             setMousePos({ x: e.clientX, y: e.clientY });
+        }
         const target = e.target as HTMLElement;
         if (target.closest('[data-dev-ignore="true"]')) {
              setHoveredRect(null); setHoveredEl(null); return; 
@@ -408,6 +422,47 @@ export const DevModeInspector: React.FC = () => {
     };
   }, [enabled]);
 
+  // --- Guide Mode Logic ---
+
+  useEffect(() => {
+    if (!guideMode) return;
+
+    const handleGuideClick = (e: MouseEvent) => {
+        e.preventDefault(); e.stopPropagation();
+        
+        // Ignore clicks on DevTools UI (except the overlay itself if it blocks?)
+        // Actually we want to place guides anywhere.
+        // But we should probably avoid placing one when clicking the button to activate the mode?
+        // The button click that activates the mode will happen BEFORE this effect runs/attaches listeners?
+        // React effects run after render/commit. So the click that triggered the state change is already done bubbling usually.
+        // However, to be safe, we can check target.
+        
+        const target = e.target as HTMLElement;
+        // If clicking on the menu to switch modes, we might not want to place a guide immediately.
+        if (target.closest('.ant-popover') || target.closest('.ant-modal') || target.closest('.dev-mode-toggle') || target.closest('[data-dev-ignore="true"]')) {
+             return;
+        }
+
+        const pos = guideMode === 'horizontal' ? e.clientY : e.clientX;
+        setGuidelines(prev => [...prev, { id: generateDevId(), type: guideMode, position: pos }]);
+        message.success(`Guía ${guideMode === 'horizontal' ? 'Horizontal' : 'Vertical'} agregada`);
+    };
+
+    const handleEscape = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+            setGuideMode(null);
+            message.info('Modo guías desactivado');
+        }
+    };
+
+    document.addEventListener('click', handleGuideClick, true);
+    document.addEventListener('keydown', handleEscape, true);
+    return () => {
+        document.removeEventListener('click', handleGuideClick, true);
+        document.removeEventListener('keydown', handleEscape, true);
+    };
+  }, [guideMode]);
+
   // --- Notes Logic ---
 
   const addNote = () => {
@@ -477,6 +532,51 @@ export const DevModeInspector: React.FC = () => {
   };
 
   // --- Renderers ---
+
+  const renderGuidelines = () => {
+      if (!enabled) return null;
+      
+      return (
+          <>
+             {guidelines.map(g => (
+                 <div 
+                    key={g.id}
+                    style={{
+                        position: 'fixed',
+                        top: g.type === 'horizontal' ? g.position : 0,
+                        left: g.type === 'vertical' ? g.position : 0,
+                        width: g.type === 'horizontal' ? '100vw' : 1,
+                        height: g.type === 'vertical' ? '100vh' : 1,
+                        backgroundColor: '#1890ff',
+                        pointerEvents: 'none',
+                        zIndex: 2147483640,
+                        opacity: 0.6
+                    }}
+                 />
+             ))}
+             {/* Preview */}
+             {guideMode && (
+                 <div 
+                    style={{
+                        position: 'fixed',
+                        top: guideMode === 'horizontal' ? mousePos.y : 0,
+                        left: guideMode === 'vertical' ? mousePos.x : 0,
+                        width: guideMode === 'horizontal' ? '100vw' : 1,
+                        height: guideMode === 'vertical' ? '100vh' : 1,
+                        backgroundColor: '#1890ff',
+                        pointerEvents: 'none',
+                        zIndex: 2147483645,
+                        borderStyle: 'dashed',
+                        borderColor: '#1890ff',
+                        borderWidth: 0,
+                        borderTopWidth: guideMode === 'horizontal' ? 1 : 0,
+                        borderLeftWidth: guideMode === 'vertical' ? 1 : 0,
+                    }}
+                 />
+             )}
+          </>
+      );
+  };
 
   const renderHoverOverlay = () => {
       if (!enabled || !hoveredEl || !hoveredRect || stylesModalOpen) return null; // Hide overlay if modal is open
@@ -695,7 +795,13 @@ export const DevModeInspector: React.FC = () => {
             <div style={{ pointerEvents: 'auto' }}>
             <Popover 
                 content={
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 160 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 180 }}>
+                        <div style={{ fontSize: 12, fontWeight: 600, color: '#888', paddingBottom: 4, borderBottom: '1px solid #333', marginBottom: 4 }}>Guías</div>
+                        <Button size="small" icon={<DashOutlined />} onClick={() => { setGuideMode('horizontal'); setNoteModalOpen(false); }} block style={{ textAlign: 'left', background: guideMode === 'horizontal' ? '#222' : undefined }}>Guía Horizontal</Button>
+                        <Button size="small" icon={<ColumnHeightOutlined />} onClick={() => { setGuideMode('vertical'); setNoteModalOpen(false); }} block style={{ textAlign: 'left', background: guideMode === 'vertical' ? '#222' : undefined }}>Guía Vertical</Button>
+                        <Button size="small" danger icon={<ClearOutlined />} onClick={() => { setGuidelines([]); message.success('Guías eliminadas'); }} block style={{ textAlign: 'left' }}>Borrar Guías</Button>
+                        
+                        <div style={{ fontSize: 12, fontWeight: 600, color: '#888', paddingBottom: 4, borderBottom: '1px solid #333', marginBottom: 4, marginTop: 8 }}>Notas</div>
                         <Button size="small" icon={<DownloadOutlined />} onClick={exportNotes} block style={{ textAlign: 'left' }}>Exportar Notas</Button>
                         <Button size="small" icon={<UploadOutlined />} onClick={() => document.getElementById('import-notes-input')?.click()} block style={{ textAlign: 'left' }}>Importar Notas</Button>
                         <Button size="small" danger icon={<DeleteOutlined />} onClick={() => { 
@@ -706,7 +812,7 @@ export const DevModeInspector: React.FC = () => {
                         </div>
                     </div>
                 } 
-                title="Gestión de Notas" 
+                title="Herramientas" 
                 trigger="click"
                 placement="topRight"
                 overlayStyle={{ zIndex: 2147483647 }}
@@ -813,6 +919,7 @@ export const DevModeInspector: React.FC = () => {
 
       {/* 2) Hover Overlay */}
       {renderHoverOverlay()}
+      {renderGuidelines()}
 
       <ConfigProvider theme={darkThemeConfig}>
           {/* 3) Inspector Modal */}
