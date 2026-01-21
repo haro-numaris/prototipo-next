@@ -749,10 +749,10 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                         display: 'flex', 
                         gap: 12, 
                         alignItems: 'flex-start',
-                        background: '#fafafa',
+                        background: '#fff',
                         padding: 12,
                         borderRadius: 6,
-                        border: '1px solid #f0f0f0'
+                        border: '1px solid #d9d9d9'
                     }}>
                         <div style={{ flex: 1 }}>
                             <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Módulo al que aplica el límite</Text>
