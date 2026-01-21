@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { 
-  Table, Input, Select, Tag, Button, Space, Avatar, Badge, Pagination, Dropdown, message, Tooltip, Typography, Spin
+  Table, Input, Select, Tag, Button, Space, Avatar, Badge, Pagination, Dropdown, message, Tooltip, Typography, Spin, Modal
 } from 'antd';
+import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { 
   SearchOutlined, 
   UserAddOutlined, 
@@ -122,7 +123,17 @@ const UsersList: React.FC = () => {
             icon: <CloseCircleOutlined />,
             danger: true,
             onClick: () => {
-              deleteUserMutation.mutate(record.id);
+              Modal.confirm({
+                title: '¿Cancelar invitación?',
+                icon: <ExclamationCircleOutlined />,
+                content: `Se cancelará la invitación para "${record.name}". Esta acción no se puede deshacer.`,
+                okText: 'Cancelar invitación',
+                okButtonProps: { danger: true },
+                cancelText: 'Volver',
+                onOk: () => {
+                  deleteUserMutation.mutate(record.id);
+                }
+              });
             }
           },
         ]
@@ -136,15 +147,35 @@ const UsersList: React.FC = () => {
           label: record.status === 'active' ? 'Desactivar' : 'Activar',
           icon: record.status === 'active' ? <StopOutlined /> : <CheckCircleOutlined />,
           onClick: () => {
-            const newStatus = record.status === 'active' ? 'inactive' : 'active';
-            updateUserMutation.mutate(
-              { id: record.id, updates: { status: newStatus } },
-              {
-                onSuccess: () => {
-                  message.success(record.status === 'active' ? 'Usuario desactivado' : 'Usuario activado');
+            if (record.status === 'active') {
+              Modal.confirm({
+                title: '¿Desactivar usuario?',
+                icon: <ExclamationCircleOutlined />,
+                content: `El usuario "${record.name}" no podrá acceder al sistema mientras esté desactivado.`,
+                okText: 'Desactivar',
+                okButtonProps: { danger: true },
+                cancelText: 'Cancelar',
+                onOk: () => {
+                  updateUserMutation.mutate(
+                    { id: record.id, updates: { status: 'inactive' } },
+                    {
+                      onSuccess: () => {
+                        message.success('Usuario desactivado');
+                      }
+                    }
+                  );
                 }
-              }
-            );
+              });
+            } else {
+              updateUserMutation.mutate(
+                { id: record.id, updates: { status: 'active' } },
+                {
+                  onSuccess: () => {
+                    message.success('Usuario activado');
+                  }
+                }
+              );
+            }
           }
         },
         { type: 'divider' as const },
@@ -154,7 +185,17 @@ const UsersList: React.FC = () => {
           icon: <DeleteOutlined />,
           danger: true,
           onClick: () => {
-             deleteUserMutation.mutate(record.id);
+            Modal.confirm({
+              title: '¿Eliminar usuario?',
+              icon: <ExclamationCircleOutlined />,
+              content: `Se eliminará permanentemente a "${record.name}". Esta acción no se puede deshacer.`,
+              okText: 'Eliminar',
+              okButtonProps: { danger: true },
+              cancelText: 'Cancelar',
+              onOk: () => {
+                deleteUserMutation.mutate(record.id);
+              }
+            });
           }
         },
       ]

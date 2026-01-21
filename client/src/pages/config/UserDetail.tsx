@@ -4,7 +4,7 @@ import {
 } from 'antd';
 import { 
   EditOutlined, StopOutlined, UserOutlined, GlobalOutlined, InfoCircleOutlined, MoreOutlined, DeleteOutlined, CheckCircleOutlined, MinusCircleOutlined, SwapOutlined, PauseCircleOutlined, WarningOutlined,
-  CarOutlined, ApiOutlined, EnvironmentOutlined, BellOutlined, FileTextOutlined, CodeOutlined, RocketOutlined, PlusOutlined, CloseOutlined
+  CarOutlined, ApiOutlined, EnvironmentOutlined, BellOutlined, FileTextOutlined, CodeOutlined, RocketOutlined, PlusOutlined, CloseOutlined, ExclamationCircleOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useAuth } from '../../lib/authContext';
@@ -259,9 +259,19 @@ const UserDetail: React.FC = () => {
       danger: true,
       icon: <DeleteOutlined />,
       onClick: () => {
-        deleteUser(user.id);
-        message.success('Usuario eliminado');
-        navigate('/usuarios');
+        Modal.confirm({
+          title: '¿Eliminar usuario?',
+          icon: <ExclamationCircleOutlined />,
+          content: `Se eliminará permanentemente a "${user.name}". Esta acción no se puede deshacer.`,
+          okText: 'Eliminar',
+          okButtonProps: { danger: true },
+          cancelText: 'Cancelar',
+          onOk: () => {
+            deleteUser(user.id);
+            message.success('Usuario eliminado');
+            navigate('/usuarios');
+          }
+        });
       }
     }
   ];
