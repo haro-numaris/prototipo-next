@@ -264,7 +264,7 @@ const UserInvite: React.FC = () => {
       >
         {selectedProfileDetail && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            <div style={{ padding: '0 16px' }}>
+            <div>
                <Row gutter={[16, 16]}>
                  <Col span={24}>
                    <Text type="secondary" style={{ fontSize: 12 }}>Descripción</Text>
