@@ -465,7 +465,8 @@ const UserDetail: React.FC = () => {
                       alignItems: 'center',
                       gap: 8,
                       height: 32,
-                      padding: '0 12px'
+                      padding: '0 12px',
+                      marginTop: 6
                     }}
                   >
                     Editar acceso
@@ -625,7 +626,8 @@ const UserDetail: React.FC = () => {
                       alignItems: 'center',
                       gap: 8,
                       height: 32,
-                      padding: '0 12px'
+                      padding: '0 12px',
+                      marginTop: 6
                     }}
                   >
                     Agregar restricción
