@@ -347,6 +347,7 @@ export const DevModeInspector: React.FC = () => {
   // Guidelines State
   const [guidelines, setGuidelines] = useState<GuideLine[]>([]);
   const [guideMode, setGuideMode] = useState<'horizontal' | 'vertical' | null>(null);
+  const [draggingGuide, setDraggingGuide] = useState<{ id: string, type: 'horizontal' | 'vertical', offset: number } | null>(null);
   
   const [mousePos, setMousePos] = useState<{x: number, y: number}>({ x: 0, y: 0 });
 
@@ -630,17 +631,16 @@ export const DevModeInspector: React.FC = () => {
     if (!guideMode) return;
 
     const handleGuideClick = (e: MouseEvent) => {
+        // If dragging, don't create new guide
+        if (draggingGuide) return;
+
         e.preventDefault(); e.stopPropagation();
         
-        // Ignore clicks on DevTools UI (except the overlay itself if it blocks?)
-        // Actually we want to place guides anywhere.
-        // But we should probably avoid placing one when clicking the button to activate the mode?
-        // The button click that activates the mode will happen BEFORE this effect runs/attaches listeners?
-        // React effects run after render/commit. So the click that triggered the state change is already done bubbling usually.
-        // However, to be safe, we can check target.
-        
         const target = e.target as HTMLElement;
-        // If clicking on the menu to switch modes, we might not want to place a guide immediately.
+        // Check if clicking on existing guide (using data attribute)
+        if (target.closest('[data-guide-id]')) return;
+
+        // Ignore clicks on DevTools UI (except the overlay itself if it blocks?)
         if (target.closest('.ant-popover') || target.closest('.ant-modal') || target.closest('.dev-mode-toggle') || target.closest('[data-dev-ignore="true"]')) {
              return;
         }
@@ -655,14 +655,36 @@ export const DevModeInspector: React.FC = () => {
             showToast('Modo guías desactivado', 'info');
         }
     };
+    
+    const handleGlobalMouseMove = (e: MouseEvent) => {
+        if (draggingGuide) {
+            e.preventDefault();
+            const newPos = draggingGuide.type === 'horizontal' 
+                ? e.clientY - draggingGuide.offset 
+                : e.clientX - draggingGuide.offset;
+            
+            setGuidelines(prev => prev.map(g => g.id === draggingGuide.id ? { ...g, position: newPos } : g));
+        }
+    };
+
+    const handleGlobalMouseUp = () => {
+        if (draggingGuide) {
+            setDraggingGuide(null);
+        }
+    };
 
     document.addEventListener('click', handleGuideClick, true);
     document.addEventListener('keydown', handleEscape, true);
+    document.addEventListener('mousemove', handleGlobalMouseMove, true);
+    document.addEventListener('mouseup', handleGlobalMouseUp, true);
+    
     return () => {
         document.removeEventListener('click', handleGuideClick, true);
         document.removeEventListener('keydown', handleEscape, true);
+        document.removeEventListener('mousemove', handleGlobalMouseMove, true);
+        document.removeEventListener('mouseup', handleGlobalMouseUp, true);
     };
-  }, [guideMode]);
+  }, [guideMode, draggingGuide]); // Add draggingGuide dependency
 
   // --- Notes Logic ---
 
@@ -745,21 +767,49 @@ export const DevModeInspector: React.FC = () => {
              {guidelines.map(g => (
                  <div 
                     key={g.id}
+                    data-guide-id={g.id}
+                    onMouseDown={(e) => {
+                        e.stopPropagation();
+                        // Prevent click propagation to not create a new guide immediately?
+                        // Actually handleGuideClick is on document, so stopPropagation works.
+                        setDraggingGuide({ 
+                            id: g.id, 
+                            type: g.type, 
+                            offset: g.type === 'horizontal' ? e.clientY - g.position : e.clientX - g.position 
+                        });
+                    }}
                     style={{
                         position: 'fixed',
                         top: g.type === 'horizontal' ? g.position : 0,
                         left: g.type === 'vertical' ? g.position : 0,
                         width: g.type === 'horizontal' ? '100vw' : 1,
                         height: g.type === 'vertical' ? '100vh' : 1,
-                        backgroundColor: '#1890ff',
-                        pointerEvents: 'none',
+                        backgroundColor: '#ff4d4f', // Red
+                        pointerEvents: 'auto', // Allow interaction
                         zIndex: 2147483640,
-                        opacity: 0.6
+                        cursor: g.type === 'horizontal' ? 'row-resize' : 'col-resize',
                     }}
-                 />
+                 >
+                    {/* Label */}
+                    <div style={{
+                        position: 'absolute',
+                        top: g.type === 'horizontal' ? 0 : 8,
+                        left: g.type === 'vertical' ? 0 : 8,
+                        background: '#ff4d4f',
+                        color: '#fff',
+                        fontSize: 10,
+                        padding: '2px 6px',
+                        borderRadius: 4,
+                        whiteSpace: 'nowrap',
+                        pointerEvents: 'none', // Let click pass through to line handler
+                        transform: g.type === 'horizontal' ? 'translateY(-50%)' : 'translateX(-50%)'
+                    }}>
+                        {Math.round(g.position)}px
+                    </div>
+                 </div>
              ))}
              {/* Preview */}
-             {guideMode && (
+             {guideMode && !draggingGuide && (
                  <div 
                     style={{
                         position: 'fixed',
@@ -767,11 +817,11 @@ export const DevModeInspector: React.FC = () => {
                         left: guideMode === 'vertical' ? mousePos.x : 0,
                         width: guideMode === 'horizontal' ? '100vw' : 1,
                         height: guideMode === 'vertical' ? '100vh' : 1,
-                        backgroundColor: '#1890ff',
+                        backgroundColor: '#ff4d4f',
                         pointerEvents: 'none',
                         zIndex: 2147483645,
                         borderStyle: 'dashed',
-                        borderColor: '#1890ff',
+                        borderColor: '#ff4d4f',
                         borderWidth: 0,
                         borderTopWidth: guideMode === 'horizontal' ? 1 : 0,
                         borderLeftWidth: guideMode === 'vertical' ? 1 : 0,
