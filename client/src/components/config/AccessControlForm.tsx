@@ -729,7 +729,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
       
        {/* 7. New Restrictions Section - Now separated from Limit Access flow */}
        {shouldShowRestrictions && (
-        <div style={{ marginTop: 32, borderTop: shouldShowMainControl ? '1px solid #f0f0f0' : 'none', paddingTop: shouldShowMainControl ? 24 : 0 }}>
+        <div style={{ marginTop: shouldShowMainControl ? 32 : 0, borderTop: shouldShowMainControl ? '1px solid #f0f0f0' : 'none', paddingTop: shouldShowMainControl ? 24 : 0 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                 <div>
                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
