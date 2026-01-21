@@ -572,7 +572,7 @@ export const DevModeInspector: React.FC = () => {
     const handleEscape = (e: KeyboardEvent) => {
         if (e.key === 'Escape') {
             setGuideMode(null);
-            message.info('Modo guías desactivado');
+            messageApi.info('Modo guías desactivado');
         }
     };
 
@@ -588,7 +588,7 @@ export const DevModeInspector: React.FC = () => {
 
   const addNote = () => {
       if (!inspectData || !noteCreationPos) return;
-      if (!newNoteAuthor.trim()) { message.error('El nombre es obligatorio'); return; }
+      if (!newNoteAuthor.trim()) { messageApi.error('El nombre es obligatorio'); return; }
       
       const note: DevNote = {
           id: Date.now().toString(),
@@ -610,7 +610,7 @@ export const DevModeInspector: React.FC = () => {
       setNoteModalOpen(false);
       setNewNoteText('');
       setNoteCreationPos(null);
-      message.success('Nota creada');
+      messageApi.success('Nota creada');
   };
 
   const deleteNote = (id: string) => setNotes(prev => prev.filter(n => n.id !== id));
@@ -624,7 +624,7 @@ export const DevModeInspector: React.FC = () => {
     document.body.appendChild(downloadAnchorNode);
     downloadAnchorNode.click();
     downloadAnchorNode.remove();
-    message.success('Notas exportadas correctamente');
+    messageApi.success('Notas exportadas correctamente');
   };
 
   const importNotes = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -642,11 +642,11 @@ export const DevModeInspector: React.FC = () => {
                             const newNotes = importedNotes.filter((n: any) => !existingIds.has(n.id));
                             return [...prev, ...newNotes];
                         });
-                        message.success(`Se importaron ${importedNotes.length} notas`);
+                        messageApi.success(`Se importaron ${importedNotes.length} notas`);
                     }
                 }
             } catch (error) {
-                message.error('Error al leer el archivo JSON');
+                messageApi.error('Error al leer el archivo JSON');
             }
           };
       }
