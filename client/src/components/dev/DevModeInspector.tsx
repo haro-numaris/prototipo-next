@@ -91,7 +91,15 @@ const snapshotComputed = (el: HTMLElement): Snapshot => {
 // --- Theme ---
 
 const darkThemeConfig = {
-    token: { colorPrimary: '#ffffff', colorBgBase: '#0B0B0B', colorTextBase: '#ffffff', colorBorder: '#2A2A2A', colorBgContainer: '#111111', colorBgElevated: '#111111' },
+    token: { 
+        colorPrimary: '#ffffff', 
+        colorBgBase: '#0B0B0B', 
+        colorTextBase: '#ffffff', 
+        colorText: '#ffffff',
+        colorBorder: '#2A2A2A', 
+        colorBgContainer: '#111111', 
+        colorBgElevated: '#111111' 
+    },
     algorithm: theme.darkAlgorithm,
     components: {
         Modal: { contentBg: '#0B0B0B', headerBg: '#0B0B0B', footerBg: '#0B0B0B', titleFontSize: 16, titleColor: '#ffffff' },
