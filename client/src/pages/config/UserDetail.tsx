@@ -137,6 +137,17 @@ const UserDetail: React.FC = () => {
   };
 
   const handleSaveScope = () => {
+    if (accessConfig.enabled && accessConfig.mode === 'custom') {
+        const hasLimits = accessConfig.modules.some(m => 
+            (m.tags && m.tags.length > 0) || (m.records && m.records.length > 0)
+        );
+        
+        if (!hasLimits) {
+            message.error('Debes definir al menos un límite en algún módulo para guardar el acceso personalizado.');
+            return;
+        }
+    }
+
     // Map form state back to user model (simplified for mock)
     let mappedTags: string[] = [];
     if (accessConfig.enabled) {
