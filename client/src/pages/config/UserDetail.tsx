@@ -26,6 +26,29 @@ const UserDetail: React.FC = () => {
   const user = users.find(u => u.id === id) || users[0];
   const profile = INITIAL_DATA.profiles.find(p => p.id === user.profileId);
   
+  // Calculate permissions for display in table
+  const profilePermissions = useMemo(() => {
+    if (!profile) return {};
+    
+    if (Array.isArray(profile.permissions) || !profile.permissions || Object.keys(profile.permissions).length === 0) {
+        // Map system profile IDs to permission levels
+        const levelMap: Record<string, 'admin' | 'config' | 'operator' | 'auditor'> = {
+          'sys-admin': 'admin',
+          'sys-config': 'config',
+          'sys-operator': 'operator',
+          'sys-auditor': 'auditor'
+        };
+        
+        const level = levelMap[profile.id];
+        
+        if (level) {
+          return generateDefaultPermissions(level);
+        }
+        return generateDefaultPermissions('empty'); // Fallback
+    }
+    return profile.permissions;
+  }, [profile]);
+
   // State for Change Profile Modal
   const [isChangeProfileModalOpen, setIsChangeProfileModalOpen] = useState(false);
   const [selectedNewProfileId, setSelectedNewProfileId] = useState<string>(user.profileId);
@@ -474,11 +497,14 @@ const UserDetail: React.FC = () => {
                   <div style={{ marginTop: 24, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
                       <div style={{ padding: '12px 16px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
                           <Row gutter={[16, 16]}>
-                              <Col span={12}>
+                              <Col span={8}>
                                   <Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text>
                               </Col>
-                              <Col span={12}>
-                                  <Text type="secondary" style={{ fontSize: 12 }}>Acceso</Text>
+                              <Col span={6}>
+                                  <Text type="secondary" style={{ fontSize: 12 }}>Acceso de perfil</Text>
+                              </Col>
+                              <Col span={10}>
+                                  <Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text>
                               </Col>
                           </Row>
                       </div>
@@ -488,6 +514,11 @@ const UserDetail: React.FC = () => {
                               const isUnits = moduleDef.key === 'units';
                               const hasAllowedTags = allowedTagsList.length > 0;
                               const hasDeniedTags = deniedTagsList.length > 0;
+                              
+                              // Check profile permission
+                              // @ts-ignore - types are mock simplified
+                              const perm = profilePermissions[moduleDef.key];
+                              const hasProfileAccess = perm ? (perm.enabled || perm.level !== 'none') : false;
                               
                               let accessNode;
                               
@@ -525,7 +556,7 @@ const UserDetail: React.FC = () => {
                                       {index > 0 && <Divider style={{ margin: 0 }} />}
                                       <div style={{ padding: '12px 16px' }}>
                                           <Row gutter={[16, 16]} align="middle">
-                                              <Col span={12}>
+                                              <Col span={8}>
                                                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                       <div style={{ 
                                                           width: 32, 
@@ -543,7 +574,20 @@ const UserDetail: React.FC = () => {
                                                       </Text>
                                                   </div>
                                               </Col>
-                                              <Col span={12}>
+                                              <Col span={6}>
+                                                  {hasProfileAccess ? (
+                                                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                                          <CheckCircleOutlined style={{ color: '#52c41a', fontSize: '16px' }} />
+                                                          <Text style={{ color: '#52c41a', fontSize: 13 }}>Permitido</Text>
+                                                      </div>
+                                                  ) : (
+                                                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                                          <StopOutlined style={{ color: '#ff4d4f', fontSize: '16px' }} />
+                                                          <Text style={{ color: '#ff4d4f', fontSize: 13 }}>Denegado</Text>
+                                                      </div>
+                                                  )}
+                                              </Col>
+                                              <Col span={10}>
                                                   {accessNode}
                                               </Col>
                                           </Row>
