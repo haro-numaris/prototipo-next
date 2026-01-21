@@ -922,7 +922,7 @@ export const DevModeInspector: React.FC = () => {
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 4, borderBottom: '1px solid #333', marginBottom: 4 }}>
                              <div style={{ fontSize: 12, fontWeight: 600, color: '#888' }}>Guías</div>
                              <Space size={2}>
-                                <Tooltip title="Guía Horizontal">
+                                <Tooltip title="Guía Horizontal" zIndex={2147483647}>
                                     <Button 
                                         type="text" 
                                         size="small" 
@@ -931,7 +931,7 @@ export const DevModeInspector: React.FC = () => {
                                         style={{ color: guideMode === 'horizontal' ? '#fa8c16' : '#fff' }}
                                     />
                                 </Tooltip>
-                                <Tooltip title="Guía Vertical">
+                                <Tooltip title="Guía Vertical" zIndex={2147483647}>
                                     <Button 
                                         type="text" 
                                         size="small" 
@@ -940,7 +940,7 @@ export const DevModeInspector: React.FC = () => {
                                         style={{ color: guideMode === 'vertical' ? '#fa8c16' : '#fff' }}
                                     />
                                 </Tooltip>
-                                <Tooltip title="Borrar Guías">
+                                <Tooltip title="Borrar Guías" zIndex={2147483647}>
                                     <Button 
                                         type="text" 
                                         size="small" 
@@ -955,7 +955,7 @@ export const DevModeInspector: React.FC = () => {
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 4, borderBottom: '1px solid #333', marginBottom: 4 }}>
                              <div style={{ fontSize: 12, fontWeight: 600, color: '#888' }}>Notas</div>
                              <Space size={2}>
-                                <Tooltip title="Importar Notas">
+                                <Tooltip title="Importar Notas" zIndex={2147483647}>
                                     <Button 
                                         type="text" 
                                         size="small" 
@@ -964,7 +964,7 @@ export const DevModeInspector: React.FC = () => {
                                         style={{ color: '#fff' }}
                                     />
                                 </Tooltip>
-                                <Tooltip title="Exportar Notas">
+                                <Tooltip title="Exportar Notas" zIndex={2147483647}>
                                     <Button 
                                         type="text" 
                                         size="small" 
@@ -973,7 +973,7 @@ export const DevModeInspector: React.FC = () => {
                                         style={{ color: '#fff' }}
                                     />
                                 </Tooltip>
-                                <Tooltip title="Borrar Todo">
+                                <Tooltip title="Borrar Todo" zIndex={2147483647}>
                                     <Button 
                                         type="text" 
                                         size="small" 
@@ -995,7 +995,7 @@ export const DevModeInspector: React.FC = () => {
                 title="Herramientas" 
                 trigger="click"
                 placement="topRight"
-                overlayStyle={{ zIndex: 2147483647 }}
+                overlayStyle={{ zIndex: 2147483640 }}
             >
                 <div 
                     data-dev-ignore="true"
