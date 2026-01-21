@@ -933,10 +933,14 @@ export const DevModeInspector: React.FC = () => {
           <div style={{
               width: enabled ? 52 : 0,
               opacity: enabled ? 1 : 0,
-              transform: enabled ? 'translateX(0)' : 'translateX(-20px)',
+              transform: enabled ? 'scale(1)' : 'scale(0.5)',
+              transformOrigin: 'center right',
               transition: 'all 0.3s cubic-bezier(0.4, 0.0, 0.2, 1)',
               overflow: 'hidden',
-              pointerEvents: enabled ? 'auto' : 'none'
+              pointerEvents: enabled ? 'auto' : 'none',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center'
           }}>
         <ConfigProvider theme={darkThemeConfig}>
             <Popover 
