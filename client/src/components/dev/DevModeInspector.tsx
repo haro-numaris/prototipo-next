@@ -50,6 +50,7 @@ interface DevNote {
   minimized: boolean;
   position: { x: number; y: number };
   positionMode?: 'fixed' | 'absolute';
+  relativePosition?: { x: number; y: number };
 }
 
 const isFixed = (el: HTMLElement): boolean => {
@@ -202,6 +203,76 @@ const ComputedTab: React.FC<ComputedTabProps> = ({
 };
 
 
+// --- Note Renderer Component ---
+
+const NoteRenderer: React.FC<{ note: DevNote; deleteNote: (id: string) => void; toggleMinimize: (id: string) => void }> = ({ note, deleteNote, toggleMinimize }) => {
+    const [pos, setPos] = useState(note.position);
+    
+    // Update position on scroll/resize if relative position exists
+    useEffect(() => {
+        if (!note.relativePosition || !note.nodeRefId) return;
+
+        const updatePosition = () => {
+            // Find element by nodeRefId (data-dev-id)
+            const el = document.querySelector(`[data-dev-id="${note.nodeRefId}"]`);
+            if (el) {
+                const rect = el.getBoundingClientRect();
+                setPos({
+                    x: rect.left + (note.relativePosition?.x || 0),
+                    y: rect.top + (note.relativePosition?.y || 0)
+                });
+            } else {
+                 // Element not found - maybe scrolled out or page changed. 
+                 // For now, keep last known position or fallback to original absolute
+                 // Or we could hide it? Let's keep it visible at last known spot to avoid flickering
+            }
+        };
+
+        // Initial update
+        updatePosition();
+
+        // Listeners
+        window.addEventListener('scroll', updatePosition, true); // Capture for all scroll containers
+        window.addEventListener('resize', updatePosition);
+        
+        // Also a simple interval to catch layout changes not triggered by events
+        const interval = setInterval(updatePosition, 500);
+
+        return () => {
+            window.removeEventListener('scroll', updatePosition, true);
+            window.removeEventListener('resize', updatePosition);
+            clearInterval(interval);
+        };
+    }, [note.relativePosition, note.nodeRefId]);
+
+    // Render logic (same as before but using `pos` state)
+    const posX = pos.x;
+    const posY = pos.y;
+    // Always fixed if we are calculating relative to viewport (getBoundingClientRect)
+    // If we don't have relativePosition (legacy notes), use stored mode
+    const posMode = note.relativePosition ? 'fixed' : (note.positionMode || 'absolute');
+
+    if (note.minimized) {
+        return (
+          <ConfigProvider theme={{ ...darkThemeConfig, token: { ...darkThemeConfig.token, colorBgBase: '#000' } }}>
+            <Popover content={<div style={{ maxWidth: 200 }}><div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}><Text strong style={{ color: '#fff' }}>{note.author}</Text><Text type="secondary" style={{ fontSize: 10 }}>{dayjs(note.timestamp).format('HH:mm')}</Text></div><Paragraph ellipsis={{ rows: 2 }} style={{ margin: '8px 0', fontSize: 12, color: '#ccc' }}>{note.text}</Paragraph><Space size="small" style={{ width: '100%', justifyContent: 'space-between', borderTop: '1px solid #222', paddingTop: 8 }}><Button size="small" type="link" onClick={() => toggleMinimize(note.id)} style={{ padding: 0, color: '#fff' }}>Editar</Button><Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => deleteNote(note.id)} style={{ padding: 0 }} /></Space></div>} title={null} trigger="hover" overlayStyle={{ zIndex: 100005 }} color="#0B0B0B">
+                <div data-dev-ignore="true" onClick={(e) => { e.stopPropagation(); toggleMinimize(note.id); }} style={{ position: posMode, left: posX, top: posY, width: 44, height: 44, borderRadius: '50%', backgroundColor: '#fa8c16', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.3)', cursor: 'pointer', zIndex: 100000, border: '2px solid white', transform: 'translate(-50%, -50%)', pointerEvents: 'auto' }}><FileTextOutlined style={{ fontSize: 20 }} /></div>
+            </Popover>
+          </ConfigProvider>
+        );
+    }
+    return (
+      <div data-dev-ignore="true" style={{ position: posMode, left: posX, top: posY, zIndex: 100000, width: 280, transition: 'all 0.2s ease', transform: 'translate(10px, 10px)', pointerEvents: 'auto' }}>
+          <ConfigProvider theme={darkThemeConfig}>
+          <Card size="small" title={<Space><PushpinFilled style={{ color: '#fa8c16' }} /><div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}><Text strong style={{ color: '#fff', fontSize: 13 }}>{note.author}</Text><Text style={{ color: '#666', fontSize: 10 }}>{dayjs(note.timestamp).format('DD/MM HH:mm')}</Text></div></Space>} extra={<Space size={4}><Button type="text" size="small" icon={<DeleteOutlined />} onClick={() => deleteNote(note.id)} danger /><Button type="text" size="small" icon={<CloseOutlined style={{ color: '#888' }} />} onClick={() => toggleMinimize(note.id)} /></Space>} style={{ boxShadow: '0 8px 24px rgba(0,0,0,0.4)', border: '1px solid #333', backgroundColor: '#111', color: '#fff' }} headStyle={{ borderBottom: '1px solid #222', minHeight: 40 }} bodyStyle={{ padding: 12 }} hoverable>
+              <Paragraph style={{ margin: 0, fontSize: 13, whiteSpace: 'pre-wrap', color: '#ddd' }}>{note.text}</Paragraph>
+              <div style={{ marginTop: 8, fontSize: 10, color: '#444', borderTop: '1px solid #222', paddingTop: 4 }}>Ref: {note.devName}</div>
+          </Card>
+          </ConfigProvider>
+      </div>
+    );
+};
+
 // --- Component ---
 
 export const DevModeInspector: React.FC = () => {
@@ -222,7 +293,7 @@ export const DevModeInspector: React.FC = () => {
   // Selection State
   const [hoveredRect, setHoveredRect] = useState<DOMRect | null>(null);
   const [hoveredEl, setHoveredEl] = useState<HTMLElement | null>(null);
-  const [noteCreationPos, setNoteCreationPos] = useState<{x: number, y: number, mode: 'fixed' | 'absolute'} | null>(null);
+  const [noteCreationPos, setNoteCreationPos] = useState<{x: number, y: number, mode: 'fixed' | 'absolute', relative?: {x: number, y: number}} | null>(null);
   
   // Selection logic ref
   const selectedElRef = useRef<HTMLElement | null>(null);
@@ -407,10 +478,18 @@ export const DevModeInspector: React.FC = () => {
         setInspectData(info);
         
         const fixed = isFixed(el);
+        const rect = el.getBoundingClientRect();
+        
+        // Calculate relative position to the element's top-left
+        // Note: clientX/Y are relative to viewport. rect.left/top are relative to viewport.
+        const relativeX = e.clientX - rect.left;
+        const relativeY = e.clientY - rect.top;
+
         setNoteCreationPos({ 
             x: fixed ? e.clientX : e.pageX, 
             y: fixed ? e.clientY : e.pageY,
-            mode: fixed ? 'fixed' : 'absolute'
+            mode: fixed ? 'fixed' : 'absolute',
+            relative: { x: relativeX, y: relativeY }
         });
 
         setNoteModalOpen(true);
@@ -503,7 +582,8 @@ export const DevModeInspector: React.FC = () => {
           targetSelector: `${inspectData.tagName}${inspectData.id ? `#${inspectData.id}` : ''}`,
           devName: inspectData.name || inspectData.tagName,
           position: { x: noteCreationPos.x, y: noteCreationPos.y },
-          positionMode: noteCreationPos.mode
+          positionMode: noteCreationPos.mode,
+          relativePosition: noteCreationPos.relative
       };
       
       setNotes(prev => [...prev, note]);
@@ -1026,31 +1106,14 @@ export const DevModeInspector: React.FC = () => {
       </ConfigProvider>
 
       {/* 5) Persistent Notes */}
-      {enabled && notes.map((note) => {
-          const posX = note.position.x;
-          const posY = note.position.y;
-          const posMode = note.positionMode || 'absolute';
-
-          if (note.minimized) {
-              return (
-                <ConfigProvider key={note.id} theme={{ ...darkThemeConfig, token: { ...darkThemeConfig.token, colorBgBase: '#000' } }}>
-                  <Popover content={<div style={{ maxWidth: 200 }}><div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}><Text strong style={{ color: '#fff' }}>{note.author}</Text><Text type="secondary" style={{ fontSize: 10 }}>{dayjs(note.timestamp).format('HH:mm')}</Text></div><Paragraph ellipsis={{ rows: 2 }} style={{ margin: '8px 0', fontSize: 12, color: '#ccc' }}>{note.text}</Paragraph><Space size="small" style={{ width: '100%', justifyContent: 'space-between', borderTop: '1px solid #222', paddingTop: 8 }}><Button size="small" type="link" onClick={() => toggleMinimize(note.id)} style={{ padding: 0, color: '#fff' }}>Editar</Button><Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => deleteNote(note.id)} style={{ padding: 0 }} /></Space></div>} title={null} trigger="hover" overlayStyle={{ zIndex: 100005 }} color="#0B0B0B">
-                      <div data-dev-ignore="true" onClick={(e) => { e.stopPropagation(); toggleMinimize(note.id); }} style={{ position: posMode, left: posX, top: posY, width: 44, height: 44, borderRadius: '50%', backgroundColor: '#fa8c16', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.3)', cursor: 'pointer', zIndex: 100000, border: '2px solid white', transform: 'translate(-50%, -50%)', pointerEvents: 'auto' }}><FileTextOutlined style={{ fontSize: 20 }} /></div>
-                  </Popover>
-                </ConfigProvider>
-              );
-          }
-          return (
-            <div key={note.id} data-dev-ignore="true" style={{ position: posMode, left: posX, top: posY, zIndex: 100000, width: 280, transition: 'all 0.2s ease', transform: 'translate(10px, 10px)', pointerEvents: 'auto' }}>
-                <ConfigProvider theme={darkThemeConfig}>
-                <Card size="small" title={<Space><PushpinFilled style={{ color: '#fa8c16' }} /><div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}><Text strong style={{ color: '#fff', fontSize: 13 }}>{note.author}</Text><Text style={{ color: '#666', fontSize: 10 }}>{dayjs(note.timestamp).format('DD/MM HH:mm')}</Text></div></Space>} extra={<Space size={4}><Button type="text" size="small" icon={<DeleteOutlined />} onClick={() => deleteNote(note.id)} danger /><Button type="text" size="small" icon={<CloseOutlined style={{ color: '#888' }} />} onClick={() => toggleMinimize(note.id)} /></Space>} style={{ boxShadow: '0 8px 24px rgba(0,0,0,0.4)', border: '1px solid #333', backgroundColor: '#111', color: '#fff' }} headStyle={{ borderBottom: '1px solid #222', minHeight: 40 }} bodyStyle={{ padding: 12 }} hoverable>
-                    <Paragraph style={{ margin: 0, fontSize: 13, whiteSpace: 'pre-wrap', color: '#ddd' }}>{note.text}</Paragraph>
-                    <div style={{ marginTop: 8, fontSize: 10, color: '#444', borderTop: '1px solid #222', paddingTop: 4 }}>Ref: {note.devName}</div>
-                </Card>
-                </ConfigProvider>
-            </div>
-          );
-      })}
+      {enabled && notes.map((note) => (
+          <NoteRenderer 
+            key={note.id} 
+            note={note} 
+            deleteNote={deleteNote} 
+            toggleMinimize={toggleMinimize} 
+          />
+      ))}
 
     </div>
     </>
