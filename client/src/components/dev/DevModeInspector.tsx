@@ -547,7 +547,6 @@ export const DevModeInspector: React.FC = () => {
 
         const pos = guideMode === 'horizontal' ? e.clientY : e.clientX;
         setGuidelines(prev => [...prev, { id: generateDevId(), type: guideMode, position: pos }]);
-        message.success(`Guía ${guideMode === 'horizontal' ? 'Horizontal' : 'Vertical'} agregada`);
     };
 
     const handleEscape = (e: KeyboardEvent) => {
