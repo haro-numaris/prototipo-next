@@ -1,16 +1,536 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import bcrypt from "bcryptjs";
+import {
+  insertUserSchema,
+  insertProfileSchema,
+  insertAccessScopeSchema,
+  insertTicketSchema,
+  insertTicketMessageSchema,
+} from "@shared/schema";
+
+// Middleware to check if user is authenticated
+function requireAuth(req: Request, res: Response, next: NextFunction) {
+  if (!req.session.userId) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+  next();
+}
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
-
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  
+  // ============ AUTHENTICATION ROUTES ============
+  
+  // Register (for first user setup or invite)
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const userData = insertUserSchema.parse(req.body);
+      
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(userData.email);
+      if (existingUser) {
+        return res.status(400).json({ message: "User already exists" });
+      }
+      
+      // Hash password
+      const hashedPassword = await bcrypt.hash(userData.password, 10);
+      
+      // Create user
+      const user = await storage.createUser({
+        ...userData,
+        password: hashedPassword,
+      });
+      
+      // Log activity
+      await storage.createActivityLog({
+        userId: user.id,
+        action: "user.created",
+        entity: "user",
+        entityId: user.id,
+        changes: { email: user.email, profileId: user.profileId },
+      });
+      
+      // Don't return password
+      const { password, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Login
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+      
+      const validPassword = await bcrypt.compare(password, user.password);
+      if (!validPassword) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+      
+      // Check if user is active
+      if (user.status !== "active") {
+        return res.status(403).json({ message: "Account is not active" });
+      }
+      
+      // Set session
+      req.session.userId = user.id;
+      
+      // Don't return password
+      const { password: _, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Logout
+  app.post("/api/auth/logout", (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ message: "Error logging out" });
+      }
+      res.json({ message: "Logged out successfully" });
+    });
+  });
+  
+  // Get current user
+  app.get("/api/auth/me", requireAuth, async (req, res) => {
+    try {
+      const user = await storage.getUser(req.session.userId!);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      const { password, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // ============ USER ROUTES ============
+  
+  // List all users
+  app.get("/api/users", requireAuth, async (req, res) => {
+    try {
+      const users = await storage.listUsers();
+      // Remove passwords from response
+      const usersWithoutPasswords = users.map(({ password, ...user }) => user);
+      res.json(usersWithoutPasswords);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Get user by ID
+  app.get("/api/users/:id", requireAuth, async (req, res) => {
+    try {
+      const user = await storage.getUser(req.params.id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      const { password, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Update user
+  app.patch("/api/users/:id", requireAuth, async (req, res) => {
+    try {
+      const { password, ...updates } = req.body;
+      
+      // If updating password, hash it
+      const updateData: any = updates;
+      if (password) {
+        updateData.password = await bcrypt.hash(password, 10);
+      }
+      
+      const user = await storage.updateUser(req.params.id, updateData);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Log activity
+      await storage.createActivityLog({
+        userId: req.session.userId!,
+        action: "user.updated",
+        entity: "user",
+        entityId: req.params.id,
+        changes: updates,
+      });
+      
+      const { password: _, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Delete user
+  app.delete("/api/users/:id", requireAuth, async (req, res) => {
+    try {
+      const success = await storage.deleteUser(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Log activity
+      await storage.createActivityLog({
+        userId: req.session.userId!,
+        action: "user.deleted",
+        entity: "user",
+        entityId: req.params.id,
+        changes: null,
+      });
+      
+      res.json({ message: "User deleted successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // ============ PROFILE ROUTES ============
+  
+  // List all profiles
+  app.get("/api/profiles", requireAuth, async (req, res) => {
+    try {
+      const profiles = await storage.listProfiles();
+      res.json(profiles);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Get profile by ID
+  app.get("/api/profiles/:id", requireAuth, async (req, res) => {
+    try {
+      const profile = await storage.getProfile(req.params.id);
+      if (!profile) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+      res.json(profile);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Create profile
+  app.post("/api/profiles", requireAuth, async (req, res) => {
+    try {
+      const profileData = insertProfileSchema.parse(req.body);
+      const profile = await storage.createProfile(profileData);
+      
+      // Log activity
+      await storage.createActivityLog({
+        userId: req.session.userId!,
+        action: "profile.created",
+        entity: "profile",
+        entityId: profile.id,
+        changes: { name: profile.name },
+      });
+      
+      res.json(profile);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Update profile
+  app.patch("/api/profiles/:id", requireAuth, async (req, res) => {
+    try {
+      const profile = await storage.updateProfile(req.params.id, req.body);
+      if (!profile) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+      
+      // Log activity
+      await storage.createActivityLog({
+        userId: req.session.userId!,
+        action: "profile.updated",
+        entity: "profile",
+        entityId: req.params.id,
+        changes: req.body,
+      });
+      
+      res.json(profile);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Delete profile
+  app.delete("/api/profiles/:id", requireAuth, async (req, res) => {
+    try {
+      const success = await storage.deleteProfile(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+      
+      // Log activity
+      await storage.createActivityLog({
+        userId: req.session.userId!,
+        action: "profile.deleted",
+        entity: "profile",
+        entityId: req.params.id,
+        changes: null,
+      });
+      
+      res.json({ message: "Profile deleted successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // ============ ACCESS SCOPE ROUTES ============
+  
+  // List all access scopes
+  app.get("/api/access-scopes", requireAuth, async (req, res) => {
+    try {
+      const scopes = await storage.listAccessScopes();
+      res.json(scopes);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Get access scope by ID
+  app.get("/api/access-scopes/:id", requireAuth, async (req, res) => {
+    try {
+      const scope = await storage.getAccessScope(req.params.id);
+      if (!scope) {
+        return res.status(404).json({ message: "Access scope not found" });
+      }
+      res.json(scope);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Create access scope
+  app.post("/api/access-scopes", requireAuth, async (req, res) => {
+    try {
+      const scopeData = insertAccessScopeSchema.parse(req.body);
+      const scope = await storage.createAccessScope(scopeData);
+      
+      // Log activity
+      await storage.createActivityLog({
+        userId: req.session.userId!,
+        action: "access_scope.created",
+        entity: "access_scope",
+        entityId: scope.id,
+        changes: { name: scope.name },
+      });
+      
+      res.json(scope);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Update access scope
+  app.patch("/api/access-scopes/:id", requireAuth, async (req, res) => {
+    try {
+      const scope = await storage.updateAccessScope(req.params.id, req.body);
+      if (!scope) {
+        return res.status(404).json({ message: "Access scope not found" });
+      }
+      
+      // Log activity
+      await storage.createActivityLog({
+        userId: req.session.userId!,
+        action: "access_scope.updated",
+        entity: "access_scope",
+        entityId: req.params.id,
+        changes: req.body,
+      });
+      
+      res.json(scope);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Delete access scope
+  app.delete("/api/access-scopes/:id", requireAuth, async (req, res) => {
+    try {
+      const success = await storage.deleteAccessScope(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Access scope not found" });
+      }
+      
+      // Log activity
+      await storage.createActivityLog({
+        userId: req.session.userId!,
+        action: "access_scope.deleted",
+        entity: "access_scope",
+        entityId: req.params.id,
+        changes: null,
+      });
+      
+      res.json({ message: "Access scope deleted successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // ============ TICKET ROUTES ============
+  
+  // List all tickets
+  app.get("/api/tickets", requireAuth, async (req, res) => {
+    try {
+      const { status, assignedTo, createdBy } = req.query;
+      const tickets = await storage.listTickets({
+        status: status as string,
+        assignedTo: assignedTo as string,
+        createdBy: createdBy as string,
+      });
+      res.json(tickets);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Get ticket by ID
+  app.get("/api/tickets/:id", requireAuth, async (req, res) => {
+    try {
+      const ticket = await storage.getTicket(parseInt(req.params.id));
+      if (!ticket) {
+        return res.status(404).json({ message: "Ticket not found" });
+      }
+      res.json(ticket);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Create ticket
+  app.post("/api/tickets", requireAuth, async (req, res) => {
+    try {
+      const ticketData = insertTicketSchema.parse({
+        ...req.body,
+        createdBy: req.session.userId,
+      });
+      const ticket = await storage.createTicket(ticketData);
+      
+      // Log activity
+      await storage.createActivityLog({
+        userId: req.session.userId!,
+        action: "ticket.created",
+        entity: "ticket",
+        entityId: ticket.id.toString(),
+        changes: { title: ticket.title },
+      });
+      
+      res.json(ticket);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Update ticket
+  app.patch("/api/tickets/:id", requireAuth, async (req, res) => {
+    try {
+      const ticket = await storage.updateTicket(parseInt(req.params.id), req.body);
+      if (!ticket) {
+        return res.status(404).json({ message: "Ticket not found" });
+      }
+      
+      // Log activity
+      await storage.createActivityLog({
+        userId: req.session.userId!,
+        action: "ticket.updated",
+        entity: "ticket",
+        entityId: req.params.id,
+        changes: req.body,
+      });
+      
+      res.json(ticket);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Delete ticket
+  app.delete("/api/tickets/:id", requireAuth, async (req, res) => {
+    try {
+      const success = await storage.deleteTicket(parseInt(req.params.id));
+      if (!success) {
+        return res.status(404).json({ message: "Ticket not found" });
+      }
+      
+      // Log activity
+      await storage.createActivityLog({
+        userId: req.session.userId!,
+        action: "ticket.deleted",
+        entity: "ticket",
+        entityId: req.params.id,
+        changes: null,
+      });
+      
+      res.json({ message: "Ticket deleted successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Get ticket messages
+  app.get("/api/tickets/:id/messages", requireAuth, async (req, res) => {
+    try {
+      const messages = await storage.getTicketMessages(parseInt(req.params.id));
+      res.json(messages);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Create ticket message
+  app.post("/api/tickets/:id/messages", requireAuth, async (req, res) => {
+    try {
+      const messageData = insertTicketMessageSchema.parse({
+        ...req.body,
+        ticketId: parseInt(req.params.id),
+        userId: req.session.userId,
+      });
+      const message = await storage.createTicketMessage(messageData);
+      
+      // Update ticket's updatedAt
+      await storage.updateTicket(parseInt(req.params.id), {});
+      
+      res.json(message);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // ============ ACTIVITY LOG ROUTES ============
+  
+  // Get activity log
+  app.get("/api/activity-log", requireAuth, async (req, res) => {
+    try {
+      const { userId, entity, entityId } = req.query;
+      const logs = await storage.getActivityLog({
+        userId: userId as string,
+        entity: entity as string,
+        entityId: entityId as string,
+      });
+      res.json(logs);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
 
   return httpServer;
 }
