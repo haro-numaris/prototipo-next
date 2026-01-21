@@ -479,8 +479,8 @@ const UserDetail: React.FC = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   {status.icon}
-                  <div>
-                    <Text strong style={{ display: 'block', color: status.color }}>{status.title}</Text>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+                    <Text strong style={{ color: status.color }}>{status.title}</Text>
                     <Text type="secondary" style={{ fontSize: 13 }}>{status.subcopy}</Text>
                   </div>
                 </div>
