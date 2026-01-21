@@ -62,45 +62,6 @@ const VisibilityScope: React.FC = () => {
       render: (text: string) => <Text type="secondary" style={{ fontSize: 13 }}>{text}</Text>
     },
     {
-      title: 'Tipo de regla de acceso',
-      dataIndex: 'strategy',
-      key: 'strategy',
-      filters: [
-        { text: 'Acceso permitido', value: 'inclusion' },
-        { text: 'Acceso restringido', value: 'exclusion' },
-      ],
-      onFilter: (value: any, record: any) => record.strategy === value,
-      render: (strategy: string) => (
-        strategy === 'inclusion' 
-          ? <span style={{ 
-              display: 'inline-block',
-              padding: '2px 10px',
-              borderRadius: 12,
-              backgroundColor: '#f6ffed',
-              color: '#52c41a',
-              fontSize: 12,
-              fontWeight: 500,
-              lineHeight: '20px'
-            }}>
-              <CheckCircleOutlined style={{ marginRight: 6 }} />
-              Acceso permitido
-            </span>
-          : <span style={{ 
-              display: 'inline-block',
-              padding: '2px 10px',
-              borderRadius: 12,
-              backgroundColor: '#fff1f0',
-              color: '#ff4d4f',
-              fontSize: 12,
-              fontWeight: 500,
-              lineHeight: '20px'
-            }}>
-              <StopOutlined style={{ marginRight: 6 }} />
-              Acceso restringido
-            </span>
-      )
-    },
-    {
       title: (
         <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
           <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />
