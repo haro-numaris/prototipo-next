@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { 
-  Table, Input, Select, Tag, Button, Space, Avatar, Badge, Pagination, Dropdown, message, Tooltip, Typography
+  Table, Input, Select, Tag, Button, Space, Avatar, Badge, Pagination, Dropdown, message, Tooltip, Typography, Spin
 } from 'antd';
 import { 
   SearchOutlined, 
@@ -17,9 +17,9 @@ import {
   ExperimentOutlined
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import { INITIAL_DATA, User } from '../../lib/mockData';
-import { useUsersStore } from '../../lib/usersStore';
-import { useAuth, PERSONAS } from '../../lib/authContext';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { usersAPI, profilesAPI } from '../../lib/api';
+import { useAuthStore } from '../../lib/authStore';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { TableConfigIcon } from '../../components/common/CustomIcons';
 import { CustomPagination } from '../../components/common/CustomPagination';
@@ -27,18 +27,63 @@ import { CustomPagination } from '../../components/common/CustomPagination';
 const { Option } = Select;
 const { Text } = Typography;
 
+interface User {
+  id: string;
+  name: string;
+  email: string;
+  profileId: string;
+  status: 'active' | 'pending' | 'inactive';
+  lastAccess: string;
+  visibilityScope: 'full' | 'restricted';
+  tags: string[];
+  isOwner?: boolean;
+  avatar?: string;
+}
+
 const UsersList: React.FC = () => {
   const navigate = useNavigate();
-  // Use store for users
-  const { users, updateUser, deleteUser } = useUsersStore();
-  // Use auth context for current user simulation
-  const { currentUser, setCurrentUserKey, currentUserKey } = useAuth();
+  const queryClient = useQueryClient();
+  const { user: currentUser } = useAuthStore();
   
   const [searchText, setSearchText] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [profileFilter, setProfileFilter] = useState<string>('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
+
+  // Fetch users
+  const { data: users = [], isLoading, error } = useQuery<User[]>({
+    queryKey: ['users'],
+    queryFn: usersAPI.list
+  });
+
+  // Fetch profiles for filter
+  const { data: profiles = [] } = useQuery({
+    queryKey: ['profiles'],
+    queryFn: profilesAPI.list
+  });
+
+  // Mutations
+  const updateUserMutation = useMutation({
+    mutationFn: ({ id, updates }: { id: string; updates: any }) => usersAPI.update(id, updates),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+    },
+    onError: (error: any) => {
+      message.error(error.message || 'Error al actualizar usuario');
+    }
+  });
+
+  const deleteUserMutation = useMutation({
+    mutationFn: (id: string) => usersAPI.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      message.success('Usuario eliminado');
+    },
+    onError: (error: any) => {
+      message.error(error.message || 'Error al eliminar usuario');
+    }
+  });
 
   const filteredUsers = users
     .filter(user => {
@@ -77,8 +122,7 @@ const UsersList: React.FC = () => {
             icon: <CloseCircleOutlined />,
             danger: true,
             onClick: () => {
-              deleteUser(record.id);
-              message.success('Invitación cancelada');
+              deleteUserMutation.mutate(record.id);
             }
           },
         ]
@@ -91,17 +135,16 @@ const UsersList: React.FC = () => {
           key: 'toggle',
           label: record.status === 'active' ? 'Desactivar' : 'Activar',
           icon: record.status === 'active' ? <StopOutlined /> : <CheckCircleOutlined />,
-          onClick: async () => {
-            try {
-              await updateUser(
-                record.id, 
-                { status: record.status === 'active' ? 'inactive' : 'active' }, 
-                currentUser
-              );
-              message.success(record.status === 'active' ? 'Usuario desactivado' : 'Usuario activado');
-            } catch (error: any) {
-              message.error(error.message);
-            }
+          onClick: () => {
+            const newStatus = record.status === 'active' ? 'inactive' : 'active';
+            updateUserMutation.mutate(
+              { id: record.id, updates: { status: newStatus } },
+              {
+                onSuccess: () => {
+                  message.success(record.status === 'active' ? 'Usuario desactivado' : 'Usuario activado');
+                }
+              }
+            );
           }
         },
         { type: 'divider' as const },
@@ -111,17 +154,7 @@ const UsersList: React.FC = () => {
           icon: <DeleteOutlined />,
           danger: true,
           onClick: () => {
-             // In a real app we would check permissions here too, using the mock backend check
-             if (record.profileId === 'sys-admin' && record.status === 'active') {
-                // Quick check for last admin prevention on delete (though logic handles this too usually)
-                const activeAdmins = users.filter(u => u.profileId === 'sys-admin' && u.status === 'active').length;
-                if (activeAdmins <= 1) {
-                  message.error("La organización debe tener al menos un Administrador.");
-                  return;
-                }
-             }
-             deleteUser(record.id);
-             message.success('Usuario eliminado');
+             deleteUserMutation.mutate(record.id);
           }
         },
       ]
@@ -176,11 +209,11 @@ const UsersList: React.FC = () => {
       dataIndex: 'profileId',
       key: 'profile',
       width: '13%',
-      filters: INITIAL_DATA.profiles.map(p => ({ text: p.name, value: p.id })),
+      filters: profiles.map((p: any) => ({ text: p.name, value: p.id })),
       onFilter: (value: any, record: User) => record.profileId === value,
       sorter: (a: User, b: User) => a.profileId.localeCompare(b.profileId),
       render: (profileId: string) => {
-        const profile = INITIAL_DATA.profiles.find(p => p.id === profileId);
+        const profile = profiles.find((p: any) => p.id === profileId);
         return (
           <span style={{ 
             color: '#3F3F3F',
@@ -298,6 +331,14 @@ const UsersList: React.FC = () => {
     },
   ];
 
+  if (error) {
+    return (
+      <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+        <Text type="danger">Error al cargar usuarios: {(error as Error).message}</Text>
+      </div>
+    );
+  }
+
   return (
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
@@ -322,19 +363,21 @@ const UsersList: React.FC = () => {
       <div style={{ flex: 1, padding: '0 24px 24px 24px', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         <ModulePanel padding={0}>
           <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-            <Table 
-              className="module-table"
-              columns={columns} 
-              dataSource={paginatedUsers} 
-              rowKey="id"
-              pagination={false}
-              scroll={{ y: 'calc(100vh - 280px)' }}
-              style={{ flex: 1, overflow: 'hidden' }}
-              onRow={(record) => ({
-                onClick: () => navigate(`/usuarios/${record.id}`),
-                style: { cursor: 'pointer' }
-              })}
-            />
+            <Spin spinning={isLoading}>
+              <Table 
+                className="module-table"
+                columns={columns} 
+                dataSource={paginatedUsers} 
+                rowKey="id"
+                pagination={false}
+                scroll={{ y: 'calc(100vh - 280px)' }}
+                style={{ flex: 1, overflow: 'hidden' }}
+                onRow={(record) => ({
+                  onClick: () => navigate(`/usuarios/${record.id}`),
+                  style: { cursor: 'pointer' }
+                })}
+              />
+            </Spin>
           </div>
         </ModulePanel>
         <div style={{ marginTop: 16, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
