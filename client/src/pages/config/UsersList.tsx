@@ -41,8 +41,8 @@ const UsersList: React.FC = () => {
 
   const filteredUsers = users
     .filter(user => {
-      const matchSearch = user.name.toLowerCase().includes(searchText.toLowerCase()) || 
-                          user.email.toLowerCase().includes(searchText.toLowerCase());
+      const matchSearch = (user.name || '').toLowerCase().includes(searchText.toLowerCase()) || 
+                          (user.email || '').toLowerCase().includes(searchText.toLowerCase());
       const matchStatus = statusFilter === 'all' || user.status === statusFilter;
       const matchProfile = profileFilter === 'all' || user.profileId === profileFilter;
       
