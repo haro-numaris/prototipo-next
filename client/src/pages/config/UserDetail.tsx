@@ -285,7 +285,11 @@ const UserDetail: React.FC = () => {
     newRuleDescription: ''
   });
 
+  const isOwner = profile?.id === 'sys-owner';
+
   const openRestrictionsModal = () => {
+    if (isOwner) return;
+    // ... rest of the function
      // Prepare existing restrictions from user tags
      // Simplified logic: find tags that are exclusions and map them back to form state
      const existingRestrictions: any[] = [];
@@ -449,22 +453,24 @@ const UserDetail: React.FC = () => {
               title="Control de acceso" 
               bordered 
               extra={
-                <Button 
-                  icon={<EditOutlined />} 
-                  onClick={openScopeModal} 
-                  style={{ 
-                    borderRadius: 8,
-                    borderColor: '#1867FF',
-                    color: '#1867FF',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    height: 32,
-                    padding: '0 12px'
-                  }}
-                >
-                  Editar acceso
-                </Button>
+                !isOwner && (
+                  <Button 
+                    icon={<EditOutlined />} 
+                    onClick={openScopeModal} 
+                    style={{ 
+                      borderRadius: 8,
+                      borderColor: '#1867FF',
+                      color: '#1867FF',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      height: 32,
+                      padding: '0 12px'
+                    }}
+                  >
+                    Editar acceso
+                  </Button>
+                )
               }
               style={{ height: '100%', borderColor: '#d9d9d9', borderRadius: 12, boxShadow: 'none' }}
               headStyle={{ borderBottom: 'none', marginBottom: 0, paddingBottom: 0 }}
@@ -607,7 +613,7 @@ const UserDetail: React.FC = () => {
               title="Restricciones"
               bordered 
               extra={
-                deniedTagsList.length === 0 && (
+                !isOwner && deniedTagsList.length === 0 && (
                   <Button 
                     type="link" 
                     icon={<PlusOutlined />}
@@ -626,16 +632,18 @@ const UserDetail: React.FC = () => {
                    <Text type="secondary">Sin restricción</Text>
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                     <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                         <Button 
-                            type="link" 
-                            icon={<EditOutlined />}
-                            onClick={openRestrictionsModal}
-                            style={{ padding: 0 }}
-                          >
-                            Editar restricciones
-                          </Button>
-                     </div>
+                     {!isOwner && (
+                       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                           <Button 
+                              type="link" 
+                              icon={<EditOutlined />}
+                              onClick={openRestrictionsModal}
+                              style={{ padding: 0 }}
+                            >
+                              Editar restricciones
+                            </Button>
+                       </div>
+                     )}
                      
                      <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
                           <div style={{ padding: '12px 16px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
