@@ -814,7 +814,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                 {flow !== 'B' && <Option value="rules">Limitar con reglas de acceso</Option>}
               </Select>
             </Col>
-            {state.enabled && state.mode === 'rules' && (
+            {state.enabled && state.mode === 'rules' && flow !== 'C' && (
               <Col span={12}>
                 <div style={{ marginBottom: 8 }}>
                   <Text type="secondary" style={{ fontSize: 14 }}>Seleccionar regla</Text>
@@ -829,54 +829,60 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                 />
               </Col>
             )}
+            {state.enabled && state.mode === 'rules' && flow === 'C' && (
+              <Col span={12}>
+                <div style={{ marginBottom: 8 }}>
+                  <Text type="secondary" style={{ fontSize: 14 }}>Aplicar reglas de límite de acceso</Text>
+                </div>
+                <Select
+                  placeholder={
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <ExclamationCircleOutlined style={{ color: '#faad14' }} />
+                      <span>Seleccionar regla...</span>
+                    </div>
+                  }
+                  style={{ width: '100%' }}
+                  size="large"
+                  value={state.selectedRuleIds[0]}
+                  onChange={val => updateState({ selectedRuleIds: val ? [val] : [] })}
+                  allowClear
+                  optionLabelProp="label"
+                >
+                  {INITIAL_DATA.scopes.filter(s => s.strategy === 'inclusion').map(scope => (
+                    <Option 
+                      key={scope.id} 
+                      value={scope.id}
+                      label={
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <ExclamationCircleOutlined style={{ color: '#faad14' }} />
+                          <span>{scope.name}</span>
+                        </div>
+                      }
+                    >
+                      <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                        <Text strong>{scope.name}</Text>
+                        <Text type="secondary" style={{ fontSize: 12 }}>{scope.description}</Text>
+                      </div>
+                    </Option>
+                  ))}
+                </Select>
+              </Col>
+            )}
           </Row>
        </div>
        )}
 
        {/* Flow B: Show based on mode - rules or custom */}
-       {(flow === 'B' || flow === 'C') && state.enabled && shouldShowMainControl && (
+       {flow === 'B' && state.enabled && shouldShowMainControl && (
            <div style={{ marginTop: 24 }}>
-               {state.mode === 'rules' ? (
-                   <Row gutter={16}>
-                       <Col span={24}>
-                           <Text strong style={{ display: 'block', marginBottom: 8 }}>Aplicar reglas de límite de acceso</Text>
-                           <Select
-                             placeholder={
-                                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                     <ExclamationCircleOutlined style={{ color: '#faad14' }} />
-                                     <span>Seleccionar regla...</span>
-                                 </div>
-                             }
-                             style={{ width: '100%' }}
-                             size="large"
-                             value={state.selectedRuleIds[0]}
-                             onChange={val => updateState({ selectedRuleIds: val ? [val] : [] })}
-                             allowClear
-                             optionLabelProp="label"
-                           >
-                                {INITIAL_DATA.scopes.filter(s => s.strategy === 'inclusion').map(scope => (
-                                    <Option 
-                                     key={scope.id} 
-                                     value={scope.id}
-                                     label={
-                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                             <ExclamationCircleOutlined style={{ color: '#faad14' }} />
-                                             <span>{scope.name}</span>
-                                         </div>
-                                     }
-                                    >
-                                        <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
-                                            <Text strong>{scope.name}</Text>
-                                            <Text type="secondary" style={{ fontSize: 12 }}>{scope.description}</Text>
-                                        </div>
-                                    </Option>
-                                ))}
-                           </Select>
-                       </Col>
-                   </Row>
-               ) : (
-                   renderCustomLimitFlow()
-               )}
+               {renderCustomLimitFlow()}
+           </div>
+       )}
+       
+       {/* Flow C: Show custom limit flow only (rules selector is inline above) */}
+       {flow === 'C' && state.enabled && shouldShowMainControl && state.mode !== 'rules' && (
+           <div style={{ marginTop: 24 }}>
+               {renderCustomLimitFlow()}
            </div>
        )}
 
