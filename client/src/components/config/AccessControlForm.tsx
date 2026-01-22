@@ -322,7 +322,36 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
     setSelectedKeys([...sourceSelectedKeys, ...targetSelectedKeys]);
   };
 
+  // Get the selected rule for Flow B when in 'rules' mode
+  const selectedRule = flow === 'B' && state.mode === 'rules' && state.selectedRuleIds.length > 0
+    ? INITIAL_DATA.scopes.find(s => s.id === state.selectedRuleIds[0])
+    : null;
+
+  const isRuleSelected = flow === 'B' && state.mode === 'rules' && selectedRule !== null;
+
   const getModuleConfig = (moduleKey: string) => {
+    // In Flow B with a rule selected, use the rule's module config
+    if (isRuleSelected && selectedRule) {
+      const ruleModuleConfig = selectedRule.modules.find(m => m.moduleKey === moduleKey);
+      if (ruleModuleConfig) {
+        return {
+          id: moduleKey,
+          moduleKey,
+          tags: ruleModuleConfig.tags || [],
+          records: ruleModuleConfig.records || [],
+          accessType: 'show_selected' as ModuleAccessType
+        };
+      }
+      // Module not in rule = all access
+      return { 
+        id: moduleKey, 
+        moduleKey, 
+        tags: [], 
+        records: [],
+        accessType: 'all' as ModuleAccessType
+      };
+    }
+    
     return state.modules.find(m => m.moduleKey === moduleKey) || { 
       id: moduleKey, 
       moduleKey, 
@@ -457,7 +486,10 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     const accessText = getModuleAccessText(moduleDef.key, modConfig.tags.length, modConfig.records.length);
                     const isLimited = accessText === 'Limitado';
                     const currentAccessType = modConfig.accessType || 'all';
-                    const isInputsEnabled = flow === 'B' ? currentAccessType !== 'all' : true;
+                    // In Flow B: disable all inputs when a rule is selected, otherwise enable based on accessType
+                    const isInputsEnabled = flow === 'B' 
+                        ? (isRuleSelected ? false : currentAccessType !== 'all') 
+                        : true;
                     
                     return (
                         <React.Fragment key={moduleDef.key}>
@@ -495,6 +527,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                                 options={getAccessTypeOptions(moduleDef.key)}
                                                 style={{ width: '100%' }}
                                                 size="large"
+                                                disabled={isRuleSelected}
                                             />
                                         ) : (
                                             <Tag 
