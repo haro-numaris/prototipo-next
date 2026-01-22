@@ -1153,13 +1153,9 @@ const isOwner = profile?.id === 'sys-owner';
       >
         {selectedProfileDetail && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            <div style={{ padding: '0 16px' }}>
-               <Row gutter={[16, 16]}>
-                 <Col span={24}>
-                   <Text type="secondary" style={{ fontSize: 12 }}>Descripción</Text>
-                   <Text style={{ display: 'block' }}>{selectedProfileDetail.description || 'Sin descripción'}</Text>
-                 </Col>
-               </Row>
+            <div>
+               <Text type="secondary" style={{ fontSize: 12 }}>Descripción</Text>
+               <Text style={{ display: 'block' }}>{selectedProfileDetail.description || 'Sin descripción'}</Text>
             </div>
 
             <div>
