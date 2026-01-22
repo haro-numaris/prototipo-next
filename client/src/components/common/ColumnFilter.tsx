@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, Select, TimePicker, DatePicker, Space, Divider } from 'antd';
+import { Button, Select, TimePicker, DatePicker } from 'antd';
 import type { FilterDropdownProps } from 'antd/es/table/interface';
 
 interface ColumnFilterProps extends FilterDropdownProps {
@@ -42,7 +42,6 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
 
   return (
     <div style={{ 
-      padding: 16, 
       minWidth: 300,
       background: '#fff',
       borderRadius: 12,
@@ -52,7 +51,8 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
         display: 'flex', 
         justifyContent: 'space-between', 
         alignItems: 'center',
-        marginBottom: 16
+        padding: '12px 16px',
+        borderBottom: '1px solid #f0f0f0'
       }}>
         <span style={{ 
           fontWeight: 500, 
@@ -75,98 +75,100 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
         </Button>
       </div>
 
-      {conditionOptions && conditionOptions.length > 0 && (
-        <div style={{ marginBottom: 12 }}>
-          <div style={{ 
-            display: 'flex', 
-            alignItems: 'center',
-            gap: 16
-          }}>
-            <span style={{ 
-              fontSize: 13, 
-              color: '#262626',
-              fontWeight: 500,
-              minWidth: 90
+      <div style={{ padding: 16 }}>
+        {conditionOptions && conditionOptions.length > 0 && (
+          <div style={{ marginBottom: 12 }}>
+            <div style={{ 
+              display: 'flex', 
+              alignItems: 'center',
+              gap: 16
             }}>
-              Por Condición
-            </span>
-            <Select
-              placeholder="Seleccionar condición"
-              value={condition}
-              onChange={setCondition}
-              style={{ flex: 1 }}
-              options={conditionOptions}
-              allowClear
-            />
-          </div>
-        </div>
-      )}
-
-      <div style={{ marginBottom: 16 }}>
-        {filterType === 'select' && (
-          <div style={{ 
-            display: 'flex', 
-            alignItems: 'center',
-            gap: 16
-          }}>
-            {!conditionOptions && (
               <span style={{ 
                 fontSize: 13, 
                 color: '#262626',
                 fontWeight: 500,
                 minWidth: 90
               }}>
-                Por valor
+                Por Condición
               </span>
-            )}
-            <Select
-              placeholder="Seleccionar valor"
-              value={selectedKeys[0]}
-              onChange={(val) => {
-                setValue(val);
-                setSelectedKeys(val ? [val] : []);
-              }}
-              style={{ flex: 1, marginLeft: conditionOptions ? 106 : 0 }}
-              options={filterOptions}
-              allowClear
-            />
+              <Select
+                placeholder="Seleccionar condición"
+                value={condition}
+                onChange={setCondition}
+                style={{ flex: 1 }}
+                options={conditionOptions}
+                allowClear
+              />
+            </div>
           </div>
         )}
-        {filterType === 'time' && (
-          <div style={{ marginLeft: conditionOptions ? 106 : 0 }}>
-            <TimePicker
-              placeholder="Seleccionar horario"
-              value={value}
-              onChange={(time) => {
-                setValue(time);
-                setSelectedKeys(time ? [time.format('HH:mm')] : []);
-              }}
-              style={{ width: '100%' }}
-              format="HH:mm"
-            />
-          </div>
-        )}
-        {filterType === 'date' && (
-          <div style={{ marginLeft: conditionOptions ? 106 : 0 }}>
-            <DatePicker
-              placeholder="Seleccionar fecha"
-              value={value}
-              onChange={(date) => {
-                setValue(date);
-                setSelectedKeys(date ? [date.format('YYYY-MM-DD')] : []);
-              }}
-              style={{ width: '100%' }}
-            />
-          </div>
-        )}
-      </div>
 
-      <Divider style={{ margin: '12px 0' }} />
+        <div>
+          {filterType === 'select' && (
+            <div style={{ 
+              display: 'flex', 
+              alignItems: 'center',
+              gap: 16
+            }}>
+              {!conditionOptions && (
+                <span style={{ 
+                  fontSize: 13, 
+                  color: '#262626',
+                  fontWeight: 500,
+                  minWidth: 90
+                }}>
+                  Por valor
+                </span>
+              )}
+              <Select
+                placeholder="Seleccionar valor"
+                value={selectedKeys[0]}
+                onChange={(val) => {
+                  setValue(val);
+                  setSelectedKeys(val ? [val] : []);
+                }}
+                style={{ flex: 1, marginLeft: conditionOptions ? 106 : 0 }}
+                options={filterOptions}
+                allowClear
+              />
+            </div>
+          )}
+          {filterType === 'time' && (
+            <div style={{ marginLeft: conditionOptions ? 106 : 0 }}>
+              <TimePicker
+                placeholder="Seleccionar horario"
+                value={value}
+                onChange={(time) => {
+                  setValue(time);
+                  setSelectedKeys(time ? [time.format('HH:mm')] : []);
+                }}
+                style={{ width: '100%' }}
+                format="HH:mm"
+              />
+            </div>
+          )}
+          {filterType === 'date' && (
+            <div style={{ marginLeft: conditionOptions ? 106 : 0 }}>
+              <DatePicker
+                placeholder="Seleccionar fecha"
+                value={value}
+                onChange={(date) => {
+                  setValue(date);
+                  setSelectedKeys(date ? [date.format('YYYY-MM-DD')] : []);
+                }}
+                style={{ width: '100%' }}
+              />
+            </div>
+          )}
+        </div>
+      </div>
 
       <div style={{ 
         display: 'flex', 
         justifyContent: 'space-between',
-        gap: 8
+        gap: 8,
+        padding: '12px 16px',
+        borderTop: '1px solid #f0f0f0'
       }}>
         <Button 
           onClick={handleCancel}
