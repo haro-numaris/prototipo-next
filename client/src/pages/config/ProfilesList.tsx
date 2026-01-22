@@ -79,6 +79,8 @@ const ProfilesList: React.FC = () => {
   const paginatedProfiles = filteredProfiles.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const isAdmin = (record: ProfileData) => record.id === 'sys-admin';
+  const isOwner = (record: ProfileData) => record.id === 'sys-owner';
+  const isProtectedProfile = (record: ProfileData) => isAdmin(record) || isOwner(record);
 
   const getRowActions = (record: ProfileData) => ({
     items: [
@@ -98,14 +100,14 @@ const ProfilesList: React.FC = () => {
           navigate(`/usuarios/perfiles/${newId}`);
         }
       },
-      {
+      ...(isProtectedProfile(record) ? [] : [{
         key: 'toggle',
         label: record.status === 'active' ? 'Ocultar' : 'Mostrar',
         icon: record.status === 'active' ? <StopOutlined /> : <CheckCircleOutlined />,
         onClick: () => setToggleModal({ open: true, profile: record })
-      },
-      ...(isAdmin(record) ? [] : [{ type: 'divider' as const }]),
-      ...(isAdmin(record) ? [] : [{
+      }]),
+      ...(isProtectedProfile(record) ? [] : [{ type: 'divider' as const }]),
+      ...(isProtectedProfile(record) ? [] : [{
         key: 'delete',
         label: 'Eliminar',
         icon: <DeleteOutlined />,
