@@ -52,7 +52,6 @@ const defaultColumnConfig: ColumnConfig[] = [
   { key: 'scope', title: 'Acceso', visible: true },
   { key: 'lastAccess', title: 'Último acceso', visible: true },
   { key: 'invitationDate', title: 'Fecha de invitación', visible: false },
-  { key: 'status', title: 'Estado', visible: false },
 ];
 
 const UsersList: React.FC = () => {
