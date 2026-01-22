@@ -485,7 +485,15 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                         </Col>
                         {flow === 'B' && (
                             <Col span={3}>
-                                <Text type="secondary" style={{ fontSize: 12 }}>Acceso de perfil</Text>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                    <Text type="secondary" style={{ fontSize: 12 }}>Acceso de perfil</Text>
+                                    <Tooltip 
+                                        title="El Acceso de perfil determina los módulos que el usuario tiene permiso de ver. Al cambiar de perfil, se conservará la visibilidad de registros previamente seleccionada."
+                                        placement="top"
+                                    >
+                                        <InfoCircleOutlined style={{ fontSize: 12, color: '#8c8c8c', cursor: 'pointer' }} />
+                                    </Tooltip>
+                                </div>
                             </Col>
                         )}
                         <Col span={flow === 'B' ? 5 : 5}>
