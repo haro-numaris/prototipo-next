@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Modal, Button } from 'antd';
+import { Popover, Button } from 'antd';
 import { EyeOutlined, EyeInvisibleOutlined, HolderOutlined, PushpinFilled } from '@ant-design/icons';
 
 export interface ColumnConfig {
@@ -9,24 +9,22 @@ export interface ColumnConfig {
   pinned?: boolean;
 }
 
-interface ColumnCustomizerProps {
-  open: boolean;
-  onClose: () => void;
+interface ColumnCustomizerContentProps {
   columns: ColumnConfig[];
   onApply: (columns: ColumnConfig[]) => void;
+  onClose: () => void;
 }
 
-export const ColumnCustomizer: React.FC<ColumnCustomizerProps> = ({
-  open,
-  onClose,
+const ColumnCustomizerContent: React.FC<ColumnCustomizerContentProps> = ({
   columns,
-  onApply
+  onApply,
+  onClose
 }) => {
   const [localColumns, setLocalColumns] = useState<ColumnConfig[]>(columns);
 
   React.useEffect(() => {
     setLocalColumns(columns);
-  }, [columns, open]);
+  }, [columns]);
 
   const toggleVisibility = (key: string) => {
     setLocalColumns(prev => 
@@ -49,55 +47,45 @@ export const ColumnCustomizer: React.FC<ColumnCustomizerProps> = ({
   };
 
   return (
-    <Modal
-      open={open}
-      onCancel={handleCancel}
-      footer={null}
-      closable={false}
-      width={360}
-      styles={{
-        body: { padding: 0 },
-        content: { borderRadius: 12, overflow: 'hidden' }
-      }}
-    >
+    <div style={{ width: 280 }}>
       <div style={{ 
-        padding: '16px 20px',
+        padding: '12px 16px',
         borderBottom: '1px solid #f0f0f0',
         fontWeight: 600,
-        fontSize: 15,
+        fontSize: 14,
         color: '#262626'
       }}>
         Personalizar columnas
       </div>
       
-      <div style={{ maxHeight: 400, overflowY: 'auto' }}>
+      <div style={{ maxHeight: 300, overflowY: 'auto' }}>
         {localColumns.map((col) => (
           <div
             key={col.key}
             style={{
               display: 'flex',
               alignItems: 'center',
-              padding: '12px 20px',
+              padding: '10px 16px',
               borderBottom: '1px solid #f5f5f5',
               cursor: col.pinned ? 'default' : 'pointer'
             }}
             onClick={() => !col.pinned && toggleVisibility(col.key)}
           >
             <span style={{ 
-              marginRight: 12, 
+              marginRight: 10, 
               color: col.pinned ? '#faad14' : '#bfbfbf',
               display: 'flex',
               alignItems: 'center'
             }}>
               {col.pinned ? (
-                <PushpinFilled style={{ fontSize: 14 }} />
+                <PushpinFilled style={{ fontSize: 12 }} />
               ) : (
-                <HolderOutlined style={{ fontSize: 14 }} />
+                <HolderOutlined style={{ fontSize: 12 }} />
               )}
             </span>
             <span style={{ 
               flex: 1, 
-              fontSize: 14,
+              fontSize: 13,
               color: '#262626'
             }}>
               {col.title}
@@ -108,9 +96,9 @@ export const ColumnCustomizer: React.FC<ColumnCustomizerProps> = ({
               alignItems: 'center'
             }}>
               {col.visible ? (
-                <EyeOutlined style={{ fontSize: 16 }} />
+                <EyeOutlined style={{ fontSize: 14 }} />
               ) : (
-                <EyeInvisibleOutlined style={{ fontSize: 16 }} />
+                <EyeInvisibleOutlined style={{ fontSize: 14 }} />
               )}
             </span>
           </div>
@@ -119,34 +107,70 @@ export const ColumnCustomizer: React.FC<ColumnCustomizerProps> = ({
 
       <div style={{ 
         display: 'flex', 
-        justifyContent: 'center',
-        gap: 12,
-        padding: '16px 20px',
+        justifyContent: 'flex-end',
+        gap: 8,
+        padding: '12px 16px',
         borderTop: '1px solid #f0f0f0'
       }}>
         <Button 
+          size="small"
           onClick={handleCancel}
           style={{ 
-            borderRadius: 8,
-            height: 36,
-            minWidth: 100
+            borderRadius: 6,
+            height: 32
           }}
         >
           Cancelar
         </Button>
         <Button 
           type="primary" 
+          size="small"
           onClick={handleApply}
           style={{ 
-            borderRadius: 8,
-            height: 36,
-            minWidth: 100,
+            borderRadius: 6,
+            height: 32,
             background: '#1867FF'
           }}
         >
           Aplicar
         </Button>
       </div>
-    </Modal>
+    </div>
+  );
+};
+
+interface ColumnCustomizerProps {
+  open: boolean;
+  onClose: () => void;
+  columns: ColumnConfig[];
+  onApply: (columns: ColumnConfig[]) => void;
+  children: React.ReactNode;
+}
+
+export const ColumnCustomizer: React.FC<ColumnCustomizerProps> = ({
+  open,
+  onClose,
+  columns,
+  onApply,
+  children
+}) => {
+  return (
+    <Popover
+      open={open}
+      onOpenChange={(visible) => !visible && onClose()}
+      trigger="click"
+      placement="bottomRight"
+      arrow={false}
+      overlayInnerStyle={{ padding: 0, borderRadius: 12 }}
+      content={
+        <ColumnCustomizerContent
+          columns={columns}
+          onApply={onApply}
+          onClose={onClose}
+        />
+      }
+    >
+      {children}
+    </Popover>
   );
 };

@@ -343,15 +343,22 @@ const UsersList: React.FC = () => {
     {
       title: (
         <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
-          <div 
-            onClick={(e) => {
-              e.stopPropagation();
-              setColumnCustomizerOpen(true);
-            }}
-            style={{ cursor: 'pointer' }}
+          <ColumnCustomizer
+            open={columnCustomizerOpen}
+            onClose={() => setColumnCustomizerOpen(false)}
+            columns={columnConfig}
+            onApply={setColumnConfig}
           >
-            <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf' }} />
-          </div>
+            <div 
+              onClick={(e) => {
+                e.stopPropagation();
+                setColumnCustomizerOpen(true);
+              }}
+              style={{ cursor: 'pointer' }}
+            >
+              <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf' }} />
+            </div>
+          </ColumnCustomizer>
         </div>
       ),
       key: 'actions',
@@ -474,13 +481,6 @@ const UsersList: React.FC = () => {
           />
         </div>
       </div>
-
-      <ColumnCustomizer
-        open={columnCustomizerOpen}
-        onClose={() => setColumnCustomizerOpen(false)}
-        columns={columnConfig}
-        onApply={setColumnConfig}
-      />
     </div>
   );
 };
