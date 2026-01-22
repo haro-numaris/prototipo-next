@@ -11,15 +11,19 @@ import {
 } from '@ant-design/icons';
 import { INITIAL_DATA, MODULES } from '../../lib/mockData';
 import type { TransferDirection } from 'antd/es/transfer';
+import { useABTest } from '../../lib/abTestContext';
 
 const { Text, Title, Paragraph } = Typography;
 const { Option } = Select;
+
+export type ModuleAccessType = 'all' | 'show_selected' | 'hide_selected';
 
 export interface AccessModuleConfig {
   id: string; // unique id for list rendering
   moduleKey: string | null;
   tags: string[];
   records: string[];
+  accessType?: ModuleAccessType; // For Flow B
 }
 
 export interface AccessControlFormState {
@@ -216,6 +220,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
   showMainControl,
   showRestrictions
 }) => {
+  const { flow } = useABTest();
+  
   // Determine visibility based on props, defaulting to true if not specified
   // If hideControls is explicitly true, it overrides showMainControl to false (legacy support)
   const shouldShowMainControl = showMainControl !== undefined ? showMainControl : !hideControls;
@@ -399,6 +405,25 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
     return 'Limitado';
   };
 
+  const getModuleAllText = (moduleKey: string) => {
+    switch (moduleKey) {
+      case 'units': return 'Todas las unidades';
+      case 'devices': return 'Todos los dispositivos';
+      case 'zones': return 'Todas las zonas';
+      case 'events': return 'Todos los eventos';
+      case 'reports': return 'Todos los reportes';
+      case 'rules': return 'Todas las reglas';
+      case 'commands': return 'Todos los comandos';
+      default: return 'Todos los registros';
+    }
+  };
+
+  const getAccessTypeOptions = (moduleKey: string) => [
+    { value: 'all', label: getModuleAllText(moduleKey) },
+    { value: 'show_selected', label: 'Solo mostrar seleccionados' },
+    { value: 'hide_selected', label: 'Ocultar seleccionados' }
+  ];
+
   const renderCustomLimitFlow = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, marginTop: 0 }}>
       {/* 4.2 Límite por módulo */}
@@ -431,6 +456,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     const modConfig = getModuleConfig(moduleDef.key);
                     const accessText = getModuleAccessText(moduleDef.key, modConfig.tags.length, modConfig.records.length);
                     const isLimited = accessText === 'Limitado';
+                    const currentAccessType = modConfig.accessType || 'all';
+                    const isInputsEnabled = flow === 'B' ? currentAccessType !== 'all' : true;
                     
                     return (
                         <React.Fragment key={moduleDef.key}>
@@ -457,17 +484,31 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                     </Col>
                                     
                                     <Col span={5}>
-                                        <Tag 
-                                            color={isLimited ? 'orange' : 'blue'}
-                                            style={{ 
-                                                padding: '4px 12px',
-                                                fontSize: 13,
-                                                fontWeight: 500,
-                                                borderRadius: 6
-                                            }}
-                                        >
-                                            {accessText}
-                                        </Tag>
+                                        {flow === 'B' ? (
+                                            <Select
+                                                value={currentAccessType}
+                                                onChange={(val) => handleUpdateModuleConfig(moduleDef.key, { 
+                                                    accessType: val as ModuleAccessType,
+                                                    tags: val === 'all' ? [] : modConfig.tags,
+                                                    records: val === 'all' ? [] : modConfig.records
+                                                })}
+                                                options={getAccessTypeOptions(moduleDef.key)}
+                                                style={{ width: '100%' }}
+                                                size="large"
+                                            />
+                                        ) : (
+                                            <Tag 
+                                                color={isLimited ? 'orange' : 'blue'}
+                                                style={{ 
+                                                    padding: '4px 12px',
+                                                    fontSize: 13,
+                                                    fontWeight: 500,
+                                                    borderRadius: 6
+                                                }}
+                                            >
+                                                {accessText}
+                                            </Tag>
+                                        )}
                                     </Col>
 
                                     <Col span={7}>
@@ -475,15 +516,15 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                             value={modConfig.tags}
                                             onChange={(val) => handleUpdateModuleConfig(moduleDef.key, { tags: val })}
                                             options={INITIAL_DATA.tags}
-                                            disabled={false}
+                                            disabled={!isInputsEnabled}
                                             placeholder={`Etiquetas de ${moduleDef.label.toLowerCase()}`}
                                         />
                                     </Col>
                                     
                                     <Col span={7}>
                                         <div 
-                                            onClick={() => openRecordModal(moduleDef.key, modConfig.records)}
-                                            style={{ cursor: 'pointer' }}
+                                            onClick={() => isInputsEnabled && openRecordModal(moduleDef.key, modConfig.records)}
+                                            style={{ cursor: isInputsEnabled ? 'pointer' : 'not-allowed', opacity: isInputsEnabled ? 1 : 0.5 }}
                                         >
                                             <Select
                                                 mode="multiple"
@@ -492,6 +533,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                                 value={modConfig.records}
                                                 size="large"
                                                 open={false}
+                                                disabled={!isInputsEnabled}
                                                 maxTagCount={1}
                                                 maxTagPlaceholder={(omittedValues) => `+${omittedValues.length}`}
                                                 options={MOCK_RECORDS.map(r => ({ label: r.title, value: r.key }))}
@@ -659,28 +701,76 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
           <div style={{ marginBottom: 8 }}>
             <Text type="secondary" style={{ fontSize: 14 }}>Visibilidad de registros</Text>
           </div>
-          <Select
-            size="large"
-            value={!state.enabled ? 'global' : state.mode}
-            onChange={(val) => {
-              if (val === 'global') {
-                updateState({ enabled: false });
-              } else if (val === 'custom') {
-                updateState({ enabled: true, mode: 'custom' });
-              } else if (val === 'rules') {
-                updateState({ enabled: true, mode: 'rules' });
-              }
-            }}
-            style={{ width: '100%' }}
-          >
-            <Option value="global">Global (el usuario puede ver todos los registros conforme a los módulos que tiene activos en su perfil)</Option>
-            <Option value="custom">Acceso personalizado (selecciona registros específicos)</Option>
-            <Option value="rules">Limitar con reglas de acceso (aplica reglas predefinidas)</Option>
-          </Select>
+          {flow === 'B' ? (
+            <Row gutter={16}>
+              <Col span={12}>
+                <Select
+                  size="large"
+                  value={state.mode}
+                  onChange={(val) => {
+                    if (val === 'custom') {
+                      updateState({ enabled: true, mode: 'custom' });
+                    } else if (val === 'rules') {
+                      updateState({ enabled: true, mode: 'rules' });
+                    }
+                  }}
+                  style={{ width: '100%' }}
+                >
+                  <Option value="custom">Personalizado</Option>
+                  <Option value="rules">Limitado con regla de acceso</Option>
+                </Select>
+              </Col>
+              {state.mode === 'rules' && (
+                <Col span={12}>
+                  <Select
+                    placeholder="Seleccionar regla de acceso"
+                    style={{ width: '100%' }}
+                    size="large"
+                    value={state.selectedRuleIds[0]}
+                    onChange={val => updateState({ selectedRuleIds: val ? [val] : [] })}
+                    allowClear
+                  >
+                    {INITIAL_DATA.scopes.filter(s => s.strategy === 'inclusion').map(scope => (
+                      <Option key={scope.id} value={scope.id}>
+                        {scope.name}
+                      </Option>
+                    ))}
+                  </Select>
+                </Col>
+              )}
+            </Row>
+          ) : (
+            <Select
+              size="large"
+              value={!state.enabled ? 'global' : state.mode}
+              onChange={(val) => {
+                if (val === 'global') {
+                  updateState({ enabled: false });
+                } else if (val === 'custom') {
+                  updateState({ enabled: true, mode: 'custom' });
+                } else if (val === 'rules') {
+                  updateState({ enabled: true, mode: 'rules' });
+                }
+              }}
+              style={{ width: '100%' }}
+            >
+              <Option value="global">Global (el usuario puede ver todos los registros conforme a los módulos que tiene activos en su perfil)</Option>
+              <Option value="custom">Acceso personalizado (selecciona registros específicos)</Option>
+              <Option value="rules">Limitar con reglas de acceso (aplica reglas predefinidas)</Option>
+            </Select>
+          )}
        </div>
        )}
 
-       {state.enabled && shouldShowMainControl && (
+       {/* Flow B: Always show module table */}
+       {flow === 'B' && shouldShowMainControl && (
+           <div style={{ marginTop: 24 }}>
+               {renderCustomLimitFlow()}
+           </div>
+       )}
+
+       {/* Flow A: Show based on enabled state */}
+       {flow === 'A' && state.enabled && shouldShowMainControl && (
            <>
              {state.mode === 'rules' ? (
                  <div style={{ marginTop: !shouldShowMainControl ? 0 : 24 }}>
@@ -737,8 +827,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
            </>
        )}
       
-       {/* 7. New Restrictions Section - Now separated from Limit Access flow */}
-       {shouldShowRestrictions && !shouldShowMainControl && (
+       {/* 7. New Restrictions Section - Now separated from Limit Access flow - Hidden in Flow B */}
+       {flow === 'A' && shouldShowRestrictions && !shouldShowMainControl && (
         <div style={{ marginTop: shouldShowMainControl ? 32 : 0, borderTop: shouldShowMainControl ? '1px solid #f0f0f0' : 'none', paddingTop: shouldShowMainControl ? 24 : 0 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                 <div>
