@@ -811,7 +811,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
               >
                 <Option value="global">Global</Option>
                 <Option value="custom">Acceso personalizado</Option>
-                {flow !== 'B' && flow !== 'C' && flow !== 'A' && <Option value="rules">Limitar con reglas de acceso</Option>}
+                {flow !== 'B' && <Option value="rules">Limitar con reglas de acceso</Option>}
               </Select>
             </Col>
             {state.enabled && state.mode === 'rules' && (
