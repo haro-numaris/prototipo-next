@@ -750,10 +750,10 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     updateState({ enabled: true, mode: 'custom' });
                   }
                 }}
-                style={{ width: '50%' }}
+                style={{ width: '100%' }}
               >
-                <Option value="global">Global</Option>
-                <Option value="custom">Personalizado</Option>
+                <Option value="global">Global (el usuario puede ver todos los registros conforme a los módulos que tiene activos en su perfil)</Option>
+                <Option value="custom">Acceso personalizado (selecciona registros específicos)</Option>
               </Select>
             </>
           ) : (
