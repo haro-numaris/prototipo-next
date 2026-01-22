@@ -140,7 +140,19 @@ const ProfilesList: React.FC = () => {
       title: 'Descripción',
       dataIndex: 'description',
       key: 'description',
-      render: (text: string) => <span style={{ color: '#3F3F3F' }}>{text}</span>,
+      ellipsis: true,
+      render: (text: string) => (
+        <span style={{ 
+          color: '#3F3F3F',
+          display: 'block',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          maxWidth: 400
+        }}>
+          {text}
+        </span>
+      ),
     },
     {
       title: 'Tipo',
