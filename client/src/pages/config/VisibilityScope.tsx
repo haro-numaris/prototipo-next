@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { useScopesStore } from '../../lib/scopesStore';
 import { TableConfigIcon } from '../../components/common/CustomIcons';
+import { TableEmptyState } from '../../components/common/TableEmptyState';
 
 const { Text, Title } = Typography;
 
@@ -164,6 +165,14 @@ const VisibilityScope: React.FC = () => {
             dataSource={filteredScopes}
             rowKey="id"
             pagination={false}
+            locale={{
+              emptyText: (
+                <TableEmptyState 
+                  title={activeTab === 'inactive' ? 'No hay reglas inactivas' : 'No hay reglas de acceso'}
+                  description={activeTab === 'inactive' ? 'No se encontraron reglas de acceso inactivas.' : 'No se encontraron reglas de acceso activas.'}
+                />
+              )
+            }}
           />
         </ModulePanel>
         

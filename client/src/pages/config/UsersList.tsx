@@ -25,6 +25,7 @@ import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleCom
 import { TableConfigIcon } from '../../components/common/CustomIcons';
 import { CustomPagination } from '../../components/common/CustomPagination';
 import { createColumnFilter } from '../../components/common/ColumnFilter';
+import { TableEmptyState } from '../../components/common/TableEmptyState';
 
 const { Option } = Select;
 const { Text } = Typography;
@@ -420,6 +421,14 @@ const UsersList: React.FC = () => {
               } 
               rowKey="id"
               pagination={false}
+              locale={{
+                emptyText: (
+                  <TableEmptyState 
+                    title={activeTab === 'invitations' ? 'No hay invitaciones' : activeTab === 'inactive' ? 'No hay usuarios inactivos' : 'No hay usuarios'}
+                    description={activeTab === 'invitations' ? 'No se han enviado invitaciones pendientes.' : activeTab === 'inactive' ? 'No hay usuarios inactivos en el sistema.' : 'No se encontraron usuarios activos.'}
+                  />
+                )
+              }}
               onRow={(record) => ({
                 onClick: () => navigate(`/usuarios/${record.id}`),
                 style: { cursor: 'pointer' }
