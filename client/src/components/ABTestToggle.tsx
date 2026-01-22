@@ -12,7 +12,7 @@ export function ABTestToggle() {
   const flows: { key: ABFlow; label: string }[] = [
     { key: 'B', label: 'MVP fase 1' },
     { key: 'C', label: 'MVP fase 2' },
-    { key: 'A', label: 'Alternativa A' },
+    { key: 'A', label: 'Alternativa' },
   ];
 
   const handleSelectFlow = (selectedFlow: ABFlow) => {
