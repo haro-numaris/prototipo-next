@@ -63,6 +63,100 @@ const UserDetail: React.FC = () => {
   const [isProfileDetailModalOpen, setIsProfileDetailModalOpen] = useState(false);
   const [selectedProfileDetail, setSelectedProfileDetail] = useState<any>(null);
 
+  // State for access control
+  const [accessConfig, setAccessConfig] = useState<AccessControlFormState>({
+    enabled: false,
+    mode: 'custom',
+    selectedRuleIds: [],
+    selectedRestrictionRuleIds: [],
+    limitType: 'allow',
+    modules: [{ id: '1', moduleKey: null, tags: [], records: [] }],
+    customRestrictions: [],
+    saveAsRule: false,
+    newRuleName: '',
+    newRuleDescription: ''
+  });
+  const [isScopeModalOpen, setIsScopeModalOpen] = useState(false);
+
+  // State for restrictions modal
+  const [isRestrictionsModalOpen, setIsRestrictionsModalOpen] = useState(false);
+  const [restrictionsConfig, setRestrictionsConfig] = useState<AccessControlFormState>({
+    enabled: true,
+    mode: 'custom',
+    selectedRuleIds: [],
+    selectedRestrictionRuleIds: [],
+    limitType: 'allow',
+    modules: [],
+    customRestrictions: [],
+    saveAsRule: false,
+    newRuleName: '',
+    newRuleDescription: ''
+  });
+
+  // Update selectedNewProfileId when user changes
+  React.useEffect(() => {
+    if (user) {
+      setSelectedNewProfileId(user.profileId);
+    }
+  }, [user]);
+
+  // Update access config when user loads
+  React.useEffect(() => {
+    if (user) {
+      const isRestricted = user.visibilityScope === 'restricted';
+      let initialModules: any[];
+      if (user.moduleAccessConfig && user.moduleAccessConfig.length > 0) {
+        initialModules = user.moduleAccessConfig.map((m: any, idx: number) => ({
+          id: String(idx + 1),
+          moduleKey: m.moduleKey,
+          tags: m.tags,
+          records: m.records
+        }));
+      } else if (isRestricted && user.tags.length > 0) {
+        initialModules = [{ id: '1', moduleKey: 'units', tags: user.tags, records: [] }];
+      } else {
+        initialModules = [{ id: '1', moduleKey: null, tags: [], records: [] }];
+      }
+      setAccessConfig({
+        enabled: isRestricted,
+        mode: 'custom',
+        selectedRuleIds: [],
+        selectedRestrictionRuleIds: [],
+        limitType: 'allow',
+        modules: initialModules,
+        customRestrictions: [],
+        saveAsRule: false,
+        newRuleName: '',
+        newRuleDescription: ''
+      });
+    }
+  }, [user]);
+
+  // Calculate profile and permissions
+  const profile = user ? INITIAL_DATA.profiles.find(p => p.id === user.profileId) : null;
+  
+  const profilePermissions = useMemo(() => {
+    if (!profile) return {};
+    
+    if (Array.isArray(profile.permissions) || !profile.permissions || Object.keys(profile.permissions).length === 0) {
+        const levelMap: Record<string, 'admin' | 'config' | 'operator' | 'auditor'> = {
+          'sys-owner': 'admin',
+          'sys-admin': 'admin',
+          'sys-config': 'config',
+          'sys-operator': 'operator',
+          'sys-auditor': 'auditor'
+        };
+        
+        const level = levelMap[profile.id];
+        
+        if (level) {
+          return generateDefaultPermissions(level);
+        }
+        return generateDefaultPermissions('empty');
+    }
+    return profile.permissions;
+  }, [profile]);
+
   // Early return for loading
   if (isLoading) {
     return (
@@ -81,39 +175,6 @@ const UserDetail: React.FC = () => {
       </div>
     );
   }
-
-  const profile = INITIAL_DATA.profiles.find(p => p.id === user.profileId);
-  
-  // Calculate permissions for display in table
-  const profilePermissions = (() => {
-    if (!profile) return {};
-    
-    if (Array.isArray(profile.permissions) || !profile.permissions || Object.keys(profile.permissions).length === 0) {
-        // Map system profile IDs to permission levels
-        const levelMap: Record<string, 'admin' | 'config' | 'operator' | 'auditor'> = {
-          'sys-owner': 'admin',
-          'sys-admin': 'admin',
-          'sys-config': 'config',
-          'sys-operator': 'operator',
-          'sys-auditor': 'auditor'
-        };
-        
-        const level = levelMap[profile.id];
-        
-        if (level) {
-          return generateDefaultPermissions(level);
-        }
-        return generateDefaultPermissions('empty'); // Fallback
-    }
-    return profile.permissions;
-  })();
-
-  // Update selectedNewProfileId when user changes or modal opens
-  React.useEffect(() => {
-    if (user) {
-      setSelectedNewProfileId(user.profileId);
-    }
-  }, [user]);
 
   const handleChangeProfile = () => {
     updateUserMutation.mutate({ profileId: selectedNewProfileId });
@@ -155,66 +216,34 @@ const UserDetail: React.FC = () => {
     }
   };
 
-  // Convert user data to form state
-  const getInitialAccessState = (): AccessControlFormState => {
-      if (!user) {
-        return {
-          enabled: false,
-          mode: 'custom',
-          selectedRuleIds: [],
-          selectedRestrictionRuleIds: [],
-          limitType: 'allow',
-          modules: [{ id: '1', moduleKey: null, tags: [], records: [] }],
-          customRestrictions: [],
-          saveAsRule: false,
-          newRuleName: '',
-          newRuleDescription: ''
-        };
-      }
-      const isRestricted = user.visibilityScope === 'restricted';
-      
-      // Load from moduleAccessConfig if available, otherwise fall back to legacy tags
-      let initialModules: any[];
-      if (user.moduleAccessConfig && user.moduleAccessConfig.length > 0) {
-          initialModules = user.moduleAccessConfig.map((m: any, idx: number) => ({
-              id: String(idx + 1),
-              moduleKey: m.moduleKey,
-              tags: m.tags,
-              records: m.records
-          }));
-      } else if (isRestricted && user.tags.length > 0) {
-          initialModules = [{ id: '1', moduleKey: 'units', tags: user.tags, records: [] }];
-      } else {
-          initialModules = [{ id: '1', moduleKey: null, tags: [], records: [] }];
-      }
-      
-      return {
-          enabled: isRestricted,
-          mode: 'custom',
-          selectedRuleIds: [],
-          selectedRestrictionRuleIds: [],
-          limitType: 'allow',
-          modules: initialModules,
-          customRestrictions: [],
-          saveAsRule: false,
-          newRuleName: '',
-          newRuleDescription: ''
-      };
-  };
-
-  const [accessConfig, setAccessConfig] = useState<AccessControlFormState>(() => getInitialAccessState());
-  const [isScopeModalOpen, setIsScopeModalOpen] = useState(false);
-
-  // Update access config when user loads
-  React.useEffect(() => {
-    if (user) {
-      setAccessConfig(getInitialAccessState());
-    }
-  }, [user]);
-
   // Reset form state when modal opens
   const openScopeModal = () => {
-      setAccessConfig(getInitialAccessState());
+      const isRestricted = user.visibilityScope === 'restricted';
+      let initialModules: any[];
+      if (user.moduleAccessConfig && user.moduleAccessConfig.length > 0) {
+        initialModules = user.moduleAccessConfig.map((m: any, idx: number) => ({
+          id: String(idx + 1),
+          moduleKey: m.moduleKey,
+          tags: m.tags,
+          records: m.records
+        }));
+      } else if (isRestricted && user.tags.length > 0) {
+        initialModules = [{ id: '1', moduleKey: 'units', tags: user.tags, records: [] }];
+      } else {
+        initialModules = [{ id: '1', moduleKey: null, tags: [], records: [] }];
+      }
+      setAccessConfig({
+        enabled: isRestricted,
+        mode: 'custom',
+        selectedRuleIds: [],
+        selectedRestrictionRuleIds: [],
+        limitType: 'allow',
+        modules: initialModules,
+        customRestrictions: [],
+        saveAsRule: false,
+        newRuleName: '',
+        newRuleDescription: ''
+      });
       setIsScopeModalOpen(true);
   };
 
@@ -410,21 +439,7 @@ const UserDetail: React.FC = () => {
     }
   };
 
-/* REMOVED PREVIOUS CODE */
-  const [isRestrictionsModalOpen, setIsRestrictionsModalOpen] = useState(false);
-  const [restrictionsConfig, setRestrictionsConfig] = useState<AccessControlFormState>({
-    enabled: true,
-    mode: 'custom',
-    selectedRuleIds: [],
-    limitType: 'allow',
-    modules: [],
-    customRestrictions: [], // We will initialize this on open
-    saveAsRule: false,
-    newRuleName: '',
-    newRuleDescription: ''
-  });
-
-  const isOwner = profile?.id === 'sys-owner';
+const isOwner = profile?.id === 'sys-owner';
 
   const openRestrictionsModal = () => {
     if (isOwner) return;
