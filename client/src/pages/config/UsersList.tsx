@@ -274,7 +274,7 @@ const UsersList: React.FC = () => {
       title: 'Perfil',
       dataIndex: 'profileId',
       key: 'profile',
-      width: '16%',
+      width: '22%',
       filterDropdown: createColumnFilter(
         'Perfil',
         profiles.map((p: any) => ({ label: p.name, value: p.id }))
