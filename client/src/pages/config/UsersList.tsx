@@ -26,6 +26,7 @@ import { TableConfigIcon } from '../../components/common/CustomIcons';
 import { CustomPagination } from '../../components/common/CustomPagination';
 import { createColumnFilter } from '../../components/common/ColumnFilter';
 import { TableEmptyState } from '../../components/common/TableEmptyState';
+import { ColumnCustomizer, ColumnConfig } from '../../components/common/ColumnCustomizer';
 
 const { Option } = Select;
 const { Text } = Typography;
@@ -37,11 +38,22 @@ interface User {
   profileId: string;
   status: 'active' | 'pending' | 'inactive';
   lastAccess: string;
+  createdAt: string;
   visibilityScope: 'full' | 'restricted';
   tags: string[];
   isOwner?: boolean;
   avatar?: string;
 }
+
+const defaultColumnConfig: ColumnConfig[] = [
+  { key: 'name', title: 'Nombre', visible: true, pinned: true },
+  { key: 'email', title: 'Email', visible: true },
+  { key: 'profile', title: 'Perfil', visible: true },
+  { key: 'scope', title: 'Acceso', visible: true },
+  { key: 'lastAccess', title: 'Último acceso', visible: true },
+  { key: 'invitationDate', title: 'Fecha de invitación', visible: false },
+  { key: 'status', title: 'Estado', visible: false },
+];
 
 const UsersList: React.FC = () => {
   const navigate = useNavigate();
@@ -54,6 +66,8 @@ const UsersList: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
   const [activeTab, setActiveTab] = useState<string>('active');
+  const [columnCustomizerOpen, setColumnCustomizerOpen] = useState(false);
+  const [columnConfig, setColumnConfig] = useState<ColumnConfig[]>(defaultColumnConfig);
 
   // Fetch users
   const { data: users = [], isLoading, error } = useQuery<User[]>({
@@ -329,7 +343,15 @@ const UsersList: React.FC = () => {
     {
       title: (
         <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
-          <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />
+          <div 
+            onClick={(e) => {
+              e.stopPropagation();
+              setColumnCustomizerOpen(true);
+            }}
+            style={{ cursor: 'pointer' }}
+          >
+            <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf' }} />
+          </div>
         </div>
       ),
       key: 'actions',
@@ -452,6 +474,13 @@ const UsersList: React.FC = () => {
           />
         </div>
       </div>
+
+      <ColumnCustomizer
+        open={columnCustomizerOpen}
+        onClose={() => setColumnCustomizerOpen(false)}
+        columns={columnConfig}
+        onApply={setColumnConfig}
+      />
     </div>
   );
 };
