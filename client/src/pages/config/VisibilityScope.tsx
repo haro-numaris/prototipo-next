@@ -164,9 +164,18 @@ const VisibilityScope: React.FC = () => {
             rowKey="id"
             pagination={{
               pageSize: 10,
-              showSizeChanger: true,
-              pageSizeOptions: ['10', '20', '50'],
-              showTotal: (total, range) => `${range[0]}-${range[1]} de ${total} reglas`
+              showSizeChanger: false,
+              showTotal: (total, range) => `${range[0]} - ${range[1]} Reglas`,
+              position: ['bottomCenter'],
+              itemRender: (current, type, originalElement) => {
+                if (type === 'prev') {
+                  return <Button type="text" icon={<span style={{ fontSize: 12 }}>{'<'}</span>} style={{ border: '1px solid #d9d9d9', borderRadius: 6, minWidth: 32, height: 32 }} />;
+                }
+                if (type === 'next') {
+                  return <Button type="text" icon={<span style={{ fontSize: 12 }}>{'>'}</span>} style={{ border: '1px solid #d9d9d9', borderRadius: 6, minWidth: 32, height: 32 }} />;
+                }
+                return null;
+              }
             }}
           />
         </ModulePanel>
