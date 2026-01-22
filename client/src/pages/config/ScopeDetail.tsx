@@ -1,6 +1,6 @@
 import React from 'react';
 import { 
-  Typography, Button, Dropdown, Tabs, Tag, Space, Avatar, Badge, message, Row, Col, MenuProps, Card, Alert
+  Typography, Button, Dropdown, Tabs, Tag, Space, Avatar, Badge, message, Row, Col, MenuProps, Card, Alert, Table
 } from 'antd';
 import { 
   EditOutlined, MoreOutlined, ArrowLeftOutlined, DeleteOutlined, 
@@ -8,11 +8,20 @@ import {
   CarOutlined, EnvironmentOutlined, FileTextOutlined, BellOutlined,
   BarChartOutlined, AlertOutlined, UserOutlined, SettingOutlined
 } from '@ant-design/icons';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, Link } from 'react-router-dom';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
 import { ConfigCard, ConfigSection, ConfigRow, ConfigCol, FormLabel } from '../../components/common/ConfigComponents';
 
 const { Title, Text, Paragraph } = Typography;
+
+// Mock users with assigned access rules
+const MOCK_USERS_WITH_RULES = [
+  { id: '1', name: 'Juan Pérez', email: 'juan@empresa.com', avatar: 'https://i.pravatar.cc/150?img=1', profile: 'Operador', ruleId: '2' },
+  { id: '4', name: 'María García', email: 'maria@empresa.com', avatar: 'https://i.pravatar.cc/150?img=5', profile: 'Operador', ruleId: '2' },
+  { id: '5', name: 'Roberto Sánchez', email: 'roberto@empresa.com', avatar: 'https://i.pravatar.cc/150?img=8', profile: 'Configurador', ruleId: '3' },
+  { id: '6', name: 'Laura Martínez', email: 'laura@empresa.com', avatar: 'https://i.pravatar.cc/150?img=9', profile: 'Operador', ruleId: '3' },
+  { id: '7', name: 'Carlos López', email: 'carlos.lopez@empresa.com', avatar: 'https://i.pravatar.cc/150?img=12', profile: 'Operador', ruleId: '4' },
+];
 
 // Mock data (same as VisibilityScope.tsx)
 interface TagWithModule {
@@ -212,14 +221,59 @@ const ScopeDetail: React.FC = () => {
             },
             {
               key: 'users',
-              label: 'Usuarios Alcanzados',
+              label: `Usuarios Alcanzados (${MOCK_USERS_WITH_RULES.filter(u => u.ruleId === scope.id).length})`,
               children: (
                 <div style={{ paddingTop: 16 }}>
-                  <Alert 
-                    message="Esta vista mostraría los usuarios que tienen asignado este alcance." 
-                    type="info" 
-                    showIcon 
-                  />
+                  {(() => {
+                    const usersWithRule = MOCK_USERS_WITH_RULES.filter(u => u.ruleId === scope.id);
+                    
+                    if (usersWithRule.length === 0) {
+                      return (
+                        <Alert 
+                          message="No hay usuarios con esta regla de acceso asignada." 
+                          type="info" 
+                          showIcon 
+                        />
+                      );
+                    }
+                    
+                    const columns = [
+                      {
+                        title: 'Usuario',
+                        dataIndex: 'name',
+                        key: 'name',
+                        render: (_: string, record: typeof usersWithRule[0]) => (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                            <Avatar src={record.avatar} icon={<UserOutlined />} />
+                            <div>
+                              <Link to={`/usuarios/${record.id}`} style={{ color: '#1867FF', fontWeight: 500 }}>
+                                {record.name}
+                              </Link>
+                              <div style={{ fontSize: 12, color: '#8c8c8c' }}>{record.email}</div>
+                            </div>
+                          </div>
+                        )
+                      },
+                      {
+                        title: 'Perfil',
+                        dataIndex: 'profile',
+                        key: 'profile',
+                        render: (profile: string) => (
+                          <Tag color="blue">{profile}</Tag>
+                        )
+                      }
+                    ];
+                    
+                    return (
+                      <Table 
+                        dataSource={usersWithRule}
+                        columns={columns}
+                        rowKey="id"
+                        pagination={false}
+                        style={{ background: '#fff', borderRadius: 8, border: '1px solid #d9d9d9' }}
+                      />
+                    );
+                  })()}
                 </div>
               )
             }
