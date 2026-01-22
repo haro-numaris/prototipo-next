@@ -12,6 +12,7 @@ export function ABTestToggle() {
   const flows: { key: ABFlow; label: string }[] = [
     { key: 'A', label: 'Flujo A' },
     { key: 'B', label: 'Flujo B' },
+    { key: 'C', label: 'Flujo C' },
   ];
 
   const handleSelectFlow = (selectedFlow: ABFlow) => {
