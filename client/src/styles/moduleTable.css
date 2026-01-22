@@ -238,9 +238,19 @@
 }
 
 /* Empty state styling */
+.module-table .ant-table-placeholder {
+  background: #f5f7fa !important;
+}
+
 .module-table .ant-table-placeholder .ant-table-cell {
   border-bottom: none !important;
   padding: 0 !important;
+  background: #f5f7fa !important;
+}
+
+.module-table .ant-table-placeholder + tr,
+.module-table .ant-table-tbody > tr.ant-table-placeholder ~ tr {
+  display: none !important;
 }
 
 .module-table .ant-empty {
