@@ -485,7 +485,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ background: '#fff', border: '1px solid #d9d9d9', borderRadius: 8 }}>
                 <div style={{ padding: '16px 16px 12px 16px' }}>
-                    <Row gutter={[8, 16]}>
+                    <Row gutter={[16, 16]}>
                         <Col span={flow === 'B' ? 3 : 5}>
                             <Text type="secondary" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>Módulo</Text>
                         </Col>
@@ -533,7 +533,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                         <React.Fragment key={moduleDef.key}>
                             {index > 0 && <Divider style={{ margin: 0 }} />}
                             <div style={{ padding: 16 }}>
-                                <Row gutter={[8, 16]} align="middle">
+                                <Row gutter={[16, 16]} align="middle">
                                     <Col span={flow === 'B' ? 3 : 5}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                             <div style={{ 
