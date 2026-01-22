@@ -11,6 +11,7 @@ import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleCom
 import { TableConfigIcon } from '../../components/common/CustomIcons';
 import { CustomPagination } from '../../components/common/CustomPagination';
 import { ColumnCustomizer, ColumnConfig } from '../../components/common/ColumnCustomizer';
+import { createColumnFilter } from '../../components/common/ColumnFilter';
 
 const { Text } = Typography;
 const { Option } = Select;
@@ -170,6 +171,12 @@ const ProfilesList: React.FC = () => {
       title: 'Creado por',
       key: 'createdBy',
       width: 150,
+      filterDropdown: createColumnFilter(
+        'Creado por',
+        Array.from(new Set(profiles.map(p => p.createdBy || 'Ana López'))).map(name => ({ label: name, value: name }))
+      ),
+      onFilter: (value: any, record: ProfileData) => (record.createdBy || 'Ana López') === value,
+      sorter: (a: ProfileData, b: ProfileData) => (a.createdBy || 'Ana López').localeCompare(b.createdBy || 'Ana López'),
       render: (_: any, record: ProfileData) => (
         <span style={{ color: '#3F3F3F', fontSize: 13 }}>
           {record.createdBy || 'Ana López'}
@@ -179,12 +186,15 @@ const ProfilesList: React.FC = () => {
     {
       title: 'Visibilidad',
       dataIndex: 'status',
-      key: 'status',
+      key: 'visibility',
       width: 130,
-      filters: [
-        { text: 'Visible', value: 'active' },
-        { text: 'Oculto', value: 'inactive' },
-      ],
+      filterDropdown: createColumnFilter(
+        'Visibilidad',
+        [
+          { label: 'Visible', value: 'active' },
+          { label: 'Oculto', value: 'inactive' },
+        ]
+      ),
       onFilter: (value: any, record: ProfileData) => record.status === value,
       render: (status: string) => (
         <span style={{ color: status === 'active' ? '#3F3F3F' : '#bfbfbf' }}>

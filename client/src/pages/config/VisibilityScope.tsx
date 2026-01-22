@@ -9,6 +9,7 @@ import { useScopesStore } from '../../lib/scopesStore';
 import { TableConfigIcon } from '../../components/common/CustomIcons';
 import { TableEmptyState } from '../../components/common/TableEmptyState';
 import { ColumnCustomizer, ColumnConfig } from '../../components/common/ColumnCustomizer';
+import { createColumnFilter } from '../../components/common/ColumnFilter';
 
 const { Text, Title } = Typography;
 
@@ -147,6 +148,12 @@ const VisibilityScope: React.FC = () => {
       dataIndex: 'createdBy',
       key: 'createdBy',
       width: 150,
+      filterDropdown: createColumnFilter(
+        'Creado por',
+        Array.from(new Set(scopes.map(s => s.createdBy || 'Sistema'))).map(name => ({ label: name, value: name }))
+      ),
+      onFilter: (value: any, record: any) => (record.createdBy || 'Sistema') === value,
+      sorter: (a: any, b: any) => (a.createdBy || 'Sistema').localeCompare(b.createdBy || 'Sistema'),
       render: (text: string) => <span style={{ color: '#3F3F3F', fontSize: 13 }}>{text || 'Sistema'}</span>
     },
     {
