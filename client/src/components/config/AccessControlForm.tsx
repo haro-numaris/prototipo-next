@@ -179,7 +179,7 @@ const TagSelector: React.FC<{
             style={{ 
                 border: open ? '1px solid #1867FF' : '1px solid #d9d9d9', 
                 borderRadius: 6, 
-                padding: '4px 11px', 
+                padding: '7px 11px', 
                 minHeight: 40,
                 cursor: disabled ? 'not-allowed' : 'pointer',
                 background: disabled ? '#f5f5f5' : '#fff',
