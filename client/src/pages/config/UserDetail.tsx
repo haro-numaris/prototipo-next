@@ -898,27 +898,6 @@ const isOwner = profile?.id === 'sys-owner';
             <Card 
               title="Restricciones"
               bordered 
-              extra={
-                !isOwner && deniedTagsList.length === 0 && (
-                  <Button 
-                    icon={<PlusOutlined />}
-                    onClick={openRestrictionsModal}
-                    style={{ 
-                      borderRadius: 8,
-                      borderColor: '#1867FF',
-                      color: '#1867FF',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      height: 32,
-                      padding: '0 12px',
-                      marginTop: 16
-                    }}
-                  >
-                    Agregar restricción
-                  </Button>
-                )
-              }
               style={{ height: '100%', borderColor: '#d9d9d9', borderRadius: 12, boxShadow: 'none' }}
               headStyle={{ borderBottom: 'none', marginBottom: 0, paddingBottom: 0 }}
               bodyStyle={{ paddingTop: 0 }}
@@ -928,19 +907,6 @@ const isOwner = profile?.id === 'sys-owner';
                    <Text type="secondary">Sin restricción</Text>
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                     {!isOwner && (
-                       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                           <Button 
-                              type="link" 
-                              icon={<EditOutlined />}
-                              onClick={openRestrictionsModal}
-                              style={{ padding: 0 }}
-                            >
-                              Editar restricciones
-                            </Button>
-                       </div>
-                     )}
-                     
                      <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
                           <div style={{ padding: '12px 16px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
                               <Row gutter={[16, 16]}>
