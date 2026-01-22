@@ -396,15 +396,7 @@ const UserDetail: React.FC = () => {
             });
           }
         },
-        {
-          key: 'changeProfile',
-          label: 'Cambiar perfil',
-          icon: <SwapOutlined />,
-          onClick: () => {
-            setIsChangeProfileModalOpen(true);
-          }
-        }
-      ]
+        ]
     : isOwnerUser
     ? []
     : [
@@ -429,14 +421,6 @@ const UserDetail: React.FC = () => {
               updateUserMutation.mutate({ status: 'active' });
               message.success('Usuario activado');
             }
-          }
-        },
-        {
-          key: 'changeProfile',
-          label: 'Cambiar perfil',
-          icon: <SwapOutlined />,
-          onClick: () => {
-            setIsChangeProfileModalOpen(true);
           }
         },
         {
