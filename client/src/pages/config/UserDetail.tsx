@@ -779,25 +779,25 @@ const isOwner = profile?.id === 'sys-owner';
                           {(flow === 'B' || flow === 'C') ? (
                           <Row gutter={[8, 8]}>
                               <Col span={5}>
-                                  <Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text>
+                                  <Text type="secondary" style={{ fontSize: 14 }}>Módulo</Text>
                               </Col>
                               <Col span={7}>
-                                  <Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text>
+                                  <Text type="secondary" style={{ fontSize: 14 }}>Acceso de visibilidad</Text>
                               </Col>
                               <Col span={6}>
-                                  <Text type="secondary" style={{ fontSize: 12 }}>Etiquetas seleccionadas</Text>
+                                  <Text type="secondary" style={{ fontSize: 14 }}>Etiquetas seleccionadas</Text>
                               </Col>
                               <Col span={6}>
-                                  <Text type="secondary" style={{ fontSize: 12 }}>Registros seleccionados</Text>
+                                  <Text type="secondary" style={{ fontSize: 14 }}>Registros seleccionados</Text>
                               </Col>
                           </Row>
                           ) : (
                           <Row gutter={[16, 16]}>
                               <Col span={6}>
-                                  <Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text>
+                                  <Text type="secondary" style={{ fontSize: 14 }}>Módulo</Text>
                               </Col>
                               <Col span={18}>
-                                  <Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text>
+                                  <Text type="secondary" style={{ fontSize: 14 }}>Acceso de visibilidad</Text>
                               </Col>
                           </Row>
                           )}

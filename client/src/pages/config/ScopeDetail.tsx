@@ -191,15 +191,15 @@ const ScopeDetail: React.FC = () => {
                                  <div style={{ background: '#fafafa', padding: '12px 16px', borderBottom: '1px solid #f0f0f0' }}>
                                    {(flow === 'B' || flow === 'C') ? (
                                      <Row gutter={[8, 8]}>
-                                       <Col span={5}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></Col>
-                                       <Col span={6}><Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text></Col>
-                                       <Col span={7}><Text type="secondary" style={{ fontSize: 12 }}>Etiquetas seleccionadas</Text></Col>
-                                       <Col span={6}><Text type="secondary" style={{ fontSize: 12 }}>Registros seleccionados</Text></Col>
+                                       <Col span={5}><Text type="secondary" style={{ fontSize: 14 }}>Módulo</Text></Col>
+                                       <Col span={6}><Text type="secondary" style={{ fontSize: 14 }}>Acceso de visibilidad</Text></Col>
+                                       <Col span={7}><Text type="secondary" style={{ fontSize: 14 }}>Etiquetas seleccionadas</Text></Col>
+                                       <Col span={6}><Text type="secondary" style={{ fontSize: 14 }}>Registros seleccionados</Text></Col>
                                      </Row>
                                    ) : (
                                      <Row>
-                                       <Col span={8}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></Col>
-                                       <Col span={16}><Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text></Col>
+                                       <Col span={8}><Text type="secondary" style={{ fontSize: 14 }}>Módulo</Text></Col>
+                                       <Col span={16}><Text type="secondary" style={{ fontSize: 14 }}>Acceso de visibilidad</Text></Col>
                                      </Row>
                                    )}
                                  </div>
