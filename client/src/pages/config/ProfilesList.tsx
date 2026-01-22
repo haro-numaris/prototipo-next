@@ -173,10 +173,15 @@ const ProfilesList: React.FC = () => {
     },
     {
       title: 'Usuarios',
-      dataIndex: 'userCount',
+      dataIndex: 'id',
       key: 'userCount',
       width: 110,
-      sorter: (a: ProfileData, b: ProfileData) => a.userCount - b.userCount,
+      sorter: (a: ProfileData, b: ProfileData) => {
+        const countA = users.filter(u => u.profileId === a.id).length;
+        const countB = users.filter(u => u.profileId === b.id).length;
+        return countA - countB;
+      },
+      render: (profileId: string) => users.filter(u => u.profileId === profileId).length,
     },
     {
       title: (
@@ -303,7 +308,7 @@ const ProfilesList: React.FC = () => {
           <div>
              <p>¿Estás seguro que deseas eliminar el perfil <strong>{deleteModal.profile.name}</strong>?</p>
              
-             {deleteModal.profile.userCount > 0 ? (
+             {users.filter(u => u.profileId === deleteModal.profile?.id).length > 0 ? (
                <div style={{ marginTop: 16 }}>
                  <Alert
                    type="warning"
@@ -312,7 +317,7 @@ const ProfilesList: React.FC = () => {
                    description={
                      <div style={{ marginTop: 8 }}>
                        <Text>
-                         Este perfil tiene <strong>{deleteModal.profile.userCount} usuarios</strong> asignados. 
+                         Este perfil tiene <strong>{users.filter(u => u.profileId === deleteModal.profile?.id).length} usuarios</strong> asignados. 
                          Debes reasignarlos a otro perfil antes de eliminarlo.
                        </Text>
                        <div style={{ marginTop: 12 }}>
