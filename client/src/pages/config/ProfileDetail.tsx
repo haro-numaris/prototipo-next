@@ -124,7 +124,7 @@ const ProfileDetail: React.FC = () => {
           items={[
             {
               key: 'general',
-              label: 'Información General',
+              label: 'Detalle del perfil',
               children: (
                 <div style={{ paddingTop: 16 }}>
                   <Row gutter={[24, 24]}>
