@@ -528,14 +528,15 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     const accessText = getModuleAccessText(moduleDef.key, modConfig.tags.length, modConfig.records.length);
                     const isLimited = accessText === 'Limitado';
                     const currentAccessType = modConfig.accessType || 'all';
-                    // In Flow B: disable all inputs when a rule is selected, otherwise enable based on accessType
-                    const isInputsEnabled = (flow === 'B' || flow === 'C') 
-                        ? (isRuleSelected ? false : currentAccessType !== 'all') 
-                        : true;
                     
                     // Check profile access for this module
                     const profileAccess = PROFILE_MODULE_ACCESS[profileId] || PROFILE_MODULE_ACCESS['sys-operator'];
                     const isModuleAllowed = profileAccess[moduleDef.key] !== false;
+                    
+                    // In Flow B/C: disable all inputs when a rule is selected, when profile denies access, or when accessType is 'all'
+                    const isInputsEnabled = (flow === 'B' || flow === 'C') 
+                        ? (isRuleSelected ? false : (isModuleAllowed && currentAccessType !== 'all')) 
+                        : true;
                     
                     return (
                         <React.Fragment key={moduleDef.key}>
@@ -582,18 +583,35 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                     
                                     <Col span={(flow === 'B' || flow === 'C') ? 5 : 5}>
                                         {(flow === 'B' || flow === 'C') ? (
-                                            <Select
-                                                value={currentAccessType}
-                                                onChange={(val) => handleUpdateModuleConfig(moduleDef.key, { 
-                                                    accessType: val as ModuleAccessType,
-                                                    tags: val === 'all' ? [] : modConfig.tags,
-                                                    records: val === 'all' ? [] : modConfig.records
-                                                })}
-                                                options={getAccessTypeOptions(moduleDef.key)}
-                                                style={{ width: '100%' }}
-                                                size="large"
-                                                disabled={isRuleSelected}
-                                            />
+                                            !isModuleAllowed ? (
+                                                <Tooltip title="Permiso denegado por perfil">
+                                                    <Tag 
+                                                        color="error"
+                                                        style={{ 
+                                                            padding: '4px 12px',
+                                                            fontSize: 13,
+                                                            fontWeight: 500,
+                                                            borderRadius: 6,
+                                                            cursor: 'default'
+                                                        }}
+                                                    >
+                                                        Denegado
+                                                    </Tag>
+                                                </Tooltip>
+                                            ) : (
+                                                <Select
+                                                    value={currentAccessType}
+                                                    onChange={(val) => handleUpdateModuleConfig(moduleDef.key, { 
+                                                        accessType: val as ModuleAccessType,
+                                                        tags: val === 'all' ? [] : modConfig.tags,
+                                                        records: val === 'all' ? [] : modConfig.records
+                                                    })}
+                                                    options={getAccessTypeOptions(moduleDef.key)}
+                                                    style={{ width: '100%' }}
+                                                    size="large"
+                                                    disabled={isRuleSelected}
+                                                />
+                                            )
                                         ) : (
                                             <Tag 
                                                 color={isLimited ? 'orange' : 'blue'}
