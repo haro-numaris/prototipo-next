@@ -266,47 +266,6 @@ const UsersList: React.FC = () => {
       }
     },
     {
-      title: 'Estado',
-      dataIndex: 'status',
-      key: 'status',
-      width: '14%',
-      filters: [
-        { text: 'Activo', value: 'active' },
-        { text: 'Pendiente', value: 'pending' },
-        { text: 'Desactivado', value: 'inactive' },
-      ],
-      onFilter: (value: any, record: User) => record.status === value,
-      sorter: (a: User, b: User) => a.status.localeCompare(b.status),
-      render: (status: string, record: User) => {
-        let bgColor = '#f5f5f5';
-        let color = '#3F3F3F';
-        let text = 'Desconocido';
-        const displayStatus = status;
-        
-        switch (displayStatus) {
-          case 'active': 
-              bgColor = '#f6ffed'; color = '#52c41a'; text = 'Activo';
-            break;
-          case 'pending': bgColor = '#fffbe6'; color = '#faad14'; text = 'Pendiente'; break;
-          case 'inactive': bgColor = '#f5f5f5'; color = '#3F3F3F'; text = 'Desactivado'; break;
-        }
-        return (
-          <span style={{ 
-            display: 'inline-block',
-            padding: '2px 10px',
-            borderRadius: 12,
-            backgroundColor: bgColor,
-            color: color,
-            fontSize: 12,
-            fontWeight: 500,
-            lineHeight: '20px'
-          }}>
-            {text}
-          </span>
-        );
-      }
-    },
-    {
       title: 'Acceso',
       dataIndex: 'visibilityScope',
       key: 'scope',
