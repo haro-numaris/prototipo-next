@@ -340,11 +340,11 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
   };
 
   // Get the selected rule for Flow B when in 'rules' mode
-  const selectedRule = flow === 'B' && state.mode === 'rules' && state.selectedRuleIds.length > 0
+  const selectedRule = (flow === 'B' || flow === 'C') && state.mode === 'rules' && state.selectedRuleIds.length > 0
     ? INITIAL_DATA.scopes.find(s => s.id === state.selectedRuleIds[0])
     : null;
 
-  const isRuleSelected = flow === 'B' && state.mode === 'rules' && selectedRule !== null;
+  const isRuleSelected = (flow === 'B' || flow === 'C') && state.mode === 'rules' && selectedRule !== null;
 
   const getModuleConfig = (moduleKey: string) => {
     // In Flow B with a rule selected, use the rule's module config
@@ -475,7 +475,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
       {/* 4.2 Límite por módulo */}
       <div>
         <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 16 }}>
-            {flow === 'B' ? (
+            {(flow === 'B' || flow === 'C') ? (
                 <Text strong style={{ fontSize: 16 }}>Visibilidad por módulos</Text>
             ) : (
                 <Text type="secondary">En caso de no especificar un límite a un módulo, el usuario podrá ver todos los registros de este.</Text>
@@ -486,10 +486,10 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
             <div style={{ background: '#fff', border: '1px solid #d9d9d9', borderRadius: 8 }}>
                 <div style={{ padding: '16px 16px 12px 16px' }}>
                     <Row gutter={[16, 16]}>
-                        <Col span={flow === 'B' ? 3 : 5}>
+                        <Col span={(flow === 'B' || flow === 'C') ? 3 : 5}>
                             <Text type="secondary" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>Módulo</Text>
                         </Col>
-                        {flow === 'B' && (
+                        {(flow === 'B' || flow === 'C') && (
                             <Col span={3}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                                     <Tooltip 
@@ -502,13 +502,13 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                 </div>
                             </Col>
                         )}
-                        <Col span={flow === 'B' ? 5 : 5}>
+                        <Col span={(flow === 'B' || flow === 'C') ? 5 : 5}>
                             <Text type="secondary" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>Acceso de visibilidad</Text>
                         </Col>
-                        <Col span={flow === 'B' ? 6 : 7}>
+                        <Col span={(flow === 'B' || flow === 'C') ? 6 : 7}>
                             <Text type="secondary" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>Limitar por etiquetas</Text>
                         </Col>
-                        <Col span={flow === 'B' ? 7 : 7}>
+                        <Col span={(flow === 'B' || flow === 'C') ? 7 : 7}>
                             <Text type="secondary" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>Limitar a registros específicos</Text>
                         </Col>
                     </Row>
@@ -521,7 +521,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     const isLimited = accessText === 'Limitado';
                     const currentAccessType = modConfig.accessType || 'all';
                     // In Flow B: disable all inputs when a rule is selected, otherwise enable based on accessType
-                    const isInputsEnabled = flow === 'B' 
+                    const isInputsEnabled = (flow === 'B' || flow === 'C') 
                         ? (isRuleSelected ? false : currentAccessType !== 'all') 
                         : true;
                     
@@ -534,7 +534,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                             {index > 0 && <Divider style={{ margin: 0 }} />}
                             <div style={{ padding: 16 }}>
                                 <Row gutter={[16, 16]} align="middle">
-                                    <Col span={flow === 'B' ? 3 : 5}>
+                                    <Col span={(flow === 'B' || flow === 'C') ? 3 : 5}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                             <div style={{ 
                                                 width: 24, 
@@ -554,7 +554,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                         </div>
                                     </Col>
                                     
-                                    {flow === 'B' && (
+                                    {(flow === 'B' || flow === 'C') && (
                                         <Col span={3}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                                                 {isModuleAllowed ? (
@@ -572,8 +572,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                         </Col>
                                     )}
                                     
-                                    <Col span={flow === 'B' ? 5 : 5}>
-                                        {flow === 'B' ? (
+                                    <Col span={(flow === 'B' || flow === 'C') ? 5 : 5}>
+                                        {(flow === 'B' || flow === 'C') ? (
                                             <Select
                                                 value={currentAccessType}
                                                 onChange={(val) => handleUpdateModuleConfig(moduleDef.key, { 
@@ -601,7 +601,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                         )}
                                     </Col>
 
-                                    <Col span={flow === 'B' ? 6 : 7}>
+                                    <Col span={(flow === 'B' || flow === 'C') ? 6 : 7}>
                                         <TagSelector
                                             value={modConfig.tags}
                                             onChange={(val) => handleUpdateModuleConfig(moduleDef.key, { tags: val })}
@@ -611,7 +611,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                         />
                                     </Col>
                                     
-                                    <Col span={flow === 'B' ? 7 : 7}>
+                                    <Col span={(flow === 'B' || flow === 'C') ? 7 : 7}>
                                         <div 
                                             onClick={() => isInputsEnabled && openRecordModal(moduleDef.key, modConfig.records)}
                                             style={{ cursor: isInputsEnabled ? 'pointer' : 'not-allowed', opacity: isInputsEnabled ? 1 : 0.5 }}
@@ -834,7 +834,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
        )}
 
        {/* Flow B: Show based on mode - rules or custom */}
-       {flow === 'B' && state.enabled && shouldShowMainControl && (
+       {(flow === 'B' || flow === 'C') && state.enabled && shouldShowMainControl && (
            <div style={{ marginTop: 24 }}>
                {state.mode === 'rules' ? (
                    <Row gutter={16}>
