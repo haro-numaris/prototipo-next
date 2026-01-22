@@ -106,20 +106,30 @@ const UserDetail: React.FC = () => {
     }
   };
 
-  // Convert legacy user tags to form state
+  // Convert user data to form state
   const getInitialAccessState = (): AccessControlFormState => {
       const isRestricted = user.visibilityScope === 'restricted';
-      // Basic adaptation: if restricted and tags exist, put them in a generic module block
-      // In a real app we would parse specific structure
-      const initialModules = isRestricted && user.tags.length > 0 
-          ? [{ id: '1', moduleKey: 'units', tags: user.tags, records: [] }] 
-          : [{ id: '1', moduleKey: null, tags: [], records: [] }];
+      
+      // Load from moduleAccessConfig if available, otherwise fall back to legacy tags
+      let initialModules: any[];
+      if (user.moduleAccessConfig && user.moduleAccessConfig.length > 0) {
+          initialModules = user.moduleAccessConfig.map((m, idx) => ({
+              id: String(idx + 1),
+              moduleKey: m.moduleKey,
+              tags: m.tags,
+              records: m.records
+          }));
+      } else if (isRestricted && user.tags.length > 0) {
+          initialModules = [{ id: '1', moduleKey: 'units', tags: user.tags, records: [] }];
+      } else {
+          initialModules = [{ id: '1', moduleKey: null, tags: [], records: [] }];
+      }
       
       return {
           enabled: isRestricted,
           mode: 'custom',
           selectedRuleIds: [],
-          limitType: 'allow', // Default to allow for legacy data
+          limitType: 'allow',
           modules: initialModules,
           saveAsRule: false,
           newRuleName: '',
@@ -552,6 +562,11 @@ const UserDetail: React.FC = () => {
                               const hasAllowedTags = allowedTagsList.length > 0;
                               const hasDeniedTags = deniedTagsList.length > 0;
                               
+                              // Get module-specific access config
+                              const moduleConfig = user.moduleAccessConfig?.find(m => m.moduleKey === moduleDef.key);
+                              const hasModuleTags = moduleConfig?.tags && moduleConfig.tags.length > 0;
+                              const hasModuleRecords = moduleConfig?.records && moduleConfig.records.length > 0;
+                              
                               // Check profile permission
                               // @ts-ignore - types are mock simplified
                               const perm = profilePermissions[moduleDef.key];
@@ -559,7 +574,7 @@ const UserDetail: React.FC = () => {
                               
                               let accessNode;
                               
-                              if (isUnits && (hasAllowedTags || hasDeniedTags)) {
+                              if (isUnits && (hasAllowedTags || hasDeniedTags || hasModuleTags || hasModuleRecords)) {
                                   accessNode = (
                                       <Space direction="vertical" size={2} style={{ width: '100%' }}>
                                           {hasAllowedTags && (
@@ -567,10 +582,35 @@ const UserDetail: React.FC = () => {
                                                   Limitado por etiquetas: <Text strong>{allowedTagsList.map(t => t.name).join(', ')}</Text>
                                               </div>
                                           )}
+                                          {hasModuleTags && !hasAllowedTags && (
+                                              <div style={{ fontSize: 13, color: '#595959' }}>
+                                                  Limitado por etiquetas: <Text strong>{moduleConfig!.tags.join(', ')}</Text>
+                                              </div>
+                                          )}
+                                          {hasModuleRecords && (
+                                              <div style={{ fontSize: 13, color: '#595959' }}>
+                                                  Registros específicos: <Text strong>{moduleConfig!.records.length} seleccionados</Text>
+                                              </div>
+                                          )}
                                           {hasDeniedTags && (
                                                <div style={{ fontSize: 13, color: '#595959' }}>
                                                   Restricciones: <Text strong>{deniedTagsList.map(t => t.name).join(', ')}</Text>
                                                </div>
+                                          )}
+                                      </Space>
+                                  );
+                              } else if (hasModuleTags || hasModuleRecords) {
+                                  accessNode = (
+                                      <Space direction="vertical" size={2} style={{ width: '100%' }}>
+                                          {hasModuleTags && (
+                                              <div style={{ fontSize: 13, color: '#595959' }}>
+                                                  Limitado por etiquetas: <Text strong>{moduleConfig!.tags.join(', ')}</Text>
+                                              </div>
+                                          )}
+                                          {hasModuleRecords && (
+                                              <div style={{ fontSize: 13, color: '#595959' }}>
+                                                  Registros específicos: <Text strong>{moduleConfig!.records.length} seleccionados</Text>
+                                              </div>
                                           )}
                                       </Space>
                                   );
