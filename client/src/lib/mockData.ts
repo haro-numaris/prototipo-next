@@ -30,6 +30,12 @@ export interface Profile {
   createdAt: string;
 }
 
+export interface ModuleAccessConfig {
+  moduleKey: string;
+  tags: string[];
+  records: string[];
+}
+
 export interface User {
   id: string;
   name: string;
@@ -41,6 +47,7 @@ export interface User {
   tags: string[]; // IDs of tags for visibility
   isOwner?: boolean;
   avatar?: string;
+  moduleAccessConfig?: ModuleAccessConfig[];
 }
 
 // --- MOCK DATA ---
