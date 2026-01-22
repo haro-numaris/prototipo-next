@@ -913,7 +913,11 @@ const isOwner = profile?.id === 'sys-owner';
                               }
 
                               // Get tags and records for flow B/C display
-                              const moduleTags = moduleConfig?.tags || [];
+                              // For units module, also check allowedTagsList
+                              let moduleTags = moduleConfig?.tags || [];
+                              if (isUnits && allowedTagsList.length > 0 && moduleTags.length === 0) {
+                                  moduleTags = allowedTagsList.map(t => t.name);
+                              }
                               const moduleRecords = moduleConfig?.records || [];
                               const visibilityMode = moduleTags.length > 0 || moduleRecords.length > 0 
                                   ? 'Solo mostrar seleccionados' 
