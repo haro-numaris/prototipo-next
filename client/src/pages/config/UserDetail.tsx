@@ -633,8 +633,18 @@ const isOwner = profile?.id === 'sys-owner';
                 <Button 
                   icon={<EditOutlined />} 
                   onClick={openEditModal}
-                  className="module-icon-button"
-                />
+                  style={{
+                    borderRadius: 8,
+                    borderColor: '#d9d9d9',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    height: 32,
+                    padding: '0 12px'
+                  }}
+                >
+                  Editar
+                </Button>
                 {moreItems && moreItems.length > 0 && (
                   <Dropdown menu={{ items: moreItems }} placement="bottomRight" arrow>
                     <Button icon={<MoreOutlined />} className="module-icon-button" />
