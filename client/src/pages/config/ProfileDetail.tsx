@@ -101,14 +101,7 @@ const ProfileDetail: React.FC = () => {
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader 
-          title={
-            <Space>
-              {profile.name}
-              {isSystem && (
-                <Tag icon={<LockOutlined />} color="default">Sistema</Tag>
-              )}
-            </Space>
-          }
+          title={profile.name}
           backAction={() => navigate('/usuarios/perfiles')}
           extraAction={
             <Space>
