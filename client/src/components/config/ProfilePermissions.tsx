@@ -715,7 +715,6 @@ const PermissionModuleRow: React.FC<PermissionModuleRowProps> = ({
                  <Select
                      mode="multiple"
                      placeholder="Seleccionar perfiles..."
-                     style={{ width: '100%' }}
                      size="small"
                      value={permission.assignableProfiles || []}
                      onChange={handleAssignableProfilesChange}
