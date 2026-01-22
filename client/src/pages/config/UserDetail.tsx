@@ -340,6 +340,20 @@ const UserDetail: React.FC = () => {
       };
     }
     
+    // In flows B and C, show "Limitado personalizado" without mentioning rules
+    if (flow === 'B' || flow === 'C') {
+      return {
+        title: 'Limitado',
+        icon: <CheckCircleOutlined style={{ fontSize: 20, color: '#faad14' }} />,
+        color: '#faad14',
+        subcopy: (
+            <span>
+                El usuario tiene acceso <Text strong>limitado personalizado</Text>.
+            </span>
+        )
+      };
+    }
+    
     // Simplification for display as we don't store full structure in user object yet
     let ruleName = 'Personalizada';
     const matchingScope = INITIAL_DATA.scopes.find(s => 
