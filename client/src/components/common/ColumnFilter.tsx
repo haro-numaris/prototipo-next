@@ -67,7 +67,7 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
           style={{ 
             padding: 0, 
             height: 'auto',
-            color: '#8c8c8c',
+            color: selectedKeys.length > 0 ? '#1867FF' : '#8c8c8c',
             fontSize: 13
           }}
         >
