@@ -35,6 +35,7 @@ const INITIAL_PROFILES: ProfileData[] = [
     userCount: 5,
     permissions: {},
     createdAt: '2022-12-31T00:00:00Z',
+    createdBy: 'Sistema',
   },
   {
     id: 'sys-config',
@@ -45,6 +46,7 @@ const INITIAL_PROFILES: ProfileData[] = [
     userCount: 8,
     permissions: {},
     createdAt: '2022-12-31T00:00:00Z',
+    createdBy: 'Ana López',
   },
   {
     id: 'sys-operator',
@@ -55,6 +57,7 @@ const INITIAL_PROFILES: ProfileData[] = [
     userCount: 15,
     permissions: {},
     createdAt: '2022-12-31T00:00:00Z',
+    createdBy: 'Ana López',
   },
   {
     id: 'sys-auditor',
@@ -65,6 +68,7 @@ const INITIAL_PROFILES: ProfileData[] = [
     userCount: 2,
     permissions: {},
     createdAt: '2022-12-31T00:00:00Z',
+    createdBy: 'Ana López',
   },
 ];
 
