@@ -1,5 +1,5 @@
 import React from 'react';
-import { InboxOutlined } from '@ant-design/icons';
+import emptyStateIcon from '../../assets/empty-state-icon.png';
 
 interface TableEmptyStateProps {
   title?: string;
@@ -20,18 +20,15 @@ export const TableEmptyState: React.FC<TableEmptyStateProps> = ({
       background: '#f5f7fa',
       minHeight: 200
     }}>
-      <div style={{
-        width: 80,
-        height: 80,
-        borderRadius: '50%',
-        background: 'linear-gradient(180deg, #e6f0ff 0%, #d4e4ff 100%)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: 16
-      }}>
-        <InboxOutlined style={{ fontSize: 36, color: '#7eb3ff' }} />
-      </div>
+      <img 
+        src={emptyStateIcon} 
+        alt="Empty state" 
+        style={{ 
+          width: 80, 
+          height: 80, 
+          marginBottom: 16 
+        }} 
+      />
       <div style={{
         fontSize: 16,
         fontWeight: 600,
