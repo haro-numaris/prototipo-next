@@ -352,6 +352,8 @@ const UserDetail: React.FC = () => {
     deniedTagsList.some(dt => dt.name === at.name)
   );
 
+  const isOwnerUser = user.profileId === 'sys-owner';
+
   const moreItems: MenuProps['items'] = user.status === 'pending' 
     ? [
         {
@@ -373,6 +375,17 @@ const UserDetail: React.FC = () => {
             });
           }
         },
+        {
+          key: 'changeProfile',
+          label: 'Cambiar perfil',
+          icon: <SwapOutlined />,
+          onClick: () => {
+            setIsChangeProfileModalOpen(true);
+          }
+        }
+      ]
+    : isOwnerUser
+    ? [
         {
           key: 'changeProfile',
           label: 'Cambiar perfil',
