@@ -73,7 +73,7 @@ const ColumnCustomizerContent: React.FC<ColumnCustomizerContentProps> = ({
           >
             <span style={{ 
               marginRight: 10, 
-              color: col.pinned ? '#faad14' : '#bfbfbf',
+              color: col.pinned ? '#8F8F8F' : '#bfbfbf',
               display: 'flex',
               alignItems: 'center'
             }}>
