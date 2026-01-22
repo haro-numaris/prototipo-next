@@ -103,7 +103,7 @@ const ScopeDetail: React.FC = () => {
           items={[
             {
               key: 'info',
-              label: 'Configuración General',
+              label: 'Detalle de la regla',
               children: (
                 <div style={{ paddingTop: 16 }}>
                    <Row gutter={[24, 24]}>
