@@ -793,12 +793,12 @@ const isOwner = profile?.id === 'sys-owner';
                                       <Space direction="vertical" size={2} style={{ width: '100%' }}>
                                           {hasAllowedTags && (
                                               <div style={{ fontSize: 13, color: '#595959' }}>
-                                                  Limitado por etiquetas: <Text strong>{allowedTagsList.map(t => t.name).join(', ')}</Text>
+                                                  Unidades: <Text strong>{allowedTagsList.map(t => t.name).join(', ')}</Text>
                                               </div>
                                           )}
                                           {hasModuleTags && !hasAllowedTags && (
                                               <div style={{ fontSize: 13, color: '#595959' }}>
-                                                  Limitado por etiquetas: <Text strong>{moduleConfig!.tags.join(', ')}</Text>
+                                                  Unidades: <Text strong>{moduleConfig!.tags.join(', ')}</Text>
                                               </div>
                                           )}
                                           {hasModuleRecords && (
@@ -818,7 +818,7 @@ const isOwner = profile?.id === 'sys-owner';
                                       <Space direction="vertical" size={2} style={{ width: '100%' }}>
                                           {hasModuleTags && (
                                               <div style={{ fontSize: 13, color: '#595959' }}>
-                                                  Limitado por etiquetas: <Text strong>{moduleConfig!.tags.join(', ')}</Text>
+                                                  Etiquetas: <Text strong>{moduleConfig!.tags.join(', ')}</Text>
                                               </div>
                                           )}
                                           {hasModuleRecords && (
