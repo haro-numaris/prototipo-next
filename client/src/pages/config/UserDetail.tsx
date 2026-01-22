@@ -1,16 +1,17 @@
 import React, { useState, useMemo } from 'react';
 import { 
-  Typography, Button, Card, Row, Col, Avatar, Tag, Modal, Select, Space, message, Dropdown, MenuProps, Tooltip, Alert, Divider
+  Typography, Button, Card, Row, Col, Avatar, Tag, Modal, Select, Space, message, Dropdown, MenuProps, Tooltip, Alert, Divider, Spin
 } from 'antd';
 import { 
   EditOutlined, StopOutlined, UserOutlined, GlobalOutlined, InfoCircleOutlined, MoreOutlined, DeleteOutlined, CheckCircleOutlined, MinusCircleOutlined, SwapOutlined, PauseCircleOutlined, WarningOutlined,
   CarOutlined, ApiOutlined, EnvironmentOutlined, BellOutlined, FileTextOutlined, CodeOutlined, RocketOutlined, PlusOutlined, CloseOutlined, ExclamationCircleOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../lib/authContext';
 import { INITIAL_DATA, MODULES } from '../../lib/mockData';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
-import { useUsersStore } from '../../lib/usersStore';
+import { usersAPI, profilesAPI } from '../../lib/api';
 import { AccessControlForm, AccessControlFormState } from '../../components/config/AccessControlForm';
 import { ProfilePermissionsLayout, generateDefaultPermissions } from '../../components/config/ProfilePermissions';
 
@@ -19,12 +20,41 @@ const { Title, Text } = Typography;
 const UserDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
-  
-  const { users, deleteUser, updateUser } = useUsersStore();
+  const queryClient = useQueryClient();
   const { currentUser } = useAuth();
   
-  const user = users.find(u => u.id === id) || users[0];
-  const profile = INITIAL_DATA.profiles.find(p => p.id === user.profileId);
+  // Fetch user from API
+  const { data: user, isLoading, error } = useQuery({
+    queryKey: ['user', id],
+    queryFn: () => usersAPI.get(id!),
+    enabled: !!id
+  });
+
+  // Mutations
+  const updateUserMutation = useMutation({
+    mutationFn: (updates: any) => usersAPI.update(id!, updates),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['user', id] });
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+    },
+    onError: (error: any) => {
+      message.error(error.message || 'Error al actualizar usuario');
+    }
+  });
+
+  const deleteUserMutation = useMutation({
+    mutationFn: () => usersAPI.delete(id!),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      message.success('Usuario eliminado');
+      navigate('/usuarios');
+    },
+    onError: (error: any) => {
+      message.error(error.message || 'Error al eliminar usuario');
+    }
+  });
+
+  const profile = user ? INITIAL_DATA.profiles.find(p => p.id === user.profileId) : null;
   
   // Calculate permissions for display in table
   const profilePermissions = useMemo(() => {
@@ -67,7 +97,7 @@ const UserDetail: React.FC = () => {
   }, [user]);
 
   const handleChangeProfile = () => {
-    updateUser(user.id, { profileId: selectedNewProfileId }, currentUser);
+    updateUserMutation.mutate({ profileId: selectedNewProfileId });
     message.success('Perfil actualizado correctamente');
     setIsChangeProfileModalOpen(false);
   };
@@ -178,11 +208,11 @@ const UserDetail: React.FC = () => {
             records: m.records || []
         }));
 
-    updateUser(user.id, {
+    updateUserMutation.mutate({
         visibilityScope: accessConfig.enabled ? 'restricted' : 'full',
         tags: mappedTags,
         moduleAccessConfig: moduleAccessConfig
-    }, currentUser);
+    });
 
     message.success('Control de acceso actualizado');
     setIsScopeModalOpen(false);
@@ -265,9 +295,7 @@ const UserDetail: React.FC = () => {
               okButtonProps: { danger: true, style: { color: 'white' } },
               cancelText: 'Volver',
               onOk: () => {
-                deleteUser(user.id);
-                message.success('Invitación cancelada');
-                navigate('/usuarios');
+                deleteUserMutation.mutate();
               }
             });
           }
@@ -288,7 +316,7 @@ const UserDetail: React.FC = () => {
           icon: user.status === 'inactive' ? <CheckCircleOutlined /> : <PauseCircleOutlined />,
           onClick: () => {
             const newStatus = user.status === 'inactive' ? 'active' : 'inactive';
-            updateUser(user.id, { status: newStatus }, currentUser);
+            updateUserMutation.mutate({ status: newStatus });
             message.success(user.status === 'inactive' ? 'Usuario activado' : 'Usuario desactivado');
           }
         },
@@ -317,9 +345,7 @@ const UserDetail: React.FC = () => {
               okButtonProps: { danger: true, style: { color: 'white' } },
               cancelText: 'Cancelar',
               onOk: () => {
-                deleteUser(user.id);
-                message.success('Usuario eliminado');
-                navigate('/usuarios');
+                deleteUserMutation.mutate();
               }
             });
           }
@@ -419,15 +445,31 @@ const UserDetail: React.FC = () => {
         }
     });
 
-    updateUser(user.id, {
-        visibilityScope: 'restricted', // Ensure restricted mode is on if we have restrictions? Or independent?
-        // Actually, user.tags usually contains both allowed and denied tags in this flat model
+    updateUserMutation.mutate({
+        visibilityScope: 'restricted',
         tags: [...allowedTags, ...restrictionTags]
-    }, currentUser);
+    });
 
     message.success('Restricciones actualizadas');
     setIsRestrictionsModalOpen(false);
   };
+
+  if (isLoading) {
+    return (
+      <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+        <Spin size="large" />
+      </div>
+    );
+  }
+
+  if (error || !user) {
+    return (
+      <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+        <Text type="danger">Error al cargar usuario</Text>
+        <Button onClick={() => navigate('/usuarios')} style={{ marginTop: 16 }}>Volver</Button>
+      </div>
+    );
+  }
 
   return (
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
