@@ -788,18 +788,21 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
               </div>
               <Select
                 size="large"
-                value={!state.enabled ? 'global' : 'custom'}
+                value={!state.enabled ? 'global' : state.mode}
                 onChange={(val) => {
                   if (val === 'global') {
                     updateState({ enabled: false, mode: 'custom' });
                   } else if (val === 'custom') {
                     updateState({ enabled: true, mode: 'custom' });
+                  } else if (val === 'rules') {
+                    updateState({ enabled: true, mode: 'rules' });
                   }
                 }}
                 style={{ width: '100%' }}
               >
                 <Option value="global">Global (el usuario puede ver todos los registros conforme a los módulos que tiene activos en su perfil)</Option>
                 <Option value="custom">Acceso personalizado (selecciona registros específicos)</Option>
+                <Option value="rules">Limitar con reglas de acceso (aplica reglas predefinidas)</Option>
               </Select>
             </>
           ) : (
@@ -830,10 +833,50 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
        </div>
        )}
 
-       {/* Flow B: Show module table only when enabled (Personalizado selected) */}
+       {/* Flow B: Show based on mode - rules or custom */}
        {flow === 'B' && state.enabled && shouldShowMainControl && (
            <div style={{ marginTop: 24 }}>
-               {renderCustomLimitFlow()}
+               {state.mode === 'rules' ? (
+                   <Row gutter={16}>
+                       <Col span={24}>
+                           <Text strong style={{ display: 'block', marginBottom: 8 }}>Aplicar reglas de límite de acceso</Text>
+                           <Select
+                             placeholder={
+                                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                     <ExclamationCircleOutlined style={{ color: '#faad14' }} />
+                                     <span>Seleccionar regla...</span>
+                                 </div>
+                             }
+                             style={{ width: '100%' }}
+                             size="large"
+                             value={state.selectedRuleIds[0]}
+                             onChange={val => updateState({ selectedRuleIds: val ? [val] : [] })}
+                             allowClear
+                             optionLabelProp="label"
+                           >
+                                {INITIAL_DATA.scopes.filter(s => s.strategy === 'inclusion').map(scope => (
+                                    <Option 
+                                     key={scope.id} 
+                                     value={scope.id}
+                                     label={
+                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                             <ExclamationCircleOutlined style={{ color: '#faad14' }} />
+                                             <span>{scope.name}</span>
+                                         </div>
+                                     }
+                                    >
+                                        <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                                            <Text strong>{scope.name}</Text>
+                                            <Text type="secondary" style={{ fontSize: 12 }}>{scope.description}</Text>
+                                        </div>
+                                    </Option>
+                                ))}
+                           </Select>
+                       </Col>
+                   </Row>
+               ) : (
+                   renderCustomLimitFlow()
+               )}
            </div>
        )}
 
