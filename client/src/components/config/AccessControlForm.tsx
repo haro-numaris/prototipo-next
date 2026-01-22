@@ -737,87 +737,97 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                 </div>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {state.customRestrictions.map((restriction) => {
+            <div style={{ background: '#fff', border: '1px solid #d9d9d9', borderRadius: 8 }}>
+                <div style={{ padding: '16px 16px 12px 16px' }}>
+                    <Row gutter={[16, 16]}>
+                        <Col span={8}>
+                            <Text type="secondary" style={{ fontSize: 12 }}>Módulo al que aplica el límite</Text>
+                        </Col>
+                        <Col span={7}>
+                            <Text type="secondary" style={{ fontSize: 12 }}>Limitar por etiquetas</Text>
+                        </Col>
+                        <Col span={7}>
+                            <Text type="secondary" style={{ fontSize: 12 }}>Limitar a registros específicos</Text>
+                        </Col>
+                        <Col span={2}></Col>
+                    </Row>
+                </div>
+                
+                {state.customRestrictions.map((restriction, index) => {
                     const restrictionModuleDef = MODULES.find(m => m.key === restriction.moduleKey);
                     const moduleLabel = restrictionModuleDef ? restrictionModuleDef.label : 'registros';
                     const suffix = moduleLabel.endsWith('as') || moduleLabel.endsWith('a') ? 'específicas' : 'específicos';
 
                     return (
-                    <div key={restriction.id} style={{ 
-                        display: 'flex', 
-                        gap: 12, 
-                        alignItems: 'flex-start',
-                        background: '#fff',
-                        padding: 12,
-                        borderRadius: 6,
-                        border: '1px solid #d9d9d9'
-                    }}>
-                        <div style={{ flex: 1 }}>
-                            <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Módulo al que aplica el límite</Text>
-                            <Select
-                                size="large"
-                                placeholder="Seleccionar módulo"
-                                style={{ width: '100%' }}
-                                value={restriction.moduleKey}
-                                onChange={val => handleUpdateRestriction(restriction.id, { moduleKey: val })}
-                            >
-                                {MODULES.map(m => (
-                                    <Option key={m.key} value={m.key}>{m.label}</Option>
-                                ))}
-                            </Select>
-                        </div>
-                        <div style={{ flex: 1 }}>
-                            <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Limitar por etiquetas</Text>
-                            <TagSelector
-                                value={restriction.tags}
-                                onChange={val => handleUpdateRestriction(restriction.id, { tags: val })}
-                                options={INITIAL_DATA.tags}
-                                placeholder={`Etiquetas de ${moduleLabel.toLowerCase()}`}
-                            />
-                        </div>
-                        <div style={{ flex: 1 }}>
-                            <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Limitar a registros específicos</Text>
-                             <Select
-                                size="large"
-                                mode="multiple"
-                                placeholder={`${moduleLabel} ${suffix}`}
-                                style={{ width: '100%', minHeight: 40 }}
-                                value={restriction.records}
-                                onChange={val => handleUpdateRestriction(restriction.id, { records: val })}
-                                options={MOCK_RECORDS.map(r => ({ label: r.title, value: r.key }))}
-                                maxTagCount="responsive"
-                                maxTagTextLength={20}
-                            />
-                        </div>
-                        <div style={{ marginTop: 22 }}>
-                            <Button 
-                                type="text" 
-                                icon={<CloseOutlined style={{ color: '#ff4d4f' }} />} 
-                                onClick={() => handleRemoveRestriction(restriction.id)}
-                            />
-                        </div>
-                    </div>
-                )})}
+                        <React.Fragment key={restriction.id}>
+                            <Divider style={{ margin: 0 }} />
+                            <div style={{ padding: 16 }}>
+                                <Row gutter={[16, 16]} align="middle">
+                                    <Col span={8}>
+                                        <Select
+                                            size="large"
+                                            placeholder="Seleccionar módulo"
+                                            style={{ width: '100%' }}
+                                            value={restriction.moduleKey}
+                                            onChange={val => handleUpdateRestriction(restriction.id, { moduleKey: val })}
+                                        >
+                                            {MODULES.map(m => (
+                                                <Option key={m.key} value={m.key}>{m.label}</Option>
+                                            ))}
+                                        </Select>
+                                    </Col>
+                                    <Col span={7}>
+                                        <TagSelector
+                                            value={restriction.tags}
+                                            onChange={val => handleUpdateRestriction(restriction.id, { tags: val })}
+                                            options={INITIAL_DATA.tags}
+                                            placeholder={`Etiquetas de ${moduleLabel.toLowerCase()}`}
+                                        />
+                                    </Col>
+                                    <Col span={7}>
+                                        <Select
+                                            size="large"
+                                            mode="multiple"
+                                            placeholder={`${moduleLabel} ${suffix}`}
+                                            style={{ width: '100%', minHeight: 40 }}
+                                            value={restriction.records}
+                                            onChange={val => handleUpdateRestriction(restriction.id, { records: val })}
+                                            options={MOCK_RECORDS.map(r => ({ label: r.title, value: r.key }))}
+                                            maxTagCount="responsive"
+                                            maxTagTextLength={20}
+                                        />
+                                    </Col>
+                                    <Col span={2} style={{ textAlign: 'right' }}>
+                                        <Button 
+                                            type="text" 
+                                            icon={<CloseOutlined style={{ color: '#ff4d4f' }} />} 
+                                            onClick={() => handleRemoveRestriction(restriction.id)}
+                                        />
+                                    </Col>
+                                </Row>
+                            </div>
+                        </React.Fragment>
+                    );
+                })}
+            </div>
                 
-                <div style={{ display: 'flex', justifyContent: 'flex-start', marginTop: 6 }}>
-                    <Button 
-                        onClick={handleAddRestriction}
-                        icon={<PlusOutlined />}
-                        style={{ 
-                            borderRadius: 6,
-                            borderColor: '#1867FF',
-                            color: '#1867FF',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 6,
-                            height: 32,
-                            padding: '0 12px'
-                        }}
-                    >
-                        Agregar restricción
-                    </Button>
-                </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-start', marginTop: 12 }}>
+                <Button 
+                    onClick={handleAddRestriction}
+                    icon={<PlusOutlined />}
+                    style={{ 
+                        borderRadius: 6,
+                        borderColor: '#1867FF',
+                        color: '#1867FF',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        height: 32,
+                        padding: '0 12px'
+                    }}
+                >
+                    Agregar restricción
+                </Button>
             </div>
         </div>
        )}
