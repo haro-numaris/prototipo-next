@@ -778,27 +778,16 @@ const isOwner = profile?.id === 'sys-owner';
                       <div style={{ padding: '12px 16px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
                           {(flow === 'B' || flow === 'C') ? (
                           <Row gutter={[8, 8]}>
-                              <Col span={4}>
+                              <Col span={5}>
                                   <Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text>
                               </Col>
-                              <Col span={4}>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                                      <Tooltip 
-                                          title="El Acceso de perfil determina los módulos que el usuario tiene permiso de ver."
-                                          placement="top"
-                                      >
-                                          <InfoCircleOutlined style={{ fontSize: 12, color: '#8c8c8c', cursor: 'pointer' }} />
-                                      </Tooltip>
-                                      <Text type="secondary" style={{ fontSize: 12 }}>Acceso de perfil</Text>
-                                  </div>
-                              </Col>
-                              <Col span={6}>
+                              <Col span={7}>
                                   <Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text>
                               </Col>
-                              <Col span={5}>
+                              <Col span={6}>
                                   <Text type="secondary" style={{ fontSize: 12 }}>Etiquetas seleccionadas</Text>
                               </Col>
-                              <Col span={5}>
+                              <Col span={6}>
                                   <Text type="secondary" style={{ fontSize: 12 }}>Registros seleccionados</Text>
                               </Col>
                           </Row>
@@ -807,18 +796,7 @@ const isOwner = profile?.id === 'sys-owner';
                               <Col span={6}>
                                   <Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text>
                               </Col>
-                              <Col span={6}>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                                      <Tooltip 
-                                          title="El Acceso de perfil determina los módulos que el usuario tiene permiso de ver. Al cambiar de perfil, se conservará la visibilidad de registros previamente seleccionada."
-                                          placement="top"
-                                      >
-                                          <InfoCircleOutlined style={{ fontSize: 12, color: '#8c8c8c', cursor: 'pointer' }} />
-                                      </Tooltip>
-                                      <Text type="secondary" style={{ fontSize: 12 }}>Acceso de perfil</Text>
-                                  </div>
-                              </Col>
-                              <Col span={12}>
+                              <Col span={18}>
                                   <Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text>
                               </Col>
                           </Row>
@@ -908,14 +886,14 @@ const isOwner = profile?.id === 'sys-owner';
                                   ? 'Solo mostrar seleccionados' 
                                   : 'Todos';
 
-                              // Flow B and C: Extended table with 5 columns
+                              // Flow B and C: Extended table with 4 columns (removed profile access)
                               if (flow === 'B' || flow === 'C') {
                                   return (
                                       <React.Fragment key={moduleDef.key}>
                                           {index > 0 && <Divider style={{ margin: 0 }} />}
                                           <div style={{ padding: '12px 16px' }}>
                                               <Row gutter={[8, 8]} align="middle">
-                                                  <Col span={4}>
+                                                  <Col span={5}>
                                                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                           <div style={{ 
                                                               width: 24, 
@@ -933,25 +911,20 @@ const isOwner = profile?.id === 'sys-owner';
                                                           </Text>
                                                       </div>
                                                   </Col>
-                                                  <Col span={4}>
-                                                      {hasProfileAccess ? (
-                                                          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                                                              <CheckCircleOutlined style={{ color: '#52c41a', fontSize: 14 }} />
-                                                              <Text style={{ color: '#52c41a', fontSize: 12 }}>Permitido</Text>
-                                                          </div>
+                                                  <Col span={7}>
+                                                      {!hasProfileAccess ? (
+                                                          <Tooltip title="Permiso denegado por perfil">
+                                                              <Tag color="error" style={{ margin: 0 }}>
+                                                                  Denegado
+                                                              </Tag>
+                                                          </Tooltip>
                                                       ) : (
-                                                          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                                                              <StopOutlined style={{ color: '#ff4d4f', fontSize: 14 }} />
-                                                              <Text style={{ color: '#ff4d4f', fontSize: 12 }}>Denegado</Text>
-                                                          </div>
+                                                          <Tag color={visibilityMode === 'Todos' ? 'blue' : 'orange'} style={{ margin: 0 }}>
+                                                              {visibilityMode}
+                                                          </Tag>
                                                       )}
                                                   </Col>
                                                   <Col span={6}>
-                                                      <Tag color={visibilityMode === 'Todos' ? 'blue' : 'orange'} style={{ margin: 0 }}>
-                                                          {visibilityMode}
-                                                      </Tag>
-                                                  </Col>
-                                                  <Col span={5}>
                                                       {moduleTags.length > 0 ? (
                                                           <Tooltip title={moduleTags.join(', ')}>
                                                               <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -965,7 +938,7 @@ const isOwner = profile?.id === 'sys-owner';
                                                           <Text type="secondary" style={{ fontSize: 12 }}>-</Text>
                                                       )}
                                                   </Col>
-                                                  <Col span={5}>
+                                                  <Col span={6}>
                                                       {moduleRecords.length > 0 ? (
                                                           <Tooltip title={getRecordNames(moduleRecords)}>
                                                               <Tag color="default" style={{ margin: 0 }}>{moduleRecords.length} seleccionados</Tag>
@@ -980,7 +953,7 @@ const isOwner = profile?.id === 'sys-owner';
                                   );
                               }
 
-                              // Flow A: Original table with 3 columns
+                              // Flow A: Original table with 2 columns (removed profile access)
                               return (
                                   <React.Fragment key={moduleDef.key}>
                                       {index > 0 && <Divider style={{ margin: 0 }} />}
@@ -1004,20 +977,7 @@ const isOwner = profile?.id === 'sys-owner';
                                                       </Text>
                                                   </div>
                                               </Col>
-                                              <Col span={6}>
-                                                  {hasProfileAccess ? (
-                                                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                                          <CheckCircleOutlined style={{ color: '#52c41a', fontSize: '16px' }} />
-                                                          <Text style={{ color: '#52c41a', fontSize: 13 }}>Permitido</Text>
-                                                      </div>
-                                                  ) : (
-                                                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                                          <StopOutlined style={{ color: '#ff4d4f', fontSize: '16px' }} />
-                                                          <Text style={{ color: '#ff4d4f', fontSize: 13 }}>Denegado</Text>
-                                                      </div>
-                                                  )}
-                                              </Col>
-                                              <Col span={12}>
+                                              <Col span={18}>
                                                   {accessNode}
                                               </Col>
                                           </Row>
