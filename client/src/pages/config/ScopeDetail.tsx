@@ -166,14 +166,12 @@ const ScopeDetail: React.FC = () => {
                                  <div style={{ background: '#fafafa', padding: '12px 16px', borderBottom: '1px solid #f0f0f0' }}>
                                    <Row>
                                      <Col span={8}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></Col>
-                                     <Col span={8}><Text type="secondary" style={{ fontSize: 12 }}>Acceso de perfil</Text></Col>
-                                     <Col span={8}><Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text></Col>
+                                     <Col span={16}><Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text></Col>
                                    </Row>
                                  </div>
                                  {ALL_MODULES.map((mod, index) => {
                                    const moduleTags = tagsByModuleMap[mod.key] || [];
                                    const hasRestriction = moduleTags.length > 0;
-                                   const isDenied = mod.key === 'Comandos';
                                    
                                    return (
                                      <div 
@@ -191,22 +189,7 @@ const ScopeDetail: React.FC = () => {
                                              <Text style={{ fontWeight: 500, color: '#595959' }}>{mod.label}</Text>
                                            </div>
                                          </Col>
-                                         <Col span={8}>
-                                           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                             {isDenied ? (
-                                               <>
-                                                 <StopOutlined style={{ color: '#ff4d4f' }} />
-                                                 <Text style={{ color: '#ff4d4f' }}>Denegado</Text>
-                                               </>
-                                             ) : (
-                                               <>
-                                                 <CheckCircleOutlined style={{ color: '#52c41a' }} />
-                                                 <Text style={{ color: '#52c41a' }}>Permitido</Text>
-                                               </>
-                                             )}
-                                           </div>
-                                         </Col>
-                                         <Col span={8}>
+                                         <Col span={16}>
                                            {hasRestriction ? (
                                              <Text>Limitado por etiquetas: <Text strong>{moduleTags.join(', ')}</Text></Text>
                                            ) : (
