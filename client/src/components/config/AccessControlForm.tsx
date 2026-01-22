@@ -463,7 +463,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                                 padding: '4px 12px',
                                                 fontSize: 13,
                                                 fontWeight: 500,
-                                                borderRadius: 16
+                                                borderRadius: 6
                                             }}
                                         >
                                             {isLimited ? 'Limitado' : 'Todos los registros'}
