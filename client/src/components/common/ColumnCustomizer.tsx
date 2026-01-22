@@ -91,7 +91,7 @@ const ColumnCustomizerContent: React.FC<ColumnCustomizerContentProps> = ({
               {col.title}
             </span>
             <span style={{ 
-              color: col.visible ? '#262626' : '#bfbfbf',
+              color: col.visible ? '#3F3F3F' : '#bfbfbf',
               display: 'flex',
               alignItems: 'center'
             }}>
