@@ -1,6 +1,6 @@
 import React from 'react';
 import { 
-  Typography, Button, Dropdown, Tabs, Tag, Space, Avatar, Badge, message, Row, Col, MenuProps, Card, Alert, Table, Spin
+  Typography, Button, Dropdown, Tabs, Tag, Space, Avatar, Badge, message, Row, Col, MenuProps, Card, Alert, Table, Spin, Tooltip
 } from 'antd';
 import { 
   EditOutlined, MoreOutlined, ArrowLeftOutlined, DeleteOutlined, 
@@ -13,6 +13,7 @@ import { useQuery } from '@tanstack/react-query';
 import { usersAPI, profilesAPI } from '../../lib/api';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
 import { ConfigCard, ConfigSection, ConfigRow, ConfigCol, FormLabel } from '../../components/common/ConfigComponents';
+import { useABTest } from '../../lib/abTestContext';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -70,6 +71,7 @@ const MOCK_SCOPES = [
 const ScopeDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const { flow } = useABTest();
   
   // Find scope mock
   const scope = MOCK_SCOPES.find(s => s.id === id) || MOCK_SCOPES[0];
@@ -187,14 +189,68 @@ const ScopeDetail: React.FC = () => {
                              return (
                                <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, overflow: 'hidden', marginTop: 8 }}>
                                  <div style={{ background: '#fafafa', padding: '12px 16px', borderBottom: '1px solid #f0f0f0' }}>
-                                   <Row>
-                                     <Col span={8}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></Col>
-                                     <Col span={16}><Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text></Col>
-                                   </Row>
+                                   {flow === 'C' ? (
+                                     <Row gutter={[8, 8]}>
+                                       <Col span={5}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></Col>
+                                       <Col span={6}><Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text></Col>
+                                       <Col span={7}><Text type="secondary" style={{ fontSize: 12 }}>Etiquetas seleccionadas</Text></Col>
+                                       <Col span={6}><Text type="secondary" style={{ fontSize: 12 }}>Registros seleccionados</Text></Col>
+                                     </Row>
+                                   ) : (
+                                     <Row>
+                                       <Col span={8}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></Col>
+                                       <Col span={16}><Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text></Col>
+                                     </Row>
+                                   )}
                                  </div>
                                  {ALL_MODULES.map((mod, index) => {
                                    const moduleTags = tagsByModuleMap[mod.key] || [];
                                    const hasRestriction = moduleTags.length > 0;
+                                   const visibilityMode = hasRestriction ? 'Solo mostrar seleccionados' : 'Todos';
+                                   
+                                   if (flow === 'C') {
+                                     return (
+                                       <div 
+                                         key={mod.key} 
+                                         style={{ 
+                                           padding: '12px 16px',
+                                           borderBottom: index < ALL_MODULES.length - 1 ? '1px solid #f0f0f0' : 'none',
+                                           background: '#fff'
+                                         }}
+                                       >
+                                         <Row gutter={[8, 8]} align="middle">
+                                           <Col span={5}>
+                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                               {mod.icon}
+                                               <Text style={{ fontWeight: 500, color: '#595959', fontSize: 13 }}>{mod.label}</Text>
+                                             </div>
+                                           </Col>
+                                           <Col span={6}>
+                                             <Tag color={hasRestriction ? 'orange' : 'blue'} style={{ margin: 0 }}>
+                                               {visibilityMode}
+                                             </Tag>
+                                           </Col>
+                                           <Col span={7}>
+                                             {moduleTags.length > 0 ? (
+                                               <Tooltip title={moduleTags.join(', ')}>
+                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                                   <Tag color="default" style={{ margin: 0 }}>{moduleTags[0]}</Tag>
+                                                   {moduleTags.length > 1 && (
+                                                     <Tag color="default" style={{ margin: 0 }}>+{moduleTags.length - 1}</Tag>
+                                                   )}
+                                                 </div>
+                                               </Tooltip>
+                                             ) : (
+                                               <Text type="secondary" style={{ fontSize: 12 }}>-</Text>
+                                             )}
+                                           </Col>
+                                           <Col span={6}>
+                                             <Text type="secondary" style={{ fontSize: 12 }}>-</Text>
+                                           </Col>
+                                         </Row>
+                                       </div>
+                                     );
+                                   }
                                    
                                    return (
                                      <div 
