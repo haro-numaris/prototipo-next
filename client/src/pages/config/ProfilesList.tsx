@@ -10,6 +10,7 @@ import { useAuth } from '../../lib/authContext';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { TableConfigIcon } from '../../components/common/CustomIcons';
 import { CustomPagination } from '../../components/common/CustomPagination';
+import { ColumnCustomizer, ColumnConfig } from '../../components/common/ColumnCustomizer';
 
 const { Text } = Typography;
 const { Option } = Select;
@@ -27,6 +28,14 @@ const ProfilesList: React.FC = () => {
   const [toggleModal, setToggleModal] = useState<{ open: boolean; profile: ProfileData | null }>({ open: false, profile: null });
   const [deleteModal, setDeleteModal] = useState<{ open: boolean; profile: ProfileData | null }>({ open: false, profile: null });
   const [targetProfileId, setTargetProfileId] = useState<string>('');
+  const [columnCustomizerOpen, setColumnCustomizerOpen] = useState(false);
+  const [columnConfig, setColumnConfig] = useState<ColumnConfig[]>([
+    { key: 'name', title: 'Nombre', visible: true, pinned: true },
+    { key: 'description', title: 'Descripción', visible: true },
+    { key: 'type', title: 'Tipo', visible: true },
+    { key: 'visibility', title: 'Visibilidad', visible: true },
+    { key: 'users', title: 'Usuarios', visible: true },
+  ]);
 
   const handleToggleConfirm = () => {
     if (toggleModal.profile) {
@@ -200,7 +209,22 @@ const ProfilesList: React.FC = () => {
     {
       title: (
         <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
-          <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />
+          <ColumnCustomizer
+            open={columnCustomizerOpen}
+            onClose={() => setColumnCustomizerOpen(false)}
+            columns={columnConfig}
+            onApply={setColumnConfig}
+          >
+            <div 
+              onClick={(e) => {
+                e.stopPropagation();
+                setColumnCustomizerOpen(true);
+              }}
+              style={{ cursor: 'pointer' }}
+            >
+              <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf' }} />
+            </div>
+          </ColumnCustomizer>
         </div>
       ),
       key: 'actions',
@@ -218,7 +242,7 @@ const ProfilesList: React.FC = () => {
               cursor: 'pointer', 
               padding: '4px 8px',
               display: 'flex',
-              justifyContent: 'center'
+              justifyContent: 'flex-end'
             }}
           >
             <MoreOutlined style={{ fontSize: 16 }} />
@@ -227,6 +251,12 @@ const ProfilesList: React.FC = () => {
       ),
     },
   ];
+
+  const visibleColumns = columns.filter(col => {
+    if (col.key === 'actions') return true;
+    const config = columnConfig.find(c => c.key === col.key);
+    return config ? config.visible : true;
+  });
 
   return (
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -253,7 +283,7 @@ const ProfilesList: React.FC = () => {
         <ModulePanel padding={0}>
           <Table 
             className="module-table"
-            columns={columns} 
+            columns={visibleColumns} 
             dataSource={paginatedProfiles} 
             rowKey="id"
             pagination={false}
