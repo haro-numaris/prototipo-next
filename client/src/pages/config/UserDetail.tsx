@@ -249,50 +249,82 @@ const UserDetail: React.FC = () => {
     deniedTagsList.some(dt => dt.name === at.name)
   );
 
-  const moreItems: MenuProps['items'] = [
-    {
-      key: 'deactivate',
-      label: user.status === 'inactive' ? 'Activar usuario' : 'Desactivar usuario',
-      icon: user.status === 'inactive' ? <CheckCircleOutlined /> : <PauseCircleOutlined />,
-      onClick: () => {
-        const newStatus = user.status === 'inactive' ? 'active' : 'inactive';
-        updateUser(user.id, { status: newStatus }, currentUser);
-        message.success(user.status === 'inactive' ? 'Usuario activado' : 'Usuario desactivado');
-      }
-    },
-    {
-      key: 'changeProfile',
-      label: 'Cambiar perfil',
-      icon: <SwapOutlined />,
-      onClick: () => {
-        setIsChangeProfileModalOpen(true);
-      }
-    },
-    {
-      type: 'divider',
-    },
-    {
-      key: 'delete',
-      label: 'Eliminar',
-      danger: true,
-      icon: <DeleteOutlined />,
-      onClick: () => {
-        Modal.confirm({
-          title: '¿Eliminar usuario?',
-          icon: <ExclamationCircleOutlined />,
-          content: `Se eliminará permanentemente a "${user.name}". Esta acción no se puede deshacer.`,
-          okText: 'Eliminar',
-          okButtonProps: { danger: true, style: { color: 'white' } },
-          cancelText: 'Cancelar',
-          onOk: () => {
-            deleteUser(user.id);
-            message.success('Usuario eliminado');
-            navigate('/usuarios');
+  const moreItems: MenuProps['items'] = user.status === 'pending' 
+    ? [
+        {
+          key: 'cancelInvitation',
+          label: 'Cancelar invitación',
+          danger: true,
+          icon: <CloseOutlined />,
+          onClick: () => {
+            Modal.confirm({
+              title: '¿Cancelar invitación?',
+              icon: <ExclamationCircleOutlined />,
+              content: `Se cancelará la invitación de "${user.name}". Esta acción no se puede deshacer.`,
+              okText: 'Cancelar invitación',
+              okButtonProps: { danger: true, style: { color: 'white' } },
+              cancelText: 'Volver',
+              onOk: () => {
+                deleteUser(user.id);
+                message.success('Invitación cancelada');
+                navigate('/usuarios');
+              }
+            });
           }
-        });
-      }
-    }
-  ];
+        },
+        {
+          key: 'changeProfile',
+          label: 'Cambiar perfil',
+          icon: <SwapOutlined />,
+          onClick: () => {
+            setIsChangeProfileModalOpen(true);
+          }
+        }
+      ]
+    : [
+        {
+          key: 'deactivate',
+          label: user.status === 'inactive' ? 'Activar usuario' : 'Desactivar usuario',
+          icon: user.status === 'inactive' ? <CheckCircleOutlined /> : <PauseCircleOutlined />,
+          onClick: () => {
+            const newStatus = user.status === 'inactive' ? 'active' : 'inactive';
+            updateUser(user.id, { status: newStatus }, currentUser);
+            message.success(user.status === 'inactive' ? 'Usuario activado' : 'Usuario desactivado');
+          }
+        },
+        {
+          key: 'changeProfile',
+          label: 'Cambiar perfil',
+          icon: <SwapOutlined />,
+          onClick: () => {
+            setIsChangeProfileModalOpen(true);
+          }
+        },
+        {
+          type: 'divider',
+        },
+        {
+          key: 'delete',
+          label: 'Eliminar',
+          danger: true,
+          icon: <DeleteOutlined />,
+          onClick: () => {
+            Modal.confirm({
+              title: '¿Eliminar usuario?',
+              icon: <ExclamationCircleOutlined />,
+              content: `Se eliminará permanentemente a "${user.name}". Esta acción no se puede deshacer.`,
+              okText: 'Eliminar',
+              okButtonProps: { danger: true, style: { color: 'white' } },
+              cancelText: 'Cancelar',
+              onOk: () => {
+                deleteUser(user.id);
+                message.success('Usuario eliminado');
+                navigate('/usuarios');
+              }
+            });
+          }
+        }
+      ];
 
   const availableLimits = INITIAL_DATA.scopes.filter(s => s.strategy === 'inclusion');
   const availableRestrictions = INITIAL_DATA.scopes.filter(s => s.strategy === 'exclusion');
@@ -471,8 +503,8 @@ const UserDetail: React.FC = () => {
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <Text strong style={{ display: 'block', marginBottom: 4 }}>Estado</Text>
                     <div>
-                        <Tag color={user.status === 'active' ? 'success' : 'default'}>
-                          {user.status === 'active' ? 'Activo' : user.status.charAt(0).toUpperCase() + user.status.slice(1)}
+                        <Tag color={user.status === 'active' ? 'success' : user.status === 'pending' ? 'warning' : 'default'}>
+                          {user.status === 'active' ? 'Activo' : user.status === 'pending' ? 'Pendiente' : 'Inactivo'}
                         </Tag>
                     </div>
                   </div>
@@ -480,7 +512,7 @@ const UserDetail: React.FC = () => {
                 <Col span={12}>
                    <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <Text strong style={{ display: 'block', marginBottom: 4 }}>Último acceso</Text>
-                    <Text type="secondary">{new Date(user.lastAccess).toLocaleString()}</Text>
+                    <Text type="secondary">{user.status === 'pending' ? '--' : new Date(user.lastAccess).toLocaleString()}</Text>
                   </div>
                 </Col>
               </Row>
