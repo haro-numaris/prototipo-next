@@ -237,6 +237,7 @@ const UserInvite: React.FC = () => {
             onChange={setAccessConfig}
             showMainControl={true}
             showRestrictions={false}
+            profileId={selectedProfile}
           />
         </ConfigCard>
 

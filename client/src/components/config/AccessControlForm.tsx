@@ -52,7 +52,17 @@ interface AccessControlFormProps {
   hideControls?: boolean;
   showMainControl?: boolean;
   showRestrictions?: boolean;
+  profileId?: string;
 }
+
+// Module access by profile - defines which modules are allowed for each profile
+const PROFILE_MODULE_ACCESS: Record<string, Record<string, boolean>> = {
+  'sys-owner': { units: true, devices: true, zones: true, events: true, reports: true, rules: true, commands: true },
+  'sys-admin': { units: true, devices: true, zones: true, events: true, reports: true, rules: true, commands: true },
+  'sys-config': { units: true, devices: true, zones: true, events: true, reports: true, rules: true, commands: false },
+  'sys-operator': { units: true, devices: true, zones: true, events: true, reports: true, rules: false, commands: false },
+  'sys-auditor': { units: true, devices: true, zones: true, events: true, reports: true, rules: false, commands: false },
+};
 
 // Mock records for the "Specific Records" selector
 const MOCK_RECORDS = [
@@ -218,7 +228,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
   onChange,
   hideControls = false,
   showMainControl,
-  showRestrictions
+  showRestrictions,
+  profileId = 'sys-operator'
 }) => {
   const { flow } = useABTest();
   
@@ -469,16 +480,21 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
             <div style={{ background: '#fff', border: '1px solid #d9d9d9', borderRadius: 8 }}>
                 <div style={{ padding: '16px 16px 12px 16px' }}>
                     <Row gutter={[16, 16]}>
-                        <Col span={5}>
+                        <Col span={flow === 'B' ? 4 : 5}>
                             <Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text>
                         </Col>
-                        <Col span={5}>
+                        {flow === 'B' && (
+                            <Col span={3}>
+                                <Text type="secondary" style={{ fontSize: 12 }}>Acceso de perfil</Text>
+                            </Col>
+                        )}
+                        <Col span={flow === 'B' ? 5 : 5}>
                             <Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text>
                         </Col>
-                        <Col span={7}>
+                        <Col span={flow === 'B' ? 6 : 7}>
                             <Text type="secondary" style={{ fontSize: 12 }}>Limitar por etiquetas</Text>
                         </Col>
-                        <Col span={7}>
+                        <Col span={flow === 'B' ? 6 : 7}>
                             <Text type="secondary" style={{ fontSize: 12 }}>Limitar a registros específicos</Text>
                         </Col>
                     </Row>
@@ -495,12 +511,16 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                         ? (isRuleSelected ? false : currentAccessType !== 'all') 
                         : true;
                     
+                    // Check profile access for this module
+                    const profileAccess = PROFILE_MODULE_ACCESS[profileId] || PROFILE_MODULE_ACCESS['sys-operator'];
+                    const isModuleAllowed = profileAccess[moduleDef.key] !== false;
+                    
                     return (
                         <React.Fragment key={moduleDef.key}>
                             {index > 0 && <Divider style={{ margin: 0 }} />}
                             <div style={{ padding: 16 }}>
                                 <Row gutter={[16, 16]} align="middle">
-                                    <Col span={5}>
+                                    <Col span={flow === 'B' ? 4 : 5}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                             <div style={{ 
                                                 width: 32, 
@@ -519,7 +539,25 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                         </div>
                                     </Col>
                                     
-                                    <Col span={5}>
+                                    {flow === 'B' && (
+                                        <Col span={3}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                                {isModuleAllowed ? (
+                                                    <>
+                                                        <CheckCircleOutlined style={{ color: '#52c41a', fontSize: 16 }} />
+                                                        <Text style={{ color: '#52c41a', fontSize: 13 }}>Permitido</Text>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <StopOutlined style={{ color: '#ff4d4f', fontSize: 16 }} />
+                                                        <Text style={{ color: '#ff4d4f', fontSize: 13 }}>Denegado</Text>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </Col>
+                                    )}
+                                    
+                                    <Col span={flow === 'B' ? 5 : 5}>
                                         {flow === 'B' ? (
                                             <Select
                                                 value={currentAccessType}
@@ -548,7 +586,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                         )}
                                     </Col>
 
-                                    <Col span={7}>
+                                    <Col span={flow === 'B' ? 6 : 7}>
                                         <TagSelector
                                             value={modConfig.tags}
                                             onChange={(val) => handleUpdateModuleConfig(moduleDef.key, { tags: val })}
@@ -558,7 +596,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                         />
                                     </Col>
                                     
-                                    <Col span={7}>
+                                    <Col span={flow === 'B' ? 6 : 7}>
                                         <div 
                                             onClick={() => isInputsEnabled && openRecordModal(moduleDef.key, modConfig.records)}
                                             style={{ cursor: isInputsEnabled ? 'pointer' : 'not-allowed', opacity: isInputsEnabled ? 1 : 0.5 }}

@@ -920,6 +920,7 @@ const isOwner = profile?.id === 'sys-owner';
             onChange={setRestrictionsConfig}
             showMainControl={false}
             showRestrictions={true}
+            profileId={user?.profileId}
           />
       </Modal>
 
@@ -936,6 +937,7 @@ const isOwner = profile?.id === 'sys-owner';
           <AccessControlForm 
             initialState={accessConfig}
             onChange={setAccessConfig}
+            profileId={user?.profileId}
           />
       </Modal>
 
