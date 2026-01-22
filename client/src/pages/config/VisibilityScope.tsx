@@ -91,7 +91,7 @@ const VisibilityScope: React.FC = () => {
           overflow: 'hidden',
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
-          maxWidth: 250
+          maxWidth: 400
         }}>
           {text}
         </span>
