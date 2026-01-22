@@ -105,6 +105,8 @@ const UsersList: React.FC = () => {
 
   const paginatedUsers = filteredUsers.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
+  const isOwnerUser = (record: User) => record.profileId === 'sys-owner';
+
   const getRowActions = (record: User) => {
     if (record.status === 'pending') {
       return {
@@ -138,6 +140,13 @@ const UsersList: React.FC = () => {
             }
           },
         ]
+      };
+    }
+    
+    // Owner users cannot be deactivated or deleted
+    if (isOwnerUser(record)) {
+      return {
+        items: []
       };
     }
     
@@ -314,25 +323,31 @@ const UsersList: React.FC = () => {
       key: 'actions',
       width: 48,
       fixed: 'right' as const,
-      render: (_: any, record: User) => (
-        <Dropdown 
-          menu={getRowActions(record)} 
-          trigger={['click']} 
-          placement="bottomRight"
-        >
-          <div 
-            onClick={(e) => e.stopPropagation()}
-            style={{ 
-              cursor: 'pointer', 
-              padding: '4px 0',
-              display: 'flex',
-              justifyContent: 'flex-end'
-            }}
+      render: (_: any, record: User) => {
+        const actions = getRowActions(record);
+        if (actions.items.length === 0) {
+          return null;
+        }
+        return (
+          <Dropdown 
+            menu={actions} 
+            trigger={['click']} 
+            placement="bottomRight"
           >
-            <MoreOutlined style={{ fontSize: 16 }} />
-          </div>
-        </Dropdown>
-      ),
+            <div 
+              onClick={(e) => e.stopPropagation()}
+              style={{ 
+                cursor: 'pointer', 
+                padding: '4px 0',
+                display: 'flex',
+                justifyContent: 'flex-end'
+              }}
+            >
+              <MoreOutlined style={{ fontSize: 16 }} />
+            </div>
+          </Dropdown>
+        );
+      },
     },
   ];
 
