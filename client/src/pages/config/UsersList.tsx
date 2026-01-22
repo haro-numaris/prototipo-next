@@ -282,15 +282,21 @@ const UsersList: React.FC = () => {
       ),
       onFilter: (value: any, record: User) => record.profileId === value,
       sorter: (a: User, b: User) => a.profileId.localeCompare(b.profileId),
-      render: (profileId: string) => {
-        const profile = profiles.find((p: any) => p.id === profileId);
+      render: (profileId: string, record: User) => {
+        const isOwner = record.isOwner || profileId === 'sys-owner';
+        const displayName = isOwner ? 'Administrador' : (profiles.find((p: any) => p.id === profileId)?.name || profileId);
         return (
-          <span style={{ 
-            color: '#3F3F3F',
-            fontSize: 13
-          }}>
-            {profile?.name || profileId}
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ 
+              color: '#3F3F3F',
+              fontSize: 13
+            }}>
+              {displayName}
+            </span>
+            {isOwner && (
+              <Tag color="gold" style={{ margin: 0, fontSize: 11 }}>Propietario</Tag>
+            )}
+          </div>
         );
       }
     },

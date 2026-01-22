@@ -709,7 +709,7 @@ const isOwner = profile?.id === 'sys-owner';
                 <Col span={12}>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <Text strong style={{ display: 'block', marginBottom: 8 }}>Perfil:</Text>
-                    <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <a 
                         onClick={(e) => {
                           e.preventDefault();
@@ -717,8 +717,11 @@ const isOwner = profile?.id === 'sys-owner';
                         }} 
                         style={{ fontSize: 14, color: '#1867FF', cursor: 'pointer' }}
                       >
-                        {profile?.name || user.profileId}
+                        {isOwnerUser ? 'Administrador' : (profile?.name || user.profileId)}
                       </a>
+                      {isOwnerUser && (
+                        <Tag color="gold" style={{ margin: 0, fontSize: 11 }}>Propietario</Tag>
+                      )}
                     </div>
                   </div>
                 </Col>
