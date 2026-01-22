@@ -74,7 +74,38 @@ const VisibilityScope: React.FC = () => {
       title: 'Descripción',
       dataIndex: 'description',
       key: 'description',
-      render: (text: string) => <Text type="secondary" style={{ fontSize: 13 }}>{text}</Text>
+      ellipsis: true,
+      render: (text: string) => (
+        <span style={{ 
+          color: '#8c8c8c',
+          display: 'block',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          maxWidth: 250
+        }}>
+          {text}
+        </span>
+      )
+    },
+    {
+      title: 'Creado por',
+      dataIndex: 'createdBy',
+      key: 'createdBy',
+      width: 150,
+      render: (text: string) => <span style={{ color: '#3F3F3F', fontSize: 13 }}>{text || 'Sistema'}</span>
+    },
+    {
+      title: 'Fecha de creación',
+      dataIndex: 'createdAt',
+      key: 'createdAt',
+      width: 150,
+      sorter: (a: any, b: any) => new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime(),
+      render: (date: string) => (
+        <span style={{ color: '#8c8c8c', fontSize: 13 }}>
+          {date ? new Date(date).toLocaleDateString() : '--'}
+        </span>
+      )
     },
     {
       title: (
