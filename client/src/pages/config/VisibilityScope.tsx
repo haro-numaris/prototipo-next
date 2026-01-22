@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Typography, Button, Table, Tag, Space, Avatar, Dropdown, message, Modal, Input } from 'antd';
+import { Typography, Button, Table, Tag, Space, Avatar, Dropdown, message, Modal, Input, Tabs } from 'antd';
 import { PlusOutlined, CheckCircleOutlined, StopOutlined, MoreOutlined, CopyOutlined, DeleteOutlined, SearchOutlined, SettingOutlined, PauseCircleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
@@ -12,11 +12,19 @@ const VisibilityScope: React.FC = () => {
   const navigate = useNavigate();
   const { scopes, addScope, deleteScope, updateScope } = useScopesStore();
   const [searchText, setSearchText] = useState('');
+  const [activeTab, setActiveTab] = useState<'active' | 'inactive'>('active');
 
-  const filteredScopes = scopes.filter(scope => 
-    scope.name.toLowerCase().includes(searchText.toLowerCase()) ||
-    scope.description.toLowerCase().includes(searchText.toLowerCase())
-  );
+  const filteredScopes = scopes.filter(scope => {
+    const matchSearch = scope.name.toLowerCase().includes(searchText.toLowerCase()) ||
+      scope.description.toLowerCase().includes(searchText.toLowerCase());
+    const matchStatus = activeTab === 'active' 
+      ? scope.status !== 'inactive' 
+      : scope.status === 'inactive';
+    return matchSearch && matchStatus;
+  });
+
+  const activeCount = scopes.filter(s => s.status !== 'inactive').length;
+  const inactiveCount = scopes.filter(s => s.status === 'inactive').length;
 
   const handleDuplicate = (record: any) => {
     addScope({
@@ -66,22 +74,6 @@ const VisibilityScope: React.FC = () => {
       dataIndex: 'description',
       key: 'description',
       render: (text: string) => <Text type="secondary" style={{ fontSize: 13 }}>{text}</Text>
-    },
-    {
-      title: 'Estado',
-      key: 'status',
-      width: 120,
-      render: (_: any, record: any) => {
-        const isActive = record.status !== 'inactive';
-        return (
-          <Tag 
-            icon={isActive ? <CheckCircleOutlined /> : <PauseCircleOutlined />} 
-            color={isActive ? 'success' : 'default'}
-          >
-            {isActive ? 'Activa' : 'Inactiva'}
-          </Tag>
-        );
-      }
     },
     {
       title: (
@@ -156,6 +148,15 @@ const VisibilityScope: React.FC = () => {
       </div>
       
       <div style={{ padding: '0 24px 24px 24px' }}>
+        <Tabs
+          activeKey={activeTab}
+          onChange={(key) => setActiveTab(key as 'active' | 'inactive')}
+          items={[
+            { key: 'active', label: `Activas` },
+            { key: 'inactive', label: `Inactivas` },
+          ]}
+          style={{ marginBottom: 16 }}
+        />
         <ModulePanel padding={0}>
           <Table 
             className="module-table"
