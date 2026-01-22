@@ -777,9 +777,10 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                             value={visibilityText}
                                             style={{ width: '100%' }}
                                             size="large"
-                                            disabled
                                         >
                                             <Option value={visibilityText}>{visibilityText}</Option>
+                                            <Option value="tags">Limitar por etiquetas</Option>
+                                            <Option value="records">Limitar a registros específicos</Option>
                                         </Select>
                                     </Col>
                                 </Row>
