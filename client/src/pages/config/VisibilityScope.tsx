@@ -162,23 +162,27 @@ const VisibilityScope: React.FC = () => {
             columns={columns}
             dataSource={filteredScopes}
             rowKey="id"
-            pagination={{
-              pageSize: 10,
-              showSizeChanger: false,
-              showTotal: (total, range) => `${range[0]} - ${range[1]} Reglas`,
-              position: ['bottomCenter'],
-              itemRender: (current, type, originalElement) => {
-                if (type === 'prev') {
-                  return <Button type="text" icon={<span style={{ fontSize: 12 }}>{'<'}</span>} style={{ border: '1px solid #d9d9d9', borderRadius: 6, minWidth: 32, height: 32 }} />;
-                }
-                if (type === 'next') {
-                  return <Button type="text" icon={<span style={{ fontSize: 12 }}>{'>'}</span>} style={{ border: '1px solid #d9d9d9', borderRadius: 6, minWidth: 32, height: 32 }} />;
-                }
-                return null;
-              }
-            }}
+            pagination={false}
           />
         </ModulePanel>
+        
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8, marginTop: 16 }}>
+          <Text type="secondary" style={{ fontSize: 14 }}>
+            1 - {filteredScopes.length} Reglas
+          </Text>
+          <Button 
+            type="text" 
+            style={{ border: '1px solid #d9d9d9', borderRadius: 6, minWidth: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+          >
+            <span style={{ fontSize: 12, color: '#8c8c8c' }}>{'<'}</span>
+          </Button>
+          <Button 
+            type="text" 
+            style={{ border: '1px solid #d9d9d9', borderRadius: 6, minWidth: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+          >
+            <span style={{ fontSize: 12, color: '#8c8c8c' }}>{'>'}</span>
+          </Button>
+        </div>
       </div>
     </div>
   );
