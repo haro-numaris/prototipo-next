@@ -692,7 +692,15 @@ const isOwner = profile?.id === 'sys-owner';
                                   <Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text>
                               </Col>
                               <Col span={6}>
-                                  <Text type="secondary" style={{ fontSize: 12 }}>Acceso de perfil</Text>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                      <Tooltip 
+                                          title="El Acceso de perfil determina los módulos que el usuario tiene permiso de ver. Al cambiar de perfil, se conservará la visibilidad de registros previamente seleccionada."
+                                          placement="top"
+                                      >
+                                          <InfoCircleOutlined style={{ fontSize: 12, color: '#8c8c8c', cursor: 'pointer' }} />
+                                      </Tooltip>
+                                      <Text type="secondary" style={{ fontSize: 12 }}>Acceso de perfil</Text>
+                                  </div>
                               </Col>
                               <Col span={12}>
                                   <Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text>
