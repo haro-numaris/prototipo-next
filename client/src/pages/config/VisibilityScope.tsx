@@ -71,7 +71,7 @@ const VisibilityScope: React.FC = () => {
     {
       title: 'Nombre',
       key: 'name',
-      width: 200,
+      width: '22%',
       sorter: (a: any, b: any) => a.name.localeCompare(b.name),
       render: (_: any, record: any) => (
         <a onClick={() => navigate(`/usuarios/alcance/${record.id}`)} style={{ fontWeight: 500, color: '#1867FF' }}>

@@ -131,7 +131,7 @@ const ProfilesList: React.FC = () => {
       title: 'Nombre',
       dataIndex: 'name',
       key: 'name',
-      width: 150,
+      width: '22%',
       sorter: (a: ProfileData, b: ProfileData) => a.name.localeCompare(b.name),
       render: (text: string, record: ProfileData) => (
         <a 
