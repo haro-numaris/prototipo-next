@@ -25,7 +25,7 @@ export const useScopesStore = create<ScopesStore>((set) => ({
   scopes: INITIAL_DATA.scopes.map(s => ({
     ...s,
     createdAt: '2023-11-15T10:00:00Z',
-    createdBy: 'Admin Sistema',
+    createdBy: 'Ana López',
     status: 'active' as const
   })),
   addScope: (scopeData) => set((state) => ({
@@ -33,7 +33,7 @@ export const useScopesStore = create<ScopesStore>((set) => ({
       ...scopeData,
       id: String(Date.now()),
       createdAt: new Date().toISOString(),
-      createdBy: 'Admin Sistema',
+      createdBy: 'Ana López',
       status: 'active' as const
     }]
   })),
