@@ -189,7 +189,7 @@ const ScopeDetail: React.FC = () => {
                              return (
                                <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, overflow: 'hidden', marginTop: 8 }}>
                                  <div style={{ background: '#fafafa', padding: '12px 16px', borderBottom: '1px solid #f0f0f0' }}>
-                                   {flow === 'C' ? (
+                                   {(flow === 'B' || flow === 'C') ? (
                                      <Row gutter={[8, 8]}>
                                        <Col span={5}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></Col>
                                        <Col span={6}><Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text></Col>
@@ -210,7 +210,7 @@ const ScopeDetail: React.FC = () => {
                                    const hasRestriction = moduleRecords.length > 0 || moduleEtiquetas.length > 0;
                                    const visibilityMode = hasRestriction ? 'Solo mostrar seleccionados' : 'Todos';
                                    
-                                   if (flow === 'C') {
+                                   if (flow === 'B' || flow === 'C') {
                                      return (
                                        <div 
                                          key={mod.key} 
