@@ -91,9 +91,10 @@ const ColumnCustomizerContent: React.FC<ColumnCustomizerContentProps> = ({
               {col.title}
             </span>
             <span style={{ 
-              color: col.visible ? '#3F3F3F' : '#bfbfbf',
+              color: col.pinned ? '#D9D9D9' : (col.visible ? '#3F3F3F' : '#bfbfbf'),
               display: 'flex',
-              alignItems: 'center'
+              alignItems: 'center',
+              cursor: col.pinned ? 'not-allowed' : 'pointer'
             }}>
               {col.visible ? (
                 <EyeFilled style={{ fontSize: 14 }} />
