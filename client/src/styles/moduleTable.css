@@ -240,6 +240,7 @@
 /* Empty state styling */
 .module-table .ant-table-placeholder .ant-table-cell {
   border-bottom: none !important;
+  padding: 0 !important;
 }
 
 .module-table .ant-empty {
