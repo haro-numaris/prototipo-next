@@ -64,6 +64,7 @@ export function ABTestToggle() {
           bottom: 20,
           left: 20,
           zIndex: 1000,
+          display: 'none', // Hidden temporarily - do not remove
         }}
         data-testid="ab-test-toggle"
       >
