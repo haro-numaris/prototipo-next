@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { 
-  Table, Input, Select, Tag, Button, Space, Avatar, Badge, Pagination, Dropdown, message, Tooltip, Typography, Spin, Modal
+  Table, Input, Select, Tag, Button, Space, Avatar, Badge, Pagination, Dropdown, message, Tooltip, Typography, Spin, Modal, Tabs
 } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { 
@@ -51,6 +51,7 @@ const UsersList: React.FC = () => {
   const [profileFilter, setProfileFilter] = useState<string>('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
+  const [activeTab, setActiveTab] = useState<string>('active');
 
   // Fetch users
   const { data: users = [], isLoading, error } = useQuery<User[]>({
@@ -401,12 +402,28 @@ const UsersList: React.FC = () => {
       </div>
       
       <div style={{ padding: '0 24px 24px 24px' }}>
+        <Tabs
+          activeKey={activeTab}
+          onChange={(key) => {
+            setActiveTab(key);
+            setCurrentPage(1);
+          }}
+          items={[
+            { key: 'active', label: 'Usuarios activos' },
+            { key: 'invitations', label: 'Invitaciones' }
+          ]}
+          style={{ marginBottom: 16 }}
+        />
+        
         <ModulePanel padding={0}>
           <Spin spinning={isLoading}>
             <Table 
               className="module-table"
               columns={columns} 
-              dataSource={paginatedUsers} 
+              dataSource={activeTab === 'active' 
+                ? paginatedUsers.filter(u => u.status !== 'pending')
+                : paginatedUsers.filter(u => u.status === 'pending')
+              } 
               rowKey="id"
               pagination={false}
               onRow={(record) => ({
@@ -420,9 +437,12 @@ const UsersList: React.FC = () => {
           <CustomPagination
             current={currentPage}
             pageSize={pageSize}
-            total={filteredUsers.length}
+            total={activeTab === 'active' 
+              ? filteredUsers.filter(u => u.status !== 'pending').length
+              : filteredUsers.filter(u => u.status === 'pending').length
+            }
             onChange={(page) => setCurrentPage(page)}
-            itemName="Usuarios"
+            itemName={activeTab === 'active' ? 'Usuarios' : 'Invitaciones'}
           />
         </div>
       </div>
