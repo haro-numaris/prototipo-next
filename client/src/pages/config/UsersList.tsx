@@ -392,7 +392,7 @@ const UsersList: React.FC = () => {
             { key: 'inactive', label: 'Inactivos' },
             { key: 'invitations', label: 'Invitados' }
           ]}
-          style={{ marginBottom: 16, marginTop: -8 }}
+          style={{ marginBottom: 0, marginTop: -8 }}
         />
         
         <ModulePanel padding={0}>

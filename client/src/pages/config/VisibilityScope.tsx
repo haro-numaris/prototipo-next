@@ -155,7 +155,7 @@ const VisibilityScope: React.FC = () => {
             { key: 'active', label: `Activas` },
             { key: 'inactive', label: `Inactivas` },
           ]}
-          style={{ marginBottom: 16 }}
+          style={{ marginBottom: 0, marginTop: -8 }}
         />
         <ModulePanel padding={0}>
           <Table 
