@@ -432,8 +432,8 @@ const UserDetail: React.FC = () => {
                 }
               });
             } else {
-              updateUserMutation.mutate({ status: 'active' });
-              message.success('Usuario activado');
+              // Navigate to edit form to confirm profile and access control before reactivating
+              navigate(`/usuarios/${user.id}/edit?reactivate=true`);
             }
           }
         },

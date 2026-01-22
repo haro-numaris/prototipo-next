@@ -6,7 +6,7 @@ import {
 import { 
   MailOutlined
 } from '@ant-design/icons';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
 import { INITIAL_DATA } from '../../lib/mockData';
@@ -26,6 +26,8 @@ const { Text } = Typography;
 const UserEdit: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const isReactivation = searchParams.get('reactivate') === 'true';
   const queryClient = useQueryClient();
   const { flow } = useABTest();
   
@@ -149,14 +151,21 @@ const UserEdit: React.FC = () => {
     }
 
     try {
-      await updateUserMutation.mutateAsync({
+      const updates: any = {
         profileId: selectedProfile,
         visibilityScope: accessConfig.enabled ? 'restricted' : 'full',
         tags: mappedTags,
         moduleAccessConfig: accessConfig.modules
-      });
+      };
 
-      message.success('Usuario actualizado correctamente');
+      // If reactivating, also set status to active
+      if (isReactivation) {
+        updates.status = 'active';
+      }
+
+      await updateUserMutation.mutateAsync(updates);
+
+      message.success(isReactivation ? 'Usuario reactivado correctamente' : 'Usuario actualizado correctamente');
       navigate(`/usuarios/${id}`);
     } catch (error: any) {
       message.error(error.message || 'Error al actualizar usuario');
@@ -175,10 +184,10 @@ const UserEdit: React.FC = () => {
 
   return (
     <ModuleFormPage
-      title="Editar Usuario"
+      title={isReactivation ? "Reactivar Usuario" : "Editar Usuario"}
       onCancel={() => navigate(`/usuarios/${id}`)}
       onSave={handleSubmit}
-      saveLabel="Guardar Cambios"
+      saveLabel={isReactivation ? "Reactivar Usuario" : "Guardar Cambios"}
       noContainer
     >
       <Form layout="vertical">
