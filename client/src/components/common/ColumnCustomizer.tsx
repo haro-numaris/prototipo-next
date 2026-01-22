@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Popover, Button } from 'antd';
-import { EyeOutlined, EyeInvisibleOutlined, HolderOutlined, PushpinFilled } from '@ant-design/icons';
+import { EyeFilled, EyeInvisibleFilled, HolderOutlined, PushpinFilled } from '@ant-design/icons';
 
 export interface ColumnConfig {
   key: string;
@@ -96,9 +96,9 @@ const ColumnCustomizerContent: React.FC<ColumnCustomizerContentProps> = ({
               alignItems: 'center'
             }}>
               {col.visible ? (
-                <EyeOutlined style={{ fontSize: 14 }} />
+                <EyeFilled style={{ fontSize: 14 }} />
               ) : (
-                <EyeInvisibleOutlined style={{ fontSize: 14 }} />
+                <EyeInvisibleFilled style={{ fontSize: 14 }} />
               )}
             </span>
           </div>
