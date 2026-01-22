@@ -21,6 +21,7 @@ import {
   ConfigCard, ConfigSection, FormLabel, ConfigRow, ConfigCol 
 } from '../../components/common/ConfigComponents';
 import { AccessControlForm, AccessControlFormState } from '../../components/config/AccessControlForm';
+import { useABTest } from '../../lib/abTestContext';
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -29,6 +30,7 @@ const { Option } = Select;
 const UserInvite: React.FC = () => {
   const navigate = useNavigate();
   const [form] = Form.useForm();
+  const { flow } = useABTest();
   
   const profiles = useProfileStore((state) => state.profiles);
   const { addUser } = useUsersStore();
@@ -237,7 +239,8 @@ const UserInvite: React.FC = () => {
           />
         </ConfigCard>
 
-        {/* 4. Restricciones */}
+        {/* 4. Restricciones - Hidden in Flow B */}
+        {flow === 'A' && (
         <ConfigCard 
           bodyStyle={{ paddingTop: 24, paddingBottom: 24 }}
         >
@@ -248,6 +251,7 @@ const UserInvite: React.FC = () => {
             showRestrictions={true}
           />
         </ConfigCard>
+        )}
       </Form>
       <Modal
         title={`Detalle de perfil ${selectedProfileDetail?.name || ''}`}

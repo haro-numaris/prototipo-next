@@ -14,6 +14,7 @@ import { ModulePageHeader } from '../../components/common/ModuleComponents';
 import { usersAPI, profilesAPI } from '../../lib/api';
 import { AccessControlForm, AccessControlFormState } from '../../components/config/AccessControlForm';
 import { ProfilePermissionsLayout, generateDefaultPermissions } from '../../components/config/ProfilePermissions';
+import { useABTest } from '../../lib/abTestContext';
 
 const { Title, Text } = Typography;
 
@@ -22,6 +23,7 @@ const UserDetail: React.FC = () => {
   const { id } = useParams();
   const queryClient = useQueryClient();
   const { currentUser } = useAuth();
+  const { flow } = useABTest();
   
   // Fetch user from API
   const { data: user, isLoading, error } = useQuery({
@@ -335,7 +337,7 @@ const UserDetail: React.FC = () => {
   const deniedTagsList: {id: string, name: string}[] = [];
   
   if (user.visibilityScope === 'restricted') {
-      user.tags.forEach(tagName => {
+      user.tags.forEach((tagName: string) => {
         const scope = INITIAL_DATA.scopes.find(s => s.name === tagName);
         const tag = { id: tagName, name: tagName };
         if (scope?.strategy === 'exclusion') {
@@ -469,7 +471,15 @@ const isOwner = profile?.id === 'sys-owner';
      }
 
      setRestrictionsConfig({
-         ...getInitialAccessState(),
+         enabled: true,
+         mode: 'custom',
+         selectedRuleIds: [],
+         selectedRestrictionRuleIds: [],
+         limitType: 'allow',
+         modules: [],
+         saveAsRule: false,
+         newRuleName: '',
+         newRuleDescription: '',
          customRestrictions: existingRestrictions
      });
      setIsRestrictionsModalOpen(true);
@@ -495,9 +505,10 @@ const isOwner = profile?.id === 'sys-owner';
                 id: `mock-scope-${Date.now()}-${tag}`,
                 name: tag,
                 description: 'Auto-generated restriction',
-                type: 'limit',
                 strategy: 'exclusion',
-                tags: [tag]
+                tags: [tag],
+                modules: [],
+                color: '#ff4d4f'
             });
         }
     });
@@ -677,7 +688,7 @@ const isOwner = profile?.id === 'sys-owner';
                               const hasDeniedTags = deniedTagsList.length > 0;
                               
                               // Get module-specific access config
-                              const moduleConfig = user.moduleAccessConfig?.find(m => m.moduleKey === moduleDef.key);
+                              const moduleConfig = user.moduleAccessConfig?.find((m: { moduleKey: string }) => m.moduleKey === moduleDef.key);
                               const hasModuleTags = moduleConfig?.tags && moduleConfig.tags.length > 0;
                               const hasModuleRecords = moduleConfig?.records && moduleConfig.records.length > 0;
                               
@@ -792,6 +803,8 @@ const isOwner = profile?.id === 'sys-owner';
               </div>
             </Card>
           </Col>
+          {/* Restrictions section - Hidden in Flow B */}
+          {flow === 'A' && (
           <Col span={24}>
             <Card 
               title="Restricciones"
@@ -889,6 +902,7 @@ const isOwner = profile?.id === 'sys-owner';
               </div>
             </Card>
           </Col>
+          )}
         </Row>
       </div>
 
