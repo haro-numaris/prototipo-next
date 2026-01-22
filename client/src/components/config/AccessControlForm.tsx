@@ -495,16 +495,16 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                 <div style={{ padding: '16px 16px 12px 16px' }}>
                     <Row gutter={[16, 16]}>
                         <Col span={4}>
-                            <Text type="secondary" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>Módulo</Text>
+                            <Text type="secondary" style={{ fontSize: 14, whiteSpace: 'nowrap' }}>Módulo</Text>
                         </Col>
                         <Col span={6}>
-                            <Text type="secondary" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>Acceso de visibilidad</Text>
+                            <Text type="secondary" style={{ fontSize: 14, whiteSpace: 'nowrap' }}>Acceso de visibilidad</Text>
                         </Col>
                         <Col span={7}>
-                            <Text type="secondary" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>Limitar por etiquetas</Text>
+                            <Text type="secondary" style={{ fontSize: 14, whiteSpace: 'nowrap' }}>Limitar por etiquetas</Text>
                         </Col>
                         <Col span={7}>
-                            <Text type="secondary" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>Limitar a registros específicos</Text>
+                            <Text type="secondary" style={{ fontSize: 14, whiteSpace: 'nowrap' }}>Limitar a registros específicos</Text>
                         </Col>
                     </Row>
                 </div>
@@ -702,16 +702,16 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
             <div style={{ padding: '12px 16px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
                 <Row gutter={[8, 8]}>
                     <Col span={4}>
-                        <Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text>
+                        <Text type="secondary" style={{ fontSize: 14 }}>Módulo</Text>
                     </Col>
                     <Col span={6}>
-                        <Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text>
+                        <Text type="secondary" style={{ fontSize: 14 }}>Acceso de visibilidad</Text>
                     </Col>
                     <Col span={7}>
-                        <Text type="secondary" style={{ fontSize: 12 }}>Limitar por etiquetas</Text>
+                        <Text type="secondary" style={{ fontSize: 14 }}>Limitar por etiquetas</Text>
                     </Col>
                     <Col span={7}>
-                        <Text type="secondary" style={{ fontSize: 12 }}>Limitar a registros específicos</Text>
+                        <Text type="secondary" style={{ fontSize: 14 }}>Limitar a registros específicos</Text>
                     </Col>
                 </Row>
             </div>
@@ -817,10 +817,10 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
            <div style={{ padding: '12px 16px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
                <Row gutter={[16, 16]}>
                    <Col span={12}>
-                       <Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text>
+                       <Text type="secondary" style={{ fontSize: 14 }}>Módulo</Text>
                    </Col>
                    <Col span={12}>
-                       <Text type="secondary" style={{ fontSize: 12 }}>Acceso</Text>
+                       <Text type="secondary" style={{ fontSize: 14 }}>Acceso</Text>
                    </Col>
                </Row>
            </div>
@@ -1029,13 +1029,13 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                 <div style={{ padding: '16px 16px 12px 16px' }}>
                     <Row gutter={[16, 16]}>
                         <Col span={8}>
-                            <Text type="secondary" style={{ fontSize: 12 }}>Módulo al que aplica el límite</Text>
+                            <Text type="secondary" style={{ fontSize: 14 }}>Módulo al que aplica el límite</Text>
                         </Col>
                         <Col span={7}>
-                            <Text type="secondary" style={{ fontSize: 12 }}>Limitar por etiquetas</Text>
+                            <Text type="secondary" style={{ fontSize: 14 }}>Limitar por etiquetas</Text>
                         </Col>
                         <Col span={7}>
-                            <Text type="secondary" style={{ fontSize: 12 }}>Limitar a registros específicos</Text>
+                            <Text type="secondary" style={{ fontSize: 14 }}>Limitar a registros específicos</Text>
                         </Col>
                         <Col span={2}></Col>
                     </Row>
