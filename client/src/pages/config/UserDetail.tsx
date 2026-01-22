@@ -54,10 +54,38 @@ const UserDetail: React.FC = () => {
     }
   });
 
-  const profile = user ? INITIAL_DATA.profiles.find(p => p.id === user.profileId) : null;
+  // State for Change Profile Modal
+  const [isChangeProfileModalOpen, setIsChangeProfileModalOpen] = useState(false);
+  const [selectedNewProfileId, setSelectedNewProfileId] = useState<string>('');
+  const activeProfiles = INITIAL_DATA.profiles.filter(p => p.status === 'active' && p.id !== 'sys-owner');
+
+  // State for Profile Detail Modal
+  const [isProfileDetailModalOpen, setIsProfileDetailModalOpen] = useState(false);
+  const [selectedProfileDetail, setSelectedProfileDetail] = useState<any>(null);
+
+  // Early return for loading
+  if (isLoading) {
+    return (
+      <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+        <Spin size="large" />
+      </div>
+    );
+  }
+
+  // Early return for error or no user
+  if (error || !user) {
+    return (
+      <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+        <Text type="danger">Error al cargar usuario</Text>
+        <Button onClick={() => navigate('/usuarios')} style={{ marginTop: 16 }}>Volver</Button>
+      </div>
+    );
+  }
+
+  const profile = INITIAL_DATA.profiles.find(p => p.id === user.profileId);
   
   // Calculate permissions for display in table
-  const profilePermissions = useMemo(() => {
+  const profilePermissions = (() => {
     if (!profile) return {};
     
     if (Array.isArray(profile.permissions) || !profile.permissions || Object.keys(profile.permissions).length === 0) {
@@ -78,17 +106,8 @@ const UserDetail: React.FC = () => {
         return generateDefaultPermissions('empty'); // Fallback
     }
     return profile.permissions;
-  }, [profile]);
+  })();
 
-  // State for Change Profile Modal
-  const [isChangeProfileModalOpen, setIsChangeProfileModalOpen] = useState(false);
-  const [selectedNewProfileId, setSelectedNewProfileId] = useState<string>('');
-  const activeProfiles = INITIAL_DATA.profiles.filter(p => p.status === 'active' && p.id !== 'sys-owner');
-
-  // State for Profile Detail Modal
-  const [isProfileDetailModalOpen, setIsProfileDetailModalOpen] = useState(false);
-  const [selectedProfileDetail, setSelectedProfileDetail] = useState<any>(null);
-  
   // Update selectedNewProfileId when user changes or modal opens
   React.useEffect(() => {
     if (user) {
@@ -476,23 +495,6 @@ const UserDetail: React.FC = () => {
     message.success('Restricciones actualizadas');
     setIsRestrictionsModalOpen(false);
   };
-
-  if (isLoading) {
-    return (
-      <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
-        <Spin size="large" />
-      </div>
-    );
-  }
-
-  if (error || !user) {
-    return (
-      <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
-        <Text type="danger">Error al cargar usuario</Text>
-        <Button onClick={() => navigate('/usuarios')} style={{ marginTop: 16 }}>Volver</Button>
-      </div>
-    );
-  }
 
   return (
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
