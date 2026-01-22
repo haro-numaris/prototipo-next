@@ -236,3 +236,24 @@
   border-radius: 12px !important;
   border-color: #d9d9d9 !important;
 }
+
+/* Empty state full height */
+.module-table .ant-table-placeholder {
+  height: calc(100vh - 380px) !important;
+  min-height: 300px !important;
+}
+
+.module-table .ant-table-placeholder .ant-table-cell {
+  height: 100% !important;
+  vertical-align: middle !important;
+}
+
+.module-table .ant-empty {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 48px 0 !important;
+}
