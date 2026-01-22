@@ -823,9 +823,9 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                   size="large"
                   placeholder="Seleccionar regla..."
                   style={{ width: '100%' }}
-                  value={state.selectedRuleId}
-                  onChange={(val) => updateState({ selectedRuleId: val })}
-                  options={INITIAL_DATA.accessRules.map(r => ({ label: r.name, value: r.id }))}
+                  value={state.selectedRuleIds[0] || undefined}
+                  onChange={(val) => updateState({ selectedRuleIds: val ? [val] : [] })}
+                  options={INITIAL_DATA.scopes.map(r => ({ label: r.name, value: r.id }))}
                 />
               </Col>
             )}
