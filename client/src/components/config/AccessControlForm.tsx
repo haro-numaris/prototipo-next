@@ -594,8 +594,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
             </div>
         </div>
 
-        {/* 6. Guardar como regla de acceso - Only show in custom mode, hidden in Flow B */}
-        {flow === 'A' && state.mode === 'custom' && (
+        {/* 6. Guardar como regla de acceso - Only show in custom mode */}
+        {state.mode === 'custom' && (
          <div style={{ marginTop: 16 }}>
             <Checkbox 
                 checked={state.saveAsRule} 
@@ -736,8 +736,49 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
        {shouldShowMainControl && (
        <div style={{ marginBottom: state.enabled ? 24 : 0 }}>
           {flow === 'B' ? (
-            /* Flow B: No rules section, just show the module table directly */
-            null
+            <Row gutter={16} align="top">
+              <Col span={12}>
+                <div style={{ marginBottom: 8 }}>
+                  <Text type="secondary" style={{ fontSize: 14 }}>Visibilidad de registros</Text>
+                </div>
+                <Select
+                  size="large"
+                  value={state.mode}
+                  onChange={(val) => {
+                    if (val === 'custom') {
+                      updateState({ enabled: true, mode: 'custom' });
+                    } else if (val === 'rules') {
+                      updateState({ enabled: true, mode: 'rules' });
+                    }
+                  }}
+                  style={{ width: '100%' }}
+                >
+                  <Option value="custom">Personalizado</Option>
+                  <Option value="rules">Limitado con regla de acceso</Option>
+                </Select>
+              </Col>
+              {state.mode === 'rules' && (
+                <Col span={12}>
+                  <div style={{ marginBottom: 8 }}>
+                    <Text type="secondary" style={{ fontSize: 14 }}>Seleccionar regla de acceso</Text>
+                  </div>
+                  <Select
+                    placeholder="Seleccionar regla de acceso"
+                    style={{ width: '100%' }}
+                    size="large"
+                    value={state.selectedRuleIds[0]}
+                    onChange={val => updateState({ selectedRuleIds: val ? [val] : [] })}
+                    allowClear
+                  >
+                    {INITIAL_DATA.scopes.filter(s => s.strategy === 'inclusion').map(scope => (
+                      <Option key={scope.id} value={scope.id}>
+                        {scope.name}
+                      </Option>
+                    ))}
+                  </Select>
+                </Col>
+              )}
+            </Row>
           ) : (
             <>
               <div style={{ marginBottom: 8 }}>
