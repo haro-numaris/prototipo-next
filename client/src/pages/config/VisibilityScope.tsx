@@ -63,6 +63,7 @@ const VisibilityScope: React.FC = () => {
     {
       title: 'Nombre',
       key: 'name',
+      width: 200,
       sorter: (a: any, b: any) => a.name.localeCompare(b.name),
       render: (_: any, record: any) => (
         <a onClick={() => navigate(`/usuarios/alcance/${record.id}`)} style={{ fontWeight: 500, color: '#1867FF' }}>
@@ -99,7 +100,7 @@ const VisibilityScope: React.FC = () => {
       title: 'Fecha de creación',
       dataIndex: 'createdAt',
       key: 'createdAt',
-      width: 150,
+      width: 170,
       sorter: (a: any, b: any) => new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime(),
       render: (date: string) => (
         <span style={{ color: '#8c8c8c', fontSize: 13 }}>
