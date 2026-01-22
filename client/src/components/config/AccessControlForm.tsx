@@ -175,19 +175,25 @@ const TagSelector: React.FC<{
         placement="bottomLeft"
         overlayInnerStyle={{ padding: 0 }}
     >
-        <div style={{ 
-            border: '1px solid #d9d9d9', 
-            borderRadius: 6, 
-            padding: '4px 11px', 
-            minHeight: 40,
-            cursor: disabled ? 'not-allowed' : 'pointer',
-            background: disabled ? '#f5f5f5' : '#fff',
-            display: 'flex',
-            flexWrap: 'nowrap',
-            gap: 4,
-            alignItems: 'center',
-            overflow: 'hidden'
-        }}>
+        <div 
+            style={{ 
+                border: open ? '1px solid #1867FF' : '1px solid #d9d9d9', 
+                borderRadius: 6, 
+                padding: '4px 11px', 
+                minHeight: 40,
+                cursor: disabled ? 'not-allowed' : 'pointer',
+                background: disabled ? '#f5f5f5' : '#fff',
+                display: 'flex',
+                flexWrap: 'nowrap',
+                gap: 4,
+                alignItems: 'center',
+                overflow: 'hidden',
+                boxShadow: open ? '0 0 0 2px rgba(24, 103, 255, 0.2)' : 'none',
+                transition: 'border-color 0.2s, box-shadow 0.2s'
+            }}
+            onMouseEnter={(e) => { if (!disabled && !open) e.currentTarget.style.borderColor = '#1867FF'; }}
+            onMouseLeave={(e) => { if (!disabled && !open) e.currentTarget.style.borderColor = '#d9d9d9'; }}
+        >
             {value.length === 0 && (
                 <span style={{ 
                     color: '#bfbfbf', 
