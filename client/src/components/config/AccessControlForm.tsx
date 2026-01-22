@@ -695,6 +695,103 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
     const selectedLimitRuleId = state.selectedRuleIds[0];
     const selectedLimitScope = INITIAL_DATA.scopes.find(s => s.id === selectedLimitRuleId);
     
+    // For Flow C, show expanded table with profile access and visibility columns
+    if (flow === 'C') {
+      return (
+        <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
+            {/* Header */}
+            <div style={{ padding: '12px 16px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
+                <Row gutter={[16, 16]}>
+                    <Col span={6}>
+                        <Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text>
+                    </Col>
+                    <Col span={6}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                            <InfoCircleOutlined style={{ fontSize: 12, color: '#8c8c8c' }} />
+                            <Text type="secondary" style={{ fontSize: 12 }}>Acceso de perfil</Text>
+                        </div>
+                    </Col>
+                    <Col span={12}>
+                        <Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text>
+                    </Col>
+                </Row>
+            </div>
+            
+            {/* Body */}
+            <div style={{ background: '#fff' }}>
+                {MODULES.map((moduleDef, index) => {
+                    // Check profile access (simulated - first 5 modules are allowed, last 2 denied for demo)
+                    const isAllowed = index < 5;
+                    
+                    // Determine visibility access text
+                    let visibilityText = getModuleAccessText(moduleDef.key, 0, 0);
+                    
+                    if (selectedLimitScope) {
+                        // @ts-ignore
+                        const moduleConfig = selectedLimitScope.modules?.find((m: any) => m.moduleKey === moduleDef.key);
+                        if (moduleConfig?.tags?.length > 0) {
+                            visibilityText = `Limitado: ${moduleConfig.tags.join(', ')}`;
+                        }
+                    }
+
+                    return (
+                        <React.Fragment key={moduleDef.key}>
+                            {index > 0 && <Divider style={{ margin: 0 }} />}
+                            <div style={{ padding: '16px' }}>
+                                <Row gutter={[16, 16]} align="middle">
+                                    <Col span={6}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                            <div style={{ 
+                                                width: 32, 
+                                                height: 32, 
+                                                display: 'flex', 
+                                                alignItems: 'center', 
+                                                justifyContent: 'center',
+                                                color: '#000000',
+                                                fontSize: '18px'
+                                            }}>
+                                                {getModuleIcon(moduleDef.key)}
+                                            </div>
+                                            <Text style={{ fontSize: 14, fontWeight: 500, color: '#595959' }}>
+                                                {moduleDef.label}
+                                            </Text>
+                                        </div>
+                                    </Col>
+                                    <Col span={6}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                            {isAllowed ? (
+                                                <>
+                                                    <CheckCircleOutlined style={{ color: '#52c41a', fontSize: 16 }} />
+                                                    <Text style={{ color: '#52c41a', fontSize: 13 }}>Permitido</Text>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <StopOutlined style={{ color: '#ff4d4f', fontSize: 16 }} />
+                                                    <Text style={{ color: '#ff4d4f', fontSize: 13 }}>Denegado</Text>
+                                                </>
+                                            )}
+                                        </div>
+                                    </Col>
+                                    <Col span={12}>
+                                        <Select
+                                            value={visibilityText}
+                                            style={{ width: '100%' }}
+                                            size="large"
+                                            disabled
+                                        >
+                                            <Option value={visibilityText}>{visibilityText}</Option>
+                                        </Select>
+                                    </Col>
+                                </Row>
+                            </div>
+                        </React.Fragment>
+                    );
+                })}
+            </div>
+        </div>
+      );
+    }
+    
     return (
        <div style={{ marginTop: 24, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
            {/* Header */}
