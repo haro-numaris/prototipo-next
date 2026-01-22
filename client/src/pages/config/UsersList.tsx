@@ -303,14 +303,18 @@ const UsersList: React.FC = () => {
       }
     },
     {
-      title: 'Último acceso',
-      dataIndex: 'lastAccess',
+      title: activeTab === 'invitations' ? 'Fecha de invitación' : 'Último acceso',
+      dataIndex: activeTab === 'invitations' ? 'createdAt' : 'lastAccess',
       key: 'lastAccess',
       width: '16%',
-      sorter: (a: User, b: User) => new Date(a.lastAccess).getTime() - new Date(b.lastAccess).getTime(),
+      sorter: (a: User, b: User) => {
+        const dateA = activeTab === 'invitations' ? a.createdAt : a.lastAccess;
+        const dateB = activeTab === 'invitations' ? b.createdAt : b.lastAccess;
+        return new Date(dateA).getTime() - new Date(dateB).getTime();
+      },
       render: (date: string, record: User) => (
         <span style={{ color: '#8c8c8c' }}>
-          {record.status === 'pending' ? '--' : new Date(date).toLocaleDateString()}
+          {record.status === 'pending' && activeTab !== 'invitations' ? '--' : new Date(date).toLocaleDateString()}
         </span>
       ),
     },
