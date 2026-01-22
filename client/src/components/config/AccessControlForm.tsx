@@ -722,6 +722,9 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
               </Col>
               {state.mode === 'rules' && (
                 <Col span={12}>
+                  <div style={{ marginBottom: 8 }}>
+                    <Text type="secondary" style={{ fontSize: 14 }}>Seleccionar regla de acceso</Text>
+                  </div>
                   <Select
                     placeholder="Seleccionar regla de acceso"
                     style={{ width: '100%' }}
