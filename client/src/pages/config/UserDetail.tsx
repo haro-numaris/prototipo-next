@@ -385,16 +385,7 @@ const UserDetail: React.FC = () => {
         }
       ]
     : isOwnerUser
-    ? [
-        {
-          key: 'changeProfile',
-          label: 'Cambiar perfil',
-          icon: <SwapOutlined />,
-          onClick: () => {
-            setIsChangeProfileModalOpen(true);
-          }
-        }
-      ]
+    ? []
     : [
         {
           key: 'deactivate',
@@ -542,11 +533,13 @@ const isOwner = profile?.id === 'sys-owner';
           title={user.name} 
           backAction={() => navigate('/usuarios')}
           extraAction={
-            <Space>
-              <Dropdown menu={{ items: moreItems }} placement="bottomRight" arrow>
-                <Button icon={<MoreOutlined />} className="module-icon-button" />
-              </Dropdown>
-            </Space>
+            moreItems && moreItems.length > 0 ? (
+              <Space>
+                <Dropdown menu={{ items: moreItems }} placement="bottomRight" arrow>
+                  <Button icon={<MoreOutlined />} className="module-icon-button" />
+                </Dropdown>
+              </Space>
+            ) : null
           }
         />
       </div>
