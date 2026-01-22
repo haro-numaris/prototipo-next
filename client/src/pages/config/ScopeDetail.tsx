@@ -1,6 +1,6 @@
 import React from 'react';
 import { 
-  Typography, Button, Dropdown, Tabs, Tag, Space, Avatar, Badge, message, Row, Col, MenuProps, Card, Alert, Table
+  Typography, Button, Dropdown, Tabs, Tag, Space, Avatar, Badge, message, Row, Col, MenuProps, Card, Alert, Table, Spin
 } from 'antd';
 import { 
   EditOutlined, MoreOutlined, ArrowLeftOutlined, DeleteOutlined, 
@@ -9,19 +9,12 @@ import {
   BarChartOutlined, AlertOutlined, UserOutlined, SettingOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { usersAPI, profilesAPI } from '../../lib/api';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
 import { ConfigCard, ConfigSection, ConfigRow, ConfigCol, FormLabel } from '../../components/common/ConfigComponents';
 
 const { Title, Text, Paragraph } = Typography;
-
-// Mock users with assigned access rules
-const MOCK_USERS_WITH_RULES = [
-  { id: '1', name: 'Juan Pérez', email: 'juan@empresa.com', avatar: 'https://i.pravatar.cc/150?img=1', profile: 'Operador', ruleId: '2' },
-  { id: '4', name: 'María García', email: 'maria@empresa.com', avatar: 'https://i.pravatar.cc/150?img=5', profile: 'Operador', ruleId: '2' },
-  { id: '5', name: 'Roberto Sánchez', email: 'roberto@empresa.com', avatar: 'https://i.pravatar.cc/150?img=8', profile: 'Configurador', ruleId: '3' },
-  { id: '6', name: 'Laura Martínez', email: 'laura@empresa.com', avatar: 'https://i.pravatar.cc/150?img=9', profile: 'Operador', ruleId: '3' },
-  { id: '7', name: 'Carlos López', email: 'carlos.lopez@empresa.com', avatar: 'https://i.pravatar.cc/150?img=12', profile: 'Operador', ruleId: '4' },
-];
 
 // Mock data (same as VisibilityScope.tsx)
 interface TagWithModule {
@@ -80,6 +73,27 @@ const ScopeDetail: React.FC = () => {
   
   // Find scope mock
   const scope = MOCK_SCOPES.find(s => s.id === id) || MOCK_SCOPES[0];
+
+  // Fetch users from API
+  const { data: allUsers = [], isLoading: usersLoading } = useQuery({
+    queryKey: ['users'],
+    queryFn: usersAPI.list
+  });
+
+  // Fetch profiles for mapping
+  const { data: profiles = [] } = useQuery({
+    queryKey: ['profiles'],
+    queryFn: profilesAPI.list
+  });
+
+  // Filter users with restricted visibility (simulating users with access rules)
+  const usersWithRules = allUsers.filter((u: any) => u.visibilityScope === 'restricted');
+
+  // Get profile name helper
+  const getProfileName = (profileId: string) => {
+    const profile = profiles.find((p: any) => p.id === profileId);
+    return profile?.name || profileId;
+  };
 
   const moreItems: MenuProps['items'] = [
     { key: 'duplicate', label: 'Duplicar control' },
@@ -221,69 +235,63 @@ const ScopeDetail: React.FC = () => {
             },
             {
               key: 'users',
-              label: `Usuarios Alcanzados (${MOCK_USERS_WITH_RULES.filter(u => u.ruleId === scope.id).length})`,
+              label: `Usuarios Alcanzados (${usersWithRules.length})`,
               children: (
                 <div style={{ paddingTop: 16 }}>
-                  {(() => {
-                    const usersWithRule = MOCK_USERS_WITH_RULES.filter(u => u.ruleId === scope.id);
-                    
-                    if (usersWithRule.length === 0) {
-                      return (
-                        <Alert 
-                          message="No hay usuarios con esta regla de acceso asignada." 
-                          type="info" 
-                          showIcon 
-                        />
-                      );
-                    }
-                    
-                    const columns = [
-                      {
-                        title: 'Usuario',
-                        dataIndex: 'name',
-                        key: 'name',
-                        render: (_: string, record: typeof usersWithRule[0]) => (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                            <Avatar 
-                              src={record.avatar} 
-                              icon={<UserOutlined />} 
-                              size={40}
-                              style={{ flexShrink: 0 }}
-                            />
-                            <div style={{ minWidth: 0 }}>
-                              <Link 
-                                to={`/usuarios/${record.id}`} 
-                                style={{ color: '#1867FF', fontWeight: 500, display: 'block' }}
-                              >
-                                {record.name}
-                              </Link>
-                              <div style={{ fontSize: 13, color: '#8c8c8c' }}>{record.email}</div>
+                  {usersLoading ? (
+                    <div style={{ padding: 40, textAlign: 'center' }}>
+                      <Spin />
+                    </div>
+                  ) : usersWithRules.length === 0 ? (
+                    <Alert 
+                      message="No hay usuarios con esta regla de acceso asignada." 
+                      type="info" 
+                      showIcon 
+                    />
+                  ) : (
+                    <Table 
+                      dataSource={usersWithRules}
+                      columns={[
+                        {
+                          title: 'Usuario',
+                          dataIndex: 'name',
+                          key: 'name',
+                          render: (_: string, record: any) => (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                              <Avatar 
+                                src={record.avatar} 
+                                icon={<UserOutlined />} 
+                                size={40}
+                                style={{ flexShrink: 0 }}
+                              />
+                              <div style={{ minWidth: 0 }}>
+                                <Link 
+                                  to={`/usuarios/${record.id}`} 
+                                  style={{ color: '#1867FF', fontWeight: 500, display: 'block' }}
+                                >
+                                  {record.name}
+                                </Link>
+                                <div style={{ fontSize: 13, color: '#8c8c8c' }}>{record.email}</div>
+                              </div>
                             </div>
-                          </div>
-                        )
-                      },
-                      {
-                        title: 'Perfil',
-                        dataIndex: 'profile',
-                        key: 'profile',
-                        width: 150,
-                        render: (profile: string) => (
-                          <Tag color="blue" style={{ margin: 0 }}>{profile}</Tag>
-                        )
-                      }
-                    ];
-                    
-                    return (
-                      <Table 
-                        dataSource={usersWithRule}
-                        columns={columns}
-                        rowKey="id"
-                        pagination={false}
-                        className="users-table"
-                        style={{ background: '#fff', borderRadius: 8, border: '1px solid #d9d9d9' }}
-                      />
-                    );
-                  })()}
+                          )
+                        },
+                        {
+                          title: 'Perfil',
+                          dataIndex: 'profileId',
+                          key: 'profile',
+                          width: 150,
+                          render: (profileId: string) => (
+                            <Tag color="blue" style={{ margin: 0 }}>{getProfileName(profileId)}</Tag>
+                          )
+                        }
+                      ]}
+                      rowKey="id"
+                      pagination={false}
+                      className="users-table"
+                      style={{ background: '#fff', borderRadius: 8, border: '1px solid #d9d9d9' }}
+                    />
+                  )}
                 </div>
               )
             }
