@@ -595,7 +595,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                         )}
                                     </Col>
 
-                                    <Col span={6}>
+                                    <Col span={flow === 'B' ? 6 : 7}>
                                         <TagSelector
                                             value={modConfig.tags}
                                             onChange={(val) => handleUpdateModuleConfig(moduleDef.key, { tags: val })}
@@ -605,7 +605,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                         />
                                     </Col>
                                     
-                                    <Col span={7}>
+                                    <Col span={flow === 'B' ? 7 : 7}>
                                         <div 
                                             onClick={() => isInputsEnabled && openRecordModal(moduleDef.key, modConfig.records)}
                                             style={{ cursor: isInputsEnabled ? 'pointer' : 'not-allowed', opacity: isInputsEnabled ? 1 : 0.5 }}
