@@ -84,18 +84,6 @@ export function ABTestToggle() {
           <Text style={{ color: '#fff', fontSize: 13, fontWeight: 500 }}>
             {flows.find(f => f.key === flow)?.label || `Alternativa ${flow}`}
           </Text>
-          <div
-            style={{
-              background: '#1867FF',
-              color: '#fff',
-              borderRadius: 4,
-              padding: '2px 8px',
-              fontSize: 12,
-              fontWeight: 600,
-            }}
-          >
-            {flow}
-          </div>
         </Button>
       </div>
     </Popover>
