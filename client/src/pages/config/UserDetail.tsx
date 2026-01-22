@@ -392,9 +392,22 @@ const UserDetail: React.FC = () => {
           label: user.status === 'inactive' ? 'Activar usuario' : 'Desactivar usuario',
           icon: user.status === 'inactive' ? <CheckCircleOutlined /> : <PauseCircleOutlined />,
           onClick: () => {
-            const newStatus = user.status === 'inactive' ? 'active' : 'inactive';
-            updateUserMutation.mutate({ status: newStatus });
-            message.success(user.status === 'inactive' ? 'Usuario activado' : 'Usuario desactivado');
+            if (user.status === 'active') {
+              Modal.confirm({
+                title: '¿Desactivar usuario?',
+                icon: <ExclamationCircleOutlined />,
+                content: `El usuario "${user.name}" no podrá acceder al sistema mientras esté desactivado.`,
+                okText: 'Desactivar',
+                cancelText: 'Cancelar',
+                onOk: () => {
+                  updateUserMutation.mutate({ status: 'inactive' });
+                  message.success('Usuario desactivado');
+                }
+              });
+            } else {
+              updateUserMutation.mutate({ status: 'active' });
+              message.success('Usuario activado');
+            }
           }
         },
         {
