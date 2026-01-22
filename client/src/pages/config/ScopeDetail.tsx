@@ -204,8 +204,10 @@ const ScopeDetail: React.FC = () => {
                                    )}
                                  </div>
                                  {ALL_MODULES.map((mod, index) => {
-                                   const moduleTags = tagsByModuleMap[mod.key] || [];
-                                   const hasRestriction = moduleTags.length > 0;
+                                   const moduleRecords = tagsByModuleMap[mod.key] || [];
+                                   // For Unidades module, use scope.tags as etiquetas
+                                   const moduleEtiquetas = mod.key === 'Unidades' ? (scope.tags || []) : [];
+                                   const hasRestriction = moduleRecords.length > 0 || moduleEtiquetas.length > 0;
                                    const visibilityMode = hasRestriction ? 'Solo mostrar seleccionados' : 'Todos';
                                    
                                    if (flow === 'C') {
@@ -231,12 +233,12 @@ const ScopeDetail: React.FC = () => {
                                              </Tag>
                                            </Col>
                                            <Col span={7}>
-                                             {moduleTags.length > 0 ? (
-                                               <Tooltip title={moduleTags.join(', ')}>
+                                             {moduleEtiquetas.length > 0 ? (
+                                               <Tooltip title={moduleEtiquetas.join(', ')}>
                                                  <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                                                   <Tag color="default" style={{ margin: 0 }}>{moduleTags[0]}</Tag>
-                                                   {moduleTags.length > 1 && (
-                                                     <Tag color="default" style={{ margin: 0 }}>+{moduleTags.length - 1}</Tag>
+                                                   <Tag color="default" style={{ margin: 0 }}>{moduleEtiquetas[0]}</Tag>
+                                                   {moduleEtiquetas.length > 1 && (
+                                                     <Tag color="default" style={{ margin: 0 }}>+{moduleEtiquetas.length - 1}</Tag>
                                                    )}
                                                  </div>
                                                </Tooltip>
@@ -245,7 +247,13 @@ const ScopeDetail: React.FC = () => {
                                              )}
                                            </Col>
                                            <Col span={6}>
-                                             <Text type="secondary" style={{ fontSize: 12 }}>-</Text>
+                                             {moduleRecords.length > 0 ? (
+                                               <Tooltip title={moduleRecords.join(', ')}>
+                                                 <Tag color="default" style={{ margin: 0 }}>{moduleRecords.length} seleccionados</Tag>
+                                               </Tooltip>
+                                             ) : (
+                                               <Text type="secondary" style={{ fontSize: 12 }}>-</Text>
+                                             )}
                                            </Col>
                                          </Row>
                                        </div>
