@@ -6,7 +6,7 @@ import {
   EditOutlined, MoreOutlined, ArrowLeftOutlined, DeleteOutlined, 
   GlobalOutlined, StopOutlined, CheckCircleOutlined, InfoCircleOutlined,
   CarOutlined, EnvironmentOutlined, FileTextOutlined, BellOutlined,
-  BarChartOutlined, AlertOutlined, UserOutlined
+  BarChartOutlined, AlertOutlined, UserOutlined, SettingOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
