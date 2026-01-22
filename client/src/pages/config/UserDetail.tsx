@@ -138,12 +138,26 @@ const UserDetail: React.FC = () => {
 
   // Convert user data to form state
   const getInitialAccessState = (): AccessControlFormState => {
+      if (!user) {
+        return {
+          enabled: false,
+          mode: 'custom',
+          selectedRuleIds: [],
+          selectedRestrictionRuleIds: [],
+          limitType: 'allow',
+          modules: [{ id: '1', moduleKey: null, tags: [], records: [] }],
+          customRestrictions: [],
+          saveAsRule: false,
+          newRuleName: '',
+          newRuleDescription: ''
+        };
+      }
       const isRestricted = user.visibilityScope === 'restricted';
       
       // Load from moduleAccessConfig if available, otherwise fall back to legacy tags
       let initialModules: any[];
       if (user.moduleAccessConfig && user.moduleAccessConfig.length > 0) {
-          initialModules = user.moduleAccessConfig.map((m, idx) => ({
+          initialModules = user.moduleAccessConfig.map((m: any, idx: number) => ({
               id: String(idx + 1),
               moduleKey: m.moduleKey,
               tags: m.tags,
@@ -159,16 +173,25 @@ const UserDetail: React.FC = () => {
           enabled: isRestricted,
           mode: 'custom',
           selectedRuleIds: [],
+          selectedRestrictionRuleIds: [],
           limitType: 'allow',
           modules: initialModules,
+          customRestrictions: [],
           saveAsRule: false,
           newRuleName: '',
           newRuleDescription: ''
       };
   };
 
-  const [accessConfig, setAccessConfig] = useState<AccessControlFormState>(getInitialAccessState());
+  const [accessConfig, setAccessConfig] = useState<AccessControlFormState>(() => getInitialAccessState());
   const [isScopeModalOpen, setIsScopeModalOpen] = useState(false);
+
+  // Update access config when user loads
+  React.useEffect(() => {
+    if (user) {
+      setAccessConfig(getInitialAccessState());
+    }
+  }, [user]);
 
   // Reset form state when modal opens
   const openScopeModal = () => {
