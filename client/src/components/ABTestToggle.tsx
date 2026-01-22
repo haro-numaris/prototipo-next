@@ -11,8 +11,8 @@ export function ABTestToggle() {
 
   const flows: { key: ABFlow; label: string }[] = [
     { key: 'A', label: 'Alternativa A' },
-    { key: 'B', label: 'Alternativa B' },
-    { key: 'C', label: 'Alternativa C' },
+    { key: 'B', label: 'MVP fase 1' },
+    { key: 'C', label: 'MVP fase 2' },
   ];
 
   const handleSelectFlow = (selectedFlow: ABFlow) => {
@@ -82,7 +82,7 @@ export function ABTestToggle() {
           }}
         >
           <Text style={{ color: '#fff', fontSize: 13, fontWeight: 500 }}>
-            Alternativa {flow}
+            {flows.find(f => f.key === flow)?.label || `Alternativa ${flow}`}
           </Text>
           <div
             style={{
