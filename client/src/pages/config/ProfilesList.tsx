@@ -36,6 +36,7 @@ const ProfilesList: React.FC = () => {
     { key: 'visibility', title: 'Visibilidad', visible: true },
     { key: 'users', title: 'Usuarios', visible: true },
     { key: 'createdAt', title: 'Fecha de creación', visible: false },
+    { key: 'modifiedBy', title: 'Modificado por', visible: false },
     { key: 'modifiedAt', title: 'Fecha de modificación', visible: false },
   ]);
 
@@ -211,6 +212,16 @@ const ProfilesList: React.FC = () => {
       render: (_: any, record: ProfileData) => (
         <span style={{ color: '#8c8c8c', fontSize: 13 }}>
           {record.createdAt ? new Date(record.createdAt).toLocaleDateString() : '11/15/2023'}
+        </span>
+      ),
+    },
+    {
+      title: 'Modificado por',
+      key: 'modifiedBy',
+      width: 150,
+      render: (_: any, record: ProfileData) => (
+        <span style={{ color: '#3F3F3F', fontSize: 13 }}>
+          {record.modifiedBy || '--'}
         </span>
       ),
     },

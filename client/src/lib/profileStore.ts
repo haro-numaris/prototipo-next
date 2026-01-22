@@ -12,6 +12,7 @@ export interface ProfileData {
   createdAt: string;
   createdBy?: string;
   modifiedAt?: string;
+  modifiedBy?: string;
 }
 
 interface ProfileStore {
