@@ -159,11 +159,19 @@ const UserDetail: React.FC = () => {
         }
     }
 
+    // Build moduleAccessConfig from form state
+    const moduleAccessConfig = accessConfig.modules
+        .filter(m => m.moduleKey && ((m.tags && m.tags.length > 0) || (m.records && m.records.length > 0)))
+        .map(m => ({
+            moduleKey: m.moduleKey!,
+            tags: m.tags || [],
+            records: m.records || []
+        }));
+
     updateUser(user.id, {
         visibilityScope: accessConfig.enabled ? 'restricted' : 'full',
         tags: mappedTags,
-        // In real app, we would save the full config structure
-        // accessConfig: accessConfig 
+        moduleAccessConfig: moduleAccessConfig
     }, currentUser);
 
     message.success('Control de acceso actualizado');
