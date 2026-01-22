@@ -15,6 +15,11 @@ import { usersAPI, profilesAPI } from '../../lib/api';
 import { AccessControlForm, AccessControlFormState } from '../../components/config/AccessControlForm';
 import { ProfilePermissionsLayout, generateDefaultPermissions } from '../../components/config/ProfilePermissions';
 import { useABTest } from '../../lib/abTestContext';
+import { useProfileStore } from '../../lib/profileStore';
+import { canAssignProfile } from '../../lib/authUtils';
+import { 
+  ConfigCard, ConfigRow, ConfigCol, FormLabel 
+} from '../../components/common/ConfigComponents';
 
 const { Title, Text } = Typography;
 
@@ -89,6 +94,22 @@ const UserDetail: React.FC = () => {
     selectedRestrictionRuleIds: [],
     limitType: 'allow',
     modules: [],
+    customRestrictions: [],
+    saveAsRule: false,
+    newRuleName: '',
+    newRuleDescription: ''
+  });
+
+  // State for edit user modal
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editProfileId, setEditProfileId] = useState<string>('');
+  const [editAccessConfig, setEditAccessConfig] = useState<AccessControlFormState>({
+    enabled: false,
+    mode: 'custom',
+    selectedRuleIds: [],
+    selectedRestrictionRuleIds: [],
+    limitType: 'allow',
+    modules: [{ id: '1', moduleKey: null, tags: [], records: [] }],
     customRestrictions: [],
     saveAsRule: false,
     newRuleName: '',
@@ -539,6 +560,67 @@ const isOwner = profile?.id === 'sys-owner';
     setIsRestrictionsModalOpen(false);
   };
 
+  // Open edit modal with user's current data
+  const openEditModal = () => {
+    setEditProfileId(user.profileId);
+    
+    // Initialize access config based on user's current settings
+    const isRestricted = user.visibilityScope === 'restricted';
+    let initialModules: any[];
+    if (user.moduleAccessConfig && user.moduleAccessConfig.length > 0) {
+      initialModules = user.moduleAccessConfig.map((m: any, idx: number) => ({
+        id: String(idx + 1),
+        moduleKey: m.moduleKey,
+        tags: m.tags,
+        records: m.records
+      }));
+    } else if (isRestricted && user.tags.length > 0) {
+      initialModules = [{ id: '1', moduleKey: 'units', tags: user.tags, records: [] }];
+    } else {
+      initialModules = [{ id: '1', moduleKey: null, tags: [], records: [] }];
+    }
+    
+    setEditAccessConfig({
+      enabled: isRestricted,
+      mode: 'custom',
+      selectedRuleIds: [],
+      selectedRestrictionRuleIds: [],
+      limitType: 'allow',
+      modules: initialModules,
+      customRestrictions: [],
+      saveAsRule: false,
+      newRuleName: '',
+      newRuleDescription: ''
+    });
+    
+    setIsEditModalOpen(true);
+  };
+
+  // Save edit modal changes
+  const handleSaveEdit = () => {
+    // Map new config structure to legacy 'tags' for compatibility
+    let mappedTags: string[] = [];
+    
+    if (editAccessConfig.enabled) {
+      if (editAccessConfig.mode === 'rules' && editAccessConfig.selectedRuleIds.length > 0) {
+        const rules = INITIAL_DATA.scopes.filter(s => editAccessConfig.selectedRuleIds.includes(s.id));
+        mappedTags = rules.flatMap(r => r.tags);
+      } else {
+        mappedTags = editAccessConfig.modules.flatMap(m => m.tags);
+      }
+    }
+
+    updateUserMutation.mutate({
+      profileId: editProfileId,
+      visibilityScope: editAccessConfig.enabled ? 'restricted' : 'full',
+      tags: mappedTags,
+      moduleAccessConfig: editAccessConfig.modules
+    });
+
+    message.success('Usuario actualizado correctamente');
+    setIsEditModalOpen(false);
+  };
+
   return (
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
@@ -546,11 +628,18 @@ const isOwner = profile?.id === 'sys-owner';
           title={user.name} 
           backAction={() => navigate('/usuarios')}
           extraAction={
-            moreItems && moreItems.length > 0 ? (
+            !isOwnerUser ? (
               <Space>
-                <Dropdown menu={{ items: moreItems }} placement="bottomRight" arrow>
-                  <Button icon={<MoreOutlined />} className="module-icon-button" />
-                </Dropdown>
+                <Button 
+                  icon={<EditOutlined />} 
+                  onClick={openEditModal}
+                  className="module-icon-button"
+                />
+                {moreItems && moreItems.length > 0 && (
+                  <Dropdown menu={{ items: moreItems }} placement="bottomRight" arrow>
+                    <Button icon={<MoreOutlined />} className="module-icon-button" />
+                  </Dropdown>
+                )}
               </Space>
             ) : null
           }
@@ -635,27 +724,6 @@ const isOwner = profile?.id === 'sys-owner';
             <Card 
               title="Control de acceso" 
               bordered 
-              extra={
-                !isOwner && (
-                  <Button 
-                    icon={<EditOutlined />} 
-                    onClick={openScopeModal} 
-                    style={{ 
-                      borderRadius: 8,
-                      borderColor: '#1867FF',
-                      color: '#1867FF',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      height: 32,
-                      padding: '0 12px',
-                      marginTop: 16
-                    }}
-                  >
-                    Editar acceso
-                  </Button>
-                )
-              }
               style={{ height: '100%', borderColor: '#d9d9d9', borderRadius: 12, boxShadow: 'none' }}
               headStyle={{ borderBottom: 'none', marginBottom: 0, paddingBottom: 0 }}
               bodyStyle={{ paddingTop: 0 }}
@@ -1043,6 +1111,121 @@ const isOwner = profile?.id === 'sys-owner';
             </div>
           </div>
         )}
+      </Modal>
+
+      {/* Edit User Modal */}
+      <Modal
+        title="Editar Usuario"
+        open={isEditModalOpen}
+        onCancel={() => setIsEditModalOpen(false)}
+        footer={[
+          <Button key="cancel" onClick={() => setIsEditModalOpen(false)}>
+            Cancelar
+          </Button>,
+          <Button key="save" type="primary" onClick={handleSaveEdit} style={{ backgroundColor: '#1867FF' }}>
+            Guardar Cambios
+          </Button>
+        ]}
+        width={900}
+        style={{ top: 20 }}
+        bodyStyle={{ maxHeight: '80vh', overflowY: 'auto', padding: 24 }}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          {/* Info General */}
+          <ConfigCard title="Información General" headStyle={{ borderBottom: 0 }} bodyStyle={{ paddingTop: 0, paddingBottom: 12 }}>
+            <ConfigRow gutter={24}>
+              <ConfigCol span={12}>
+                <FormLabel label="Correo Electrónico" style={{ marginBottom: 8 }} />
+                <div style={{ 
+                  padding: '8px 12px', 
+                  background: '#f5f5f5', 
+                  borderRadius: 6, 
+                  color: '#8c8c8c',
+                  fontSize: 14
+                }}>
+                  {user.email}
+                </div>
+              </ConfigCol>
+              <ConfigCol span={12}>
+                <FormLabel label="Seleccionar Perfil" style={{ marginBottom: 8 }} />
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <Select 
+                    size="large" 
+                    value={editProfileId}
+                    onChange={(val) => setEditProfileId(val)}
+                    style={{ flex: 1 }}
+                    optionLabelProp="label"
+                  >
+                    <Select.OptGroup label="Sistema">
+                      {activeProfiles.filter(p => p.type === 'system').map(p => {
+                        const isDisabled = !canAssignProfile(p.id, currentUser);
+                        return (
+                          <Select.Option key={p.id} value={p.id} disabled={isDisabled} label={p.name}>
+                            {isDisabled ? (
+                              <Tooltip title="Solo un Administrador puede asignar este perfil">
+                                <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                                  <span style={{ fontWeight: 500 }}>{p.name}</span>
+                                  <span style={{ fontSize: 12, color: '#8c8c8c', lineHeight: '1.2' }}>{p.description}</span>
+                                </div>
+                              </Tooltip>
+                            ) : (
+                              <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                                <span style={{ fontWeight: 500 }}>{p.name}</span>
+                                <span style={{ fontSize: 12, color: '#8c8c8c', lineHeight: '1.2' }}>{p.description}</span>
+                              </div>
+                            )}
+                          </Select.Option>
+                        );
+                      })}
+                    </Select.OptGroup>
+                    {activeProfiles.filter(p => p.type === 'custom').length > 0 && (
+                      <Select.OptGroup label="Personalizados">
+                        {activeProfiles.filter(p => p.type === 'custom').map(p => (
+                          <Select.Option key={p.id} value={p.id} label={p.name}>
+                            <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                              <span style={{ fontWeight: 500 }}>{p.name}</span>
+                              <span style={{ fontSize: 12, color: '#8c8c8c', lineHeight: '1.2' }}>{p.description}</span>
+                            </div>
+                          </Select.Option>
+                        ))}
+                      </Select.OptGroup>
+                    )}
+                  </Select>
+                  <Button onClick={handleOpenProfileDetail} size="large">Ver permisos</Button>
+                </div>
+              </ConfigCol>
+            </ConfigRow>
+          </ConfigCard>
+
+          {/* Control de Acceso */}
+          <ConfigCard 
+            title="Control de Acceso"
+            headStyle={{ borderBottom: 0 }}
+            bodyStyle={{ paddingTop: 0 }}
+          >
+            <AccessControlForm 
+              initialState={editAccessConfig}
+              onChange={setEditAccessConfig}
+              showMainControl={true}
+              showRestrictions={false}
+              profileId={editProfileId}
+            />
+          </ConfigCard>
+
+          {/* Restricciones - Only in Flow A */}
+          {flow === 'A' && (
+            <ConfigCard 
+              bodyStyle={{ paddingTop: 24, paddingBottom: 24 }}
+            >
+              <AccessControlForm 
+                initialState={editAccessConfig}
+                onChange={setEditAccessConfig}
+                showMainControl={false}
+                showRestrictions={true}
+              />
+            </ConfigCard>
+          )}
+        </div>
       </Modal>
     </div>
   );
