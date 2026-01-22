@@ -466,7 +466,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                                 borderRadius: 6
                                             }}
                                         >
-                                            {isLimited ? 'Limitado' : 'Todos los registros'}
+                                            {accessText}
                                         </Tag>
                                     </Col>
 
