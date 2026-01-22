@@ -17,10 +17,10 @@ const VisibilityScope: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'active' | 'inactive'>('active');
   const [columnCustomizerOpen, setColumnCustomizerOpen] = useState(false);
   const [columnConfig, setColumnConfig] = useState<ColumnConfig[]>([
-    { key: 'name', label: 'Nombre', visible: true, pinned: true },
-    { key: 'description', label: 'Descripción', visible: true },
-    { key: 'createdBy', label: 'Creado por', visible: true },
-    { key: 'createdAt', label: 'Fecha de creación', visible: true },
+    { key: 'name', title: 'Nombre', visible: true, pinned: true },
+    { key: 'description', title: 'Descripción', visible: true },
+    { key: 'createdBy', title: 'Creado por', visible: true },
+    { key: 'createdAt', title: 'Fecha de creación', visible: true },
   ]);
 
   const filteredScopes = scopes.filter(scope => {
