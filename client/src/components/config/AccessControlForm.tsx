@@ -597,42 +597,46 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                     </Col>
 
                                     <Col span={7}>
-                                        <TagSelector
-                                            value={modConfig.tags}
-                                            onChange={(val) => handleUpdateModuleConfig(moduleDef.key, { tags: val })}
-                                            options={INITIAL_DATA.tags}
-                                            disabled={!isInputsEnabled}
-                                            placeholder={`Etiquetas de ${moduleDef.label.toLowerCase()}`}
-                                        />
+                                        {isModuleAllowed ? (
+                                            <TagSelector
+                                                value={modConfig.tags}
+                                                onChange={(val) => handleUpdateModuleConfig(moduleDef.key, { tags: val })}
+                                                options={INITIAL_DATA.tags}
+                                                disabled={!isInputsEnabled}
+                                                placeholder={`Etiquetas de ${moduleDef.label.toLowerCase()}`}
+                                            />
+                                        ) : null}
                                     </Col>
                                     
                                     <Col span={7}>
-                                        <div 
-                                            onClick={() => isInputsEnabled && openRecordModal(moduleDef.key, modConfig.records)}
-                                            style={{ cursor: isInputsEnabled ? 'pointer' : 'not-allowed', opacity: isInputsEnabled ? 1 : 0.5 }}
-                                        >
-                                            <Select
-                                                mode="multiple"
-                                                placeholder={`${moduleDef.label} ${moduleDef.label.endsWith('as') || moduleDef.label.endsWith('a') ? 'específicas' : 'específicos'}`}
-                                                style={{ width: '100%', pointerEvents: 'none' }}
-                                                value={modConfig.records}
-                                                size="large"
-                                                open={false}
-                                                disabled={!isInputsEnabled}
-                                                maxTagCount={1}
-                                                maxTagPlaceholder={(omittedValues) => `+${omittedValues.length}`}
-                                                options={MOCK_RECORDS.map(r => ({ label: r.title, value: r.key }))}
-                                                tagRender={(props) => (
-                                                    <Tag 
-                                                        color="blue" 
-                                                        closable={false}
-                                                        style={{ marginRight: 3 }}
-                                                    >
-                                                        {props.label}
-                                                    </Tag>
-                                                )}
-                                            />
-                                        </div>
+                                        {isModuleAllowed ? (
+                                            <div 
+                                                onClick={() => isInputsEnabled && openRecordModal(moduleDef.key, modConfig.records)}
+                                                style={{ cursor: isInputsEnabled ? 'pointer' : 'not-allowed', opacity: isInputsEnabled ? 1 : 0.5 }}
+                                            >
+                                                <Select
+                                                    mode="multiple"
+                                                    placeholder={`${moduleDef.label} ${moduleDef.label.endsWith('as') || moduleDef.label.endsWith('a') ? 'específicas' : 'específicos'}`}
+                                                    style={{ width: '100%', pointerEvents: 'none' }}
+                                                    value={modConfig.records}
+                                                    size="large"
+                                                    open={false}
+                                                    disabled={!isInputsEnabled}
+                                                    maxTagCount={1}
+                                                    maxTagPlaceholder={(omittedValues) => `+${omittedValues.length}`}
+                                                    options={MOCK_RECORDS.map(r => ({ label: r.title, value: r.key }))}
+                                                    tagRender={(props) => (
+                                                        <Tag 
+                                                            color="blue" 
+                                                            closable={false}
+                                                            style={{ marginRight: 3 }}
+                                                        >
+                                                            {props.label}
+                                                        </Tag>
+                                                    )}
+                                                />
+                                            </div>
+                                        ) : null}
                                     </Col>
                                 </Row>
                             </div>
@@ -772,26 +776,30 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                         )}
                                     </Col>
                                     <Col span={7}>
-                                        <Select
-                                            placeholder={`Etiquetas de ${moduleDef.label.toLowerCase()}`}
-                                            style={{ width: '100%' }}
-                                            size="middle"
-                                            disabled
-                                            value={tagsValue.length > 0 ? tagsValue : undefined}
-                                            mode={tagsValue.length > 0 ? "multiple" : undefined}
-                                        >
-                                            {tagsValue.map(tag => (
-                                                <Option key={tag} value={tag}>{tag}</Option>
-                                            ))}
-                                        </Select>
+                                        {isAllowed ? (
+                                            <Select
+                                                placeholder={`Etiquetas de ${moduleDef.label.toLowerCase()}`}
+                                                style={{ width: '100%' }}
+                                                size="middle"
+                                                disabled
+                                                value={tagsValue.length > 0 ? tagsValue : undefined}
+                                                mode={tagsValue.length > 0 ? "multiple" : undefined}
+                                            >
+                                                {tagsValue.map(tag => (
+                                                    <Option key={tag} value={tag}>{tag}</Option>
+                                                ))}
+                                            </Select>
+                                        ) : null}
                                     </Col>
                                     <Col span={7}>
-                                        <Select
-                                            placeholder={`${moduleDef.label} específic${moduleDef.label === 'Zonas' || moduleDef.label === 'Reglas' ? 'a' : 'o'}s`}
-                                            style={{ width: '100%' }}
-                                            size="middle"
-                                            disabled
-                                        />
+                                        {isAllowed ? (
+                                            <Select
+                                                placeholder={`${moduleDef.label} específic${moduleDef.label === 'Zonas' || moduleDef.label === 'Reglas' ? 'a' : 'o'}s`}
+                                                style={{ width: '100%' }}
+                                                size="middle"
+                                                disabled
+                                            />
+                                        ) : null}
                                     </Col>
                                 </Row>
                             </div>
