@@ -6,6 +6,7 @@ import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleCom
 import { useScopesStore } from '../../lib/scopesStore';
 import { TableConfigIcon } from '../../components/common/CustomIcons';
 import { TableEmptyState } from '../../components/common/TableEmptyState';
+import { ColumnCustomizer, ColumnConfig } from '../../components/common/ColumnCustomizer';
 
 const { Text, Title } = Typography;
 
@@ -14,6 +15,13 @@ const VisibilityScope: React.FC = () => {
   const { scopes, addScope, deleteScope, updateScope } = useScopesStore();
   const [searchText, setSearchText] = useState('');
   const [activeTab, setActiveTab] = useState<'active' | 'inactive'>('active');
+  const [columnCustomizerOpen, setColumnCustomizerOpen] = useState(false);
+  const [columnConfig, setColumnConfig] = useState<ColumnConfig[]>([
+    { key: 'name', label: 'Nombre', visible: true, pinned: true },
+    { key: 'description', label: 'Descripción', visible: true },
+    { key: 'createdBy', label: 'Creado por', visible: true },
+    { key: 'createdAt', label: 'Fecha de creación', visible: true },
+  ]);
 
   const filteredScopes = scopes.filter(scope => {
     const matchSearch = scope.name.toLowerCase().includes(searchText.toLowerCase()) ||
@@ -110,17 +118,32 @@ const VisibilityScope: React.FC = () => {
     },
     {
       title: (
-        <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-          <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />
+        <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+          <ColumnCustomizer
+            open={columnCustomizerOpen}
+            onClose={() => setColumnCustomizerOpen(false)}
+            columns={columnConfig}
+            onApply={setColumnConfig}
+          >
+            <div 
+              onClick={(e) => {
+                e.stopPropagation();
+                setColumnCustomizerOpen(true);
+              }}
+              style={{ cursor: 'pointer' }}
+            >
+              <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf' }} />
+            </div>
+          </ColumnCustomizer>
         </div>
       ),
       key: 'actions',
       width: 48,
-      align: 'center' as const,
+      fixed: 'right' as const,
       render: (_: any, record: any) => {
         const isActive = record.status !== 'inactive';
         return (
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
             <Dropdown
               menu={{
                 items: [
@@ -156,6 +179,12 @@ const VisibilityScope: React.FC = () => {
       }
     }
   ];
+
+  const visibleColumns = columns.filter(col => {
+    if (col.key === 'actions') return true;
+    const config = columnConfig.find(c => c.key === col.key);
+    return config ? config.visible : true;
+  });
 
   return (
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -193,7 +222,7 @@ const VisibilityScope: React.FC = () => {
         <ModulePanel padding={0}>
           <Table 
             className="module-table"
-            columns={columns}
+            columns={visibleColumns}
             dataSource={filteredScopes}
             rowKey="id"
             pagination={false}
