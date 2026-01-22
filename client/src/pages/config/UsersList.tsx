@@ -24,6 +24,7 @@ import { useAuthStore } from '../../lib/authStore';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { TableConfigIcon } from '../../components/common/CustomIcons';
 import { CustomPagination } from '../../components/common/CustomPagination';
+import { createColumnFilter } from '../../components/common/ColumnFilter';
 
 const { Option } = Select;
 const { Text } = Typography;
@@ -260,7 +261,10 @@ const UsersList: React.FC = () => {
       dataIndex: 'profileId',
       key: 'profile',
       width: '16%',
-      filters: profiles.map((p: any) => ({ text: p.name, value: p.id })),
+      filterDropdown: createColumnFilter(
+        'Perfil',
+        profiles.map((p: any) => ({ label: p.name, value: p.id }))
+      ),
       onFilter: (value: any, record: User) => record.profileId === value,
       sorter: (a: User, b: User) => a.profileId.localeCompare(b.profileId),
       render: (profileId: string) => {
@@ -280,10 +284,13 @@ const UsersList: React.FC = () => {
       dataIndex: 'visibilityScope',
       key: 'scope',
       width: '14%',
-      filters: [
-        { text: 'Global', value: 'full' },
-        { text: 'Limitado', value: 'restricted' },
-      ],
+      filterDropdown: createColumnFilter(
+        'Acceso',
+        [
+          { label: 'Global', value: 'full' },
+          { label: 'Limitado', value: 'restricted' },
+        ]
+      ),
       onFilter: (value: any, record: User) => record.visibilityScope === value,
       sorter: (a: User, b: User) => a.visibilityScope.localeCompare(b.visibilityScope),
       render: (scope: string) => {
