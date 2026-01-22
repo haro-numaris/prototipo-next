@@ -462,9 +462,9 @@ const UserDetail: React.FC = () => {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                       <Avatar 
                         size={64} 
-                        src={user.avatar} 
-                        icon={!user.avatar ? <UserOutlined /> : undefined} 
-                        style={!user.avatar ? { backgroundColor: '#f0f0f0', color: '#bfbfbf' } : undefined} 
+                        src={user.status === 'pending' ? undefined : user.avatar} 
+                        icon={(!user.avatar || user.status === 'pending') ? <UserOutlined /> : undefined} 
+                        style={(!user.avatar || user.status === 'pending') ? { backgroundColor: '#f0f0f0', color: '#bfbfbf' } : undefined} 
                       />
                     </div>
                   </div>
