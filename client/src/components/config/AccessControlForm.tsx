@@ -659,6 +659,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                 placeholder="Nombre de la regla" 
                                 value={state.newRuleName}
                                 onChange={e => updateState({ newRuleName: e.target.value })}
+                                size="large"
                             />
                         </Col>
                         <Col span={12}>
@@ -666,6 +667,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                 placeholder="Descripción (Recomendado)" 
                                 value={state.newRuleDescription}
                                 onChange={e => updateState({ newRuleDescription: e.target.value })}
+                                size="large"
                             />
                         </Col>
                     </Row>
