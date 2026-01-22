@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
-type ABFlow = 'A' | 'B';
+export type ABFlow = 'A' | 'B';
 
 interface ABTestContextType {
   flow: ABFlow;
