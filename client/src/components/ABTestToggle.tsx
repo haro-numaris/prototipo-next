@@ -20,25 +20,28 @@ export function ABTestToggle() {
   };
 
   const content = (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 120 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {flows.map((f) => (
         <Button
           key={f.key}
-          type="text"
+          type="primary"
           onClick={() => handleSelectFlow(f.key)}
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '8px 12px',
+            padding: '8px 16px',
             height: 'auto',
-            background: flow === f.key ? '#f0f5ff' : 'transparent',
-            borderRadius: 6,
+            background: '#000',
+            borderColor: '#000',
+            borderRadius: 8,
+            minWidth: 120,
+            boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
           }}
           data-testid={`flow-option-${f.key}`}
         >
-          <Text style={{ fontWeight: flow === f.key ? 600 : 400 }}>{f.label}</Text>
-          {flow === f.key && <CheckOutlined style={{ color: '#1867FF', fontSize: 14 }} />}
+          <Text style={{ color: '#fff', fontWeight: 500, fontSize: 13 }}>{f.label}</Text>
+          {flow === f.key && <CheckOutlined style={{ color: '#fff', fontSize: 14, marginLeft: 8 }} />}
         </Button>
       ))}
     </div>
@@ -52,6 +55,7 @@ export function ABTestToggle() {
       onOpenChange={setOpen}
       placement="topLeft"
       arrow={false}
+      overlayInnerStyle={{ background: 'transparent', boxShadow: 'none', padding: 0 }}
     >
       <div
         style={{
