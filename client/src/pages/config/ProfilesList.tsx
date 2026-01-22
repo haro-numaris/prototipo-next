@@ -32,9 +32,11 @@ const ProfilesList: React.FC = () => {
   const [columnConfig, setColumnConfig] = useState<ColumnConfig[]>([
     { key: 'name', title: 'Nombre', visible: true, pinned: true },
     { key: 'description', title: 'Descripción', visible: true },
-    { key: 'type', title: 'Tipo', visible: true },
+    { key: 'createdBy', title: 'Creado por', visible: true },
     { key: 'visibility', title: 'Visibilidad', visible: true },
     { key: 'users', title: 'Usuarios', visible: true },
+    { key: 'createdAt', title: 'Fecha de creación', visible: false },
+    { key: 'modifiedAt', title: 'Fecha de modificación', visible: false },
   ]);
 
   const handleToggleConfirm = () => {
@@ -164,17 +166,12 @@ const ProfilesList: React.FC = () => {
       ),
     },
     {
-      title: 'Tipo',
-      key: 'type',
-      width: 120,
-      filters: [
-        { text: 'Sistema', value: 'system' },
-        { text: 'Personalizado', value: 'custom' },
-      ],
-      onFilter: (value: any, record: ProfileData) => record.type === value,
+      title: 'Creado por',
+      key: 'createdBy',
+      width: 150,
       render: (_: any, record: ProfileData) => (
-        <span style={{ fontSize: 13 }}>
-          {record.type === 'system' ? 'Sistema' : 'Personalizado'}
+        <span style={{ color: '#3F3F3F', fontSize: 13 }}>
+          {record.createdBy || 'Ana López'}
         </span>
       ),
     },
@@ -197,7 +194,7 @@ const ProfilesList: React.FC = () => {
     {
       title: 'Usuarios',
       dataIndex: 'id',
-      key: 'userCount',
+      key: 'users',
       width: 110,
       sorter: (a: ProfileData, b: ProfileData) => {
         const countA = users.filter(u => u.profileId === a.id).length;
@@ -205,6 +202,28 @@ const ProfilesList: React.FC = () => {
         return countA - countB;
       },
       render: (profileId: string) => users.filter(u => u.profileId === profileId).length,
+    },
+    {
+      title: 'Fecha de creación',
+      key: 'createdAt',
+      width: 170,
+      sorter: (a: ProfileData, b: ProfileData) => new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime(),
+      render: (_: any, record: ProfileData) => (
+        <span style={{ color: '#8c8c8c', fontSize: 13 }}>
+          {record.createdAt ? new Date(record.createdAt).toLocaleDateString() : '11/15/2023'}
+        </span>
+      ),
+    },
+    {
+      title: 'Fecha de modificación',
+      key: 'modifiedAt',
+      width: 180,
+      sorter: (a: ProfileData, b: ProfileData) => new Date(a.modifiedAt || 0).getTime() - new Date(b.modifiedAt || 0).getTime(),
+      render: (_: any, record: ProfileData) => (
+        <span style={{ color: '#8c8c8c', fontSize: 13 }}>
+          {record.modifiedAt ? new Date(record.modifiedAt).toLocaleDateString() : '--'}
+        </span>
+      ),
     },
     {
       title: (

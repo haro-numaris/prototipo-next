@@ -10,6 +10,8 @@ export interface ProfileData {
   userCount: number;
   permissions: { [key: string]: ModulePermission };
   createdAt: string;
+  createdBy?: string;
+  modifiedAt?: string;
 }
 
 interface ProfileStore {
