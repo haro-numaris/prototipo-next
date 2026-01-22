@@ -153,7 +153,6 @@ const UsersModuleLayout: React.FC = () => {
   const profileDetailSidebarItems: SidebarEntry[] = [
     { key: 'info', label: 'General', onClick: () => {} },
     { key: 'permissions', label: 'Permisos', onClick: () => {} },
-    { key: 'users', label: 'Usuarios Asignados', onClick: () => {} },
   ];
 
   // Sidebar items for Scope Detail Context
