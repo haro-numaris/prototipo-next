@@ -16,7 +16,7 @@ const VisibilityScope: React.FC = () => {
   const [searchText, setSearchText] = useState('');
   const [activeTab, setActiveTab] = useState<'active' | 'inactive'>('active');
   const [columnCustomizerOpen, setColumnCustomizerOpen] = useState(false);
-  const [columnConfig, setColumnConfig] = useState<ColumnConfig[]>([
+  const [activeColumnConfig, setActiveColumnConfig] = useState<ColumnConfig[]>([
     { key: 'name', title: 'Nombre', visible: true, pinned: true },
     { key: 'description', title: 'Descripción', visible: true },
     { key: 'createdBy', title: 'Creado por', visible: true },
@@ -24,6 +24,17 @@ const VisibilityScope: React.FC = () => {
     { key: 'modifiedAt', title: 'Fecha de modificación', visible: false },
     { key: 'users', title: 'Usuarios', visible: false },
   ]);
+  const [inactiveColumnConfig, setInactiveColumnConfig] = useState<ColumnConfig[]>([
+    { key: 'name', title: 'Nombre', visible: true, pinned: true },
+    { key: 'description', title: 'Descripción', visible: true },
+    { key: 'createdBy', title: 'Creado por', visible: true },
+    { key: 'createdAt', title: 'Fecha de creación', visible: false },
+    { key: 'modifiedAt', title: 'Fecha de modificación', visible: true },
+    { key: 'users', title: 'Usuarios', visible: false },
+  ]);
+  
+  const columnConfig = activeTab === 'active' ? activeColumnConfig : inactiveColumnConfig;
+  const setColumnConfig = activeTab === 'active' ? setActiveColumnConfig : setInactiveColumnConfig;
 
   const filteredScopes = scopes.filter(scope => {
     const matchSearch = scope.name.toLowerCase().includes(searchText.toLowerCase()) ||
