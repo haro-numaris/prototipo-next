@@ -340,8 +340,22 @@ const UserDetail: React.FC = () => {
       };
     }
     
-    // In flows B and C, show "Limitado personalizado" without mentioning rules
-    if (flow === 'B' || flow === 'C') {
+    // In flow B, show "acceso personalizado" without mentioning rules or "limitado"
+    if (flow === 'B') {
+      return {
+        title: 'Limitado',
+        icon: <CheckCircleOutlined style={{ fontSize: 20, color: '#faad14' }} />,
+        color: '#faad14',
+        subcopy: (
+            <span>
+                El usuario tiene acceso <Text strong>personalizado</Text>.
+            </span>
+        )
+      };
+    }
+    
+    // In flow C, show "limitado personalizado" without mentioning rules
+    if (flow === 'C') {
       return {
         title: 'Limitado',
         icon: <CheckCircleOutlined style={{ fontSize: 20, color: '#faad14' }} />,
