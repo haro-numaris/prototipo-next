@@ -259,9 +259,10 @@ const ProfilesList: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
             style={{ 
               cursor: 'pointer', 
-              padding: '4px 8px',
+              padding: '4px 0',
               display: 'flex',
-              justifyContent: 'flex-end'
+              justifyContent: 'flex-end',
+              width: '100%'
             }}
           >
             <MoreOutlined style={{ fontSize: 16 }} />
