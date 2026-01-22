@@ -414,14 +414,14 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                         <Col span={5}>
                             <Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text>
                         </Col>
-                        <Col span={6}>
-                            <Text type="secondary" style={{ fontSize: 12 }}>Limitar por etiquetas</Text>
-                        </Col>
-                        <Col span={6}>
-                            <Text type="secondary" style={{ fontSize: 12 }}>Limitar a registros específicos</Text>
+                        <Col span={5}>
+                            <Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text>
                         </Col>
                         <Col span={7}>
-                            <Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text>
+                            <Text type="secondary" style={{ fontSize: 12 }}>Limitar por etiquetas</Text>
+                        </Col>
+                        <Col span={7}>
+                            <Text type="secondary" style={{ fontSize: 12 }}>Limitar a registros específicos</Text>
                         </Col>
                     </Row>
                 </div>
@@ -455,8 +455,22 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                             </Text>
                                         </div>
                                     </Col>
+                                    
+                                    <Col span={5}>
+                                        <Tag 
+                                            color={isLimited ? 'orange' : 'blue'}
+                                            style={{ 
+                                                padding: '4px 12px',
+                                                fontSize: 13,
+                                                fontWeight: 500,
+                                                borderRadius: 16
+                                            }}
+                                        >
+                                            {isLimited ? 'Limitado' : 'Todos los registros'}
+                                        </Tag>
+                                    </Col>
 
-                                    <Col span={6}>
+                                    <Col span={7}>
                                         <TagSelector
                                             value={modConfig.tags}
                                             onChange={(val) => handleUpdateModuleConfig(moduleDef.key, { tags: val })}
@@ -466,7 +480,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                         />
                                     </Col>
                                     
-                                    <Col span={6}>
+                                    <Col span={7}>
                                         <div 
                                             onClick={() => openRecordModal(moduleDef.key, modConfig.records)}
                                             style={{ cursor: 'pointer' }}
@@ -492,20 +506,6 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                                 )}
                                             />
                                         </div>
-                                    </Col>
-                                    
-                                    <Col span={7}>
-                                        <Tag 
-                                            color={isLimited ? 'orange' : 'blue'}
-                                            style={{ 
-                                                padding: '4px 12px',
-                                                fontSize: 13,
-                                                fontWeight: 500,
-                                                borderRadius: 16
-                                            }}
-                                        >
-                                            {isLimited ? 'Limitado' : 'Todos los registros'}
-                                        </Tag>
                                     </Col>
                                 </Row>
                             </div>
