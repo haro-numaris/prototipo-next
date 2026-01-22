@@ -10,9 +10,9 @@ export function ABTestToggle() {
   const [open, setOpen] = useState(false);
 
   const flows: { key: ABFlow; label: string }[] = [
-    { key: 'A', label: 'Flujo A' },
-    { key: 'B', label: 'Flujo B' },
-    { key: 'C', label: 'Flujo C' },
+    { key: 'A', label: 'Alternativa A' },
+    { key: 'B', label: 'Alternativa B' },
+    { key: 'C', label: 'Alternativa C' },
   ];
 
   const handleSelectFlow = (selectedFlow: ABFlow) => {
@@ -82,7 +82,7 @@ export function ABTestToggle() {
           }}
         >
           <Text style={{ color: '#fff', fontSize: 13, fontWeight: 500 }}>
-            Flujo {flow}
+            Alternativa {flow}
           </Text>
           <div
             style={{
