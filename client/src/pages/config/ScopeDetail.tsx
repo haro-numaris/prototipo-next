@@ -120,25 +120,7 @@ const ScopeDetail: React.FC = () => {
                               {scope.description}
                             </Paragraph>
                           </ConfigSection>
-                          <ConfigSection>
-                            <FormLabel label="Tipo de control de acceso" style={{ marginBottom: 4 }} />
-                            <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
-                              {scope.strategy === 'inclusion' ? (
-                                <CheckCircleOutlined style={{ color: '#52c41a' }} />
-                              ) : (
-                                <StopOutlined style={{ color: '#ff4d4f' }} />
-                              )}
-                              <Text strong style={{ color: scope.strategy === 'inclusion' ? '#52c41a' : '#ff4d4f' }}>
-                                {scope.strategy === 'inclusion' ? 'Acceso permitido' : 'Acceso restringido'}
-                              </Text>
-                            </div>
-                            <Text type="secondary" style={{ fontSize: 13, display: 'block', marginTop: 4 }}>
-                              {scope.strategy === 'inclusion' 
-                                ? "El usuario solo verá los registros que coincidan explícitamente con las etiquetas seleccionadas."
-                                : "El usuario verá TODOS los registros, EXCEPTO aquellos que coincidan con las etiquetas seleccionadas."}
-                            </Text>
-                          </ConfigSection>
-                          <div style={{ borderTop: '1px solid #f0f0f0', marginTop: 16, paddingTop: 16 }}>
+                                                    <div style={{ borderTop: '1px solid #f0f0f0', marginTop: 16, paddingTop: 16 }}>
                             <ConfigRow gutter={[24, 12]}>
                               <ConfigCol span={12}>
                                 <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Creado por</Text>
