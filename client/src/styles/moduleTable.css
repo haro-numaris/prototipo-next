@@ -248,25 +248,9 @@
   background: #f5f7fa !important;
 }
 
-.module-table .ant-table-placeholder > td {
-  border-bottom: none !important;
-}
-
-.module-table .ant-table-tbody {
-  background: #f5f7fa !important;
-}
-
 .module-table .ant-table-placeholder + tr,
 .module-table .ant-table-tbody > tr.ant-table-placeholder ~ tr {
   display: none !important;
-}
-
-.module-table .ant-table-empty .ant-table-tbody {
-  display: table-row-group !important;
-}
-
-.module-table .ant-table-empty .ant-table-tbody > tr.ant-table-placeholder {
-  height: 100% !important;
 }
 
 .module-table .ant-empty {
