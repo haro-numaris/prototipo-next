@@ -364,31 +364,7 @@ const UsersList: React.FC = () => {
       key: 'actions',
       width: 48,
       fixed: 'right' as const,
-      render: (_: any, record: User) => {
-        const actions = getRowActions(record);
-        if (actions.items.length === 0) {
-          return null;
-        }
-        return (
-          <Dropdown 
-            menu={actions} 
-            trigger={['click']} 
-            placement="bottomRight"
-          >
-            <div 
-              onClick={(e) => e.stopPropagation()}
-              style={{ 
-                cursor: 'pointer', 
-                padding: '4px 0',
-                display: 'flex',
-                justifyContent: 'flex-end'
-              }}
-            >
-              <MoreOutlined style={{ fontSize: 16 }} />
-            </div>
-          </Dropdown>
-        );
-      },
+      render: () => null,
     },
   ];
 

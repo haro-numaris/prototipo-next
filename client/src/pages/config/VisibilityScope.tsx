@@ -219,43 +219,7 @@ const VisibilityScope: React.FC = () => {
       key: 'actions',
       width: 48,
       fixed: 'right' as const,
-      render: (_: any, record: any) => {
-        const isActive = record.status !== 'inactive';
-        return (
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <Dropdown
-              menu={{
-                items: [
-                  { 
-                    key: 'toggle', 
-                    label: isActive ? 'Desactivar regla' : 'Activar regla', 
-                    icon: isActive ? <PauseCircleOutlined /> : <CheckCircleOutlined />,
-                    onClick: () => handleToggleStatus(record)
-                  },
-                  { 
-                    key: 'duplicate', 
-                    label: 'Duplicar regla', 
-                    icon: <CopyOutlined />,
-                    onClick: () => handleDuplicate(record)
-                  },
-                  { type: 'divider' },
-                  { 
-                    key: 'delete', 
-                    label: 'Eliminar', 
-                    icon: <DeleteOutlined />, 
-                    danger: true,
-                    onClick: () => handleDelete(record)
-                  }
-                ]
-              }}
-              trigger={['click']}
-              placement="bottomRight"
-            >
-              <Button type="text" icon={<MoreOutlined />} style={{ color: '#8c8c8c' }} />
-            </Dropdown>
-          </div>
-        );
-      }
+      render: () => null
     }
   ];
 

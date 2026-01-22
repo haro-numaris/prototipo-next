@@ -270,26 +270,7 @@ const ProfilesList: React.FC = () => {
       key: 'actions',
       width: 48,
       fixed: 'right' as const,
-      render: (_: any, record: ProfileData) => (
-        <Dropdown 
-          menu={getRowActions(record)} 
-          trigger={['click']} 
-          placement="bottomRight"
-        >
-          <div 
-            onClick={(e) => e.stopPropagation()}
-            style={{ 
-              cursor: 'pointer', 
-              padding: '4px 0',
-              display: 'flex',
-              justifyContent: 'flex-end',
-              width: '100%'
-            }}
-          >
-            <MoreOutlined style={{ fontSize: 16 }} />
-          </div>
-        </Dropdown>
-      ),
+      render: () => null,
     },
   ];
 
