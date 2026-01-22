@@ -1,12 +1,13 @@
 import React from 'react';
 import { 
-  Typography, Button, Dropdown, Tag, Table, Space, Avatar, message, Row, Col, MenuProps, Tabs
+  Typography, Button, Dropdown, Tag, Table, Space, Avatar, message, Row, Col, MenuProps, Tabs, Spin
 } from 'antd';
 import { 
   EditOutlined, MoreOutlined, UserOutlined, DeleteOutlined, CopyOutlined, LockOutlined, StopOutlined, CheckCircleOutlined
 } from '@ant-design/icons';
-import { useNavigate, useParams } from 'react-router-dom';
-import { INITIAL_DATA } from '../../lib/mockData';
+import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { usersAPI } from '../../lib/api';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
 import { 
   ProfilePermissionsLayout, 
@@ -24,12 +25,20 @@ const ProfileDetail: React.FC = () => {
   const { getProfile, deleteProfile, toggleStatus, duplicateProfile } = useProfileStore();
   const profile = getProfile(id || '');
   
+  // Fetch users from API
+  const { data: allUsers = [], isLoading: usersLoading } = useQuery({
+    queryKey: ['users'],
+    queryFn: usersAPI.list
+  });
+  
+  // Filter users by this profile
+  const users = allUsers.filter((u: any) => u.profileId === id);
+  
   if (!profile) {
     navigate('/usuarios/perfiles');
     return null;
   }
   
-  const users = INITIAL_DATA.users.filter(u => u.profileId === id);
   const isSystem = profile.type === 'system';
 
   const getProfilePermissions = (): { [key: string]: ModulePermission } => {
@@ -182,52 +191,70 @@ const ProfileDetail: React.FC = () => {
               children: (
                 <div style={{ paddingTop: 16 }}>
                   <div style={{ background: '#fff', padding: 0, borderRadius: 12, border: '1px solid #d9d9d9', overflow: 'hidden' }}>
-                    <Table 
-                      dataSource={users}
-                      rowKey="id"
-                      pagination={false}
-                      columns={[
-                        { 
-                          title: 'Nombre', 
-                          dataIndex: 'name', 
-                          key: 'name', 
-                          render: (t, r: any) => (
-                            <Space>
-                              <Avatar 
-                                size="small" 
-                                src={r.avatar}
-                                icon={!r.avatar ? <UserOutlined /> : undefined}
-                                style={!r.avatar ? { backgroundColor: '#f0f0f0', color: '#bfbfbf' } : undefined}
-                              />
-                              <a onClick={() => navigate(`/usuarios/${r.id}`)} style={{ color: '#1867FF' }}>{t}</a>
-                            </Space>
-                          )
-                        },
-                        { title: 'Email', dataIndex: 'email', key: 'email' },
-                        { 
-                          title: 'Estado', 
-                          dataIndex: 'status', 
-                          key: 'status', 
-                          render: (s: string) => {
-                            let color = '#3F3F3F';
-                            let text = 'Desactivado';
-                            if (s === 'active') { color = '#52c41a'; text = 'Activo'; }
-                            else if (s === 'pending') { color = '#faad14'; text = 'Pendiente'; }
-                            return (
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: color, flexShrink: 0 }} />
-                                <span>{text}</span>
+                    {usersLoading ? (
+                      <div style={{ padding: 40, textAlign: 'center' }}>
+                        <Spin />
+                      </div>
+                    ) : (
+                      <Table 
+                        dataSource={users}
+                        rowKey="id"
+                        pagination={false}
+                        className="users-table"
+                        columns={[
+                          { 
+                            title: 'Nombre', 
+                            dataIndex: 'name', 
+                            key: 'name', 
+                            render: (name: string, record: any) => (
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                <Avatar 
+                                  size={40}
+                                  src={record.avatar}
+                                  icon={!record.avatar ? <UserOutlined /> : undefined}
+                                  style={{ 
+                                    flexShrink: 0,
+                                    ...((!record.avatar) ? { backgroundColor: '#f0f0f0', color: '#bfbfbf' } : {})
+                                  }}
+                                />
+                                <Link 
+                                  to={`/usuarios/${record.id}`} 
+                                  style={{ color: '#1867FF', fontWeight: 500 }}
+                                >
+                                  {name}
+                                </Link>
                               </div>
-                            );
-                          }
-                        },
-                        { 
-                          title: 'Último acceso', 
-                          dataIndex: 'lastAccess', 
-                          render: (d: string) => new Date(d).toLocaleDateString() 
-                        },
-                      ]}
-                    />
+                            )
+                          },
+                          { title: 'Email', dataIndex: 'email', key: 'email' },
+                          { 
+                            title: 'Estado', 
+                            dataIndex: 'status', 
+                            key: 'status',
+                            width: 140,
+                            render: (s: string) => {
+                              let color = '#3F3F3F';
+                              let text = 'Desactivado';
+                              if (s === 'active') { color = '#52c41a'; text = 'Activo'; }
+                              else if (s === 'pending') { color = '#faad14'; text = 'Pendiente'; }
+                              return (
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                  <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: color, flexShrink: 0 }} />
+                                  <span>{text}</span>
+                                </div>
+                              );
+                            }
+                          },
+                          { 
+                            title: 'Último acceso', 
+                            dataIndex: 'lastAccess',
+                            key: 'lastAccess',
+                            width: 140,
+                            render: (d: string) => d ? new Date(d).toLocaleDateString() : '-'
+                          },
+                        ]}
+                      />
+                    )}
                   </div>
                 </div>
               )
