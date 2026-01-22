@@ -16,7 +16,7 @@ export const TableEmptyState: React.FC<TableEmptyStateProps> = ({
       flexDirection: 'column',
       alignItems: 'center',
       justifyContent: 'center',
-      padding: '48px 24px',
+      padding: '48px 0',
       background: '#f5f7fa',
       minHeight: 200
     }}>
