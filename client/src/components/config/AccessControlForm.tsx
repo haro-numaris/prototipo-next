@@ -782,11 +782,12 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                 size="large"
                                 mode="multiple"
                                 placeholder={`${moduleLabel} ${suffix}`}
-                                style={{ width: '100%' }}
+                                style={{ width: '100%', minHeight: 40 }}
                                 value={restriction.records}
                                 onChange={val => handleUpdateRestriction(restriction.id, { records: val })}
                                 options={MOCK_RECORDS.map(r => ({ label: r.title, value: r.key }))}
-                                maxTagCount={1}
+                                maxTagCount="responsive"
+                                maxTagTextLength={20}
                             />
                         </div>
                         <div style={{ marginTop: 22 }}>
