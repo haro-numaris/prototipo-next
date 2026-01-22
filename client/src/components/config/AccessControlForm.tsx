@@ -955,6 +955,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                 </div>
             </div>
 
+            {state.customRestrictions.length > 0 && (
             <div style={{ background: '#fff', border: '1px solid #d9d9d9', borderRadius: 8 }}>
                 <div style={{ padding: '16px 16px 12px 16px' }}>
                     <Row gutter={[16, 16]}>
@@ -1028,6 +1029,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     );
                 })}
             </div>
+            )}
                 
             <div style={{ display: 'flex', justifyContent: 'flex-start', marginTop: 12 }}>
                 <Button 
