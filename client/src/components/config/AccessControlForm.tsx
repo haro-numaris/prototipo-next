@@ -458,7 +458,11 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
       {/* 4.2 Límite por módulo */}
       <div>
         <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 16 }}>
-            <Text type="secondary">En caso de no especificar un límite a un módulo, el usuario podrá ver todos los registros de este.</Text>
+            {flow === 'B' ? (
+                <Text strong style={{ fontSize: 16 }}>Visibilidad por módulos</Text>
+            ) : (
+                <Text type="secondary">En caso de no especificar un límite a un módulo, el usuario podrá ver todos los registros de este.</Text>
+            )}
         </div>
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
