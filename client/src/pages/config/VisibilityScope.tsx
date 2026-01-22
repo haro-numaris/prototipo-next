@@ -166,21 +166,39 @@ const VisibilityScope: React.FC = () => {
           />
         </ModulePanel>
         
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8, marginTop: 16 }}>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 16, marginTop: 16 }}>
           <Button 
-            type="text" 
-            style={{ border: '1px solid #d9d9d9', borderRadius: 6, minWidth: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            disabled
+            style={{ 
+              border: '1px solid #d9d9d9', 
+              borderRadius: 8, 
+              width: 40, 
+              height: 40, 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center',
+              background: '#fafafa'
+            }}
           >
-            <span style={{ fontSize: 12, color: '#8c8c8c' }}>{'<'}</span>
+            <span style={{ fontSize: 14, color: '#bfbfbf' }}>{'<'}</span>
           </Button>
-          <Text type="secondary" style={{ fontSize: 14, margin: '0 8px' }}>
+          <Text style={{ fontSize: 14, color: '#262626' }}>
             1 - {filteredScopes.length} Reglas
           </Text>
           <Button 
-            type="text" 
-            style={{ border: '1px solid #d9d9d9', borderRadius: 6, minWidth: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            disabled
+            style={{ 
+              border: '1px solid #d9d9d9', 
+              borderRadius: 8, 
+              width: 40, 
+              height: 40, 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center',
+              background: '#fafafa'
+            }}
           >
-            <span style={{ fontSize: 12, color: '#8c8c8c' }}>{'>'}</span>
+            <span style={{ fontSize: 14, color: '#bfbfbf' }}>{'>'}</span>
           </Button>
         </div>
       </div>
