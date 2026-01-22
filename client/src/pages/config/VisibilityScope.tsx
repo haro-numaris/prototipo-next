@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Typography, Button, Table, Tag, Space, Avatar, Dropdown, message, Modal, Input, Tabs } from 'antd';
-import { PlusOutlined, CheckCircleOutlined, StopOutlined, MoreOutlined, CopyOutlined, DeleteOutlined, SearchOutlined, SettingOutlined, PauseCircleOutlined } from '@ant-design/icons';
+import { PlusOutlined, CheckCircleOutlined, StopOutlined, MoreOutlined, CopyOutlined, DeleteOutlined, SearchOutlined, SettingOutlined, PauseCircleOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { usersAPI } from '../../lib/api';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { useScopesStore } from '../../lib/scopesStore';
 import { TableConfigIcon } from '../../components/common/CustomIcons';
@@ -14,6 +16,11 @@ const VisibilityScope: React.FC = () => {
   const navigate = useNavigate();
   const { scopes, addScope, deleteScope, updateScope } = useScopesStore();
   const [searchText, setSearchText] = useState('');
+  
+  const { data: users = [] } = useQuery({
+    queryKey: ['/api/users'],
+    queryFn: usersAPI.getAll
+  });
   const [activeTab, setActiveTab] = useState<'active' | 'inactive'>('active');
   const [columnCustomizerOpen, setColumnCustomizerOpen] = useState(false);
   const [activeColumnConfig, setActiveColumnConfig] = useState<ColumnConfig[]>([
@@ -78,6 +85,29 @@ const VisibilityScope: React.FC = () => {
 
   const handleToggleStatus = (record: any) => {
     const newStatus = record.status === 'inactive' ? 'active' : 'inactive';
+    
+    if (newStatus === 'inactive') {
+      const assignedUsers = users.filter((u: any) => 
+        u.accessControl?.mode === 'rules' && 
+        u.accessControl?.ruleIds?.includes(record.id)
+      );
+      
+      if (assignedUsers.length > 0) {
+        Modal.warning({
+          title: 'No se puede desactivar la regla',
+          icon: <ExclamationCircleOutlined />,
+          content: (
+            <div>
+              <p>Esta regla tiene {assignedUsers.length} usuario{assignedUsers.length > 1 ? 's' : ''} asignado{assignedUsers.length > 1 ? 's' : ''}.</p>
+              <p>Debes reasignarlos a otra regla o cambiar su control de acceso antes de desactivarla.</p>
+            </div>
+          ),
+          okText: 'Entendido'
+        });
+        return;
+      }
+    }
+    
     updateScope(record.id, { status: newStatus });
     message.success(newStatus === 'active' ? 'Regla activada' : 'Regla desactivada');
   };
