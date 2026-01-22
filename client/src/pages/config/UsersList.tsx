@@ -206,7 +206,7 @@ const UsersList: React.FC = () => {
     {
       title: 'Nombre',
       key: 'name',
-      width: '18%',
+      width: '22%',
       sorter: (a: User, b: User) => a.name.localeCompare(b.name),
       render: (_: any, record: User) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: '100%', overflow: 'hidden' }}>
@@ -241,7 +241,7 @@ const UsersList: React.FC = () => {
       title: 'Email',
       dataIndex: 'email',
       key: 'email',
-      width: '22%',
+      width: '28%',
       sorter: (a: User, b: User) => a.email.localeCompare(b.email),
       render: (text: string) => <span style={{ color: '#3F3F3F' }}>{text}</span>,
     },
@@ -249,7 +249,7 @@ const UsersList: React.FC = () => {
       title: 'Perfil',
       dataIndex: 'profileId',
       key: 'profile',
-      width: '13%',
+      width: '16%',
       filters: profiles.map((p: any) => ({ text: p.name, value: p.id })),
       onFilter: (value: any, record: User) => record.profileId === value,
       sorter: (a: User, b: User) => a.profileId.localeCompare(b.profileId),
@@ -269,7 +269,7 @@ const UsersList: React.FC = () => {
       title: 'Acceso',
       dataIndex: 'visibilityScope',
       key: 'scope',
-      width: '12%',
+      width: '14%',
       filters: [
         { text: 'Global', value: 'full' },
         { text: 'Limitado', value: 'restricted' },
@@ -296,7 +296,7 @@ const UsersList: React.FC = () => {
       title: 'Último acceso',
       dataIndex: 'lastAccess',
       key: 'lastAccess',
-      width: '14%',
+      width: '16%',
       sorter: (a: User, b: User) => new Date(a.lastAccess).getTime() - new Date(b.lastAccess).getTime(),
       render: (date: string, record: User) => (
         <span style={{ color: '#8c8c8c' }}>
