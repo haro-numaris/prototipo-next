@@ -23,6 +23,20 @@ import {
 
 const { Title, Text } = Typography;
 
+// Mock records for mapping keys to names
+const MOCK_RECORDS: Record<string, string> = {
+  '1': 'Unidad 001 - Freightliner',
+  '2': 'Unidad 002 - Kenworth',
+  '3': 'Unidad 003 - Volvo',
+  '4': 'Almacén Central',
+  '5': 'Centro de Distribución Norte',
+  '6': 'Sensor de Temperatura A1',
+};
+
+const getRecordNames = (recordKeys: string[]): string => {
+  return recordKeys.map(key => MOCK_RECORDS[key] || key).join(', ');
+};
+
 const UserDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -803,7 +817,7 @@ const isOwner = profile?.id === 'sys-owner';
                                           )}
                                           {hasModuleRecords && (
                                               <div style={{ fontSize: 13, color: '#595959' }}>
-                                                  Registros específicos: <Text strong>{moduleConfig!.records.length} seleccionados</Text>
+                                                  Registros: <Text strong>{getRecordNames(moduleConfig!.records)}</Text>
                                               </div>
                                           )}
                                           {hasDeniedTags && (
@@ -823,7 +837,7 @@ const isOwner = profile?.id === 'sys-owner';
                                           )}
                                           {hasModuleRecords && (
                                               <div style={{ fontSize: 13, color: '#595959' }}>
-                                                  Registros específicos: <Text strong>{moduleConfig!.records.length} seleccionados</Text>
+                                                  Registros: <Text strong>{getRecordNames(moduleConfig!.records)}</Text>
                                               </div>
                                           )}
                                       </Space>
