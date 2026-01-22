@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Popover, Button } from 'antd';
-import { EyeFilled, EyeInvisibleFilled, HolderOutlined, PushpinFilled } from '@ant-design/icons';
+import { EyeFilled, EyeInvisibleFilled, MenuOutlined, PushpinFilled } from '@ant-design/icons';
 
 export interface ColumnConfig {
   key: string;
@@ -80,7 +80,7 @@ const ColumnCustomizerContent: React.FC<ColumnCustomizerContentProps> = ({
               {col.pinned ? (
                 <PushpinFilled style={{ fontSize: 12 }} />
               ) : (
-                <HolderOutlined style={{ fontSize: 12 }} />
+                <MenuOutlined style={{ fontSize: 12 }} />
               )}
             </span>
             <span style={{ 
