@@ -4,6 +4,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import TopNavigation from './TopNavigation';
 import { ModuleSidebar, SidebarEntry, SidebarGroup, SidebarItem } from '../common/ModuleComponents';
 import { useAuth } from '../../lib/authContext';
+import { useABTest } from '../../lib/abTestContext';
 import { DevWrap } from '../dev/DevWrap';
 
 const { Content } = Layout;
@@ -11,8 +12,8 @@ const { Content } = Layout;
 const UsersModuleLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { currentUser } = useAuth(); // Assuming useAuth is available here or mocked if not imported
-  // But wait, useAuth is from context, let me import it.
+  const { currentUser } = useAuth();
+  const { flow } = useABTest();
   
   const isSupportAdmin = currentUser.profileId === 'support_admin_limited';
 
@@ -143,10 +144,9 @@ const UsersModuleLayout: React.FC = () => {
 
   // Sidebar items for User Detail Context
   const detailSidebarItems: SidebarEntry[] = [
-    { key: 'info', label: 'Información General', onClick: () => {} }, // Placeholder anchors
-    { key: 'history', label: 'Historial', onClick: () => {} },
-    { key: 'notes', label: 'Notas', onClick: () => {} },
-    { key: 'tags', label: 'Etiquetas', onClick: () => {} },
+    { key: 'info', label: 'Información General', onClick: () => {} },
+    { key: 'access', label: 'Control de acceso', onClick: () => {} },
+    ...(flow === 'A' ? [{ key: 'restrictions', label: 'Restricciones', onClick: () => {} }] : []),
   ];
 
   // Sidebar items for Profile Detail Context
