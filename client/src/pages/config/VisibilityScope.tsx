@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Typography, Button, Table, Tag, Space, Avatar, Dropdown, message, Modal, Input } from 'antd';
-import { PlusOutlined, CheckCircleOutlined, StopOutlined, MoreOutlined, CopyOutlined, DeleteOutlined, SearchOutlined, SettingOutlined } from '@ant-design/icons';
+import { PlusOutlined, CheckCircleOutlined, StopOutlined, MoreOutlined, CopyOutlined, DeleteOutlined, SearchOutlined, SettingOutlined, PauseCircleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { useScopesStore } from '../../lib/scopesStore';
@@ -10,7 +10,7 @@ const { Text, Title } = Typography;
 
 const VisibilityScope: React.FC = () => {
   const navigate = useNavigate();
-  const { scopes, addScope, deleteScope } = useScopesStore();
+  const { scopes, addScope, deleteScope, updateScope } = useScopesStore();
   const [searchText, setSearchText] = useState('');
 
   const filteredScopes = scopes.filter(scope => 
@@ -44,6 +44,12 @@ const VisibilityScope: React.FC = () => {
     });
   };
 
+  const handleToggleStatus = (record: any) => {
+    const newStatus = record.status === 'inactive' ? 'active' : 'inactive';
+    updateScope(record.id, { status: newStatus });
+    message.success(newStatus === 'active' ? 'Regla activada' : 'Regla desactivada');
+  };
+
   const columns = [
     {
       title: 'Nombre',
@@ -62,6 +68,22 @@ const VisibilityScope: React.FC = () => {
       render: (text: string) => <Text type="secondary" style={{ fontSize: 13 }}>{text}</Text>
     },
     {
+      title: 'Estado',
+      key: 'status',
+      width: 120,
+      render: (_: any, record: any) => {
+        const isActive = record.status !== 'inactive';
+        return (
+          <Tag 
+            icon={isActive ? <CheckCircleOutlined /> : <PauseCircleOutlined />} 
+            color={isActive ? 'success' : 'default'}
+          >
+            {isActive ? 'Activa' : 'Inactiva'}
+          </Tag>
+        );
+      }
+    },
+    {
       title: (
         <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
           <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf', cursor: 'pointer' }} />
@@ -70,33 +92,43 @@ const VisibilityScope: React.FC = () => {
       key: 'actions',
       width: 48,
       align: 'center' as const,
-      render: (_: any, record: any) => (
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <Dropdown
-            menu={{
-              items: [
-                { 
-                  key: 'duplicate', 
-                  label: 'Duplicar regla', 
-                  icon: <CopyOutlined />,
-                  onClick: () => handleDuplicate(record)
-                },
-                { 
-                  key: 'delete', 
-                  label: 'Eliminar', 
-                  icon: <DeleteOutlined />, 
-                  danger: true,
-                  onClick: () => handleDelete(record)
-                }
-              ]
-            }}
-            trigger={['click']}
-            placement="bottomRight"
-          >
-            <Button type="text" icon={<MoreOutlined />} style={{ color: '#8c8c8c' }} />
-          </Dropdown>
-        </div>
-      )
+      render: (_: any, record: any) => {
+        const isActive = record.status !== 'inactive';
+        return (
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <Dropdown
+              menu={{
+                items: [
+                  { 
+                    key: 'toggle', 
+                    label: isActive ? 'Desactivar regla' : 'Activar regla', 
+                    icon: isActive ? <PauseCircleOutlined /> : <CheckCircleOutlined />,
+                    onClick: () => handleToggleStatus(record)
+                  },
+                  { 
+                    key: 'duplicate', 
+                    label: 'Duplicar regla', 
+                    icon: <CopyOutlined />,
+                    onClick: () => handleDuplicate(record)
+                  },
+                  { type: 'divider' },
+                  { 
+                    key: 'delete', 
+                    label: 'Eliminar', 
+                    icon: <DeleteOutlined />, 
+                    danger: true,
+                    onClick: () => handleDelete(record)
+                  }
+                ]
+              }}
+              trigger={['click']}
+              placement="bottomRight"
+            >
+              <Button type="text" icon={<MoreOutlined />} style={{ color: '#8c8c8c' }} />
+            </Dropdown>
+          </div>
+        );
+      }
     }
   ];
 

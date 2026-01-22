@@ -11,6 +11,7 @@ interface Scope {
   color: string;
   createdAt?: string;
   createdBy?: string;
+  status?: 'active' | 'inactive';
 }
 
 interface ScopesStore {
@@ -24,14 +25,16 @@ export const useScopesStore = create<ScopesStore>((set) => ({
   scopes: INITIAL_DATA.scopes.map(s => ({
     ...s,
     createdAt: '2023-11-15T10:00:00Z',
-    createdBy: 'Admin Sistema'
+    createdBy: 'Admin Sistema',
+    status: 'active' as const
   })),
   addScope: (scopeData) => set((state) => ({
     scopes: [...state.scopes, {
       ...scopeData,
       id: String(Date.now()),
       createdAt: new Date().toISOString(),
-      createdBy: 'Admin Sistema'
+      createdBy: 'Admin Sistema',
+      status: 'active' as const
     }]
   })),
   updateScope: (id, scopeData) => set((state) => ({
