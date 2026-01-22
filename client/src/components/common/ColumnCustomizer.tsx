@@ -117,7 +117,8 @@ const ColumnCustomizerContent: React.FC<ColumnCustomizerContentProps> = ({
           onClick={handleCancel}
           style={{ 
             borderRadius: 6,
-            height: 32
+            height: 32,
+            minWidth: 90
           }}
         >
           Cancelar
@@ -129,6 +130,7 @@ const ColumnCustomizerContent: React.FC<ColumnCustomizerContentProps> = ({
           style={{ 
             borderRadius: 6,
             height: 32,
+            minWidth: 90,
             background: '#1867FF'
           }}
         >
