@@ -339,7 +339,11 @@ const UsersList: React.FC = () => {
       key: 'lastAccess',
       width: '14%',
       sorter: (a: User, b: User) => new Date(a.lastAccess).getTime() - new Date(b.lastAccess).getTime(),
-      render: (date: string) => <span style={{ color: '#8c8c8c' }}>{new Date(date).toLocaleDateString()}</span>,
+      render: (date: string, record: User) => (
+        <span style={{ color: '#8c8c8c' }}>
+          {record.status === 'pending' ? '--' : new Date(date).toLocaleDateString()}
+        </span>
+      ),
     },
     {
       title: (
