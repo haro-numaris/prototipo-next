@@ -647,8 +647,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
             </div>
         </div>
 
-        {/* 6. Guardar como regla de acceso - Only show in custom mode */}
-        {state.mode === 'custom' && (
+        {/* 6. Guardar como regla de acceso - Only show in custom mode and not in Flow B */}
+        {state.mode === 'custom' && flow !== 'B' && (
          <div style={{ marginTop: 16 }}>
             <Checkbox 
                 checked={state.saveAsRule} 
