@@ -45,6 +45,7 @@ const UserInvite: React.FC = () => {
     selectedRestrictionRuleIds: [],
     limitType: 'allow',
     modules: [{ id: '1', moduleKey: null, tags: [], records: [] }],
+    customRestrictions: [],
     saveAsRule: false,
     newRuleName: '',
     newRuleDescription: ''
