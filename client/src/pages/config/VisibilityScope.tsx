@@ -21,6 +21,7 @@ const VisibilityScope: React.FC = () => {
     { key: 'description', title: 'Descripción', visible: true },
     { key: 'createdBy', title: 'Creado por', visible: true },
     { key: 'createdAt', title: 'Fecha de creación', visible: true },
+    { key: 'modifiedBy', title: 'Modificado por', visible: false },
     { key: 'modifiedAt', title: 'Fecha de modificación', visible: false },
     { key: 'users', title: 'Usuarios', visible: false },
   ]);
@@ -29,6 +30,7 @@ const VisibilityScope: React.FC = () => {
     { key: 'description', title: 'Descripción', visible: true },
     { key: 'createdBy', title: 'Creado por', visible: true },
     { key: 'createdAt', title: 'Fecha de creación', visible: false },
+    { key: 'modifiedBy', title: 'Modificado por', visible: false },
     { key: 'modifiedAt', title: 'Fecha de modificación', visible: true },
     { key: 'users', title: 'Usuarios', visible: false },
   ]);
@@ -128,6 +130,13 @@ const VisibilityScope: React.FC = () => {
           {date ? new Date(date).toLocaleDateString() : '--'}
         </span>
       )
+    },
+    {
+      title: 'Modificado por',
+      dataIndex: 'modifiedBy',
+      key: 'modifiedBy',
+      width: 150,
+      render: (text: string) => <span style={{ color: '#3F3F3F', fontSize: 13 }}>{text || '--'}</span>
     },
     {
       title: 'Fecha de modificación',
