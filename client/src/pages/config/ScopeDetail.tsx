@@ -138,21 +138,21 @@ const ScopeDetail: React.FC = () => {
                           </div>
                         </ConfigCard>
 
-                        {/* Criterios de acceso por módulo */}
+                        {/* Control de acceso */}
                         <ConfigCard 
-                          title="Criterios de acceso por módulo"
+                          title="Control de acceso"
                           headStyle={{ borderBottom: 'none', marginBottom: 0, paddingBottom: 0 }}
                           bodyStyle={{ paddingTop: 0 }}
                         >
                            {(() => {
                              const ALL_MODULES = [
-                               { key: 'Unidades', label: 'Unidades', icon: <CarOutlined style={{ color: '#8c8c8c' }} /> },
-                               { key: 'Zonas', label: 'Zonas', icon: <EnvironmentOutlined style={{ color: '#8c8c8c' }} /> },
-                               { key: 'Reglas', label: 'Reglas', icon: <FileTextOutlined style={{ color: '#8c8c8c' }} /> },
-                               { key: 'Eventos', label: 'Eventos', icon: <BellOutlined style={{ color: '#8c8c8c' }} /> },
-                               { key: 'Reportes', label: 'Reportes', icon: <BarChartOutlined style={{ color: '#8c8c8c' }} /> },
-                               { key: 'Dispositivos', label: 'Dispositivos', icon: <AlertOutlined style={{ color: '#8c8c8c' }} /> },
-                               { key: 'Usuarios', label: 'Usuarios', icon: <UserOutlined style={{ color: '#8c8c8c' }} /> },
+                               { key: 'Unidades', label: 'Unidades', icon: <CarOutlined style={{ color: '#000' }} />, defaultAccess: 'Todas las unidades' },
+                               { key: 'Dispositivos', label: 'Dispositivos', icon: <AlertOutlined style={{ color: '#000' }} />, defaultAccess: 'Todos los dispositivos' },
+                               { key: 'Zonas', label: 'Zonas', icon: <EnvironmentOutlined style={{ color: '#000' }} />, defaultAccess: 'Todas las zonas' },
+                               { key: 'Eventos', label: 'Eventos', icon: <BellOutlined style={{ color: '#000' }} />, defaultAccess: 'Todos los eventos' },
+                               { key: 'Reportes', label: 'Reportes', icon: <BarChartOutlined style={{ color: '#000' }} />, defaultAccess: 'Todos los reportes' },
+                               { key: 'Reglas', label: 'Reglas', icon: <FileTextOutlined style={{ color: '#000' }} />, defaultAccess: 'Todas las reglas' },
+                               { key: 'Comandos', label: 'Comandos', icon: <SettingOutlined style={{ color: '#000' }} />, defaultAccess: 'Todos los comandos' },
                              ];
                              
                              const tagsByModuleMap = scope.tagsByModule?.reduce((acc: { [key: string]: string[] }, tag) => {
@@ -161,47 +161,59 @@ const ScopeDetail: React.FC = () => {
                                return acc;
                              }, {}) || {};
                              
-                             const modulesWithTags = ALL_MODULES.filter(mod => (tagsByModuleMap[mod.key] || []).length > 0);
-                             
-                             if (modulesWithTags.length === 0) {
-                               return (
-                                 <Text type="secondary">No hay restricciones configuradas por módulo.</Text>
-                               );
-                             }
-                             
                              return (
-                               <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-                                 {modulesWithTags.map((mod, index) => {
+                               <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, overflow: 'hidden', marginTop: 8 }}>
+                                 <div style={{ background: '#fafafa', padding: '12px 16px', borderBottom: '1px solid #f0f0f0' }}>
+                                   <Row>
+                                     <Col span={8}><Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text></Col>
+                                     <Col span={8}><Text type="secondary" style={{ fontSize: 12 }}>Acceso de perfil</Text></Col>
+                                     <Col span={8}><Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text></Col>
+                                   </Row>
+                                 </div>
+                                 {ALL_MODULES.map((mod, index) => {
                                    const moduleTags = tagsByModuleMap[mod.key] || [];
+                                   const hasRestriction = moduleTags.length > 0;
+                                   const isDenied = mod.key === 'Comandos';
                                    
                                    return (
                                      <div 
                                        key={mod.key} 
                                        style={{ 
-                                         padding: '6px 0',
-                                         borderBottom: index < modulesWithTags.length - 1 ? '1px solid #f0f0f0' : 'none'
+                                         padding: '12px 16px',
+                                         borderBottom: index < ALL_MODULES.length - 1 ? '1px solid #f0f0f0' : 'none',
+                                         background: '#fff'
                                        }}
                                      >
-                                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                                         {mod.icon}
-                                         <Text strong style={{ flex: 1 }}>{mod.label} visibles</Text>
-                                         <Tag color="orange" style={{ margin: 0 }}>
-                                           Limitado por etiquetas
-                                         </Tag>
-                                       </div>
-                                       <div style={{ marginLeft: 24 }}>
-                                         <Space size={[8, 8]} wrap>
-                                           {moduleTags.map(tag => (
-                                             <Tag 
-                                               key={tag} 
-                                               color={['blue', 'cyan', 'green', 'purple', 'magenta', 'orange', 'geekblue', 'volcano'][tag.length % 8]}
-                                               style={{ padding: '2px 8px', fontSize: 13 }}
-                                             >
-                                               {tag}
-                                             </Tag>
-                                           ))}
-                                         </Space>
-                                       </div>
+                                       <Row align="middle">
+                                         <Col span={8}>
+                                           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                             {mod.icon}
+                                             <Text style={{ fontWeight: 500, color: '#595959' }}>{mod.label}</Text>
+                                           </div>
+                                         </Col>
+                                         <Col span={8}>
+                                           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                             {isDenied ? (
+                                               <>
+                                                 <StopOutlined style={{ color: '#ff4d4f' }} />
+                                                 <Text style={{ color: '#ff4d4f' }}>Denegado</Text>
+                                               </>
+                                             ) : (
+                                               <>
+                                                 <CheckCircleOutlined style={{ color: '#52c41a' }} />
+                                                 <Text style={{ color: '#52c41a' }}>Permitido</Text>
+                                               </>
+                                             )}
+                                           </div>
+                                         </Col>
+                                         <Col span={8}>
+                                           {hasRestriction ? (
+                                             <Text>Limitado por etiquetas: <Text strong>{moduleTags.join(', ')}</Text></Text>
+                                           ) : (
+                                             <Tag color="blue" style={{ margin: 0 }}>{mod.defaultAccess}</Tag>
+                                           )}
+                                         </Col>
+                                       </Row>
                                      </div>
                                    );
                                  })}
