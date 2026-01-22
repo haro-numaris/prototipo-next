@@ -14,6 +14,7 @@ export const users = pgTable("users", {
   lastAccess: timestamp("last_access").defaultNow(),
   visibilityScope: varchar("visibility_scope").notNull().default('full'), // 'full' or 'restricted'
   tags: jsonb("tags").default(sql`'[]'::jsonb`), // Array of tag strings for visibility
+  moduleAccessConfig: jsonb("module_access_config").default(sql`'[]'::jsonb`), // Per-module access configuration
   isOwner: boolean("is_owner").default(false),
   avatar: text("avatar"),
   createdAt: timestamp("created_at").defaultNow(),

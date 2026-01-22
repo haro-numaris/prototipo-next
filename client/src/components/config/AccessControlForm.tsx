@@ -369,11 +369,19 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
       };
     }
     
-    return state.modules.find(m => m.moduleKey === moduleKey) || { 
+    const found = state.modules.find(m => m.moduleKey === moduleKey);
+    if (found) {
+      return {
+        ...found,
+        accessType: found.accessType || ((found.tags && found.tags.length > 0) || (found.records && found.records.length > 0) ? 'limited' : 'all')
+      };
+    }
+    return { 
       id: moduleKey, 
       moduleKey, 
       tags: [], 
-      records: [] 
+      records: [],
+      accessType: 'all' as ModuleAccessType
     };
   };
 

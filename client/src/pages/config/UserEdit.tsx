@@ -78,17 +78,19 @@ const UserEdit: React.FC = () => {
       
       const isRestricted = user.visibilityScope === 'restricted';
       let initialModules: any[];
-      if (user.moduleAccessConfig && user.moduleAccessConfig.length > 0) {
+      if (user.moduleAccessConfig && Array.isArray(user.moduleAccessConfig) && user.moduleAccessConfig.length > 0) {
         initialModules = user.moduleAccessConfig.map((m: any, idx: number) => ({
           id: String(idx + 1),
           moduleKey: m.moduleKey,
-          tags: m.tags,
-          records: m.records
+          tags: m.tags || [],
+          records: m.records || [],
+          accessType: m.accessType || ((m.tags && m.tags.length > 0) || (m.records && m.records.length > 0) ? 'limited' : 'all')
         }));
-      } else if (isRestricted && user.tags && user.tags.length > 0) {
-        initialModules = [{ id: '1', moduleKey: 'units', tags: user.tags, records: [] }];
+      } else if (isRestricted && user.tags && Array.isArray(user.tags) && user.tags.length > 0) {
+        // Legacy fallback: map old tags format to units module
+        initialModules = [{ id: '1', moduleKey: 'units', tags: user.tags, records: [], accessType: 'limited' }];
       } else {
-        initialModules = [{ id: '1', moduleKey: null, tags: [], records: [] }];
+        initialModules = [{ id: '1', moduleKey: null, tags: [], records: [], accessType: 'all' }];
       }
       
       setAccessConfig({
@@ -274,6 +276,7 @@ const UserEdit: React.FC = () => {
           bodyStyle={{ paddingTop: 0 }}
         >
           <AccessControlForm 
+            key={`access-${user?.id}-${user?.visibilityScope}`}
             initialState={accessConfig}
             onChange={setAccessConfig}
             showMainControl={true}
@@ -288,6 +291,7 @@ const UserEdit: React.FC = () => {
             bodyStyle={{ paddingTop: 24, paddingBottom: 24 }}
           >
             <AccessControlForm 
+              key={`restrictions-${user?.id}-${user?.visibilityScope}`}
               initialState={accessConfig}
               onChange={setAccessConfig}
               showMainControl={false}
