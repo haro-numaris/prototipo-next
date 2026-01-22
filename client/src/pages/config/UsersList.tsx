@@ -308,7 +308,7 @@ const UsersList: React.FC = () => {
         'Acceso',
         [
           { label: 'Global', value: 'full' },
-          { label: 'Limitado por acceso personalizado', value: 'restricted' },
+          { label: 'Limitado', value: 'restricted' },
         ]
       ),
       onFilter: (value: any, record: User) => record.visibilityScope === value,
@@ -324,7 +324,7 @@ const UsersList: React.FC = () => {
             fontSize: 12,
             border: `1px solid ${isGlobal ? '#91d5ff' : '#ffd591'}`
           }}>
-            {isGlobal ? 'Global' : 'Limitado por acceso personalizado'}
+            {isGlobal ? 'Global' : 'Limitado'}
           </span>
         );
       }
