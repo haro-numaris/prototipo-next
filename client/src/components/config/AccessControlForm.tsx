@@ -479,9 +479,9 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ background: '#fff', border: '1px solid #d9d9d9', borderRadius: 8 }}>
                 <div style={{ padding: '16px 16px 12px 16px' }}>
-                    <Row gutter={[16, 16]}>
-                        <Col span={flow === 'B' ? 4 : 5}>
-                            <Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text>
+                    <Row gutter={[8, 16]}>
+                        <Col span={flow === 'B' ? 3 : 5}>
+                            <Text type="secondary" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>Módulo</Text>
                         </Col>
                         {flow === 'B' && (
                             <Col span={3}>
@@ -492,18 +492,18 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                     >
                                         <InfoCircleOutlined style={{ fontSize: 12, color: '#8c8c8c', cursor: 'pointer' }} />
                                     </Tooltip>
-                                    <Text type="secondary" style={{ fontSize: 12 }}>Acceso de perfil</Text>
+                                    <Text type="secondary" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>Acceso de perfil</Text>
                                 </div>
                             </Col>
                         )}
                         <Col span={flow === 'B' ? 5 : 5}>
-                            <Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text>
+                            <Text type="secondary" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>Acceso de visibilidad</Text>
                         </Col>
                         <Col span={flow === 'B' ? 6 : 7}>
-                            <Text type="secondary" style={{ fontSize: 12 }}>Limitar por etiquetas</Text>
+                            <Text type="secondary" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>Limitar por etiquetas</Text>
                         </Col>
-                        <Col span={flow === 'B' ? 6 : 7}>
-                            <Text type="secondary" style={{ fontSize: 12 }}>Limitar a registros específicos</Text>
+                        <Col span={flow === 'B' ? 7 : 7}>
+                            <Text type="secondary" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>Limitar a registros específicos</Text>
                         </Col>
                     </Row>
                 </div>
@@ -527,21 +527,22 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                         <React.Fragment key={moduleDef.key}>
                             {index > 0 && <Divider style={{ margin: 0 }} />}
                             <div style={{ padding: 16 }}>
-                                <Row gutter={[16, 16]} align="middle">
-                                    <Col span={flow === 'B' ? 4 : 5}>
+                                <Row gutter={[8, 16]} align="middle">
+                                    <Col span={flow === 'B' ? 3 : 5}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                             <div style={{ 
-                                                width: 32, 
-                                                height: 32, 
+                                                width: 24, 
+                                                height: 24, 
                                                 display: 'flex', 
                                                 alignItems: 'center', 
                                                 justifyContent: 'center',
                                                 color: '#000000',
-                                                fontSize: '18px'
+                                                fontSize: '16px',
+                                                flexShrink: 0
                                             }}>
                                                 {getModuleIcon(moduleDef.key)}
                                             </div>
-                                            <Text style={{ fontSize: 14, fontWeight: 500, color: '#595959' }}>
+                                            <Text style={{ fontSize: 13, fontWeight: 500, color: '#595959', whiteSpace: 'nowrap' }}>
                                                 {moduleDef.label}
                                             </Text>
                                         </div>
@@ -549,16 +550,16 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                     
                                     {flow === 'B' && (
                                         <Col span={3}>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                                                 {isModuleAllowed ? (
                                                     <>
-                                                        <CheckCircleOutlined style={{ color: '#52c41a', fontSize: 16 }} />
-                                                        <Text style={{ color: '#52c41a', fontSize: 13 }}>Permitido</Text>
+                                                        <CheckCircleOutlined style={{ color: '#52c41a', fontSize: 14, flexShrink: 0 }} />
+                                                        <Text style={{ color: '#52c41a', fontSize: 12, whiteSpace: 'nowrap' }}>Permitido</Text>
                                                     </>
                                                 ) : (
                                                     <>
-                                                        <StopOutlined style={{ color: '#ff4d4f', fontSize: 16 }} />
-                                                        <Text style={{ color: '#ff4d4f', fontSize: 13 }}>Denegado</Text>
+                                                        <StopOutlined style={{ color: '#ff4d4f', fontSize: 14, flexShrink: 0 }} />
+                                                        <Text style={{ color: '#ff4d4f', fontSize: 12, whiteSpace: 'nowrap' }}>Denegado</Text>
                                                     </>
                                                 )}
                                             </div>
@@ -594,7 +595,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                         )}
                                     </Col>
 
-                                    <Col span={flow === 'B' ? 6 : 7}>
+                                    <Col span={6}>
                                         <TagSelector
                                             value={modConfig.tags}
                                             onChange={(val) => handleUpdateModuleConfig(moduleDef.key, { tags: val })}
@@ -604,7 +605,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                         />
                                     </Col>
                                     
-                                    <Col span={flow === 'B' ? 6 : 7}>
+                                    <Col span={7}>
                                         <div 
                                             onClick={() => isInputsEnabled && openRecordModal(moduleDef.key, modConfig.records)}
                                             style={{ cursor: isInputsEnabled ? 'pointer' : 'not-allowed', opacity: isInputsEnabled ? 1 : 0.5 }}
