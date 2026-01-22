@@ -413,8 +413,9 @@ const UsersList: React.FC = () => {
             setCurrentPage(1);
           }}
           items={[
-            { key: 'active', label: 'Usuarios activos' },
-            { key: 'invitations', label: 'Invitaciones' }
+            { key: 'active', label: 'Activos' },
+            { key: 'inactive', label: 'Inactivos' },
+            { key: 'invitations', label: 'Invitados' }
           ]}
           style={{ marginBottom: 16, marginTop: -8 }}
         />
@@ -424,9 +425,12 @@ const UsersList: React.FC = () => {
             <Table 
               className="module-table"
               columns={columns} 
-              dataSource={activeTab === 'active' 
-                ? paginatedUsers.filter(u => u.status !== 'pending')
-                : paginatedUsers.filter(u => u.status === 'pending')
+              dataSource={
+                activeTab === 'active' 
+                  ? paginatedUsers.filter(u => u.status === 'active')
+                  : activeTab === 'inactive'
+                    ? paginatedUsers.filter(u => u.status === 'inactive')
+                    : paginatedUsers.filter(u => u.status === 'pending')
               } 
               rowKey="id"
               pagination={false}
@@ -441,12 +445,15 @@ const UsersList: React.FC = () => {
           <CustomPagination
             current={currentPage}
             pageSize={pageSize}
-            total={activeTab === 'active' 
-              ? filteredUsers.filter(u => u.status !== 'pending').length
-              : filteredUsers.filter(u => u.status === 'pending').length
+            total={
+              activeTab === 'active' 
+                ? filteredUsers.filter(u => u.status === 'active').length
+                : activeTab === 'inactive'
+                  ? filteredUsers.filter(u => u.status === 'inactive').length
+                  : filteredUsers.filter(u => u.status === 'pending').length
             }
             onChange={(page) => setCurrentPage(page)}
-            itemName={activeTab === 'active' ? 'Usuarios' : 'Invitaciones'}
+            itemName={activeTab === 'active' ? 'Usuarios' : activeTab === 'inactive' ? 'Usuarios' : 'Invitados'}
           />
         </div>
       </div>
