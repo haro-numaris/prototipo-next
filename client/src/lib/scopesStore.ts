@@ -11,6 +11,8 @@ interface Scope {
   color: string;
   createdAt?: string;
   createdBy?: string;
+  modifiedAt?: string;
+  userCount?: number;
   status?: 'active' | 'inactive';
 }
 
@@ -22,10 +24,12 @@ interface ScopesStore {
 }
 
 export const useScopesStore = create<ScopesStore>((set) => ({
-  scopes: INITIAL_DATA.scopes.map(s => ({
+  scopes: INITIAL_DATA.scopes.map((s, i) => ({
     ...s,
     createdAt: '2023-11-15T10:00:00Z',
     createdBy: 'Ana López',
+    modifiedAt: i === 0 ? '2024-01-10T14:30:00Z' : undefined,
+    userCount: [3, 5, 2, 8, 1][i] || 0,
     status: 'active' as const
   })),
   addScope: (scopeData) => set((state) => ({

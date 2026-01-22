@@ -21,6 +21,8 @@ const VisibilityScope: React.FC = () => {
     { key: 'description', title: 'Descripción', visible: true },
     { key: 'createdBy', title: 'Creado por', visible: true },
     { key: 'createdAt', title: 'Fecha de creación', visible: true },
+    { key: 'modifiedAt', title: 'Fecha de modificación', visible: false },
+    { key: 'users', title: 'Usuarios', visible: false },
   ]);
 
   const filteredScopes = scopes.filter(scope => {
@@ -115,6 +117,26 @@ const VisibilityScope: React.FC = () => {
           {date ? new Date(date).toLocaleDateString() : '--'}
         </span>
       )
+    },
+    {
+      title: 'Fecha de modificación',
+      dataIndex: 'modifiedAt',
+      key: 'modifiedAt',
+      width: 190,
+      sorter: (a: any, b: any) => new Date(a.modifiedAt || 0).getTime() - new Date(b.modifiedAt || 0).getTime(),
+      render: (date: string) => (
+        <span style={{ color: '#8c8c8c', fontSize: 13 }}>
+          {date ? new Date(date).toLocaleDateString() : '--'}
+        </span>
+      )
+    },
+    {
+      title: 'Usuarios',
+      dataIndex: 'userCount',
+      key: 'users',
+      width: 110,
+      sorter: (a: any, b: any) => (a.userCount || 0) - (b.userCount || 0),
+      render: (count: number) => <span style={{ color: '#3F3F3F', fontSize: 13 }}>{count || 0}</span>
     },
     {
       title: (
