@@ -864,10 +864,10 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
            </div>
        )}
        
-       {/* Flow C: Show custom limit flow only (rules selector is inline above) */}
-       {flow === 'C' && state.enabled && shouldShowMainControl && state.mode !== 'rules' && (
+       {/* Flow C: Show custom limit flow or rule details table */}
+       {flow === 'C' && state.enabled && shouldShowMainControl && (
            <div style={{ marginTop: 24 }}>
-               {renderCustomLimitFlow()}
+               {state.mode === 'rules' ? renderRuleDetailsTable() : renderCustomLimitFlow()}
            </div>
        )}
 
