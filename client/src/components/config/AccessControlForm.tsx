@@ -790,8 +790,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
        {/* 2. Control de Acceso - Replaces Limitar Acceso Switch */}
        {shouldShowMainControl && (
        <div style={{ marginBottom: state.enabled ? 24 : 0 }}>
-          {flow === 'B' ? (
-            <>
+          <Row gutter={16}>
+            <Col span={12}>
               <div style={{ marginBottom: 8 }}>
                 <Text type="secondary" style={{ fontSize: 14 }}>Visibilidad de registros</Text>
               </div>
@@ -809,36 +809,27 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                 }}
                 style={{ width: '100%' }}
               >
-                <Option value="global">Global (el usuario puede ver todos los registros conforme a los módulos que tiene activos en su perfil)</Option>
-                <Option value="custom">Acceso personalizado (selecciona registros específicos)</Option>
-                <Option value="rules">Limitar con reglas de acceso (aplica reglas predefinidas)</Option>
+                <Option value="global">Global</Option>
+                <Option value="custom">Acceso personalizado</Option>
+                <Option value="rules">Limitar con reglas de acceso</Option>
               </Select>
-            </>
-          ) : (
-            <>
-              <div style={{ marginBottom: 8 }}>
-                <Text type="secondary" style={{ fontSize: 14 }}>Visibilidad de registros</Text>
-              </div>
-              <Select
-                size="large"
-                value={!state.enabled ? 'global' : state.mode}
-                onChange={(val) => {
-                  if (val === 'global') {
-                    updateState({ enabled: false });
-                  } else if (val === 'custom') {
-                    updateState({ enabled: true, mode: 'custom' });
-                  } else if (val === 'rules') {
-                    updateState({ enabled: true, mode: 'rules' });
-                  }
-                }}
-                style={{ width: '100%' }}
-              >
-                <Option value="global">Global (el usuario puede ver todos los registros conforme a los módulos que tiene activos en su perfil)</Option>
-                <Option value="custom">Acceso personalizado (selecciona registros específicos)</Option>
-                <Option value="rules">Limitar con reglas de acceso (aplica reglas predefinidas)</Option>
-              </Select>
-            </>
-          )}
+            </Col>
+            {state.enabled && state.mode === 'rules' && (
+              <Col span={12}>
+                <div style={{ marginBottom: 8 }}>
+                  <Text type="secondary" style={{ fontSize: 14 }}>Seleccionar regla</Text>
+                </div>
+                <Select
+                  size="large"
+                  placeholder="Seleccionar regla..."
+                  style={{ width: '100%' }}
+                  value={state.selectedRuleId}
+                  onChange={(val) => updateState({ selectedRuleId: val })}
+                  options={INITIAL_DATA.accessRules.map(r => ({ label: r.name, value: r.id }))}
+                />
+              </Col>
+            )}
+          </Row>
        </div>
        )}
 
