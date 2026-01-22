@@ -207,9 +207,10 @@ const UsersList: React.FC = () => {
       title: 'Nombre',
       key: 'name',
       width: '22%',
+      ellipsis: true,
       sorter: (a: User, b: User) => a.name.localeCompare(b.name),
       render: (_: any, record: User) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: '100%', overflow: 'hidden' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', overflow: 'hidden' }}>
           <Avatar 
             size="small" 
             src={record.avatar} 
@@ -227,8 +228,8 @@ const UsersList: React.FC = () => {
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
-                flex: 1,
-                minWidth: 0
+                display: 'block',
+                maxWidth: 'calc(100% - 32px)'
               }}
               title={record.status === 'pending' ? record.email : record.name}
             >
