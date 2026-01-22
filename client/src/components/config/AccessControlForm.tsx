@@ -695,24 +695,30 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
     const selectedLimitRuleId = state.selectedRuleIds[0];
     const selectedLimitScope = INITIAL_DATA.scopes.find(s => s.id === selectedLimitRuleId);
     
-    // For Flow C, show expanded table with profile access and visibility columns
+    // For Flow C, show expanded table with profile access and visibility columns (same as custom but disabled)
     if (flow === 'C') {
       return (
         <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
             {/* Header */}
             <div style={{ padding: '12px 16px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
-                <Row gutter={[16, 16]}>
-                    <Col span={6}>
+                <Row gutter={[8, 8]}>
+                    <Col span={4}>
                         <Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text>
                     </Col>
-                    <Col span={6}>
+                    <Col span={4}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                             <InfoCircleOutlined style={{ fontSize: 12, color: '#8c8c8c' }} />
                             <Text type="secondary" style={{ fontSize: 12 }}>Acceso de perfil</Text>
                         </div>
                     </Col>
-                    <Col span={12}>
+                    <Col span={5}>
                         <Text type="secondary" style={{ fontSize: 12 }}>Acceso de visibilidad</Text>
+                    </Col>
+                    <Col span={6}>
+                        <Text type="secondary" style={{ fontSize: 12 }}>Limitar por etiquetas</Text>
+                    </Col>
+                    <Col span={5}>
+                        <Text type="secondary" style={{ fontSize: 12 }}>Limitar a registros específicos</Text>
                     </Col>
                 </Row>
             </div>
@@ -725,63 +731,85 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     
                     // Determine visibility access text
                     let visibilityText = getModuleAccessText(moduleDef.key, 0, 0);
+                    let tagsValue: string[] = [];
                     
                     if (selectedLimitScope) {
                         // @ts-ignore
                         const moduleConfig = selectedLimitScope.modules?.find((m: any) => m.moduleKey === moduleDef.key);
                         if (moduleConfig?.tags?.length > 0) {
-                            visibilityText = `Limitado: ${moduleConfig.tags.join(', ')}`;
+                            tagsValue = moduleConfig.tags;
                         }
                     }
 
                     return (
                         <React.Fragment key={moduleDef.key}>
                             {index > 0 && <Divider style={{ margin: 0 }} />}
-                            <div style={{ padding: '16px' }}>
-                                <Row gutter={[16, 16]} align="middle">
-                                    <Col span={6}>
+                            <div style={{ padding: '12px 16px' }}>
+                                <Row gutter={[8, 8]} align="middle">
+                                    <Col span={4}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                             <div style={{ 
-                                                width: 32, 
-                                                height: 32, 
+                                                width: 24, 
+                                                height: 24, 
                                                 display: 'flex', 
                                                 alignItems: 'center', 
                                                 justifyContent: 'center',
                                                 color: '#000000',
-                                                fontSize: '18px'
+                                                fontSize: '16px'
                                             }}>
                                                 {getModuleIcon(moduleDef.key)}
                                             </div>
-                                            <Text style={{ fontSize: 14, fontWeight: 500, color: '#595959' }}>
+                                            <Text style={{ fontSize: 13, fontWeight: 500, color: '#595959' }}>
                                                 {moduleDef.label}
                                             </Text>
                                         </div>
                                     </Col>
-                                    <Col span={6}>
+                                    <Col span={4}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                                             {isAllowed ? (
                                                 <>
-                                                    <CheckCircleOutlined style={{ color: '#52c41a', fontSize: 16 }} />
-                                                    <Text style={{ color: '#52c41a', fontSize: 13 }}>Permitido</Text>
+                                                    <CheckCircleOutlined style={{ color: '#52c41a', fontSize: 14 }} />
+                                                    <Text style={{ color: '#52c41a', fontSize: 12 }}>Permitido</Text>
                                                 </>
                                             ) : (
                                                 <>
-                                                    <StopOutlined style={{ color: '#ff4d4f', fontSize: 16 }} />
-                                                    <Text style={{ color: '#ff4d4f', fontSize: 13 }}>Denegado</Text>
+                                                    <StopOutlined style={{ color: '#ff4d4f', fontSize: 14 }} />
+                                                    <Text style={{ color: '#ff4d4f', fontSize: 12 }}>Denegado</Text>
                                                 </>
                                             )}
                                         </div>
                                     </Col>
-                                    <Col span={12}>
+                                    <Col span={5}>
                                         <Select
                                             value={visibilityText}
                                             style={{ width: '100%' }}
-                                            size="large"
+                                            size="middle"
+                                            disabled
                                         >
                                             <Option value={visibilityText}>{visibilityText}</Option>
-                                            <Option value="tags">Limitar por etiquetas</Option>
-                                            <Option value="records">Limitar a registros específicos</Option>
                                         </Select>
+                                    </Col>
+                                    <Col span={6}>
+                                        <Select
+                                            placeholder={`Etiquetas de ${moduleDef.label.toLowerCase()}`}
+                                            style={{ width: '100%' }}
+                                            size="middle"
+                                            disabled
+                                            value={tagsValue.length > 0 ? tagsValue : undefined}
+                                            mode={tagsValue.length > 0 ? "multiple" : undefined}
+                                        >
+                                            {tagsValue.map(tag => (
+                                                <Option key={tag} value={tag}>{tag}</Option>
+                                            ))}
+                                        </Select>
+                                    </Col>
+                                    <Col span={5}>
+                                        <Select
+                                            placeholder={`${moduleDef.label} específic${moduleDef.label === 'Zonas' || moduleDef.label === 'Reglas' ? 'a' : 'o'}s`}
+                                            style={{ width: '100%' }}
+                                            size="middle"
+                                            disabled
+                                        />
                                     </Col>
                                 </Row>
                             </div>
