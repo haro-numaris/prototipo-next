@@ -244,12 +244,20 @@ const ScopeDetail: React.FC = () => {
                         key: 'name',
                         render: (_: string, record: typeof usersWithRule[0]) => (
                           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                            <Avatar src={record.avatar} icon={<UserOutlined />} />
-                            <div>
-                              <Link to={`/usuarios/${record.id}`} style={{ color: '#1867FF', fontWeight: 500 }}>
+                            <Avatar 
+                              src={record.avatar} 
+                              icon={<UserOutlined />} 
+                              size={40}
+                              style={{ flexShrink: 0 }}
+                            />
+                            <div style={{ minWidth: 0 }}>
+                              <Link 
+                                to={`/usuarios/${record.id}`} 
+                                style={{ color: '#1867FF', fontWeight: 500, display: 'block' }}
+                              >
                                 {record.name}
                               </Link>
-                              <div style={{ fontSize: 12, color: '#8c8c8c' }}>{record.email}</div>
+                              <div style={{ fontSize: 13, color: '#8c8c8c' }}>{record.email}</div>
                             </div>
                           </div>
                         )
@@ -258,8 +266,9 @@ const ScopeDetail: React.FC = () => {
                         title: 'Perfil',
                         dataIndex: 'profile',
                         key: 'profile',
+                        width: 150,
                         render: (profile: string) => (
-                          <Tag color="blue">{profile}</Tag>
+                          <Tag color="blue" style={{ margin: 0 }}>{profile}</Tag>
                         )
                       }
                     ];
@@ -270,6 +279,7 @@ const ScopeDetail: React.FC = () => {
                         columns={columns}
                         rowKey="id"
                         pagination={false}
+                        className="users-table"
                         style={{ background: '#fff', borderRadius: 8, border: '1px solid #d9d9d9' }}
                       />
                     );
