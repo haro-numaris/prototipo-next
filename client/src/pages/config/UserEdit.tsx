@@ -1,156 +1,327 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
-  Form, Input, Select, Row, Col, Typography, message, Tooltip, Avatar, Tag
+  Form, Input, Button, Select, Row, Col, Typography, 
+  message, Tooltip, Modal, Spin
 } from 'antd';
-import { useNavigate, useParams, Link } from 'react-router-dom';
 import { 
-  UserOutlined 
+  MailOutlined
 } from '@ant-design/icons';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
+import { INITIAL_DATA } from '../../lib/mockData';
 import { useProfileStore } from '../../lib/profileStore';
-import { useUsersStore } from '../../lib/usersStore';
 import { useAuth } from '../../lib/authContext';
 import { canAssignProfile } from '../../lib/authUtils';
+import { ProfilePermissionsLayout, generateDefaultPermissions } from '../../components/config/ProfilePermissions';
+import { 
+  ConfigCard, ConfigRow, ConfigCol, FormLabel 
+} from '../../components/common/ConfigComponents';
+import { AccessControlForm, AccessControlFormState } from '../../components/config/AccessControlForm';
+import { useABTest } from '../../lib/abTestContext';
+import { usersAPI } from '../../lib/api';
 
-const { Title, Text } = Typography;
-const { TextArea } = Input;
-const { Option } = Select;
+const { Text } = Typography;
 
 const UserEdit: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
-  const [form] = Form.useForm();
+  const queryClient = useQueryClient();
+  const { flow } = useABTest();
   
-  const { users, updateUser } = useUsersStore();
+  const profiles = useProfileStore((state) => state.profiles);
   const { currentUser } = useAuth();
   
-  const user = users.find(u => u.id === id);
-  const profiles = useProfileStore((state) => state.profiles);
   const activeProfiles = profiles.filter(p => p.status === 'active' && p.id !== 'sys-owner');
   
-  if (!user) {
-    navigate('/usuarios');
-    return null;
-  }
+  // Fetch user from API
+  const { data: user, isLoading } = useQuery({
+    queryKey: ['user', id],
+    queryFn: () => usersAPI.get(id!),
+    enabled: !!id
+  });
+
+  // Update mutation
+  const updateUserMutation = useMutation({
+    mutationFn: (updates: any) => usersAPI.update(id!, updates),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['user', id] });
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+    }
+  });
+
+  const [accessConfig, setAccessConfig] = useState<AccessControlFormState>({
+    enabled: false,
+    mode: 'custom',
+    selectedRuleIds: [],
+    selectedRestrictionRuleIds: [],
+    limitType: 'allow',
+    modules: [{ id: '1', moduleKey: null, tags: [], records: [] }],
+    customRestrictions: [],
+    saveAsRule: false,
+    newRuleName: '',
+    newRuleDescription: ''
+  });
+
+  const [selectedProfile, setSelectedProfile] = useState<string>('');
+
+  // State for Profile Detail Modal
+  const [isProfileDetailModalOpen, setIsProfileDetailModalOpen] = useState(false);
+  const [selectedProfileDetail, setSelectedProfileDetail] = useState<any>(null);
+
+  // Initialize state when user loads
+  useEffect(() => {
+    if (user) {
+      setSelectedProfile(user.profileId);
+      
+      const isRestricted = user.visibilityScope === 'restricted';
+      let initialModules: any[];
+      if (user.moduleAccessConfig && user.moduleAccessConfig.length > 0) {
+        initialModules = user.moduleAccessConfig.map((m: any, idx: number) => ({
+          id: String(idx + 1),
+          moduleKey: m.moduleKey,
+          tags: m.tags,
+          records: m.records
+        }));
+      } else if (isRestricted && user.tags && user.tags.length > 0) {
+        initialModules = [{ id: '1', moduleKey: 'units', tags: user.tags, records: [] }];
+      } else {
+        initialModules = [{ id: '1', moduleKey: null, tags: [], records: [] }];
+      }
+      
+      setAccessConfig({
+        enabled: isRestricted,
+        mode: 'custom',
+        selectedRuleIds: [],
+        selectedRestrictionRuleIds: [],
+        limitType: 'allow',
+        modules: initialModules,
+        customRestrictions: [],
+        saveAsRule: false,
+        newRuleName: '',
+        newRuleDescription: ''
+      });
+    }
+  }, [user]);
+
+  const handleOpenProfileDetail = () => {
+    const profile = activeProfiles.find(p => p.id === selectedProfile);
+    if (profile) {
+      let displayPermissions = profile.permissions;
+
+      if (Array.isArray(profile.permissions) || !profile.permissions || Object.keys(profile.permissions).length === 0) {
+        const levelMap: Record<string, 'admin' | 'config' | 'operator' | 'auditor' | 'owner'> = {
+          'sys-owner': 'owner',
+          'sys-admin': 'admin',
+          'sys-config': 'config',
+          'sys-operator': 'operator',
+          'sys-auditor': 'auditor'
+        };
+        
+        const level = levelMap[profile.id];
+        
+        if (level) {
+          displayPermissions = generateDefaultPermissions(level);
+        } else {
+          displayPermissions = generateDefaultPermissions('empty');
+        }
+      }
+
+      setSelectedProfileDetail({
+        ...profile,
+        permissions: displayPermissions
+      });
+      setIsProfileDetailModalOpen(true);
+    }
+  };
 
   const handleSubmit = async () => {
+    // Map new config structure to legacy 'tags' for compatibility
+    let mappedTags: string[] = [];
+    
+    if (accessConfig.enabled) {
+      if (accessConfig.mode === 'rules' && accessConfig.selectedRuleIds.length > 0) {
+        const rules = INITIAL_DATA.scopes.filter(s => accessConfig.selectedRuleIds.includes(s.id));
+        mappedTags = rules.flatMap(r => r.tags);
+      } else {
+        mappedTags = accessConfig.modules.flatMap(m => m.tags);
+      }
+    }
+
     try {
-      const values = await form.validateFields();
-      await updateUser(user.id, values, currentUser);
+      await updateUserMutation.mutateAsync({
+        profileId: selectedProfile,
+        visibilityScope: accessConfig.enabled ? 'restricted' : 'full',
+        tags: mappedTags,
+        moduleAccessConfig: accessConfig.modules
+      });
+
       message.success('Usuario actualizado correctamente');
       navigate(`/usuarios/${id}`);
     } catch (error: any) {
-      // Show notification for backend errors (403, 409)
-      message.error(error.message);
+      message.error(error.message || 'Error al actualizar usuario');
     }
   };
+
+  if (isLoading || !user) {
+    return (
+      <div style={{ height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+        <Spin size="large" />
+      </div>
+    );
+  }
+
+  const isAdminProfile = selectedProfile === 'sys-admin';
 
   return (
     <ModuleFormPage
       title="Editar Usuario"
       onCancel={() => navigate(`/usuarios/${id}`)}
       onSave={handleSubmit}
-      saveLabel="Guardar cambios"
+      saveLabel="Guardar Cambios"
+      noContainer
     >
-      <Form 
-        form={form} 
-        layout="vertical"
-        initialValues={{
-          name: user.name,
-          profileId: user.profileId,
-          status: user.status
-        }}
-      >
-        <div style={{ marginBottom: 32 }}>
-          <Title level={5} style={{ marginBottom: 24 }}>Información general</Title>
-          <Row gutter={[24, 24]}>
-            <Col span={12}>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <Text strong style={{ display: 'block', marginBottom: 8 }}>Imagen de perfil</Text>
-                <Avatar size={64} src={user.avatar} icon={<UserOutlined />} />
+      <Form layout="vertical">
+        {/* 1. Información General */}
+        <ConfigCard title="Información General" headStyle={{ borderBottom: 0 }} bodyStyle={{ paddingTop: 0, paddingBottom: 12 }}>
+          <ConfigRow gutter={24}>
+            <ConfigCol span={12}>
+              <FormLabel label="Correo Electrónico" style={{ marginBottom: 0 }} />
+              <div style={{ 
+                padding: '8px 12px', 
+                background: '#f5f5f5', 
+                borderRadius: 6, 
+                color: '#8c8c8c',
+                fontSize: 14,
+                marginTop: 8,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                height: 40
+              }}>
+                <MailOutlined style={{ color: '#bfbfbf' }} />
+                {user.email}
               </div>
-            </Col>
-            <Col span={12}>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <Text strong style={{ display: 'block', marginBottom: 8 }}>Perfil:</Text>
-                <div>
-                  <Link to={`/usuarios/perfiles/${user.profileId}`} style={{ fontSize: 14 }}>
-                    {activeProfiles.find(p => p.id === user.profileId)?.name || user.profileId}
-                  </Link>
-                </div>
-              </div>
-            </Col>
-            
-            <Col span={12}>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <Text strong style={{ display: 'block', marginBottom: 4 }}>Nombre</Text>
-                <Text type="secondary">{user.name}</Text>
-              </div>
-            </Col>
-            <Col span={12}>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <Text strong style={{ display: 'block', marginBottom: 4 }}>Email</Text>
-                <Text type="secondary">{user.email}</Text>
-              </div>
-            </Col>
-          </Row>
-        </div>
-
-        <div style={{ marginBottom: 32 }}>
-          <Title level={5} style={{ marginBottom: 16 }}>Sistema y Permisos</Title>
-          <Row gutter={24}>
-            <Col span={12}>
+            </ConfigCol>
+            <ConfigCol span={12}>
               <Form.Item 
-                name="profileId" 
-                label="Cambiar Perfil" 
-                rules={[{ required: true, message: 'El perfil es requerido' }]}
+                label={<FormLabel label="Seleccionar Perfil" style={{ marginBottom: 0 }} />}
+                style={{ marginBottom: 12 }}
               >
-                <Select size="large" placeholder="Seleccione un perfil" data-testid="select-user-profile">
-                  <Select.OptGroup label="Sistema">
-                    {activeProfiles.filter(p => p.type === 'system').map(p => {
-                      const isDisabled = !canAssignProfile(p.id, currentUser);
-                      return (
-                        <Option key={p.id} value={p.id} disabled={isDisabled}>
-                          {isDisabled ? (
-                             <Tooltip title="Solo un Administrador puede asignar este perfil">
-                               {p.name}
-                             </Tooltip>
-                          ) : p.name}
-                        </Option>
-                      );
-                    })}
-                  </Select.OptGroup>
-                  {activeProfiles.filter(p => p.type === 'custom').length > 0 && (
-                    <Select.OptGroup label="Personalizados">
-                      {activeProfiles.filter(p => p.type === 'custom').map(p => (
-                        <Option key={p.id} value={p.id}>{p.name}</Option>
-                      ))}
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <Select 
+                    size="large" 
+                    value={selectedProfile}
+                    onChange={(val) => setSelectedProfile(val)}
+                    style={{ flex: 1 }}
+                    optionLabelProp="label"
+                  >
+                    <Select.OptGroup label="Sistema">
+                      {activeProfiles.filter(p => p.type === 'system').map(p => {
+                        const isDisabled = !canAssignProfile(p.id, currentUser);
+                        return (
+                          <Select.Option key={p.id} value={p.id} disabled={isDisabled} label={p.name}>
+                            {isDisabled ? (
+                              <Tooltip title="Solo un Administrador puede asignar este perfil">
+                                <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                                  <span style={{ fontWeight: 500 }}>{p.name}</span>
+                                  <span style={{ fontSize: 12, color: '#8c8c8c', lineHeight: '1.2' }}>{p.description}</span>
+                                </div>
+                              </Tooltip>
+                            ) : (
+                              <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                                <span style={{ fontWeight: 500 }}>{p.name}</span>
+                                <span style={{ fontSize: 12, color: '#8c8c8c', lineHeight: '1.2' }}>{p.description}</span>
+                              </div>
+                            )}
+                          </Select.Option>
+                        );
+                      })}
                     </Select.OptGroup>
-                  )}
-                </Select>
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item 
-                name="status" 
-                label="Estado"
-                extra={user.status === 'pending' ? 'El usuario debe aceptar la invitación para poder cambiar su estado.' : undefined}
-              >
-                {user.status === 'pending' ? (
-                  <Select size="large" disabled value="pending" data-testid="select-user-status">
-                    <Option value="pending">Pendiente</Option>
+                    {activeProfiles.filter(p => p.type === 'custom').length > 0 && (
+                      <Select.OptGroup label="Personalizados">
+                        {activeProfiles.filter(p => p.type === 'custom').map(p => (
+                          <Select.Option key={p.id} value={p.id} label={p.name}>
+                            <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                              <span style={{ fontWeight: 500 }}>{p.name}</span>
+                              <span style={{ fontSize: 12, color: '#8c8c8c', lineHeight: '1.2' }}>{p.description}</span>
+                            </div>
+                          </Select.Option>
+                        ))}
+                      </Select.OptGroup>
+                    )}
                   </Select>
-                ) : (
-                  <Select size="large" data-testid="select-user-status">
-                    <Option value="active">Activo</Option>
-                    <Option value="inactive">Desactivado</Option>
-                  </Select>
-                )}
+                  <Button onClick={handleOpenProfileDetail} size="large">Ver permisos</Button>
+                </div>
               </Form.Item>
-            </Col>
-          </Row>
-        </div>
+            </ConfigCol>
+          </ConfigRow>
+        </ConfigCard>
+
+        {/* 2. Control de Acceso */}
+        <ConfigCard 
+          title="Control de Acceso"
+          headStyle={{ borderBottom: 0 }}
+          bodyStyle={{ paddingTop: 0 }}
+        >
+          <AccessControlForm 
+            initialState={accessConfig}
+            onChange={setAccessConfig}
+            showMainControl={true}
+            showRestrictions={false}
+            profileId={selectedProfile}
+          />
+        </ConfigCard>
+
+        {/* 3. Restricciones - Hidden in Flow B */}
+        {flow === 'A' && (
+          <ConfigCard 
+            bodyStyle={{ paddingTop: 24, paddingBottom: 24 }}
+          >
+            <AccessControlForm 
+              initialState={accessConfig}
+              onChange={setAccessConfig}
+              showMainControl={false}
+              showRestrictions={true}
+            />
+          </ConfigCard>
+        )}
       </Form>
+
+      {/* Profile Detail Modal */}
+      <Modal
+        title={`Detalle de perfil ${selectedProfileDetail?.name || ''}`}
+        open={isProfileDetailModalOpen}
+        onCancel={() => setIsProfileDetailModalOpen(false)}
+        footer={[
+          <Button key="close" onClick={() => setIsProfileDetailModalOpen(false)}>
+            Cerrar
+          </Button>
+        ]}
+        width={800}
+        style={{ top: 20 }}
+        bodyStyle={{ maxHeight: '80vh', overflowY: 'auto' }}
+      >
+        {selectedProfileDetail && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <div>
+              <Row gutter={[16, 16]}>
+                <Col span={24}>
+                  <Text type="secondary" style={{ fontSize: 12 }}>Descripción</Text>
+                  <Text style={{ display: 'block' }}>{selectedProfileDetail.description || 'Sin descripción'}</Text>
+                </Col>
+              </Row>
+            </div>
+
+            <div>
+              <ProfilePermissionsLayout 
+                permissions={selectedProfileDetail.permissions} 
+                readOnly={true} 
+              />
+            </div>
+          </div>
+        )}
+      </Modal>
     </ModuleFormPage>
   );
 };

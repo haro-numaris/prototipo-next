@@ -616,7 +616,7 @@ const isOwner = profile?.id === 'sys-owner';
               <Space>
                 <Button 
                   icon={<EditOutlined />} 
-                  onClick={openEditModal}
+                  onClick={() => navigate(`/usuarios/${id}/edit`)}
                   style={{
                     borderRadius: 8,
                     borderColor: '#d9d9d9',
