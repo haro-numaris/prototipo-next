@@ -849,7 +849,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
-      {PERMISSION_SECTIONS.map((section, sectionIndex) => (
+      {PERMISSION_SECTIONS.map((section) => (
         <div key={section.key} style={{ marginBottom: 0 }}>
           <div style={{ marginBottom: 16 }}>
             <Title level={5} style={{ margin: 0, marginBottom: 0 }}>{section.title}</Title>
@@ -955,7 +955,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
               );
             })}
           </div>
-          {sectionIndex < PERMISSION_SECTIONS.length - 1 && <Divider style={{ margin: '32px 0' }} />}
+          {index < PERMISSION_SECTIONS.length - 1 && <Divider style={{ margin: '32px 0' }} />}
         </div>
       ))}
     </div>
