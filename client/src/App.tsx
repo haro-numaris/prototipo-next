@@ -73,11 +73,10 @@ function App() {
             {/* Main Layout for Top Nav modules like Reports */}
             <Route element={<MainLayout />}>
               <Route path="/reportes" element={<ReportsList />} />
+              {/* Full Screen Scope Form */}
+              <Route path="/usuarios/alcance/new" element={<ScopeFormPage />} />
+              <Route path="/usuarios/alcance/:id/editar" element={<ScopeFormPage />} />
             </Route>
-
-            {/* Full Screen Scope Form */}
-            <Route path="/usuarios/alcance/new" element={<ScopeFormPage />} />
-            <Route path="/usuarios/alcance/:id/editar" element={<ScopeFormPage />} />
 
             {/* Users Module Layout */}
             <Route path="/usuarios" element={<UsersModuleLayout />}>
