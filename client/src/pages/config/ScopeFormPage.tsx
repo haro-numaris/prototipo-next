@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Form, Input, Button, Select, 
-  Typography, Space, Row, Col, Tag, message, Radio, Modal, Transfer, Popover, Divider, Cascader
+  Typography, Space, Row, Col, Tag, message, Radio, Modal, Transfer, Popover, Divider, Cascader, Empty
 } from 'antd';
 import type { TransferProps } from 'antd';
 import { 
@@ -682,14 +682,14 @@ const ScopeFormPage: React.FC = () => {
                         ))}
                       {(COMMANDS_BY_PARSER[commandCascaderValue[0]]?.[commandCascaderValue[1]] || [])
                         .filter(cmd => !tempTargetKeys.includes(cmd.key)).length === 0 && (
-                        <div style={{ padding: 24, textAlign: 'center' }}>
-                          <Text type="secondary">Sin resultados</Text>
+                        <div style={{ padding: 40, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No hay datos" />
                         </div>
                       )}
                     </>
                   ) : (
-                    <div style={{ padding: 24, textAlign: 'center' }}>
-                      <Text type="secondary">Sin resultados</Text>
+                    <div style={{ padding: 40, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                      <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No hay datos" />
                     </div>
                   )}
                 </div>
@@ -729,8 +729,8 @@ const ScopeFormPage: React.FC = () => {
                       ))}
                     </>
                   ) : (
-                    <div style={{ padding: 24, textAlign: 'center' }}>
-                      <Text type="secondary">Sin resultados</Text>
+                    <div style={{ padding: 40, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                      <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No hay datos" />
                     </div>
                   )}
                 </div>
