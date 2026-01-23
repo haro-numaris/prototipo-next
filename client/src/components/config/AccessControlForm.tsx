@@ -920,6 +920,18 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                   }
                 }}
                 style={{ width: '100%' }}
+                labelRender={({ value }) => {
+                  if (value === 'custom') {
+                    return (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#1867FF' }}>
+                        <PlusOutlined />
+                        <span>Nueva regla de acceso</span>
+                      </div>
+                    );
+                  }
+                  if (value === 'rules') return 'Seleccionar regla de acceso';
+                  return 'Global';
+                }}
               >
                 <Option value="global">Global</Option>
                 {flow !== 'B' && <Option value="rules">Seleccionar regla de acceso</Option>}
