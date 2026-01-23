@@ -343,7 +343,11 @@ const ScopeFormPage: React.FC = () => {
         borderBottom: '1px solid #f0f0f0',
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'space-between'
+        justifyContent: 'space-between',
+        background: '#fff',
+        position: 'sticky',
+        top: 0,
+        zIndex: 10
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <Title level={5} style={{ margin: 0 }}>
