@@ -357,7 +357,7 @@ const ScopeFormPage: React.FC = () => {
             borderRadius: 8, 
             padding: 24
           }}>
-            <Title level={5} style={{ margin: 0, marginBottom: 8 }}>Criterios de acceso por módulo</Title>
+            <Title level={5} style={{ margin: 0, marginBottom: 8 }}>Visibilidad de registros por módulo</Title>
             <Text type="secondary" style={{ display: 'block', marginBottom: 20 }}>
               <span style={{ color: '#ff4d4f' }}>*</span> Define qué etiquetas o registros aplican a este módulo. Si no agregas criterios, no se aplicará ninguna regla en este módulo.
             </Text>
