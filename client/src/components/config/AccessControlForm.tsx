@@ -970,20 +970,26 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                   </div>
                 )}
               >
-                <Option value="global">
-                  <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
-                    <span style={{ fontWeight: 500 }}>Global</span>
-                    <span style={{ fontSize: 12, color: '#8c8c8c' }}>El usuario puede ver todos los registros sin restricciones</span>
-                  </div>
-                </Option>
-                {accessRules.filter(r => r.status === 'active').map(rule => (
-                  <Option key={rule.id} value={`rule-${rule.id}`}>
+                <Select.OptGroup label={<Text type="secondary" style={{ fontSize: 12 }}>Acceso completo</Text>}>
+                  <Option value="global">
                     <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
-                      <span style={{ fontWeight: 500 }}>{rule.name}</span>
-                      <span style={{ fontSize: 12, color: '#8c8c8c' }}>{rule.description}</span>
+                      <span style={{ fontWeight: 500 }}>Global</span>
+                      <span style={{ fontSize: 12, color: '#8c8c8c' }}>El usuario puede ver todos los registros sin restricciones</span>
                     </div>
                   </Option>
-                ))}
+                </Select.OptGroup>
+                {accessRules.filter(r => r.status === 'active').length > 0 && (
+                  <Select.OptGroup label={<Text type="secondary" style={{ fontSize: 12 }}>Reglas de acceso</Text>}>
+                    {accessRules.filter(r => r.status === 'active').map(rule => (
+                      <Option key={rule.id} value={`rule-${rule.id}`}>
+                        <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                          <span style={{ fontWeight: 500 }}>{rule.name}</span>
+                          <span style={{ fontSize: 12, color: '#8c8c8c' }}>{rule.description}</span>
+                        </div>
+                      </Option>
+                    ))}
+                  </Select.OptGroup>
+                )}
               </Select>
             </Col>
                       </Row>
