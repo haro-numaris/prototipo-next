@@ -907,14 +907,26 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
        {shouldShowMainControl && (
        <div style={{ marginBottom: state.enabled ? 24 : 0 }}>
           {flow === 'B' ? (
-            /* Fase B: Simple toggle with global message on left */
+            /* Fase B: Simple toggle with global/limited message on left */
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 18, color: '#1890ff' }}>🌐</span>
-                <Text strong style={{ color: '#1890ff' }}>Global</Text>
-                <Text type="secondary" style={{ fontSize: 14 }}>
-                  El usuario puede ver todos los registros conforme a los módulos que tiene activos en su perfil.
-                </Text>
+                {state.enabled ? (
+                  <>
+                    <span style={{ fontSize: 18, color: '#faad14' }}>⚠️</span>
+                    <Text strong style={{ color: '#faad14' }}>Limitado</Text>
+                    <Text type="secondary" style={{ fontSize: 14 }}>
+                      Selecciona los registros a los que este usuario podrá visualizar dentro de cada módulo que tenga disponible.
+                    </Text>
+                  </>
+                ) : (
+                  <>
+                    <span style={{ fontSize: 18, color: '#1890ff' }}>🌐</span>
+                    <Text strong style={{ color: '#1890ff' }}>Global</Text>
+                    <Text type="secondary" style={{ fontSize: 14 }}>
+                      El usuario puede ver todos los registros conforme a los módulos que tiene activos en su perfil.
+                    </Text>
+                  </>
+                )}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Text style={{ fontSize: 14 }}>Limitar acceso</Text>
@@ -928,11 +940,23 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
             /* Fase C y A: Toggle + Select for mode */
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 18, color: '#1890ff' }}>🌐</span>
-                <Text strong style={{ color: '#1890ff' }}>Global</Text>
-                <Text type="secondary" style={{ fontSize: 14 }}>
-                  El usuario puede ver todos los registros conforme a los módulos que tiene activos en su perfil.
-                </Text>
+                {state.enabled ? (
+                  <>
+                    <span style={{ fontSize: 18, color: '#faad14' }}>⚠️</span>
+                    <Text strong style={{ color: '#faad14' }}>Limitado</Text>
+                    <Text type="secondary" style={{ fontSize: 14 }}>
+                      Selecciona los registros a los que este usuario podrá visualizar dentro de cada módulo que tenga disponible.
+                    </Text>
+                  </>
+                ) : (
+                  <>
+                    <span style={{ fontSize: 18, color: '#1890ff' }}>🌐</span>
+                    <Text strong style={{ color: '#1890ff' }}>Global</Text>
+                    <Text type="secondary" style={{ fontSize: 14 }}>
+                      El usuario puede ver todos los registros conforme a los módulos que tiene activos en su perfil.
+                    </Text>
+                  </>
+                )}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Text style={{ fontSize: 14 }}>Limitar acceso</Text>
