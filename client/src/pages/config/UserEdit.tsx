@@ -295,7 +295,8 @@ const UserEdit: React.FC = () => {
             showMainControl={true}
             showRestrictions={false}
             profileId={selectedProfile}
-            hideCreateNewRule={true}
+            hideCreateNewRule={false}
+            onCreateNewRule={() => navigate('/control-acceso/nuevo')}
           />
         </ConfigCard>
 
