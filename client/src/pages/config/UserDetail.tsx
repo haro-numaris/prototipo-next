@@ -734,7 +734,7 @@ const isOwner = profile?.id === 'sys-owner';
 
           <Col span={24}>
             <Card 
-              title="Control de acceso" 
+              title="Acceso" 
               bordered 
               style={{ height: '100%', borderColor: '#d9d9d9', borderRadius: 12, boxShadow: 'none' }}
               headStyle={{ borderBottom: 'none', marginBottom: 0, paddingBottom: 0 }}
