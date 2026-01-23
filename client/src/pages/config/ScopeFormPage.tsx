@@ -582,7 +582,7 @@ const ScopeFormPage: React.FC = () => {
                       : 0} Disponibles
                   </Text>
                 </div>
-                <div style={{ padding: '8px 12px', borderBottom: '1px solid #f0f0f0' }}>
+                <div style={{ padding: '8px 12px' }}>
                   <Cascader
                     options={COMMAND_CASCADER_OPTIONS}
                     value={commandCascaderValue}
@@ -634,7 +634,7 @@ const ScopeFormPage: React.FC = () => {
                 <div style={{ padding: '8px 12px', borderBottom: '1px solid #d9d9d9', background: '#fafafa', textAlign: 'center' }}>
                   <Text>{tempTargetKeys.length} Seleccionados</Text>
                 </div>
-                <div style={{ padding: '8px 12px', borderBottom: '1px solid #f0f0f0' }}>
+                <div style={{ padding: '8px 12px' }}>
                   <Input placeholder="Buscar..." prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} />
                 </div>
                 <div style={{ height: 300, overflow: 'auto' }}>
