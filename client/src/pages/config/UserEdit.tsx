@@ -18,6 +18,7 @@ import {
   ConfigCard, ConfigRow, ConfigCol, FormLabel 
 } from '../../components/common/ConfigComponents';
 import { AccessControlForm, AccessControlFormState } from '../../components/config/AccessControlForm';
+import { NewAccessRuleModal } from '../../components/config/NewAccessRuleModal';
 import { useABTest } from '../../lib/abTestContext';
 import { usersAPI } from '../../lib/api';
 
@@ -70,6 +71,9 @@ const UserEdit: React.FC = () => {
   // State for Profile Detail Modal
   const [isProfileDetailModalOpen, setIsProfileDetailModalOpen] = useState(false);
   const [selectedProfileDetail, setSelectedProfileDetail] = useState<any>(null);
+  
+  // State for New Access Rule Modal
+  const [isNewRuleModalOpen, setIsNewRuleModalOpen] = useState(false);
   
   
   // Initialize state when user loads
@@ -296,7 +300,7 @@ const UserEdit: React.FC = () => {
             showRestrictions={false}
             profileId={selectedProfile}
             hideCreateNewRule={false}
-            onCreateNewRule={() => navigate('/control-acceso/nuevo')}
+            onCreateNewRule={() => setIsNewRuleModalOpen(true)}
           />
         </ConfigCard>
 
@@ -350,6 +354,19 @@ const UserEdit: React.FC = () => {
           </div>
         )}
       </Modal>
+
+      <NewAccessRuleModal
+        open={isNewRuleModalOpen}
+        onClose={() => setIsNewRuleModalOpen(false)}
+        onSuccess={(ruleId) => {
+          setAccessConfig(prev => ({
+            ...prev,
+            enabled: true,
+            mode: 'rules',
+            selectedRuleIds: [ruleId]
+          }));
+        }}
+      />
 
           </ModuleFormPage>
   );
