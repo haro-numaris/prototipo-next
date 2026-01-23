@@ -340,16 +340,6 @@ const UserDetail: React.FC = () => {
       };
     }
     
-    // In flow B or C, show "Limitado" with description
-    if (flow === 'B' || flow === 'C') {
-      return {
-        title: 'Limitado',
-        icon: <CheckCircleOutlined style={{ fontSize: 20, color: '#faad14' }} />,
-        color: '#faad14',
-        subcopy: 'El acceso a los registros ha sido personalizado.'
-      };
-    }
-    
     // Simplification for display as we don't store full structure in user object yet
     let ruleName = 'Personalizada';
     const matchingScope = INITIAL_DATA.scopes.find(s => 
@@ -369,7 +359,7 @@ const UserDetail: React.FC = () => {
         color: '#faad14',
         subcopy: (
             <span>
-                El usuario tiene acceso limitado por la regla de acceso <Text strong>{ruleName}</Text>.
+                Se aplica la regla de acceso <Text strong>{ruleName}</Text>
             </span>
         )
     };
