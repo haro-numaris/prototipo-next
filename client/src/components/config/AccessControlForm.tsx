@@ -722,8 +722,9 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
             {/* Body */}
             <div style={{ background: '#fff' }}>
                 {MODULES.map((moduleDef, index) => {
-                    // Check profile access (simulated - first 5 modules are allowed, last 2 denied for demo)
-                    const isAllowed = index < 5;
+                    // Check profile access based on actual profile permissions
+                    const profileAccess = PROFILE_MODULE_ACCESS[profileId] || PROFILE_MODULE_ACCESS['sys-operator'];
+                    const isAllowed = profileAccess[moduleDef.key] !== false;
                     
                     // Determine visibility access text
                     let visibilityText = getModuleAccessText(moduleDef.key, 0, 0);
