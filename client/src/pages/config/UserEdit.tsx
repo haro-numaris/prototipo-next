@@ -20,7 +20,6 @@ import {
 import { AccessControlForm, AccessControlFormState } from '../../components/config/AccessControlForm';
 import { useABTest } from '../../lib/abTestContext';
 import { usersAPI } from '../../lib/api';
-import { NewAccessRuleModal } from '../../components/config/NewAccessRuleModal';
 
 const { Text } = Typography;
 
@@ -72,9 +71,7 @@ const UserEdit: React.FC = () => {
   const [isProfileDetailModalOpen, setIsProfileDetailModalOpen] = useState(false);
   const [selectedProfileDetail, setSelectedProfileDetail] = useState<any>(null);
   
-  // State for New Access Rule Modal
-  const [isNewRuleModalOpen, setIsNewRuleModalOpen] = useState(false);
-
+  
   // Initialize state when user loads
   useEffect(() => {
     if (user) {
@@ -286,7 +283,7 @@ const UserEdit: React.FC = () => {
             showMainControl={true}
             showRestrictions={false}
             profileId={selectedProfile}
-            onCreateNewRule={() => setIsNewRuleModalOpen(true)}
+            hideCreateNewRule={true}
           />
         </ConfigCard>
 
@@ -341,19 +338,7 @@ const UserEdit: React.FC = () => {
         )}
       </Modal>
 
-      <NewAccessRuleModal
-        open={isNewRuleModalOpen}
-        onClose={() => setIsNewRuleModalOpen(false)}
-        onSuccess={(ruleId) => {
-          setAccessConfig(prev => ({
-            ...prev,
-            enabled: true,
-            mode: 'rules',
-            selectedRuleIds: [ruleId]
-          }));
-        }}
-      />
-    </ModuleFormPage>
+          </ModuleFormPage>
   );
 };
 

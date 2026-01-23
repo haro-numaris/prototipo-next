@@ -55,6 +55,7 @@ interface AccessControlFormProps {
   showRestrictions?: boolean;
   profileId?: string;
   onCreateNewRule?: () => void;
+  hideCreateNewRule?: boolean;
 }
 
 // Module access by profile - defines which modules are allowed for each profile
@@ -284,7 +285,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
   showMainControl,
   showRestrictions,
   profileId = 'sys-operator',
-  onCreateNewRule
+  onCreateNewRule,
+  hideCreateNewRule = false
 }) => {
   const { flow } = useABTest();
   const { scopes: accessRules } = useScopesStore();
@@ -997,33 +999,37 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     <div style={{ flex: 1, overflow: 'auto' }}>
                       {menu}
                     </div>
-                    <Divider style={{ margin: 0 }} />
-                    <div 
-                      style={{ 
-                        padding: '8px 12px', 
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: 8,
-                        color: '#1867FF',
-                        background: '#fff',
-                        position: 'sticky',
-                        bottom: 0
-                      }}
-                      onMouseDown={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        if (onCreateNewRule) {
-                          onCreateNewRule();
-                        } else {
-                          updateState({ enabled: true, mode: 'custom', selectedRuleIds: [] });
-                        }
-                      }}
-                    >
-                      <PlusOutlined />
-                      <span>Nueva regla de acceso</span>
-                    </div>
+                    {!hideCreateNewRule && (
+                      <>
+                        <Divider style={{ margin: 0 }} />
+                        <div 
+                          style={{ 
+                            padding: '8px 12px', 
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: 8,
+                            color: '#1867FF',
+                            background: '#fff',
+                            position: 'sticky',
+                            bottom: 0
+                          }}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            if (onCreateNewRule) {
+                              onCreateNewRule();
+                            } else {
+                              updateState({ enabled: true, mode: 'custom', selectedRuleIds: [] });
+                            }
+                          }}
+                        >
+                          <PlusOutlined />
+                          <span>Nueva regla de acceso</span>
+                        </div>
+                      </>
+                    )}
                   </div>
                 )}
               >
