@@ -493,17 +493,78 @@ const ScopeFormPage: React.FC = () => {
                                     
                                     <Col span={6}>
                                         {currentAccessType !== 'all' ? (
-                                            <Select
-                                                size="large"
-                                                mode="multiple"
-                                                placeholder="Seleccionar etiquetas"
-                                                style={{ width: '100%' }}
-                                                value={currentTags}
-                                                onChange={(val) => handleModuleTagsChange(moduleDef.value, val)}
-                                                options={MOCK_TAGS.map(t => ({ label: t.label, value: t.label }))}
-                                                maxTagCount={1}
-                                                showSearch
-                                            />
+                                            <Popover
+                                                trigger="click"
+                                                open={tagPopoverOpen[moduleDef.value] || false}
+                                                onOpenChange={(open) => setTagPopoverOpen(prev => ({ ...prev, [moduleDef.value]: open }))}
+                                                placement="bottomLeft"
+                                                content={
+                                                    <div style={{ width: 280 }}>
+                                                        <Input
+                                                            placeholder="Buscar etiquetas..."
+                                                            prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+                                                            value={tagSearchByModule[moduleDef.value] || ''}
+                                                            onChange={(e) => setTagSearchByModule(prev => ({ ...prev, [moduleDef.value]: e.target.value }))}
+                                                            style={{ marginBottom: 12 }}
+                                                        />
+                                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                                                            {MOCK_TAGS
+                                                                .filter(t => !tagSearchByModule[moduleDef.value] || t.label.toLowerCase().includes(tagSearchByModule[moduleDef.value].toLowerCase()))
+                                                                .map(tag => {
+                                                                    const isSelected = currentTags.includes(tag.label);
+                                                                    return (
+                                                                        <Tag
+                                                                            key={tag.label}
+                                                                            onClick={() => {
+                                                                                if (isSelected) {
+                                                                                    handleModuleTagsChange(moduleDef.value, currentTags.filter(t => t !== tag.label));
+                                                                                } else {
+                                                                                    handleModuleTagsChange(moduleDef.value, [...currentTags, tag.label]);
+                                                                                }
+                                                                            }}
+                                                                            style={{
+                                                                                backgroundColor: `${tag.color}20`,
+                                                                                borderColor: tag.color,
+                                                                                color: tag.color,
+                                                                                cursor: 'pointer',
+                                                                                opacity: isSelected ? 1 : 0.7,
+                                                                                fontWeight: isSelected ? 600 : 400,
+                                                                            }}
+                                                                        >
+                                                                            {tag.label}
+                                                                        </Tag>
+                                                                    );
+                                                                })}
+                                                        </div>
+                                                    </div>
+                                                }
+                                            >
+                                                <Select
+                                                    size="large"
+                                                    mode="multiple"
+                                                    placeholder="Seleccionar etiquetas"
+                                                    style={{ width: '100%' }}
+                                                    value={currentTags}
+                                                    open={false}
+                                                    maxTagCount={1}
+                                                    tagRender={(props) => {
+                                                        const tagData = MOCK_TAGS.find(t => t.label === props.value);
+                                                        return (
+                                                            <Tag
+                                                                closable
+                                                                onClose={props.onClose}
+                                                                style={{
+                                                                    backgroundColor: tagData ? `${tagData.color}20` : undefined,
+                                                                    borderColor: tagData?.color,
+                                                                    color: tagData?.color,
+                                                                }}
+                                                            >
+                                                                {props.label}
+                                                            </Tag>
+                                                        );
+                                                    }}
+                                                />
+                                            </Popover>
                                         ) : (
                                             <Text type="secondary">-</Text>
                                         )}
