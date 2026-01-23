@@ -482,6 +482,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
 
   const renderCustomLimitFlow = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, marginTop: 0 }}>
+      <Divider style={{ margin: '8px 0' }} />
+
       {/* Nombre y descripción de la regla */}
       <div>
         <Row gutter={16}>
@@ -509,8 +511,6 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
           </Col>
         </Row>
       </div>
-
-      <Divider style={{ margin: '8px 0' }} />
 
       {/* 4.2 Límite por módulo */}
       <div>
