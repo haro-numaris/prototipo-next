@@ -94,10 +94,22 @@ const UserEdit: React.FC = () => {
         initialModules = [{ id: '1', moduleKey: null, tags: [], records: [], accessType: 'all' }];
       }
       
+      // Try to find matching access rule based on user's tags
+      let matchingRuleId: string | null = null;
+      if (isRestricted && user.tags && Array.isArray(user.tags) && user.tags.length > 0) {
+        const matchingScope = INITIAL_DATA.scopes.find(s => 
+          s.strategy === 'inclusion' && 
+          s.tags.some(t => user.tags.includes(t))
+        );
+        if (matchingScope) {
+          matchingRuleId = matchingScope.id;
+        }
+      }
+      
       setAccessConfig({
         enabled: isRestricted,
-        mode: 'custom',
-        selectedRuleIds: [],
+        mode: matchingRuleId ? 'rules' : 'custom',
+        selectedRuleIds: matchingRuleId ? [matchingRuleId] : [],
         selectedRestrictionRuleIds: [],
         limitType: 'allow',
         modules: initialModules,
