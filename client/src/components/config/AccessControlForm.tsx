@@ -711,10 +711,10 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                         <Text type="secondary" style={{ fontSize: 14 }}>Acceso de visibilidad</Text>
                     </Col>
                     <Col span={7}>
-                        <Text type="secondary" style={{ fontSize: 14 }}>Limitar por etiquetas</Text>
+                        <Text type="secondary" style={{ fontSize: 14 }}>Etiquetas seleccionadas</Text>
                     </Col>
                     <Col span={7}>
-                        <Text type="secondary" style={{ fontSize: 14 }}>Limitar a registros específicos</Text>
+                        <Text type="secondary" style={{ fontSize: 14 }}>Registros seleccionados</Text>
                     </Col>
                 </Row>
             </div>
@@ -767,42 +767,40 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                                     No disponible con el perfil seleccionado
                                                 </Tag>
                                             </Tooltip>
+                                        ) : tagsValue.length > 0 ? (
+                                            <Tag color="orange" style={{ margin: 0 }}>
+                                                Solo mostrar seleccionados
+                                            </Tag>
                                         ) : (
-                                            <Select
-                                                value={visibilityText}
-                                                style={{ width: '100%' }}
-                                                size="middle"
-                                                disabled
-                                            >
-                                                <Option value={visibilityText}>{visibilityText}</Option>
-                                            </Select>
+                                            <Tag color="blue" style={{ margin: 0 }}>
+                                                Todos
+                                            </Tag>
                                         )}
                                     </Col>
                                     <Col span={7}>
                                         {isAllowed ? (
-                                            <Select
-                                                placeholder={`Etiquetas de ${moduleDef.label.toLowerCase()}`}
-                                                style={{ width: '100%' }}
-                                                size="middle"
-                                                disabled
-                                                value={tagsValue.length > 0 ? tagsValue : undefined}
-                                                mode={tagsValue.length > 0 ? "multiple" : undefined}
-                                            >
-                                                {tagsValue.map(tag => (
-                                                    <Option key={tag} value={tag}>{tag}</Option>
-                                                ))}
-                                            </Select>
-                                        ) : null}
+                                            tagsValue.length > 0 ? (
+                                                <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                                                    {tagsValue.slice(0, 2).map(tag => (
+                                                        <Tag key={tag} style={{ margin: 0 }}>{tag}</Tag>
+                                                    ))}
+                                                    {tagsValue.length > 2 && (
+                                                        <Tag style={{ margin: 0 }}>+{tagsValue.length - 2}</Tag>
+                                                    )}
+                                                </div>
+                                            ) : (
+                                                <Text type="secondary">-</Text>
+                                            )
+                                        ) : (
+                                            <Text type="secondary">-</Text>
+                                        )}
                                     </Col>
                                     <Col span={7}>
                                         {isAllowed ? (
-                                            <Select
-                                                placeholder={`${moduleDef.label} específic${moduleDef.label === 'Zonas' || moduleDef.label === 'Reglas' ? 'a' : 'o'}s`}
-                                                style={{ width: '100%' }}
-                                                size="middle"
-                                                disabled
-                                            />
-                                        ) : null}
+                                            <Text type="secondary">-</Text>
+                                        ) : (
+                                            <Text type="secondary">-</Text>
+                                        )}
                                     </Col>
                                 </Row>
                             </div>
