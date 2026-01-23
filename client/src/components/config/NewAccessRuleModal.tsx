@@ -4,7 +4,7 @@ import {
 } from 'antd';
 import { 
   CarOutlined, EnvironmentOutlined, FileTextOutlined, BellOutlined, 
-  BarChartOutlined, AlertOutlined, UserOutlined, SearchOutlined
+  BarChartOutlined, AlertOutlined, UserOutlined, SearchOutlined, RocketOutlined
 } from '@ant-design/icons';
 import { useScopesStore } from '../../lib/scopesStore';
 
@@ -18,6 +18,7 @@ const MODULE_OPTIONS = [
   { label: 'Eventos', value: 'events', icon: <BellOutlined /> },
   { label: 'Reportes', value: 'reports', icon: <BarChartOutlined /> },
   { label: 'Dispositivos', value: 'devices', icon: <AlertOutlined /> },
+  { label: 'Comandos', value: 'commands', icon: <RocketOutlined /> },
 ];
 
 const MOCK_TAGS = [
