@@ -956,9 +956,6 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
        <div style={{ marginBottom: state.enabled ? 24 : 0 }}>
           <Row gutter={16}>
             <Col span={12}>
-              <div style={{ marginBottom: 8 }}>
-                <Text type="secondary" style={{ fontSize: 14 }}>Visibilidad de registros</Text>
-              </div>
               <Select
                 size="large"
                 value={!state.enabled ? 'global' : (state.mode === 'rules' && state.selectedRuleIds.length > 0 ? `rule-${state.selectedRuleIds[0]}` : (hideCreateNewRule ? 'global' : state.mode))}
