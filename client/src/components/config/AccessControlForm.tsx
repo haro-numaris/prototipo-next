@@ -577,7 +577,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                             <Text type="secondary" style={{ fontSize: 14, whiteSpace: 'nowrap' }}>Módulo</Text>
                         </Col>
                         <Col span={6}>
-                            <Text type="secondary" style={{ fontSize: 14, whiteSpace: 'nowrap' }}>Acceso de visibilidad</Text>
+                            <Text type="secondary" style={{ fontSize: 14, whiteSpace: 'nowrap' }}>Acceso</Text>
                         </Col>
                         <Col span={7}>
                             <Text type="secondary" style={{ fontSize: 14, whiteSpace: 'nowrap' }}>Limitar por etiquetas</Text>
@@ -751,7 +751,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                         <Text type="secondary" style={{ fontSize: 14 }}>Módulo</Text>
                     </Col>
                     <Col span={6}>
-                        <Text type="secondary" style={{ fontSize: 14 }}>Acceso de visibilidad</Text>
+                        <Text type="secondary" style={{ fontSize: 14 }}>Acceso</Text>
                     </Col>
                     <Col span={7}>
                         <Text type="secondary" style={{ fontSize: 14 }}>Etiquetas seleccionadas</Text>
