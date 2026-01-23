@@ -480,6 +480,34 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
 
   const renderCustomLimitFlow = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, marginTop: 0 }}>
+      {/* Nombre y descripción de la regla */}
+      <div>
+        <Row gutter={16}>
+          <Col span={12}>
+            <div style={{ marginBottom: 8 }}>
+              <Text style={{ fontSize: 14 }}>Nombre de la regla</Text>
+            </div>
+            <Input 
+              placeholder="Ej: Zona Norte" 
+              value={state.newRuleName}
+              onChange={e => updateState({ newRuleName: e.target.value })}
+              size="large"
+            />
+          </Col>
+          <Col span={12}>
+            <div style={{ marginBottom: 8 }}>
+              <Text style={{ fontSize: 14 }}>Descripción <Text type="secondary" style={{ fontSize: 12 }}>(Recomendado)</Text></Text>
+            </div>
+            <Input 
+              placeholder="Describe el propósito de esta regla de acceso..." 
+              value={state.newRuleDescription}
+              onChange={e => updateState({ newRuleDescription: e.target.value })}
+              size="large"
+            />
+          </Col>
+        </Row>
+      </div>
+
       {/* 4.2 Límite por módulo */}
       <div>
         <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 16 }}>
@@ -646,40 +674,6 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
             </div>
         </div>
 
-        {/* 6. Guardar como regla de acceso - Only show in custom mode and not in Flow B */}
-        {state.mode === 'custom' && flow !== 'B' && (
-         <div style={{ marginTop: 16 }}>
-            <Checkbox 
-                checked={state.saveAsRule} 
-                onChange={e => updateState({ saveAsRule: e.target.checked })}
-            >
-                Guardar como regla de acceso para reutilizarla con otros usuarios
-            </Checkbox>
-            
-            {state.saveAsRule && (
-                <div style={{ marginTop: 12, paddingLeft: 24 }}>
-                    <Row gutter={16}>
-                        <Col span={12}>
-                            <Input 
-                                placeholder="Nombre de la regla" 
-                                value={state.newRuleName}
-                                onChange={e => updateState({ newRuleName: e.target.value })}
-                                size="large"
-                            />
-                        </Col>
-                        <Col span={12}>
-                            <Input 
-                                placeholder="Descripción (Recomendado)" 
-                                value={state.newRuleDescription}
-                                onChange={e => updateState({ newRuleDescription: e.target.value })}
-                                size="large"
-                            />
-                        </Col>
-                    </Row>
-                </div>
-            )}
-         </div>
-        )}
 
       </div>
     </div>
