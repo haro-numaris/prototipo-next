@@ -163,9 +163,9 @@ const ScopeDetail: React.FC = () => {
                           </div>
                         </ConfigCard>
 
-                        {/* Control de acceso */}
+                        {/* Visibilidad por módulos */}
                         <ConfigCard 
-                          title="Control de acceso"
+                          title="Visibilidad por módulos"
                           headStyle={{ borderBottom: 'none', marginBottom: 0, paddingBottom: 0 }}
                           bodyStyle={{ paddingTop: 0 }}
                         >
