@@ -320,17 +320,18 @@ const ScopeDetail: React.FC = () => {
                           title: 'Nombre',
                           dataIndex: 'name',
                           key: 'name',
+                          sorter: true,
                           render: (_: string, record: any) => (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                               <Avatar 
                                 src={record.avatar} 
                                 icon={<UserOutlined />} 
-                                size={40}
+                                size={32}
                                 style={{ flexShrink: 0 }}
                               />
                               <Link 
                                 to={`/usuarios/${record.id}`} 
-                                style={{ color: '#1867FF', fontWeight: 500 }}
+                                style={{ color: '#1867FF', fontWeight: 500, fontSize: 13 }}
                               >
                                 {record.name}
                               </Link>
@@ -338,27 +339,51 @@ const ScopeDetail: React.FC = () => {
                           )
                         },
                         {
-                          title: 'Correo electrónico',
+                          title: 'Email',
                           dataIndex: 'email',
                           key: 'email',
+                          sorter: true,
                           render: (email: string) => (
-                            <span style={{ color: '#595959' }}>{email}</span>
+                            <span style={{ color: '#595959', fontSize: 13 }}>{email}</span>
                           )
                         },
                         {
                           title: 'Perfil',
                           dataIndex: 'profileId',
                           key: 'profile',
-                          width: 150,
+                          sorter: true,
                           render: (profileId: string) => (
-                            <span style={{ color: '#595959' }}>{getProfileName(profileId)}</span>
+                            <span style={{ color: '#595959', fontSize: 13 }}>{getProfileName(profileId)}</span>
+                          )
+                        },
+                        {
+                          title: 'Acceso',
+                          dataIndex: 'accessLevel',
+                          key: 'access',
+                          sorter: true,
+                          render: (_: any, record: any) => {
+                            const isLimited = record.rules && record.rules.length > 0;
+                            return isLimited ? (
+                              <Tag color="orange" style={{ margin: 0, fontSize: 12 }}>Limitado</Tag>
+                            ) : (
+                              <Tag color="blue" style={{ margin: 0, fontSize: 12 }}>Global</Tag>
+                            );
+                          }
+                        },
+                        {
+                          title: 'Último acceso',
+                          dataIndex: 'lastAccess',
+                          key: 'lastAccess',
+                          sorter: true,
+                          render: (lastAccess: string) => (
+                            <span style={{ color: '#595959', fontSize: 13 }}>{lastAccess || '-'}</span>
                           )
                         }
                       ]}
                       rowKey="id"
                       pagination={false}
-                      className="users-table"
-                      style={{ background: '#fff', borderRadius: 8, border: '1px solid #d9d9d9' }}
+                      size="middle"
+                      style={{ background: '#fff' }}
                     />
                   )}
                 </div>
