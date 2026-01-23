@@ -740,36 +740,91 @@ const ScopeFormPage: React.FC = () => {
         ) : (
           <>
             <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
-              Selecciona los registros que deseas incluir en esta regla de acceso. Puedes elegir todos o solo algunos del total disponible.
+              Selecciona los registros que deseas incluir en esta regla de acceso.
             </Text>
-            <Transfer
-              className="transfer-no-operations"
-              dataSource={MOCK_RECORDS[transferModuleKey || ''] || []}
-              titles={[`${transferModuleKey ? (MOCK_RECORDS[transferModuleKey]?.length || 0) - tempTargetKeys.length : 0} Disponibles`, `${tempTargetKeys.length} Seleccionados`]}
-              targetKeys={tempTargetKeys}
-              onChange={handleTransferChange}
-              onSelectChange={(sourceSelectedKeys, targetSelectedKeys) => {
-                if (sourceSelectedKeys.length > 0) {
-                  setTempTargetKeys([...tempTargetKeys, ...(sourceSelectedKeys as string[])]);
-                }
-                if (targetSelectedKeys.length > 0) {
-                  setTempTargetKeys(tempTargetKeys.filter(key => !(targetSelectedKeys as string[]).includes(key)));
-                }
-              }}
-              render={(item) => <span style={{ color: '#1867FF' }}>{item.title}</span>}
-              showSearch
-              showSelectAll={false}
-              selectAllLabels={[() => null, () => null]}
-              operations={[]}
-              filterOption={(inputValue, item) => item.title.toLowerCase().includes(inputValue.toLowerCase())}
-              listStyle={{ width: '100%', height: 350 }}
-              locale={{
-                itemUnit: 'elemento',
-                itemsUnit: 'elementos',
-                searchPlaceholder: 'Buscar...',
-                notFoundContent: 'Sin resultados'
-              }}
-            />
+            <div style={{ display: 'flex', gap: 24 }}>
+              <div style={{ flex: 1, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
+                <div style={{ padding: '12px 16px', textAlign: 'right' }}>
+                  <Text>
+                    {(MOCK_RECORDS[transferModuleKey || ''] || []).filter(r => !tempTargetKeys.includes(r.key)).length} Disponibles
+                  </Text>
+                </div>
+                <Divider style={{ margin: 0 }} />
+                <div style={{ padding: '8px 12px' }}>
+                  <Input placeholder="Buscar..." prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} />
+                </div>
+                <div style={{ height: 300, overflow: 'auto' }}>
+                  {(MOCK_RECORDS[transferModuleKey || ''] || [])
+                    .filter(r => !tempTargetKeys.includes(r.key)).length > 0 ? (
+                    <>
+                      {(MOCK_RECORDS[transferModuleKey || ''] || [])
+                        .filter(r => !tempTargetKeys.includes(r.key))
+                        .map(record => (
+                          <div 
+                            key={record.key} 
+                            onClick={() => setTempTargetKeys([...tempTargetKeys, record.key])}
+                            style={{ 
+                              padding: '8px 12px', 
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 8
+                            }}
+                            onMouseEnter={(e) => e.currentTarget.style.background = '#f5f5f5'}
+                            onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                          >
+                            <div style={{ width: 16, height: 16, border: '1px solid #d9d9d9', borderRadius: 4 }} />
+                            <Text style={{ color: '#1867FF' }}>{record.title}</Text>
+                          </div>
+                        ))}
+                    </>
+                  ) : (
+                    <div style={{ padding: 40, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                      <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No hay datos" />
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div style={{ flex: 1, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
+                <div style={{ padding: '12px 16px', textAlign: 'right' }}>
+                  <Text>{tempTargetKeys.length} Seleccionados</Text>
+                </div>
+                <Divider style={{ margin: 0 }} />
+                <div style={{ padding: '8px 12px' }}>
+                  <Input placeholder="Buscar..." prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} />
+                </div>
+                <div style={{ height: 300, overflow: 'auto' }}>
+                  {tempTargetKeys.length > 0 ? (
+                    <>
+                      {(MOCK_RECORDS[transferModuleKey || ''] || [])
+                        .filter(r => tempTargetKeys.includes(r.key))
+                        .map(record => (
+                          <div 
+                            key={record.key} 
+                            onClick={() => setTempTargetKeys(tempTargetKeys.filter(k => k !== record.key))}
+                            style={{ 
+                              padding: '8px 12px', 
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 8
+                            }}
+                            onMouseEnter={(e) => e.currentTarget.style.background = '#f5f5f5'}
+                            onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                          >
+                            <div style={{ width: 16, height: 16, border: '1px solid #d9d9d9', borderRadius: 4 }} />
+                            <Text style={{ color: '#1867FF' }}>{record.title}</Text>
+                          </div>
+                        ))}
+                    </>
+                  ) : (
+                    <div style={{ padding: 40, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                      <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No hay datos" />
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
           </>
         )}
       </Modal>
