@@ -630,11 +630,7 @@ const ScopeFormPage: React.FC = () => {
                   )}
                 </div>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 8, padding: '0 4px' }}>
-                <Button size="small" disabled style={{ width: 24, height: 24, padding: 0 }}>&gt;</Button>
-                <Button size="small" disabled style={{ width: 24, height: 24, padding: 0 }}>&lt;</Button>
-              </div>
-              <div style={{ flex: 1, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
+                            <div style={{ flex: 1, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
                 <div style={{ padding: '8px 12px', borderBottom: '1px solid #d9d9d9', background: '#fafafa', textAlign: 'center' }}>
                   <Text>{tempTargetKeys.length} Seleccionados</Text>
                 </div>
@@ -681,7 +677,9 @@ const ScopeFormPage: React.FC = () => {
             <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
               Selecciona los registros que deseas incluir en esta regla de acceso. Puedes elegir todos o solo algunos del total disponible.
             </Text>
+            <style>{`.hide-transfer-buttons .ant-transfer-operation { display: none !important; }`}</style>
             <Transfer
+              className="hide-transfer-buttons"
               dataSource={MOCK_RECORDS[transferModuleKey || ''] || []}
               titles={[`${transferModuleKey ? (MOCK_RECORDS[transferModuleKey]?.length || 0) - tempTargetKeys.length : 0} Disponibles`, `${tempTargetKeys.length} Seleccionados`]}
               targetKeys={tempTargetKeys}
