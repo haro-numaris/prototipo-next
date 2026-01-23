@@ -193,7 +193,7 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
       destroyOnClose
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        <div style={{ background: '#fafafa', padding: 16, borderRadius: 8 }}>
+        <div>
           <Text strong style={{ fontSize: 14, marginBottom: 16, display: 'block' }}>Información general</Text>
           <Row gutter={16}>
             <Col span={12}>
@@ -222,7 +222,7 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
           </Row>
         </div>
 
-        <div style={{ background: '#fafafa', padding: 16, borderRadius: 8 }}>
+        <div>
           <Text strong style={{ fontSize: 14 }}>Visibilidad de registros por módulo</Text>
           <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 4, marginBottom: 16 }}>
             * Define qué etiquetas o registros aplican a este módulo. Si no agregas criterios, no se aplicará ninguna regla en este módulo.
