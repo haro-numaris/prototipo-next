@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Form, Input, Button, Select, 
-  Typography, Space, Row, Col, Tag, message, Radio, Modal, Transfer, Popover, Divider
+  Typography, Space, Row, Col, Tag, message, Radio, Modal, Transfer, Popover, Divider, Cascader
 } from 'antd';
 import type { TransferProps } from 'antd';
 import { 
@@ -42,12 +42,65 @@ const MOCK_TAGS = [
   { label: 'Ventas', color: '#ff9c6e' },
 ];
 
-const MOCK_COMMANDS = [
-  { key: 'cmd-sys-1', title: 'reporte_cada_10_seg', group: 'Comandos de sistema' },
-  { key: 'cmd-sys-2', title: 'nuevo_log_prueba', group: 'Comandos de sistema' },
-  { key: 'cmd-my-1', title: 'prueba_para_app', group: 'Mis comandos' },
-  { key: 'cmd-my-2', title: 'Prueba_de_comando', group: 'Mis comandos' },
-  { key: 'cmd-my-3', title: 'prueba', group: 'Mis comandos' },
+const COMMANDS_BY_PARSER: Record<string, Record<string, { key: string; title: string }[]>> = {
+  ruptela: {
+    system: [
+      { key: 'rup-sys-1', title: 'reporte_cada_10_seg' },
+      { key: 'rup-sys-2', title: 'nuevo_log_prueba' },
+    ],
+    custom: [
+      { key: 'rup-my-1', title: 'prueba_para_app' },
+      { key: 'rup-my-2', title: 'Prueba_de_comando' },
+      { key: 'rup-my-3', title: 'prueba' },
+    ]
+  },
+  teltonika: {
+    system: [
+      { key: 'tel-sys-1', title: 'getinfo' },
+      { key: 'tel-sys-2', title: 'getver' },
+      { key: 'tel-sys-3', title: 'getstatus' },
+    ],
+    custom: [
+      { key: 'tel-my-1', title: 'mi_comando_teltonika' },
+    ]
+  },
+  suntech: {
+    system: [
+      { key: 'sun-sys-1', title: 'ST300CMD' },
+      { key: 'sun-sys-2', title: 'ST300RPT' },
+    ],
+    custom: [
+      { key: 'sun-my-1', title: 'comando_personalizado_1' },
+      { key: 'sun-my-2', title: 'comando_personalizado_2' },
+    ]
+  }
+};
+
+const COMMAND_CASCADER_OPTIONS = [
+  {
+    value: 'ruptela',
+    label: 'Ruptela',
+    children: [
+      { value: 'system', label: 'Comandos de Sistema' },
+      { value: 'custom', label: 'Mis Comandos' },
+    ]
+  },
+  {
+    value: 'teltonika',
+    label: 'Teltonika',
+    children: [
+      { value: 'system', label: 'Comandos de Sistema' },
+      { value: 'custom', label: 'Mis Comandos' },
+    ]
+  },
+  {
+    value: 'suntech',
+    label: 'Suntech',
+    children: [
+      { value: 'system', label: 'Comandos de Sistema' },
+      { value: 'custom', label: 'Mis Comandos' },
+    ]
+  },
 ];
 
 const MOCK_RECORDS: Record<string, { key: string; title: string; group?: string }[]> = {
@@ -99,7 +152,7 @@ const MOCK_RECORDS: Record<string, { key: string; title: string; group?: string 
     { key: 'user-002', title: 'María García' },
     { key: 'user-003', title: 'Carlos Mendoza' },
   ],
-  commands: MOCK_COMMANDS,
+  commands: [],
 };
 
 interface ModuleRestriction {
@@ -182,10 +235,12 @@ const ScopeFormPage: React.FC = () => {
   const [tempTargetKeys, setTempTargetKeys] = useState<string[]>([]);
   const [tagSearchByModule, setTagSearchByModule] = useState<{ [key: string]: string }>({});
   const [tagPopoverOpen, setTagPopoverOpen] = useState<{ [key: string]: boolean }>({});
+  const [commandCascaderValue, setCommandCascaderValue] = useState<string[]>([]);
 
   const openTransferModal = (moduleKey: string) => {
     setTransferModuleKey(moduleKey);
     setTempTargetKeys(restrictionsByModule[moduleKey]?.records || []);
+    setCommandCascaderValue([]);
     setTransferModalOpen(true);
   };
 
@@ -500,7 +555,7 @@ const ScopeFormPage: React.FC = () => {
         title={`Seleccionar ${transferModuleKey ? MODULE_OPTIONS.find(m => m.value === transferModuleKey)?.label.toLowerCase() : ''}`}
         open={transferModalOpen}
         onCancel={() => setTransferModalOpen(false)}
-        width={700}
+        width={800}
         footer={
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <Text type="secondary">
@@ -508,65 +563,146 @@ const ScopeFormPage: React.FC = () => {
             </Text>
             <Space>
               <Button onClick={() => setTransferModalOpen(false)}>Cancelar</Button>
-              <Button type="primary" onClick={handleTransferConfirm}>Continuar</Button>
+              <Button type="primary" onClick={handleTransferConfirm}>Guardar</Button>
             </Space>
           </div>
         }
       >
-        <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
-          Selecciona los registros que deseas incluir en esta regla de acceso. Puedes elegir todos o solo algunos del total disponible.
-        </Text>
-        <Transfer
-          dataSource={(() => {
-            if (!transferModuleKey) return [];
-            const records = MOCK_RECORDS[transferModuleKey] || [];
-            if (transferModuleKey !== 'commands') return records;
-            const grouped: { key: string; title: string; group?: string; disabled?: boolean }[] = [];
-            let lastGroup = '';
-            records.forEach(item => {
-              if (item.group && item.group !== lastGroup) {
-                grouped.push({ key: `header-${item.group}`, title: item.group, disabled: true });
-                lastGroup = item.group;
-              }
-              grouped.push(item);
-            });
-            return grouped;
-          })()}
-          titles={[`${transferModuleKey ? (MOCK_RECORDS[transferModuleKey]?.length || 0) - tempTargetKeys.length : 0} Disponibles`, `${tempTargetKeys.length} Seleccionados`]}
-          targetKeys={tempTargetKeys}
-          onChange={handleTransferChange}
-          onSelectChange={(sourceSelectedKeys, targetSelectedKeys) => {
-            // Auto-transfer: when selecting from source, move to target
-            if (sourceSelectedKeys.length > 0) {
-              setTempTargetKeys([...tempTargetKeys, ...(sourceSelectedKeys as string[])]);
-            }
-            // When selecting from target, remove from target
-            if (targetSelectedKeys.length > 0) {
-              setTempTargetKeys(tempTargetKeys.filter(key => !(targetSelectedKeys as string[]).includes(key)));
-            }
-          }}
-          render={(item) => {
-            if (item.key.startsWith('header-')) {
-              return <Text strong style={{ color: '#8c8c8c', fontSize: 12 }}>{item.title}</Text>;
-            }
-            return <span style={{ color: '#1867FF' }}>{item.title}</span>;
-          }}
-          showSearch
-          showSelectAll={false}
-          selectAllLabels={[() => null, () => null]}
-          operations={[]}
-          filterOption={(inputValue, item) => {
-            if (item.key.startsWith('header-')) return false;
-            return item.title.toLowerCase().includes(inputValue.toLowerCase());
-          }}
-          listStyle={{ width: 300, height: 350 }}
-          locale={{
-            itemUnit: 'elemento',
-            itemsUnit: 'elementos',
-            searchPlaceholder: 'Buscar...',
-            notFoundContent: 'Sin resultados'
-          }}
-        />
+        {transferModuleKey === 'commands' ? (
+          <>
+            <div style={{ display: 'flex', gap: 24 }}>
+              <div style={{ flex: 1 }}>
+                <Text strong style={{ display: 'block', marginBottom: 12 }}>Disponible</Text>
+                <div style={{ marginBottom: 12 }}>
+                  <Cascader
+                    options={COMMAND_CASCADER_OPTIONS}
+                    value={commandCascaderValue}
+                    onChange={(value) => setCommandCascaderValue(value)}
+                    placeholder="Selecciona parser y tipo"
+                    style={{ width: '100%' }}
+                    size="large"
+                    expandTrigger="click"
+                  />
+                </div>
+                <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, height: 300, overflow: 'auto' }}>
+                  {commandCascaderValue.length === 2 ? (
+                    <>
+                      <div style={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', background: '#fafafa' }}>
+                        <Text strong style={{ fontSize: 13 }}>Nombre</Text>
+                      </div>
+                      {(COMMANDS_BY_PARSER[commandCascaderValue[0] as string]?.[commandCascaderValue[1] as string] || [])
+                        .filter(cmd => !tempTargetKeys.includes(cmd.key))
+                        .map(cmd => (
+                          <div 
+                            key={cmd.key} 
+                            onClick={() => setTempTargetKeys([...tempTargetKeys, cmd.key])}
+                            style={{ 
+                              padding: '10px 16px', 
+                              borderBottom: '1px solid #f0f0f0', 
+                              cursor: 'pointer',
+                              transition: 'background 0.2s'
+                            }}
+                            onMouseEnter={(e) => e.currentTarget.style.background = '#f5f5f5'}
+                            onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                          >
+                            <Text style={{ color: '#1867FF' }}>{cmd.title}</Text>
+                          </div>
+                        ))}
+                      {(COMMANDS_BY_PARSER[commandCascaderValue[0] as string]?.[commandCascaderValue[1] as string] || [])
+                        .filter(cmd => !tempTargetKeys.includes(cmd.key)).length === 0 && (
+                        <div style={{ padding: 24, textAlign: 'center' }}>
+                          <Text type="secondary">No hay comandos disponibles</Text>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div style={{ padding: 24, textAlign: 'center', color: '#8c8c8c' }}>
+                      <Text type="secondary">Selecciona un parser y tipo de comando</Text>
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div style={{ flex: 1 }}>
+                <Text strong style={{ display: 'block', marginBottom: 12 }}>Seleccionado</Text>
+                <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, minHeight: 300, padding: 12, marginTop: 44 }}>
+                  {COMMAND_CASCADER_OPTIONS.map(parser => {
+                    const parserCommands = Object.entries(COMMANDS_BY_PARSER[parser.value] || {}).flatMap(([type, cmds]) => 
+                      cmds.filter(cmd => tempTargetKeys.includes(cmd.key)).map(cmd => ({ ...cmd, type }))
+                    );
+                    if (parserCommands.length === 0) return null;
+                    return (
+                      <div key={parser.value} style={{ marginBottom: 12 }}>
+                        <div 
+                          style={{ 
+                            display: 'flex', 
+                            justifyContent: 'space-between', 
+                            alignItems: 'center',
+                            padding: '8px 12px',
+                            background: '#fafafa',
+                            borderRadius: 6,
+                            marginBottom: 8
+                          }}
+                        >
+                          <Text strong style={{ fontSize: 13 }}>{parser.label} · {parserCommands.length}</Text>
+                        </div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, paddingLeft: 8 }}>
+                          {parserCommands.map(cmd => (
+                            <Tag 
+                              key={cmd.key} 
+                              closable 
+                              onClose={() => setTempTargetKeys(tempTargetKeys.filter(k => k !== cmd.key))}
+                              style={{ margin: 0 }}
+                            >
+                              {cmd.title}
+                            </Tag>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {tempTargetKeys.length === 0 && (
+                    <div style={{ padding: 24, textAlign: 'center' }}>
+                      <Text type="secondary">Sin comandos seleccionados</Text>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
+              Selecciona los registros que deseas incluir en esta regla de acceso. Puedes elegir todos o solo algunos del total disponible.
+            </Text>
+            <Transfer
+              dataSource={MOCK_RECORDS[transferModuleKey || ''] || []}
+              titles={[`${transferModuleKey ? (MOCK_RECORDS[transferModuleKey]?.length || 0) - tempTargetKeys.length : 0} Disponibles`, `${tempTargetKeys.length} Seleccionados`]}
+              targetKeys={tempTargetKeys}
+              onChange={handleTransferChange}
+              onSelectChange={(sourceSelectedKeys, targetSelectedKeys) => {
+                if (sourceSelectedKeys.length > 0) {
+                  setTempTargetKeys([...tempTargetKeys, ...(sourceSelectedKeys as string[])]);
+                }
+                if (targetSelectedKeys.length > 0) {
+                  setTempTargetKeys(tempTargetKeys.filter(key => !(targetSelectedKeys as string[]).includes(key)));
+                }
+              }}
+              render={(item) => <span style={{ color: '#1867FF' }}>{item.title}</span>}
+              showSearch
+              showSelectAll={false}
+              selectAllLabels={[() => null, () => null]}
+              operations={[]}
+              filterOption={(inputValue, item) => item.title.toLowerCase().includes(inputValue.toLowerCase())}
+              listStyle={{ width: 300, height: 350 }}
+              locale={{
+                itemUnit: 'elemento',
+                itemsUnit: 'elementos',
+                searchPlaceholder: 'Buscar...',
+                notFoundContent: 'Sin resultados'
+              }}
+            />
+          </>
+        )}
       </Modal>
     </div>
   );
