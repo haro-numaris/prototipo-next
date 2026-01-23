@@ -91,8 +91,8 @@ const HeaderOnlyLayout: React.FC = () => {
         </div>
       </Header>
       
-      <Layout style={{ marginTop: 64, background: '#fff' }}>
-        <Content style={{ background: '#fff' }}>
+      <Layout style={{ marginTop: 64, background: '#fff', height: 'calc(100vh - 64px)', overflow: 'hidden' }}>
+        <Content style={{ background: '#fff', height: '100%', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           <Outlet />
         </Content>
       </Layout>
