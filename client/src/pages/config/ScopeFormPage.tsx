@@ -677,13 +677,7 @@ const ScopeFormPage: React.FC = () => {
             <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
               Selecciona los registros que deseas incluir en esta regla de acceso. Puedes elegir todos o solo algunos del total disponible.
             </Text>
-            <style>{`
-              .hide-transfer-buttons .ant-transfer-operation { display: none !important; }
-              .hide-transfer-buttons { display: flex !important; gap: 24px !important; }
-              .hide-transfer-buttons .ant-transfer-list { flex: 1 !important; }
-            `}</style>
             <Transfer
-              className="hide-transfer-buttons"
               dataSource={MOCK_RECORDS[transferModuleKey || ''] || []}
               titles={[`${transferModuleKey ? (MOCK_RECORDS[transferModuleKey]?.length || 0) - tempTargetKeys.length : 0} Disponibles`, `${tempTargetKeys.length} Seleccionados`]}
               targetKeys={tempTargetKeys}

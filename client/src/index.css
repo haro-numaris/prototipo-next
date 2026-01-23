@@ -206,3 +206,17 @@ a:hover {
 .ant-dropdown-menu-item-danger:hover .anticon {
   color: white !important;
 }
+
+/* Hide Transfer operation buttons globally */
+.ant-transfer-operation {
+  display: none !important;
+}
+
+.ant-transfer {
+  display: flex !important;
+  gap: 24px !important;
+}
+
+.ant-transfer .ant-transfer-list {
+  flex: 1 !important;
+}
