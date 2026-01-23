@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { 
-  Modal, Form, Input, Select, Row, Col, Typography, Tag, Popover, Divider, message
+  Modal, Form, Input, Select, Row, Col, Typography, Tag, Popover, Divider, message, Transfer
 } from 'antd';
 import { 
   CarOutlined, EnvironmentOutlined, FileTextOutlined, BellOutlined, 
@@ -34,6 +34,42 @@ const MOCK_TAGS = [
   { label: 'Ventas', color: '#ff9c6e' },
 ];
 
+const MOCK_RECORDS: { [key: string]: { key: string; title: string }[] } = {
+  units: [
+    { key: 'unit-1', title: 'Unidad 001 - Ford F-150' },
+    { key: 'unit-2', title: 'Unidad 002 - Chevrolet Silverado' },
+    { key: 'unit-3', title: 'Unidad 003 - RAM 1500' },
+    { key: 'unit-4', title: 'Unidad 004 - Toyota Hilux' },
+    { key: 'unit-5', title: 'Unidad 005 - Nissan Frontier' },
+  ],
+  zones: [
+    { key: 'zone-1', title: 'Zona Norte CDMX' },
+    { key: 'zone-2', title: 'Zona Sur CDMX' },
+    { key: 'zone-3', title: 'Zona Centro' },
+    { key: 'zone-4', title: 'Monterrey' },
+  ],
+  rules: [
+    { key: 'rule-1', title: 'Regla de velocidad máxima' },
+    { key: 'rule-2', title: 'Regla de geocerca' },
+    { key: 'rule-3', title: 'Regla de horario' },
+  ],
+  events: [
+    { key: 'event-1', title: 'Exceso de velocidad' },
+    { key: 'event-2', title: 'Entrada a geocerca' },
+    { key: 'event-3', title: 'Salida de geocerca' },
+  ],
+  reports: [
+    { key: 'report-1', title: 'Reporte de recorridos' },
+    { key: 'report-2', title: 'Reporte de consumo' },
+    { key: 'report-3', title: 'Reporte de eventos' },
+  ],
+  devices: [
+    { key: 'device-1', title: 'GPS Tracker Pro' },
+    { key: 'device-2', title: 'Sensor de temperatura' },
+    { key: 'device-3', title: 'Sensor de combustible' },
+  ],
+};
+
 interface ModuleRestriction {
   tags: string[];
   records: string[];
@@ -57,6 +93,9 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
   const [restrictionsByModule, setRestrictionsByModule] = useState<{ [key: string]: ModuleRestriction }>({});
   const [tagSearchByModule, setTagSearchByModule] = useState<{ [key: string]: string }>({});
   const [tagPopoverOpen, setTagPopoverOpen] = useState<{ [key: string]: boolean }>({});
+  const [transferModalOpen, setTransferModalOpen] = useState(false);
+  const [currentTransferModule, setCurrentTransferModule] = useState<string | null>(null);
+  const [tempSelectedRecords, setTempSelectedRecords] = useState<string[]>([]);
 
   const handleModuleAccessTypeChange = (moduleKey: string, accessType: 'all' | 'show_selected' | 'hide_selected') => {
     setRestrictionsByModule(prev => ({
@@ -114,6 +153,32 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
     setDescription('');
     setRestrictionsByModule({});
     onClose();
+  };
+
+  const openRecordsTransfer = (moduleKey: string) => {
+    setCurrentTransferModule(moduleKey);
+    setTempSelectedRecords(restrictionsByModule[moduleKey]?.records || []);
+    setTransferModalOpen(true);
+  };
+
+  const handleTransferChange = (nextTargetKeys: string[]) => {
+    setTempSelectedRecords(nextTargetKeys);
+  };
+
+  const handleTransferConfirm = () => {
+    if (currentTransferModule) {
+      setRestrictionsByModule(prev => ({
+        ...prev,
+        [currentTransferModule]: {
+          ...prev[currentTransferModule],
+          tags: prev[currentTransferModule]?.tags || [],
+          records: tempSelectedRecords,
+          accessType: prev[currentTransferModule]?.accessType || 'all'
+        }
+      }));
+    }
+    setTransferModalOpen(false);
+    setCurrentTransferModule(null);
   };
 
   const renderTagSelector = (moduleKey: string) => {
@@ -281,11 +346,20 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
                       {isDisabled ? (
                         <Text type="secondary">-</Text>
                       ) : (
-                        <Select
-                          mode="multiple"
-                          placeholder="Buscar registros..."
-                          style={{ width: '100%' }}
-                        />
+                        <div>
+                          <Input
+                            placeholder="Seleccionar registros..."
+                            readOnly
+                            onClick={() => openRecordsTransfer(mod.value)}
+                            style={{ cursor: 'pointer' }}
+                            value={
+                              (restrictionsByModule[mod.value]?.records?.length || 0) > 0
+                                ? `${restrictionsByModule[mod.value].records.length} seleccionados`
+                                : ''
+                            }
+                            suffix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+                          />
+                        </div>
                       )}
                     </Col>
                   </Row>
@@ -295,6 +369,29 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
           </div>
         </div>
       </div>
+
+      <Modal
+        title={`Seleccionar ${MODULE_OPTIONS.find(m => m.value === currentTransferModule)?.label.toLowerCase() || 'registros'}`}
+        open={transferModalOpen}
+        onCancel={() => setTransferModalOpen(false)}
+        onOk={handleTransferConfirm}
+        okText="Confirmar"
+        cancelText="Cancelar"
+        width={700}
+      >
+        <Transfer
+          dataSource={MOCK_RECORDS[currentTransferModule || 'units'] || []}
+          titles={['Disponibles', 'Seleccionados']}
+          targetKeys={tempSelectedRecords}
+          onChange={handleTransferChange}
+          render={item => item.title}
+          showSearch
+          filterOption={(inputValue, option) =>
+            option.title.toLowerCase().includes(inputValue.toLowerCase())
+          }
+          listStyle={{ width: 280, height: 300 }}
+        />
+      </Modal>
     </Modal>
   );
 };
