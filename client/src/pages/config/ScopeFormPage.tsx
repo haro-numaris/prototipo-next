@@ -180,7 +180,7 @@ const MOCK_SCOPES = [
     strategy: 'inclusion' as const,
     color: '#722ed1',
     restrictionsByModule: {
-      units: { tags: ['Flota Premium', 'VIP'], records: [], accessType: 'show_selected' as const }
+      units: { tags: ['Flota Premium'], records: ['unit-1', 'unit-2'], accessType: 'show_selected' as const }
     }
   },
   {
