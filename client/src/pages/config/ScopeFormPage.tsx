@@ -575,7 +575,7 @@ const ScopeFormPage: React.FC = () => {
             </Text>
             <div style={{ display: 'flex', gap: 24 }}>
               <div style={{ flex: 1, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
-                <div style={{ padding: '8px 12px', borderBottom: '1px solid #d9d9d9', background: '#fafafa', textAlign: 'center' }}>
+                <div style={{ padding: '12px 16px', textAlign: 'center' }}>
                   <Text>
                     {commandCascaderValue.length === 2 
                       ? (COMMANDS_BY_PARSER[commandCascaderValue[0]]?.[commandCascaderValue[1]] || []).filter(cmd => !tempTargetKeys.includes(cmd.key)).length 
@@ -631,7 +631,7 @@ const ScopeFormPage: React.FC = () => {
                 </div>
               </div>
                             <div style={{ flex: 1, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
-                <div style={{ padding: '8px 12px', borderBottom: '1px solid #d9d9d9', background: '#fafafa', textAlign: 'center' }}>
+                <div style={{ padding: '12px 16px', textAlign: 'center' }}>
                   <Text>{tempTargetKeys.length} Seleccionados</Text>
                 </div>
                 <div style={{ padding: '8px 12px' }}>
