@@ -450,7 +450,7 @@ const ScopeFormPage: React.FC = () => {
 
                     const accessOptions = [
                         { value: 'all', label: allLabel },
-                        { value: 'show_selected', label: 'Solo algunos' },
+                        { value: 'show_selected', label: 'Solo seleccionados' },
                         { value: 'hide_selected', label: 'Ocultar seleccionados' },
                     ];
 
