@@ -1180,14 +1180,16 @@ const isOwner = profile?.id === 'sys-owner';
         title="Editar Usuario"
         open={isEditModalOpen}
         onCancel={() => setIsEditModalOpen(false)}
-        footer={[
-          <Button key="cancel" onClick={() => setIsEditModalOpen(false)}>
-            Cancelar
-          </Button>,
-          <Button key="save" type="primary" onClick={handleSaveEdit} style={{ backgroundColor: '#1867FF' }}>
-            Guardar Cambios
-          </Button>
-        ]}
+        footer={
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 16 }}>
+            <Button key="cancel" onClick={() => setIsEditModalOpen(false)}>
+              Cancelar
+            </Button>
+            <Button key="save" type="primary" onClick={handleSaveEdit} style={{ backgroundColor: '#1867FF' }}>
+              Guardar Cambios
+            </Button>
+          </div>
+        }
         width={900}
         style={{ top: 20 }}
         bodyStyle={{ maxHeight: '80vh', overflowY: 'auto', padding: 24 }}

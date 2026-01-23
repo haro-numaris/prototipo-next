@@ -275,7 +275,7 @@ export const ModuleFormPage: React.FC<ModuleFormPageProps> = ({
           {secondaryTitle}
         </div>
         
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <Button onClick={onCancel}>Cancelar</Button>
           <Button type="primary" onClick={onSave} style={{ background: '#2f54eb', borderColor: '#2f54eb' }}>
             {saveLabel}

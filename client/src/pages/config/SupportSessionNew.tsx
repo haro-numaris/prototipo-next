@@ -93,7 +93,7 @@ const SupportSessionNew: React.FC = () => {
             <Text type="secondary">Abre un ticket para comunicarte con soporte y dar seguimiento al caso.</Text>
           </div>
         </div>
-        <Space>
+        <Space size={16}>
           <Button onClick={() => navigate('/usuarios/soporte')}>Cancelar</Button>
           <Button type="primary" onClick={handleCreate}>
             Crear ticket

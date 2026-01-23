@@ -103,7 +103,7 @@ export const ScopeFormDrawer: React.FC<ScopeFormDrawerProps> = ({ open, onClose,
           header: { background: '#1f1f1f', borderBottom: '1px solid #303030' },
         }}
         extra={
-          <Space>
+          <Space size={16}>
             <Button onClick={onClose}>Cancelar</Button>
             <Button onClick={handleSubmit} type="primary">
               Guardar Alcance

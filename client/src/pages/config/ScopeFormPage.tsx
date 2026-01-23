@@ -353,7 +353,7 @@ const ScopeFormPage: React.FC = () => {
             {isEditMode ? 'Editar regla de acceso' : 'Nueva regla de acceso'}
           </Title>
         </div>
-        <Space>
+        <Space size={16}>
           <Button onClick={() => navigate('/usuarios/alcance')}>Cancelar</Button>
           <Button type="primary" onClick={handleSave}>Guardar</Button>
         </Space>
@@ -626,7 +626,7 @@ const ScopeFormPage: React.FC = () => {
             <Text type="secondary">
               {transferModuleKey ? MODULE_OPTIONS.find(m => m.value === transferModuleKey)?.label : ''} seleccionados: {tempTargetKeys.length}
             </Text>
-            <Space>
+            <Space size={16}>
               <Button onClick={() => setTransferModalOpen(false)}>Cancelar</Button>
               <Button type="primary" onClick={handleTransferConfirm}>Guardar</Button>
             </Space>

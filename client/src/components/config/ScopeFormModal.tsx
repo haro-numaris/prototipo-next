@@ -97,12 +97,14 @@ export const ScopeFormModal: React.FC<ScopeFormModalProps> = ({ open, onClose, i
         width={720}
         onCancel={onClose}
         open={open}
-        footer={[
-          <Button key="cancel" onClick={onClose}>Cancelar</Button>,
-          <Button key="submit" onClick={handleSubmit} type="primary">
-            Guardar Alcance
-          </Button>
-        ]}
+        footer={
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 16 }}>
+            <Button key="cancel" onClick={onClose}>Cancelar</Button>
+            <Button key="submit" onClick={handleSubmit} type="primary">
+              Guardar Alcance
+            </Button>
+          </div>
+        }
         styles={{
           body: { paddingBottom: 24, background: '#141414' },
           header: { background: '#1f1f1f', borderBottom: '1px solid #303030', padding: '16px 24px' },
