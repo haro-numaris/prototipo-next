@@ -816,11 +816,14 @@ const isOwner = profile?.id === 'sys-owner';
                               
                               // Check profile permission
                               // @ts-ignore - types are mock simplified
-                              const perm = profilePermissions[moduleDef.key];
-                              // Admin profile has access to all modules
-                              const isAdmin = user.profileId === 'admin' || user.profileId === 'owner' || 
-                                              (profile?.name?.toLowerCase().includes('admin') || profile?.name?.toLowerCase().includes('propietario'));
-                              const hasProfileAccess = isAdmin || (perm ? (perm.enabled || perm.level !== 'none') : false);
+                              // Map module keys to permission keys (commands -> device_commands)
+                              const permissionKeyMap: Record<string, string> = {
+                                'commands': 'device_commands'
+                              };
+                              const permKey = permissionKeyMap[moduleDef.key] || moduleDef.key;
+                              const perm = profilePermissions[permKey];
+                              // Admin/Owner profile has access to all modules
+                              const hasProfileAccess = isOwnerUser || (perm ? (perm.enabled || perm.level !== 'none') : false);
                               
                               let accessNode;
                               
