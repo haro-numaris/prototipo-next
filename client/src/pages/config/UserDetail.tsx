@@ -117,6 +117,7 @@ const UserDetail: React.FC = () => {
   // State for edit user modal
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editProfileId, setEditProfileId] = useState<string>('');
+  const [isAccessControlExpanded, setIsAccessControlExpanded] = useState(false);
   const [editAccessConfig, setEditAccessConfig] = useState<AccessControlFormState>({
     enabled: false,
     mode: 'custom',
@@ -748,7 +749,16 @@ const isOwner = profile?.id === 'sys-owner';
                   </div>
                 </div>
 
-                {conflictTags.length > 0 && (
+                {user.visibilityScope === 'restricted' && (allowedTagsList.length > 0 || deniedTagsList.length > 0) && (
+                  <a 
+                    onClick={() => setIsAccessControlExpanded(!isAccessControlExpanded)}
+                    style={{ fontSize: 13, color: '#1867FF', cursor: 'pointer' }}
+                  >
+                    {isAccessControlExpanded ? 'Ver menos' : 'Ver detalle'}
+                  </a>
+                )}
+
+                {conflictTags.length > 0 && isAccessControlExpanded && (
                   <Alert 
                     type="warning"
                     showIcon
@@ -763,7 +773,7 @@ const isOwner = profile?.id === 'sys-owner';
                   />
                 )}
 
-                {(allowedTagsList.length > 0 || deniedTagsList.length > 0) && (
+                {isAccessControlExpanded && (allowedTagsList.length > 0 || deniedTagsList.length > 0) && (
                   <div style={{ marginTop: 4, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
                       <div style={{ padding: '12px 16px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
                           {(flow === 'B' || flow === 'C') ? (
