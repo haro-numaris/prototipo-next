@@ -12,6 +12,7 @@ import {
 import { INITIAL_DATA, MODULES } from '../../lib/mockData';
 import type { TransferDirection } from 'antd/es/transfer';
 import { useABTest } from '../../lib/abTestContext';
+import { useScopesStore } from '../../lib/scopesStore';
 
 const { Text, Title, Paragraph } = Typography;
 const { Option } = Select;
@@ -238,6 +239,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
   profileId = 'sys-operator'
 }) => {
   const { flow } = useABTest();
+  const { scopes: accessRules } = useScopesStore();
   
   // Determine visibility based on props, defaulting to true if not specified
   // If hideControls is explicitly true, it overrides showMainControl to false (legacy support)
@@ -909,14 +911,15 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
               </div>
               <Select
                 size="large"
-                value={!state.enabled ? 'global' : state.mode}
+                value={!state.enabled ? 'global' : (state.mode === 'rules' && state.selectedRuleIds.length > 0 ? `rule-${state.selectedRuleIds[0]}` : state.mode)}
                 onChange={(val) => {
                   if (val === 'global') {
-                    updateState({ enabled: false, mode: 'custom' });
+                    updateState({ enabled: false, mode: 'custom', selectedRuleIds: [] });
                   } else if (val === 'custom') {
-                    updateState({ enabled: true, mode: 'custom' });
-                  } else if (val === 'rules') {
-                    updateState({ enabled: true, mode: 'rules' });
+                    updateState({ enabled: true, mode: 'custom', selectedRuleIds: [] });
+                  } else if (val.startsWith('rule-')) {
+                    const ruleId = val.replace('rule-', '');
+                    updateState({ enabled: true, mode: 'rules', selectedRuleIds: [ruleId] });
                   }
                 }}
                 style={{ width: '100%' }}
@@ -929,12 +932,28 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                       </div>
                     );
                   }
-                  if (value === 'rules') return 'Seleccionar regla de acceso';
+                  if (typeof value === 'string' && value.startsWith('rule-')) {
+                    const ruleId = value.replace('rule-', '');
+                    const rule = accessRules.find(r => r.id === ruleId);
+                    return rule?.name || 'Regla seleccionada';
+                  }
                   return 'Global';
                 }}
               >
-                <Option value="global">Global</Option>
-                {flow !== 'B' && <Option value="rules">Seleccionar regla de acceso</Option>}
+                <Option value="global">
+                  <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                    <span style={{ fontWeight: 500 }}>Global</span>
+                    <span style={{ fontSize: 12, color: '#8c8c8c' }}>El usuario puede ver todos los registros sin restricciones</span>
+                  </div>
+                </Option>
+                {accessRules.filter(r => r.status === 'active').map(rule => (
+                  <Option key={rule.id} value={`rule-${rule.id}`}>
+                    <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                      <span style={{ fontWeight: 500 }}>{rule.name}</span>
+                      <span style={{ fontSize: 12, color: '#8c8c8c' }}>{rule.description}</span>
+                    </div>
+                  </Option>
+                ))}
                 <Option value="custom">
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#1867FF' }}>
                     <PlusOutlined />
@@ -943,46 +962,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                 </Option>
               </Select>
             </Col>
-            {state.enabled && state.mode === 'rules' && (flow === 'C' || flow === 'A') && (
-              <Col span={12}>
-                <div style={{ marginBottom: 8 }}>
-                  <Text type="secondary" style={{ fontSize: 14 }}>Aplicar reglas de límite de acceso</Text>
-                </div>
-                <Select
-                  placeholder={
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <ExclamationCircleOutlined style={{ color: '#faad14' }} />
-                      <span>Seleccionar regla...</span>
-                    </div>
-                  }
-                  style={{ width: '100%' }}
-                  size="large"
-                  value={state.selectedRuleIds[0]}
-                  onChange={val => updateState({ selectedRuleIds: val ? [val] : [] })}
-                  allowClear
-                  optionLabelProp="label"
-                >
-                  {INITIAL_DATA.scopes.filter(s => s.strategy === 'inclusion').map(scope => (
-                    <Option 
-                      key={scope.id} 
-                      value={scope.id}
-                      label={
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <ExclamationCircleOutlined style={{ color: '#faad14' }} />
-                          <span>{scope.name}</span>
-                        </div>
-                      }
-                    >
-                      <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
-                        <Text strong>{scope.name}</Text>
-                        <Text type="secondary" style={{ fontSize: 12 }}>{scope.description}</Text>
-                      </div>
-                    </Option>
-                  ))}
-                </Select>
-              </Col>
-            )}
-          </Row>
+                      </Row>
        </div>
        )}
 
