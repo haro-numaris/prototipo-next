@@ -22,6 +22,8 @@ import {
 } from '../../components/common/ConfigComponents';
 import { AccessControlForm, AccessControlFormState } from '../../components/config/AccessControlForm';
 import { useABTest } from '../../lib/abTestContext';
+import { useScopesStore } from '../../lib/scopesStore';
+import { NewAccessRuleModal } from '../../components/config/NewAccessRuleModal';
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -56,6 +58,9 @@ const UserInvite: React.FC = () => {
   // State for Profile Detail Modal
   const [isProfileDetailModalOpen, setIsProfileDetailModalOpen] = useState(false);
   const [selectedProfileDetail, setSelectedProfileDetail] = useState<any>(null);
+
+  // State for New Access Rule Modal
+  const [isNewRuleModalOpen, setIsNewRuleModalOpen] = useState(false);
 
   const isAdminProfile = selectedProfile === 'sys-admin';
 
@@ -238,6 +243,7 @@ const UserInvite: React.FC = () => {
             showMainControl={true}
             showRestrictions={false}
             profileId={selectedProfile}
+            onCreateNewRule={() => setIsNewRuleModalOpen(true)}
           />
         </ConfigCard>
 
@@ -288,6 +294,19 @@ const UserInvite: React.FC = () => {
           </div>
         )}
       </Modal>
+
+      <NewAccessRuleModal
+        open={isNewRuleModalOpen}
+        onClose={() => setIsNewRuleModalOpen(false)}
+        onSuccess={(ruleId) => {
+          setAccessConfig(prev => ({
+            ...prev,
+            enabled: true,
+            mode: 'rules',
+            selectedRuleIds: [ruleId]
+          }));
+        }}
+      />
     </ModuleFormPage>
   );
 };

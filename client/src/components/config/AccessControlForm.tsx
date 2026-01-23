@@ -54,6 +54,7 @@ interface AccessControlFormProps {
   showMainControl?: boolean;
   showRestrictions?: boolean;
   profileId?: string;
+  onCreateNewRule?: () => void;
 }
 
 // Module access by profile - defines which modules are allowed for each profile
@@ -236,7 +237,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
   hideControls = false,
   showMainControl,
   showRestrictions,
-  profileId = 'sys-operator'
+  profileId = 'sys-operator',
+  onCreateNewRule
 }) => {
   const { flow } = useABTest();
   const { scopes: accessRules } = useScopesStore();
@@ -961,7 +963,11 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                       onMouseDown={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
-                        updateState({ enabled: true, mode: 'custom', selectedRuleIds: [] });
+                        if (onCreateNewRule) {
+                          onCreateNewRule();
+                        } else {
+                          updateState({ enabled: true, mode: 'custom', selectedRuleIds: [] });
+                        }
                       }}
                     >
                       <PlusOutlined />
