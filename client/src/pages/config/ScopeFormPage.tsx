@@ -169,8 +169,8 @@ const MOCK_SCOPES = [
     strategy: 'inclusion' as const,
     color: '#1890ff',
     restrictionsByModule: {
-      units: { tags: ['Zona Norte', 'Walmart'] },
-      zones: { tags: ['Centro'] }
+      units: { tags: ['Zona Norte', 'Walmart'], records: [], accessType: 'show_selected' as const },
+      zones: { tags: ['Centro'], records: [], accessType: 'show_selected' as const }
     }
   },
   { 
@@ -180,7 +180,7 @@ const MOCK_SCOPES = [
     strategy: 'inclusion' as const,
     color: '#722ed1',
     restrictionsByModule: {
-      units: { tags: ['Flota Premium', 'VIP'] }
+      units: { tags: ['Flota Premium', 'VIP'], records: [], accessType: 'show_selected' as const }
     }
   },
   {
@@ -190,7 +190,7 @@ const MOCK_SCOPES = [
     strategy: 'exclusion' as const,
     color: '#faad14',
     restrictionsByModule: {
-      events: { tags: ['Ventas'] }
+      events: { tags: ['Ventas'], records: [], accessType: 'show_selected' as const }
     }
   }
 ];
