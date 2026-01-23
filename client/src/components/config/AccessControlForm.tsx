@@ -903,73 +903,81 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
 
   return (
     <div>
-       {/* 2. Control de Acceso - Replaces Limitar Acceso Switch */}
+       {/* 2. Control de Acceso - Toggle for Fase B, Select for Fase C */}
        {shouldShowMainControl && (
        <div style={{ marginBottom: state.enabled ? 24 : 0 }}>
-          <Row gutter={16}>
-            <Col span={12}>
-              <div style={{ marginBottom: 8 }}>
-                <Text type="secondary" style={{ fontSize: 14 }}>Visibilidad de registros</Text>
-              </div>
-              <Select
-                size="large"
-                value={!state.enabled ? 'global' : state.mode}
-                onChange={(val) => {
-                  if (val === 'global') {
-                    updateState({ enabled: false, mode: 'custom' });
-                  } else if (val === 'custom') {
-                    updateState({ enabled: true, mode: 'custom' });
-                  } else if (val === 'rules') {
-                    updateState({ enabled: true, mode: 'rules' });
-                  }
-                }}
-                style={{ width: '100%' }}
-              >
-                <Option value="global">Global</Option>
-                <Option value="custom">Acceso personalizado</Option>
-                {flow !== 'B' && <Option value="rules">Limitar con reglas de acceso</Option>}
-              </Select>
-            </Col>
-            {state.enabled && state.mode === 'rules' && (flow === 'C' || flow === 'A') && (
-              <Col span={12}>
-                <div style={{ marginBottom: 8 }}>
-                  <Text type="secondary" style={{ fontSize: 14 }}>Aplicar reglas de límite de acceso</Text>
+          {flow === 'B' ? (
+            /* Fase B: Simple toggle */
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <Switch 
+                checked={state.enabled}
+                onChange={(checked) => updateState({ enabled: checked, mode: 'custom' })}
+              />
+              <Text style={{ fontSize: 14 }}>Limitar acceso</Text>
+            </div>
+          ) : (
+            /* Fase C y A: Toggle + Select for mode */
+            <Row gutter={16} align="middle">
+              <Col>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <Switch 
+                    checked={state.enabled}
+                    onChange={(checked) => updateState({ enabled: checked, mode: 'custom' })}
+                  />
+                  <Text style={{ fontSize: 14 }}>Limitar acceso</Text>
                 </div>
-                <Select
-                  placeholder={
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <ExclamationCircleOutlined style={{ color: '#faad14' }} />
-                      <span>Seleccionar regla...</span>
-                    </div>
-                  }
-                  style={{ width: '100%' }}
-                  size="large"
-                  value={state.selectedRuleIds[0]}
-                  onChange={val => updateState({ selectedRuleIds: val ? [val] : [] })}
-                  allowClear
-                  optionLabelProp="label"
-                >
-                  {INITIAL_DATA.scopes.filter(s => s.strategy === 'inclusion').map(scope => (
-                    <Option 
-                      key={scope.id} 
-                      value={scope.id}
-                      label={
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <ExclamationCircleOutlined style={{ color: '#faad14' }} />
-                          <span>{scope.name}</span>
-                        </div>
-                      }
-                    >
-                      <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
-                        <Text strong>{scope.name}</Text>
-                        <Text type="secondary" style={{ fontSize: 12 }}>{scope.description}</Text>
-                      </div>
-                    </Option>
-                  ))}
-                </Select>
               </Col>
-            )}
-          </Row>
+              {state.enabled && (
+                <Col span={8}>
+                  <Select
+                    size="middle"
+                    value={state.mode}
+                    onChange={(val) => updateState({ mode: val })}
+                    style={{ width: '100%' }}
+                  >
+                    <Option value="custom">Acceso personalizado</Option>
+                    <Option value="rules">Limitar con reglas de acceso</Option>
+                  </Select>
+                </Col>
+              )}
+              {state.enabled && state.mode === 'rules' && (
+                <Col span={8}>
+                  <Select
+                    placeholder={
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <ExclamationCircleOutlined style={{ color: '#faad14' }} />
+                        <span>Seleccionar regla...</span>
+                      </div>
+                    }
+                    style={{ width: '100%' }}
+                    size="middle"
+                    value={state.selectedRuleIds[0]}
+                    onChange={val => updateState({ selectedRuleIds: val ? [val] : [] })}
+                    allowClear
+                    optionLabelProp="label"
+                  >
+                    {INITIAL_DATA.scopes.filter(s => s.strategy === 'inclusion').map(scope => (
+                      <Option 
+                        key={scope.id} 
+                        value={scope.id}
+                        label={
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <ExclamationCircleOutlined style={{ color: '#faad14' }} />
+                            <span>{scope.name}</span>
+                          </div>
+                        }
+                      >
+                        <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
+                          <Text strong>{scope.name}</Text>
+                          <Text type="secondary" style={{ fontSize: 12 }}>{scope.description}</Text>
+                        </div>
+                      </Option>
+                    ))}
+                  </Select>
+                </Col>
+              )}
+            </Row>
+          )}
        </div>
        )}
 
