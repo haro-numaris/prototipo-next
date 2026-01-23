@@ -334,11 +334,11 @@ export const GOVERNANCE_MODULES = [
 
 export const MODULES = [
   { key: 'units', label: 'Unidades' },
-  { key: 'devices', label: 'Dispositivos' },
   { key: 'zones', label: 'Zonas' },
   { key: 'events', label: 'Eventos' },
-  { key: 'reports', label: 'Reportes' },
   { key: 'rules', label: 'Reglas' },
+  { key: 'reports', label: 'Reportes' },
+  { key: 'devices', label: 'Dispositivos' },
   { key: 'commands', label: 'Comandos' },
 ];
 

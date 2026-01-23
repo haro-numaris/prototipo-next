@@ -14,8 +14,8 @@ const { TextArea } = Input;
 const MODULE_OPTIONS = [
   { label: 'Unidades', value: 'units', icon: <CarOutlined /> },
   { label: 'Zonas', value: 'zones', icon: <EnvironmentOutlined /> },
-  { label: 'Reglas', value: 'rules', icon: <FileTextOutlined /> },
   { label: 'Eventos', value: 'events', icon: <BellOutlined /> },
+  { label: 'Reglas', value: 'rules', icon: <FileTextOutlined /> },
   { label: 'Reportes', value: 'reports', icon: <BarChartOutlined /> },
   { label: 'Dispositivos', value: 'devices', icon: <AlertOutlined /> },
   { label: 'Comandos', value: 'commands', icon: <RocketOutlined /> },
