@@ -968,10 +968,10 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
               </div>
               <Select
                 size="large"
-                value={!state.enabled ? 'global' : (state.mode === 'rules' && state.selectedRuleIds.length > 0 ? `rule-${state.selectedRuleIds[0]}` : state.mode)}
+                value={!state.enabled ? 'global' : (state.mode === 'rules' && state.selectedRuleIds.length > 0 ? `rule-${state.selectedRuleIds[0]}` : (hideCreateNewRule ? 'global' : state.mode))}
                 onChange={(val) => {
                   if (val === 'global') {
-                    updateState({ enabled: false, mode: 'custom', selectedRuleIds: [] });
+                    updateState({ enabled: false, mode: 'custom', selectedRuleIds: [], modules: [{ id: '1', moduleKey: null, tags: [], records: [] }] });
                   } else if (val === 'custom') {
                     updateState({ enabled: true, mode: 'custom', selectedRuleIds: [] });
                   } else if (val.startsWith('rule-')) {
@@ -981,7 +981,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                 }}
                 style={{ width: '100%' }}
                 labelRender={({ value }) => {
-                  if (value === 'custom') {
+                  if (value === 'custom' && !hideCreateNewRule) {
                     return (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#1867FF' }}>
                         <PlusOutlined />
@@ -1076,7 +1076,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
        {/* Flow C: Show custom limit flow or rule details table */}
        {flow === 'C' && state.enabled && shouldShowMainControl && (
            <div style={{ marginTop: 24 }}>
-               {state.mode === 'rules' ? renderRuleDetailsTable() : renderCustomLimitFlow()}
+               {state.mode === 'rules' ? renderRuleDetailsTable() : (!hideCreateNewRule ? renderCustomLimitFlow() : null)}
            </div>
        )}
 
