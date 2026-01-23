@@ -179,7 +179,11 @@ export const SCOPES = [
     strategy: 'inclusion',
     tags: ['Zona Norte'],
     modules: [{ moduleKey: 'units', tags: ['Zona Norte'], records: [] }],
-    color: '#1890ff'
+    color: '#1890ff',
+    restrictionsByModule: {
+      units: { tags: ['Zona Norte', 'Walmart'], records: [], accessType: 'show_selected' as const },
+      zones: { tags: ['Centro'], records: [], accessType: 'show_selected' as const }
+    }
   },
   { 
     id: '3', 
@@ -188,7 +192,10 @@ export const SCOPES = [
     strategy: 'inclusion',
     tags: ['Flota Premium'],
     modules: [{ moduleKey: 'units', tags: ['Flota Premium'], records: [] }],
-    color: '#722ed1'
+    color: '#722ed1',
+    restrictionsByModule: {
+      units: { tags: ['Flota Premium'], records: ['unit-1', 'unit-2'], accessType: 'show_selected' as const }
+    }
   },
   {
     id: '4',
@@ -197,7 +204,10 @@ export const SCOPES = [
     strategy: 'exclusion',
     tags: ['Ventas'],
     modules: [{ moduleKey: 'reports', tags: ['Ventas'], records: [] }],
-    color: '#faad14'
+    color: '#faad14',
+    restrictionsByModule: {
+      events: { tags: ['Ventas'], records: [], accessType: 'show_selected' as const }
+    }
   },
   {
     id: '5',
@@ -206,7 +216,11 @@ export const SCOPES = [
     strategy: 'inclusion',
     tags: ['Zona Sur'],
     modules: [{ moduleKey: 'units', tags: ['Zona Sur'], records: [] }, { moduleKey: 'zones', tags: ['Zona Sur'], records: [] }],
-    color: '#1890ff'
+    color: '#1890ff',
+    restrictionsByModule: {
+      units: { tags: ['Zona Sur'], records: [], accessType: 'show_selected' as const },
+      zones: { tags: ['Zona Sur'], records: [], accessType: 'show_selected' as const }
+    }
   },
   {
     id: '6',
@@ -215,7 +229,10 @@ export const SCOPES = [
     strategy: 'inclusion',
     tags: ['Transporte Pesado'],
     modules: [{ moduleKey: 'units', tags: ['Transporte Pesado'], records: [] }],
-    color: '#722ed1'
+    color: '#722ed1',
+    restrictionsByModule: {
+      units: { tags: ['Transporte Pesado'], records: [], accessType: 'show_selected' as const }
+    }
   },
   {
     id: '7',
@@ -224,7 +241,11 @@ export const SCOPES = [
     strategy: 'inclusion',
     tags: ['Logística'],
     modules: [{ moduleKey: 'reports', tags: ['Logística'], records: [] }, { moduleKey: 'commands', tags: ['Logística'], records: [] }],
-    color: '#52c41a'
+    color: '#52c41a',
+    restrictionsByModule: {
+      reports: { tags: ['Logística'], records: [], accessType: 'show_selected' as const },
+      commands: { tags: ['Logística'], records: [], accessType: 'show_selected' as const }
+    }
   }
 ];
 
