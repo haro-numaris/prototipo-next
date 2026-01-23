@@ -29,7 +29,6 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { queryClient } from "./lib/queryClient";
 import { ABTestProvider } from "./lib/abTestContext";
-import { ABTestToggle } from "./components/ABTestToggle";
 
 function App() {
   return (
@@ -67,7 +66,6 @@ function App() {
         <ABTestProvider>
         <AuthProvider>
           <DevModeInspector />
-          <ABTestToggle />
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/" element={<Navigate to="/usuarios" replace />} />

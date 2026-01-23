@@ -12,8 +12,8 @@ const ABTestContext = createContext<ABTestContextType | undefined>(undefined);
 
 export function ABTestProvider({ children }: { children: ReactNode }) {
   const [flow, setFlow] = useState<ABFlow>(() => {
-    const saved = localStorage.getItem('abTestFlow');
-    return (saved === 'A' || saved === 'B' || saved === 'C') ? saved : 'A';
+    // Fixed to 'C' (MVP fase 2) as the final version
+    return 'C';
   });
 
   useEffect(() => {
