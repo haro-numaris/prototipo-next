@@ -42,7 +42,15 @@ const MOCK_TAGS = [
   { label: 'Ventas', color: '#ff9c6e' },
 ];
 
-const MOCK_RECORDS: Record<string, { key: string; title: string }[]> = {
+const MOCK_COMMANDS = [
+  { key: 'cmd-sys-1', title: 'reporte_cada_10_seg', group: 'Comandos de sistema' },
+  { key: 'cmd-sys-2', title: 'nuevo_log_prueba', group: 'Comandos de sistema' },
+  { key: 'cmd-my-1', title: 'prueba_para_app', group: 'Mis comandos' },
+  { key: 'cmd-my-2', title: 'Prueba_de_comando', group: 'Mis comandos' },
+  { key: 'cmd-my-3', title: 'prueba', group: 'Mis comandos' },
+];
+
+const MOCK_RECORDS: Record<string, { key: string; title: string; group?: string }[]> = {
   units: [
     { key: 'unit-001', title: 'Honda XJH-45' },
     { key: 'unit-002', title: 'Isuzu - Café 5' },
@@ -91,6 +99,7 @@ const MOCK_RECORDS: Record<string, { key: string; title: string }[]> = {
     { key: 'user-002', title: 'María García' },
     { key: 'user-003', title: 'Carlos Mendoza' },
   ],
+  commands: MOCK_COMMANDS,
 };
 
 interface ModuleRestriction {
@@ -508,7 +517,21 @@ const ScopeFormPage: React.FC = () => {
           Selecciona los registros que deseas incluir en esta regla de acceso. Puedes elegir todos o solo algunos del total disponible.
         </Text>
         <Transfer
-          dataSource={transferModuleKey ? MOCK_RECORDS[transferModuleKey] || [] : []}
+          dataSource={(() => {
+            if (!transferModuleKey) return [];
+            const records = MOCK_RECORDS[transferModuleKey] || [];
+            if (transferModuleKey !== 'commands') return records;
+            const grouped: { key: string; title: string; group?: string; disabled?: boolean }[] = [];
+            let lastGroup = '';
+            records.forEach(item => {
+              if (item.group && item.group !== lastGroup) {
+                grouped.push({ key: `header-${item.group}`, title: item.group, disabled: true });
+                lastGroup = item.group;
+              }
+              grouped.push(item);
+            });
+            return grouped;
+          })()}
           titles={[`${transferModuleKey ? (MOCK_RECORDS[transferModuleKey]?.length || 0) - tempTargetKeys.length : 0} Disponibles`, `${tempTargetKeys.length} Seleccionados`]}
           targetKeys={tempTargetKeys}
           onChange={handleTransferChange}
@@ -522,12 +545,20 @@ const ScopeFormPage: React.FC = () => {
               setTempTargetKeys(tempTargetKeys.filter(key => !(targetSelectedKeys as string[]).includes(key)));
             }
           }}
-          render={(item) => item.title}
+          render={(item) => {
+            if (item.key.startsWith('header-')) {
+              return <Text strong style={{ color: '#8c8c8c', fontSize: 12 }}>{item.title}</Text>;
+            }
+            return <span style={{ color: '#1867FF' }}>{item.title}</span>;
+          }}
           showSearch
           showSelectAll={false}
           selectAllLabels={[() => null, () => null]}
           operations={[]}
-          filterOption={(inputValue, item) => item.title.toLowerCase().includes(inputValue.toLowerCase())}
+          filterOption={(inputValue, item) => {
+            if (item.key.startsWith('header-')) return false;
+            return item.title.toLowerCase().includes(inputValue.toLowerCase());
+          }}
           listStyle={{ width: 300, height: 350 }}
           locale={{
             itemUnit: 'elemento',
