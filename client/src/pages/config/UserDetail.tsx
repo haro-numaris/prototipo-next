@@ -749,14 +749,12 @@ const isOwner = profile?.id === 'sys-owner';
                   </div>
                 </div>
 
-                {user.visibilityScope === 'restricted' && (allowedTagsList.length > 0 || deniedTagsList.length > 0) && (
-                  <a 
-                    onClick={() => setIsAccessControlExpanded(!isAccessControlExpanded)}
-                    style={{ fontSize: 13, color: '#1867FF', cursor: 'pointer' }}
-                  >
-                    {isAccessControlExpanded ? 'Ver menos' : 'Ver detalle'}
-                  </a>
-                )}
+                <a 
+                  onClick={() => setIsAccessControlExpanded(!isAccessControlExpanded)}
+                  style={{ fontSize: 13, color: '#1867FF', cursor: 'pointer' }}
+                >
+                  {isAccessControlExpanded ? 'Ver menos' : 'Ver detalle'}
+                </a>
 
                 {conflictTags.length > 0 && isAccessControlExpanded && (
                   <Alert 
@@ -773,7 +771,7 @@ const isOwner = profile?.id === 'sys-owner';
                   />
                 )}
 
-                {isAccessControlExpanded && (allowedTagsList.length > 0 || deniedTagsList.length > 0) && (
+                {isAccessControlExpanded && (
                   <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 16 }}>
                   <Text strong style={{ fontSize: 14 }}>Visibilidad por módulo</Text>
                   <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
