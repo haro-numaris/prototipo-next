@@ -743,6 +743,7 @@ const ScopeFormPage: React.FC = () => {
               Selecciona los registros que deseas incluir en esta regla de acceso. Puedes elegir todos o solo algunos del total disponible.
             </Text>
             <Transfer
+              className="transfer-no-operations"
               dataSource={MOCK_RECORDS[transferModuleKey || ''] || []}
               titles={[`${transferModuleKey ? (MOCK_RECORDS[transferModuleKey]?.length || 0) - tempTargetKeys.length : 0} Disponibles`, `${tempTargetKeys.length} Seleccionados`]}
               targetKeys={tempTargetKeys}
