@@ -17,11 +17,14 @@ export interface ProfileData {
 
 interface ProfileStore {
   profiles: ProfileData[];
-  addProfile: (profile: Omit<ProfileData, 'id' | 'createdAt' | 'userCount'>) => string;
-  updateProfile: (id: string, updates: Partial<ProfileData>) => void;
-  deleteProfile: (id: string) => void;
-  toggleStatus: (id: string) => void;
-  duplicateProfile: (id: string) => string;
+  isLoading: boolean;
+  isInitialized: boolean;
+  fetchProfiles: () => Promise<void>;
+  addProfile: (profile: Omit<ProfileData, 'id' | 'createdAt' | 'userCount'>) => Promise<string>;
+  updateProfile: (id: string, updates: Partial<ProfileData>) => Promise<void>;
+  deleteProfile: (id: string) => Promise<void>;
+  toggleStatus: (id: string) => Promise<void>;
+  duplicateProfile: (id: string) => Promise<string>;
   getProfile: (id: string) => ProfileData | undefined;
 }
 
@@ -74,8 +77,30 @@ const INITIAL_PROFILES: ProfileData[] = [
 
 export const useProfileStore = create<ProfileStore>((set, get) => ({
   profiles: INITIAL_PROFILES,
+  isLoading: false,
+  isInitialized: false,
   
-  addProfile: (profile) => {
+  fetchProfiles: async () => {
+    if (get().isLoading) return;
+    set({ isLoading: true });
+    try {
+      const response = await fetch('/api/profiles', { credentials: 'include' });
+      if (response.ok) {
+        const data = await response.json();
+        if (data.length > 0) {
+          set({ profiles: data, isInitialized: true });
+        } else {
+          set({ isInitialized: true });
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching profiles:', error);
+    } finally {
+      set({ isLoading: false });
+    }
+  },
+  
+  addProfile: async (profile) => {
     const id = `custom-${Date.now()}`;
     const newProfile: ProfileData = {
       ...profile,
@@ -83,35 +108,95 @@ export const useProfileStore = create<ProfileStore>((set, get) => ({
       userCount: 0,
       createdAt: new Date().toISOString(),
     };
+    
     set((state) => ({
       profiles: [...state.profiles, newProfile]
     }));
+    
+    try {
+      const response = await fetch('/api/profiles', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          name: profile.name,
+          description: profile.description,
+          type: profile.type,
+          status: profile.status,
+          permissions: profile.permissions || {}
+        })
+      });
+      if (response.ok) {
+        const savedProfile = await response.json();
+        set((state) => ({
+          profiles: state.profiles.map(p => p.id === id ? { ...p, id: savedProfile.id } : p)
+        }));
+        return savedProfile.id;
+      }
+    } catch (error) {
+      console.error('Error creating profile:', error);
+    }
     return id;
   },
   
-  updateProfile: (id, updates) => {
+  updateProfile: async (id, updates) => {
     set((state) => ({
       profiles: state.profiles.map(p => 
         p.id === id ? { ...p, ...updates } : p
       )
     }));
+    
+    try {
+      await fetch(`/api/profiles/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(updates)
+      });
+    } catch (error) {
+      console.error('Error updating profile:', error);
+    }
   },
   
-  deleteProfile: (id) => {
+  deleteProfile: async (id) => {
     set((state) => ({
       profiles: state.profiles.filter(p => p.id !== id)
     }));
+    
+    try {
+      await fetch(`/api/profiles/${id}`, {
+        method: 'DELETE',
+        credentials: 'include'
+      });
+    } catch (error) {
+      console.error('Error deleting profile:', error);
+    }
   },
   
-  toggleStatus: (id) => {
+  toggleStatus: async (id) => {
+    const profile = get().profiles.find(p => p.id === id);
+    if (!profile) return;
+    
+    const newStatus = profile.status === 'active' ? 'inactive' : 'active';
     set((state) => ({
       profiles: state.profiles.map(p => 
-        p.id === id ? { ...p, status: p.status === 'active' ? 'inactive' : 'active' } : p
+        p.id === id ? { ...p, status: newStatus } : p
       )
     }));
+    
+    try {
+      await fetch(`/api/profiles/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ status: newStatus })
+      });
+    } catch (error) {
+      console.error('Error toggling profile status:', error);
+    }
   },
   
-  duplicateProfile: (id) => {
+  duplicateProfile: async (id) => {
     const profile = get().profiles.find(p => p.id === id);
     if (!profile) return '';
     
@@ -124,9 +209,34 @@ export const useProfileStore = create<ProfileStore>((set, get) => ({
       userCount: 0,
       createdAt: new Date().toISOString(),
     };
+    
     set((state) => ({
       profiles: [...state.profiles, duplicatedProfile]
     }));
+    
+    try {
+      const response = await fetch('/api/profiles', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          name: duplicatedProfile.name,
+          description: duplicatedProfile.description,
+          type: 'custom',
+          status: 'active',
+          permissions: duplicatedProfile.permissions || {}
+        })
+      });
+      if (response.ok) {
+        const savedProfile = await response.json();
+        set((state) => ({
+          profiles: state.profiles.map(p => p.id === newId ? { ...p, id: savedProfile.id } : p)
+        }));
+        return savedProfile.id;
+      }
+    } catch (error) {
+      console.error('Error duplicating profile:', error);
+    }
     return newId;
   },
   

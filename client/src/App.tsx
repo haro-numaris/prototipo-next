@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ConfigProvider } from 'antd';
 import esES from 'antd/locale/es_ES';
@@ -5,6 +6,8 @@ import esES from 'antd/locale/es_ES';
 import MainLayout from '@/components/layout/MainLayout';
 import HeaderOnlyLayout from '@/components/layout/HeaderOnlyLayout';
 import UsersModuleLayout from '@/components/layout/UsersModuleLayout';
+import { useProfileStore } from '@/lib/profileStore';
+import { useScopesStore } from '@/lib/scopesStore';
 
 import Login from '@/pages/Login';
 import ProfilesList from '@/pages/config/ProfilesList';
@@ -30,6 +33,18 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { queryClient } from "./lib/queryClient";
 import { ABTestProvider } from "./lib/abTestContext";
+
+function AppInitializer({ children }: { children: React.ReactNode }) {
+  const fetchProfiles = useProfileStore(state => state.fetchProfiles);
+  const fetchScopes = useScopesStore(state => state.fetchScopes);
+  
+  useEffect(() => {
+    fetchProfiles();
+    fetchScopes();
+  }, [fetchProfiles, fetchScopes]);
+  
+  return <>{children}</>;
+}
 
 function App() {
   return (
@@ -66,6 +81,7 @@ function App() {
       <BrowserRouter>
         <ABTestProvider>
         <AuthProvider>
+          <AppInitializer>
           <DevModeInspector />
           <Routes>
             <Route path="/login" element={<Login />} />
@@ -113,6 +129,7 @@ function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
           <Toaster />
+          </AppInitializer>
         </AuthProvider>
         </ABTestProvider>
       </BrowserRouter>
