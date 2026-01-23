@@ -351,7 +351,7 @@ const ScopeDetail: React.FC = () => {
                           key: 'profile',
                           width: 150,
                           render: (profileId: string) => (
-                            <Tag color="blue" style={{ margin: 0 }}>{getProfileName(profileId)}</Tag>
+                            <span style={{ color: '#595959' }}>{getProfileName(profileId)}</span>
                           )
                         }
                       ]}
