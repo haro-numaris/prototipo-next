@@ -508,6 +508,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
         </Row>
       </div>
 
+      <Divider style={{ margin: '8px 0' }} />
+
       {/* 4.2 Límite por módulo */}
       <div>
         <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 16 }}>
