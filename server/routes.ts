@@ -162,14 +162,16 @@ export async function registerRoutes(
         return res.status(404).json({ message: "User not found" });
       }
       
-      // Log activity
-      await storage.createActivityLog({
-        userId: req.session.userId!,
-        action: "user.updated",
-        entity: "user",
-        entityId: req.params.id,
-        changes: updates,
-      });
+      // Log activity (only if user is authenticated)
+      if (req.session.userId) {
+        await storage.createActivityLog({
+          userId: req.session.userId,
+          action: "user.updated",
+          entity: "user",
+          entityId: req.params.id,
+          changes: updates,
+        });
+      }
       
       const { password: _, ...userWithoutPassword } = user;
       res.json(userWithoutPassword);
@@ -186,14 +188,16 @@ export async function registerRoutes(
         return res.status(404).json({ message: "User not found" });
       }
       
-      // Log activity
-      await storage.createActivityLog({
-        userId: req.session.userId!,
-        action: "user.deleted",
-        entity: "user",
-        entityId: req.params.id,
-        changes: null,
-      });
+      // Log activity (only if user is authenticated)
+      if (req.session.userId) {
+        await storage.createActivityLog({
+          userId: req.session.userId,
+          action: "user.deleted",
+          entity: "user",
+          entityId: req.params.id,
+          changes: null,
+        });
+      }
       
       res.json({ message: "User deleted successfully" });
     } catch (error: any) {
@@ -232,14 +236,16 @@ export async function registerRoutes(
       const profileData = insertProfileSchema.parse(req.body);
       const profile = await storage.createProfile(profileData);
       
-      // Log activity
-      await storage.createActivityLog({
-        userId: req.session.userId!,
-        action: "profile.created",
-        entity: "profile",
-        entityId: profile.id,
-        changes: { name: profile.name },
-      });
+      // Log activity (only if user is authenticated)
+      if (req.session.userId) {
+        await storage.createActivityLog({
+          userId: req.session.userId,
+          action: "profile.created",
+          entity: "profile",
+          entityId: profile.id,
+          changes: { name: profile.name },
+        });
+      }
       
       res.json(profile);
     } catch (error: any) {
@@ -255,14 +261,16 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Profile not found" });
       }
       
-      // Log activity
-      await storage.createActivityLog({
-        userId: req.session.userId!,
-        action: "profile.updated",
-        entity: "profile",
-        entityId: req.params.id,
-        changes: req.body,
-      });
+      // Log activity (only if user is authenticated)
+      if (req.session.userId) {
+        await storage.createActivityLog({
+          userId: req.session.userId,
+          action: "profile.updated",
+          entity: "profile",
+          entityId: req.params.id,
+          changes: req.body,
+        });
+      }
       
       res.json(profile);
     } catch (error: any) {
@@ -278,14 +286,16 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Profile not found" });
       }
       
-      // Log activity
-      await storage.createActivityLog({
-        userId: req.session.userId!,
-        action: "profile.deleted",
-        entity: "profile",
-        entityId: req.params.id,
-        changes: null,
-      });
+      // Log activity (only if user is authenticated)
+      if (req.session.userId) {
+        await storage.createActivityLog({
+          userId: req.session.userId,
+          action: "profile.deleted",
+          entity: "profile",
+          entityId: req.params.id,
+          changes: null,
+        });
+      }
       
       res.json({ message: "Profile deleted successfully" });
     } catch (error: any) {
@@ -324,14 +334,16 @@ export async function registerRoutes(
       const scopeData = insertAccessScopeSchema.parse(req.body);
       const scope = await storage.createAccessScope(scopeData);
       
-      // Log activity
-      await storage.createActivityLog({
-        userId: req.session.userId!,
-        action: "access_scope.created",
-        entity: "access_scope",
-        entityId: scope.id,
-        changes: { name: scope.name },
-      });
+      // Log activity (only if user is authenticated)
+      if (req.session.userId) {
+        await storage.createActivityLog({
+          userId: req.session.userId,
+          action: "access_scope.created",
+          entity: "access_scope",
+          entityId: scope.id,
+          changes: { name: scope.name },
+        });
+      }
       
       res.json(scope);
     } catch (error: any) {
@@ -347,14 +359,16 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Access scope not found" });
       }
       
-      // Log activity
-      await storage.createActivityLog({
-        userId: req.session.userId!,
-        action: "access_scope.updated",
-        entity: "access_scope",
-        entityId: req.params.id,
-        changes: req.body,
-      });
+      // Log activity (only if user is authenticated)
+      if (req.session.userId) {
+        await storage.createActivityLog({
+          userId: req.session.userId,
+          action: "access_scope.updated",
+          entity: "access_scope",
+          entityId: req.params.id,
+          changes: req.body,
+        });
+      }
       
       res.json(scope);
     } catch (error: any) {
@@ -370,14 +384,16 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Access scope not found" });
       }
       
-      // Log activity
-      await storage.createActivityLog({
-        userId: req.session.userId!,
-        action: "access_scope.deleted",
-        entity: "access_scope",
-        entityId: req.params.id,
-        changes: null,
-      });
+      // Log activity (only if user is authenticated)
+      if (req.session.userId) {
+        await storage.createActivityLog({
+          userId: req.session.userId,
+          action: "access_scope.deleted",
+          entity: "access_scope",
+          entityId: req.params.id,
+          changes: null,
+        });
+      }
       
       res.json({ message: "Access scope deleted successfully" });
     } catch (error: any) {
@@ -424,14 +440,16 @@ export async function registerRoutes(
       });
       const ticket = await storage.createTicket(ticketData);
       
-      // Log activity
-      await storage.createActivityLog({
-        userId: req.session.userId!,
-        action: "ticket.created",
-        entity: "ticket",
-        entityId: ticket.id.toString(),
-        changes: { title: ticket.title },
-      });
+      // Log activity (only if user is authenticated)
+      if (req.session.userId) {
+        await storage.createActivityLog({
+          userId: req.session.userId,
+          action: "ticket.created",
+          entity: "ticket",
+          entityId: ticket.id.toString(),
+          changes: { title: ticket.title },
+        });
+      }
       
       res.json(ticket);
     } catch (error: any) {
@@ -447,14 +465,16 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Ticket not found" });
       }
       
-      // Log activity
-      await storage.createActivityLog({
-        userId: req.session.userId!,
-        action: "ticket.updated",
-        entity: "ticket",
-        entityId: req.params.id,
-        changes: req.body,
-      });
+      // Log activity (only if user is authenticated)
+      if (req.session.userId) {
+        await storage.createActivityLog({
+          userId: req.session.userId,
+          action: "ticket.updated",
+          entity: "ticket",
+          entityId: req.params.id,
+          changes: req.body,
+        });
+      }
       
       res.json(ticket);
     } catch (error: any) {
@@ -470,14 +490,16 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Ticket not found" });
       }
       
-      // Log activity
-      await storage.createActivityLog({
-        userId: req.session.userId!,
-        action: "ticket.deleted",
-        entity: "ticket",
-        entityId: req.params.id,
-        changes: null,
-      });
+      // Log activity (only if user is authenticated)
+      if (req.session.userId) {
+        await storage.createActivityLog({
+          userId: req.session.userId,
+          action: "ticket.deleted",
+          entity: "ticket",
+          entityId: req.params.id,
+          changes: null,
+        });
+      }
       
       res.json({ message: "Ticket deleted successfully" });
     } catch (error: any) {
