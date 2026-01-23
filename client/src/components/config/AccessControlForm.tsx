@@ -939,6 +939,36 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                   }
                   return 'Global';
                 }}
+                dropdownRender={(menu) => (
+                  <div style={{ display: 'flex', flexDirection: 'column', maxHeight: 300 }}>
+                    <div style={{ flex: 1, overflow: 'auto' }}>
+                      {menu}
+                    </div>
+                    <Divider style={{ margin: 0 }} />
+                    <div 
+                      style={{ 
+                        padding: '8px 12px', 
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 8,
+                        color: '#1867FF',
+                        background: '#fff',
+                        position: 'sticky',
+                        bottom: 0
+                      }}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        updateState({ enabled: true, mode: 'custom', selectedRuleIds: [] });
+                      }}
+                    >
+                      <PlusOutlined />
+                      <span>Nueva regla de acceso</span>
+                    </div>
+                  </div>
+                )}
               >
                 <Option value="global">
                   <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0' }}>
@@ -954,12 +984,6 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     </div>
                   </Option>
                 ))}
-                <Option value="custom">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#1867FF' }}>
-                    <PlusOutlined />
-                    <span>Nueva regla de acceso</span>
-                  </div>
-                </Option>
               </Select>
             </Col>
                       </Row>
