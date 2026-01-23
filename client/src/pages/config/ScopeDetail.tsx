@@ -317,7 +317,7 @@ const ScopeDetail: React.FC = () => {
                       dataSource={usersWithRules}
                       columns={[
                         {
-                          title: 'Usuario',
+                          title: 'Nombre',
                           dataIndex: 'name',
                           key: 'name',
                           render: (_: string, record: any) => (
@@ -328,16 +328,21 @@ const ScopeDetail: React.FC = () => {
                                 size={40}
                                 style={{ flexShrink: 0 }}
                               />
-                              <div style={{ minWidth: 0 }}>
-                                <Link 
-                                  to={`/usuarios/${record.id}`} 
-                                  style={{ color: '#1867FF', fontWeight: 500, display: 'block' }}
-                                >
-                                  {record.name}
-                                </Link>
-                                <div style={{ fontSize: 13, color: '#8c8c8c' }}>{record.email}</div>
-                              </div>
+                              <Link 
+                                to={`/usuarios/${record.id}`} 
+                                style={{ color: '#1867FF', fontWeight: 500 }}
+                              >
+                                {record.name}
+                              </Link>
                             </div>
+                          )
+                        },
+                        {
+                          title: 'Correo electrónico',
+                          dataIndex: 'email',
+                          key: 'email',
+                          render: (email: string) => (
+                            <span style={{ color: '#595959' }}>{email}</span>
                           )
                         },
                         {
