@@ -507,36 +507,37 @@ const ScopeFormPage: React.FC = () => {
                                                             onChange={(e) => setTagSearchByModule(prev => ({ ...prev, [moduleDef.value]: e.target.value }))}
                                                             style={{ marginBottom: 12 }}
                                                         />
-                                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxHeight: 280, overflow: 'auto', padding: '4px 0' }}>
+                                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 280, overflow: 'auto', padding: '4px 0' }}>
                                                             {MOCK_TAGS
                                                                 .filter(t => !tagSearchByModule[moduleDef.value] || t.label.toLowerCase().includes(tagSearchByModule[moduleDef.value].toLowerCase()))
                                                                 .map(tag => {
                                                                     const isSelected = currentTags.includes(tag.label);
                                                                     return (
-                                                                        <Tag
-                                                                            key={tag.label}
-                                                                            onClick={() => {
-                                                                                if (isSelected) {
-                                                                                    handleModuleTagsChange(moduleDef.value, currentTags.filter(t => t !== tag.label));
-                                                                                } else {
-                                                                                    handleModuleTagsChange(moduleDef.value, [...currentTags, tag.label]);
-                                                                                }
-                                                                            }}
-                                                                            style={{
-                                                                                backgroundColor: `${tag.color}20`,
-                                                                                borderColor: tag.color,
-                                                                                color: tag.color,
-                                                                                cursor: 'pointer',
-                                                                                opacity: isSelected ? 1 : 0.7,
-                                                                                fontWeight: isSelected ? 600 : 400,
-                                                                                margin: 0,
-                                                                                padding: '8px 16px',
-                                                                                fontSize: 14,
-                                                                                borderRadius: 6,
-                                                                            }}
-                                                                        >
-                                                                            {tag.label}
-                                                                        </Tag>
+                                                                        <div key={tag.label} style={{ display: 'flex' }}>
+                                                                            <Tag
+                                                                                onClick={() => {
+                                                                                    if (isSelected) {
+                                                                                        handleModuleTagsChange(moduleDef.value, currentTags.filter(t => t !== tag.label));
+                                                                                    } else {
+                                                                                        handleModuleTagsChange(moduleDef.value, [...currentTags, tag.label]);
+                                                                                    }
+                                                                                }}
+                                                                                style={{
+                                                                                    backgroundColor: `${tag.color}20`,
+                                                                                    borderColor: tag.color,
+                                                                                    color: tag.color,
+                                                                                    cursor: 'pointer',
+                                                                                    opacity: isSelected ? 1 : 0.7,
+                                                                                    fontWeight: isSelected ? 600 : 400,
+                                                                                    margin: 0,
+                                                                                    padding: '4px 12px',
+                                                                                    fontSize: 13,
+                                                                                    borderRadius: 4,
+                                                                                }}
+                                                                            >
+                                                                                {tag.label}
+                                                                            </Tag>
+                                                                        </div>
                                                                     );
                                                                 })}
                                                         </div>
