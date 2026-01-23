@@ -135,8 +135,8 @@ const MOCK_USERS: User[] = USER_NAMES.map((name, i) => {
   // 28-29: Auditor (2 users)
   
   let profileId = 'sys-operator'; // Default
-  // María González (index 1) is the Owner (isOwner flag, not a separate profile)
-  if (i === 3) profileId = 'sys-owner';
+  // Ana López (index 3) is the Owner
+  if (i === 3) profileId = 'sys-admin';
   else if (i < 5) profileId = 'sys-admin';
   else if (i < 13) profileId = 'sys-config';
   else if (i < 28) profileId = 'sys-operator';
@@ -149,6 +149,31 @@ const MOCK_USERS: User[] = USER_NAMES.map((name, i) => {
   const noAvatarIndices = [5, 12, 22];
   const avatar = (status === 'pending' || noAvatarIndices.includes(i)) ? undefined : `https://i.pravatar.cc/150?img=${(i % 70) + 1}`;
 
+  // Visibility scope based on profile:
+  // - Admins (i < 5) always have full access
+  // - Configurators (5-12) mostly full, some restricted
+  // - Operators (13-27) some have restrictions based on zone
+  // - Auditors (28-29) have full read access
+  let visibilityScope: 'full' | 'restricted' = 'full';
+  let tags: string[] = [];
+  
+  if (profileId === 'sys-operator') {
+    // Some operators are restricted to specific zones
+    if (i % 3 === 0) {
+      visibilityScope = 'restricted';
+      tags = ['Zona Norte'];
+    } else if (i % 4 === 0) {
+      visibilityScope = 'restricted';
+      tags = ['Flota Premium'];
+    }
+  } else if (profileId === 'sys-config') {
+    // A few configurators have zone restrictions
+    if (i === 8 || i === 11) {
+      visibilityScope = 'restricted';
+      tags = ['Zona Norte', 'Zona Sur'];
+    }
+  }
+
   return {
     id: `user-${i + 1}`,
     name: name,
@@ -156,8 +181,8 @@ const MOCK_USERS: User[] = USER_NAMES.map((name, i) => {
     profileId: profileId,
     status: status as 'active' | 'pending' | 'inactive' | 'expired',
     lastAccess: new Date(Date.now() - Math.random() * 10000000000).toISOString(),
-    visibilityScope: (i % 3 === 0 && i !== 3) ? 'restricted' : 'full',
-    tags: (i % 3 === 0 && i !== 3) ? ['Zona Norte', 'Flota Premium'].slice(0, Math.floor(Math.random() * 2) + 1) : [],
+    visibilityScope: visibilityScope,
+    tags: tags,
     isOwner: i === 3, // Ana Lopez is Owner
     avatar: avatar,
   };
