@@ -570,99 +570,106 @@ const ScopeFormPage: React.FC = () => {
       >
         {transferModuleKey === 'commands' ? (
           <>
-            <div style={{ display: 'flex', gap: 24 }}>
-              <div style={{ flex: 1 }}>
-                <Text strong style={{ display: 'block', marginBottom: 12 }}>Disponible</Text>
-                <div style={{ marginBottom: 12 }}>
+            <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
+              Selecciona los registros que deseas incluir en esta regla de acceso. Puedes elegir todos o solo algunos del total disponible.
+            </Text>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <div style={{ flex: 1, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
+                <div style={{ padding: '8px 12px', borderBottom: '1px solid #d9d9d9', background: '#fafafa', textAlign: 'center' }}>
+                  <Text>
+                    {commandCascaderValue.length === 2 
+                      ? (COMMANDS_BY_PARSER[commandCascaderValue[0]]?.[commandCascaderValue[1]] || []).filter(cmd => !tempTargetKeys.includes(cmd.key)).length 
+                      : 0} Disponibles
+                  </Text>
+                </div>
+                <div style={{ padding: '8px 12px', borderBottom: '1px solid #f0f0f0' }}>
                   <Cascader
                     options={COMMAND_CASCADER_OPTIONS}
                     value={commandCascaderValue}
                     onChange={(value) => setCommandCascaderValue(value)}
                     placeholder="Selecciona parser y tipo"
                     style={{ width: '100%' }}
-                    size="large"
+                    size="middle"
                     expandTrigger="click"
                   />
                 </div>
-                <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, height: 300, overflow: 'auto' }}>
+                <div style={{ height: 300, overflow: 'auto' }}>
                   {commandCascaderValue.length === 2 ? (
                     <>
-                      <div style={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', background: '#fafafa' }}>
-                        <Text strong style={{ fontSize: 13 }}>Nombre</Text>
-                      </div>
-                      {(COMMANDS_BY_PARSER[commandCascaderValue[0] as string]?.[commandCascaderValue[1] as string] || [])
+                      {(COMMANDS_BY_PARSER[commandCascaderValue[0]]?.[commandCascaderValue[1]] || [])
                         .filter(cmd => !tempTargetKeys.includes(cmd.key))
                         .map(cmd => (
                           <div 
                             key={cmd.key} 
                             onClick={() => setTempTargetKeys([...tempTargetKeys, cmd.key])}
                             style={{ 
-                              padding: '10px 16px', 
-                              borderBottom: '1px solid #f0f0f0', 
+                              padding: '8px 12px', 
                               cursor: 'pointer',
-                              transition: 'background 0.2s'
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 8
                             }}
                             onMouseEnter={(e) => e.currentTarget.style.background = '#f5f5f5'}
                             onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
                           >
+                            <div style={{ width: 16, height: 16, border: '1px solid #d9d9d9', borderRadius: 4 }} />
                             <Text style={{ color: '#1867FF' }}>{cmd.title}</Text>
                           </div>
                         ))}
-                      {(COMMANDS_BY_PARSER[commandCascaderValue[0] as string]?.[commandCascaderValue[1] as string] || [])
+                      {(COMMANDS_BY_PARSER[commandCascaderValue[0]]?.[commandCascaderValue[1]] || [])
                         .filter(cmd => !tempTargetKeys.includes(cmd.key)).length === 0 && (
                         <div style={{ padding: 24, textAlign: 'center' }}>
-                          <Text type="secondary">No hay comandos disponibles</Text>
+                          <Text type="secondary">Sin resultados</Text>
                         </div>
                       )}
                     </>
                   ) : (
-                    <div style={{ padding: 24, textAlign: 'center', color: '#8c8c8c' }}>
-                      <Text type="secondary">Selecciona un parser y tipo de comando</Text>
+                    <div style={{ padding: 24, textAlign: 'center' }}>
+                      <Text type="secondary">Sin resultados</Text>
                     </div>
                   )}
                 </div>
               </div>
-              <div style={{ flex: 1 }}>
-                <Text strong style={{ display: 'block', marginBottom: 12 }}>Seleccionado</Text>
-                <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, minHeight: 300, padding: 12, marginTop: 44 }}>
-                  {COMMAND_CASCADER_OPTIONS.map(parser => {
-                    const parserCommands = Object.entries(COMMANDS_BY_PARSER[parser.value] || {}).flatMap(([type, cmds]) => 
-                      cmds.filter(cmd => tempTargetKeys.includes(cmd.key)).map(cmd => ({ ...cmd, type }))
-                    );
-                    if (parserCommands.length === 0) return null;
-                    return (
-                      <div key={parser.value} style={{ marginBottom: 12 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 8, padding: '0 4px' }}>
+                <Button size="small" disabled style={{ width: 24, height: 24, padding: 0 }}>&gt;</Button>
+                <Button size="small" disabled style={{ width: 24, height: 24, padding: 0 }}>&lt;</Button>
+              </div>
+              <div style={{ flex: 1, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
+                <div style={{ padding: '8px 12px', borderBottom: '1px solid #d9d9d9', background: '#fafafa', textAlign: 'center' }}>
+                  <Text>{tempTargetKeys.length} Seleccionados</Text>
+                </div>
+                <div style={{ padding: '8px 12px', borderBottom: '1px solid #f0f0f0' }}>
+                  <Input placeholder="Buscar..." prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} />
+                </div>
+                <div style={{ height: 300, overflow: 'auto' }}>
+                  {tempTargetKeys.length > 0 ? (
+                    <>
+                      {COMMAND_CASCADER_OPTIONS.flatMap(parser => 
+                        Object.entries(COMMANDS_BY_PARSER[parser.value] || {}).flatMap(([_, cmds]) => 
+                          cmds.filter(cmd => tempTargetKeys.includes(cmd.key))
+                        )
+                      ).map(cmd => (
                         <div 
+                          key={cmd.key} 
+                          onClick={() => setTempTargetKeys(tempTargetKeys.filter(k => k !== cmd.key))}
                           style={{ 
-                            display: 'flex', 
-                            justifyContent: 'space-between', 
+                            padding: '8px 12px', 
+                            cursor: 'pointer',
+                            display: 'flex',
                             alignItems: 'center',
-                            padding: '8px 12px',
-                            background: '#fafafa',
-                            borderRadius: 6,
-                            marginBottom: 8
+                            gap: 8
                           }}
+                          onMouseEnter={(e) => e.currentTarget.style.background = '#f5f5f5'}
+                          onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
                         >
-                          <Text strong style={{ fontSize: 13 }}>{parser.label} · {parserCommands.length}</Text>
+                          <div style={{ width: 16, height: 16, border: '1px solid #d9d9d9', borderRadius: 4 }} />
+                          <Text style={{ color: '#1867FF' }}>{cmd.title}</Text>
                         </div>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, paddingLeft: 8 }}>
-                          {parserCommands.map(cmd => (
-                            <Tag 
-                              key={cmd.key} 
-                              closable 
-                              onClose={() => setTempTargetKeys(tempTargetKeys.filter(k => k !== cmd.key))}
-                              style={{ margin: 0 }}
-                            >
-                              {cmd.title}
-                            </Tag>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })}
-                  {tempTargetKeys.length === 0 && (
+                      ))}
+                    </>
+                  ) : (
                     <div style={{ padding: 24, textAlign: 'center' }}>
-                      <Text type="secondary">Sin comandos seleccionados</Text>
+                      <Text type="secondary">Sin resultados</Text>
                     </div>
                   )}
                 </div>
