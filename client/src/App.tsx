@@ -23,6 +23,7 @@ import SupportSessionDetail from '@/pages/config/SupportSessionDetail';
 import ReportsList from '@/pages/reports/ReportsList';
 import OrganizationSettings from '@/pages/config/OrganizationSettings';
 import NotFound from "@/pages/not-found";
+import ComponentLibrary from "@/pages/dev/ComponentLibrary";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "./lib/authContext";
 import { DevModeInspector } from "./components/dev/DevModeInspector";
@@ -109,6 +110,9 @@ function App() {
 
             {/* Legacy/Config routes */}
             <Route path="/config/*" element={<Navigate to="/usuarios" replace />} />
+
+            {/* Dev routes */}
+            <Route path="/dev/components" element={<ComponentLibrary />} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>
