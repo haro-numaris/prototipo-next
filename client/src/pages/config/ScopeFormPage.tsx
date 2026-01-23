@@ -346,9 +346,6 @@ const ScopeFormPage: React.FC = () => {
         justifyContent: 'space-between'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <Button type="text" onClick={() => navigate('/usuarios/alcance')} style={{ padding: '4px 8px' }}>
-            ←
-          </Button>
           <Title level={5} style={{ margin: 0 }}>
             {isEditMode ? 'Editar regla de acceso' : 'Nueva regla de acceso'}
           </Title>

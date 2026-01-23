@@ -75,6 +75,10 @@ function App() {
               <Route path="/reportes" element={<ReportsList />} />
             </Route>
 
+            {/* Full Screen Scope Form */}
+            <Route path="/usuarios/alcance/new" element={<ScopeFormPage />} />
+            <Route path="/usuarios/alcance/:id/editar" element={<ScopeFormPage />} />
+
             {/* Users Module Layout */}
             <Route path="/usuarios" element={<UsersModuleLayout />}>
                <Route index element={<UsersList />} />
@@ -89,9 +93,7 @@ function App() {
                <Route path="perfiles/:id/edit" element={<ProfileFormPage />} />
                
                <Route path="alcance" element={<VisibilityScope />} />
-               <Route path="alcance/new" element={<ScopeFormPage />} />
                <Route path="alcance/:id" element={<ScopeDetail />} />
-               <Route path="alcance/:id/editar" element={<ScopeFormPage />} />
                
                {/* Support Sessions */}
                <Route path="soporte" element={<SupportSessionsList />} />
