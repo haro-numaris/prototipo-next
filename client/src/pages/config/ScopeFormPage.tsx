@@ -9,7 +9,7 @@ import {
   CarOutlined, UserOutlined, FileTextOutlined,
   CheckCircleOutlined, StopOutlined,
   BellOutlined, BarChartOutlined, AlertOutlined,
-  PlusOutlined, DeleteOutlined, SearchOutlined
+  PlusOutlined, DeleteOutlined, SearchOutlined, RocketOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useScopesStore } from '../../lib/scopesStore';
@@ -25,7 +25,7 @@ const MODULE_OPTIONS = [
   { label: 'Eventos', value: 'events', icon: <BellOutlined /> },
   { label: 'Reportes', value: 'reports', icon: <BarChartOutlined /> },
   { label: 'Dispositivos', value: 'devices', icon: <AlertOutlined /> },
-  { label: 'Usuarios', value: 'users', icon: <UserOutlined /> },
+  { label: 'Comandos', value: 'commands', icon: <RocketOutlined /> },
 ];
 
 const MOCK_TAGS = [
@@ -385,7 +385,7 @@ const ScopeFormPage: React.FC = () => {
                     if (moduleDef.value === 'reports') allLabel = 'Todos los reportes';
                     if (moduleDef.value === 'events') allLabel = 'Todos los eventos';
                     if (moduleDef.value === 'devices') allLabel = 'Todos los dispositivos';
-                    if (moduleDef.value === 'users') allLabel = 'Todos los usuarios';
+                    if (moduleDef.value === 'commands') allLabel = 'Todos los comandos';
 
                     const accessOptions = [
                         { value: 'all', label: allLabel },
