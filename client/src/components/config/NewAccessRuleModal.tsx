@@ -288,10 +288,7 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
         </div>
 
         <div>
-          <Text strong style={{ fontSize: 14 }}>Visibilidad de registros por módulo</Text>
-          <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 4, marginBottom: 16 }}>
-            * Define qué etiquetas o registros aplican a este módulo. Si no agregas criterios, no se aplicará ninguna regla en este módulo.
-          </Text>
+          <Text strong style={{ fontSize: 14, marginBottom: 16, display: 'block' }}>Visibilidad de registros por módulo</Text>
           
           <div style={{ border: '1px solid #e8e8e8', borderRadius: 8, overflow: 'hidden' }}>
             <div style={{ padding: '12px 16px', background: '#fff', borderBottom: '1px solid #f0f0f0' }}>
