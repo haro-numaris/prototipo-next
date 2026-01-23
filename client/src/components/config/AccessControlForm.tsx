@@ -927,7 +927,12 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
               >
                 <Option value="global">Global</Option>
                 {flow !== 'B' && <Option value="rules">Seleccionar regla de acceso</Option>}
-                <Option value="custom">Nueva regla de acceso</Option>
+                <Option value="custom">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#1867FF' }}>
+                    <PlusOutlined />
+                    <span>Nueva regla de acceso</span>
+                  </div>
+                </Option>
               </Select>
             </Col>
             {state.enabled && state.mode === 'rules' && (flow === 'C' || flow === 'A') && (
