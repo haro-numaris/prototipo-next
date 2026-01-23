@@ -536,33 +536,35 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, marginTop: 0 }}>
       <Divider style={{ margin: '8px 0' }} />
 
-      {/* Nombre y descripción de la regla */}
-      <div>
-        <Row gutter={16}>
-          <Col span={12}>
-            <div style={{ marginBottom: 8 }}>
-              <Text style={{ fontSize: 14 }}>Nombre de la regla</Text>
-            </div>
-            <Input 
-              placeholder="Ej: Zona Norte" 
-              value={state.newRuleName}
-              onChange={e => updateState({ newRuleName: e.target.value })}
-              size="large"
-            />
-          </Col>
-          <Col span={12}>
-            <div style={{ marginBottom: 8 }}>
-              <Text style={{ fontSize: 14 }}>Descripción <Text type="secondary" style={{ fontSize: 12 }}>(Recomendado)</Text></Text>
-            </div>
-            <Input 
-              placeholder="Describe el propósito de esta regla de acceso..." 
-              value={state.newRuleDescription}
-              onChange={e => updateState({ newRuleDescription: e.target.value })}
-              size="large"
-            />
-          </Col>
-        </Row>
-      </div>
+      {/* Nombre y descripción de la regla - hide when hideCreateNewRule is true */}
+      {!hideCreateNewRule && (
+        <div>
+          <Row gutter={16}>
+            <Col span={12}>
+              <div style={{ marginBottom: 8 }}>
+                <Text style={{ fontSize: 14 }}>Nombre de la regla</Text>
+              </div>
+              <Input 
+                placeholder="Ej: Zona Norte" 
+                value={state.newRuleName}
+                onChange={e => updateState({ newRuleName: e.target.value })}
+                size="large"
+              />
+            </Col>
+            <Col span={12}>
+              <div style={{ marginBottom: 8 }}>
+                <Text style={{ fontSize: 14 }}>Descripción <Text type="secondary" style={{ fontSize: 12 }}>(Recomendado)</Text></Text>
+              </div>
+              <Input 
+                placeholder="Describe el propósito de esta regla de acceso..." 
+                value={state.newRuleDescription}
+                onChange={e => updateState({ newRuleDescription: e.target.value })}
+                size="large"
+              />
+            </Col>
+          </Row>
+        </div>
+      )}
 
       {/* 4.2 Límite por módulo */}
       <div>
@@ -1054,7 +1056,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                   </Select.OptGroup>
                 )}
               </Select>
-              {state.enabled && state.mode === 'custom' && (
+              {state.enabled && state.mode === 'custom' && !hideCreateNewRule && (
                 <Text type="secondary" style={{ fontSize: 12, marginTop: 8, display: 'block' }}>
                   Esta regla se guardará en tu listado al enviar la invitación al nuevo usuario
                 </Text>
