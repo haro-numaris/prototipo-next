@@ -573,7 +573,7 @@ const ScopeFormPage: React.FC = () => {
             <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
               Selecciona los registros que deseas incluir en esta regla de acceso. Puedes elegir todos o solo algunos del total disponible.
             </Text>
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ display: 'flex', gap: 24 }}>
               <div style={{ flex: 1, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
                 <div style={{ padding: '8px 12px', borderBottom: '1px solid #d9d9d9', background: '#fafafa', textAlign: 'center' }}>
                   <Text>
@@ -677,7 +677,7 @@ const ScopeFormPage: React.FC = () => {
             <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
               Selecciona los registros que deseas incluir en esta regla de acceso. Puedes elegir todos o solo algunos del total disponible.
             </Text>
-            <style>{`.hide-transfer-buttons .ant-transfer-operation { display: none !important; }`}</style>
+            <style>{`.hide-transfer-buttons .ant-transfer-operation { display: none !important; } .hide-transfer-buttons .ant-transfer-list { margin-right: 0 !important; } .hide-transfer-buttons { gap: 24px !important; }`}</style>
             <Transfer
               className="hide-transfer-buttons"
               dataSource={MOCK_RECORDS[transferModuleKey || ''] || []}
