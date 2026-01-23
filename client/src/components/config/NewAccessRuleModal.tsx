@@ -259,11 +259,10 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
         <div>
-          <Text strong style={{ fontSize: 14, marginBottom: 16, display: 'block' }}>Información general</Text>
           <Row gutter={16}>
             <Col span={12}>
               <div style={{ marginBottom: 8 }}>
-                <Text style={{ fontSize: 13 }}>* Nombre</Text>
+                <Text style={{ fontSize: 13 }}>* Nombre de la regla</Text>
               </div>
               <Input 
                 placeholder="Ej: Zona Norte" 
