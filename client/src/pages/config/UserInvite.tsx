@@ -231,9 +231,9 @@ const UserInvite: React.FC = () => {
           </ConfigRow>
         </ConfigCard>
 
-        {/* 3. Control de Acceso */}
+        {/* 3. Acceso */}
         <ConfigCard 
-          title="Control de Acceso"
+          title="Acceso"
           headStyle={{ borderBottom: 0 }}
           bodyStyle={{ paddingTop: 0 }}
         >
