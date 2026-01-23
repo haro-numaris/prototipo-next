@@ -265,7 +265,7 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
                         style={{ width: '100%' }}
                         options={[
                           { value: 'all', label: `Todos los ${mod.label.toLowerCase()}` },
-                          { value: 'show_selected', label: 'Solo algunos' },
+                          { value: 'show_selected', label: 'Solo seleccionados' },
                           { value: 'hide_selected', label: 'Ocultar seleccionados' }
                         ]}
                       />
