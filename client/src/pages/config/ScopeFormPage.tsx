@@ -96,6 +96,7 @@ const MOCK_RECORDS: Record<string, { key: string; title: string }[]> = {
 interface ModuleRestriction {
   tags: string[];
   records: string[];
+  accessType?: 'all' | 'show_selected' | 'hide_selected';
 }
 
 const MOCK_SCOPES = [
@@ -206,7 +207,19 @@ const ScopeFormPage: React.FC = () => {
       ...prev,
       [moduleKey]: { 
         tags: prev[moduleKey]?.tags || [], 
-        records 
+        records,
+        accessType: prev[moduleKey]?.accessType || 'all'
+      }
+    }));
+  };
+
+  const handleModuleAccessTypeChange = (moduleKey: string, accessType: 'all' | 'show_selected' | 'hide_selected') => {
+    setRestrictionsByModule(prev => ({
+      ...prev,
+      [moduleKey]: { 
+        tags: accessType === 'all' ? [] : (prev[moduleKey]?.tags || []), 
+        records: accessType === 'all' ? [] : (prev[moduleKey]?.records || []),
+        accessType
       }
     }));
   };
@@ -344,16 +357,16 @@ const ScopeFormPage: React.FC = () => {
                 <div style={{ padding: '16px 16px 12px 16px' }}>
                     <Row gutter={[16, 16]}>
                         <Col span={6}>
-                            <Text type="secondary" style={{ fontSize: 12 }}>Módulo</Text>
+                            <Text type="secondary" style={{ fontSize: 14 }}>Módulo</Text>
                         </Col>
                         <Col span={6}>
-                            <Text type="secondary" style={{ fontSize: 12 }}>Acceso</Text>
+                            <Text type="secondary" style={{ fontSize: 14 }}>Acceso de visibilidad</Text>
                         </Col>
                         <Col span={6}>
-                            <Text type="secondary" style={{ fontSize: 12 }}>Limitar por etiquetas</Text>
+                            <Text type="secondary" style={{ fontSize: 14 }}>Limitar por etiquetas</Text>
                         </Col>
                         <Col span={6}>
-                            <Text type="secondary" style={{ fontSize: 12 }}>Limitar a registros específicos</Text>
+                            <Text type="secondary" style={{ fontSize: 14 }}>Limitar a registros específicos</Text>
                         </Col>
                     </Row>
                 </div>
@@ -362,18 +375,23 @@ const ScopeFormPage: React.FC = () => {
                 {MODULE_OPTIONS.map((moduleDef, index) => {
                     const currentTags = restrictionsByModule[moduleDef.value]?.tags || [];
                     const currentRecords = restrictionsByModule[moduleDef.value]?.records || [];
-                    const hasLimits = currentTags.length > 0 || currentRecords.length > 0;
+                    const currentAccessType = restrictionsByModule[moduleDef.value]?.accessType || 'all';
                     
-                    let accessText = `Todos los ${moduleDef.label.toLowerCase()}`;
-                    if (moduleDef.value === 'units') accessText = 'Todas las unidades';
-                    if (moduleDef.value === 'zones') accessText = 'Todas las zonas';
-                    if (moduleDef.value === 'rules') accessText = 'Todas las reglas';
-                    if (moduleDef.value === 'reports') accessText = 'Todos los reportes';
-                    if (moduleDef.value === 'events') accessText = 'Todos los eventos';
-                    if (moduleDef.value === 'devices') accessText = 'Todos los dispositivos';
-                    if (moduleDef.value === 'users') accessText = 'Todos los usuarios';
+                    // Generate access options based on module type
+                    let allLabel = `Todos los ${moduleDef.label.toLowerCase()}`;
+                    if (moduleDef.value === 'units') allLabel = 'Todas las unidades';
+                    if (moduleDef.value === 'zones') allLabel = 'Todas las zonas';
+                    if (moduleDef.value === 'rules') allLabel = 'Todas las reglas';
+                    if (moduleDef.value === 'reports') allLabel = 'Todos los reportes';
+                    if (moduleDef.value === 'events') allLabel = 'Todos los eventos';
+                    if (moduleDef.value === 'devices') allLabel = 'Todos los dispositivos';
+                    if (moduleDef.value === 'users') allLabel = 'Todos los usuarios';
 
-                    if (hasLimits) accessText = 'Limitado';
+                    const accessOptions = [
+                        { value: 'all', label: allLabel },
+                        { value: 'show_selected', label: 'Solo algunos' },
+                        { value: 'hide_selected', label: 'Ocultar seleccionados' },
+                    ];
 
                     return (
                         <React.Fragment key={moduleDef.value}>
@@ -400,51 +418,63 @@ const ScopeFormPage: React.FC = () => {
                                     </Col>
 
                                     <Col span={6}>
-                                        <Tag color={hasLimits ? 'warning' : 'blue'} style={{ margin: 0 }}>
-                                            {accessText}
-                                        </Tag>
-                                    </Col>
-                                    
-                                    <Col span={6}>
                                         <Select
-                                            size="large"
-                                            mode="multiple"
-                                            placeholder="Seleccionar etiquetas"
+                                            value={currentAccessType}
+                                            onChange={(val) => handleModuleAccessTypeChange(moduleDef.value, val)}
                                             style={{ width: '100%' }}
-                                            value={currentTags}
-                                            onChange={(val) => handleModuleTagsChange(moduleDef.value, val)}
-                                            options={MOCK_TAGS.map(t => ({ label: t.label, value: t.label }))}
-                                            maxTagCount={1}
-                                            showSearch
+                                            size="large"
+                                            options={accessOptions}
                                         />
                                     </Col>
                                     
                                     <Col span={6}>
-                                        <div 
-                                            onClick={() => openTransferModal(moduleDef.value)}
-                                            style={{ cursor: 'pointer' }}
-                                        >
+                                        {currentAccessType !== 'all' ? (
                                             <Select
-                                                mode="multiple"
-                                                placeholder="Buscar registros..."
-                                                style={{ width: '100%', pointerEvents: 'none' }}
-                                                value={currentRecords}
                                                 size="large"
-                                                open={false}
+                                                mode="multiple"
+                                                placeholder="Seleccionar etiquetas"
+                                                style={{ width: '100%' }}
+                                                value={currentTags}
+                                                onChange={(val) => handleModuleTagsChange(moduleDef.value, val)}
+                                                options={MOCK_TAGS.map(t => ({ label: t.label, value: t.label }))}
                                                 maxTagCount={1}
-                                                maxTagPlaceholder={(omittedValues) => `+${omittedValues.length}`}
-                                                options={[]} 
-                                                tagRender={(props) => (
-                                                    <Tag 
-                                                        color="blue" 
-                                                        closable={false}
-                                                        style={{ marginRight: 3 }}
-                                                    >
-                                                        {props.label}
-                                                    </Tag>
-                                                )}
+                                                showSearch
                                             />
-                                        </div>
+                                        ) : (
+                                            <Text type="secondary">-</Text>
+                                        )}
+                                    </Col>
+                                    
+                                    <Col span={6}>
+                                        {currentAccessType !== 'all' ? (
+                                            <div 
+                                                onClick={() => openTransferModal(moduleDef.value)}
+                                                style={{ cursor: 'pointer' }}
+                                            >
+                                                <Select
+                                                    mode="multiple"
+                                                    placeholder="Buscar registros..."
+                                                    style={{ width: '100%', pointerEvents: 'none' }}
+                                                    value={currentRecords}
+                                                    size="large"
+                                                    open={false}
+                                                    maxTagCount={1}
+                                                    maxTagPlaceholder={(omittedValues) => `+${omittedValues.length}`}
+                                                    options={[]} 
+                                                    tagRender={(props) => (
+                                                        <Tag 
+                                                            color="blue" 
+                                                            closable={false}
+                                                            style={{ marginRight: 3 }}
+                                                        >
+                                                            {props.label}
+                                                        </Tag>
+                                                    )}
+                                                />
+                                            </div>
+                                        ) : (
+                                            <Text type="secondary">-</Text>
+                                        )}
                                     </Col>
                                 </Row>
                             </div>
