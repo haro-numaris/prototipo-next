@@ -700,7 +700,7 @@ const ScopeFormPage: React.FC = () => {
               selectAllLabels={[() => null, () => null]}
               operations={[]}
               filterOption={(inputValue, item) => item.title.toLowerCase().includes(inputValue.toLowerCase())}
-              listStyle={{ width: 300, height: 350 }}
+              listStyle={{ width: '100%', height: 350 }}
               locale={{
                 itemUnit: 'elemento',
                 itemsUnit: 'elementos',
