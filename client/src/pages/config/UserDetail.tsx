@@ -774,7 +774,9 @@ const isOwner = profile?.id === 'sys-owner';
                 )}
 
                 {isAccessControlExpanded && (allowedTagsList.length > 0 || deniedTagsList.length > 0) && (
-                  <div style={{ marginTop: 4, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
+                  <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 16 }}>
+                  <Text strong style={{ fontSize: 14 }}>Visibilidad por módulo</Text>
+                  <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
                       <div style={{ padding: '12px 16px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
                           {(flow === 'B' || flow === 'C') ? (
                           <Row gutter={[8, 8]}>
@@ -986,6 +988,7 @@ const isOwner = profile?.id === 'sys-owner';
                               );
                           })}
                       </div>
+                  </div>
                   </div>
                 )}
               </div>

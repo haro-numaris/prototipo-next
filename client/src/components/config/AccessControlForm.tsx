@@ -525,6 +525,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
         </div>
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <Text strong style={{ fontSize: 14 }}>Visibilidad por módulo</Text>
             <div style={{ background: '#fff', border: '1px solid #d9d9d9', borderRadius: 8 }}>
                 <div style={{ padding: '16px 16px 12px 16px' }}>
                     <Row gutter={[16, 16]}>
@@ -697,6 +698,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
     // For Flow C, show expanded table with profile access and visibility columns (same as custom but disabled)
     if (flow === 'C') {
       return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Text strong style={{ fontSize: 14 }}>Visibilidad por módulo</Text>
         <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
             {/* Header */}
             <div style={{ padding: '12px 16px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
@@ -807,6 +810,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     );
                 })}
             </div>
+        </div>
         </div>
       );
     }
