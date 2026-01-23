@@ -782,7 +782,7 @@ const isOwner = profile?.id === 'sys-owner';
                                   <Text type="secondary" style={{ fontSize: 14 }}>Módulo</Text>
                               </Col>
                               <Col span={7}>
-                                  <Text type="secondary" style={{ fontSize: 14 }}>Acceso de visibilidad</Text>
+                                  <Text type="secondary" style={{ fontSize: 14 }}>Acceso</Text>
                               </Col>
                               <Col span={6}>
                                   <Text type="secondary" style={{ fontSize: 14 }}>Etiquetas seleccionadas</Text>
@@ -797,7 +797,7 @@ const isOwner = profile?.id === 'sys-owner';
                                   <Text type="secondary" style={{ fontSize: 14 }}>Módulo</Text>
                               </Col>
                               <Col span={18}>
-                                  <Text type="secondary" style={{ fontSize: 14 }}>Acceso de visibilidad</Text>
+                                  <Text type="secondary" style={{ fontSize: 14 }}>Acceso</Text>
                               </Col>
                           </Row>
                           )}
