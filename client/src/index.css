@@ -208,19 +208,26 @@ a:hover {
 }
 
 /* Hide Transfer operation buttons globally */
-.ant-transfer-operation,
-.ant-transfer .ant-transfer-operation {
+.ant-transfer-operation {
   display: none !important;
   width: 0 !important;
   min-width: 0 !important;
+  max-width: 0 !important;
   padding: 0 !important;
   margin: 0 !important;
   visibility: hidden !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
-.transfer-no-operations .ant-transfer-operation {
+.ant-transfer .ant-transfer-operation {
   display: none !important;
   width: 0 !important;
+}
+
+.ant-transfer-operation .ant-btn {
+  display: none !important;
 }
 
 .ant-transfer {
