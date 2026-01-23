@@ -285,7 +285,6 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
                           mode="multiple"
                           placeholder="Buscar registros..."
                           style={{ width: '100%' }}
-                          disabled
                         />
                       )}
                     </Col>
