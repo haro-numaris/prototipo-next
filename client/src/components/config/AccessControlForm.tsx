@@ -76,6 +76,52 @@ const MOCK_RECORDS = [
   { key: '6', title: 'Sensor de Temperatura A1', description: 'Sensor de Temperatura A1' },
 ];
 
+// Commands data by parser and type
+const COMMANDS_BY_PARSER: Record<string, Record<string, { key: string; title: string }[]>> = {
+  ruptela: {
+    system: [
+      { key: 'rup-sys-1', title: 'reporte_cada_10_seg' },
+      { key: 'rup-sys-2', title: 'nuevo_log_prueba' },
+    ],
+    custom: [
+      { key: 'rup-my-1', title: 'prueba_para_app' },
+      { key: 'rup-my-2', title: 'Prueba_de_comando' },
+      { key: 'rup-my-3', title: 'prueba' },
+    ]
+  },
+  teltonika: {
+    system: [
+      { key: 'tel-sys-1', title: 'getinfo' },
+      { key: 'tel-sys-2', title: 'getver' },
+      { key: 'tel-sys-3', title: 'getstatus' },
+    ],
+    custom: [
+      { key: 'tel-my-1', title: 'mi_comando_teltonika' },
+    ]
+  },
+  suntech: {
+    system: [
+      { key: 'sun-sys-1', title: 'ST300CMD' },
+      { key: 'sun-sys-2', title: 'ST300RPT' },
+    ],
+    custom: [
+      { key: 'sun-my-1', title: 'comando_personalizado_1' },
+      { key: 'sun-my-2', title: 'comando_personalizado_2' },
+    ]
+  }
+};
+
+const PARSER_OPTIONS = [
+  { value: 'ruptela', label: 'Ruptela' },
+  { value: 'teltonika', label: 'Teltonika' },
+  { value: 'suntech', label: 'Suntech' },
+];
+
+const COMMAND_TYPE_OPTIONS = [
+  { value: 'system', label: 'Comandos de Sistema' },
+  { value: 'custom', label: 'Mis Comandos' },
+];
+
 const getTagColor = (tag: string) => {
   const colors = [
     'blue', 'cyan', 'gold', 'green', 'lime', 'magenta', 'orange', 'purple', 'red', 'volcano', 'geekblue'
@@ -265,6 +311,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
   const [currentModuleId, setCurrentModuleId] = useState<string | null>(null);
   const [targetKeys, setTargetKeys] = useState<string[]>([]);
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
+  const [commandParser, setCommandParser] = useState<string>('ruptela');
+  const [commandType, setCommandType] = useState<string>('custom');
 
   useEffect(() => {
     if (initialState) {
@@ -1159,7 +1207,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
        )}
 
       <Modal
-        title="Seleccionar registros"
+        title={currentModuleId === 'commands' ? 'Seleccionar comandos' : 'Seleccionar registros'}
         open={modalVisible}
         onOk={() => {
             if (currentModuleId) {
@@ -1169,38 +1217,135 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
         }}
         onCancel={handleModalCancel}
         width={800}
-        okText="Continuar"
+        okText="Guardar"
         cancelText="Cancelar"
       >
-        <Typography.Paragraph type="secondary">
-          Selecciona los registros que deseas incluir en esta regla de acceso. Puedes elegir todos o solo algunos del total disponible.
-        </Typography.Paragraph>
-        <Transfer
-          dataSource={MOCK_RECORDS}
-          titles={['Disponibles', 'Seleccionados']}
-          targetKeys={targetKeys}
-          selectedKeys={selectedKeys}
-          onChange={handleTransferChange}
-          onSelectChange={handleTransferSelectChange}
-          render={item => item.title}
-          listStyle={{
-            width: '100%',
-            height: 300,
-          }}
-          showSearch
-          filterOption={(inputValue, item) =>
-            item.title.indexOf(inputValue) > -1
-          }
-          locale={{
-              itemUnit: 'registro',
-              itemsUnit: 'registros',
-              searchPlaceholder: 'Buscar...',
-              notFoundContent: 'Sin resultados'
-          }}
-        />
-        <div style={{ marginTop: 16 }}>
-            <Text>Registros seleccionados: {targetKeys.length}</Text>
-        </div>
+        {currentModuleId === 'commands' ? (
+          <>
+            <div style={{ display: 'flex', gap: 16, marginBottom: 16 }}>
+              <div style={{ flex: 1 }}>
+                <Text style={{ display: 'block', marginBottom: 8, fontSize: 13 }}>Parser</Text>
+                <Select
+                  value={commandParser}
+                  onChange={setCommandParser}
+                  options={PARSER_OPTIONS}
+                  style={{ width: '100%' }}
+                  size="large"
+                />
+              </div>
+              <div style={{ flex: 1 }}>
+                <Text style={{ display: 'block', marginBottom: 8, fontSize: 13 }}>Tipo de comando</Text>
+                <Select
+                  value={commandType}
+                  onChange={setCommandType}
+                  options={COMMAND_TYPE_OPTIONS}
+                  style={{ width: '100%' }}
+                  size="large"
+                />
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 24 }}>
+              <div style={{ flex: 1 }}>
+                <Text strong style={{ display: 'block', marginBottom: 12 }}>Disponible</Text>
+                <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, height: 300, overflow: 'auto' }}>
+                  <div style={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', background: '#fafafa' }}>
+                    <Text strong style={{ fontSize: 13 }}>Nombre</Text>
+                  </div>
+                  {(COMMANDS_BY_PARSER[commandParser]?.[commandType] || [])
+                    .filter(cmd => !targetKeys.includes(cmd.key))
+                    .map(cmd => (
+                      <div 
+                        key={cmd.key} 
+                        onClick={() => setTargetKeys([...targetKeys, cmd.key])}
+                        style={{ 
+                          padding: '10px 16px', 
+                          borderBottom: '1px solid #f0f0f0', 
+                          cursor: 'pointer',
+                          transition: 'background 0.2s'
+                        }}
+                        onMouseEnter={(e) => e.currentTarget.style.background = '#f5f5f5'}
+                        onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                      >
+                        <Text style={{ color: '#1867FF' }}>{cmd.title}</Text>
+                      </div>
+                    ))}
+                </div>
+              </div>
+              <div style={{ flex: 1 }}>
+                <Text strong style={{ display: 'block', marginBottom: 12 }}>Seleccionado</Text>
+                <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, minHeight: 300, padding: 12 }}>
+                  {PARSER_OPTIONS.map(parser => {
+                    const parserCommands = Object.entries(COMMANDS_BY_PARSER[parser.value] || {}).flatMap(([type, cmds]) => 
+                      cmds.filter(cmd => targetKeys.includes(cmd.key)).map(cmd => ({ ...cmd, type }))
+                    );
+                    if (parserCommands.length === 0) return null;
+                    return (
+                      <div key={parser.value} style={{ marginBottom: 12 }}>
+                        <div 
+                          style={{ 
+                            display: 'flex', 
+                            justifyContent: 'space-between', 
+                            alignItems: 'center',
+                            padding: '8px 12px',
+                            background: '#fafafa',
+                            borderRadius: 6,
+                            marginBottom: 8
+                          }}
+                        >
+                          <Text strong style={{ fontSize: 13 }}>{parser.label} · {parserCommands.length}</Text>
+                        </div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, paddingLeft: 8 }}>
+                          {parserCommands.map(cmd => (
+                            <Tag 
+                              key={cmd.key} 
+                              closable 
+                              onClose={() => setTargetKeys(targetKeys.filter(k => k !== cmd.key))}
+                              style={{ margin: 0 }}
+                            >
+                              {cmd.title}
+                            </Tag>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <Typography.Paragraph type="secondary">
+              Selecciona los registros que deseas incluir en esta regla de acceso. Puedes elegir todos o solo algunos del total disponible.
+            </Typography.Paragraph>
+            <Transfer
+              dataSource={MOCK_RECORDS}
+              titles={['Disponibles', 'Seleccionados']}
+              targetKeys={targetKeys}
+              selectedKeys={selectedKeys}
+              onChange={handleTransferChange}
+              onSelectChange={handleTransferSelectChange}
+              render={item => item.title}
+              listStyle={{
+                width: '100%',
+                height: 300,
+              }}
+              showSearch
+              filterOption={(inputValue, item) =>
+                item.title.indexOf(inputValue) > -1
+              }
+              locale={{
+                  itemUnit: 'registro',
+                  itemsUnit: 'registros',
+                  searchPlaceholder: 'Buscar...',
+                  notFoundContent: 'Sin resultados'
+              }}
+            />
+            <div style={{ marginTop: 16 }}>
+                <Text>Registros seleccionados: {targetKeys.length}</Text>
+            </div>
+          </>
+        )}
       </Modal>
 
     </div>
