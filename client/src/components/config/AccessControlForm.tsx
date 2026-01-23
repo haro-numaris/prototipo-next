@@ -907,40 +907,56 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
        {shouldShowMainControl && (
        <div style={{ marginBottom: state.enabled ? 24 : 0 }}>
           {flow === 'B' ? (
-            /* Fase B: Simple toggle */
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <Switch 
-                checked={state.enabled}
-                onChange={(checked) => updateState({ enabled: checked, mode: 'custom' })}
-              />
-              <Text style={{ fontSize: 14 }}>Limitar acceso</Text>
+            /* Fase B: Simple toggle with global message on left */
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: 18, color: '#1890ff' }}>🌐</span>
+                <Text strong style={{ color: '#1890ff' }}>Global</Text>
+                <Text type="secondary" style={{ fontSize: 14 }}>
+                  El usuario puede ver todos los registros conforme a los módulos que tiene activos en su perfil.
+                </Text>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Text style={{ fontSize: 14 }}>Limitar acceso</Text>
+                <Switch 
+                  checked={state.enabled}
+                  onChange={(checked) => updateState({ enabled: checked, mode: 'custom' })}
+                />
+              </div>
             </div>
           ) : (
             /* Fase C y A: Toggle + Select for mode */
-            <Row gutter={16} align="middle">
-              <Col>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <Switch 
-                    checked={state.enabled}
-                    onChange={(checked) => updateState({ enabled: checked, mode: 'custom' })}
-                  />
-                  <Text style={{ fontSize: 14 }}>Limitar acceso</Text>
-                </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: 18, color: '#1890ff' }}>🌐</span>
+                <Text strong style={{ color: '#1890ff' }}>Global</Text>
+                <Text type="secondary" style={{ fontSize: 14 }}>
+                  El usuario puede ver todos los registros conforme a los módulos que tiene activos en su perfil.
+                </Text>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Text style={{ fontSize: 14 }}>Limitar acceso</Text>
+                <Switch 
+                  checked={state.enabled}
+                  onChange={(checked) => updateState({ enabled: checked, mode: 'custom' })}
+                />
+              </div>
+            </div>
+          )}
+          {state.enabled && flow !== 'B' && (
+            <Row gutter={16} align="middle" style={{ marginTop: 16 }}>
+              <Col span={8}>
+                <Select
+                  size="middle"
+                  value={state.mode}
+                  onChange={(val) => updateState({ mode: val })}
+                  style={{ width: '100%' }}
+                >
+                  <Option value="custom">Acceso personalizado</Option>
+                  <Option value="rules">Limitar con reglas de acceso</Option>
+                </Select>
               </Col>
-              {state.enabled && (
-                <Col span={8}>
-                  <Select
-                    size="middle"
-                    value={state.mode}
-                    onChange={(val) => updateState({ mode: val })}
-                    style={{ width: '100%' }}
-                  >
-                    <Option value="custom">Acceso personalizado</Option>
-                    <Option value="rules">Limitar con reglas de acceso</Option>
-                  </Select>
-                </Col>
-              )}
-              {state.enabled && state.mode === 'rules' && (
+              {state.mode === 'rules' && (
                 <Col span={8}>
                   <Select
                     placeholder={
