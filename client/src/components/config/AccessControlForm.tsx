@@ -553,7 +553,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                     <Col span={6}>
                                         {(flow === 'B' || flow === 'C') ? (
                                             !isModuleAllowed ? (
-                                                <Tooltip title="Permiso denegado por perfil">
+                                                <Tooltip title="Tu perfil no tiene permiso de ver este módulo.">
                                                     <Tag 
                                                         color="error"
                                                         style={{ 
@@ -564,7 +564,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                                             cursor: 'default'
                                                         }}
                                                     >
-                                                        Denegado
+                                                        No disponible con el perfil seleccionado
                                                     </Tag>
                                                 </Tooltip>
                                             ) : (
@@ -759,9 +759,9 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                     </Col>
                                     <Col span={6}>
                                         {!isAllowed ? (
-                                            <Tooltip title="Permiso denegado por perfil">
+                                            <Tooltip title="Tu perfil no tiene permiso de ver este módulo.">
                                                 <Tag color="error" style={{ margin: 0 }}>
-                                                    Denegado
+                                                    No disponible con el perfil seleccionado
                                                 </Tag>
                                             </Tooltip>
                                         ) : (

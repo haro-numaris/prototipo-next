@@ -913,9 +913,9 @@ const isOwner = profile?.id === 'sys-owner';
                                                   </Col>
                                                   <Col span={7}>
                                                       {!hasProfileAccess ? (
-                                                          <Tooltip title="Permiso denegado por perfil">
+                                                          <Tooltip title="Tu perfil no tiene permiso de ver este módulo.">
                                                               <Tag color="error" style={{ margin: 0 }}>
-                                                                  Denegado
+                                                                  No disponible con el perfil seleccionado
                                                               </Tag>
                                                           </Tooltip>
                                                       ) : (
