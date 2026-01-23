@@ -3,6 +3,7 @@ import { ConfigProvider } from 'antd';
 import esES from 'antd/locale/es_ES';
 
 import MainLayout from '@/components/layout/MainLayout';
+import HeaderOnlyLayout from '@/components/layout/HeaderOnlyLayout';
 import UsersModuleLayout from '@/components/layout/UsersModuleLayout';
 
 import Login from '@/pages/Login';
@@ -73,7 +74,10 @@ function App() {
             {/* Main Layout for Top Nav modules like Reports */}
             <Route element={<MainLayout />}>
               <Route path="/reportes" element={<ReportsList />} />
-              {/* Full Screen Scope Form */}
+            </Route>
+            
+            {/* Header Only Layout for Full Screen Forms */}
+            <Route element={<HeaderOnlyLayout />}>
               <Route path="/usuarios/alcance/new" element={<ScopeFormPage />} />
               <Route path="/usuarios/alcance/:id/editar" element={<ScopeFormPage />} />
             </Route>
