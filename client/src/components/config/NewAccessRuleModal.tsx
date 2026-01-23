@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { 
-  Modal, Form, Input, Select, Row, Col, Typography, Tag, Popover, Divider, message, Transfer
+  Modal, Form, Input, Select, Row, Col, Typography, Tag, Popover, Divider, message, Transfer, Cascader, Empty, Space, Button
 } from 'antd';
 import { 
   CarOutlined, EnvironmentOutlined, FileTextOutlined, BellOutlined, 
@@ -71,6 +71,54 @@ const MOCK_RECORDS: { [key: string]: { key: string; title: string }[] } = {
   ],
 };
 
+const COMMANDS_BY_PARSER: Record<string, Record<string, { key: string; title: string }[]>> = {
+  ruptela: {
+    system: [
+      { key: 'rup-sys-1', title: 'reporte_cada_10_seg' },
+      { key: 'rup-sys-2', title: 'nuevo_log_prueba' },
+    ],
+    custom: [
+      { key: 'rup-my-1', title: 'prueba_para_app' },
+      { key: 'rup-my-2', title: 'Prueba_de_comando' },
+      { key: 'rup-my-3', title: 'prueba' },
+    ]
+  },
+  teltonika: {
+    system: [
+      { key: 'tel-sys-1', title: 'getinfo' },
+      { key: 'tel-sys-2', title: 'getver' },
+      { key: 'tel-sys-3', title: 'getstatus' },
+    ],
+    custom: [
+      { key: 'tel-my-1', title: 'mi_comando_teltonika' },
+    ]
+  },
+  suntech: {
+    system: [
+      { key: 'sun-sys-1', title: 'status_check' },
+      { key: 'sun-sys-2', title: 'config_report' },
+    ],
+    custom: [
+      { key: 'sun-my-1', title: 'comando_personalizado_suntech' },
+    ]
+  }
+};
+
+const COMMAND_CASCADER_OPTIONS = [
+  { value: 'ruptela', label: 'Ruptela', children: [
+    { value: 'system', label: 'Sistema' },
+    { value: 'custom', label: 'Mis comandos' },
+  ]},
+  { value: 'teltonika', label: 'Teltonika', children: [
+    { value: 'system', label: 'Sistema' },
+    { value: 'custom', label: 'Mis comandos' },
+  ]},
+  { value: 'suntech', label: 'Suntech', children: [
+    { value: 'system', label: 'Sistema' },
+    { value: 'custom', label: 'Mis comandos' },
+  ]},
+];
+
 interface ModuleRestriction {
   tags: string[];
   records: string[];
@@ -97,6 +145,7 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
   const [transferModalOpen, setTransferModalOpen] = useState(false);
   const [currentTransferModule, setCurrentTransferModule] = useState<string | null>(null);
   const [tempSelectedRecords, setTempSelectedRecords] = useState<string[]>([]);
+  const [commandCascaderValue, setCommandCascaderValue] = useState<string[]>([]);
 
   const handleModuleAccessTypeChange = (moduleKey: string, accessType: 'all' | 'show_selected' | 'hide_selected') => {
     setRestrictionsByModule(prev => ({
@@ -159,6 +208,7 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
   const openRecordsTransfer = (moduleKey: string) => {
     setCurrentTransferModule(moduleKey);
     setTempSelectedRecords(restrictionsByModule[moduleKey]?.records || []);
+    setCommandCascaderValue([]);
     setTransferModalOpen(true);
   };
 
@@ -371,23 +421,215 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
         title={`Seleccionar ${MODULE_OPTIONS.find(m => m.value === currentTransferModule)?.label.toLowerCase() || 'registros'}`}
         open={transferModalOpen}
         onCancel={() => setTransferModalOpen(false)}
-        onOk={handleTransferConfirm}
-        okText="Confirmar"
-        cancelText="Cancelar"
-        width={700}
+        footer={
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text type="secondary">
+              {MODULE_OPTIONS.find(m => m.value === currentTransferModule)?.label || ''} seleccionados: {tempSelectedRecords.length}
+            </Text>
+            <Space size={16}>
+              <Button onClick={() => setTransferModalOpen(false)}>Cancelar</Button>
+              <Button type="primary" onClick={handleTransferConfirm}>Guardar</Button>
+            </Space>
+          </div>
+        }
+        width={800}
       >
-        <Transfer
-          dataSource={MOCK_RECORDS[currentTransferModule || 'units'] || []}
-          titles={['Disponibles', 'Seleccionados']}
-          targetKeys={tempSelectedRecords}
-          onChange={handleTransferChange}
-          render={item => item.title}
-          showSearch
-          filterOption={(inputValue, option) =>
-            option.title.toLowerCase().includes(inputValue.toLowerCase())
-          }
-          listStyle={{ width: 280, height: 300 }}
-        />
+        {currentTransferModule === 'commands' ? (
+          <>
+            <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
+              Selecciona los registros que deseas incluir en esta regla de acceso.
+            </Text>
+            <div style={{ display: 'flex', gap: 24 }}>
+              <div style={{ flex: 1, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
+                <div style={{ padding: '12px 16px', textAlign: 'right' }}>
+                  <Text>
+                    {commandCascaderValue.length === 2 
+                      ? (COMMANDS_BY_PARSER[commandCascaderValue[0]]?.[commandCascaderValue[1]] || []).filter(cmd => !tempSelectedRecords.includes(cmd.key)).length 
+                      : 0} Disponibles
+                  </Text>
+                </div>
+                <Divider style={{ margin: 0 }} />
+                <div style={{ padding: '8px 12px' }}>
+                  <Cascader
+                    options={COMMAND_CASCADER_OPTIONS}
+                    value={commandCascaderValue}
+                    onChange={(value) => setCommandCascaderValue(value as string[])}
+                    placeholder="Selecciona parser y tipo"
+                    style={{ width: '100%' }}
+                    size="middle"
+                    expandTrigger="click"
+                  />
+                </div>
+                <div style={{ height: 300, overflow: 'auto' }}>
+                  {commandCascaderValue.length === 2 ? (
+                    <>
+                      {(COMMANDS_BY_PARSER[commandCascaderValue[0]]?.[commandCascaderValue[1]] || [])
+                        .filter(cmd => !tempSelectedRecords.includes(cmd.key))
+                        .map(cmd => (
+                          <div 
+                            key={cmd.key} 
+                            onClick={() => setTempSelectedRecords([...tempSelectedRecords, cmd.key])}
+                            style={{ 
+                              padding: '8px 12px', 
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 8
+                            }}
+                            onMouseEnter={(e) => e.currentTarget.style.background = '#f5f5f5'}
+                            onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                          >
+                            <div style={{ width: 16, height: 16, border: '1px solid #d9d9d9', borderRadius: 4 }} />
+                            <Text style={{ color: '#1867FF' }}>{cmd.title}</Text>
+                          </div>
+                        ))}
+                      {(COMMANDS_BY_PARSER[commandCascaderValue[0]]?.[commandCascaderValue[1]] || [])
+                        .filter(cmd => !tempSelectedRecords.includes(cmd.key)).length === 0 && (
+                        <div style={{ padding: 40, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No hay datos" />
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div style={{ padding: 40, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                      <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No hay datos" />
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div style={{ flex: 1, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
+                <div style={{ padding: '12px 16px', textAlign: 'right' }}>
+                  <Text>{tempSelectedRecords.length} Seleccionados</Text>
+                </div>
+                <Divider style={{ margin: 0 }} />
+                <div style={{ padding: '8px 12px' }}>
+                  <Input placeholder="Buscar..." prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} />
+                </div>
+                <div style={{ height: 300, overflow: 'auto' }}>
+                  {tempSelectedRecords.length > 0 ? (
+                    <>
+                      {COMMAND_CASCADER_OPTIONS.flatMap(parser => 
+                        Object.entries(COMMANDS_BY_PARSER[parser.value] || {}).flatMap(([_, cmds]) => 
+                          cmds.filter(cmd => tempSelectedRecords.includes(cmd.key))
+                        )
+                      ).map(cmd => (
+                        <div 
+                          key={cmd.key} 
+                          onClick={() => setTempSelectedRecords(tempSelectedRecords.filter(k => k !== cmd.key))}
+                          style={{ 
+                            padding: '8px 12px', 
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 8
+                          }}
+                          onMouseEnter={(e) => e.currentTarget.style.background = '#f5f5f5'}
+                          onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                        >
+                          <div style={{ width: 16, height: 16, border: '1px solid #d9d9d9', borderRadius: 4 }} />
+                          <Text style={{ color: '#1867FF' }}>{cmd.title}</Text>
+                        </div>
+                      ))}
+                    </>
+                  ) : (
+                    <div style={{ padding: 40, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                      <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No hay datos" />
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
+              Selecciona los registros que deseas incluir en esta regla de acceso.
+            </Text>
+            <div style={{ display: 'flex', gap: 24 }}>
+              <div style={{ flex: 1, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
+                <div style={{ padding: '12px 16px', textAlign: 'right' }}>
+                  <Text>
+                    {(MOCK_RECORDS[currentTransferModule || 'units'] || []).filter(r => !tempSelectedRecords.includes(r.key)).length} Disponibles
+                  </Text>
+                </div>
+                <Divider style={{ margin: 0 }} />
+                <div style={{ padding: '8px 12px' }}>
+                  <Input placeholder="Buscar..." prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} />
+                </div>
+                <div style={{ height: 300, overflow: 'auto' }}>
+                  {(MOCK_RECORDS[currentTransferModule || 'units'] || [])
+                    .filter(r => !tempSelectedRecords.includes(r.key)).length > 0 ? (
+                    <>
+                      {(MOCK_RECORDS[currentTransferModule || 'units'] || [])
+                        .filter(r => !tempSelectedRecords.includes(r.key))
+                        .map(record => (
+                          <div 
+                            key={record.key} 
+                            onClick={() => setTempSelectedRecords([...tempSelectedRecords, record.key])}
+                            style={{ 
+                              padding: '8px 12px', 
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 8
+                            }}
+                            onMouseEnter={(e) => e.currentTarget.style.background = '#f5f5f5'}
+                            onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                          >
+                            <div style={{ width: 16, height: 16, border: '1px solid #d9d9d9', borderRadius: 4 }} />
+                            <Text style={{ color: '#1867FF' }}>{record.title}</Text>
+                          </div>
+                        ))}
+                    </>
+                  ) : (
+                    <div style={{ padding: 40, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                      <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No hay datos" />
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div style={{ flex: 1, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
+                <div style={{ padding: '12px 16px', textAlign: 'right' }}>
+                  <Text>{tempSelectedRecords.length} Seleccionados</Text>
+                </div>
+                <Divider style={{ margin: 0 }} />
+                <div style={{ padding: '8px 12px' }}>
+                  <Input placeholder="Buscar..." prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} />
+                </div>
+                <div style={{ height: 300, overflow: 'auto' }}>
+                  {tempSelectedRecords.length > 0 ? (
+                    <>
+                      {(MOCK_RECORDS[currentTransferModule || 'units'] || [])
+                        .filter(r => tempSelectedRecords.includes(r.key))
+                        .map(record => (
+                          <div 
+                            key={record.key} 
+                            onClick={() => setTempSelectedRecords(tempSelectedRecords.filter(k => k !== record.key))}
+                            style={{ 
+                              padding: '8px 12px', 
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 8
+                            }}
+                            onMouseEnter={(e) => e.currentTarget.style.background = '#f5f5f5'}
+                            onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                          >
+                            <div style={{ width: 16, height: 16, border: '1px solid #d9d9d9', borderRadius: 4 }} />
+                            <Text style={{ color: '#1867FF' }}>{record.title}</Text>
+                          </div>
+                        ))}
+                    </>
+                  ) : (
+                    <div style={{ padding: 40, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                      <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No hay datos" />
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </>
+        )}
       </Modal>
     </Modal>
   );
