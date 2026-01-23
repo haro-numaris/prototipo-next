@@ -817,7 +817,10 @@ const isOwner = profile?.id === 'sys-owner';
                               // Check profile permission
                               // @ts-ignore - types are mock simplified
                               const perm = profilePermissions[moduleDef.key];
-                              const hasProfileAccess = perm ? (perm.enabled || perm.level !== 'none') : false;
+                              // Admin profile has access to all modules
+                              const isAdmin = user.profileId === 'admin' || user.profileId === 'owner' || 
+                                              (profile?.name?.toLowerCase().includes('admin') || profile?.name?.toLowerCase().includes('propietario'));
+                              const hasProfileAccess = isAdmin || (perm ? (perm.enabled || perm.level !== 'none') : false);
                               
                               let accessNode;
                               
