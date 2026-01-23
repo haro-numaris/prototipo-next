@@ -991,6 +991,11 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                   </Select.OptGroup>
                 )}
               </Select>
+              {state.enabled && state.mode === 'custom' && (
+                <Text type="secondary" style={{ fontSize: 12, marginTop: 8, display: 'block' }}>
+                  Esta regla se guardará en tu listado al enviar la invitación al nuevo usuario
+                </Text>
+              )}
             </Col>
                       </Row>
        </div>
