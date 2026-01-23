@@ -147,15 +147,15 @@ const ScopeDetail: React.FC = () => {
                           </ConfigSection>
                                                     <div style={{ borderTop: '1px solid #f0f0f0', marginTop: 16, paddingTop: 16 }}>
                             <ConfigRow gutter={[24, 12]}>
-                              <ConfigCol span={12}>
+                              <ConfigCol span={8}>
                                 <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Creado por</Text>
                                 <Text>{scope.createdBy}</Text>
                               </ConfigCol>
-                              <ConfigCol span={12}>
+                              <ConfigCol span={8}>
                                 <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Fecha de creación</Text>
                                 <Text>{new Date(scope.createdAt).toLocaleDateString()}</Text>
                               </ConfigCol>
-                              <ConfigCol span={12}>
+                              <ConfigCol span={8}>
                                 <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Fecha de modificación</Text>
                                 <Text>{scope.updatedAt ? new Date(scope.updatedAt).toLocaleDateString() : new Date(scope.createdAt).toLocaleDateString()}</Text>
                               </ConfigCol>
