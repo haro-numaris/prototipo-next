@@ -286,9 +286,9 @@ const UserEdit: React.FC = () => {
           </ConfigRow>
         </ConfigCard>
 
-        {/* 2. Control de Acceso */}
+        {/* 2. Acceso */}
         <ConfigCard 
-          title="Control de Acceso"
+          title="Acceso"
           headStyle={{ borderBottom: 0 }}
           bodyStyle={{ paddingTop: 0 }}
         >
