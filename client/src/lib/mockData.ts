@@ -158,19 +158,25 @@ const MOCK_USERS: User[] = USER_NAMES.map((name, i) => {
   let tags: string[] = [];
   
   if (profileId === 'sys-operator') {
-    // Some operators are restricted to specific zones
-    if (i % 3 === 0) {
+    // Some operators are restricted to specific zones - use existing scope tags
+    if (i === 15 || i === 18) {
       visibilityScope = 'restricted';
-      tags = ['Zona Norte'];
-    } else if (i % 4 === 0) {
+      tags = ['Zona Norte']; // Matches "Zona Norte" scope
+    } else if (i === 16 || i === 20) {
       visibilityScope = 'restricted';
-      tags = ['Flota Premium'];
+      tags = ['Flota Premium']; // Matches "Flota Premium" scope
+    } else if (i === 24) {
+      visibilityScope = 'restricted';
+      tags = ['Zona Sur']; // Matches "Zona Sur" scope
     }
   } else if (profileId === 'sys-config') {
     // A few configurators have zone restrictions
-    if (i === 8 || i === 11) {
+    if (i === 8) {
       visibilityScope = 'restricted';
-      tags = ['Zona Norte', 'Zona Sur'];
+      tags = ['Zona Norte']; // Matches "Zona Norte" scope
+    } else if (i === 11) {
+      visibilityScope = 'restricted';
+      tags = ['Ventas']; // Matches "Ventas" scope
     }
   }
 
