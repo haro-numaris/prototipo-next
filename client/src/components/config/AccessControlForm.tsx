@@ -786,12 +786,28 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                     // Determine visibility access text
                     let visibilityText = getModuleAccessText(moduleDef.key, 0, 0);
                     let tagsValue: string[] = [];
+                    let recordsValue: string[] = [];
                     
                     if (selectedLimitScope) {
-                        // @ts-ignore
-                        const moduleConfig = selectedLimitScope.modules?.find((m: any) => m.moduleKey === moduleDef.key);
-                        if (moduleConfig?.tags?.length > 0) {
-                            tagsValue = moduleConfig.tags;
+                        // Check restrictionsByModule first, then fall back to modules
+                        const restrictionsByModule = (selectedLimitScope as any).restrictionsByModule;
+                        if (restrictionsByModule && restrictionsByModule[moduleDef.key]) {
+                            const moduleRestriction = restrictionsByModule[moduleDef.key];
+                            if (moduleRestriction.tags?.length > 0) {
+                                tagsValue = moduleRestriction.tags;
+                            }
+                            if (moduleRestriction.records?.length > 0) {
+                                recordsValue = moduleRestriction.records;
+                            }
+                        } else {
+                            // @ts-ignore
+                            const moduleConfig = selectedLimitScope.modules?.find((m: any) => m.moduleKey === moduleDef.key);
+                            if (moduleConfig?.tags?.length > 0) {
+                                tagsValue = moduleConfig.tags;
+                            }
+                            if (moduleConfig?.records?.length > 0) {
+                                recordsValue = moduleConfig.records;
+                            }
                         }
                     }
 
@@ -825,7 +841,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                                     No disponible con el perfil seleccionado
                                                 </Tag>
                                             </Tooltip>
-                                        ) : tagsValue.length > 0 ? (
+                                        ) : (tagsValue.length > 0 || recordsValue.length > 0) ? (
                                             <Tag color="orange" style={{ margin: 0 }}>
                                                 Solo mostrar seleccionados
                                             </Tag>
@@ -855,7 +871,18 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                                     </Col>
                                     <Col span={7}>
                                         {isAllowed ? (
-                                            <Text type="secondary">-</Text>
+                                            recordsValue.length > 0 ? (
+                                                <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                                                    {recordsValue.slice(0, 2).map(record => (
+                                                        <Tag key={record} style={{ margin: 0 }}>{record}</Tag>
+                                                    ))}
+                                                    {recordsValue.length > 2 && (
+                                                        <Tag style={{ margin: 0 }}>+{recordsValue.length - 2}</Tag>
+                                                    )}
+                                                </div>
+                                            ) : (
+                                                <Text type="secondary">-</Text>
+                                            )
                                         ) : (
                                             <Text type="secondary">-</Text>
                                         )}
