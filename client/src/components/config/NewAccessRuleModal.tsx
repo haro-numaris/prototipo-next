@@ -288,6 +288,8 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
           value={currentTags}
           style={{ width: '100%' }}
           open={false}
+          maxTagCount={1}
+          maxTagPlaceholder={(omittedValues) => `+${omittedValues.length}`}
           tagRender={({ label, closable, onClose }) => (
             <Tag color="blue" closable={closable} onClose={onClose} style={{ marginRight: 3 }}>
               {label}
