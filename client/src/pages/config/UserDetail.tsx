@@ -808,8 +808,16 @@ const isOwner = profile?.id === 'sys-owner';
                               const hasAllowedTags = allowedTagsList.length > 0;
                               const hasDeniedTags = deniedTagsList.length > 0;
                               
-                              // Get module-specific access config
-                              const moduleConfig = user.moduleAccessConfig?.find((m: { moduleKey: string }) => m.moduleKey === moduleDef.key);
+                              // Get module-specific access config from matching scope's restrictionsByModule first
+                              const matchingScope = INITIAL_DATA.scopes.find(s => 
+                                  s.strategy === 'inclusion' && 
+                                  s.tags.some(t => user.tags.includes(t))
+                              );
+                              const scopeRestrictions = (matchingScope as any)?.restrictionsByModule?.[moduleDef.key];
+                              
+                              // Fall back to user's moduleAccessConfig if no scope restrictions
+                              const userModuleConfig = user.moduleAccessConfig?.find((m: { moduleKey: string }) => m.moduleKey === moduleDef.key);
+                              const moduleConfig = scopeRestrictions || userModuleConfig;
                               const hasModuleTags = moduleConfig?.tags && moduleConfig.tags.length > 0;
                               const hasModuleRecords = moduleConfig?.records && moduleConfig.records.length > 0;
                               
@@ -945,9 +953,14 @@ const isOwner = profile?.id === 'sys-owner';
                                                   </Col>
                                                   <Col span={6}>
                                                       {moduleRecords.length > 0 ? (
-                                                          <Tooltip title={getRecordNames(moduleRecords)}>
-                                                              <Tag color="default" style={{ margin: 0 }}>{moduleRecords.length} seleccionados</Tag>
-                                                          </Tooltip>
+                                                          <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                                                              {moduleRecords.slice(0, 2).map((record: string) => (
+                                                                  <Tag key={record} style={{ margin: 0 }}>{record}</Tag>
+                                                              ))}
+                                                              {moduleRecords.length > 2 && (
+                                                                  <Tag style={{ margin: 0 }}>+{moduleRecords.length - 2}</Tag>
+                                                              )}
+                                                          </div>
                                                       ) : (
                                                           <Text type="secondary" style={{ fontSize: 12 }}>-</Text>
                                                       )}
