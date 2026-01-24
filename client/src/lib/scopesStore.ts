@@ -52,13 +52,29 @@ export const useScopesStore = create<ScopesStore>((set, get) => ({
       if (response.ok) {
         const data = await response.json();
         if (data.length > 0) {
-          const formattedScopes = data.map((s: any) => ({
-            ...s,
-            strategy: s.strategy || 'inclusion',
-            tags: s.tags || [],
-            status: 'active' as const,
-            userCount: s.userCount || 0
-          }));
+          const formattedScopes = data.map((s: any) => {
+            // Convert modules array to restrictionsByModule object
+            const restrictionsByModule: { [key: string]: { tags: string[]; records: string[]; accessType?: string } } = {};
+            if (s.modules && Array.isArray(s.modules)) {
+              s.modules.forEach((m: any) => {
+                if (m.moduleKey) {
+                  restrictionsByModule[m.moduleKey] = {
+                    tags: m.tags || [],
+                    records: m.records || [],
+                    accessType: m.accessType || 'show_selected'
+                  };
+                }
+              });
+            }
+            return {
+              ...s,
+              strategy: s.strategy || 'inclusion',
+              tags: s.tags || [],
+              status: 'active' as const,
+              userCount: s.userCount || 0,
+              restrictionsByModule
+            };
+          });
           set({ scopes: formattedScopes, isInitialized: true });
         } else {
           set({ isInitialized: true });

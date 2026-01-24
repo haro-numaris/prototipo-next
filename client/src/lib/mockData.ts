@@ -209,11 +209,14 @@ export const SCOPES = [
     description: 'Limitado a unidades y operaciones en la región norte.',
     strategy: 'inclusion',
     tags: ['Zona Norte'],
-    modules: [{ moduleKey: 'units', tags: ['Zona Norte'], records: [] }],
+    modules: [
+      { moduleKey: 'units', tags: ['Zona Norte'], records: [] },
+      { moduleKey: 'zones', tags: ['Zona Norte'], records: [] }
+    ],
     color: '#1890ff',
     restrictionsByModule: {
-      units: { tags: ['Zona Norte', 'Walmart'], records: [], accessType: 'show_selected' as const },
-      zones: { tags: ['Centro'], records: [], accessType: 'show_selected' as const }
+      units: { tags: ['Zona Norte'], records: [], accessType: 'show_selected' as const },
+      zones: { tags: ['Zona Norte'], records: [], accessType: 'show_selected' as const }
     }
   },
   { 
@@ -222,7 +225,7 @@ export const SCOPES = [
     description: 'Acceso exclusivo a vehículos de gama alta.',
     strategy: 'inclusion',
     tags: ['Flota Premium'],
-    modules: [{ moduleKey: 'units', tags: ['Flota Premium'], records: [] }],
+    modules: [{ moduleKey: 'units', tags: ['Flota Premium'], records: ['unit-1', 'unit-2'] }],
     color: '#722ed1',
     restrictionsByModule: {
       units: { tags: ['Flota Premium'], records: ['unit-1', 'unit-2'], accessType: 'show_selected' as const }
@@ -234,7 +237,7 @@ export const SCOPES = [
     description: 'Acceso global excepto departamento de ventas.',
     strategy: 'exclusion',
     tags: ['Ventas'],
-    modules: [{ moduleKey: 'reports', tags: ['Ventas'], records: [] }],
+    modules: [{ moduleKey: 'events', tags: ['Ventas'], records: [] }],
     color: '#faad14',
     restrictionsByModule: {
       events: { tags: ['Ventas'], records: [], accessType: 'show_selected' as const }

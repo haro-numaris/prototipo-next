@@ -343,15 +343,16 @@ const UserDetail: React.FC = () => {
     
     // Simplification for display as we don't store full structure in user object yet
     let ruleName = 'Personalizada';
+    const userTagsArr = Array.isArray(user.tags) ? user.tags : [];
     const matchingScope = INITIAL_DATA.scopes.find(s => 
         s.strategy === 'inclusion' && 
-        s.tags.some(t => user.tags.includes(t))
+        s.tags.some(t => userTagsArr.includes(t))
     );
     
     if (matchingScope) {
         ruleName = matchingScope.name;
-    } else if (user.tags.length > 0) {
-        ruleName = user.tags[0];
+    } else if (userTagsArr.length > 0) {
+        ruleName = userTagsArr[0];
     }
 
     return {
@@ -373,7 +374,8 @@ const UserDetail: React.FC = () => {
   const deniedTagsList: {id: string, name: string}[] = [];
   
   if (user.visibilityScope === 'restricted') {
-      user.tags.forEach((tagName: string) => {
+      const tagsToProcess = Array.isArray(user.tags) ? user.tags : [];
+      tagsToProcess.forEach((tagName: string) => {
         const scope = INITIAL_DATA.scopes.find(s => s.name === tagName);
         const tag = { id: tagName, name: tagName };
         if (scope?.strategy === 'exclusion') {
@@ -809,9 +811,10 @@ const isOwner = profile?.id === 'sys-owner';
                               const hasDeniedTags = deniedTagsList.length > 0;
                               
                               // Get module-specific access config from matching scope's restrictionsByModule first
+                              const userTagsArray = Array.isArray(user.tags) ? user.tags : [];
                               const matchingScope = INITIAL_DATA.scopes.find(s => 
                                   s.strategy === 'inclusion' && 
-                                  s.tags.some(t => user.tags.includes(t))
+                                  s.tags.some(t => userTagsArray.includes(t))
                               );
                               const scopeRestrictions = (matchingScope as any)?.restrictionsByModule?.[moduleDef.key];
                               
