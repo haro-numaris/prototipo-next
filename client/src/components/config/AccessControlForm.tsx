@@ -1020,8 +1020,16 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                   }
                   if (typeof value === 'string' && value.startsWith('rule-')) {
                     const ruleId = value.replace('rule-', '');
-                    const rule = accessRules.find(r => r.id === ruleId);
-                    return rule?.name || 'Regla seleccionada';
+                    // Try to find by ID first, then by matching name via INITIAL_DATA
+                    let rule = accessRules.find(r => r.id === ruleId);
+                    if (!rule) {
+                      // Look up the original rule name from INITIAL_DATA and find matching scope
+                      const originalRule = INITIAL_DATA.scopes.find(s => s.id === ruleId);
+                      if (originalRule) {
+                        rule = accessRules.find(r => r.name === originalRule.name);
+                      }
+                    }
+                    return rule?.name || 'Seleccionar regla';
                   }
                   return 'Global';
                 }}
