@@ -169,7 +169,7 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
     }));
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!name.trim()) {
       message.error('El nombre es requerido');
       return;
@@ -182,18 +182,19 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
       tags: Object.values(restrictionsByModule).flatMap(r => r.tags),
       color: '#1890ff',
       userCount: 0,
-      status: 'active' as const
+      status: 'active' as const,
+      restrictionsByModule
     };
 
-    addScope(newScope);
+    const newRuleId = await addScope(newScope);
     message.success('Regla de acceso creada exitosamente');
     
     setName('');
     setDescription('');
     setRestrictionsByModule({});
     
-    if (onSuccess) {
-      onSuccess(String(Date.now()));
+    if (onSuccess && newRuleId) {
+      onSuccess(newRuleId);
     }
     onClose();
   };
