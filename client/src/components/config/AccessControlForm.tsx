@@ -401,9 +401,23 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
   const isRuleSelected = (flow === 'B' || flow === 'C') && state.mode === 'rules' && selectedRule !== null;
 
   const getModuleConfig = (moduleKey: string) => {
-    // In Flow B with a rule selected, use the rule's module config
+    // In Flow B/C with a rule selected, use the rule's restrictionsByModule config
     if (isRuleSelected && selectedRule) {
-      const ruleModuleConfig = selectedRule.modules.find(m => m.moduleKey === moduleKey);
+      // Check restrictionsByModule first (preferred), then fall back to modules array
+      const restrictionsByModule = (selectedRule as any).restrictionsByModule;
+      if (restrictionsByModule && restrictionsByModule[moduleKey]) {
+        const moduleRestriction = restrictionsByModule[moduleKey];
+        return {
+          id: moduleKey,
+          moduleKey,
+          tags: moduleRestriction.tags || [],
+          records: moduleRestriction.records || [],
+          accessType: moduleRestriction.accessType || 'show_selected' as ModuleAccessType
+        };
+      }
+      
+      // Fall back to modules array if restrictionsByModule not available
+      const ruleModuleConfig = selectedRule.modules?.find((m: any) => m.moduleKey === moduleKey);
       if (ruleModuleConfig) {
         return {
           id: moduleKey,
