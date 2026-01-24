@@ -8,6 +8,7 @@ import HeaderOnlyLayout from '@/components/layout/HeaderOnlyLayout';
 import UsersModuleLayout from '@/components/layout/UsersModuleLayout';
 import { useProfileStore } from '@/lib/profileStore';
 import { useScopesStore } from '@/lib/scopesStore';
+import { useUsersStore } from '@/lib/usersStore';
 
 import Login from '@/pages/Login';
 import ProfilesList from '@/pages/config/ProfilesList';
@@ -37,11 +38,13 @@ import { ABTestProvider } from "./lib/abTestContext";
 function AppInitializer({ children }: { children: React.ReactNode }) {
   const fetchProfiles = useProfileStore(state => state.fetchProfiles);
   const fetchScopes = useScopesStore(state => state.fetchScopes);
+  const fetchUsers = useUsersStore(state => state.fetchUsers);
   
   useEffect(() => {
     fetchProfiles();
     fetchScopes();
-  }, [fetchProfiles, fetchScopes]);
+    fetchUsers();
+  }, [fetchProfiles, fetchScopes, fetchUsers]);
   
   return <>{children}</>;
 }
