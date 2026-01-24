@@ -338,13 +338,13 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
         </div>
 
         <div>
-          <Text strong style={{ fontSize: 14, marginBottom: 16, display: 'block' }}>Visibilidad de registros por módulo</Text>
+          <Text strong style={{ fontSize: 14, marginBottom: 16, display: 'block' }}>Acceso</Text>
           
           <div style={{ border: '1px solid #e8e8e8', borderRadius: 8, overflow: 'hidden' }}>
             <div style={{ padding: '12px 16px', background: '#fff', borderBottom: '1px solid #f0f0f0' }}>
               <Row gutter={16}>
                 <Col span={4}><Text type="secondary" style={{ fontSize: 13 }}>Módulo</Text></Col>
-                <Col span={6}><Text type="secondary" style={{ fontSize: 13 }}>Acceso de visibilidad</Text></Col>
+                <Col span={6}><Text type="secondary" style={{ fontSize: 13 }}>Acceso</Text></Col>
                 <Col span={7}><Text type="secondary" style={{ fontSize: 13 }}>Limitar por etiquetas</Text></Col>
                 <Col span={7}><Text type="secondary" style={{ fontSize: 13 }}>Limitar a registros específicos</Text></Col>
               </Row>
