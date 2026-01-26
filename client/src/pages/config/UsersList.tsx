@@ -65,6 +65,7 @@ const UsersList: React.FC = () => {
     { key: 'status', title: 'Estado', visible: true },
     { key: 'scope', title: 'Acceso', visible: true },
     { key: 'lastAccess', title: 'Último acceso', visible: true },
+    { key: 'invitationDate', title: 'Fecha de invitación', visible: false },
   ]);
   const [columnConfigInvitations, setColumnConfigInvitations] = useState<ColumnConfig[]>([
     { key: 'name', title: 'Nombre', visible: true, pinned: true },
