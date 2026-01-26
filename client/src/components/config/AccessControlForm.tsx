@@ -767,8 +767,8 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
     // First try to find in accessRules (store), then fall back to INITIAL_DATA
     const selectedLimitScope = accessRules.find(s => s.id === selectedLimitRuleId) || INITIAL_DATA.scopes.find(s => s.id === selectedLimitRuleId);
     
-    // For Flow C, show expanded table with profile access and visibility columns (same as custom but disabled)
-    if (flow === 'C') {
+    // For Flow B and C, show expanded table with module, access, tags and records columns
+    if (flow === 'B' || flow === 'C') {
       return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' }}>
