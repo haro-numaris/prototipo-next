@@ -164,14 +164,16 @@ const ProfileDetail: React.FC = () => {
                               <Text strong>{isSystem ? 'Sistema (Predefinido)' : 'Personalizado'}</Text>
                             </div>
                           </div>
-                          <div>
-                            <Text type="secondary" style={{ fontSize: 12 }}>Visibilidad</Text>
-                            <div style={{ marginTop: 4 }}>
-                              <span style={{ color: profile.status === 'active' ? '#3F3F3F' : '#bfbfbf' }}>
-                                {profile.status === 'active' ? 'Visible' : 'Oculto'}
-                              </span>
+                          {version === 'final' && (
+                            <div>
+                              <Text type="secondary" style={{ fontSize: 12 }}>Visibilidad</Text>
+                              <div style={{ marginTop: 4 }}>
+                                <span style={{ color: profile.status === 'active' ? '#3F3F3F' : '#bfbfbf' }}>
+                                  {profile.status === 'active' ? 'Visible' : 'Oculto'}
+                                </span>
+                              </div>
                             </div>
-                          </div>
+                          )}
                           <div>
                             <Text type="secondary" style={{ fontSize: 12 }}>Fecha de creación</Text>
                             <div style={{ marginTop: 4 }}>
