@@ -16,12 +16,14 @@ import {
 } from '../../components/config/ProfilePermissions';
 import { useProfileStore } from '../../lib/profileStore';
 import { CustomPagination } from '../../components/common/CustomPagination';
+import { useABTest } from '../../lib/abTestContext';
 
 const { Title, Text } = Typography;
 
 const ProfileDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const { version } = useABTest();
   
   const { getProfile, deleteProfile, toggleStatus, duplicateProfile } = useProfileStore();
   const profile = getProfile(id || '');
@@ -86,18 +88,18 @@ const ProfileDetail: React.FC = () => {
   const isAdminProfile = profile.id === 'sys-admin';
 
   const moreItems: MenuProps['items'] = [
-    { 
+    ...(version === 'final' ? [{ 
       key: 'duplicate', 
       label: 'Duplicar perfil', 
       icon: <CopyOutlined />,
       onClick: handleDuplicate
-    },
-    { 
+    }] : []),
+    ...(version === 'final' ? [{ 
       key: 'toggle', 
       label: profile.status === 'active' ? 'Ocultar' : 'Mostrar', 
       icon: profile.status === 'active' ? <StopOutlined /> : <CheckCircleOutlined />,
       onClick: handleToggleStatus
-    },
+    }] : []),
     ...(isAdminProfile ? [] : [
       { type: 'divider' as const },
       { 
