@@ -400,23 +400,41 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
                       {isDisabled ? (
                         <Text type="secondary">-</Text>
                       ) : (
-                        <div>
-                          <Input
-                            placeholder="Seleccionar registros..."
-                            readOnly
-                            onClick={() => openRecordsTransfer(mod.value)}
-                            style={{ cursor: 'pointer' }}
-                            value={
-                              (() => {
-                                const records = restrictionsByModule[mod.value]?.records || [];
-                                if (records.length === 0) return '';
-                                if (records.length === 1) return records[0];
-                                if (records.length === 2) return `${records[0]}, ${records[1]}`;
-                                return `${records[0]}, ${records[1]} +${records.length - 2}`;
-                              })()
-                            }
-                            suffix={<DownOutlined style={{ color: '#bfbfbf' }} />}
-                          />
+                        <div
+                          onClick={() => openRecordsTransfer(mod.value)}
+                          style={{ 
+                            cursor: 'pointer',
+                            border: '1px solid #d9d9d9',
+                            borderRadius: 6,
+                            padding: '4px 11px',
+                            minHeight: 32,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            background: '#fff'
+                          }}
+                        >
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, flex: 1 }}>
+                            {(() => {
+                              const records = restrictionsByModule[mod.value]?.records || [];
+                              if (records.length === 0) {
+                                return <Text type="secondary" style={{ fontSize: 14 }}>Seleccionar registros...</Text>;
+                              }
+                              const displayRecords = records.slice(0, 2);
+                              const remaining = records.length - 2;
+                              return (
+                                <>
+                                  {displayRecords.map((record: string) => (
+                                    <Tag key={record} color="blue" style={{ margin: 0 }}>{record}</Tag>
+                                  ))}
+                                  {remaining > 0 && (
+                                    <Tag style={{ margin: 0, background: '#f5f5f5', border: '1px solid #d9d9d9' }}>+{remaining}</Tag>
+                                  )}
+                                </>
+                              );
+                            })()}
+                          </div>
+                          <DownOutlined style={{ color: '#bfbfbf', marginLeft: 8 }} />
                         </div>
                       )}
                     </Col>
