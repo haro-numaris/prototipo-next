@@ -1,23 +1,28 @@
 import React, { useState } from 'react';
-import { Layout, Menu, Avatar, Button, Dropdown, theme, Badge } from 'antd';
+import { Layout, Menu, Avatar, Button, Dropdown, theme, Badge, Alert } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { 
   UserOutlined, 
   QuestionCircleOutlined, 
   SettingOutlined,
   BellOutlined,
+  WarningOutlined,
 } from '@ant-design/icons';
 import logoImage from '@assets/image_1767136106168.png';
 import { DevWrap } from '../dev/DevWrap';
+import { useABTest } from '../../lib/abTestContext';
 
 const { Header, Sider, Content } = Layout;
 
 const MainLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { flow } = useABTest();
   const {
     token: { colorBgContainer },
   } = theme.useToken();
+
+  const isVersionFinal = flow === 'C';
 
   // Top Menu Items (Text only, no icons as per image)
   const allTopMenuItems = [
@@ -76,21 +81,47 @@ const MainLayout: React.FC = () => {
     ? '/config/usuarios'
     : '';
 
+  const bannerHeight = isVersionFinal ? 36 : 0;
+
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-      <DevWrap name="MainHeader" id="main.header" file="components/layout/MainLayout.tsx">
-      <Header style={{ 
-        display: 'flex', 
-        alignItems: 'center', 
-        background: '#fff', 
-        borderBottom: '1px solid #f0f0f0',
-        padding: '0 24px',
-        height: 64,
-        position: 'fixed',
-        width: '100%',
-        zIndex: 100,
-        justifyContent: 'space-between'
-      }}>
+    <>
+      {isVersionFinal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 101,
+          background: '#FFFBE6',
+          borderBottom: '1px solid #FFE58F',
+          padding: '8px 24px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          height: 36
+        }}>
+          <WarningOutlined style={{ color: '#FAAD14' }} />
+          <span style={{ color: '#614700', fontSize: 13 }}>
+            Esta versión solo es de referencia de features que no saldrán en Marzo 2026.
+          </span>
+        </div>
+      )}
+      <Layout style={{ minHeight: '100vh', marginTop: bannerHeight }}>
+        <DevWrap name="MainHeader" id="main.header" file="components/layout/MainLayout.tsx">
+        <Header style={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          background: '#fff', 
+          borderBottom: '1px solid #f0f0f0',
+          padding: '0 24px',
+          height: 64,
+          position: 'fixed',
+          top: bannerHeight,
+          width: '100%',
+          zIndex: 100,
+          justifyContent: 'space-between'
+        }}>
         {/* Left: Logo */}
         <div className="demo-logo" style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
           <img src={logoImage} alt="Numaris Logo" style={{ height: 32 }} />
@@ -176,6 +207,7 @@ const MainLayout: React.FC = () => {
         </Layout>
       </Layout>
     </Layout>
+    </>
   );
 };
 
