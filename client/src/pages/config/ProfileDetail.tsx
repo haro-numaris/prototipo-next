@@ -210,11 +210,12 @@ const ProfileDetail: React.FC = () => {
                           { 
                             title: 'Nombre', 
                             dataIndex: 'name', 
-                            key: 'name', 
+                            key: 'name',
+                            width: '35%',
                             render: (name: string, record: any) => (
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                 <Avatar 
-                                  size={40}
+                                  size="small"
                                   src={record.avatar}
                                   icon={!record.avatar ? <UserOutlined /> : undefined}
                                   style={{ 
@@ -231,12 +232,12 @@ const ProfileDetail: React.FC = () => {
                               </div>
                             )
                           },
-                          { title: 'Email', dataIndex: 'email', key: 'email' },
+                          { title: 'Email', dataIndex: 'email', key: 'email', width: '35%' },
                           { 
                             title: 'Estado', 
                             dataIndex: 'status', 
                             key: 'status',
-                            width: 140,
+                            width: '15%',
                             render: (s: string) => {
                               let color = '#3F3F3F';
                               let text = 'Desactivado';
@@ -254,7 +255,7 @@ const ProfileDetail: React.FC = () => {
                             title: 'Último acceso', 
                             dataIndex: 'lastAccess',
                             key: 'lastAccess',
-                            width: 140,
+                            width: '15%',
                             render: (d: string) => d ? new Date(d).toLocaleDateString() : '-'
                           },
                         ]}
