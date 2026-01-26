@@ -72,6 +72,8 @@ const UsersList: React.FC = () => {
     { key: 'profile', title: 'Perfil', visible: true },
     { key: 'scope', title: 'Acceso', visible: true },
     { key: 'invitationDate', title: 'Fecha de invitación', visible: true },
+    { key: 'status', title: 'Estado', visible: false },
+    { key: 'lastAccess', title: 'Último acceso', visible: false },
   ]);
   
   const columnConfig = activeTab === 'invitations' ? columnConfigInvitations : columnConfigUsers;
