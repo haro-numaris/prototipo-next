@@ -3,9 +3,11 @@ import { Tooltip } from 'antd';
 import { SwapOutlined } from '@ant-design/icons';
 
 export type ABVersion = 'marzo' | 'final';
+export type ABFlow = 'A' | 'B' | 'C';
 
 interface ABTestContextType {
   version: ABVersion;
+  flow: ABFlow;
   setVersion: (version: ABVersion) => void;
   toggleVersion: () => void;
   versionLabel: string;
@@ -29,9 +31,12 @@ export function ABTestProvider({ children }: { children: ReactNode }) {
   };
 
   const versionLabel = version === 'marzo' ? 'Versión Marzo' : 'Versión Final';
+  
+  // Flow B for marzo version (simplified), Flow C for final version (production MVP)
+  const flow: ABFlow = version === 'marzo' ? 'B' : 'C';
 
   return (
-    <ABTestContext.Provider value={{ version, setVersion, toggleVersion, versionLabel }}>
+    <ABTestContext.Provider value={{ version, flow, setVersion, toggleVersion, versionLabel }}>
       {children}
       <Tooltip title={`Cambiar a ${version === 'marzo' ? 'Versión Final' : 'Versión Marzo'}`} placement="right">
         <button
