@@ -246,7 +246,8 @@ const UsersModuleLayout: React.FC = () => {
           <ModuleSidebar 
             title={sidebarTitle} 
             items={currentSidebarItems} 
-            activeKey={currentActiveKey} 
+            activeKey={currentActiveKey}
+            bannerHeight={bannerHeight}
           />
           </DevWrap>
         )}

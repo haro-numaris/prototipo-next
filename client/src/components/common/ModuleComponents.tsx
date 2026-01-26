@@ -30,9 +30,10 @@ interface ModuleSidebarProps {
   title?: string;
   items: SidebarEntry[];
   activeKey: string;
+  bannerHeight?: number;
 }
 
-export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido', items, activeKey }) => {
+export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido', items, activeKey, bannerHeight = 0 }) => {
   // Helper to find the group containing the active key
   const findActiveGroup = (items: SidebarEntry[], activeKey: string): string | undefined => {
     for (const item of items) {
@@ -82,7 +83,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido
   );
 
   return (
-    <div style={{ width: 250, background: '#fafafa', borderRight: '1px solid #f0f0f0', height: '100%', position: 'fixed', left: 0, top: 64, overflowY: 'auto', paddingTop: 24 }}>
+    <div style={{ width: 250, background: '#fafafa', borderRight: '1px solid #f0f0f0', height: `calc(100% - ${64 + bannerHeight}px)`, position: 'fixed', left: 0, top: 64 + bannerHeight, overflowY: 'auto', paddingTop: 24 }}>
       <div style={{ padding: '0 24px 12px', fontWeight: 600, fontSize: 16, color: '#333' }}>
         {title}
       </div>
