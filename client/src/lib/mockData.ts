@@ -60,16 +60,6 @@ export const ORGANIZATION = {
 
 const SYSTEM_PROFILES: Profile[] = [
   {
-    id: 'sys-owner',
-    name: 'Owner',
-    description: 'Dueño de la cuenta. Acceso total e irrestricto.',
-    type: 'system',
-    status: 'active',
-    userCount: 1,
-    permissions: [],
-    createdAt: '2023-01-01T00:00:00Z',
-  },
-  {
     id: 'sys-admin',
     name: 'Administrador',
     description: 'Control total sobre usuarios, activos y configuración de la cuenta. Acceso global automático.',
