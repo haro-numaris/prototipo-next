@@ -233,7 +233,7 @@ const UsersModuleLayout: React.FC = () => {
         }}>
           <WarningOutlined style={{ color: '#FAAD14' }} />
           <span style={{ color: '#614700', fontSize: 13 }}>
-            Esta versión solo es de referencia de features que no saldrán en Marzo 2026.
+            Esta versión solo es de referencia para mostrar features que no saldrán en Marzo 2026.
           </span>
         </div>
       )}
