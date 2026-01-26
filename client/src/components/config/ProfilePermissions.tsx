@@ -12,6 +12,9 @@ import {
 import { ConfigSection, FormHelperText } from '../common/ConfigComponents';
 import { useAuth } from '../../lib/authContext';
 import { INITIAL_DATA } from '../../lib/mockData';
+import { useABTest } from '../../lib/abTestContext';
+
+const HIDDEN_MODULES_MARZO = ['logs', 'support'];
 
 const { Text, Title } = Typography;
 
@@ -741,6 +744,16 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
   onChange,
   readOnly = false
 }) => {
+  const { flow } = useABTest();
+  
+  // Filter modules for marzo version (flow B)
+  const filteredSections = PERMISSION_SECTIONS.map(section => ({
+    ...section,
+    modules: section.modules.filter(mod => 
+      flow !== 'B' || !HIDDEN_MODULES_MARZO.includes(mod.key)
+    )
+  })).filter(section => section.modules.length > 0);
+
   const handlePermissionChange = (moduleKey: string, permission: ModulePermission) => {
     if (!onChange) return;
 
@@ -812,7 +825,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
   if (readOnly) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
-        {PERMISSION_SECTIONS.map(section => {
+        {filteredSections.map(section => {
           const enabledModules = getEnabledModulesForSection(section);
           if (enabledModules.length === 0) return null;
           
@@ -850,7 +863,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
-      {PERMISSION_SECTIONS.map((section, index) => (
+      {filteredSections.map((section, index) => (
         <div key={section.key} style={{ marginBottom: 0 }}>
           <div style={{ marginBottom: 16 }}>
             <Title level={5} style={{ margin: 0, marginBottom: 0 }}>{section.title}</Title>
