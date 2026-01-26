@@ -88,12 +88,12 @@ const ProfileDetail: React.FC = () => {
   const isAdminProfile = profile.id === 'sys-admin';
 
   const moreItems: MenuProps['items'] = [
-    ...(version === 'final' ? [{ 
+    { 
       key: 'duplicate', 
       label: 'Duplicar perfil', 
       icon: <CopyOutlined />,
       onClick: handleDuplicate
-    }] : []),
+    },
     ...(version === 'final' ? [{ 
       key: 'toggle', 
       label: profile.status === 'active' ? 'Ocultar' : 'Mostrar', 
