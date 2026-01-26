@@ -419,7 +419,7 @@ const ScopeFormPage: React.FC = () => {
           }}>
             <Title level={5} style={{ margin: 0, marginBottom: 8 }}>Acceso</Title>
             <Text type="secondary" style={{ display: 'block', marginBottom: 20 }}>
-              <span style={{ color: '#ff4d4f' }}>*</span> Define qué etiquetas o registros aplican a este módulo. Si no agregas criterios, no se aplicará ninguna regla en este módulo.
+              Configura, por módulo, las limitaciones de acceso del usuario a los registros (por etiquetas o por registros específicos).
             </Text>
 
             <div style={{ background: '#fff', border: '1px solid #d9d9d9', borderRadius: 8 }}>
