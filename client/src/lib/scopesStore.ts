@@ -34,7 +34,7 @@ const getInitialScopes = (): Scope[] => INITIAL_DATA.scopes.map((s, i) => ({
   createdAt: '2023-11-15T10:00:00Z',
   createdBy: 'Ana López',
   modifiedAt: i === 0 ? '2024-01-10T14:30:00Z' : undefined,
-  modifiedBy: i === 0 ? 'Carlos Mendez' : undefined,
+  modifiedBy: i === 0 ? 'Ana López' : undefined,
   userCount: [3, 5, 2, 8, 1][i] || 0,
   status: 'active' as const
 }));
