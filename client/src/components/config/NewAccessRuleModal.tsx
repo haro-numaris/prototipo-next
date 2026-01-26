@@ -7,6 +7,9 @@ import {
   BarChartOutlined, AlertOutlined, UserOutlined, SearchOutlined, RocketOutlined
 } from '@ant-design/icons';
 import { useScopesStore } from '../../lib/scopesStore';
+import { useABTest } from '../../lib/abTestContext';
+
+const MODULES_WITHOUT_TAGS_MARZO = ['events', 'rules', 'reports', 'devices', 'commands'];
 
 const { Text } = Typography;
 const { TextArea } = Input;
@@ -137,6 +140,7 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
   onSuccess
 }) => {
   const { addScope } = useScopesStore();
+  const { version } = useABTest();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [restrictionsByModule, setRestrictionsByModule] = useState<{ [key: string]: ModuleRestriction }>({});
@@ -386,7 +390,7 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
                       />
                     </Col>
                     <Col span={7}>
-                      {isDisabled ? (
+                      {isDisabled || (version === 'marzo' && MODULES_WITHOUT_TAGS_MARZO.includes(mod.value)) ? (
                         <Text type="secondary">-</Text>
                       ) : (
                         renderTagSelector(mod.value)
