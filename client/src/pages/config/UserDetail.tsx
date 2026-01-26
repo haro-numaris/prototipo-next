@@ -685,19 +685,22 @@ const isOwner = profile?.id === 'sys-owner';
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <Text strong style={{ display: 'block', marginBottom: 8 }}>Perfil:</Text>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <a 
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleOpenProfileDetail();
-                        }} 
-                        style={{ fontSize: 14, color: '#1867FF', cursor: 'pointer' }}
-                      >
+                      <Text style={{ fontSize: 14 }}>
                         {isOwnerUser ? 'Administrador' : (profile?.name || user.profileId)}
-                      </a>
+                      </Text>
                       {isOwnerUser && (
                         <Tag color="gold" style={{ margin: 0, fontSize: 11 }}>Propietario</Tag>
                       )}
                     </div>
+                    <a 
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleOpenProfileDetail();
+                      }} 
+                      style={{ fontSize: 13, color: '#1867FF', cursor: 'pointer', marginTop: 4 }}
+                    >
+                      Ver permisos
+                    </a>
                   </div>
                 </Col>
                 
