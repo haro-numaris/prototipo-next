@@ -102,7 +102,7 @@ const ScopeDetail: React.FC = () => {
   };
 
   const moreItems: MenuProps['items'] = [
-    { key: 'duplicate', label: 'Duplicar control' },
+    { key: 'duplicate', label: 'Duplicar regla de acceso' },
     { key: 'delete', label: 'Eliminar', danger: true, icon: <DeleteOutlined />, onClick: () => {
       message.success('Control eliminado');
       navigate('/usuarios/alcance');
