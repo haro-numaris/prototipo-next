@@ -157,7 +157,7 @@ const ProfileDetail: React.FC = () => {
                             <Text>{profile.description || 'Sin descripción'}</Text>
                           </div>
                         </div>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24 }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: version === 'final' ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)', gap: 24 }}>
                           <div>
                             <Text type="secondary" style={{ fontSize: 12 }}>Tipo de Perfil</Text>
                             <div style={{ marginTop: 4 }}>
