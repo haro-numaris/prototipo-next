@@ -126,9 +126,11 @@ const ProfileDetail: React.FC = () => {
                   Editar
                 </Button>
               )}
-              <Dropdown menu={{ items: moreItems }} placement="bottomRight" arrow>
-                <Button icon={<MoreOutlined />} className="module-icon-button" />
-              </Dropdown>
+              {(moreItems && moreItems.filter(item => item && item.key).length > 0) && (
+                <Dropdown menu={{ items: moreItems }} placement="bottomRight" arrow>
+                  <Button icon={<MoreOutlined />} className="module-icon-button" />
+                </Dropdown>
+              )}
             </Space>
           }
         />
