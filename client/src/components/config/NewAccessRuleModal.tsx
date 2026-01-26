@@ -4,7 +4,7 @@ import {
 } from 'antd';
 import { 
   CarOutlined, EnvironmentOutlined, FileTextOutlined, BellOutlined, 
-  BarChartOutlined, AlertOutlined, UserOutlined, SearchOutlined, RocketOutlined
+  BarChartOutlined, AlertOutlined, UserOutlined, SearchOutlined, RocketOutlined, DownOutlined
 } from '@ant-design/icons';
 import { useScopesStore } from '../../lib/scopesStore';
 import { useABTest } from '../../lib/abTestContext';
@@ -411,7 +411,7 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
                                 ? `${restrictionsByModule[mod.value].records.length} seleccionados`
                                 : ''
                             }
-                            suffix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+                            suffix={<DownOutlined style={{ color: '#bfbfbf' }} />}
                           />
                         </div>
                       )}
