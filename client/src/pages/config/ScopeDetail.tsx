@@ -176,11 +176,11 @@ const ScopeDetail: React.FC = () => {
                            {(() => {
                              const ALL_MODULES = [
                                { key: 'Unidades', label: 'Unidades', icon: <CarOutlined style={{ color: '#000' }} />, defaultAccess: 'Todas las unidades' },
-                               { key: 'Dispositivos', label: 'Dispositivos', icon: <AlertOutlined style={{ color: '#000' }} />, defaultAccess: 'Todos los dispositivos' },
                                { key: 'Zonas', label: 'Zonas', icon: <EnvironmentOutlined style={{ color: '#000' }} />, defaultAccess: 'Todas las zonas' },
                                { key: 'Eventos', label: 'Eventos', icon: <BellOutlined style={{ color: '#000' }} />, defaultAccess: 'Todos los eventos' },
-                               { key: 'Reportes', label: 'Reportes', icon: <BarChartOutlined style={{ color: '#000' }} />, defaultAccess: 'Todos los reportes' },
                                { key: 'Reglas', label: 'Reglas', icon: <FileTextOutlined style={{ color: '#000' }} />, defaultAccess: 'Todas las reglas' },
+                               { key: 'Reportes', label: 'Reportes', icon: <BarChartOutlined style={{ color: '#000' }} />, defaultAccess: 'Todos los reportes' },
+                               { key: 'Dispositivos', label: 'Dispositivos', icon: <AlertOutlined style={{ color: '#000' }} />, defaultAccess: 'Todos los dispositivos' },
                                { key: 'Comandos', label: 'Comandos', icon: <SettingOutlined style={{ color: '#000' }} />, defaultAccess: 'Todos los comandos' },
                              ];
                              
