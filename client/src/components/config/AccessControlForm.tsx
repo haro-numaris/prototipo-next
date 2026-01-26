@@ -123,9 +123,18 @@ const COMMAND_TYPE_OPTIONS = [
   { value: 'custom', label: 'Mis Comandos' },
 ];
 
-const getTagColor = (tag: string) => {
+const getTagColor = (tag: string): { bg: string; text: string; border: string } => {
   const colors = [
-    'blue', 'cyan', 'gold', 'green', 'lime', 'magenta', 'orange', 'purple', 'red', 'volcano', 'geekblue'
+    { bg: '#e6f4ff', text: '#0958d9', border: '#91caff' },
+    { bg: '#e6fffb', text: '#08979c', border: '#87e8de' },
+    { bg: '#fffbe6', text: '#d48806', border: '#ffe58f' },
+    { bg: '#f6ffed', text: '#389e0d', border: '#b7eb8f' },
+    { bg: '#fff0f6', text: '#c41d7f', border: '#ffadd2' },
+    { bg: '#fff7e6', text: '#d46b08', border: '#ffd591' },
+    { bg: '#f9f0ff', text: '#722ed1', border: '#d3adf7' },
+    { bg: '#fff1f0', text: '#cf1322', border: '#ffa39e' },
+    { bg: '#fff2e8', text: '#d4380d', border: '#ffbb96' },
+    { bg: '#f0f5ff', text: '#1d39c4', border: '#adc6ff' },
   ];
   let hash = 0;
   for (let i = 0; i < tag.length; i++) {
@@ -200,8 +209,12 @@ const TagSelector: React.FC<{
                     }}
                 >
                     <Tag
-                        color={color}
-                        style={{ margin: 0 }}
+                        style={{ 
+                            margin: 0, 
+                            backgroundColor: color.bg, 
+                            color: color.text, 
+                            borderColor: color.border 
+                        }}
                     >
                         {tag}
                     </Tag>
