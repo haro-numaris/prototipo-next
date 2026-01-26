@@ -145,7 +145,7 @@ const UsersModuleLayout: React.FC = () => {
   // Sidebar items for User Detail Context
   const detailSidebarItems: SidebarEntry[] = [
     { key: 'info', label: 'Información General', onClick: () => {} },
-    { key: 'access', label: 'Control de acceso', onClick: () => {} },
+    { key: 'access', label: 'Acceso', onClick: () => {} },
     ...(flow === 'A' ? [{ key: 'restrictions', label: 'Restricciones', onClick: () => {} }] : []),
   ];
 
@@ -158,7 +158,7 @@ const UsersModuleLayout: React.FC = () => {
   // Sidebar items for Scope Detail Context
   const scopeDetailSidebarItems: SidebarEntry[] = [
     { key: 'info', label: 'Información General', onClick: () => {} },
-    { key: 'access', label: 'Control de acceso', onClick: () => {} },
+    { key: 'access', label: 'Acceso', onClick: () => {} },
   ];
 
   // Sidebar items for Organization Settings Context
