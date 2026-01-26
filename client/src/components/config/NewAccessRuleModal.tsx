@@ -407,9 +407,13 @@ export const NewAccessRuleModal: React.FC<NewAccessRuleModalProps> = ({
                             onClick={() => openRecordsTransfer(mod.value)}
                             style={{ cursor: 'pointer' }}
                             value={
-                              (restrictionsByModule[mod.value]?.records?.length || 0) > 0
-                                ? `${restrictionsByModule[mod.value].records.length} seleccionados`
-                                : ''
+                              (() => {
+                                const records = restrictionsByModule[mod.value]?.records || [];
+                                if (records.length === 0) return '';
+                                if (records.length === 1) return records[0];
+                                if (records.length === 2) return `${records[0]}, ${records[1]}`;
+                                return `${records[0]}, ${records[1]} +${records.length - 2}`;
+                              })()
                             }
                             suffix={<DownOutlined style={{ color: '#bfbfbf' }} />}
                           />
