@@ -342,8 +342,7 @@ const UsersList: React.FC = () => {
             background: config.bg,
             padding: '2px 8px',
             borderRadius: 8,
-            fontSize: 12,
-            border: `1px solid ${config.border}`
+            fontSize: 12
           }}>
             {config.label}
           </span>
