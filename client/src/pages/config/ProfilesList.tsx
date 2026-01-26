@@ -278,6 +278,7 @@ const ProfilesList: React.FC = () => {
 
   const visibleColumns = columns.filter(col => {
     if (col.key === 'actions') return true;
+    if (col.key === 'visibility' && version === 'marzo') return false;
     const config = columnConfig.find(c => c.key === col.key);
     return config ? config.visible : true;
   });
