@@ -249,7 +249,12 @@ const ScopeDetail: React.FC = () => {
                                            <Col span={6}>
                                              {moduleRecords.length > 0 ? (
                                                <Tooltip title={moduleRecords.join(', ')}>
-                                                 <Tag color="default" style={{ margin: 0 }}>{moduleRecords.length} seleccionados</Tag>
+                                                 <div style={{ display: 'flex', gap: 4, flexWrap: 'nowrap', alignItems: 'center' }}>
+                                                   <Tag color="default" style={{ margin: 0 }}>{moduleRecords[0]}</Tag>
+                                                   {moduleRecords.length > 1 && (
+                                                     <Tag color="default" style={{ margin: 0 }}>+{moduleRecords.length - 1}</Tag>
+                                                   )}
+                                                 </div>
                                                </Tooltip>
                                              ) : (
                                                <Text type="secondary" style={{ fontSize: 12 }}>-</Text>
