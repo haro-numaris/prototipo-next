@@ -269,7 +269,10 @@ const ProfileDetail: React.FC = () => {
                             dataIndex: 'lastAccess',
                             key: 'lastAccess',
                             width: '15%',
-                            render: (d: string) => d ? new Date(d).toLocaleDateString() : '-'
+                            render: (d: string, record: any) => {
+                              if (record.status === 'pending') return '--';
+                              return d ? new Date(d).toLocaleDateString() : '-';
+                            }
                           },
                         ]}
                       />
