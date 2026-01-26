@@ -65,7 +65,7 @@ const UsersList: React.FC = () => {
   const [profileFilter, setProfileFilter] = useState<string>('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
-  const [activeTab, setActiveTab] = useState<string>('active');
+  const [activeTab, setActiveTab] = useState<string>('users');
   const [columnCustomizerOpen, setColumnCustomizerOpen] = useState(false);
   const [columnConfig, setColumnConfig] = useState<ColumnConfig[]>(defaultColumnConfig);
 
@@ -367,18 +367,16 @@ const UsersList: React.FC = () => {
       }
     },
     {
-      title: activeTab === 'invitations' ? 'Fecha de invitación' : 'Último acceso',
-      dataIndex: activeTab === 'invitations' ? 'createdAt' : 'lastAccess',
+      title: 'Último acceso',
+      dataIndex: 'lastAccess',
       key: 'lastAccess',
       width: '16%',
       sorter: (a: User, b: User) => {
-        const dateA = activeTab === 'invitations' ? a.createdAt : a.lastAccess;
-        const dateB = activeTab === 'invitations' ? b.createdAt : b.lastAccess;
-        return new Date(dateA).getTime() - new Date(dateB).getTime();
+        return new Date(a.lastAccess).getTime() - new Date(b.lastAccess).getTime();
       },
       render: (date: string, record: User) => (
         <span style={{ color: '#8c8c8c' }}>
-          {record.status === 'pending' && activeTab !== 'invitations' ? '--' : new Date(date).toLocaleDateString()}
+          {record.status === 'pending' ? '--' : new Date(date).toLocaleDateString()}
         </span>
       ),
     },
@@ -447,8 +445,7 @@ const UsersList: React.FC = () => {
             setCurrentPage(1);
           }}
           items={[
-            { key: 'active', label: 'Activos' },
-            { key: 'inactive', label: 'Inactivos' },
+            { key: 'users', label: 'Usuarios' },
             { key: 'invitations', label: 'Invitados' }
           ]}
           style={{ marginBottom: 0, marginTop: -8 }}
@@ -460,19 +457,19 @@ const UsersList: React.FC = () => {
               className="module-table"
               columns={columns} 
               dataSource={
-                activeTab === 'active' 
-                  ? paginatedUsers.filter(u => u.status === 'active')
-                  : activeTab === 'inactive'
-                    ? paginatedUsers.filter(u => u.status === 'inactive')
-                    : paginatedUsers.filter(u => u.status === 'pending')
+                activeTab === 'users' 
+                  ? paginatedUsers
+                      .filter(u => u.status === 'active' || u.status === 'inactive')
+                      .sort((a, b) => a.name.localeCompare(b.name))
+                  : paginatedUsers.filter(u => u.status === 'pending')
               } 
               rowKey="id"
               pagination={false}
               locale={{
                 emptyText: (
                   <TableEmptyState 
-                    title={activeTab === 'invitations' ? 'No hay invitaciones' : activeTab === 'inactive' ? 'No hay usuarios inactivos' : 'No hay usuarios'}
-                    description={activeTab === 'invitations' ? 'No se han enviado invitaciones pendientes.' : activeTab === 'inactive' ? 'No hay usuarios inactivos en el sistema.' : 'No se encontraron usuarios activos.'}
+                    title={activeTab === 'invitations' ? 'No hay invitaciones' : 'No hay usuarios'}
+                    description={activeTab === 'invitations' ? 'No se han enviado invitaciones pendientes.' : 'No se encontraron usuarios.'}
                   />
                 )
               }}
@@ -488,14 +485,12 @@ const UsersList: React.FC = () => {
             current={currentPage}
             pageSize={pageSize}
             total={
-              activeTab === 'active' 
-                ? filteredUsers.filter(u => u.status === 'active').length
-                : activeTab === 'inactive'
-                  ? filteredUsers.filter(u => u.status === 'inactive').length
-                  : filteredUsers.filter(u => u.status === 'pending').length
+              activeTab === 'users' 
+                ? filteredUsers.filter(u => u.status === 'active' || u.status === 'inactive').length
+                : filteredUsers.filter(u => u.status === 'pending').length
             }
             onChange={(page) => setCurrentPage(page)}
-            itemName={activeTab === 'active' ? 'Usuarios' : activeTab === 'inactive' ? 'Usuarios' : 'Invitados'}
+            itemName={activeTab === 'users' ? 'Usuarios' : 'Invitados'}
           />
         </div>
       </div>
