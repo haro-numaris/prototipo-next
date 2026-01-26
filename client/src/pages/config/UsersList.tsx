@@ -283,7 +283,7 @@ const UsersList: React.FC = () => {
       title: 'Perfil',
       dataIndex: 'profileId',
       key: 'profile',
-      width: '22%',
+      width: activeTab === 'invitations' ? '18%' : '22%',
       filterDropdown: createColumnFilter(
         'Perfil',
         profiles.map((p: any) => ({ label: p.name, value: p.id }))
@@ -378,8 +378,8 @@ const UsersList: React.FC = () => {
     {
       title: activeTab === 'invitations' ? 'Fecha de invitación' : 'Último acceso',
       dataIndex: activeTab === 'invitations' ? 'createdAt' : 'lastAccess',
-      key: 'lastAccess',
-      width: '14%',
+      key: activeTab === 'invitations' ? 'invitationDate' : 'lastAccess',
+      width: activeTab === 'invitations' ? '18%' : '14%',
       sorter: (a: User, b: User) => {
         const dateA = activeTab === 'invitations' ? a.createdAt : a.lastAccess;
         const dateB = activeTab === 'invitations' ? b.createdAt : b.lastAccess;
