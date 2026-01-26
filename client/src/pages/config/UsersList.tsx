@@ -45,15 +45,6 @@ interface User {
   avatar?: string;
 }
 
-const defaultColumnConfig: ColumnConfig[] = [
-  { key: 'name', title: 'Nombre', visible: true, pinned: true },
-  { key: 'email', title: 'Email', visible: true },
-  { key: 'profile', title: 'Perfil', visible: true },
-  { key: 'status', title: 'Estado', visible: true },
-  { key: 'scope', title: 'Acceso', visible: true },
-  { key: 'lastAccess', title: 'Último acceso', visible: true },
-  { key: 'invitationDate', title: 'Fecha de invitación', visible: false },
-];
 
 const UsersList: React.FC = () => {
   const navigate = useNavigate();
@@ -67,7 +58,24 @@ const UsersList: React.FC = () => {
   const [pageSize, setPageSize] = useState(50);
   const [activeTab, setActiveTab] = useState<string>('users');
   const [columnCustomizerOpen, setColumnCustomizerOpen] = useState(false);
-  const [columnConfig, setColumnConfig] = useState<ColumnConfig[]>(defaultColumnConfig);
+  const [columnConfigUsers, setColumnConfigUsers] = useState<ColumnConfig[]>([
+    { key: 'name', title: 'Nombre', visible: true, pinned: true },
+    { key: 'email', title: 'Email', visible: true },
+    { key: 'profile', title: 'Perfil', visible: true },
+    { key: 'status', title: 'Estado', visible: true },
+    { key: 'scope', title: 'Acceso', visible: true },
+    { key: 'lastAccess', title: 'Último acceso', visible: true },
+  ]);
+  const [columnConfigInvitations, setColumnConfigInvitations] = useState<ColumnConfig[]>([
+    { key: 'name', title: 'Nombre', visible: true, pinned: true },
+    { key: 'email', title: 'Email', visible: true },
+    { key: 'profile', title: 'Perfil', visible: true },
+    { key: 'scope', title: 'Acceso', visible: true },
+    { key: 'invitationDate', title: 'Fecha de invitación', visible: true },
+  ]);
+  
+  const columnConfig = activeTab === 'invitations' ? columnConfigInvitations : columnConfigUsers;
+  const setColumnConfig = activeTab === 'invitations' ? setColumnConfigInvitations : setColumnConfigUsers;
 
   // Fetch users
   const { data: users = [], isLoading, error } = useQuery<User[]>({
@@ -463,7 +471,11 @@ const UsersList: React.FC = () => {
                 activeTab === 'users' 
                   ? paginatedUsers
                       .filter(u => u.status === 'active' || u.status === 'inactive')
-                      .sort((a, b) => a.name.localeCompare(b.name))
+                      .sort((a, b) => {
+                        if (a.status === 'inactive' && b.status !== 'inactive') return 1;
+                        if (a.status !== 'inactive' && b.status === 'inactive') return -1;
+                        return a.name.localeCompare(b.name);
+                      })
                   : paginatedUsers.filter(u => u.status === 'pending')
               } 
               rowKey="id"
