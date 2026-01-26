@@ -304,7 +304,7 @@ const UsersList: React.FC = () => {
       title: 'Estado',
       dataIndex: 'status',
       key: 'status',
-      width: '10%',
+      width: '12%',
       filterDropdown: createColumnFilter(
         'Estado',
         [
@@ -370,7 +370,7 @@ const UsersList: React.FC = () => {
       title: 'Último acceso',
       dataIndex: 'lastAccess',
       key: 'lastAccess',
-      width: '16%',
+      width: '14%',
       sorter: (a: User, b: User) => {
         return new Date(a.lastAccess).getTime() - new Date(b.lastAccess).getTime();
       },
