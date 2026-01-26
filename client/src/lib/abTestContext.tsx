@@ -17,7 +17,7 @@ export function ABTestProvider({ children }: { children: ReactNode }) {
   const [version, setVersion] = useState<ABVersion>(() => {
     const saved = localStorage.getItem('abTestVersion');
     if (saved === 'marzo' || saved === 'final') return saved;
-    return 'final';
+    return 'marzo';
   });
 
   useEffect(() => {
