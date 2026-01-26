@@ -58,10 +58,8 @@ const TopNavigation: React.FC = () => {
   // Determine selected top key based on path
   const currentPath = location.pathname;
   let selectedTopKey = '';
-  if (currentPath.includes('/usuarios')) selectedTopKey = 'users';
-  // Add other matches if routes existed...
-  // Fallback to what mimics the prototype if needed, but for now 'users' is important.
-  if (selectedTopKey === '' && currentPath.includes('/config')) selectedTopKey = 'reports'; // Keep mock behavior for old config
+  // Don't select any menu item when in /usuarios - show settings icon as active instead
+  if (currentPath.includes('/reportes')) selectedTopKey = 'reports'; // Keep mock behavior for old config
 
   return (
       <Header style={{ 
@@ -119,7 +117,7 @@ const TopNavigation: React.FC = () => {
           >
             <Button type="text" icon={<QuestionCircleOutlined style={{ fontSize: 18, color: '#595959' }} />} />
           </Dropdown>
-          <Button type="text" icon={<SettingOutlined style={{ fontSize: 18, color: '#595959' }} />} />
+          <Button type="text" icon={<SettingOutlined style={{ fontSize: 18, color: currentPath.includes('/usuarios') ? '#1867FF' : '#595959' }} />} />
           <Button type="text" icon={<BellOutlined style={{ fontSize: 18, color: '#595959' }} />} />
           <div style={{ marginLeft: 8 }}>
             <Avatar 
