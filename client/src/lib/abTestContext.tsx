@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { FloatButton, Tooltip } from 'antd';
+import { Tooltip } from 'antd';
 import { SwapOutlined } from '@ant-design/icons';
 
 export type ABVersion = 'marzo' | 'final';
@@ -34,28 +34,30 @@ export function ABTestProvider({ children }: { children: ReactNode }) {
     <ABTestContext.Provider value={{ version, setVersion, toggleVersion, versionLabel }}>
       {children}
       <Tooltip title={`Cambiar a ${version === 'marzo' ? 'Versión Final' : 'Versión Marzo'}`} placement="right">
-        <FloatButton
+        <button
           onClick={toggleVersion}
           style={{
+            position: 'fixed',
             left: 24,
             bottom: 24,
-            right: 'auto',
+            zIndex: 1000,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
             backgroundColor: '#0B0B0B',
             color: '#fff',
+            border: 'none',
+            borderRadius: 20,
+            padding: '8px 16px',
+            cursor: 'pointer',
+            fontSize: 13,
+            fontWeight: 500,
+            boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
           }}
-          icon={<SwapOutlined style={{ color: '#fff' }} />}
-          description={
-            <span style={{ 
-              color: '#fff', 
-              fontSize: 10, 
-              whiteSpace: 'nowrap',
-              lineHeight: 1.2
-            }}>
-              {version === 'marzo' ? 'MAR' : 'FINAL'}
-            </span>
-          }
-          type="default"
-        />
+        >
+          <span>{versionLabel}</span>
+          <SwapOutlined style={{ fontSize: 14 }} />
+        </button>
       </Tooltip>
     </ABTestContext.Provider>
   );
