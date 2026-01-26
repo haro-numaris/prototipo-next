@@ -92,7 +92,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
         <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end', marginRight: 40 }}>
           <Menu
             mode="horizontal"
-            selectedKeys={[selectedTopKey]}
+            selectedKeys={selectedTopKey ? [selectedTopKey] : []}
             items={topMenuItems}
             style={{ 
               borderBottom: 'none', 
