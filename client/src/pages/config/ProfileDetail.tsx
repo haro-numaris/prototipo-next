@@ -106,7 +106,7 @@ const ProfileDetail: React.FC = () => {
         key: 'delete', 
         label: 'Eliminar', 
         danger: true, 
-        icon: <DeleteOutlined />, 
+        icon: <DeleteOutlined style={{ color: '#ff4d4f' }} />, 
         disabled: users.length > 0,
         onClick: handleDelete
       },
