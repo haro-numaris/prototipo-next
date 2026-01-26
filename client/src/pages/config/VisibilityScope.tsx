@@ -136,11 +136,11 @@ const VisibilityScope: React.FC = () => {
       width: 150,
       filterDropdown: createColumnFilter(
         'Creado por',
-        Array.from(new Set(scopes.map(s => s.createdBy || 'Sistema'))).map(name => ({ label: name, value: name }))
+        Array.from(new Set(scopes.map(s => s.createdBy || 'Ana López'))).map(name => ({ label: name, value: name }))
       ),
-      onFilter: (value: any, record: any) => (record.createdBy || 'Sistema') === value,
-      sorter: (a: any, b: any) => (a.createdBy || 'Sistema').localeCompare(b.createdBy || 'Sistema'),
-      render: (text: string) => <span style={{ color: '#3F3F3F', fontSize: 13 }}>{text || 'Sistema'}</span>
+      onFilter: (value: any, record: any) => (record.createdBy || 'Ana López') === value,
+      sorter: (a: any, b: any) => (a.createdBy || 'Ana López').localeCompare(b.createdBy || 'Ana López'),
+      render: (text: string) => <span style={{ color: '#3F3F3F', fontSize: 13 }}>{text || 'Ana López'}</span>
     },
     {
       title: 'Fecha de creación',
