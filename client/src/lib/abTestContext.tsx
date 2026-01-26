@@ -44,7 +44,7 @@ export function ABTestProvider({ children }: { children: ReactNode }) {
             display: 'flex',
             alignItems: 'center',
             gap: 8,
-            backgroundColor: '#0B0B0B',
+            backgroundColor: version === 'final' ? '#F5730A' : '#0B0B0B',
             color: '#fff',
             border: 'none',
             borderRadius: 20,
