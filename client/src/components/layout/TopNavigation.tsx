@@ -62,8 +62,12 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
   // Determine selected top key based on path
   const currentPath = location.pathname;
   let selectedTopKey = '';
-  // Don't select any menu item when in /usuarios - show settings icon as active instead
-  if (currentPath.includes('/reportes')) selectedTopKey = 'reports'; // Keep mock behavior for old config
+  // Don't select any menu item when in /usuarios or /config - show settings icon as active instead
+  if (currentPath.includes('/usuarios') || currentPath.includes('/config')) {
+    selectedTopKey = ''; // Keep empty so settings icon is highlighted instead
+  } else if (currentPath.includes('/reportes')) {
+    selectedTopKey = 'reports';
+  }
 
   return (
       <Header style={{ 
