@@ -18,7 +18,11 @@ import { useSupportSessionsStore } from '../../lib/supportSessionsStore';
 const { Header } = Layout;
 const { Text } = Typography;
 
-const TopNavigation: React.FC = () => {
+interface TopNavigationProps {
+  bannerHeight?: number;
+}
+
+const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const {
@@ -70,7 +74,7 @@ const TopNavigation: React.FC = () => {
         padding: '0 24px',
         height: 64,
         position: 'fixed',
-        top: 0,
+        top: bannerHeight,
         width: '100%',
         zIndex: 100,
         justifyContent: 'space-between'

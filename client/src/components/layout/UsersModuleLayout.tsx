@@ -1,6 +1,7 @@
 import React from 'react';
 import { Layout } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { WarningOutlined } from '@ant-design/icons';
 import TopNavigation from './TopNavigation';
 import { ModuleSidebar, SidebarEntry, SidebarGroup, SidebarItem } from '../common/ModuleComponents';
 import { useAuth } from '../../lib/authContext';
@@ -209,11 +210,37 @@ const UsersModuleLayout: React.FC = () => {
                           location.pathname.endsWith('/soporte/nueva') ||
                           location.pathname.endsWith('/edit');
 
+  const isVersionFinal = flow === 'C';
+  const bannerHeight = isVersionFinal ? 36 : 0;
+
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-      <TopNavigation />
-      
-      <Layout style={{ marginTop: 64 }}>
+    <>
+      {isVersionFinal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 1001,
+          background: '#FFFBE6',
+          borderBottom: '1px solid #FFE58F',
+          padding: '8px 24px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          height: 36
+        }}>
+          <WarningOutlined style={{ color: '#FAAD14' }} />
+          <span style={{ color: '#614700', fontSize: 13 }}>
+            Esta versión solo es de referencia de features que no saldrán en Marzo 2026.
+          </span>
+        </div>
+      )}
+      <Layout style={{ minHeight: '100vh', marginTop: bannerHeight }}>
+        <TopNavigation bannerHeight={bannerHeight} />
+        
+        <Layout style={{ marginTop: 64 }}>
         {!isFullWidthPage && (
           <DevWrap name="ModuleSidebar" id="users.sidebar" file="components/layout/UsersModuleLayout.tsx">
           <ModuleSidebar 
@@ -240,6 +267,7 @@ const UsersModuleLayout: React.FC = () => {
         </Layout>
       </Layout>
     </Layout>
+    </>
   );
 };
 
