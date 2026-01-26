@@ -749,7 +749,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
       [moduleKey]: permission
     };
 
-    // Logic: Activating "assign/remove device" (devices) also activates "read" (units)
+    // Logic: Activating "assign/remove device" (devices) also activates "read" and "update" (units)
     if (moduleKey === 'devices') {
         const assignDeviceEnabled = permission.custom?.['assign_device'];
         if (assignDeviceEnabled) {
@@ -765,8 +765,9 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
                 
                 const currentUnitsCustom = unitsPerm.custom || {};
                 
-                if (!unitsPerm.enabled || !currentUnitsCustom['read']) {
-                     const newUnitsCustom = { ...currentUnitsCustom, read: true };
+                // Activate both read and update (Editar) permissions on units
+                if (!unitsPerm.enabled || !currentUnitsCustom['read'] || !currentUnitsCustom['update']) {
+                     const newUnitsCustom = { ...currentUnitsCustom, read: true, update: true };
                      newPermissions['units'] = {
                          ...unitsPerm,
                          enabled: true,
