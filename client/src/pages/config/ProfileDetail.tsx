@@ -212,25 +212,38 @@ const ProfileDetail: React.FC = () => {
                             dataIndex: 'name', 
                             key: 'name',
                             width: '35%',
-                            render: (name: string, record: any) => (
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <Avatar 
-                                  size="small"
-                                  src={record.avatar}
-                                  icon={!record.avatar ? <UserOutlined /> : undefined}
-                                  style={{ 
-                                    flexShrink: 0,
-                                    ...((!record.avatar) ? { backgroundColor: '#f0f0f0', color: '#bfbfbf' } : {})
-                                  }}
-                                />
-                                <Link 
-                                  to={`/usuarios/${record.id}`} 
-                                  style={{ color: '#1867FF', fontWeight: 500 }}
-                                >
-                                  {name}
-                                </Link>
-                              </div>
-                            )
+                            ellipsis: true,
+                            render: (name: string, record: any) => {
+                              const displayName = record.status === 'pending' ? record.email : name;
+                              return (
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, overflow: 'hidden' }}>
+                                  <Avatar 
+                                    size="small"
+                                    src={record.avatar}
+                                    icon={!record.avatar ? <UserOutlined /> : undefined}
+                                    style={{ 
+                                      flexShrink: 0,
+                                      ...((!record.avatar) ? { backgroundColor: '#f0f0f0', color: '#bfbfbf' } : {})
+                                    }}
+                                  />
+                                  <Link 
+                                    to={`/usuarios/${record.id}`} 
+                                    style={{ 
+                                      color: '#1867FF', 
+                                      fontWeight: 500,
+                                      overflow: 'hidden',
+                                      textOverflow: 'ellipsis',
+                                      whiteSpace: 'nowrap',
+                                      flex: 1,
+                                      minWidth: 0
+                                    }}
+                                    title={displayName}
+                                  >
+                                    {displayName}
+                                  </Link>
+                                </div>
+                              );
+                            }
                           },
                           { title: 'Email', dataIndex: 'email', key: 'email', width: '35%' },
                           { 
