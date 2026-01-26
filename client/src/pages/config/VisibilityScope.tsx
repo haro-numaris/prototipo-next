@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Typography, Button, Table, Tag, Space, Avatar, Dropdown, message, Modal, Input, Tabs } from 'antd';
+import { Typography, Button, Table, Tag, Space, Avatar, Dropdown, message, Modal, Input } from 'antd';
 import { PlusOutlined, CheckCircleOutlined, StopOutlined, MoreOutlined, CopyOutlined, DeleteOutlined, SearchOutlined, SettingOutlined, PauseCircleOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -24,9 +24,8 @@ const VisibilityScope: React.FC = () => {
     queryKey: ['/api/users'],
     queryFn: usersAPI.getAll
   });
-  const [activeTab, setActiveTab] = useState<'active' | 'inactive'>('active');
   const [columnCustomizerOpen, setColumnCustomizerOpen] = useState(false);
-  const [activeColumnConfig, setActiveColumnConfig] = useState<ColumnConfig[]>([
+  const [columnConfig, setColumnConfig] = useState<ColumnConfig[]>([
     { key: 'name', title: 'Nombre', visible: true, pinned: true },
     { key: 'description', title: 'Descripción', visible: true },
     { key: 'createdBy', title: 'Creado por', visible: true },
@@ -35,26 +34,11 @@ const VisibilityScope: React.FC = () => {
     { key: 'modifiedAt', title: 'Fecha de modificación', visible: false },
     { key: 'users', title: 'Usuarios', visible: false },
   ]);
-  const [inactiveColumnConfig, setInactiveColumnConfig] = useState<ColumnConfig[]>([
-    { key: 'name', title: 'Nombre', visible: true, pinned: true },
-    { key: 'description', title: 'Descripción', visible: true },
-    { key: 'createdBy', title: 'Creado por', visible: false },
-    { key: 'createdAt', title: 'Fecha de creación', visible: false },
-    { key: 'modifiedBy', title: 'Modificado por', visible: true },
-    { key: 'modifiedAt', title: 'Fecha de modificación', visible: true },
-    { key: 'users', title: 'Usuarios', visible: false },
-  ]);
-  
-  const columnConfig = activeTab === 'active' ? activeColumnConfig : inactiveColumnConfig;
-  const setColumnConfig = activeTab === 'active' ? setActiveColumnConfig : setInactiveColumnConfig;
 
   const filteredScopes = scopes.filter(scope => {
     const matchSearch = scope.name.toLowerCase().includes(searchText.toLowerCase()) ||
       scope.description.toLowerCase().includes(searchText.toLowerCase());
-    const matchStatus = activeTab === 'active' 
-      ? scope.status !== 'inactive' 
-      : scope.status === 'inactive';
-    return matchSearch && matchStatus;
+    return matchSearch && scope.status !== 'inactive';
   });
 
   const activeCount = scopes.filter(s => s.status !== 'inactive').length;
@@ -257,15 +241,6 @@ const VisibilityScope: React.FC = () => {
       </div>
       
       <div style={{ padding: '0 24px 24px 24px' }}>
-        <Tabs
-          activeKey={activeTab}
-          onChange={(key) => setActiveTab(key as 'active' | 'inactive')}
-          items={[
-            { key: 'active', label: `Activas` },
-            { key: 'inactive', label: `Inactivas` },
-          ]}
-          style={{ marginBottom: 0, marginTop: -8 }}
-        />
         <ModulePanel padding={0}>
           <Table 
             className="module-table"
@@ -276,8 +251,8 @@ const VisibilityScope: React.FC = () => {
             locale={{
               emptyText: (
                 <TableEmptyState 
-                  title={activeTab === 'inactive' ? 'No hay reglas inactivas' : 'No hay reglas de acceso'}
-                  description={activeTab === 'inactive' ? 'No se encontraron reglas de acceso inactivas.' : 'No se encontraron reglas de acceso activas.'}
+                  title="No hay reglas de acceso"
+                  description="No se encontraron reglas de acceso."
                 />
               )
             }}
