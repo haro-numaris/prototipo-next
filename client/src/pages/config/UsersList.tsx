@@ -49,6 +49,7 @@ const defaultColumnConfig: ColumnConfig[] = [
   { key: 'name', title: 'Nombre', visible: true, pinned: true },
   { key: 'email', title: 'Email', visible: true },
   { key: 'profile', title: 'Perfil', visible: true },
+  { key: 'status', title: 'Estado', visible: true },
   { key: 'scope', title: 'Acceso', visible: true },
   { key: 'lastAccess', title: 'Último acceso', visible: true },
   { key: 'invitationDate', title: 'Fecha de invitación', visible: false },
@@ -296,6 +297,42 @@ const UsersList: React.FC = () => {
               <Tag color="gold" style={{ margin: 0, fontSize: 11 }}>Propietario</Tag>
             )}
           </div>
+        );
+      }
+    },
+    {
+      title: 'Estado',
+      dataIndex: 'status',
+      key: 'status',
+      width: '10%',
+      filterDropdown: createColumnFilter(
+        'Estado',
+        [
+          { label: 'Activo', value: 'active' },
+          { label: 'Pendiente', value: 'pending' },
+          { label: 'Inactivo', value: 'inactive' },
+        ]
+      ),
+      onFilter: (value: any, record: User) => record.status === value,
+      sorter: (a: User, b: User) => a.status.localeCompare(b.status),
+      render: (status: string) => {
+        const statusConfig: Record<string, { color: string; bg: string; border: string; label: string }> = {
+          active: { color: '#389e0d', bg: '#f6ffed', border: '#b7eb8f', label: 'Activo' },
+          pending: { color: '#d48806', bg: '#fffbe6', border: '#ffe58f', label: 'Pendiente' },
+          inactive: { color: '#595959', bg: '#f5f5f5', border: '#d9d9d9', label: 'Inactivo' },
+        };
+        const config = statusConfig[status] || statusConfig.inactive;
+        return (
+          <span style={{ 
+            color: config.color,
+            background: config.bg,
+            padding: '2px 8px',
+            borderRadius: 8,
+            fontSize: 12,
+            border: `1px solid ${config.border}`
+          }}>
+            {config.label}
+          </span>
         );
       }
     },
