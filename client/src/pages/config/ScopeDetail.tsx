@@ -88,8 +88,12 @@ const ScopeDetail: React.FC = () => {
     queryFn: profilesAPI.list
   });
 
-  // Filter users with restricted visibility (simulating users with access rules)
-  const usersWithRules = allUsers.filter((u: any) => u.visibilityScope === 'restricted');
+  // Filter users that have this specific access rule assigned (by matching scope name in user tags)
+  const usersWithRules = allUsers.filter((u: any) => {
+    if (u.visibilityScope !== 'restricted') return false;
+    const userTags = Array.isArray(u.tags) ? u.tags : [];
+    return userTags.includes(scope.name);
+  });
 
   // Get profile name helper
   const getProfileName = (profileId: string) => {
@@ -367,7 +371,7 @@ const ScopeDetail: React.FC = () => {
                           key: 'access',
                           sorter: true,
                           render: (_: any, record: any) => {
-                            const isLimited = record.rules && record.rules.length > 0;
+                            const isLimited = record.visibilityScope === 'restricted';
                             return isLimited ? (
                               <Tag color="orange" style={{ margin: 0, fontSize: 12 }}>Limitado</Tag>
                             ) : (
