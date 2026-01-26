@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   Typography, Button, Dropdown, Tag, Table, Space, Avatar, message, Row, Col, MenuProps, Tabs, Spin
 } from 'antd';
@@ -15,6 +15,7 @@ import {
   ModulePermission 
 } from '../../components/config/ProfilePermissions';
 import { useProfileStore } from '../../lib/profileStore';
+import { CustomPagination } from '../../components/common/CustomPagination';
 
 const { Title, Text } = Typography;
 
@@ -25,6 +26,9 @@ const ProfileDetail: React.FC = () => {
   const { getProfile, deleteProfile, toggleStatus, duplicateProfile } = useProfileStore();
   const profile = getProfile(id || '');
   
+  const [usersCurrentPage, setUsersCurrentPage] = useState(1);
+  const usersPageSize = 10;
+  
   // Fetch users from API
   const { data: allUsers = [], isLoading: usersLoading } = useQuery({
     queryKey: ['users'],
@@ -33,6 +37,7 @@ const ProfileDetail: React.FC = () => {
   
   // Filter users by this profile
   const users = allUsers.filter((u: any) => u.profileId === id);
+  const paginatedUsers = users.slice((usersCurrentPage - 1) * usersPageSize, usersCurrentPage * usersPageSize);
   
   if (!profile) {
     navigate('/usuarios/perfiles');
@@ -197,7 +202,7 @@ const ProfileDetail: React.FC = () => {
                       </div>
                     ) : (
                       <Table 
-                        dataSource={users}
+                        dataSource={paginatedUsers}
                         rowKey="id"
                         pagination={false}
                         className="users-table"
@@ -256,6 +261,17 @@ const ProfileDetail: React.FC = () => {
                       />
                     )}
                   </div>
+                  {users.length > 0 && (
+                    <div style={{ marginTop: 16, display: 'flex', justifyContent: 'center' }}>
+                      <CustomPagination
+                        current={usersCurrentPage}
+                        pageSize={usersPageSize}
+                        total={users.length}
+                        onChange={(page) => setUsersCurrentPage(page)}
+                        itemName="Usuarios"
+                      />
+                    </div>
+                  )}
                 </div>
               )
             }
