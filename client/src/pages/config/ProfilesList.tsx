@@ -105,7 +105,7 @@ const ProfilesList: React.FC = () => {
         icon: <EditOutlined />,
         onClick: () => navigate(`/usuarios/perfiles/${record.id}/edit`)
       }]),
-      {
+      ...(version === 'final' ? [{
         key: 'clone',
         label: 'Duplicar',
         icon: <CopyOutlined />,
@@ -114,13 +114,13 @@ const ProfilesList: React.FC = () => {
           message.success('Perfil duplicado correctamente');
           navigate(`/usuarios/perfiles/${newId}`);
         }
-      },
-      ...(isProtectedProfile(record) ? [] : [{
+      }] : []),
+      ...(version === 'final' && !isProtectedProfile(record) ? [{
         key: 'toggle',
         label: record.status === 'active' ? 'Ocultar' : 'Mostrar',
         icon: record.status === 'active' ? <StopOutlined /> : <CheckCircleOutlined />,
         onClick: () => setToggleModal({ open: true, profile: record })
-      }]),
+      }] : []),
       ...(isProtectedProfile(record) ? [] : [{ type: 'divider' as const }]),
       ...(isProtectedProfile(record) ? [] : [{
         key: 'delete',
