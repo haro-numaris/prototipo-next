@@ -287,7 +287,7 @@ const ScopeDetail: React.FC = () => {
                                          </Col>
                                          <Col span={16}>
                                            {hasRestriction ? (
-                                             <Text>Limitado por etiquetas: <Text strong>{moduleTags.join(', ')}</Text></Text>
+                                             <Text>Limitado por etiquetas: <Text strong>{moduleEtiquetas.join(', ')}</Text></Text>
                                            ) : (
                                              <Tag color="blue" style={{ margin: 0 }}>{mod.defaultAccess}</Tag>
                                            )}
