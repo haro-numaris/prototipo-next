@@ -13,6 +13,7 @@ import {
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useScopesStore } from '../../lib/scopesStore';
+import { useABTest } from '../../lib/abTestContext';
 import { ConfigCard, ConfigRow, ConfigCol, FormLabel, FormHelperText, ConfigSection } from '../../components/common/ConfigComponents';
 
 const { Title, Text } = Typography;
@@ -197,9 +198,12 @@ const MOCK_SCOPES = [
 
 const COLORS = ['#1890ff', '#722ed1', '#faad14', '#52c41a', '#eb2f96', '#13c2c2', '#fa541c'];
 
+const MODULES_WITHOUT_TAGS_MARZO = ['events', 'rules', 'reports', 'devices', 'commands'];
+
 const ScopeFormPage: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const { version } = useABTest();
   const isEditMode = Boolean(id);
   const { scopes, addScope, updateScope } = useScopesStore();
   const existingScope = isEditMode ? scopes.find(s => s.id === id) || MOCK_SCOPES.find(s => s.id === id) : null;
@@ -493,7 +497,7 @@ const ScopeFormPage: React.FC = () => {
                                     </Col>
                                     
                                     <Col span={6}>
-                                        {currentAccessType !== 'all' ? (
+                                        {currentAccessType !== 'all' && !(version === 'marzo' && MODULES_WITHOUT_TAGS_MARZO.includes(moduleDef.value)) ? (
                                             <Popover
                                                 trigger="click"
                                                 open={tagPopoverOpen[moduleDef.value] || false}
