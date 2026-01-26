@@ -384,7 +384,7 @@ const UsersList: React.FC = () => {
       title: activeTab === 'invitations' ? 'Fecha de invitación' : 'Último acceso',
       dataIndex: activeTab === 'invitations' ? 'createdAt' : 'lastAccess',
       key: activeTab === 'invitations' ? 'invitationDate' : 'lastAccess',
-      width: activeTab === 'invitations' ? '18%' : '14%',
+      width: activeTab === 'invitations' ? '18%' : '16%',
       sorter: (a: User, b: User) => {
         const dateA = activeTab === 'invitations' ? a.createdAt : a.lastAccess;
         const dateB = activeTab === 'invitations' ? b.createdAt : b.lastAccess;
