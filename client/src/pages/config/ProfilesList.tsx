@@ -5,6 +5,7 @@ import {
 import { SearchOutlined, PlusOutlined, MoreOutlined, EditOutlined, CopyOutlined, StopOutlined, CheckCircleOutlined, DeleteOutlined, ExclamationCircleOutlined, SettingOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useProfileStore, ProfileData } from '../../lib/profileStore';
+import { useABTest } from '../../lib/abTestContext';
 import { useUsersStore } from '../../lib/usersStore';
 import { useAuth } from '../../lib/authContext';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
@@ -22,6 +23,7 @@ const ProfilesList: React.FC = () => {
   const { deleteProfile, toggleStatus, duplicateProfile } = useProfileStore();
   const { users, updateUser } = useUsersStore();
   const { currentUser } = useAuth();
+  const { version } = useABTest();
   
   const [searchText, setSearchText] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -286,12 +288,14 @@ const ProfilesList: React.FC = () => {
         <ModulePageHeader 
           title="Perfiles" 
           searchBar={
-            <Input 
-              placeholder="Buscar perfil" 
-              prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
-              style={{ width: 250 }}
-              onChange={e => setSearchText(e.target.value)}
-            />
+            version === 'final' ? (
+              <Input 
+                placeholder="Buscar perfil" 
+                prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
+                style={{ width: 250 }}
+                onChange={e => setSearchText(e.target.value)}
+              />
+            ) : undefined
           }
           primaryAction={{
             label: 'Crear perfil',

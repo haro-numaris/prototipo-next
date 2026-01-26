@@ -3,6 +3,7 @@ import {
   Table, Input, Select, Tag, Button, Space, Avatar, Badge, Pagination, Dropdown, message, Tooltip, Typography, Spin, Modal, Tabs
 } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
+import { useABTest } from '../../lib/abTestContext';
 import { 
   SearchOutlined, 
   UserAddOutlined, 
@@ -50,6 +51,7 @@ const UsersList: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user: currentUser } = useAuthStore();
+  const { version } = useABTest();
   
   const [searchText, setSearchText] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -436,12 +438,14 @@ const UsersList: React.FC = () => {
         <ModulePageHeader 
           title="Usuarios" 
           searchBar={
-            <Input 
-              placeholder="Buscar usuario..." 
-              prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
-              style={{ width: 240 }}
-              onChange={e => setSearchText(e.target.value)}
-            />
+            version === 'final' ? (
+              <Input 
+                placeholder="Buscar usuario..." 
+                prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />} 
+                style={{ width: 240 }}
+                onChange={e => setSearchText(e.target.value)}
+              />
+            ) : undefined
           }
           primaryAction={{
             label: 'Invitar usuario',

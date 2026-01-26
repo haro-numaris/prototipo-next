@@ -3,6 +3,7 @@ import { Typography, Button, Table, Tag, Space, Avatar, Dropdown, message, Modal
 import { PlusOutlined, CheckCircleOutlined, StopOutlined, MoreOutlined, CopyOutlined, DeleteOutlined, SearchOutlined, SettingOutlined, PauseCircleOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { useABTest } from '../../lib/abTestContext';
 import { usersAPI } from '../../lib/api';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { useScopesStore } from '../../lib/scopesStore';
@@ -16,6 +17,7 @@ const { Text, Title } = Typography;
 const VisibilityScope: React.FC = () => {
   const navigate = useNavigate();
   const { scopes, addScope, deleteScope, updateScope } = useScopesStore();
+  const { version } = useABTest();
   const [searchText, setSearchText] = useState('');
   
   const { data: users = [] } = useQuery({
@@ -235,14 +237,16 @@ const VisibilityScope: React.FC = () => {
         <ModulePageHeader 
           title="Reglas de acceso" 
           searchBar={
-            <Input 
-              prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
-              placeholder="Buscar reglas de acceso..." 
-              allowClear
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              style={{ width: 250 }}
-            />
+            version === 'final' ? (
+              <Input 
+                prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+                placeholder="Buscar reglas de acceso..." 
+                allowClear
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                style={{ width: 250 }}
+              />
+            ) : undefined
           }
           primaryAction={{
             label: 'Nueva regla de acceso',
