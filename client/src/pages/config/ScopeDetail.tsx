@@ -3,7 +3,7 @@ import {
   Typography, Button, Dropdown, Tabs, Tag, Space, Avatar, Badge, message, Row, Col, MenuProps, Card, Alert, Table, Spin, Tooltip
 } from 'antd';
 import { 
-  EditOutlined, MoreOutlined, ArrowLeftOutlined, DeleteOutlined, 
+  EditOutlined, MoreOutlined, ArrowLeftOutlined, DeleteOutlined, CopyOutlined,
   GlobalOutlined, StopOutlined, CheckCircleOutlined, InfoCircleOutlined,
   CarOutlined, EnvironmentOutlined, FileTextOutlined, BellOutlined,
   BarChartOutlined, AlertOutlined, UserOutlined, SettingOutlined
@@ -102,7 +102,7 @@ const ScopeDetail: React.FC = () => {
   };
 
   const moreItems: MenuProps['items'] = [
-    { key: 'duplicate', label: 'Duplicar regla de acceso' },
+    { key: 'duplicate', label: 'Duplicar regla de acceso', icon: <CopyOutlined /> },
     { key: 'delete', label: 'Eliminar', danger: true, icon: <DeleteOutlined />, onClick: () => {
       message.success('Control eliminado');
       navigate('/usuarios/alcance');
