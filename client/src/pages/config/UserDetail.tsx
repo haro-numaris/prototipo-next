@@ -390,7 +390,7 @@ const UserDetail: React.FC = () => {
     deniedTagsList.some(dt => dt.name === at.name)
   );
 
-  const isOwnerUser = user.profileId === 'sys-owner';
+  const isOwnerUser = user.isOwner === true;
 
   const moreItems: MenuProps['items'] = user.status === 'pending' 
     ? [
