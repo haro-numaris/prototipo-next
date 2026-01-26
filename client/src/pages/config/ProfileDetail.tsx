@@ -101,7 +101,7 @@ const ProfileDetail: React.FC = () => {
       onClick: handleToggleStatus
     }] : []),
     ...(isAdminProfile ? [] : [
-      { type: 'divider' as const },
+      ...(version === 'final' ? [{ type: 'divider' as const }] : []),
       { 
         key: 'delete', 
         label: 'Eliminar', 
