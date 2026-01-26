@@ -55,7 +55,7 @@ export function ABTestProvider({ children }: { children: ReactNode }) {
             boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
           }}
         >
-          <span>{versionLabel}</span>
+          <span style={{ color: '#ffffff' }}>{versionLabel}</span>
           <SwapOutlined style={{ fontSize: 14 }} />
         </button>
       </Tooltip>
