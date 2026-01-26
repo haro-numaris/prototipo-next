@@ -305,6 +305,7 @@ const UsersList: React.FC = () => {
       dataIndex: 'status',
       key: 'status',
       width: '12%',
+      hidden: activeTab === 'invitations',
       filterDropdown: createColumnFilter(
         'Estado',
         [
@@ -457,7 +458,7 @@ const UsersList: React.FC = () => {
           <Spin spinning={isLoading}>
             <Table 
               className="module-table"
-              columns={columns} 
+              columns={columns.filter((col: any) => !col.hidden)} 
               dataSource={
                 activeTab === 'users' 
                   ? paginatedUsers
