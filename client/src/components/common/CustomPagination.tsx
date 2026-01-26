@@ -21,9 +21,9 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
   itemName = 'Items',
   style
 }) => {
-  const start = (current - 1) * pageSize + 1;
+  const start = total === 0 ? 0 : (current - 1) * pageSize + 1;
   const end = Math.min(current * pageSize, total);
-  const totalPages = Math.ceil(total / pageSize);
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   const handlePrev = () => {
     if (current > 1) {
@@ -36,8 +36,6 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
       onChange(current + 1);
     }
   };
-
-  if (total === 0) return null;
 
   return (
     <div style={{ 
@@ -66,7 +64,7 @@ export const CustomPagination: React.FC<CustomPaginationProps> = ({
       />
       
       <Text style={{ fontSize: 14, color: '#1F1F1F' }}>
-        {start} - {end} {itemName}
+        {total === 0 ? `0 ${itemName}` : `${start} - ${end} ${itemName}`}
       </Text>
 
       <Button 
