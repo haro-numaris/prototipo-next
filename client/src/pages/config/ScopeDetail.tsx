@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { 
-  Typography, Button, Dropdown, Tabs, Tag, Space, Avatar, Badge, message, Row, Col, MenuProps, Card, Alert, Table, Spin, Tooltip
+  Typography, Button, Dropdown, Tabs, Tag, Space, Avatar, Badge, message, Row, Col, MenuProps, Card, Alert, Table, Spin, Tooltip, Modal
 } from 'antd';
 import { 
   EditOutlined, MoreOutlined, ArrowLeftOutlined, DeleteOutlined, CopyOutlined,
@@ -23,7 +23,7 @@ const ScopeDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const { flow } = useABTest();
-  const { scopes, fetchScopes } = useScopesStore();
+  const { scopes, fetchScopes, deleteScope } = useScopesStore();
   
   useEffect(() => {
     fetchScopes();
@@ -66,12 +66,28 @@ const ScopeDetail: React.FC = () => {
     return profile?.name || profileId;
   };
 
+  const handleDelete = () => {
+    Modal.confirm({
+      title: '¿Eliminar regla de acceso?',
+      content: (
+        <div>
+          <p>Al proceder, los usuarios que tengan aplicada esta regla de acceso quedarán con un acceso Global y podrán acceder a todos los registros a menos que una nueva regla les sea asignada.</p>
+        </div>
+      ),
+      okText: 'Eliminar',
+      okButtonProps: { danger: true },
+      cancelText: 'Cancelar',
+      onOk: () => {
+        deleteScope(scope.id);
+        message.success('Regla de acceso eliminada');
+        navigate('/usuarios/alcance');
+      }
+    });
+  };
+
   const moreItems: MenuProps['items'] = [
     { key: 'duplicate', label: 'Duplicar regla de acceso', icon: <CopyOutlined /> },
-    { key: 'delete', label: 'Eliminar', danger: true, icon: <DeleteOutlined />, onClick: () => {
-      message.success('Control eliminado');
-      navigate('/usuarios/alcance');
-    } },
+    { key: 'delete', label: 'Eliminar', danger: true, icon: <DeleteOutlined />, onClick: handleDelete },
   ];
 
   return (
