@@ -171,37 +171,35 @@ const ScopeFormPage: React.FC = () => {
   const { id } = useParams();
   const { version } = useABTest();
   const isEditMode = Boolean(id);
-  const { scopes, addScope, updateScope } = useScopesStore();
-  const existingScope = isEditMode ? scopes.find(s => s.id === id) : null;
+  const { scopes, addScope, updateScope, fetchScopes } = useScopesStore();
   
   const [form] = Form.useForm();
-  const [strategy, setStrategy] = useState<'inclusion' | 'exclusion' | null>(existingScope?.strategy || 'inclusion');
-  // We don't really need selectedModules state for rendering anymore, but we can keep it if needed for compatibility
-  // Just ignoring it for now as we iterate MODULE_OPTIONS
-  // @ts-ignore
-  const [selectedModules, setSelectedModules] = useState<string[]>(existingScope?.restrictionsByModule ? Object.keys(existingScope.restrictionsByModule) : []);
-  // @ts-ignore
-  const [restrictionsByModule, setRestrictionsByModule] = useState<{ [key: string]: ModuleRestriction }>(existingScope?.restrictionsByModule || {});
-  const [name, setName] = useState(existingScope?.name || '');
-  const [description, setDescription] = useState(existingScope?.description || '');
+  const [strategy, setStrategy] = useState<'inclusion' | 'exclusion' | null>('inclusion');
+  const [selectedModules, setSelectedModules] = useState<string[]>([]);
+  const [restrictionsByModule, setRestrictionsByModule] = useState<{ [key: string]: ModuleRestriction }>({});
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    if (isEditMode && id) {
+    fetchScopes();
+  }, [fetchScopes]);
+
+  useEffect(() => {
+    if (isEditMode && id && !isLoaded) {
       const scope = scopes.find(s => s.id === id);
       if (scope) {
         setStrategy(scope.strategy);
         setName(scope.name);
-        setDescription(scope.description);
+        setDescription(scope.description || '');
         // @ts-ignore - restrictionsByModule might not be in the strict Scope type yet
-        if (scope.restrictionsByModule) {
-          // @ts-ignore
-          setRestrictionsByModule(scope.restrictionsByModule);
-          // @ts-ignore
-          setSelectedModules(Object.keys(scope.restrictionsByModule));
-        }
+        const restrictions = scope.restrictionsByModule || {};
+        setRestrictionsByModule(restrictions);
+        setSelectedModules(Object.keys(restrictions));
+        setIsLoaded(true);
       }
     }
-  }, [id, scopes, isEditMode]);
+  }, [id, scopes, isEditMode, isLoaded]);
   
   const [transferModalOpen, setTransferModalOpen] = useState(false);
   const [transferModuleKey, setTransferModuleKey] = useState<string | null>(null);
