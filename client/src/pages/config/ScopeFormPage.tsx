@@ -259,7 +259,7 @@ const ScopeFormPage: React.FC = () => {
     }));
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!name.trim()) {
       message.error('El nombre es requerido');
       return;
@@ -268,19 +268,6 @@ const ScopeFormPage: React.FC = () => {
       message.error('Selecciona un tipo de regla');
       return;
     }
-    
-    // Check if any module has restrictions configured
-    const hasRestrictions = Object.values(restrictionsByModule).some(
-      r => (r.tags && r.tags.length > 0) || (r.records && r.records.length > 0)
-    );
-
-    // If no restrictions, maybe warn or allow it (meaning "All Access" or "No Access" depending on strategy)
-    // The previous validation required at least one selected module.
-    // Now we can check if at least one module has config, or just allow saving.
-    // Let's assume user wants to configure at least something if they are creating a scope.
-    // But maybe they want a blank scope? Let's warn if empty.
-    
-    // Actually, let's just save.
 
     const existingColor = isEditMode && id ? scopes.find(s => s.id === id)?.color : undefined;
     const scopeData = {
@@ -293,13 +280,14 @@ const ScopeFormPage: React.FC = () => {
     };
 
     if (isEditMode && id) {
-      updateScope(id, scopeData);
+      await updateScope(id, scopeData);
       message.success('Regla de acceso actualizada correctamente');
+      navigate(`/usuarios/alcance/${id}`);
     } else {
-      addScope(scopeData);
+      const newId = await addScope(scopeData);
       message.success('Regla de acceso creada correctamente');
+      navigate(`/usuarios/alcance/${newId}`);
     }
-    navigate('/usuarios/alcance');
   };
 
   return (
@@ -327,7 +315,7 @@ const ScopeFormPage: React.FC = () => {
           </Title>
         </div>
         <Space size={16}>
-          <Button onClick={() => navigate('/usuarios/alcance')}>Cancelar</Button>
+          <Button onClick={() => navigate(isEditMode && id ? `/usuarios/alcance/${id}` : '/usuarios/alcance')}>Cancelar</Button>
           <Button type="primary" onClick={handleSave}>Guardar</Button>
         </Space>
       </div>

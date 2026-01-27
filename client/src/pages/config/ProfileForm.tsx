@@ -179,7 +179,7 @@ const ProfileForm: React.FC = () => {
   const onFinish = (values: any) => {
     console.log('Profile saved:', values, permissions);
     message.success('Perfil guardado correctamente');
-    navigate('/usuarios/perfiles');
+    navigate(id ? `/usuarios/perfiles/${id}` : '/usuarios/perfiles');
   };
 
   const ModulePermissionRow = ({ moduleKey, label, actions }: { moduleKey: string, label: string, actions: any[] }) => {
@@ -261,7 +261,7 @@ const ProfileForm: React.FC = () => {
         {/* ModuleFormPage handles the standard header now */}
         <ModuleFormPage
           title={id ? 'Editar perfil' : 'Crear perfil'}
-          onCancel={() => navigate('/usuarios/perfiles')}
+          onCancel={() => navigate(id ? `/usuarios/perfiles/${id}` : '/usuarios/perfiles')}
           onSave={() => form.submit()}
           saveLabel="Guardar"
           secondaryTitle={changesCount > 0 && (
