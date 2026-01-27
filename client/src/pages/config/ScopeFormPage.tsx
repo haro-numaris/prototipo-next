@@ -186,19 +186,22 @@ const ScopeFormPage: React.FC = () => {
   const [description, setDescription] = useState(existingScope?.description || '');
 
   useEffect(() => {
-    if (existingScope) {
-      setStrategy(existingScope.strategy);
-      setName(existingScope.name);
-      setDescription(existingScope.description);
-      // @ts-ignore - restrictionsByModule might not be in the strict Scope type yet
-      if (existingScope.restrictionsByModule) {
-        // @ts-ignore
-        setRestrictionsByModule(existingScope.restrictionsByModule);
-        // @ts-ignore
-        setSelectedModules(Object.keys(existingScope.restrictionsByModule));
+    if (isEditMode && id) {
+      const scope = scopes.find(s => s.id === id);
+      if (scope) {
+        setStrategy(scope.strategy);
+        setName(scope.name);
+        setDescription(scope.description);
+        // @ts-ignore - restrictionsByModule might not be in the strict Scope type yet
+        if (scope.restrictionsByModule) {
+          // @ts-ignore
+          setRestrictionsByModule(scope.restrictionsByModule);
+          // @ts-ignore
+          setSelectedModules(Object.keys(scope.restrictionsByModule));
+        }
       }
     }
-  }, [existingScope]);
+  }, [id, scopes, isEditMode]);
   
   const [transferModalOpen, setTransferModalOpen] = useState(false);
   const [transferModuleKey, setTransferModuleKey] = useState<string | null>(null);
