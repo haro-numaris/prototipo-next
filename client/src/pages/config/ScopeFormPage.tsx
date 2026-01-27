@@ -282,12 +282,13 @@ const ScopeFormPage: React.FC = () => {
     
     // Actually, let's just save.
 
+    const existingColor = isEditMode && id ? scopes.find(s => s.id === id)?.color : undefined;
     const scopeData = {
       name: name.trim(),
       description: description.trim(),
       strategy,
       tags: Object.values(restrictionsByModule).flatMap(r => r.tags),
-      color: existingScope?.color || COLORS[Math.floor(Math.random() * COLORS.length)],
+      color: existingColor || COLORS[Math.floor(Math.random() * COLORS.length)],
       restrictionsByModule
     };
 
