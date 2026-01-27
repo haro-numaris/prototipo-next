@@ -308,7 +308,7 @@ const ScopeDetail: React.FC = () => {
             },
             {
               key: 'users',
-              label: `Usuarios Alcanzados (${usersWithRules.length})`,
+              label: `Usuarios Asignados (${usersWithRules.length})`,
               children: (
                 <div style={{ paddingTop: 16 }}>
                   {usersLoading ? (
