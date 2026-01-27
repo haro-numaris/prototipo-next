@@ -11,7 +11,8 @@ import {
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { usersAPI, profilesAPI } from '../../lib/api';
-import { ModulePageHeader } from '../../components/common/ModuleComponents';
+import { ModulePageHeader, ModulePanel } from '../../components/common/ModuleComponents';
+import { CustomPagination } from '../../components/common/CustomPagination';
 import { ConfigCard, ConfigSection, ConfigRow, ConfigCol, FormLabel } from '../../components/common/ConfigComponents';
 import { useABTest } from '../../lib/abTestContext';
 
@@ -322,6 +323,7 @@ const ScopeDetail: React.FC = () => {
                       showIcon 
                     />
                   ) : (
+                    <ModulePanel padding={0}>
                     <Table 
                       className="module-table"
                       dataSource={usersWithRules}
@@ -379,6 +381,7 @@ const ScopeDetail: React.FC = () => {
                       rowKey="id"
                       pagination={false}
                     />
+                    </ModulePanel>
                   )}
                 </div>
               )
