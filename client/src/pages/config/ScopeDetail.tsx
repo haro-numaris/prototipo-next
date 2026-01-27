@@ -367,20 +367,6 @@ const ScopeDetail: React.FC = () => {
                           )
                         },
                         {
-                          title: 'Acceso',
-                          dataIndex: 'accessLevel',
-                          key: 'access',
-                          sorter: true,
-                          render: (_: any, record: any) => {
-                            const isLimited = record.visibilityScope === 'restricted';
-                            return isLimited ? (
-                              <Tag color="orange" style={{ margin: 0, fontSize: 12 }}>Limitado</Tag>
-                            ) : (
-                              <Tag color="blue" style={{ margin: 0, fontSize: 12 }}>Global</Tag>
-                            );
-                          }
-                        },
-                        {
                           title: 'Último acceso',
                           dataIndex: 'lastAccess',
                           key: 'lastAccess',
