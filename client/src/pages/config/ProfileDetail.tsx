@@ -258,15 +258,29 @@ const ProfileDetail: React.FC = () => {
                             key: 'status',
                             width: '15%',
                             render: (s: string) => {
-                              let color = '#3F3F3F';
+                              let bgColor = '#f5f5f5';
+                              let textColor = '#8c8c8c';
                               let text = 'Desactivado';
-                              if (s === 'active') { color = '#52c41a'; text = 'Activo'; }
-                              else if (s === 'pending') { color = '#faad14'; text = 'Pendiente'; }
+                              if (s === 'active') { 
+                                bgColor = '#f6ffed'; 
+                                textColor = '#52c41a'; 
+                                text = 'Activo'; 
+                              } else if (s === 'pending') { 
+                                bgColor = '#fffbe6'; 
+                                textColor = '#faad14'; 
+                                text = 'Pendiente'; 
+                              }
                               return (
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                  <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: color, flexShrink: 0 }} />
-                                  <span>{text}</span>
-                                </div>
+                                <span style={{ 
+                                  padding: '4px 12px', 
+                                  borderRadius: 16, 
+                                  backgroundColor: bgColor, 
+                                  color: textColor,
+                                  fontSize: 13,
+                                  fontWeight: 500
+                                }}>
+                                  {text}
+                                </span>
                               );
                             }
                           },
