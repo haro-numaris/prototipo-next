@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { 
   Typography, Button, Dropdown, Tabs, Tag, Space, Avatar, Badge, message, Row, Col, MenuProps, Card, Alert, Table, Spin, Tooltip
 } from 'antd';
@@ -15,67 +15,31 @@ import { ModulePageHeader, ModulePanel } from '../../components/common/ModuleCom
 import { CustomPagination } from '../../components/common/CustomPagination';
 import { ConfigCard, ConfigSection, ConfigRow, ConfigCol, FormLabel } from '../../components/common/ConfigComponents';
 import { useABTest } from '../../lib/abTestContext';
+import { useScopesStore } from '../../lib/scopesStore';
 
 const { Title, Text, Paragraph } = Typography;
-
-// Mock data (same as VisibilityScope.tsx)
-interface TagWithModule {
-  name: string;
-  module: string;
-}
-
-const MOCK_SCOPES = [
-  { 
-    id: '2', 
-    name: 'Zona Norte', 
-    description: 'Limitado a unidades y operaciones en la región norte.',
-    strategy: 'inclusion',
-    tags: ['Zona Norte'],
-    tagsByModule: [
-      { name: 'Camión 001', module: 'Unidades' },
-      { name: 'Van 22', module: 'Unidades' },
-      { name: 'Geocerca Patio', module: 'Zonas' }
-    ] as TagWithModule[],
-    color: '#1890ff',
-    createdAt: '2023-11-15T10:00:00Z',
-    createdBy: 'Ana López'
-  },
-  { 
-    id: '3', 
-    name: 'Flota Premium', 
-    description: 'Acceso exclusivo a vehículos de gama alta.',
-    strategy: 'inclusion',
-    tags: ['Flota Premium'],
-    tagsByModule: [
-      { name: 'Camión 014', module: 'Unidades' },
-      { name: 'Camión 025', module: 'Unidades' }
-    ] as TagWithModule[],
-    color: '#722ed1',
-    createdAt: '2023-11-20T14:30:00Z',
-    createdBy: 'Ana López'
-  },
-  {
-    id: '4',
-    name: 'Sin Ventas',
-    description: 'Acceso global excepto departamento de ventas.',
-    strategy: 'exclusion',
-    tags: ['Ventas'],
-    tagsByModule: [
-      { name: 'Exceso de velocidad', module: 'Eventos' }
-    ] as TagWithModule[],
-    color: '#faad14',
-    createdAt: '2023-12-05T09:15:00Z',
-    createdBy: 'Juan Pérez'
-  }
-];
 
 const ScopeDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const { flow } = useABTest();
+  const { scopes, fetchScopes } = useScopesStore();
   
-  // Find scope mock
-  const scope = MOCK_SCOPES.find(s => s.id === id) || MOCK_SCOPES[0];
+  useEffect(() => {
+    fetchScopes();
+  }, [fetchScopes]);
+  
+  // Find scope from store
+  const scope = scopes.find(s => s.id === id);
+
+  // If scope not found, show loading or redirect
+  if (!scope) {
+    return (
+      <div style={{ padding: 24, textAlign: 'center' }}>
+        <Spin size="large" />
+      </div>
+    );
+  }
 
   // Fetch users from API
   const { data: allUsers = [], isLoading: usersLoading } = useQuery({
