@@ -162,40 +162,6 @@ interface ModuleRestriction {
   accessType?: 'all' | 'show_selected' | 'hide_selected';
 }
 
-const MOCK_SCOPES = [
-  { 
-    id: '2', 
-    name: 'Zona Norte', 
-    description: 'Limitado a unidades y operaciones en la región norte.',
-    strategy: 'inclusion' as const,
-    color: '#1890ff',
-    restrictionsByModule: {
-      units: { tags: ['Zona Norte', 'Walmart'], records: [], accessType: 'show_selected' as const },
-      zones: { tags: ['Centro'], records: [], accessType: 'show_selected' as const }
-    }
-  },
-  { 
-    id: '3', 
-    name: 'Flota Premium', 
-    description: 'Acceso exclusivo a vehículos de gama alta.',
-    strategy: 'inclusion' as const,
-    color: '#722ed1',
-    restrictionsByModule: {
-      units: { tags: ['Flota Premium'], records: ['unit-1', 'unit-2'], accessType: 'show_selected' as const }
-    }
-  },
-  {
-    id: '4',
-    name: 'Sin Ventas',
-    description: 'Acceso global excepto departamento de ventas.',
-    strategy: 'exclusion' as const,
-    color: '#faad14',
-    restrictionsByModule: {
-      events: { tags: ['Ventas'], records: [], accessType: 'show_selected' as const }
-    }
-  }
-];
-
 const COLORS = ['#1890ff', '#722ed1', '#faad14', '#52c41a', '#eb2f96', '#13c2c2', '#fa541c'];
 
 const MODULES_WITHOUT_TAGS_MARZO = ['events', 'rules', 'reports', 'devices', 'commands'];
@@ -206,7 +172,7 @@ const ScopeFormPage: React.FC = () => {
   const { version } = useABTest();
   const isEditMode = Boolean(id);
   const { scopes, addScope, updateScope } = useScopesStore();
-  const existingScope = isEditMode ? scopes.find(s => s.id === id) || MOCK_SCOPES.find(s => s.id === id) : null;
+  const existingScope = isEditMode ? scopes.find(s => s.id === id) : null;
   
   const [form] = Form.useForm();
   const [strategy, setStrategy] = useState<'inclusion' | 'exclusion' | null>(existingScope?.strategy || 'inclusion');
