@@ -323,6 +323,7 @@ const ScopeDetail: React.FC = () => {
                     />
                   ) : (
                     <Table 
+                      className="module-table"
                       dataSource={usersWithRules}
                       columns={[
                         {
@@ -391,8 +392,6 @@ const ScopeDetail: React.FC = () => {
                       ]}
                       rowKey="id"
                       pagination={false}
-                      size="middle"
-                      style={{ background: '#fff' }}
                     />
                   )}
                 </div>
