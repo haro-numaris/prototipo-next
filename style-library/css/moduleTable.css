@@ -1,0 +1,268 @@
+/* ===========================================
+   NUMARIS/NEXT STYLE LIBRARY - Module Table Styles
+   =========================================== */
+
+/* Table Header */
+.module-table .ant-table-thead > tr > th,
+.module-table .ant-table-thead > tr > td {
+  background: #FAFAFA !important;
+  color: #3F3F3F !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  padding: 12px 16px !important;
+  white-space: nowrap !important;
+  height: auto !important;
+  vertical-align: middle !important;
+}
+
+/* Header with Sort */
+.module-table .ant-table-thead > tr > th.ant-table-column-has-sorters,
+.module-table .ant-table-thead > tr > th.ant-table-column-sort {
+  background: #FAFAFA !important;
+}
+
+.module-table .ant-table-column-sorters {
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  background: transparent !important;
+}
+
+.module-table .ant-table-column-sorters::before,
+.module-table .ant-table-column-sorters::after {
+  display: none !important;
+  content: none !important;
+}
+
+.module-table .ant-table-thead > tr > th::after {
+  display: none !important;
+}
+
+.module-table .ant-table-thead > tr {
+  background: #FAFAFA !important;
+}
+
+.module-table .ant-table-header {
+  background: #FAFAFA !important;
+}
+
+/* Sort Icon */
+.module-table .ant-table-column-sorter,
+.module-table .ant-table-column-sorter-inner {
+  color: #bfbfbf !important;
+}
+
+.module-table .ant-table-column-sorter-up.active,
+.module-table .ant-table-column-sorter-down.active {
+  color: #1867FF !important;
+}
+
+/* Filter Icon */
+.module-table .ant-table-filter-trigger {
+  color: #bfbfbf;
+}
+
+.module-table .ant-table-filter-trigger.active {
+  color: #1867FF;
+}
+
+/* Remove Header Separators */
+.module-table .ant-table-thead > tr > th::before {
+  background-color: transparent !important;
+}
+
+/* Table Wrapper Reset */
+.module-table.ant-table-wrapper,
+.module-table .ant-table,
+.module-table .ant-table-container,
+.module-table .ant-table-title,
+.module-table .ant-table-footer {
+  margin: 0 !important;
+  padding: 0 !important;
+  border-spacing: 0 !important;
+}
+
+.module-table table {
+  border-spacing: 0 !important;
+  border-collapse: collapse !important;
+}
+
+/* Header/Body Gap Fix */
+.module-table .ant-table-header {
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+  overflow: hidden !important;
+}
+
+.module-table .ant-table-body {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+.module-table .ant-table-tbody > tr:first-child > td {
+  border-top: none !important;
+}
+
+/* Table Body Rows */
+.module-table .ant-table-tbody > tr > td {
+  padding: 12px 16px !important;
+  font-size: 13px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  color: #3F3F3F !important;
+}
+
+/* Hover Effect */
+.module-table .ant-table-tbody > tr:hover > td {
+  background: #fafafa !important;
+}
+
+/* Pagination */
+.module-table .ant-pagination {
+  margin: 16px 0 !important;
+  justify-content: center !important;
+}
+
+/* Links in Table */
+.module-table a {
+  color: #1867FF !important;
+  font-weight: 500 !important;
+}
+
+.module-table a:hover {
+  text-decoration: underline !important;
+}
+
+/* Hide Measurement Row */
+.module-table .ant-table-measure-row,
+.module-table tr.ant-table-measure-row {
+  visibility: collapse !important;
+  height: 0 !important;
+  display: none !important;
+}
+
+.module-table .ant-table-measure-row td {
+  padding: 0 !important;
+  height: 0 !important;
+  border: none !important;
+}
+
+/* ===========================================
+   ICON BUTTON
+   =========================================== */
+
+.module-icon-button {
+  border-radius: 8px !important;
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-color: #d9d9d9 !important;
+  background-color: #fff !important;
+  transition: all 0.2s !important;
+  line-height: 1 !important;
+}
+
+.module-icon-button:hover {
+  border-color: #1867FF !important;
+  color: #1867FF !important;
+}
+
+.module-icon-button .anticon {
+  font-size: 14px !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.module-icon-button .anticon svg {
+  margin: 0 auto !important;
+  display: block !important;
+}
+
+/* ===========================================
+   MODULE TABS
+   =========================================== */
+
+.module-tabs .ant-tabs-nav {
+  margin-bottom: 0 !important;
+}
+
+.module-tabs .ant-tabs-nav::before {
+  border-bottom-color: #f0f0f0 !important;
+}
+
+.module-tabs .ant-tabs-tab {
+  padding: 12px 0 !important;
+  margin: 0 32px 0 0 !important;
+  font-size: 14px !important;
+  color: #3F3F3F !important;
+  transition: all 0.2s !important;
+}
+
+.module-tabs .ant-tabs-tab:hover {
+  color: #1867FF !important;
+}
+
+.module-tabs .ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: #1867FF !important;
+  font-weight: 600 !important;
+  text-shadow: none !important;
+}
+
+.module-tabs .ant-tabs-ink-bar {
+  background: #1867FF !important;
+  height: 2px !important;
+}
+
+/* ===========================================
+   MODULE PAGE OVERRIDES
+   =========================================== */
+
+.module-page .ant-btn {
+  border-radius: 8px !important;
+}
+
+.module-page .ant-card {
+  border-radius: 12px !important;
+  border-color: #d9d9d9 !important;
+}
+
+/* ===========================================
+   EMPTY STATE
+   =========================================== */
+
+.module-table .ant-table-placeholder {
+  background: #f5f7fa !important;
+}
+
+.module-table .ant-table-placeholder .ant-table-cell {
+  border-bottom: none !important;
+  padding: 0 !important;
+  background: #f5f7fa !important;
+}
+
+.module-table .ant-empty {
+  margin: 48px 0 !important;
+  padding: 0 !important;
+}
+
+/* ===========================================
+   SIDEBAR
+   =========================================== */
+
+.sidebar-item-hover:hover {
+  background: #f5f5f5 !important;
+  color: #333333 !important;
+}
+
+.sidebar-group-header:hover {
+  background: #f0f0f0 !important;
+  color: #333 !important;
+}
