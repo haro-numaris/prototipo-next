@@ -86,7 +86,6 @@ const DeviceDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [activeTab, setActiveTab] = useState('general');
-  const [activeSection, setActiveSection] = useState('info');
   const [newNote, setNewNote] = useState('');
   
   const [copyConfigModalOpen, setCopyConfigModalOpen] = useState(false);
@@ -114,13 +113,6 @@ const DeviceDetail: React.FC = () => {
     return <div style={{ padding: 24 }}>Dispositivo no encontrado</div>;
   }
 
-  const sidebarItems = [
-    { key: 'info', label: 'Información general' },
-    { key: 'unit', label: 'Unidad' },
-    { key: 'notes', label: 'Notas' },
-    { key: 'attachments', label: 'Archivos adjuntos' },
-  ];
-
   const unitColumns = [
     {
       title: 'Nombre de la unidad',
@@ -139,7 +131,6 @@ const DeviceDetail: React.FC = () => {
   ] : [];
 
   const scrollToSection = (sectionId: string) => {
-    setActiveSection(sectionId);
     const element = document.getElementById(`section-${sectionId}`);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -166,33 +157,7 @@ const DeviceDetail: React.FC = () => {
   };
 
   return (
-    <div style={{ display: 'flex', height: '100%' }}>
-      <div style={{ 
-        width: 200, 
-        borderRight: '1px solid #f0f0f0', 
-        padding: '24px 0',
-        flexShrink: 0,
-        background: '#fff'
-      }}>
-        {sidebarItems.map(item => (
-          <div
-            key={item.key}
-            onClick={() => scrollToSection(item.key)}
-            style={{
-              padding: '10px 24px',
-              cursor: 'pointer',
-              background: activeSection === item.key ? '#E6F4FF' : 'transparent',
-              borderRight: activeSection === item.key ? '2px solid #1867FF' : '2px solid transparent',
-              color: activeSection === item.key ? '#1867FF' : '#3F3F3F',
-              fontWeight: activeSection === item.key ? 500 : 400,
-            }}
-            data-testid={`sidebar-${item.key}`}
-          >
-            {item.label}
-          </div>
-        ))}
-      </div>
-
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div style={{ flex: 1, overflow: 'auto' }}>
         <div style={{ 
           background: '#fff', 
