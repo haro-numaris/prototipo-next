@@ -122,23 +122,23 @@ const DevicesList: React.FC = () => {
   return (
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <ModulePageHeader 
-            title="Dispositivos" 
-            primaryAction={{
-              label: 'Crear Dispositivo',
-              onClick: () => navigate('/contenido/dispositivos/new'),
-              icon: <PlusOutlined />
-            }}
-          />
-          <Dropdown menu={{ items: menuItems }} trigger={['click']}>
-            <Button 
-              type="text" 
-              icon={<MoreOutlined style={{ fontSize: 20 }} />}
-              data-testid="button-devices-menu"
-            />
-          </Dropdown>
-        </div>
+        <ModulePageHeader 
+          title="Dispositivos" 
+          primaryAction={{
+            label: 'Crear Dispositivo',
+            onClick: () => navigate('/contenido/dispositivos/new'),
+            icon: <PlusOutlined />
+          }}
+          extraAction={
+            <Dropdown menu={{ items: menuItems }} trigger={['click']}>
+              <Button 
+                type="text" 
+                icon={<MoreOutlined style={{ fontSize: 20 }} />}
+                data-testid="button-devices-menu"
+              />
+            </Dropdown>
+          }
+        />
       </div>
       
       <div style={{ padding: '0 24px 24px 24px', flex: 1, display: 'flex', flexDirection: 'column' }}>
