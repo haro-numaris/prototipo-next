@@ -95,7 +95,7 @@ const UnitsList: React.FC = () => {
       title: 'Descripción',
       dataIndex: 'description',
       key: 'description',
-      width: '14%',
+      width: 150,
       ellipsis: true,
       render: (text: string) => (
         <span 
@@ -116,8 +116,22 @@ const UnitsList: React.FC = () => {
       title: 'Tipo',
       dataIndex: 'type',
       key: 'type',
-      width: '10%',
-      render: (text: string) => <span style={{ color: '#3F3F3F' }}>{text}</span>,
+      width: 100,
+      ellipsis: true,
+      render: (text: string) => (
+        <span 
+          style={{ 
+            color: '#3F3F3F',
+            display: 'block',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+          title={text}
+        >
+          {text}
+        </span>
+      ),
     },
     {
       title: 'Dispositivo asignado',
