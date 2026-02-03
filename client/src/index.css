@@ -238,3 +238,19 @@ a:hover {
 .ant-transfer .ant-transfer-list {
   flex: 1 !important;
 }
+
+/* Column config cell - hide body cells, show only header */
+.ant-table-cell.column-config-cell {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.ant-table-tbody .column-config-cell {
+  visibility: hidden !important;
+}
+
+.ant-table-thead .column-config-cell {
+  background: #fafafa !important;
+  visibility: visible !important;
+}

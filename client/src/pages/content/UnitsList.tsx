@@ -264,7 +264,9 @@ const UnitsList: React.FC = () => {
       ),
       key: 'actions',
       width: 48,
-      render: () => null,
+      fixed: 'right' as const,
+      className: 'column-config-cell',
+      render: () => <div style={{ width: 48 }} />,
     },
   ];
 
