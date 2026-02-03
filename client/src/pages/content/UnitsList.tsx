@@ -1,14 +1,8 @@
-import React, { useState } from 'react';
-import { Table, Button, Spin, Typography } from 'antd';
+import React from 'react';
 import { PlusOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
-import { CustomPagination } from '../../components/common/CustomPagination';
-import { ColumnCustomizer, ColumnConfig } from '../../components/common/ColumnCustomizer';
-import { TableConfigIcon } from '../../components/common/CustomIcons';
-import { TableEmptyState } from '../../components/common/TableEmptyState';
-
-const { Text } = Typography;
+import { DefaultTable, DefaultTableColumn } from '../../components/common/DefaultTable';
 
 interface Unit {
   id: string;
@@ -45,32 +39,15 @@ const mockUnits: Unit[] = [
 
 const UnitsList: React.FC = () => {
   const navigate = useNavigate();
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize] = useState(100);
-  const [columnCustomizerOpen, setColumnCustomizerOpen] = useState(false);
-  const [columnConfig, setColumnConfig] = useState<ColumnConfig[]>([
-    { key: 'name', title: 'Nombre', visible: true, pinned: true },
-    { key: 'description', title: 'Descripción', visible: true },
-    { key: 'type', title: 'Tipo', visible: true },
-    { key: 'assignedDevice', title: 'Dispositivo asignado', visible: true },
-    { key: 'createdBy', title: 'Creado por', visible: true },
-    { key: 'createdAt', title: 'Fecha de creación', visible: true },
-    { key: 'modifiedBy', title: 'Modificado por', visible: true },
-    { key: 'modifiedAt', title: 'Fecha de modificación', visible: true },
-  ]);
 
-  const isLoading = false;
-
-  const paginatedUnits = mockUnits.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
-  const columns = [
+  const columns: DefaultTableColumn<Unit>[] = [
     {
+      key: 'name',
       title: 'Nombre',
       dataIndex: 'name',
-      key: 'name',
       width: 200,
-      fixed: 'left' as const,
-      sorter: (a: Unit, b: Unit) => a.name.localeCompare(b.name),
+      fixed: 'left',
+      sortable: true,
       render: (name: string, record: Unit) => (
         <a 
           onClick={(e) => {
@@ -86,59 +63,29 @@ const UnitsList: React.FC = () => {
             whiteSpace: 'nowrap',
           }}
           title={name}
+          data-testid={`link-unit-${record.id}`}
         >
           {name}
         </a>
       ),
     },
     {
+      key: 'description',
       title: 'Descripción',
       dataIndex: 'description',
-      key: 'description',
       width: 150,
-      ellipsis: true,
-      render: (text: string) => (
-        <span 
-          style={{ 
-            color: '#3F3F3F',
-            display: 'block',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-          title={text}
-        >
-          {text}
-        </span>
-      ),
     },
     {
+      key: 'type',
       title: 'Tipo',
       dataIndex: 'type',
-      key: 'type',
       width: 100,
-      ellipsis: true,
-      render: (text: string) => (
-        <span 
-          style={{ 
-            color: '#3F3F3F',
-            display: 'block',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-          title={text}
-        >
-          {text}
-        </span>
-      ),
     },
     {
+      key: 'assignedDevice',
       title: 'Dispositivo asignado',
       dataIndex: 'assignedDevice',
-      key: 'assignedDevice',
       width: 180,
-      ellipsis: true,
       render: (text: string) => (
         <span 
           style={{ 
@@ -155,118 +102,30 @@ const UnitsList: React.FC = () => {
       ),
     },
     {
+      key: 'createdBy',
       title: 'Creado por',
       dataIndex: 'createdBy',
-      key: 'createdBy',
       width: 200,
-      ellipsis: true,
-      render: (text: string) => (
-        <span 
-          style={{ 
-            color: '#3F3F3F',
-            display: 'block',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-          title={text}
-        >
-          {text}
-        </span>
-      ),
     },
     {
+      key: 'createdAt',
       title: 'Fecha de creación',
       dataIndex: 'createdAt',
-      key: 'createdAt',
       width: 180,
-      ellipsis: true,
-      sorter: (a: Unit, b: Unit) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-      render: (text: string) => (
-        <span 
-          style={{ 
-            color: '#3F3F3F',
-            display: 'block',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-          title={text}
-        >
-          {text}
-        </span>
-      ),
+      sortable: true,
     },
     {
+      key: 'modifiedBy',
       title: 'Modificado por',
       dataIndex: 'modifiedBy',
-      key: 'modifiedBy',
       width: 200,
-      ellipsis: true,
-      render: (text: string) => (
-        <span 
-          style={{ 
-            color: '#3F3F3F',
-            display: 'block',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-          title={text}
-        >
-          {text}
-        </span>
-      ),
     },
     {
+      key: 'modifiedAt',
       title: 'Fecha de modificación',
       dataIndex: 'modifiedAt',
-      key: 'modifiedAt',
       width: 180,
-      ellipsis: true,
-      sorter: (a: Unit, b: Unit) => new Date(a.modifiedAt).getTime() - new Date(b.modifiedAt).getTime(),
-      render: (text: string) => (
-        <span 
-          style={{ 
-            color: '#3F3F3F',
-            display: 'block',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-          title={text}
-        >
-          {text}
-        </span>
-      ),
-    },
-    {
-      title: (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
-          <ColumnCustomizer
-            open={columnCustomizerOpen}
-            onClose={() => setColumnCustomizerOpen(false)}
-            columns={columnConfig}
-            onApply={setColumnConfig}
-          >
-            <div 
-              onClick={(e) => {
-                e.stopPropagation();
-                setColumnCustomizerOpen(true);
-              }}
-              style={{ cursor: 'pointer' }}
-              data-testid="button-column-customizer"
-            >
-              <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf' }} />
-            </div>
-          </ColumnCustomizer>
-        </div>
-      ),
-      key: 'actions',
-      width: 48,
-      fixed: 'right' as const,
-      className: 'column-config-cell',
-      render: () => <div style={{ width: 48 }} />,
+      sortable: true,
     },
   ];
 
@@ -285,38 +144,16 @@ const UnitsList: React.FC = () => {
       
       <div style={{ padding: '0 24px 24px 24px', flex: 1, display: 'flex', flexDirection: 'column' }}>
         <ModulePanel padding={0}>
-          <Spin spinning={isLoading}>
-            <Table 
-              className="module-table"
-              columns={columns}
-              dataSource={paginatedUnits}
-              rowKey="id"
-              pagination={false}
-              scroll={{ x: 1200, y: 'calc(100vh - 280px)' }}
-              locale={{
-                emptyText: (
-                  <TableEmptyState 
-                    title="No hay unidades"
-                    description="No se encontraron unidades."
-                  />
-                )
-              }}
-              onRow={(record) => ({
-                onClick: () => navigate(`/contenido/unidades/${record.id}`),
-                style: { cursor: 'pointer' }
-              })}
-            />
-          </Spin>
-        </ModulePanel>
-        <div style={{ marginTop: 16, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
-          <CustomPagination
-            current={currentPage}
-            pageSize={pageSize}
-            total={mockUnits.length}
-            onChange={(page) => setCurrentPage(page)}
-            itemName="Unidades"
+          <DefaultTable
+            columns={columns}
+            data={mockUnits}
+            rowKey="id"
+            onRowClick={(record) => navigate(`/contenido/unidades/${record.id}`)}
+            emptyTitle="No hay unidades"
+            emptyDescription="No se encontraron unidades."
+            paginationItemName="Unidades"
           />
-        </div>
+        </ModulePanel>
       </div>
     </div>
   );
