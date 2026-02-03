@@ -125,7 +125,12 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
           >
             <Button type="text" icon={<QuestionCircleOutlined style={{ fontSize: 18, color: '#595959' }} />} />
           </Dropdown>
-          <Button type="text" icon={<SettingOutlined style={{ fontSize: 18, color: currentPath.includes('/usuarios') ? '#1867FF' : '#595959' }} />} />
+          <Button 
+            type="text" 
+            icon={<SettingOutlined style={{ fontSize: 18, color: currentPath.includes('/usuarios') ? '#1867FF' : '#595959' }} />} 
+            onClick={() => navigate('/usuarios')}
+            data-testid="button-settings"
+          />
           <Button type="text" icon={<BellOutlined style={{ fontSize: 18, color: '#595959' }} />} />
           <div style={{ marginLeft: 8 }}>
             <Avatar 
