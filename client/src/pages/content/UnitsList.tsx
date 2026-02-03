@@ -77,7 +77,12 @@ const UnitsList: React.FC = () => {
           style={{ 
             color: '#1867FF', 
             fontWeight: 500,
+            display: 'block',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
           }}
+          title={name}
         >
           {name}
         </a>
@@ -88,7 +93,21 @@ const UnitsList: React.FC = () => {
       dataIndex: 'description',
       key: 'description',
       width: '14%',
-      render: (text: string) => <span style={{ color: '#3F3F3F' }}>{text}</span>,
+      ellipsis: true,
+      render: (text: string) => (
+        <span 
+          style={{ 
+            color: '#3F3F3F',
+            display: 'block',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+          title={text}
+        >
+          {text}
+        </span>
+      ),
     },
     {
       title: 'Tipo',
