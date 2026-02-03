@@ -108,7 +108,7 @@ const DeviceForm: React.FC = () => {
       </div>
 
       <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
-        <div style={{ maxWidth: 1000, margin: '0 auto' }}>
+        <div style={{ margin: '0 auto' }}>
           <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
             <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>Información general</Title>
             
