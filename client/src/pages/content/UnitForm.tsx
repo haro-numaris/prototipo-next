@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Typography, Button, Input, Select, message } from 'antd';
-import { CarOutlined, LinkOutlined } from '@ant-design/icons';
+import { Typography, Button, Input, Select, Dropdown, message } from 'antd';
+import { CarOutlined, LinkOutlined, DownOutlined, CheckOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 
 const { Title, Text } = Typography;
@@ -38,6 +38,27 @@ const UnitForm: React.FC = () => {
     navigate(isEdit ? `/contenido/unidades/${id}` : '/contenido/unidades');
   };
 
+  const templateItems = [
+    { 
+      key: 'vehicle', 
+      label: (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {template === 'vehicle' && <CheckOutlined style={{ color: '#1867FF' }} />}
+          <span style={{ marginLeft: template === 'vehicle' ? 0 : 22 }}>Vehículo</span>
+        </div>
+      )
+    },
+    { 
+      key: 'template', 
+      label: (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {template === 'template' && <CheckOutlined style={{ color: '#1867FF' }} />}
+          <span style={{ marginLeft: template === 'template' ? 0 : 22 }}>Nueva unidad de prueba</span>
+        </div>
+      )
+    },
+  ];
+
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <div style={{ 
@@ -54,24 +75,30 @@ const UnitForm: React.FC = () => {
             {isEdit ? 'Editar Unidad' : 'Crear Unidad'}
           </Title>
           {!isEdit && (
-            <Select
-              value={template}
-              onChange={setTemplate}
-              style={{ width: 140 }}
-              options={[
-                { value: 'vehicle', label: 'Vehículo' },
-                { value: 'template', label: 'Nueva unidad de prueba' }
-              ]}
-              popupMatchSelectWidth={false}
-              dropdownRender={(menu) => (
-                <div>
-                  <div style={{ padding: '8px 12px', fontWeight: 600, color: '#8c8c8c', fontSize: 12 }}>
-                    Plantillas
-                  </div>
-                  {menu}
-                </div>
-              )}
-            />
+            <Dropdown
+              menu={{
+                items: [
+                  { key: 'header', label: <Text style={{ color: '#8c8c8c', fontSize: 12 }}>Plantillas</Text>, disabled: true },
+                  ...templateItems
+                ],
+                onClick: ({ key }) => key !== 'header' && setTemplate(key)
+              }}
+              trigger={['click']}
+            >
+              <Button 
+                style={{ 
+                  borderRadius: 20, 
+                  paddingLeft: 16, 
+                  paddingRight: 12,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8
+                }}
+              >
+                {template === 'vehicle' ? 'Vehículo' : 'Nueva unidad de prueba'}
+                <DownOutlined style={{ fontSize: 10 }} />
+              </Button>
+            </Dropdown>
           )}
         </div>
         
@@ -83,7 +110,7 @@ const UnitForm: React.FC = () => {
 
       <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
         <div style={{ maxWidth: 1000, margin: '0 auto' }}>
-          <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24, marginBottom: 24 }}>
+          <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
             <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>Información general</Title>
             
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
@@ -94,7 +121,8 @@ const UnitForm: React.FC = () => {
                 <Input 
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Nombre de la unidad"
+                  placeholder=""
+                  data-testid="input-unit-name"
                 />
               </div>
               
@@ -105,8 +133,9 @@ const UnitForm: React.FC = () => {
                 <Select
                   style={{ width: '100%' }}
                   defaultValue="car"
+                  data-testid="select-unit-icon"
                   options={[
-                    { value: 'car', label: <span><CarOutlined style={{ marginRight: 8 }} />Vehículo</span> }
+                    { value: 'car', label: <span><CarOutlined style={{ marginRight: 8 }} /></span> }
                   ]}
                 />
               </div>
@@ -121,7 +150,8 @@ const UnitForm: React.FC = () => {
                   rows={3}
                   maxLength={350}
                   showCount
-                  placeholder="Descripción de la unidad"
+                  placeholder=""
+                  data-testid="input-unit-description"
                 />
               </div>
               
@@ -132,7 +162,8 @@ const UnitForm: React.FC = () => {
                 <Input 
                   value={plates}
                   onChange={(e) => setPlates(e.target.value)}
-                  placeholder="Placas del vehículo"
+                  placeholder=""
+                  data-testid="input-unit-plates"
                 />
               </div>
               
@@ -143,32 +174,34 @@ const UnitForm: React.FC = () => {
                 <Input 
                   value={vin}
                   onChange={(e) => setVin(e.target.value)}
-                  placeholder="Número de identificación vehicular"
+                  placeholder=""
+                  data-testid="input-unit-vin"
                 />
               </div>
             </div>
-          </div>
-
-          <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
-            <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>Información de sistema</Title>
             
-            <div>
-              <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
-                Dispositivo asignado
-              </Text>
-              <Select
-                style={{ width: '50%' }}
-                value={assignedDevice || undefined}
-                onChange={setAssignedDevice}
-                placeholder="Seleccionar Dispositivo"
-                allowClear
-                suffixIcon={<LinkOutlined />}
-                options={[
-                  { value: '863719067340225', label: '863719067340225' },
-                  { value: '865124070147220', label: '865124070147220' },
-                  { value: '865124070147154', label: '865124070147154' },
-                ]}
-              />
+            <div style={{ borderTop: '1px solid #f0f0f0', marginTop: 24, paddingTop: 24 }}>
+              <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>Información de sistema</Title>
+              
+              <div>
+                <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
+                  Dispositivo asignado
+                </Text>
+                <Select
+                  style={{ width: '50%' }}
+                  value={assignedDevice || undefined}
+                  onChange={setAssignedDevice}
+                  placeholder="Seleccionar Dispositivo"
+                  allowClear
+                  suffixIcon={<LinkOutlined style={{ color: '#8c8c8c' }} />}
+                  data-testid="select-unit-device"
+                  options={[
+                    { value: '863719067340225', label: '863719067340225' },
+                    { value: '865124070147220', label: '865124070147220' },
+                    { value: '865124070147154', label: '865124070147154' },
+                  ]}
+                />
+              </div>
             </div>
           </div>
         </div>
