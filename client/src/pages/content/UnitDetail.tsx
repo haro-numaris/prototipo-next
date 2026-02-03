@@ -722,54 +722,46 @@ const UnitDetail: React.FC = () => {
         title="Configuración Avanzada"
         open={movementModalOpen}
         onCancel={() => setMovementModalOpen(false)}
+        width={520}
         footer={[
           <Button key="cancel" onClick={() => setMovementModalOpen(false)}>Cancelar</Button>,
           <Button key="save" type="primary" onClick={() => { message.success('Configuración guardada'); setMovementModalOpen(false); }}>Guardar</Button>
         ]}
       >
-        <Title level={5} style={{ margin: '0 0 8px 0', fontWeight: 600 }}>Estado de movimiento</Title>
-        <Text style={{ display: 'block', marginBottom: 16, color: '#8c8c8c' }}>
-          El estado de movimiento permite identificar si una unidad se encuentra en movimiento o detenida de acuerdo a los parámetros aquí definidos.
+        <Title level={5} style={{ margin: '0 0 8px 0', fontWeight: 600, fontSize: 18 }}>Estado de movimiento</Title>
+        <Text style={{ display: 'block', marginBottom: 24, color: '#8c8c8c' }}>
+          El estado de movimiento permite identificar si una unidad se encuentra en movimiento o detenida de acuerdo a los parámetros aquí definidos
         </Text>
         
-        <div style={{ marginBottom: 16 }}>
-          <Checkbox defaultChecked style={{ marginBottom: 8 }}>
-            <Text style={{ fontWeight: 500 }}>Unidad de movimiento:</Text>
-          </Checkbox>
-          <div style={{ marginLeft: 24 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-              <Text style={{ color: '#8c8c8c' }}>Velocidad mínima de movimiento</Text>
-              <QuestionCircleOutlined style={{ color: '#8c8c8c', fontSize: 12 }} />
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Input 
-                value={movementSpeed}
-                onChange={(e) => setMovementSpeed(e.target.value)}
-                style={{ width: 120 }}
-              />
-              <Text>Km/h</Text>
-            </div>
+        <div style={{ marginBottom: 24 }}>
+          <Text style={{ fontWeight: 600, display: 'block', marginBottom: 12 }}>Unidad de movimiento:</Text>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+            <Text style={{ color: '#595959' }}>Velocidad mínima de movimiento</Text>
+            <QuestionCircleOutlined style={{ color: '#8c8c8c', fontSize: 14 }} />
           </div>
+          <Input 
+            value={movementSpeed}
+            onChange={(e) => setMovementSpeed(e.target.value)}
+            suffix={<Text style={{ color: '#8c8c8c' }}>Km/h</Text>}
+            style={{ width: '100%' }}
+          />
         </div>
         
         <div>
-          <Checkbox defaultChecked style={{ marginBottom: 8 }}>
-            <Text style={{ fontWeight: 500 }}>Unidad detenida:</Text>
-          </Checkbox>
-          <div style={{ marginLeft: 24 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-              <Text style={{ color: '#8c8c8c' }}>Tiempo mínimo para considerar unidad detenida</Text>
-              <QuestionCircleOutlined style={{ color: '#8c8c8c', fontSize: 12 }} />
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Input 
-                value={stoppedTime}
-                onChange={(e) => setStoppedTime(e.target.value)}
-                style={{ width: 120 }}
-              />
-              <Text>min</Text>
-            </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+            <Checkbox defaultChecked />
+            <Text style={{ fontWeight: 600 }}>Unidad detenida:</Text>
           </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+            <Text style={{ color: '#595959' }}>Tiempo mínimo para considerar unidad detenida</Text>
+            <QuestionCircleOutlined style={{ color: '#8c8c8c', fontSize: 14 }} />
+          </div>
+          <Input 
+            value={stoppedTime}
+            onChange={(e) => setStoppedTime(e.target.value)}
+            suffix={<Text style={{ color: '#8c8c8c' }}>min</Text>}
+            style={{ width: '100%' }}
+          />
         </div>
       </Modal>
 
