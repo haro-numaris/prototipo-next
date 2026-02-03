@@ -53,9 +53,7 @@ const ContentModuleLayout: React.FC = () => {
                          !location.pathname.endsWith('/edit');
 
   const isFullWidthPage = location.pathname.includes('/new') || 
-                          location.pathname.endsWith('/edit') ||
-                          isUnitDetail ||
-                          isDeviceDetail;
+                          location.pathname.endsWith('/edit');
 
   const deviceDetailSidebarItems: SidebarEntry[] = [
     { key: 'info', label: 'Información general', onClick: () => scrollToSection('section-info') },
@@ -64,7 +62,11 @@ const ContentModuleLayout: React.FC = () => {
     { key: 'attachments', label: 'Archivos adjuntos', onClick: () => scrollToSection('section-attachments') },
   ];
 
-  const currentSidebarItems = isDeviceDetail ? deviceDetailSidebarItems : listSidebarItems;
+  const currentSidebarItems = isDeviceDetail 
+    ? deviceDetailSidebarItems 
+    : isUnitDetail 
+      ? detailSidebarItems 
+      : listSidebarItems;
   const sidebarTitle = 'Contenido';
 
   const getAllItems = (entries: SidebarEntry[]): SidebarItem[] => {
@@ -79,7 +81,7 @@ const ContentModuleLayout: React.FC = () => {
   const allItems = getAllItems(listSidebarItems);
 
   const defaultKey = isDevicesSection ? '/contenido/dispositivos' : '/contenido/unidades';
-  const activeKey = isDeviceDetail 
+  const activeKey = (isDeviceDetail || isUnitDetail)
     ? 'info' 
     : (allItems.find(item => 
         location.pathname === item.key || 
