@@ -10,15 +10,34 @@ const ContentModuleLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const sidebarItems: SidebarEntry[] = [
+  const listSidebarItems: SidebarEntry[] = [
     { key: '/contenido/unidades', label: 'Unidades', onClick: () => navigate('/contenido/unidades') },
     { key: '/contenido/etiquetas', label: 'Etiquetas', onClick: () => navigate('/contenido/etiquetas') },
   ];
 
-  const activeKey = sidebarItems.find(item => 
-    location.pathname === item.key || 
-    location.pathname.startsWith(item.key + '/')
-  )?.key || '/contenido/unidades';
+  const detailSidebarItems: SidebarEntry[] = [
+    { key: 'info', label: 'Información general', onClick: () => {} },
+    { key: 'odometer', label: 'Odómetro', onClick: () => {} },
+    { key: 'notes', label: 'Notas', onClick: () => {} },
+    { key: 'tags', label: 'Etiquetas', onClick: () => {} },
+    { key: 'attachments', label: 'Archivos adjuntos', onClick: () => {} },
+  ];
+
+  const pathParts = location.pathname.split('/').filter(Boolean);
+  const isUnitDetail = pathParts.length === 3 && 
+                       pathParts[0] === 'contenido' && 
+                       pathParts[1] === 'unidades' &&
+                       !['new'].includes(pathParts[2]);
+
+  const currentSidebarItems = isUnitDetail ? detailSidebarItems : listSidebarItems;
+  const sidebarTitle = 'Contenido';
+
+  const activeKey = isUnitDetail 
+    ? 'info' 
+    : (listSidebarItems.find(item => 
+        location.pathname === item.key || 
+        location.pathname.startsWith(item.key + '/')
+      )?.key || '/contenido/unidades');
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -26,8 +45,8 @@ const ContentModuleLayout: React.FC = () => {
       
       <Layout style={{ marginTop: 64 }}>
         <ModuleSidebar 
-          title="Contenido" 
-          items={sidebarItems} 
+          title={sidebarTitle} 
+          items={currentSidebarItems} 
           activeKey={activeKey}
           bannerHeight={0}
         />
