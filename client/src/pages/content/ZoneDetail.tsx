@@ -1,9 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Typography, Button, Tabs, Dropdown } from 'antd';
 import { ArrowLeftOutlined, MoreOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
+import { MapContainer, TileLayer, Circle, Marker, useMap } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 
 const { Title, Text } = Typography;
+
+const centerIcon = L.divIcon({
+  className: 'zone-center-marker',
+  html: '<div style="width: 12px; height: 12px; background: #1867FF; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>',
+  iconSize: [12, 12],
+  iconAnchor: [6, 6],
+});
 
 interface ZoneData {
   id: string;
@@ -31,6 +41,17 @@ const mockZone: ZoneData = {
   lat: 20.6736,
   lng: -103.3444,
   radius: 300,
+};
+
+const MapFitBounds: React.FC<{ center: [number, number]; radius: number }> = ({ center, radius }) => {
+  const map = useMap();
+  
+  useEffect(() => {
+    const bounds = L.latLng(center[0], center[1]).toBounds(radius * 2.5);
+    map.fitBounds(bounds);
+  }, [map, center, radius]);
+  
+  return null;
 };
 
 const ZoneDetail: React.FC = () => {
@@ -88,42 +109,59 @@ const ZoneDetail: React.FC = () => {
     </div>
   );
 
-  const renderMapTab = () => (
-    <div style={{ padding: 24, height: 'calc(100vh - 220px)' }}>
-      <div style={{ 
-        width: '100%', 
-        height: '100%', 
-        background: '#e8e8e8', 
-        borderRadius: 8,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        position: 'relative',
-        overflow: 'hidden'
-      }}>
-        <div style={{
-          width: 300,
-          height: 300,
-          borderRadius: '50%',
-          background: 'rgba(24, 103, 255, 0.3)',
-          border: '2px solid #1867FF',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center'
+  const renderMapTab = () => {
+    const center: [number, number] = [zone.lat, zone.lng];
+    
+    return (
+      <div style={{ padding: 24, height: 'calc(100vh - 220px)' }}>
+        <div style={{ 
+          width: '100%', 
+          height: '100%', 
+          borderRadius: 8,
+          overflow: 'hidden',
+          position: 'relative'
         }}>
+          <MapContainer
+            center={center}
+            zoom={15}
+            style={{ height: '100%', width: '100%' }}
+            zoomControl={true}
+          >
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+            <Circle
+              center={center}
+              radius={zone.radius}
+              pathOptions={{
+                color: '#1867FF',
+                fillColor: '#1867FF',
+                fillOpacity: 0.3,
+                weight: 2,
+              }}
+            />
+            <Marker position={center} icon={centerIcon} />
+            <MapFitBounds center={center} radius={zone.radius} />
+          </MapContainer>
           <div style={{
-            width: 12,
-            height: 12,
-            borderRadius: '50%',
-            background: '#1867FF'
-          }} />
+            position: 'absolute',
+            bottom: 16,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            background: 'rgba(255,255,255,0.9)',
+            padding: '6px 12px',
+            borderRadius: 4,
+            zIndex: 1000,
+          }}>
+            <Text style={{ color: '#8c8c8c' }}>
+              Mapa de zona (Radio: {zone.radius}m)
+            </Text>
+          </div>
         </div>
-        <Text style={{ position: 'absolute', bottom: 16, left: '50%', transform: 'translateX(-50%)', color: '#8c8c8c' }}>
-          Mapa de zona (Radio: {zone.radius}m)
-        </Text>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#fff' }}>
