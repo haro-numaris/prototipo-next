@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { PlusOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
-import { DefaultTable, DefaultTableColumn } from '../../components/common/DefaultTable';
-import { CustomPagination } from '../../components/common/CustomPagination';
+import { DefaultTable, DefaultTableColumn, TablePagination } from '../../components/common/DefaultTable';
 
 interface Unit {
   id: string;
@@ -154,21 +153,16 @@ const UnitsList: React.FC = () => {
             onRowClick={(record) => navigate(`/contenido/unidades/${record.id}`)}
             emptyTitle="No hay unidades"
             emptyDescription="No se encontraron unidades."
-            showPagination={false}
           />
         </ModulePanel>
         
-        {mockUnits.length > 0 && (
-          <div style={{ marginTop: 16, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
-            <CustomPagination
-              current={currentPage}
-              pageSize={pageSize}
-              total={mockUnits.length}
-              onChange={(page) => setCurrentPage(page)}
-              itemName="Unidades"
-            />
-          </div>
-        )}
+        <TablePagination
+          current={currentPage}
+          pageSize={pageSize}
+          total={mockUnits.length}
+          onChange={(page: number) => setCurrentPage(page)}
+          itemName="Unidades"
+        />
       </div>
     </div>
   );

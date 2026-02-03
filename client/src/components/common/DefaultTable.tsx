@@ -27,12 +27,14 @@ export interface DefaultTableProps<T> {
   emptyTitle?: string;
   emptyDescription?: string;
   paginationItemName?: string;
-  showPagination?: boolean;
   pageSize?: number;
   scrollY?: string;
   showColumnCustomizer?: boolean;
-  renderPaginationOutside?: boolean;
-  onPaginationRender?: (pagination: React.ReactNode) => void;
+}
+
+export interface DefaultTableWithPaginationProps<T> extends DefaultTableProps<T> {
+  currentPage?: number;
+  onPageChange?: (page: number) => void;
 }
 
 export function DefaultTable<T extends Record<string, any>>({
@@ -43,13 +45,10 @@ export function DefaultTable<T extends Record<string, any>>({
   onRowClick,
   emptyTitle = 'No hay datos',
   emptyDescription = 'No se encontraron registros.',
-  paginationItemName = 'Registros',
-  showPagination = true,
   pageSize = 100,
   scrollY = 'calc(100vh - 280px)',
   showColumnCustomizer = true,
 }: DefaultTableProps<T>) {
-  const [currentPage, setCurrentPage] = useState(1);
   const [columnCustomizerOpen, setColumnCustomizerOpen] = useState(false);
   const [columnConfig, setColumnConfig] = useState<ColumnConfig[]>(
     columns.map(col => ({
@@ -59,8 +58,6 @@ export function DefaultTable<T extends Record<string, any>>({
       pinned: col.fixed === 'left',
     }))
   );
-
-  const paginatedData = data.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const defaultTextRender = (text: string, isLink: boolean = false, linkColor?: string) => (
     <span 
@@ -137,40 +134,51 @@ export function DefaultTable<T extends Record<string, any>>({
   const totalWidth = tableColumns.reduce((sum, col) => sum + (Number(col.width) || 150), 0);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <Spin spinning={loading}>
-        <Table 
-          className="module-table"
-          columns={tableColumns}
-          dataSource={paginatedData}
-          rowKey={rowKey}
-          pagination={false}
-          scroll={{ x: Math.max(totalWidth, 1200), y: scrollY }}
-          locale={{
-            emptyText: (
-              <TableEmptyState 
-                title={emptyTitle}
-                description={emptyDescription}
-              />
-            )
-          }}
-          onRow={onRowClick ? (record) => ({
-            onClick: () => onRowClick(record),
-            style: { cursor: 'pointer' }
-          }) : undefined}
-        />
-      </Spin>
-      {showPagination && data.length > 0 && (
-        <div style={{ marginTop: 16, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
-          <CustomPagination
-            current={currentPage}
-            pageSize={pageSize}
-            total={data.length}
-            onChange={(page) => setCurrentPage(page)}
-            itemName={paginationItemName}
-          />
-        </div>
-      )}
+    <Spin spinning={loading}>
+      <Table 
+        className="module-table"
+        columns={tableColumns}
+        dataSource={data}
+        rowKey={rowKey}
+        pagination={false}
+        scroll={{ x: Math.max(totalWidth, 1200), y: scrollY }}
+        locale={{
+          emptyText: (
+            <TableEmptyState 
+              title={emptyTitle}
+              description={emptyDescription}
+            />
+          )
+        }}
+        onRow={onRowClick ? (record) => ({
+          onClick: () => onRowClick(record),
+          style: { cursor: 'pointer' }
+        }) : undefined}
+      />
+    </Spin>
+  );
+}
+
+export interface TablePaginationProps {
+  current: number;
+  pageSize: number;
+  total: number;
+  onChange: (page: number) => void;
+  itemName: string;
+}
+
+export function TablePagination({ current, pageSize, total, onChange, itemName }: TablePaginationProps) {
+  if (total === 0) return null;
+  
+  return (
+    <div style={{ marginTop: 16, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
+      <CustomPagination
+        current={current}
+        pageSize={pageSize}
+        total={total}
+        onChange={onChange}
+        itemName={itemName}
+      />
     </div>
   );
 }
