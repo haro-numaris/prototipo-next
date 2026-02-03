@@ -19,6 +19,9 @@ import TagsList from '@/pages/content/TagsList';
 import DevicesList from '@/pages/content/DevicesList';
 import DeviceDetail from '@/pages/content/DeviceDetail';
 import DeviceForm from '@/pages/content/DeviceForm';
+import ZonesList from '@/pages/content/ZonesList';
+import ZoneDetail from '@/pages/content/ZoneDetail';
+import ZoneForm from '@/pages/content/ZoneForm';
 import ProfilesList from '@/pages/config/ProfilesList';
 import ProfileDetail from '@/pages/config/ProfileDetail';
 import ProfileFormPage from '@/pages/config/ProfileFormPage';
@@ -146,6 +149,10 @@ function App() {
                <Route path="dispositivos/new" element={<DeviceForm />} />
                <Route path="dispositivos/:id" element={<DeviceDetail />} />
                <Route path="dispositivos/:id/edit" element={<DeviceForm />} />
+               <Route path="zonas" element={<ZonesList />} />
+               <Route path="zonas/nueva" element={<ZoneForm />} />
+               <Route path="zonas/:id" element={<ZoneDetail />} />
+               <Route path="zonas/:id/editar" element={<ZoneForm />} />
             </Route>
 
             {/* Legacy/Config routes */}

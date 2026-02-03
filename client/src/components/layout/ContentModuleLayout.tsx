@@ -19,10 +19,20 @@ const ContentModuleLayout: React.FC = () => {
     { key: '/contenido/dispositivos', label: 'Dispositivos', onClick: () => navigate('/contenido/dispositivos') },
   ];
 
+  const zonesSidebarItems: SidebarEntry[] = [
+    { key: '/contenido/zonas', label: 'Zonas', onClick: () => navigate('/contenido/zonas') },
+    { key: '/contenido/zonas-etiquetas', label: 'Etiquetas', onClick: () => navigate('/contenido/zonas-etiquetas') },
+  ];
+
   const isUnitsSection = location.pathname.includes('/contenido/unidades') || location.pathname.includes('/contenido/etiquetas');
   const isDevicesSection = location.pathname.includes('/contenido/dispositivos');
+  const isZonesSection = location.pathname.includes('/contenido/zonas');
 
-  const listSidebarItems = isDevicesSection ? devicesSidebarItems : unitsSidebarItems;
+  const listSidebarItems = isZonesSection 
+    ? zonesSidebarItems 
+    : isDevicesSection 
+      ? devicesSidebarItems 
+      : unitsSidebarItems;
 
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
@@ -52,8 +62,16 @@ const ContentModuleLayout: React.FC = () => {
                          !['new'].includes(pathParts[2]) &&
                          !location.pathname.endsWith('/edit');
 
+  const isZoneDetail = pathParts.length === 3 && 
+                       pathParts[0] === 'contenido' && 
+                       pathParts[1] === 'zonas' &&
+                       !['nueva'].includes(pathParts[2]) &&
+                       !location.pathname.endsWith('/editar');
+
   const isFullWidthPage = location.pathname.includes('/new') || 
-                          location.pathname.endsWith('/edit');
+                          location.pathname.includes('/nueva') ||
+                          location.pathname.endsWith('/edit') ||
+                          location.pathname.endsWith('/editar');
 
   const deviceDetailSidebarItems: SidebarEntry[] = [
     { key: 'info', label: 'Información general', onClick: () => scrollToSection('section-info') },
@@ -62,11 +80,17 @@ const ContentModuleLayout: React.FC = () => {
     { key: 'attachments', label: 'Archivos adjuntos', onClick: () => scrollToSection('section-attachments') },
   ];
 
-  const currentSidebarItems = isDeviceDetail 
-    ? deviceDetailSidebarItems 
-    : isUnitDetail 
-      ? detailSidebarItems 
-      : listSidebarItems;
+  const zoneDetailSidebarItems: SidebarEntry[] = [
+    { key: 'info', label: 'Información general', onClick: () => scrollToSection('section-info') },
+  ];
+
+  const currentSidebarItems = isZoneDetail
+    ? zoneDetailSidebarItems
+    : isDeviceDetail 
+      ? deviceDetailSidebarItems 
+      : isUnitDetail 
+        ? detailSidebarItems 
+        : listSidebarItems;
   const sidebarTitle = 'Contenido';
 
   const getAllItems = (entries: SidebarEntry[]): SidebarItem[] => {
@@ -80,8 +104,12 @@ const ContentModuleLayout: React.FC = () => {
 
   const allItems = getAllItems(listSidebarItems);
 
-  const defaultKey = isDevicesSection ? '/contenido/dispositivos' : '/contenido/unidades';
-  const activeKey = (isDeviceDetail || isUnitDetail)
+  const defaultKey = isZonesSection 
+    ? '/contenido/zonas' 
+    : isDevicesSection 
+      ? '/contenido/dispositivos' 
+      : '/contenido/unidades';
+  const activeKey = (isDeviceDetail || isUnitDetail || isZoneDetail)
     ? 'info' 
     : (allItems.find(item => 
         location.pathname === item.key || 

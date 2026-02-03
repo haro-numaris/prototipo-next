@@ -40,7 +40,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
     { key: 'monitoring', label: 'Monitoreo' },
     { key: 'units', label: 'Unidades', onClick: () => navigate('/contenido/unidades') },
     { key: 'devices', label: 'Dispositivos', onClick: () => navigate('/contenido/dispositivos') },
-    { key: 'zones', label: 'Zonas' },
+    { key: 'zones', label: 'Zonas', onClick: () => navigate('/contenido/zonas') },
     { key: 'events', label: 'Eventos' },
     { key: 'reports', label: 'Reportes' },
     { key: 'users', label: 'Usuarios', onClick: () => navigate('/usuarios') },

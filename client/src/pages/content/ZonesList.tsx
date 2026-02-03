@@ -1,0 +1,133 @@
+import React, { useState } from 'react';
+import { PlusOutlined, MoreOutlined } from '@ant-design/icons';
+import { useNavigate } from 'react-router-dom';
+import { Dropdown, Button } from 'antd';
+import type { MenuProps } from 'antd';
+import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
+import { DefaultTable, DefaultTableColumn, TablePagination } from '../../components/common/DefaultTable';
+
+interface Zone {
+  id: string;
+  name: string;
+  description: string;
+  createdBy: string;
+  createdAt: string;
+  modifiedBy: string;
+  modifiedAt: string;
+}
+
+const mockZones: Zone[] = [
+  { id: '1', name: 'test', description: '-', createdBy: 'hector.almeida@easytrack.mx', createdAt: '3 Febrero 2026, 09:23', modifiedBy: 'hector.almeida@easytrack.mx', modifiedAt: '3 Febrero 2026, 09:23' },
+  { id: '2', name: 'Valle del rey', description: '-', createdBy: 'jesus.haro@numaris.com', createdAt: '30 Diciembre 2025, 13:26', modifiedBy: 'jesus.haro@numaris.com', modifiedAt: '30 Diciembre 2025, 13:26' },
+  { id: '3', name: 'nueva arriba', description: '-', createdBy: 'mariana.manzo@numaris.com', createdAt: '30 Diciembre 2025, 10:02', modifiedBy: 'mariana.manzo@numaris.com', modifiedAt: '30 Diciembre 2025, 10:02' },
+  { id: '4', name: 'México', description: '-', createdBy: 'mariana.manzo@numaris.com', createdAt: '30 Diciembre 2025, 09:48', modifiedBy: 'mariana.manzo@numaris.com', modifiedAt: '30 Diciembre 2025, 09:49' },
+  { id: '5', name: 'nueva', description: '-', createdBy: 'mariana.manzo@numaris.com', createdAt: '29 Diciembre 2025, 11:55', modifiedBy: 'mariana.manzo@numaris.com', modifiedAt: '29 Diciembre 2025, 11:55' },
+  { id: '6', name: 'Estadio AKRON', description: '-', createdBy: 'mariana.manzo@numaris.com', createdAt: '29 Diciembre 2025, 11:42', modifiedBy: 'mariana.manzo@numaris.com', modifiedAt: '29 Diciembre 2025, 11:42' },
+  { id: '7', name: 'Centro de Guadalajara gra', description: '-', createdBy: 'mariana.manzo@numaris.com', createdAt: '29 Diciembre 2025, 10:09', modifiedBy: 'mariana.manzo@numaris.com', modifiedAt: '30 Diciembre 2025, 09:36' },
+  { id: '8', name: 'Oficinas Numaris GDL', description: '-', createdBy: 'david.barba@numaris.com', createdAt: '16 Diciembre 2025, 12:58', modifiedBy: 'david.barba@numaris.com', modifiedAt: '16 Diciembre 2025, 12:58' },
+  { id: '9', name: 'Expo Guadalajara', description: '-', createdBy: 'luis.bobadilla9@numaris.com', createdAt: '15 Diciembre 2025, 19:22', modifiedBy: 'luis.bobadilla9@numaris.com', modifiedAt: '15 Diciembre 2025, 19:22' },
+];
+
+const ZonesList: React.FC = () => {
+  const navigate = useNavigate();
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 100;
+
+  const rowMenuItems: MenuProps['items'] = [
+    { key: 'edit', label: 'Editar' },
+    { key: 'delete', label: 'Eliminar', danger: true },
+  ];
+
+  const headerMenuItems: MenuProps['items'] = [
+    { key: 'import', label: 'Importar zonas' },
+  ];
+
+  const columns: DefaultTableColumn<Zone>[] = [
+    {
+      key: 'name',
+      title: 'Nombre',
+      dataIndex: 'name',
+      width: 200,
+      isLink: true,
+    },
+    {
+      key: 'description',
+      title: 'Descripción',
+      dataIndex: 'description',
+      width: 180,
+    },
+    {
+      key: 'createdBy',
+      title: 'Creado por',
+      dataIndex: 'createdBy',
+      width: 200,
+    },
+    {
+      key: 'createdAt',
+      title: 'Fecha de creación',
+      dataIndex: 'createdAt',
+      width: 180,
+      sortable: true,
+    },
+    {
+      key: 'modifiedBy',
+      title: 'Modificado por',
+      dataIndex: 'modifiedBy',
+      width: 200,
+    },
+    {
+      key: 'modifiedAt',
+      title: 'Fecha de modificación',
+      dataIndex: 'modifiedAt',
+      width: 180,
+      sortable: true,
+    },
+  ];
+
+  return (
+    <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ padding: '24px 24px 0 24px' }}>
+        <ModulePageHeader 
+          title="Zonas" 
+          primaryAction={{
+            label: 'Crear zona',
+            onClick: () => navigate('/contenido/zonas/nueva'),
+            icon: <PlusOutlined />
+          }}
+          extraAction={
+            <Dropdown menu={{ items: headerMenuItems }} trigger={['click']}>
+              <Button 
+                type="text" 
+                icon={<MoreOutlined style={{ fontSize: 20 }} />}
+                data-testid="button-zones-menu"
+              />
+            </Dropdown>
+          }
+        />
+      </div>
+      
+      <div style={{ padding: '0 24px 24px 24px', flex: 1, display: 'flex', flexDirection: 'column' }}>
+        <ModulePanel padding={0}>
+          <DefaultTable
+            columns={columns}
+            data={mockZones}
+            rowKey="id"
+            onRowClick={(record) => navigate(`/contenido/zonas/${record.id}`)}
+            emptyTitle="No hay zonas"
+            emptyDescription="No se encontraron zonas."
+          />
+        </ModulePanel>
+        
+        <TablePagination
+          current={currentPage}
+          pageSize={pageSize}
+          total={mockZones.length}
+          onChange={(page: number) => setCurrentPage(page)}
+          itemName="Zonas"
+        />
+      </div>
+    </div>
+  );
+};
+
+export default ZonesList;
