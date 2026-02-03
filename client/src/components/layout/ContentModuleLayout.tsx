@@ -11,6 +11,7 @@ const ContentModuleLayout: React.FC = () => {
   const location = useLocation();
 
   const listSidebarItems: SidebarEntry[] = [
+    { key: '/contenido/unidades', label: 'Unidades', onClick: () => navigate('/contenido/unidades') },
     { key: '/contenido/dispositivos', label: 'Dispositivos', onClick: () => navigate('/contenido/dispositivos') },
   ];
 
@@ -44,7 +45,7 @@ const ContentModuleLayout: React.FC = () => {
 
   const isFullWidthPage = location.pathname.includes('/new') || 
                           location.pathname.endsWith('/edit') ||
-                          location.pathname.includes('/unidades') ||
+                          isUnitDetail ||
                           isDeviceDetail;
 
   const deviceDetailSidebarItems: SidebarEntry[] = [
@@ -62,7 +63,7 @@ const ContentModuleLayout: React.FC = () => {
     : (listSidebarItems.find(item => 
         location.pathname === item.key || 
         location.pathname.startsWith(item.key + '/')
-      )?.key || '/contenido/dispositivos');
+      )?.key || '/contenido/unidades');
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
