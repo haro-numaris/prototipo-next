@@ -2,7 +2,7 @@ import React from 'react';
 import { Layout } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import TopNavigation from './TopNavigation';
-import { ModuleSidebar, SidebarEntry } from '../common/ModuleComponents';
+import { ModuleSidebar, SidebarEntry, SidebarGroup, SidebarItem } from '../common/ModuleComponents';
 
 const { Content } = Layout;
 
@@ -11,8 +11,15 @@ const ContentModuleLayout: React.FC = () => {
   const location = useLocation();
 
   const listSidebarItems: SidebarEntry[] = [
-    { key: '/contenido/unidades', label: 'Unidades', onClick: () => navigate('/contenido/unidades') },
-    { key: '/contenido/dispositivos', label: 'Dispositivos', onClick: () => navigate('/contenido/dispositivos') },
+    {
+      key: 'group-activos',
+      label: 'Activos',
+      type: 'group',
+      children: [
+        { key: '/contenido/unidades', label: 'Unidades', onClick: () => navigate('/contenido/unidades') },
+        { key: '/contenido/dispositivos', label: 'Dispositivos', onClick: () => navigate('/contenido/dispositivos') },
+      ]
+    },
   ];
 
   const scrollToSection = (sectionId: string) => {
@@ -58,9 +65,20 @@ const ContentModuleLayout: React.FC = () => {
   const currentSidebarItems = isDeviceDetail ? deviceDetailSidebarItems : listSidebarItems;
   const sidebarTitle = 'Contenido';
 
+  const getAllItems = (entries: SidebarEntry[]): SidebarItem[] => {
+    return entries.reduce((acc: SidebarItem[], entry) => {
+      if (entry.type === 'group') {
+        return [...acc, ...(entry as SidebarGroup).children];
+      }
+      return [...acc, entry as SidebarItem];
+    }, []);
+  };
+
+  const allItems = getAllItems(listSidebarItems);
+
   const activeKey = isDeviceDetail 
     ? 'info' 
-    : (listSidebarItems.find(item => 
+    : (allItems.find(item => 
         location.pathname === item.key || 
         location.pathname.startsWith(item.key + '/')
       )?.key || '/contenido/unidades');
