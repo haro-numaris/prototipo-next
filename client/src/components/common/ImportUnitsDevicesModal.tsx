@@ -72,18 +72,57 @@ const sanitizeCSVField = (value: string): string => {
   return value;
 };
 
+const HEADER_MAPPING: Record<string, string> = {
+  'nombre de unidad': 'unit_name',
+  'nombre de unidad*': 'unit_name',
+  'descripción de unidad': 'unit_description',
+  'descripcion de unidad': 'unit_description',
+  'placas': 'unit_plates',
+  'vin': 'unit_vin',
+  'fabricante': 'device_manufacturer',
+  'fabricante*': 'device_manufacturer',
+  'modelo': 'device_model',
+  'modelo*': 'device_model',
+  'identificador': 'device_imei',
+  'identificador*': 'device_imei',
+  'descripción de dispositivo': 'device_description',
+  'descripcion de dispositivo': 'device_description',
+  'teléfono de dispositivo': 'device_phone',
+  'telefono de dispositivo': 'device_phone',
+  'contraseña de dispositivo': 'device_password',
+  'contrasena de dispositivo': 'device_password',
+  'odómetro de dispositivo (km)': 'device_odometer_km',
+  'odometro de dispositivo (km)': 'device_odometer_km',
+  'unit_name': 'unit_name',
+  'unit_description': 'unit_description',
+  'unit_plates': 'unit_plates',
+  'unit_vin': 'unit_vin',
+  'device_manufacturer': 'device_manufacturer',
+  'device_model': 'device_model',
+  'device_imei': 'device_imei',
+  'device_description': 'device_description',
+  'device_phone': 'device_phone',
+  'device_password': 'device_password',
+  'device_odometer_km': 'device_odometer_km',
+};
+
+const normalizeHeader = (header: string): string => {
+  const normalized = header.trim().toLowerCase();
+  return HEADER_MAPPING[normalized] || normalized;
+};
+
 const parseCSV = (content: string): { headers: string[]; rows: Record<string, string>[] } => {
   const result = Papa.parse(content, {
     header: true,
     skipEmptyLines: true,
-    transformHeader: (header: string) => header.trim().toLowerCase(),
+    transformHeader: (header: string) => normalizeHeader(header),
   });
   
   if (result.errors.length > 0 || !result.data || result.data.length === 0) {
     return { headers: [], rows: [] };
   }
   
-  const headers = result.meta.fields?.map(h => h.toLowerCase()) || [];
+  const headers = result.meta.fields || [];
   const rows = result.data as Record<string, string>[];
   
   return { headers, rows };
@@ -109,41 +148,42 @@ const validateRow = (row: Record<string, string>, rowNumber: number, imeiSet: Se
   };
   
   if (!importRow.unit_name) {
-    errors.push('unit_name es obligatorio');
+    errors.push('Nombre de unidad es obligatorio');
   }
   
   if (!importRow.device_manufacturer) {
-    errors.push('device_manufacturer es obligatorio');
+    errors.push('Fabricante es obligatorio');
+  }
+  
+  if (!importRow.device_model) {
+    errors.push('Modelo es obligatorio');
   }
   
   if (!importRow.device_imei) {
-    errors.push('device_imei es obligatorio');
+    errors.push('Identificador es obligatorio');
   } else if (!/^\d{15}$/.test(importRow.device_imei)) {
-    errors.push('device_imei debe ser exactamente 15 dígitos');
+    errors.push('Identificador debe ser exactamente 15 dígitos');
   } else if (imeiSet.has(importRow.device_imei)) {
-    errors.push('device_imei duplicado en el archivo');
+    errors.push('Identificador duplicado en el archivo');
   } else {
     imeiSet.add(importRow.device_imei);
   }
   
   if (importRow.device_odometer_km && isNaN(Number(importRow.device_odometer_km))) {
-    errors.push('device_odometer_km debe ser un número');
+    errors.push('Odómetro debe ser un número');
   } else if (importRow.device_odometer_km && Number(importRow.device_odometer_km) < 0) {
-    errors.push('device_odometer_km debe ser >= 0');
+    errors.push('Odómetro debe ser >= 0');
   }
   
   const normalizedManufacturer = normalizeText(importRow.device_manufacturer);
   let normalizedModel = 'GENERICO';
   
-  if (!SUPPORTED_MANUFACTURERS[normalizedManufacturer]) {
+  if (importRow.device_manufacturer && !SUPPORTED_MANUFACTURERS[normalizedManufacturer]) {
     errors.push(`Fabricante "${importRow.device_manufacturer}" no soportado. Use: Teltonika, Ruptela, o Suntech`);
-  } else {
+  } else if (importRow.device_manufacturer && importRow.device_model) {
     const rawModel = importRow.device_model.trim();
     
-    if (!rawModel) {
-      normalizedModel = 'GENERICO';
-      warnings.push('Modelo vacío, se usará GENÉRICO');
-    } else if (normalizedManufacturer === 'TELTONIKA') {
+    if (normalizedManufacturer === 'TELTONIKA') {
       const teltonikModel = normalizeTeltonikModel(rawModel);
       if (teltonikModel) {
         normalizedModel = teltonikModel;
@@ -174,9 +214,9 @@ const validateRow = (row: Record<string, string>, rowNumber: number, imeiSet: Se
 
 const generateTemplateCSV = (): string => {
   const headers = [
-    'unit_name', 'unit_description', 'unit_plates', 'unit_vin',
-    'device_manufacturer', 'device_model', 'device_imei', 'device_description',
-    'device_phone', 'device_password', 'device_odometer_km'
+    'Nombre de unidad*', 'Descripción de unidad', 'Placas', 'VIN',
+    'Fabricante*', 'Modelo*', 'Identificador*', 'Descripción de dispositivo',
+    'Teléfono de dispositivo', 'Contraseña de dispositivo', 'Odómetro de dispositivo (KM)'
   ];
   const exampleRow = [
     'Unidad Ejemplo', 'Descripción de la unidad', 'ABC-123', 'VIN12345678901234',
@@ -188,9 +228,9 @@ const generateTemplateCSV = (): string => {
 
 const generateErrorCSV = (results: ValidationResult[]): string => {
   const headers = [
-    'row_number', 'unit_name', 'unit_description', 'unit_plates', 'unit_vin',
-    'device_manufacturer', 'device_model', 'device_imei', 'device_description',
-    'device_phone', 'device_odometer_km', 'error_notes', 'warning_notes'
+    'Fila', 'Nombre de unidad', 'Descripción de unidad', 'Placas', 'VIN',
+    'Fabricante', 'Modelo', 'Identificador', 'Descripción de dispositivo',
+    'Teléfono de dispositivo', 'Odómetro (KM)', 'Errores', 'Advertencias'
   ];
   
   const rows = results.map(r => [
