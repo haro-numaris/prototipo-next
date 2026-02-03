@@ -11,15 +11,8 @@ const ContentModuleLayout: React.FC = () => {
   const location = useLocation();
 
   const listSidebarItems: SidebarEntry[] = [
-    {
-      key: 'group-activos',
-      label: 'Activos',
-      type: 'group',
-      children: [
-        { key: '/contenido/unidades', label: 'Unidades', onClick: () => navigate('/contenido/unidades') },
-        { key: '/contenido/dispositivos', label: 'Dispositivos', onClick: () => navigate('/contenido/dispositivos') },
-      ]
-    },
+    { key: '/contenido/unidades', label: 'Unidades', onClick: () => navigate('/contenido/unidades') },
+    { key: '/contenido/etiquetas', label: 'Etiquetas', onClick: () => navigate('/contenido/etiquetas') },
   ];
 
   const scrollToSection = (sectionId: string) => {
