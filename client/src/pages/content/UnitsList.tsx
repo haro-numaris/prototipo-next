@@ -292,7 +292,7 @@ const UnitsList: React.FC = () => {
               dataSource={paginatedUnits}
               rowKey="id"
               pagination={false}
-              scroll={{ x: 1200, y: 'calc(100vh - 320px)' }}
+              scroll={{ x: 1200, y: 'calc(100vh - 280px)' }}
               locale={{
                 emptyText: (
                   <TableEmptyState 
