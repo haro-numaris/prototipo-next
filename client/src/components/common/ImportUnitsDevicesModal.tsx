@@ -576,7 +576,25 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
         style={{ marginBottom: 24 }}
         type="navigation"
         size="small"
+        className="wizard-steps"
       />
+      <style>{`
+        .wizard-steps .ant-steps-item-finish .ant-steps-item-icon {
+          background-color: #1677ff !important;
+          border-color: #1677ff !important;
+        }
+        .wizard-steps .ant-steps-item-finish .ant-steps-item-icon .ant-steps-icon {
+          color: #fff !important;
+        }
+        .wizard-steps .ant-steps-item-process .ant-steps-item-icon {
+          background-color: #1677ff !important;
+          border-color: #1677ff !important;
+        }
+        .wizard-steps .ant-steps-item-wait .ant-steps-item-icon {
+          background-color: #f5f5f5 !important;
+          border-color: #d9d9d9 !important;
+        }
+      `}</style>
       
       {currentStep === 0 && renderStep0()}
       {currentStep === 1 && renderStep1()}
