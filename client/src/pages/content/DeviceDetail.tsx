@@ -35,13 +35,27 @@ const mockNotes: Note[] = [
   { id: '2', title: 'nueva', content: '', author: 'mariana.manzo@numaris.com', date: '28 Enero 2026', isError: true },
 ];
 
-const mockSystemSensors: SystemSensor[] = [
-  { id: '1', name: 'Odómetro', parameter: 'Total Odometer', description: 'Odómetro del dispositivo en km' },
-  { id: '2', name: 'Ignición', parameter: 'Ignition', description: 'Detección de ignición' },
-  { id: '3', name: 'Botón de pánico', parameter: 'Digital Input 3', description: 'Detección de botón de pánico / SOS' },
+interface SystemSensorConfig {
+  id: string;
+  name: string;
+  parameter: string;
+  parameterValue: string;
+  description: string;
+  hasMultiplierSum: boolean;
+  multiplier?: string;
+  sum?: string;
+  invertValue?: boolean;
+}
+
+const mockSystemSensors: SystemSensorConfig[] = [
+  { id: '1', name: 'Odómetro', parameter: 'Total Odometer', parameterValue: 'total_odometer', description: 'Odómetro del dispositivo en km', hasMultiplierSum: true, multiplier: '0.001', sum: '0' },
+  { id: '2', name: 'Ignición', parameter: 'Ignition', parameterValue: 'ignition', description: 'Detección de ignición', hasMultiplierSum: false, invertValue: false },
+  { id: '3', name: 'Botón de pánico', parameter: 'Digital Input 3', parameterValue: 'digital_input_3', description: 'Detección de botón de pánico / SOS', hasMultiplierSum: false, invertValue: false },
 ];
 
 const mockDeviceParameters = [
+  { value: 'total_odometer', label: 'Total Odometer', unit: 'Sin especificar' },
+  { value: 'ignition', label: 'Ignition', unit: 'Sin especificar' },
   { value: 'digital_input_1', label: 'Digital Input 1', unit: 'Sin especificar' },
   { value: 'digital_input_2', label: 'Digital Input 2', unit: 'Sin especificar' },
   { value: 'digital_input_3', label: 'Digital Input 3', unit: 'Sin especificar' },
@@ -82,6 +96,13 @@ const DeviceDetail: React.FC = () => {
   const [selectedParameter, setSelectedParameter] = useState<string | null>(null);
   const [selectedSensor, setSelectedSensor] = useState<string | null>(null);
   const [invertValue, setInvertValue] = useState(false);
+  
+  const [systemSensorModalOpen, setSystemSensorModalOpen] = useState(false);
+  const [editingSystemSensor, setEditingSystemSensor] = useState<SystemSensorConfig | null>(null);
+  const [systemSensorParam, setSystemSensorParam] = useState<string>('');
+  const [systemSensorMultiplier, setSystemSensorMultiplier] = useState<string>('0.001');
+  const [systemSensorSum, setSystemSensorSum] = useState<string>('0');
+  const [systemSensorInvert, setSystemSensorInvert] = useState(false);
 
   const device = mockDevices.find(d => d.id === id);
 
@@ -126,6 +147,18 @@ const DeviceDetail: React.FC = () => {
     setSelectedSensor(null);
     setInvertValue(false);
     setSensorAssignModalOpen(true);
+  };
+
+  const handleOpenSystemSensorConfig = (sensor: SystemSensorConfig) => {
+    setEditingSystemSensor(sensor);
+    setSystemSensorParam(sensor.parameterValue);
+    if (sensor.hasMultiplierSum) {
+      setSystemSensorMultiplier(sensor.multiplier || '0.001');
+      setSystemSensorSum(sensor.sum || '0');
+    } else {
+      setSystemSensorInvert(sensor.invertValue || false);
+    }
+    setSystemSensorModalOpen(true);
   };
 
   return (
@@ -416,7 +449,9 @@ const DeviceDetail: React.FC = () => {
                             <Button 
                               type="text" 
                               size="small" 
-                              icon={<SettingOutlined style={{ color: '#8c8c8c' }} />} 
+                              icon={<SettingOutlined style={{ color: '#8c8c8c' }} />}
+                              onClick={() => handleOpenSystemSensorConfig(sensor)}
+                              data-testid={`button-config-sensor-${sensor.id}`}
                             />
                           </div>
                         </div>
@@ -609,6 +644,102 @@ const DeviceDetail: React.FC = () => {
               </Checkbox>
             </div>
           )}
+        </div>
+      </Modal>
+
+      <Modal
+        title={editingSystemSensor?.name || 'Configurar Sensor'}
+        open={systemSensorModalOpen}
+        onCancel={() => setSystemSensorModalOpen(false)}
+        footer={
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <Button onClick={() => setSystemSensorModalOpen(false)}>Cancelar</Button>
+            <Button type="primary">Guardar</Button>
+          </div>
+        }
+        width={500}
+      >
+        <div style={{ marginBottom: 24 }}>
+          <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', marginBottom: 24 }}>
+            <div style={{ 
+              width: 64, 
+              height: 64, 
+              background: '#F0F5FF', 
+              borderRadius: 8, 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center',
+              flexShrink: 0
+            }}>
+              <LinkOutlined style={{ fontSize: 24, color: '#1867FF' }} />
+            </div>
+            <Text style={{ color: '#595959' }}>
+              A continuación, selecciona un parámetro disponible de la lista desplegable de tu dispositivo. Asócialo a tu sensor para comenzar a recibir la información necesaria.
+            </Text>
+          </div>
+
+          <div style={{ marginBottom: 24 }}>
+            <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
+              * Parámetro del dispositivo
+            </Text>
+            <Select
+              style={{ width: '100%' }}
+              value={systemSensorParam}
+              onChange={setSystemSensorParam}
+              options={mockDeviceParameters.map(p => ({
+                value: p.value,
+                label: (
+                  <div>
+                    <div>{p.label}</div>
+                    <div style={{ fontSize: 11, color: '#8c8c8c' }}>Unidad: {p.unit}</div>
+                  </div>
+                )
+              }))}
+              data-testid="select-system-param"
+            />
+          </div>
+
+          <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+              <SettingOutlined style={{ color: '#8c8c8c' }} />
+              <Text strong>Modificadores</Text>
+            </div>
+            <Text style={{ color: '#8c8c8c', display: 'block', marginBottom: 16 }}>
+              Utiliza los siguientes modificadores para realizar conversiones al valor del parámetro del dispositivo, de modo que corresponda con la unidad de medida del sensor seleccionado.
+            </Text>
+            
+            {editingSystemSensor?.hasMultiplierSum ? (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                <div>
+                  <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
+                    Multiplicación
+                  </Text>
+                  <Input
+                    value={systemSensorMultiplier}
+                    onChange={(e) => setSystemSensorMultiplier(e.target.value)}
+                    data-testid="input-multiplier"
+                  />
+                </div>
+                <div>
+                  <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
+                    Suma
+                  </Text>
+                  <Input
+                    value={systemSensorSum}
+                    onChange={(e) => setSystemSensorSum(e.target.value)}
+                    data-testid="input-sum"
+                  />
+                </div>
+              </div>
+            ) : (
+              <Checkbox 
+                checked={systemSensorInvert} 
+                onChange={(e) => setSystemSensorInvert(e.target.checked)}
+              >
+                Invertir valor
+              </Checkbox>
+            )}
+          </div>
         </div>
       </Modal>
     </div>
