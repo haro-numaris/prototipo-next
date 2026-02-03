@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   Typography, Button, Tabs, Dropdown, Input, Select, Avatar, Tag, Table, 
-  Modal, Popover, message 
+  Modal, Popover, message, Checkbox, Radio 
 } from 'antd';
 import { 
   ArrowLeftOutlined, EditOutlined, MoreOutlined, ShareAltOutlined, 
@@ -123,6 +123,11 @@ const UnitDetail: React.FC = () => {
   const [shareTab, setShareTab] = useState('create');
   const [shareLinkName, setShareLinkName] = useState('');
   const [shareAdditionalInfo, setShareAdditionalInfo] = useState('');
+  const [movementModalOpen, setMovementModalOpen] = useState(false);
+  const [distanceModalOpen, setDistanceModalOpen] = useState(false);
+  const [movementSpeed, setMovementSpeed] = useState('3');
+  const [stoppedTime, setStoppedTime] = useState('5');
+  const [distanceType, setDistanceType] = useState('linear');
 
   const unit = mockUnits[id || '1'] || mockUnits['1'];
 
@@ -459,7 +464,11 @@ const UnitDetail: React.FC = () => {
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                   <Text style={{ fontWeight: 600 }}>Estado de movimiento</Text>
-                  <SettingOutlined style={{ color: '#8c8c8c' }} />
+                  <SettingOutlined 
+                    style={{ color: '#8c8c8c', cursor: 'pointer' }} 
+                    onClick={() => setMovementModalOpen(true)}
+                    data-testid="button-movement-settings"
+                  />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -476,7 +485,11 @@ const UnitDetail: React.FC = () => {
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                   <Text style={{ fontWeight: 600 }}>Distancia</Text>
-                  <SettingOutlined style={{ color: '#8c8c8c' }} />
+                  <SettingOutlined 
+                    style={{ color: '#8c8c8c', cursor: 'pointer' }} 
+                    onClick={() => setDistanceModalOpen(true)}
+                    data-testid="button-distance-settings"
+                  />
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <Text>Cálculo de distancia</Text>
@@ -676,6 +689,117 @@ const UnitDetail: React.FC = () => {
             No hay enlaces creados
           </div>
         )}
+      </Modal>
+
+      <Modal
+        title="Configuración Avanzada"
+        open={movementModalOpen}
+        onCancel={() => setMovementModalOpen(false)}
+        footer={[
+          <Button key="cancel" onClick={() => setMovementModalOpen(false)}>Cancelar</Button>,
+          <Button key="save" type="primary" onClick={() => { message.success('Configuración guardada'); setMovementModalOpen(false); }}>Guardar</Button>
+        ]}
+      >
+        <Title level={5} style={{ margin: '0 0 8px 0', fontWeight: 600 }}>Estado de movimiento</Title>
+        <Text style={{ display: 'block', marginBottom: 16, color: '#8c8c8c' }}>
+          El estado de movimiento permite identificar si una unidad se encuentra en movimiento o detenida de acuerdo a los parámetros aquí definidos.
+        </Text>
+        
+        <div style={{ marginBottom: 16 }}>
+          <Checkbox defaultChecked style={{ marginBottom: 8 }}>
+            <Text style={{ fontWeight: 500 }}>Unidad de movimiento:</Text>
+          </Checkbox>
+          <div style={{ marginLeft: 24 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+              <Text style={{ color: '#8c8c8c' }}>Velocidad mínima de movimiento</Text>
+              <QuestionCircleOutlined style={{ color: '#8c8c8c', fontSize: 12 }} />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Input 
+                value={movementSpeed}
+                onChange={(e) => setMovementSpeed(e.target.value)}
+                style={{ width: 120 }}
+              />
+              <Text>Km/h</Text>
+            </div>
+          </div>
+        </div>
+        
+        <div>
+          <Checkbox defaultChecked style={{ marginBottom: 8 }}>
+            <Text style={{ fontWeight: 500 }}>Unidad detenida:</Text>
+          </Checkbox>
+          <div style={{ marginLeft: 24 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+              <Text style={{ color: '#8c8c8c' }}>Tiempo mínimo para considerar unidad detenida</Text>
+              <QuestionCircleOutlined style={{ color: '#8c8c8c', fontSize: 12 }} />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Input 
+                value={stoppedTime}
+                onChange={(e) => setStoppedTime(e.target.value)}
+                style={{ width: 120 }}
+              />
+              <Text>min</Text>
+            </div>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
+        title="Configuración de cálculo de distancia"
+        open={distanceModalOpen}
+        onCancel={() => setDistanceModalOpen(false)}
+        footer={[
+          <Button key="cancel" onClick={() => setDistanceModalOpen(false)}>Cancelar</Button>,
+          <Button key="save" type="primary" onClick={() => { message.success('Configuración guardada'); setDistanceModalOpen(false); }}>Guardar</Button>
+        ]}
+      >
+        <Text style={{ display: 'block', marginBottom: 16, color: '#8c8c8c' }}>
+          Selecciona el método para calcular distancias recorridas por la unidad
+        </Text>
+        
+        <Radio.Group value={distanceType} onChange={(e) => setDistanceType(e.target.value)} style={{ width: '100%' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div 
+              style={{ 
+                border: distanceType === 'linear' ? '2px solid #1867FF' : '1px solid #d9d9d9', 
+                borderRadius: 8, 
+                padding: 16,
+                cursor: 'pointer'
+              }}
+              onClick={() => setDistanceType('linear')}
+            >
+              <Radio value="linear" style={{ width: '100%' }}>
+                <div>
+                  <Text style={{ fontWeight: 500, display: 'block' }}>Distancia lineal</Text>
+                  <Text style={{ color: '#8c8c8c', fontSize: 12 }}>
+                    El cálculo se realiza por medio de las coordenadas del GPS
+                  </Text>
+                </div>
+              </Radio>
+            </div>
+            
+            <div 
+              style={{ 
+                border: distanceType === 'relative' ? '2px solid #1867FF' : '1px solid #d9d9d9', 
+                borderRadius: 8, 
+                padding: 16,
+                cursor: 'pointer'
+              }}
+              onClick={() => setDistanceType('relative')}
+            >
+              <Radio value="relative" style={{ width: '100%' }}>
+                <div>
+                  <Text style={{ fontWeight: 500, display: 'block' }}>Distancia relativa</Text>
+                  <Text style={{ color: '#8c8c8c', fontSize: 12 }}>
+                    El cálculo utiliza parámetros de distancia enviados por el dispositivo
+                  </Text>
+                </div>
+              </Radio>
+            </div>
+          </div>
+        </Radio.Group>
       </Modal>
     </div>
   );

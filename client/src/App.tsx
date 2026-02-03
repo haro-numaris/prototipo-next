@@ -14,6 +14,8 @@ import { useUsersStore } from '@/lib/usersStore';
 import Login from '@/pages/Login';
 import UnitsList from '@/pages/content/UnitsList';
 import UnitDetail from '@/pages/content/UnitDetail';
+import UnitForm from '@/pages/content/UnitForm';
+import TagsList from '@/pages/content/TagsList';
 import ProfilesList from '@/pages/config/ProfilesList';
 import ProfileDetail from '@/pages/config/ProfileDetail';
 import ProfileFormPage from '@/pages/config/ProfileFormPage';
@@ -133,7 +135,10 @@ function App() {
             <Route path="/contenido" element={<ContentModuleLayout />}>
                <Route index element={<Navigate to="/contenido/unidades" replace />} />
                <Route path="unidades" element={<UnitsList />} />
+               <Route path="unidades/new" element={<UnitForm />} />
                <Route path="unidades/:id" element={<UnitDetail />} />
+               <Route path="unidades/:id/edit" element={<UnitForm />} />
+               <Route path="etiquetas" element={<TagsList />} />
             </Route>
 
             {/* Legacy/Config routes */}

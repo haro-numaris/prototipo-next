@@ -27,7 +27,11 @@ const ContentModuleLayout: React.FC = () => {
   const isUnitDetail = pathParts.length === 3 && 
                        pathParts[0] === 'contenido' && 
                        pathParts[1] === 'unidades' &&
-                       !['new'].includes(pathParts[2]);
+                       !['new'].includes(pathParts[2]) &&
+                       !location.pathname.endsWith('/edit');
+
+  const isFullWidthPage = location.pathname.includes('/new') || 
+                          location.pathname.endsWith('/edit');
 
   const currentSidebarItems = isUnitDetail ? detailSidebarItems : listSidebarItems;
   const sidebarTitle = 'Contenido';
@@ -44,14 +48,16 @@ const ContentModuleLayout: React.FC = () => {
       <TopNavigation bannerHeight={0} />
       
       <Layout style={{ marginTop: 64 }}>
-        <ModuleSidebar 
-          title={sidebarTitle} 
-          items={currentSidebarItems} 
-          activeKey={activeKey}
-          bannerHeight={0}
-        />
+        {!isFullWidthPage && (
+          <ModuleSidebar 
+            title={sidebarTitle} 
+            items={currentSidebarItems} 
+            activeKey={activeKey}
+            bannerHeight={0}
+          />
+        )}
         
-        <Layout style={{ marginLeft: 250, height: 'calc(100vh - 64px)', overflow: 'hidden' }}>
+        <Layout style={{ marginLeft: isFullWidthPage ? 0 : 250, height: 'calc(100vh - 64px)', overflow: 'hidden' }}>
           <Content
             style={{
               padding: 0,
