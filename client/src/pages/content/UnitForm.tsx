@@ -56,12 +56,37 @@ const UnitForm: React.FC = () => {
   const [devices, setDevices] = useState(mockDevices);
 
   const [createDeviceModalOpen, setCreateDeviceModalOpen] = useState(false);
+  const [confirmCloseModalOpen, setConfirmCloseModalOpen] = useState(false);
   const [newDeviceManufacturer, setNewDeviceManufacturer] = useState<string>('');
   const [newDeviceModel, setNewDeviceModel] = useState<string>('');
   const [newDeviceIdentifier, setNewDeviceIdentifier] = useState('');
   const [newDeviceDescription, setNewDeviceDescription] = useState('');
   const [newDevicePhone, setNewDevicePhone] = useState('');
   const [newDevicePassword, setNewDevicePassword] = useState('');
+
+  const hasDeviceFormChanges = () => {
+    return newDeviceManufacturer || newDeviceModel || newDeviceIdentifier || 
+           newDeviceDescription || newDevicePhone || newDevicePassword;
+  };
+
+  const handleCloseDeviceModal = () => {
+    if (hasDeviceFormChanges()) {
+      setConfirmCloseModalOpen(true);
+    } else {
+      setCreateDeviceModalOpen(false);
+    }
+  };
+
+  const handleConfirmClose = () => {
+    setConfirmCloseModalOpen(false);
+    setCreateDeviceModalOpen(false);
+    setNewDeviceManufacturer('');
+    setNewDeviceModel('');
+    setNewDeviceIdentifier('');
+    setNewDeviceDescription('');
+    setNewDevicePhone('');
+    setNewDevicePassword('');
+  };
 
   const handleSave = () => {
     if (!name.trim()) {
@@ -287,9 +312,9 @@ const UnitForm: React.FC = () => {
       <Modal
         title="Crear Dispositivo"
         open={createDeviceModalOpen}
-        onCancel={() => setCreateDeviceModalOpen(false)}
+        onCancel={handleCloseDeviceModal}
         footer={[
-          <Button key="cancel" onClick={() => setCreateDeviceModalOpen(false)}>
+          <Button key="cancel" onClick={handleCloseDeviceModal}>
             Cancelar
           </Button>,
           <Button key="save" type="primary" onClick={handleCreateDevice}>
@@ -392,6 +417,45 @@ const UnitForm: React.FC = () => {
                 placeholder=""
                 data-testid="input-device-password"
               />
+            </div>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
+        open={confirmCloseModalOpen}
+        onCancel={() => setConfirmCloseModalOpen(false)}
+        closable={true}
+        footer={null}
+        width={400}
+      >
+        <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
+          <div style={{ 
+            width: 40, 
+            height: 40, 
+            borderRadius: '50%', 
+            background: '#FFF7E6', 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'center',
+            flexShrink: 0
+          }}>
+            <span style={{ fontSize: 20, color: '#FA8C16' }}>!</span>
+          </div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 8, color: '#262626' }}>
+              No se han guardado los cambios
+            </div>
+            <div style={{ color: '#595959', fontSize: 14, marginBottom: 24 }}>
+              Perderás los cambios que no han sido guardados. ¿Estás seguro que deseas abandonar esta pantalla?
+            </div>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+              <Button type="primary" onClick={() => setConfirmCloseModalOpen(false)}>
+                Permanecer aquí
+              </Button>
+              <Button onClick={handleConfirmClose}>
+                Sí, abandonar
+              </Button>
             </div>
           </div>
         </div>
