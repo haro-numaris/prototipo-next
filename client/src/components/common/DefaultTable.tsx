@@ -31,6 +31,8 @@ export interface DefaultTableProps<T> {
   pageSize?: number;
   scrollY?: string;
   showColumnCustomizer?: boolean;
+  renderPaginationOutside?: boolean;
+  onPaginationRender?: (pagination: React.ReactNode) => void;
 }
 
 export function DefaultTable<T extends Record<string, any>>({
