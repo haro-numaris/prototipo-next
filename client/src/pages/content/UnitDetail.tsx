@@ -6,8 +6,10 @@ import {
 import { 
   ArrowLeftOutlined, EditOutlined, MoreOutlined, ShareAltOutlined, 
   CopyOutlined, DeleteOutlined, PlusOutlined, PaperClipOutlined,
-  SettingOutlined, LinkOutlined, CarOutlined, InfoCircleOutlined
+  SettingOutlined, LinkOutlined, CarOutlined, InfoCircleOutlined,
+  CalendarOutlined, QuestionCircleOutlined
 } from '@ant-design/icons';
+import { DatePicker } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 import { CustomPagination } from '../../components/common/CustomPagination';
 
@@ -117,6 +119,10 @@ const UnitDetail: React.FC = () => {
   const [newTagColor, setNewTagColor] = useState('#52c41a');
   const [attachModalOpen, setAttachModalOpen] = useState(false);
   const [attachmentPage, setAttachmentPage] = useState(1);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [shareTab, setShareTab] = useState('create');
+  const [shareLinkName, setShareLinkName] = useState('');
+  const [shareAdditionalInfo, setShareAdditionalInfo] = useState('');
 
   const unit = mockUnits[id || '1'] || mockUnits['1'];
 
@@ -141,7 +147,7 @@ const UnitDetail: React.FC = () => {
         }
       });
     } else if (key === 'share') {
-      message.info('Compartir ubicación');
+      setShareModalOpen(true);
     } else if (key === 'duplicate') {
       message.success('Unidad duplicada');
     }
@@ -570,6 +576,106 @@ const UnitDetail: React.FC = () => {
         <Text style={{ color: '#8c8c8c', fontSize: 12 }}>
           Caracteres permitidos: ( ) @ # $ % &
         </Text>
+      </Modal>
+
+      <Modal
+        title="Compartir ubicación"
+        open={shareModalOpen}
+        onCancel={() => setShareModalOpen(false)}
+        width={560}
+        footer={[
+          <Button key="cancel" onClick={() => setShareModalOpen(false)}>Cancelar</Button>,
+          <Button key="create" type="primary" onClick={() => { message.success('Enlace creado'); setShareModalOpen(false); }}>
+            Crear enlace
+          </Button>
+        ]}
+      >
+        <Tabs
+          activeKey={shareTab}
+          onChange={setShareTab}
+          items={[
+            { key: 'create', label: 'Crear enlace' },
+            { key: 'links', label: 'Enlaces' }
+          ]}
+          style={{ marginBottom: 16 }}
+        />
+        
+        {shareTab === 'create' ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div>
+              <Text style={{ display: 'block', marginBottom: 4, color: '#3F3F3F' }}>
+                * Unidad(es) a compartir
+              </Text>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <Input 
+                  value={unit.name}
+                  disabled
+                  style={{ flex: 1, background: '#fafafa' }}
+                />
+                <Button>Editar Unidad(es)</Button>
+              </div>
+            </div>
+            
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
+                  <Text style={{ color: '#3F3F3F' }}>* Nombre del enlace</Text>
+                  <QuestionCircleOutlined style={{ color: '#8c8c8c', fontSize: 12 }} />
+                </div>
+                <Input 
+                  placeholder="Agregar nombre"
+                  value={shareLinkName}
+                  onChange={(e) => setShareLinkName(e.target.value)}
+                />
+              </div>
+              
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
+                  <Text style={{ color: '#3F3F3F' }}>Información adicional</Text>
+                  <QuestionCircleOutlined style={{ color: '#8c8c8c', fontSize: 12 }} />
+                </div>
+                <Input 
+                  placeholder="Agregar información adicional"
+                  value={shareAdditionalInfo}
+                  onChange={(e) => setShareAdditionalInfo(e.target.value)}
+                />
+              </div>
+            </div>
+            
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+              <div>
+                <Text style={{ display: 'block', marginBottom: 4, color: '#3F3F3F' }}>
+                  * Fecha / hora de inicio
+                </Text>
+                <DatePicker 
+                  placeholder="Seleccionar fecha"
+                  style={{ width: '100%' }}
+                  suffixIcon={<CalendarOutlined />}
+                  showTime
+                />
+              </div>
+              
+              <div>
+                <Text style={{ display: 'block', marginBottom: 4, color: '#3F3F3F' }}>
+                  * Fecha / hora de expiración
+                </Text>
+                <DatePicker 
+                  placeholder="Seleccionar fecha"
+                  style={{ width: '100%' }}
+                  suffixIcon={<CalendarOutlined />}
+                  showTime
+                />
+                <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block', marginTop: 4 }}>
+                  La vigencia máxima es de 90 días.
+                </Text>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div style={{ textAlign: 'center', padding: 40, color: '#8c8c8c' }}>
+            No hay enlaces creados
+          </div>
+        )}
       </Modal>
     </div>
   );
