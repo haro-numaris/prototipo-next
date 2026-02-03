@@ -372,76 +372,78 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
 
   const renderStep0 = () => (
     <div>
-      <Alert
-        type="info"
-        showIcon
-        message="Información"
-        description={
-          <div>
-            <p style={{ margin: 0 }}>Marcas soportadas: <strong>Teltonika</strong> (FMC125, FMC130, genérico), <strong>Ruptela</strong> (genérico), <strong>Suntech</strong> (genérico).</p>
-            <p style={{ margin: '8px 0 0 0' }}>Si dejas el modelo vacío se considerará GENÉRICO.</p>
-          </div>
-        }
-        style={{ marginBottom: 24 }}
-      />
-      
-      <Dragger {...uploadProps} style={{ marginBottom: 16 }}>
-        <p className="ant-upload-drag-icon">
-          <InboxOutlined />
-        </p>
-        <p className="ant-upload-text">Haz clic o arrastra un archivo CSV aquí</p>
-        <p className="ant-upload-hint">Solo archivos .csv</p>
-      </Dragger>
-      
-      {file && (
-        <div style={{ 
-          padding: '12px 16px', 
-          background: '#f5f5f5', 
-          borderRadius: 8, 
-          display: 'flex', 
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 16
-        }}>
-          <Text>{file.name}</Text>
-          <Button type="link" danger onClick={() => setFile(null)}>Eliminar</Button>
+      <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, marginBottom: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 4, marginBottom: 12 }}>
+          <Text style={{ color: '#ff4d4f' }}>*</Text>
+          <Text style={{ color: '#595959' }}>Selecciona el archivo CSV a importar</Text>
         </div>
-      )}
+        
+        <Dragger {...uploadProps} style={{ background: '#fff' }}>
+          <p className="ant-upload-drag-icon">
+            <InboxOutlined />
+          </p>
+          <p className="ant-upload-text">Haz clic o arrastra un archivo CSV aquí</p>
+          <p className="ant-upload-hint">Solo archivos .csv</p>
+        </Dragger>
+        
+        {file && (
+          <div style={{ 
+            padding: '12px 16px', 
+            background: '#fff', 
+            borderRadius: 8, 
+            display: 'flex', 
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginTop: 12,
+            border: '1px solid #d9d9d9'
+          }}>
+            <Text>{file.name}</Text>
+            <Button type="link" danger onClick={() => setFile(null)}>Eliminar</Button>
+          </div>
+        )}
+      </div>
       
-      <Button 
-        icon={<DownloadOutlined />} 
-        onClick={handleDownloadTemplate}
-        style={{ marginTop: 8 }}
-      >
-        Descargar plantilla CSV
-      </Button>
+      <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20 }}>
+        <Text style={{ display: 'block', marginBottom: 12, color: '#595959' }}>
+          Marcas soportadas: <strong>Teltonika</strong> (FMC125, FMC130, genérico), <strong>Ruptela</strong> (genérico), <strong>Suntech</strong> (genérico).
+        </Text>
+        <Button 
+          icon={<DownloadOutlined />} 
+          onClick={handleDownloadTemplate}
+        >
+          Descargar plantilla CSV
+        </Button>
+      </div>
     </div>
   );
 
   const renderStep1 = () => (
     <div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, marginBottom: 24 }}>
-        <div style={{ padding: 16, background: '#f5f5f5', borderRadius: 8, textAlign: 'center' }}>
-          <Text style={{ display: 'block', color: '#8c8c8c', fontSize: 12 }}>Total filas</Text>
-          <Title level={3} style={{ margin: 0 }}>{validationResults.length}</Title>
-        </div>
-        <div style={{ padding: 16, background: '#f6ffed', borderRadius: 8, textAlign: 'center' }}>
-          <Text style={{ display: 'block', color: '#52c41a', fontSize: 12 }}>Válidas</Text>
-          <Title level={3} style={{ margin: 0, color: '#52c41a' }}>{validRows.length}</Title>
-        </div>
-        <div style={{ padding: 16, background: '#fffbe6', borderRadius: 8, textAlign: 'center' }}>
-          <Text style={{ display: 'block', color: '#faad14', fontSize: 12 }}>Con warnings</Text>
-          <Title level={3} style={{ margin: 0, color: '#faad14' }}>{warningRows.length}</Title>
-        </div>
-        <div style={{ padding: 16, background: '#fff2f0', borderRadius: 8, textAlign: 'center' }}>
-          <Text style={{ display: 'block', color: '#ff4d4f', fontSize: 12 }}>Con errores</Text>
-          <Title level={3} style={{ margin: 0, color: '#ff4d4f' }}>{invalidRows.length}</Title>
+      <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, marginBottom: 16 }}>
+        <Text style={{ display: 'block', marginBottom: 16, color: '#595959' }}>Resultado de la validación del archivo</Text>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
+          <div style={{ padding: 12, background: '#fff', borderRadius: 8, textAlign: 'center', border: '1px solid #d9d9d9' }}>
+            <Text style={{ display: 'block', color: '#8c8c8c', fontSize: 12 }}>Total filas</Text>
+            <Title level={4} style={{ margin: 0 }}>{validationResults.length}</Title>
+          </div>
+          <div style={{ padding: 12, background: '#f6ffed', borderRadius: 8, textAlign: 'center', border: '1px solid #b7eb8f' }}>
+            <Text style={{ display: 'block', color: '#52c41a', fontSize: 12 }}>Válidas</Text>
+            <Title level={4} style={{ margin: 0, color: '#52c41a' }}>{validRows.length}</Title>
+          </div>
+          <div style={{ padding: 12, background: '#fffbe6', borderRadius: 8, textAlign: 'center', border: '1px solid #ffe58f' }}>
+            <Text style={{ display: 'block', color: '#faad14', fontSize: 12 }}>Con warnings</Text>
+            <Title level={4} style={{ margin: 0, color: '#faad14' }}>{warningRows.length}</Title>
+          </div>
+          <div style={{ padding: 12, background: '#fff2f0', borderRadius: 8, textAlign: 'center', border: '1px solid #ffccc7' }}>
+            <Text style={{ display: 'block', color: '#ff4d4f', fontSize: 12 }}>Con errores</Text>
+            <Title level={4} style={{ margin: 0, color: '#ff4d4f' }}>{invalidRows.length}</Title>
+          </div>
         </div>
       </div>
       
       {invalidRows.length > 0 && (
-        <div style={{ marginBottom: 24 }}>
-          <Title level={5} style={{ color: '#ff4d4f', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, marginBottom: 16 }}>
+          <Title level={5} style={{ color: '#ff4d4f', display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <CloseCircleOutlined /> Errores ({invalidRows.length})
           </Title>
           <Table
@@ -449,19 +451,19 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
             columns={[
               { title: 'Fila', dataIndex: ['row', 'rowNumber'], width: 60 },
               { title: 'Unidad', dataIndex: ['row', 'unit_name'], width: 120 },
-              { title: 'IMEI', dataIndex: ['row', 'device_imei'], width: 150 },
+              { title: 'Identificador', dataIndex: ['row', 'device_imei'], width: 150 },
               { title: 'Errores', dataIndex: 'errors', render: (errors: string[]) => errors.join('; ') },
             ]}
             size="small"
             pagination={false}
-            scroll={{ y: 150 }}
+            scroll={{ y: 120 }}
           />
         </div>
       )}
       
       {warningRows.length > 0 && (
-        <div style={{ marginBottom: 24 }}>
-          <Title level={5} style={{ color: '#faad14', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, marginBottom: 16 }}>
+          <Title level={5} style={{ color: '#faad14', display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <WarningOutlined /> Observaciones ({warningRows.length})
           </Title>
           <Table
@@ -475,7 +477,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
             ]}
             size="small"
             pagination={false}
-            scroll={{ y: 150 }}
+            scroll={{ y: 120 }}
           />
         </div>
       )}
@@ -487,16 +489,16 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
   );
 
   const renderStep2 = () => (
-    <div style={{ textAlign: 'center', padding: '24px 0' }}>
+    <div>
       {isImporting ? (
-        <div>
+        <div style={{ textAlign: 'center', padding: '40px 0' }}>
           <Spin size="large" />
           <Title level={4} style={{ marginTop: 24 }}>Creando unidades y dispositivos...</Title>
         </div>
       ) : (
-        <div>
-          <CheckCircleOutlined style={{ fontSize: 64, color: '#52c41a', marginBottom: 24 }} />
-          <Title level={4}>Confirmación de importación</Title>
+        <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24, textAlign: 'center' }}>
+          <CheckCircleOutlined style={{ fontSize: 48, color: '#52c41a', marginBottom: 16 }} />
+          <Title level={4} style={{ marginBottom: 8 }}>Confirmación de importación</Title>
           <Text style={{ display: 'block', marginBottom: 8 }}>
             Se crearán <strong>{validRows.length} Unidades</strong> y <strong>{validRows.length} Dispositivos</strong>.
           </Text>
@@ -510,53 +512,29 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
     </div>
   );
 
-  const getFooterButtons = () => {
-    switch (currentStep) {
-      case 0:
-        return (
-          <>
-            <Button onClick={handleClose}>Cancelar</Button>
-            <Button 
-              type="primary" 
-              onClick={handleValidate} 
-              disabled={!file}
-              loading={isValidating}
-            >
-              Validar
-            </Button>
-          </>
-        );
-      case 1:
-        return (
-          <>
-            <Button onClick={() => setCurrentStep(0)}>Atrás</Button>
-            <Button onClick={handleClose}>Cancelar</Button>
-            <Button 
-              type="primary" 
-              onClick={() => setCurrentStep(2)} 
-              disabled={validRows.length === 0}
-            >
-              Continuar e importar válidas ({validRows.length})
-            </Button>
-          </>
-        );
-      case 2:
-        return (
-          <>
-            <Button onClick={() => setCurrentStep(1)} disabled={isImporting}>Atrás</Button>
-            <Button onClick={handleClose} disabled={isImporting}>Cancelar</Button>
-            <Button 
-              type="primary" 
-              onClick={handleImport}
-              loading={isImporting}
-            >
-              Crear
-            </Button>
-          </>
-        );
-      default:
-        return null;
+  const canGoBack = currentStep > 0;
+  const canGoNext = (currentStep === 0 && file) || (currentStep === 1 && validRows.length > 0);
+
+  const handleNext = async () => {
+    if (currentStep === 0) {
+      await handleValidate();
+    } else if (currentStep === 1) {
+      setCurrentStep(2);
+    } else if (currentStep === 2) {
+      await handleImport();
     }
+  };
+
+  const handleBack = () => {
+    if (currentStep > 0) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const getNextButtonText = () => {
+    if (currentStep === 0) return 'Siguiente';
+    if (currentStep === 1) return `Siguiente (${validRows.length})`;
+    return 'Crear';
   };
 
   return (
@@ -564,10 +542,27 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       title="Importar Unidades y Dispositivos"
       open={open}
       onCancel={handleClose}
-      width={800}
+      width={700}
       footer={
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-          {getFooterButtons()}
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <div>
+            {canGoBack && (
+              <Button onClick={handleBack} disabled={isImporting || isValidating}>
+                Anterior
+              </Button>
+            )}
+          </div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <Button onClick={handleClose} disabled={isImporting}>Cancelar</Button>
+            <Button 
+              type="primary" 
+              onClick={handleNext}
+              disabled={!canGoNext && currentStep !== 2}
+              loading={isValidating || isImporting}
+            >
+              {getNextButtonText()}
+            </Button>
+          </div>
         </div>
       }
     >
@@ -578,7 +573,9 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
           { title: 'Comprobación' },
           { title: 'Confirmar' },
         ]}
-        style={{ marginBottom: 32 }}
+        style={{ marginBottom: 24 }}
+        type="navigation"
+        size="small"
       />
       
       {currentStep === 0 && renderStep0()}
