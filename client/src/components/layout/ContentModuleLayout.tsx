@@ -10,10 +10,19 @@ const ContentModuleLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const listSidebarItems: SidebarEntry[] = [
+  const unitsSidebarItems: SidebarEntry[] = [
     { key: '/contenido/unidades', label: 'Unidades', onClick: () => navigate('/contenido/unidades') },
     { key: '/contenido/etiquetas', label: 'Etiquetas', onClick: () => navigate('/contenido/etiquetas') },
   ];
+
+  const devicesSidebarItems: SidebarEntry[] = [
+    { key: '/contenido/dispositivos', label: 'Dispositivos', onClick: () => navigate('/contenido/dispositivos') },
+  ];
+
+  const isUnitsSection = location.pathname.includes('/contenido/unidades') || location.pathname.includes('/contenido/etiquetas');
+  const isDevicesSection = location.pathname.includes('/contenido/dispositivos');
+
+  const listSidebarItems = isDevicesSection ? devicesSidebarItems : unitsSidebarItems;
 
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
@@ -69,12 +78,13 @@ const ContentModuleLayout: React.FC = () => {
 
   const allItems = getAllItems(listSidebarItems);
 
+  const defaultKey = isDevicesSection ? '/contenido/dispositivos' : '/contenido/unidades';
   const activeKey = isDeviceDetail 
     ? 'info' 
     : (allItems.find(item => 
         location.pathname === item.key || 
         location.pathname.startsWith(item.key + '/')
-      )?.key || '/contenido/unidades');
+      )?.key || defaultKey);
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
