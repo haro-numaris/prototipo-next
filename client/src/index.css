@@ -254,3 +254,15 @@ a:hover {
   background: #fafafa !important;
   visibility: visible !important;
 }
+
+/* Hide scrollbar but allow scrolling */
+.ant-table-body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.ant-table-body {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
