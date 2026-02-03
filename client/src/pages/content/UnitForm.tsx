@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Typography, Button, Input, Select, Dropdown, message } from 'antd';
-import { CarOutlined, LinkOutlined, DownOutlined, CheckOutlined } from '@ant-design/icons';
+import { Typography, Button, Input, Select, Dropdown, message, Modal, Divider } from 'antd';
+import { CarOutlined, LinkOutlined, DownOutlined, CheckOutlined, PlusOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 
 const { Title, Text } = Typography;
@@ -9,6 +9,35 @@ const { TextArea } = Input;
 const mockUnits: Record<string, any> = {
   '1': { id: '1', name: 'Uniadad de prueba 123', description: '', plates: '', vin: '', assignedDevice: '' },
   '15': { id: '15', name: 'Daniel Sanchez', description: '', plates: '', vin: '', assignedDevice: '863719067340225' },
+};
+
+const mockDevices = [
+  { value: '11111', label: '11111' },
+  { value: '1234567890', label: '1234567890' },
+  { value: '860896051451300', label: '860896051451300' },
+  { value: '860896051514040', label: '860896051514040' },
+  { value: '860896051611473', label: '860896051611473' },
+  { value: '860896052200011', label: '860896052200011' },
+];
+
+const mockManufacturers = [
+  { value: 'queclink', label: 'Queclink' },
+  { value: 'teltonika', label: 'Teltonika' },
+  { value: 'calamp', label: 'CalAmp' },
+];
+
+const mockModels: Record<string, { value: string; label: string }[]> = {
+  queclink: [
+    { value: 'gl300', label: 'GL300' },
+    { value: 'gv500', label: 'GV500' },
+  ],
+  teltonika: [
+    { value: 'fmb120', label: 'FMB120' },
+    { value: 'fmb920', label: 'FMB920' },
+  ],
+  calamp: [
+    { value: 'lmu2630', label: 'LMU-2630' },
+  ],
 };
 
 const UnitForm: React.FC = () => {
@@ -24,6 +53,15 @@ const UnitForm: React.FC = () => {
   const [plates, setPlates] = useState(existingUnit?.plates || '');
   const [vin, setVin] = useState(existingUnit?.vin || '');
   const [assignedDevice, setAssignedDevice] = useState(existingUnit?.assignedDevice || '');
+  const [devices, setDevices] = useState(mockDevices);
+
+  const [createDeviceModalOpen, setCreateDeviceModalOpen] = useState(false);
+  const [newDeviceManufacturer, setNewDeviceManufacturer] = useState<string>('');
+  const [newDeviceModel, setNewDeviceModel] = useState<string>('');
+  const [newDeviceIdentifier, setNewDeviceIdentifier] = useState('');
+  const [newDeviceDescription, setNewDeviceDescription] = useState('');
+  const [newDevicePhone, setNewDevicePhone] = useState('');
+  const [newDevicePassword, setNewDevicePassword] = useState('');
 
   const handleSave = () => {
     if (!name.trim()) {
@@ -36,6 +74,27 @@ const UnitForm: React.FC = () => {
 
   const handleCancel = () => {
     navigate(isEdit ? `/contenido/unidades/${id}` : '/contenido/unidades');
+  };
+
+  const handleCreateDevice = () => {
+    if (!newDeviceManufacturer || !newDeviceModel || !newDeviceIdentifier) {
+      message.error('Los campos marcados con * son requeridos');
+      return;
+    }
+    
+    const newDevice = { value: newDeviceIdentifier, label: newDeviceIdentifier };
+    setDevices([...devices, newDevice]);
+    setAssignedDevice(newDeviceIdentifier);
+    setCreateDeviceModalOpen(false);
+    
+    setNewDeviceManufacturer('');
+    setNewDeviceModel('');
+    setNewDeviceIdentifier('');
+    setNewDeviceDescription('');
+    setNewDevicePhone('');
+    setNewDevicePassword('');
+    
+    message.success('Dispositivo creado');
   };
 
   const templateItems = [
@@ -195,17 +254,148 @@ const UnitForm: React.FC = () => {
                   allowClear
                   suffixIcon={<LinkOutlined style={{ color: '#8c8c8c' }} />}
                   data-testid="select-unit-device"
-                  options={[
-                    { value: '863719067340225', label: '863719067340225' },
-                    { value: '865124070147220', label: '865124070147220' },
-                    { value: '865124070147154', label: '865124070147154' },
-                  ]}
+                  dropdownRender={(menu) => (
+                    <>
+                      {menu}
+                      <Divider style={{ margin: '8px 0' }} />
+                      <div 
+                        style={{ 
+                          padding: '8px 12px', 
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 8,
+                          color: '#1867FF'
+                        }}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => setCreateDeviceModalOpen(true)}
+                        data-testid="button-create-device"
+                      >
+                        <PlusOutlined />
+                        Crear Dispositivo
+                      </div>
+                    </>
+                  )}
+                  options={devices}
                 />
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      <Modal
+        title="Crear Dispositivo"
+        open={createDeviceModalOpen}
+        onCancel={() => setCreateDeviceModalOpen(false)}
+        footer={[
+          <Button key="cancel" onClick={() => setCreateDeviceModalOpen(false)}>
+            Cancelar
+          </Button>,
+          <Button key="save" type="primary" onClick={handleCreateDevice}>
+            Guardar
+          </Button>
+        ]}
+        width={560}
+        destroyOnHidden
+      >
+        <div style={{ paddingTop: 16 }}>
+          <Text strong style={{ display: 'block', marginBottom: 16, color: '#262626' }}>
+            Información general
+          </Text>
+          
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
+            <div>
+              <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
+                * Fabricante
+              </Text>
+              <Select
+                style={{ width: '100%' }}
+                value={newDeviceManufacturer || undefined}
+                onChange={(value) => {
+                  setNewDeviceManufacturer(value);
+                  setNewDeviceModel('');
+                }}
+                placeholder="Seleccionar fabricante"
+                suffixIcon={<LinkOutlined style={{ color: '#8c8c8c' }} />}
+                options={mockManufacturers}
+                data-testid="select-device-manufacturer"
+              />
+            </div>
+            
+            <div>
+              <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
+                * Modelo
+              </Text>
+              <Select
+                style={{ width: '100%' }}
+                value={newDeviceModel || undefined}
+                onChange={setNewDeviceModel}
+                placeholder="Seleccionar modelo"
+                suffixIcon={<LinkOutlined style={{ color: '#8c8c8c' }} />}
+                options={newDeviceManufacturer ? mockModels[newDeviceManufacturer] || [] : []}
+                disabled={!newDeviceManufacturer}
+                data-testid="select-device-model"
+              />
+            </div>
+          </div>
+          
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
+            <div>
+              <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
+                * Identificador
+              </Text>
+              <Input
+                value={newDeviceIdentifier}
+                onChange={(e) => setNewDeviceIdentifier(e.target.value)}
+                placeholder=""
+                data-testid="input-device-identifier"
+              />
+            </div>
+            
+            <div>
+              <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
+                Descripción
+              </Text>
+              <TextArea
+                value={newDeviceDescription}
+                onChange={(e) => setNewDeviceDescription(e.target.value)}
+                rows={3}
+                maxLength={350}
+                showCount
+                placeholder=""
+                data-testid="input-device-description"
+              />
+            </div>
+          </div>
+          
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+            <div>
+              <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
+                Teléfono
+              </Text>
+              <Input
+                value={newDevicePhone}
+                onChange={(e) => setNewDevicePhone(e.target.value)}
+                placeholder=""
+                data-testid="input-device-phone"
+              />
+            </div>
+            
+            <div>
+              <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
+                Contraseña
+              </Text>
+              <Input
+                value={newDevicePassword}
+                onChange={(e) => setNewDevicePassword(e.target.value)}
+                placeholder=""
+                data-testid="input-device-password"
+              />
+            </div>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };
