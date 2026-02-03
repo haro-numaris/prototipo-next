@@ -519,8 +519,6 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
     if (currentStep === 0) {
       await handleValidate();
     } else if (currentStep === 1) {
-      setCurrentStep(2);
-    } else if (currentStep === 2) {
       await handleImport();
     }
   };
@@ -533,13 +531,17 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
 
   const getNextButtonText = () => {
     if (currentStep === 0) return 'Siguiente';
-    if (currentStep === 1) return `Siguiente (${validRows.length})`;
-    return 'Crear';
+    return `Crear (${validRows.length})`;
   };
+
+  const stepperSteps = [
+    { num: 1, title: 'Seleccionar tipo' },
+    { num: 2, title: 'Configurar' },
+  ];
 
   return (
     <Modal
-      title="Importar Unidades y Dispositivos"
+      title={null}
       open={open}
       onCancel={handleClose}
       width={700}
@@ -557,7 +559,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
             <Button 
               type="primary" 
               onClick={handleNext}
-              disabled={!canGoNext && currentStep !== 2}
+              disabled={!canGoNext && currentStep !== 1}
               loading={isValidating || isImporting}
             >
               {getNextButtonText()}
@@ -566,65 +568,77 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
         </div>
       }
     >
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 0, marginBottom: 24 }}>
-        {[
-          { num: 1, title: 'Cargar CSV' },
-          { num: 2, title: 'Comprobación' },
-          { num: 3, title: 'Confirmar' },
-        ].map((step, index) => (
-          <React.Fragment key={step.num}>
-            <div style={{ 
-              display: 'flex', 
-              flexDirection: 'column', 
-              alignItems: 'center',
-              minWidth: 140,
-              position: 'relative',
-              paddingBottom: 8
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div style={{ margin: '-20px -24px 0 -24px' }}>
+        <div style={{ padding: '16px 24px' }}>
+          <Title level={4} style={{ margin: 0 }}>Importar Unidades y Dispositivos</Title>
+        </div>
+        <div style={{ height: 1, background: '#f0f0f0', width: '100%' }} />
+      </div>
+      
+      <div style={{ 
+        display: 'flex', 
+        justifyContent: 'center', 
+        alignItems: 'flex-start', 
+        padding: '24px 0',
+        position: 'relative'
+      }}>
+        {stepperSteps.map((step, index) => {
+          const isCompleted = currentStep > index;
+          const isActive = currentStep === index;
+          const stepIndex = currentStep > 1 ? 1 : currentStep;
+          
+          return (
+            <React.Fragment key={step.num}>
+              <div style={{ 
+                display: 'flex', 
+                flexDirection: 'column', 
+                alignItems: 'center',
+                minWidth: 180,
+                position: 'relative',
+                zIndex: 2
+              }}>
                 <div style={{
-                  width: 24,
-                  height: 24,
+                  width: 32,
+                  height: 32,
                   borderRadius: '50%',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: 12,
+                  fontSize: 14,
                   fontWeight: 500,
-                  background: currentStep === index ? '#1677ff' : currentStep > index ? '#1677ff' : '#fff',
-                  color: currentStep >= index ? '#fff' : '#8c8c8c',
-                  border: currentStep >= index ? '2px solid #1677ff' : '2px solid #d9d9d9'
+                  background: isActive ? '#1677ff' : '#fff',
+                  color: isActive ? '#fff' : isCompleted ? '#1677ff' : '#8c8c8c',
+                  border: isCompleted ? '2px solid #1677ff' : isActive ? 'none' : '2px solid #d9d9d9',
+                  marginBottom: 8
                 }}>
-                  {currentStep > index ? '✓' : step.num}
+                  {isCompleted ? <CheckCircleOutlined style={{ fontSize: 18, color: '#1677ff' }} /> : step.num}
                 </div>
                 <Text style={{ 
-                  color: currentStep === index ? '#1677ff' : currentStep > index ? '#1677ff' : '#8c8c8c',
-                  fontWeight: currentStep === index ? 500 : 400
+                  color: isActive || isCompleted ? '#1677ff' : '#8c8c8c',
+                  fontWeight: isActive ? 500 : 400,
+                  fontSize: 14
                 }}>
                   {step.title}
                 </Text>
               </div>
-              {currentStep === index && (
-                <div style={{
-                  position: 'absolute',
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  height: 2,
-                  background: '#1677ff'
+              {index < stepperSteps.length - 1 && (
+                <div style={{ 
+                  flex: 1, 
+                  height: 3, 
+                  background: stepIndex > index ? '#1677ff' : '#e8e8e8',
+                  marginTop: 14,
+                  minWidth: 100,
+                  maxWidth: 200,
+                  zIndex: 1
                 }} />
               )}
-            </div>
-            {index < 2 && (
-              <Text style={{ color: '#d9d9d9', fontSize: 12, margin: '0 8px' }}>{'>'}</Text>
-            )}
-          </React.Fragment>
-        ))}
+            </React.Fragment>
+          );
+        })}
       </div>
       
       {currentStep === 0 && renderStep0()}
       {currentStep === 1 && renderStep1()}
-      {currentStep === 2 && renderStep2()}
     </Modal>
   );
 };
