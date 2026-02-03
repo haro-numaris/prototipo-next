@@ -44,7 +44,8 @@ const ContentModuleLayout: React.FC = () => {
 
   const isFullWidthPage = location.pathname.includes('/new') || 
                           location.pathname.endsWith('/edit') ||
-                          location.pathname.includes('/unidades');
+                          location.pathname.includes('/unidades') ||
+                          isDeviceDetail;
 
   const deviceDetailSidebarItems: SidebarEntry[] = [
     { key: 'info', label: 'Información general', onClick: () => scrollToSection('section-info') },
