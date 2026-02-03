@@ -219,18 +219,7 @@ const UnitForm: React.FC = () => {
                   defaultValue="car"
                   data-testid="select-unit-icon"
                   options={[
-                    { value: 'car', label: <span style={{ fontSize: 18 }}>🚗</span> },
-                    { value: 'pickup', label: <span style={{ fontSize: 18 }}>🛻</span> },
-                    { value: 'van', label: <span style={{ fontSize: 18 }}>🚐</span> },
-                    { value: 'truck', label: <span style={{ fontSize: 18 }}>🚚</span> },
-                    { value: 'bus', label: <span style={{ fontSize: 18 }}>🚌</span> },
-                    { value: 'motorcycle', label: <span style={{ fontSize: 18 }}>🏍️</span> },
-                    { value: 'tractor', label: <span style={{ fontSize: 18 }}>🚜</span> },
-                    { value: 'excavator', label: <span style={{ fontSize: 18 }}>🏗️</span> },
-                    { value: 'trailer', label: <span style={{ fontSize: 18 }}>🚛</span> },
-                    { value: 'ambulance', label: <span style={{ fontSize: 18 }}>🚑</span> },
-                    { value: 'police', label: <span style={{ fontSize: 18 }}>🚓</span> },
-                    { value: 'taxi', label: <span style={{ fontSize: 18 }}>🚕</span> },
+                    { value: 'car', label: <span><CarOutlined style={{ marginRight: 8 }} /></span> }
                   ]}
                 />
               </div>
