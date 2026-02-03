@@ -19,27 +19,28 @@ interface Unit {
   createdBy: string;
   createdAt: string;
   modifiedBy: string;
+  modifiedAt: string;
 }
 
 const mockUnits: Unit[] = [
-  { id: '1', name: 'Unidad de prueba 123', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'jesus.haro@numaris.com', createdAt: '16 Diciembre 2025, 12:34', modifiedBy: 'jesus.haro@numaris.com' },
-  { id: '2', name: 'prueba', description: 'ads', type: 'Vehículo', assignedDevice: '-', createdBy: 'jesus.haro@numaris.com', createdAt: '7 Noviembre 2025, 13:49', modifiedBy: 'jesus.haro@numaris.com' },
-  { id: '3', name: 'test1234567', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '31 Octubre 2025, 15:43', modifiedBy: 'nicolas.rodriguez@numaris.com' },
-  { id: '4', name: 'test4321', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '31 Octubre 2025, 15:43', modifiedBy: 'nicolas.rodriguez@numaris.com' },
-  { id: '5', name: 'test 123456', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '31 Octubre 2025, 15:40', modifiedBy: 'nicolas.rodriguez@numaris.com' },
-  { id: '6', name: 'test 12345', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '31 Octubre 2025, 15:39', modifiedBy: 'nicolas.rodriguez@numaris.com' },
-  { id: '7', name: 'test 1234', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '31 Octubre 2025, 15:39', modifiedBy: 'nicolas.rodriguez@numaris.com' },
-  { id: '8', name: 'Unidad de prueba X', description: 'Esta es una unidad de prueba', type: 'Vehículo', assignedDevice: 'Nueva unidad de prueba', createdBy: 'jesus.haro@numaris.com', createdAt: '24 Octubre 2025, 15:59', modifiedBy: 'nicolas.rodriguez@numaris.com' },
-  { id: '9', name: 'test', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '16 Octubre 2025, 10:14', modifiedBy: 'nicolas.rodriguez@numaris.com' },
-  { id: '10', name: 'TestOct9', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'hector.almeida@easytrack.mx', createdAt: '9 Octubre 2025, 13:08', modifiedBy: 'hector.almeida@easytrack.mx' },
-  { id: '11', name: 'test1234567889', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '9 Octubre 2025, 11:44', modifiedBy: 'nicolas.rodriguez@numaris.com' },
-  { id: '12', name: 'test', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '9 Octubre 2025, 11:42', modifiedBy: 'nicolas.rodriguez@numaris.com' },
-  { id: '13', name: 'teeest', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '9 Octubre 2025, 11:40', modifiedBy: 'nicolas.rodriguez@numaris.com' },
-  { id: '14', name: 'test 1234556', description: '-', type: 'Vehículo', assignedDevice: 'prueba', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '9 Octubre 2025, 11:38', modifiedBy: 'nicolas.rodriguez@numaris.com' },
-  { id: '15', name: 'Daniel Sanchez', description: '-', type: 'Vehículo', assignedDevice: '863719067340225', createdBy: 'david.barba@numaris.com', createdAt: '29 Septiembre 2025, 13:32', modifiedBy: 'david.barba@numaris.com' },
-  { id: '16', name: 'TCV-dorito-1306', description: '-', type: 'Vehículo', assignedDevice: '865124070147220', createdBy: 'alberto.barba@easytrack.mx', createdAt: '22 Septiembre 2025, 18:20', modifiedBy: 'alberto.barba@easytrack.mx' },
-  { id: '17', name: 'TCV-dorito-1305', description: '-', type: 'Vehículo', assignedDevice: '865124070147154', createdBy: 'alberto.barba@easytrack.mx', createdAt: '22 Septiembre 2025, 18:20', modifiedBy: 'alberto.barba@easytrack.mx' },
-  { id: '18', name: 'TCV-dorito-1304', description: '-', type: 'Vehículo', assignedDevice: '863719069593706', createdBy: 'alberto.barba@easytrack.mx', createdAt: '22 Septiembre 2025, 18:20', modifiedBy: 'alberto.barba@easytrack.mx' },
+  { id: '1', name: 'Unidad de prueba 123', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'jesus.haro@numaris.com', createdAt: '16 Diciembre 2025, 12:34', modifiedBy: 'jesus.haro@numaris.com', modifiedAt: '16 Diciembre 2025, 12:34' },
+  { id: '2', name: 'prueba', description: 'ads', type: 'Vehículo', assignedDevice: '-', createdBy: 'jesus.haro@numaris.com', createdAt: '7 Noviembre 2025, 13:49', modifiedBy: 'jesus.haro@numaris.com', modifiedAt: '7 Noviembre 2025, 13:49' },
+  { id: '3', name: 'test1234567', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '31 Octubre 2025, 15:43', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '31 Octubre 2025, 15:43' },
+  { id: '4', name: 'test4321', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '31 Octubre 2025, 15:43', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '31 Octubre 2025, 15:43' },
+  { id: '5', name: 'test 123456', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '31 Octubre 2025, 15:40', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '31 Octubre 2025, 15:40' },
+  { id: '6', name: 'test 12345', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '31 Octubre 2025, 15:39', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '31 Octubre 2025, 15:39' },
+  { id: '7', name: 'test 1234', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '31 Octubre 2025, 15:39', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '31 Octubre 2025, 15:39' },
+  { id: '8', name: 'Unidad de prueba X', description: 'Esta es una unidad de prueba', type: 'Vehículo', assignedDevice: 'Nueva unidad de prueba', createdBy: 'jesus.haro@numaris.com', createdAt: '24 Octubre 2025, 15:59', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '24 Octubre 2025, 15:59' },
+  { id: '9', name: 'test', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '16 Octubre 2025, 10:14', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '16 Octubre 2025, 10:14' },
+  { id: '10', name: 'TestOct9', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'hector.almeida@easytrack.mx', createdAt: '9 Octubre 2025, 13:08', modifiedBy: 'hector.almeida@easytrack.mx', modifiedAt: '9 Octubre 2025, 13:08' },
+  { id: '11', name: 'test1234567889', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '9 Octubre 2025, 11:44', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '9 Octubre 2025, 11:44' },
+  { id: '12', name: 'test', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '9 Octubre 2025, 11:42', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '9 Octubre 2025, 11:42' },
+  { id: '13', name: 'teeest', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '9 Octubre 2025, 11:40', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '9 Octubre 2025, 11:40' },
+  { id: '14', name: 'test 1234556', description: '-', type: 'Vehículo', assignedDevice: 'prueba', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '9 Octubre 2025, 11:38', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '9 Octubre 2025, 11:38' },
+  { id: '15', name: 'Daniel Sanchez', description: '-', type: 'Vehículo', assignedDevice: '863719067340225', createdBy: 'david.barba@numaris.com', createdAt: '29 Septiembre 2025, 13:32', modifiedBy: 'david.barba@numaris.com', modifiedAt: '3 Octubre 2025, 12:56' },
+  { id: '16', name: 'TCV-dorito-1306', description: '-', type: 'Vehículo', assignedDevice: '865124070147220', createdBy: 'alberto.barba@easytrack.mx', createdAt: '22 Septiembre 2025, 18:20', modifiedBy: 'alberto.barba@easytrack.mx', modifiedAt: '22 Septiembre 2025, 18:20' },
+  { id: '17', name: 'TCV-dorito-1305', description: '-', type: 'Vehículo', assignedDevice: '865124070147154', createdBy: 'alberto.barba@easytrack.mx', createdAt: '22 Septiembre 2025, 18:20', modifiedBy: 'alberto.barba@easytrack.mx', modifiedAt: '22 Septiembre 2025, 18:20' },
+  { id: '18', name: 'TCV-dorito-1304', description: '-', type: 'Vehículo', assignedDevice: '863719069593706', createdBy: 'alberto.barba@easytrack.mx', createdAt: '22 Septiembre 2025, 18:20', modifiedBy: 'alberto.barba@easytrack.mx', modifiedAt: '22 Septiembre 2025, 18:20' },
 ];
 
 const UnitsList: React.FC = () => {
@@ -55,6 +56,7 @@ const UnitsList: React.FC = () => {
     { key: 'createdBy', title: 'Creado por', visible: true },
     { key: 'createdAt', title: 'Fecha de creación', visible: true },
     { key: 'modifiedBy', title: 'Modificado por', visible: true },
+    { key: 'modifiedAt', title: 'Fecha de modificación', visible: true },
   ]);
 
   const isLoading = false;
@@ -121,9 +123,19 @@ const UnitsList: React.FC = () => {
       title: 'Dispositivo asignado',
       dataIndex: 'assignedDevice',
       key: 'assignedDevice',
-      width: '14%',
+      width: 180,
+      ellipsis: true,
       render: (text: string) => (
-        <span style={{ color: text !== '-' ? '#1867FF' : '#3F3F3F' }}>
+        <span 
+          style={{ 
+            color: text !== '-' ? '#1867FF' : '#3F3F3F',
+            display: 'block',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+          title={text}
+        >
           {text}
         </span>
       ),
@@ -132,23 +144,87 @@ const UnitsList: React.FC = () => {
       title: 'Creado por',
       dataIndex: 'createdBy',
       key: 'createdBy',
-      width: '16%',
-      render: (text: string) => <span style={{ color: '#3F3F3F' }}>{text}</span>,
+      width: 200,
+      ellipsis: true,
+      render: (text: string) => (
+        <span 
+          style={{ 
+            color: '#3F3F3F',
+            display: 'block',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+          title={text}
+        >
+          {text}
+        </span>
+      ),
     },
     {
       title: 'Fecha de creación',
       dataIndex: 'createdAt',
       key: 'createdAt',
-      width: '14%',
+      width: 180,
+      ellipsis: true,
       sorter: (a: Unit, b: Unit) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-      render: (text: string) => <span style={{ color: '#3F3F3F' }}>{text}</span>,
+      render: (text: string) => (
+        <span 
+          style={{ 
+            color: '#3F3F3F',
+            display: 'block',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+          title={text}
+        >
+          {text}
+        </span>
+      ),
     },
     {
       title: 'Modificado por',
       dataIndex: 'modifiedBy',
       key: 'modifiedBy',
-      width: '14%',
-      render: (text: string) => <span style={{ color: '#3F3F3F' }}>{text}</span>,
+      width: 200,
+      ellipsis: true,
+      render: (text: string) => (
+        <span 
+          style={{ 
+            color: '#3F3F3F',
+            display: 'block',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+          title={text}
+        >
+          {text}
+        </span>
+      ),
+    },
+    {
+      title: 'Fecha de modificación',
+      dataIndex: 'modifiedAt',
+      key: 'modifiedAt',
+      width: 180,
+      ellipsis: true,
+      sorter: (a: Unit, b: Unit) => new Date(a.modifiedAt).getTime() - new Date(b.modifiedAt).getTime(),
+      render: (text: string) => (
+        <span 
+          style={{ 
+            color: '#3F3F3F',
+            display: 'block',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+          title={text}
+        >
+          {text}
+        </span>
+      ),
     },
     {
       title: (
