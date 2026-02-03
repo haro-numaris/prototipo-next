@@ -437,21 +437,21 @@ const DeviceDetail: React.FC = () => {
                     Los sensores de sistema se utilizan en diferentes secciones de la plataforma y están configurados de forma automática. Si deseas cambiar el parámetro del dispositivo del cual se toma dicho valor, da clic en el ícono de configuración.
                   </Text>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
-                    {mockSystemSensors.map(sensor => (
+                  <div style={{ display: 'flex', border: '1px solid #f0f0f0', borderRadius: 8, background: '#fafafa' }}>
+                    {mockSystemSensors.map((sensor, index) => (
                       <div 
                         key={sensor.id}
                         style={{ 
-                          border: '1px solid #f0f0f0', 
-                          borderRadius: 8, 
-                          padding: 16,
+                          flex: 1,
+                          padding: '12px 16px',
+                          borderRight: index < mockSystemSensors.length - 1 ? '1px solid #f0f0f0' : 'none',
                           background: '#fff'
                         }}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                          <Text strong>{sensor.name}</Text>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <Text style={{ color: '#1867FF', fontSize: 12 }}>{sensor.parameter}</Text>
+                          <Text strong style={{ fontSize: 14 }}>{sensor.name}</Text>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                            <Text style={{ color: '#1867FF', fontSize: 13 }}>{sensor.parameter}</Text>
                             <Button 
                               type="text" 
                               size="small" 
