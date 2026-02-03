@@ -291,7 +291,7 @@ const UnitDetail: React.FC = () => {
       <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
         {activeTab === 'general' ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
+            <div id="section-info" style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
                 <LinkOutlined style={{ color: '#8c8c8c' }} />
                 <Title level={5} style={{ margin: 0, fontWeight: 600 }}>Información general</Title>
@@ -339,7 +339,7 @@ const UnitDetail: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: '16px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div id="section-odometer" style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: '16px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <Text style={{ fontWeight: 600 }}>Odómetro</Text>
                 <Text style={{ color: unit.odometer ? '#3F3F3F' : '#8c8c8c' }}>
@@ -359,7 +359,7 @@ const UnitDetail: React.FC = () => {
               </Popover>
             </div>
 
-            <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
+            <div id="section-notes" style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                 <Title level={5} style={{ margin: 0, fontWeight: 600 }}>Notas</Title>
                 <Select defaultValue="recent" style={{ width: 180 }} size="small">
@@ -393,7 +393,7 @@ const UnitDetail: React.FC = () => {
               ) : null}
             </div>
 
-            <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
+            <div id="section-tags" style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                 <Title level={5} style={{ margin: 0, fontWeight: 600 }}>Etiquetas</Title>
                 <Button 
@@ -419,7 +419,7 @@ const UnitDetail: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
+            <div id="section-attachments" style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                 <Title level={5} style={{ margin: 0, fontWeight: 600 }}>Archivos adjuntos</Title>
                 <Button 

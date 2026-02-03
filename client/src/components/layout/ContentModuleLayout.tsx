@@ -15,12 +15,19 @@ const ContentModuleLayout: React.FC = () => {
     { key: '/contenido/etiquetas', label: 'Etiquetas', onClick: () => navigate('/contenido/etiquetas') },
   ];
 
+  const scrollToSection = (sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   const detailSidebarItems: SidebarEntry[] = [
-    { key: 'info', label: 'Información general', onClick: () => {} },
-    { key: 'odometer', label: 'Odómetro', onClick: () => {} },
-    { key: 'notes', label: 'Notas', onClick: () => {} },
-    { key: 'tags', label: 'Etiquetas', onClick: () => {} },
-    { key: 'attachments', label: 'Archivos adjuntos', onClick: () => {} },
+    { key: 'info', label: 'Información general', onClick: () => scrollToSection('section-info') },
+    { key: 'odometer', label: 'Odómetro', onClick: () => scrollToSection('section-odometer') },
+    { key: 'notes', label: 'Notas', onClick: () => scrollToSection('section-notes') },
+    { key: 'tags', label: 'Etiquetas', onClick: () => scrollToSection('section-tags') },
+    { key: 'attachments', label: 'Archivos adjuntos', onClick: () => scrollToSection('section-attachments') },
   ];
 
   const pathParts = location.pathname.split('/').filter(Boolean);
