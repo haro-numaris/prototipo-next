@@ -66,7 +66,7 @@ const UnitsList: React.FC = () => {
       title: 'Nombre',
       dataIndex: 'name',
       key: 'name',
-      width: '14%',
+      width: '20%',
       sorter: (a: Unit, b: Unit) => a.name.localeCompare(b.name),
       render: (name: string, record: Unit) => (
         <a 
