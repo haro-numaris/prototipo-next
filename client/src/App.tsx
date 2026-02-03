@@ -6,11 +6,13 @@ import esES from 'antd/locale/es_ES';
 import MainLayout from '@/components/layout/MainLayout';
 import HeaderOnlyLayout from '@/components/layout/HeaderOnlyLayout';
 import UsersModuleLayout from '@/components/layout/UsersModuleLayout';
+import ContentModuleLayout from '@/components/layout/ContentModuleLayout';
 import { useProfileStore } from '@/lib/profileStore';
 import { useScopesStore } from '@/lib/scopesStore';
 import { useUsersStore } from '@/lib/usersStore';
 
 import Login from '@/pages/Login';
+import UnitsList from '@/pages/content/UnitsList';
 import ProfilesList from '@/pages/config/ProfilesList';
 import ProfileDetail from '@/pages/config/ProfileDetail';
 import ProfileFormPage from '@/pages/config/ProfileFormPage';
@@ -124,6 +126,12 @@ function App() {
                
                {/* Organization Settings */}
                <Route path="organizacion" element={<OrganizationSettings />} />
+            </Route>
+
+            {/* Content Module Layout */}
+            <Route path="/contenido" element={<ContentModuleLayout />}>
+               <Route index element={<Navigate to="/contenido/unidades" replace />} />
+               <Route path="unidades" element={<UnitsList />} />
             </Route>
 
             {/* Legacy/Config routes */}
