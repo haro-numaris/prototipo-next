@@ -38,7 +38,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
   // Top Menu Items (Text only, no icons as per image)
   const allTopMenuItems = [
     { key: 'monitoring', label: 'Monitoreo' },
-    { key: 'units', label: 'Unidades' },
+    { key: 'units', label: 'Unidades', onClick: () => navigate('/contenido/unidades') },
     { key: 'devices', label: 'Dispositivos' },
     { key: 'zones', label: 'Zonas' },
     { key: 'events', label: 'Eventos' },
@@ -65,6 +65,8 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
   // Don't select any menu item when in /usuarios or /config - show settings icon as active instead
   if (currentPath.includes('/usuarios') || currentPath.includes('/config')) {
     selectedTopKey = ''; // Keep empty so settings icon is highlighted instead
+  } else if (currentPath.includes('/contenido')) {
+    selectedTopKey = 'units';
   } else if (currentPath.includes('/reportes')) {
     selectedTopKey = 'reports';
   }
