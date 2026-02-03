@@ -39,7 +39,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
   const allTopMenuItems = [
     { key: 'monitoring', label: 'Monitoreo' },
     { key: 'units', label: 'Unidades', onClick: () => navigate('/contenido/unidades') },
-    { key: 'devices', label: 'Dispositivos' },
+    { key: 'devices', label: 'Dispositivos', onClick: () => navigate('/contenido/dispositivos') },
     { key: 'zones', label: 'Zonas' },
     { key: 'events', label: 'Eventos' },
     { key: 'reports', label: 'Reportes' },

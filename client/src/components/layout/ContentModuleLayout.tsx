@@ -11,8 +11,7 @@ const ContentModuleLayout: React.FC = () => {
   const location = useLocation();
 
   const listSidebarItems: SidebarEntry[] = [
-    { key: '/contenido/unidades', label: 'Unidades', onClick: () => navigate('/contenido/unidades') },
-    { key: '/contenido/etiquetas', label: 'Etiquetas', onClick: () => navigate('/contenido/etiquetas') },
+    { key: '/contenido/dispositivos', label: 'Dispositivos', onClick: () => navigate('/contenido/dispositivos') },
   ];
 
   const scrollToSection = (sectionId: string) => {
@@ -37,18 +36,32 @@ const ContentModuleLayout: React.FC = () => {
                        !['new'].includes(pathParts[2]) &&
                        !location.pathname.endsWith('/edit');
 
-  const isFullWidthPage = location.pathname.includes('/new') || 
-                          location.pathname.endsWith('/edit');
+  const isDeviceDetail = pathParts.length === 3 && 
+                         pathParts[0] === 'contenido' && 
+                         pathParts[1] === 'dispositivos' &&
+                         !['new'].includes(pathParts[2]) &&
+                         !location.pathname.endsWith('/edit');
 
-  const currentSidebarItems = isUnitDetail ? detailSidebarItems : listSidebarItems;
+  const isFullWidthPage = location.pathname.includes('/new') || 
+                          location.pathname.endsWith('/edit') ||
+                          location.pathname.includes('/unidades');
+
+  const deviceDetailSidebarItems: SidebarEntry[] = [
+    { key: 'info', label: 'Información general', onClick: () => scrollToSection('section-info') },
+    { key: 'unit', label: 'Unidad', onClick: () => scrollToSection('section-unit') },
+    { key: 'notes', label: 'Notas', onClick: () => scrollToSection('section-notes') },
+    { key: 'attachments', label: 'Archivos adjuntos', onClick: () => scrollToSection('section-attachments') },
+  ];
+
+  const currentSidebarItems = isDeviceDetail ? deviceDetailSidebarItems : listSidebarItems;
   const sidebarTitle = 'Contenido';
 
-  const activeKey = isUnitDetail 
+  const activeKey = isDeviceDetail 
     ? 'info' 
     : (listSidebarItems.find(item => 
         location.pathname === item.key || 
         location.pathname.startsWith(item.key + '/')
-      )?.key || '/contenido/unidades');
+      )?.key || '/contenido/dispositivos');
 
   return (
     <Layout style={{ minHeight: '100vh' }}>

@@ -16,6 +16,9 @@ import UnitsList from '@/pages/content/UnitsList';
 import UnitDetail from '@/pages/content/UnitDetail';
 import UnitForm from '@/pages/content/UnitForm';
 import TagsList from '@/pages/content/TagsList';
+import DevicesList from '@/pages/content/DevicesList';
+import DeviceDetail from '@/pages/content/DeviceDetail';
+import DeviceForm from '@/pages/content/DeviceForm';
 import ProfilesList from '@/pages/config/ProfilesList';
 import ProfileDetail from '@/pages/config/ProfileDetail';
 import ProfileFormPage from '@/pages/config/ProfileFormPage';
@@ -139,6 +142,10 @@ function App() {
                <Route path="unidades/:id" element={<UnitDetail />} />
                <Route path="unidades/:id/edit" element={<UnitForm />} />
                <Route path="etiquetas" element={<TagsList />} />
+               <Route path="dispositivos" element={<DevicesList />} />
+               <Route path="dispositivos/new" element={<DeviceForm />} />
+               <Route path="dispositivos/:id" element={<DeviceDetail />} />
+               <Route path="dispositivos/:id/edit" element={<DeviceForm />} />
             </Route>
 
             {/* Legacy/Config routes */}
