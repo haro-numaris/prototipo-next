@@ -566,35 +566,61 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
         </div>
       }
     >
-      <Steps
-        current={currentStep}
-        items={[
-          { title: 'Cargar CSV' },
-          { title: 'Comprobación' },
-          { title: 'Confirmar' },
-        ]}
-        style={{ marginBottom: 24 }}
-        type="navigation"
-        size="small"
-        className="wizard-steps"
-      />
-      <style>{`
-        .wizard-steps .ant-steps-item-finish .ant-steps-item-icon {
-          background-color: #1677ff !important;
-          border-color: #1677ff !important;
-        }
-        .wizard-steps .ant-steps-item-finish .ant-steps-item-icon .ant-steps-icon {
-          color: #fff !important;
-        }
-        .wizard-steps .ant-steps-item-process .ant-steps-item-icon {
-          background-color: #1677ff !important;
-          border-color: #1677ff !important;
-        }
-        .wizard-steps .ant-steps-item-wait .ant-steps-item-icon {
-          background-color: #f5f5f5 !important;
-          border-color: #d9d9d9 !important;
-        }
-      `}</style>
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 0, marginBottom: 24 }}>
+        {[
+          { num: 1, title: 'Cargar CSV' },
+          { num: 2, title: 'Comprobación' },
+          { num: 3, title: 'Confirmar' },
+        ].map((step, index) => (
+          <React.Fragment key={step.num}>
+            <div style={{ 
+              display: 'flex', 
+              flexDirection: 'column', 
+              alignItems: 'center',
+              minWidth: 140,
+              position: 'relative',
+              paddingBottom: 8
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{
+                  width: 24,
+                  height: 24,
+                  borderRadius: '50%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: 12,
+                  fontWeight: 500,
+                  background: currentStep === index ? '#1677ff' : currentStep > index ? '#1677ff' : '#fff',
+                  color: currentStep >= index ? '#fff' : '#8c8c8c',
+                  border: currentStep >= index ? '2px solid #1677ff' : '2px solid #d9d9d9'
+                }}>
+                  {currentStep > index ? '✓' : step.num}
+                </div>
+                <Text style={{ 
+                  color: currentStep === index ? '#1677ff' : currentStep > index ? '#1677ff' : '#8c8c8c',
+                  fontWeight: currentStep === index ? 500 : 400
+                }}>
+                  {step.title}
+                </Text>
+              </div>
+              {currentStep === index && (
+                <div style={{
+                  position: 'absolute',
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  height: 2,
+                  background: '#1677ff'
+                }} />
+              )}
+            </div>
+            {index < 2 && (
+              <Text style={{ color: '#d9d9d9', fontSize: 12, margin: '0 8px' }}>{'>'}</Text>
+            )}
+          </React.Fragment>
+        ))}
+      </div>
       
       {currentStep === 0 && renderStep0()}
       {currentStep === 1 && renderStep1()}
