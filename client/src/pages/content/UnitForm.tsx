@@ -247,7 +247,7 @@ const UnitForm: React.FC = () => {
                   Dispositivo asignado
                 </Text>
                 <Select
-                  style={{ width: '50%' }}
+                  style={{ width: 'calc(50% - 12px)' }}
                   value={assignedDevice || undefined}
                   onChange={setAssignedDevice}
                   placeholder="Seleccionar Dispositivo"
