@@ -1,0 +1,202 @@
+Eres un ingeniero senior full-stack. Implementa un flujo V1 de “Importar Unidades + Dispositivos (CSV único)” en mi app. Ya existen: listado de Unidades, detalle de Unidad, listado de Dispositivos. El feature debe estar disponible en DOS puntos de entrada: listado de Unidades y listado de Dispositivos. El flujo (wizard) y el documento (CSV) son los mismos.
+
+## Objetivo
+1) Agregar un menú emergente (arriba derecha) en:
+   - Listado de Unidades: opción “Importar (CSV)”
+   - Listado de Dispositivos: opción “Importar (CSV)”
+2) Al dar click, abrir un mismo modal con wizard de 3 pasos: Cargar CSV → Comprobar/Validar → Confirmar/Crear.
+3) Al finalizar, refrescar el listado ACTUAL desde donde se ejecutó el import:
+   - Si se abrió desde Unidades → refrescar listado de Unidades
+   - Si se abrió desde Dispositivos → refrescar listado de Dispositivos y mostrar los nuevos dispositivos importados
+
+## Regla clave de dominio
+Cada fila del CSV representa 1 Unidad + 1 Dispositivo asociado (V1). Importar desde Dispositivos también crea Unidades cuando corresponda. En V1: creación atómica por fila (si la fila no pasa validación, no se crea ni unidad ni dispositivo).
+
+## Reglas del CSV (contrato V1)
+Cada fila crea 1 Unidad + 1 Dispositivo asociado. La fila es válida solo si vienen TODOS los obligatorios:
+
+### Unidad (campos)
+- unit_name (OBLIGATORIO)
+- unit_description (opcional)
+- unit_plates (opcional)
+- unit_vin (opcional)
+
+### Dispositivo (campos)
+- device_manufacturer (OBLIGATORIO)
+- device_model (OBLIGATORIO pero con reglas de “genérico”, ver sección Modelos/Marcas)
+- device_imei (OBLIGATORIO)
+- device_description (opcional)
+- device_phone (opcional)
+- device_password (opcional) -> NO mostrar en preview ni en export de errores
+- device_odometer_km (opcional, número >= 0)
+
+### Validaciones base
+- CSV debe tener headers exactos (case-insensitive permitido, mapear a internos).
+- unit_name: no vacío
+- device_manufacturer: no vacío
+- device_imei: solo dígitos, longitud 15 (IMEI); si no cumple -> error
+- device_odometer_km si viene: debe ser número >= 0
+- Duplicados dentro del archivo: device_imei duplicado -> error en ambas filas
+- Seguridad CSV injection: si algún campo empieza con = + - @, neutralizar al exportar errores/mostrar preview (prefijar con ' o escapar).
+
+## Validación de Marcas y Modelos (NUEVO / OBLIGATORIO)
+Actualmente solo se soportan estas marcas/modelos:
+
+### Catálogo soportado (V1)
+- Teltonika: modelos soportados = FMC125, FMC130, GENÉRICO
+- Ruptela: modelos soportados = GENÉRICO
+- Suntech: modelos soportados = GENÉRICO
+
+### Normalización (case/typos)
+En la validación, normaliza:
+- trim espacios
+- convertir a uppercase
+- remover espacios internos extra (ej. "FMC 125" -> "FMC125")
+- aceptar variantes comunes: "TELTONIKA", "Teltonika", "teltónica", "teltonika" -> "TELTONIKA"
+  - Nota: considera quitar acentos para comparar (teltónica -> TELTONIKA)
+
+### Reglas de fallback a “GENÉRICO”
+- Si device_model viene vacío (null/""/solo espacios):
+  - considerar modelo = "GENERIC" (o "GENÉRICO") SIEMPRE que la marca lo soporte.
+- Si device_model no coincide exactamente con un modelo soportado para esa marca:
+  - SI la marca soporta GENÉRICO (en V1 todas las marcas soportadas lo hacen) entonces:
+    - tratarlo como WARNING (no error) y setear modelo = GENÉRICO
+    - registrar observación: "Modelo no reconocido, se usará GENÉRICO"
+  - EXCEPCIÓN (Teltonika):
+    - Si el modelo está “cerca” de FMC125/FMC130 con typo (ej. "FMC-125", "FMC 125", "fmc125"):
+      - normalizar y aceptar como válido (sin warning).
+    - Si no se puede normalizar a FMC125/FMC130:
+      - fallback a GENÉRICO con WARNING.
+
+### Reglas de marca no soportada
+- Si device_manufacturer no está en {TELTONIKA, RUPTELA, SUNTECH} después de normalizar:
+  - marcar la fila como ERROR: "Fabricante no soportado"
+  - no permitir importación de esa fila (por creación atómica).
+  - incluir en CSV con observaciones.
+
+### Reglas si marca soportada pero modelo no soportado
+- Si marca = RUPTELA y modelo != vacío y modelo != GENÉRICO:
+  - WARNING -> usar GENÉRICO
+- Si marca = SUNTECH y modelo != vacío y modelo != GENÉRICO:
+  - WARNING -> usar GENÉRICO
+- Si marca = TELTONIKA:
+  - si modelo normalizado es FMC125 o FMC130 -> OK
+  - si modelo vacío -> GENÉRICO (WARNING opcional “modelo vacío, se usará GENÉRICO”)
+  - si modelo distinto -> GENÉRICO (WARNING)
+
+### Resultado esperado en “Comprobación”
+En el Paso 2, además de errores por fila, mostrar:
+- Conteo de warnings (y lista)
+- Permitir continuar si hay warnings (solo bloquear por errors)
+- Al descargar CSV con observaciones, incluir warnings en `error_notes` o `notes` (se recomienda separar):
+  - `error_notes` para errores (bloquean)
+  - `warning_notes` para warnings (no bloquean)
+
+## UI / UX
+### Entrada
+En cada listado (Unidades y Dispositivos), agrega un menú emergente arriba derecha con “Importar (CSV)”.
+
+### Modal Wizard (3 pasos, reutilizable)
+El modal debe ser un componente reutilizable que reciba `origin` = "units" | "devices" para saber qué refrescar al final.
+
+1) Paso 1: “Cargar CSV”
+   - Drag & drop + selector
+   - Validar: .csv, no vacío, tamaño razonable
+   - Mostrar nombre del archivo y opción de limpiar/reemplazar
+   - Abajo: botón “Descargar plantilla CSV” (frontend)
+     - Plantilla con headers y fila ejemplo.
+     - En la plantilla, poner ejemplo con:
+       - TELTONIKA + FMC125
+       - IMEI 15 dígitos
+
+2) Paso 2: “Comprobación”
+   - Parsear CSV (PapaParse).
+   - Validar filas (incluye lógica de marcas/modelos).
+   - Resumen:
+     - total filas, filas válidas, filas con WARNING, filas con ERROR
+     - unidades a crear, dispositivos a crear/asignar
+   - Secciones:
+     - “Errores” (bloqueantes)
+     - “Observaciones” (warnings)
+   - Botón “Descargar CSV con observaciones”
+     - CSV = mismas columnas + `error_notes` + `warning_notes`
+     - device_password no debe exportarse con valor real (vacío o “(hidden)”).
+     - Si el modelo fue normalizado a GENÉRICO por fallback, escribirlo en `warning_notes`.
+   - Acciones:
+     - “Continuar e importar válidas” (habilitado si validRows >= 1)
+     - “Cancelar”
+     - Si 0 válidas: deshabilitar continuar y mostrar mensaje.
+   - Importar “válidas” incluye filas con warnings (se consideran válidas).
+
+3) Paso 3: “Confirmación / Creación”
+   - Texto: “Se crearán N Unidades y N Dispositivos.”
+   - También mostrar: “M warnings serán importadas como GENÉRICO donde aplique.”
+   - Botón “Crear”:
+     - loader “Creando…”
+     - llama `executeImport(validRowsNormalized)` (las filas ya deben incluir manufacturer/model normalizados).
+   - Al terminar:
+     - cerrar modal
+     - refrescar listado según origin:
+       - origin=units -> refetchUnitsList()
+       - origin=devices -> refetchDevicesList()
+     - toast final:
+       - “Se han generado X nuevas unidades y X dispositivos.”
+     - toast secundario (si hubo warnings):
+       - “Y filas con observaciones fueron importadas como GENÉRICO.”
+
+## Integración / datos
+- Si hay API, úsala; si no, crea mock:
+  - `validateImport(rows)` -> { validRows, invalidRows, errorsByRow, warningsByRow, counts, normalizedRows }
+  - `executeImport(normalizedRows)` -> { createdUnitsCount, createdDevicesCount }
+- Asegura que `executeImport` use manufacturer/model normalizados (TELTONIKA/RUPTELA/SUNTECH y modelo FMC125/FMC130/GENERIC).
+
+## Estados y escenarios (obligatorio)
+Implementa mensajes claros:
+
+### Success
+- Import completado + toast con conteos.
+- Refresco del listado correspondiente.
+
+### Warnings (no bloquean)
+- Modelo vacío -> se usa GENÉRICO
+- Modelo no reconocido para marca -> se usa GENÉRICO
+- Normalización aplicada (FMC 125 -> FMC125)
+
+### Errors (bloquean por fila)
+- Fabricante no soportado
+- Headers faltantes
+- Parsing error
+- IMEI inválido
+- IMEI duplicado dentro del archivo
+- 0 filas válidas
+- Error al crear (API fail)
+
+### Info
+- Tips: “Marcas soportadas: Teltonika (FMC125, FMC130, genérico), Ruptela (genérico), Suntech (genérico).”
+- “Si dejas modelo vacío se considerará GENÉRICO (si aplica).”
+
+## Detalles de implementación
+- Componentes:
+  - `ImportUnitsDevicesModal` (wizard reutilizable)
+  - `useImportWizard()` hook (estado)
+- Añade `origin` y callbacks `onSuccess`.
+- Mantén UI consistente con la librería existente (Modal, Stepper, Buttons, Toast).
+- Accesibilidad básica.
+- Performance: spinner si parse/validate tarda.
+
+## Entregables
+- Menú Importar en listado de Unidades y listado de Dispositivos.
+- Wizard reutilizable.
+- Descarga de plantilla CSV.
+- Validación + warnings + errores + descarga CSV con observaciones.
+- Importación de válidas (incluye warnings) + loader + toast final.
+- Refresco de listado correcto según origin.
+- Tests mínimos de validación:
+  - fabricante no soportado -> error
+  - teltonika + "FMC 125" -> ok por normalización
+  - teltonika + "FMC999" -> warning y fallback genérico
+  - ruptela + "ABC" -> warning y genérico
+  - modelo vacío -> genérico (warning)
+  - IMEI inválido y duplicado -> error
+
+Empieza por: (1) ubicar componentes de listados, (2) integrar menú y modal con origin, (3) implementar parsing/validación con catálogo de marcas/modelos, (4) execute + refetch + toasts.
