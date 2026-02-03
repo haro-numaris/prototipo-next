@@ -5,6 +5,7 @@ import { Dropdown, Button } from 'antd';
 import type { MenuProps } from 'antd';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { DefaultTable, DefaultTableColumn, TablePagination } from '../../components/common/DefaultTable';
+import ImportZonesModal, { CreatedZone } from '../../components/common/ImportZonesModal';
 
 interface Zone {
   id: string;
@@ -16,7 +17,7 @@ interface Zone {
   modifiedAt: string;
 }
 
-const mockZones: Zone[] = [
+const initialMockZones: Zone[] = [
   { id: '1', name: 'test', description: '-', createdBy: 'hector.almeida@easytrack.mx', createdAt: '3 Febrero 2026, 09:23', modifiedBy: 'hector.almeida@easytrack.mx', modifiedAt: '3 Febrero 2026, 09:23' },
   { id: '2', name: 'Valle del rey', description: '-', createdBy: 'jesus.haro@numaris.com', createdAt: '30 Diciembre 2025, 13:26', modifiedBy: 'jesus.haro@numaris.com', modifiedAt: '30 Diciembre 2025, 13:26' },
   { id: '3', name: 'nueva arriba', description: '-', createdBy: 'mariana.manzo@numaris.com', createdAt: '30 Diciembre 2025, 10:02', modifiedBy: 'mariana.manzo@numaris.com', modifiedAt: '30 Diciembre 2025, 10:02' },
@@ -31,15 +32,31 @@ const mockZones: Zone[] = [
 const ZonesList: React.FC = () => {
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [zones, setZones] = useState<Zone[]>(initialMockZones);
   const pageSize = 100;
 
-  const rowMenuItems: MenuProps['items'] = [
-    { key: 'edit', label: 'Editar' },
-    { key: 'delete', label: 'Eliminar', danger: true },
-  ];
+  const handleImportSuccess = (createdZones: CreatedZone[]) => {
+    const newZones: Zone[] = createdZones.map(z => ({
+      id: z.id,
+      name: z.name,
+      description: z.description,
+      createdBy: z.createdBy,
+      createdAt: z.createdAt,
+      modifiedBy: z.modifiedBy,
+      modifiedAt: z.modifiedAt,
+    }));
+    
+    setZones(prev => [...newZones, ...prev]);
+    setCurrentPage(1);
+  };
 
   const headerMenuItems: MenuProps['items'] = [
-    { key: 'import', label: 'Importar zonas' },
+    { 
+      key: 'import', 
+      label: 'Importar zonas (CSV)',
+      onClick: () => setImportModalOpen(true),
+    },
   ];
 
   const columns: DefaultTableColumn<Zone>[] = [
@@ -110,7 +127,7 @@ const ZonesList: React.FC = () => {
         <ModulePanel padding={0}>
           <DefaultTable
             columns={columns}
-            data={mockZones}
+            data={zones}
             rowKey="id"
             onRowClick={(record) => navigate(`/contenido/zonas/${record.id}`)}
             emptyTitle="No hay zonas"
@@ -121,11 +138,17 @@ const ZonesList: React.FC = () => {
         <TablePagination
           current={currentPage}
           pageSize={pageSize}
-          total={mockZones.length}
+          total={zones.length}
           onChange={(page: number) => setCurrentPage(page)}
           itemName="Zonas"
         />
       </div>
+
+      <ImportZonesModal
+        open={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        onSuccess={handleImportSuccess}
+      />
     </div>
   );
 };

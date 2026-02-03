@@ -1,0 +1,178 @@
+Eres un ingeniero senior full-stack. Implementa un flujo V1 de “Importar Zonas (Geocercas) vía CSV” en mi app. Ya existe el listado de Zonas y la creación/edición de Zonas (poligonal y circular). El punto de entrada será en el listado de Zonas (arriba derecha) mediante un menú emergente con la opción “Importar zonas (CSV)”.
+
+## Objetivo
+1) Agregar en el listado de Zonas un menú emergente (arriba derecha) con la opción “Importar zonas (CSV)”.
+2) Al dar click, abrir un modal con wizard de 3 pasos: Cargar CSV → Comprobar/Validar → Confirmar/Crear.
+3) Incluir descarga de plantilla CSV desde el Paso 1.
+4) Validar filas, mostrar errores y advertencias, permitir descargar un CSV con observaciones, y permitir importar solo filas válidas.
+5) Al finalizar, refrescar el listado de Zonas y mostrar un toast con el total de zonas creadas.
+
+## Reglas del CSV (V1)
+- Una fila = una Zona.
+- Se pueden mezclar tipos de zona en un mismo archivo.
+- Tipos soportados:
+  - “CIRCULAR”
+  - “POLIGONAL”
+- Para POLIGONAL, el polígono viene en formato WKT:
+  - Ejemplo: POLYGON((-103.29250 20.70610, -103.28710 20.70490, ... , -103.29250 20.70610))
+  - IMPORTANTE: WKT usa orden: LONGITUD LATITUD (lng lat), no lat lng.
+
+## Columnas del documento (EN ESPAÑOL, entendible)
+Los headers del CSV deben ser exactamente estos (incluye acentos y espacios tal cual). El sistema debe aceptarlos case-insensitive, pero al descargar plantilla deben salir así:
+
+### Columnas comunes
+- “Nombre de zona” (OBLIGATORIO)
+- “Tipo de zona” (OBLIGATORIO) -> valores: CIRCULAR | POLIGONAL
+- “Descripción” (opcional)
+- “Etiquetas” (opcional) -> separadas por ; (ej: Clientes;Zona Norte)
+- “ID externo” (opcional) -> recomendado para deduplicación
+- “Color (HEX)” (opcional) -> ej: #FFA500
+
+### Columnas para zona CIRCULAR
+- “Centro (latitud)” (OBLIGATORIO si Tipo=CIRCULAR)
+- “Centro (longitud)” (OBLIGATORIO si Tipo=CIRCULAR)
+- “Radio (metros)” (OBLIGATORIO si Tipo=CIRCULAR)
+
+### Columnas para zona POLIGONAL (WKT)
+- “Polígono (WKT)” (OBLIGATORIO si Tipo=POLIGONAL)
+
+## Descarga de plantilla CSV (Paso 1)
+- Implementa un botón “Descargar plantilla CSV”.
+- La plantilla debe descargarse desde frontend (sin backend) y contener:
+  - Encabezados EXACTOS en español (como arriba).
+  - 2 filas de ejemplo:
+    1) una circular con lat/lng/radio
+    2) una poligonal con WKT cerrado
+- Ejemplos sugeridos:
+  - Tipo de zona=CIRCULAR, Centro (latitud)=20.6736, Centro (longitud)=-103.3870, Radio (metros)=800
+  - Tipo de zona=POLIGONAL, Polígono (WKT)=POLYGON((-103.29250 20.70610, -103.28710 20.70490, -103.28860 20.70180, -103.29440 20.70280, -103.29250 20.70610))
+
+## Wizard (3 pasos)
+### Paso 1: Cargar CSV
+- Drag & drop + selector de archivo
+- Validaciones de archivo:
+  - extensión .csv
+  - no vacío
+  - tamaño razonable (ej 5MB)
+- Mostrar nombre de archivo y opción de reemplazar/quitar
+- Abajo: “Descargar plantilla CSV”
+
+### Paso 2: Comprobación (Validación)
+- Parsear CSV (PapaParse si es web).
+- Mapear columnas en español a llaves internas (ej: “Nombre de zona” -> zone_name).
+- Validar filas y producir:
+  - validRows
+  - invalidRows
+  - warningsByRow
+  - errorsByRow
+  - counts: total, valid, invalid, warnings
+- Mostrar resumen:
+  - Total filas, válidas, con error, con advertencias
+- Mostrar secciones:
+  - Errores (bloquean fila)
+  - Advertencias (no bloquean)
+- Botón: “Descargar CSV con observaciones”
+  - Generar un CSV con las mismas columnas originales + 2 columnas nuevas al final:
+    - “Errores”
+    - “Advertencias”
+  - En cada fila colocar texto concatenado:
+    - “Errores”: mensajes que bloquean
+    - “Advertencias”: mensajes no bloqueantes
+- Acciones:
+  - “Continuar e importar válidas” (habilitado si hay >=1 válida)
+  - “Cancelar”
+  - Si 0 válidas: deshabilitar continuar y mostrar mensaje.
+
+### Paso 3: Confirmación / Creación
+- Mostrar: “Se crearán N zonas.”
+- Botón “Crear”:
+  - mostrar loader “Creando…”
+  - ejecutar `executeZonesImport(validRowsNormalized)` (API real o mock)
+- Al terminar:
+  - cerrar modal
+  - refrescar listado de Zonas
+  - toast success: “Se han generado X nuevas zonas.”
+  - si hubo warnings: toast/info secundario: “Algunas zonas se importaron con advertencias; revisa observaciones.”
+
+## Validaciones (obligatorias)
+### Generales
+- “Nombre de zona” no vacío
+- “Tipo de zona” debe ser CIRCULAR o POLIGONAL (case-insensitive; trim; aceptar “circular”, “poligonal”)
+- Dedupe opcional:
+  - si “ID externo” viene y se repite dentro del archivo -> error “ID externo duplicado en archivo”
+  - si no viene, no bloquear por nombre (solo warning si nombre duplicado en archivo)
+
+### CIRCULAR
+- Centro (latitud) en [-90, 90]
+- Centro (longitud) en [-180, 180]
+- Radio (metros) número > 0 (y máximo razonable, ej 100000)
+- Si faltan campos circulares requeridos -> error por campo
+
+### POLIGONAL (WKT)
+- “Polígono (WKT)” debe iniciar con POLYGON(( y terminar con ))
+- Debe contener al menos 4 puntos (cerrado: primer punto = último)
+- Cada punto debe parsear como “lng lat” numérico y estar en rangos válidos
+- Si el polígono NO está cerrado (primer punto != último):
+  - aplicar autocierre y marcar WARNING:
+    - “Polígono no estaba cerrado; se cerró automáticamente.”
+  - (al autocerrar, actualizar el WKT normalizado que se enviará a execute)
+- Si el WKT es inválido o no se puede parsear -> error
+
+## Estados y escenarios (obligatorio)
+### Success
+- Import completado + toast con conteo
+- Refresco de listado
+
+### Warnings (no bloquean)
+- Polígono autocerrado
+- Tipo con mayúsculas/minúsculas corregido
+- Etiquetas con espacios recortados
+
+### Errors (bloquean fila)
+- Archivo inválido/no CSV
+- Headers faltantes o no coinciden con columnas requeridas
+- Tipo de zona no soportado
+- Datos requeridos faltantes (por tipo)
+- WKT inválido
+- Coordenadas fuera de rango
+- Radio <= 0
+- Parsing error
+- 0 filas válidas
+- Error al crear (API fail)
+
+### Info
+- Mostrar tip en Paso 1 o Paso 2:
+  - “Para POLIGONAL, WKT usa LONGITUD LATITUD (lng lat).”
+  - “Radio en metros.”
+
+## Implementación
+- Componentes sugeridos:
+  - `ImportZonesModal` (wizard)
+  - `useImportZonesWizard()` hook para estado y acciones
+- Reutiliza componentes existentes de Modal/Stepper/Toast.
+- Accesibilidad: focus trap, botones disabled, mensajes claros.
+- Performance: si parse/validate tarda, mostrar spinner.
+
+## Integración / Backend
+- Si ya hay API, úsala. Si no, crea mock service:
+  - `validateZonesImport(rows)` -> { validRowsNormalized, invalidRows, errorsByRow, warningsByRow, counts }
+  - `executeZonesImport(validRowsNormalized)` -> { createdCount }
+- `validRowsNormalized` debe incluir:
+  - zone_name, zone_type (CIRCLE/POLYGON normalizado), description, tags[], external_id, color
+  - circle: center_lat, center_lng, radius_m
+  - polygon: polygon_wkt (posiblemente autocerrado)
+
+## Entregables
+- Menú “Importar zonas (CSV)” en listado de Zonas.
+- Modal wizard 3 pasos.
+- Descarga de plantilla CSV en español con 2 ejemplos.
+- Validación con errores/advertencias + descarga CSV con observaciones.
+- Importación de filas válidas + loader + toasts.
+- Refresco de listado de Zonas al terminar.
+- Tests mínimos:
+  - CIRCULAR con radio <= 0 -> error
+  - POLIGONAL WKT inválido -> error
+  - POLIGONAL no cerrado -> warning y autocierre
+  - Tipo inválido -> error
+
+Empieza por ubicar el componente del listado de Zonas, agrega el menú, luego implementa `ImportZonesModal` y la lógica de parsing/validación WKT, y finalmente integra el execute + refresco + toast.
