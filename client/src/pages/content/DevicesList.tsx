@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
-import { PlusOutlined } from '@ant-design/icons';
+import { PlusOutlined, UploadOutlined, MoreOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
+import { Dropdown, Button } from 'antd';
+import type { MenuProps } from 'antd';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { DefaultTable, DefaultTableColumn, TablePagination } from '../../components/common/DefaultTable';
+import ImportUnitsDevicesModal from '../../components/common/ImportUnitsDevicesModal';
 
 export interface Device {
   id: string;
@@ -45,7 +48,21 @@ export const mockDevices: Device[] = [
 const DevicesList: React.FC = () => {
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
+  const [importModalOpen, setImportModalOpen] = useState(false);
   const pageSize = 100;
+
+  const menuItems: MenuProps['items'] = [
+    {
+      key: 'import',
+      label: 'Importar (CSV)',
+      icon: <UploadOutlined />,
+      onClick: () => setImportModalOpen(true),
+    },
+  ];
+
+  const handleImportSuccess = () => {
+    setCurrentPage(1);
+  };
 
   const columns: DefaultTableColumn<Device>[] = [
     {
@@ -105,14 +122,23 @@ const DevicesList: React.FC = () => {
   return (
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
-        <ModulePageHeader 
-          title="Dispositivos" 
-          primaryAction={{
-            label: 'Crear Dispositivo',
-            onClick: () => navigate('/contenido/dispositivos/new'),
-            icon: <PlusOutlined />
-          }}
-        />
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <ModulePageHeader 
+            title="Dispositivos" 
+            primaryAction={{
+              label: 'Crear Dispositivo',
+              onClick: () => navigate('/contenido/dispositivos/new'),
+              icon: <PlusOutlined />
+            }}
+          />
+          <Dropdown menu={{ items: menuItems }} trigger={['click']}>
+            <Button 
+              type="text" 
+              icon={<MoreOutlined style={{ fontSize: 20 }} />}
+              data-testid="button-devices-menu"
+            />
+          </Dropdown>
+        </div>
       </div>
       
       <div style={{ padding: '0 24px 24px 24px', flex: 1, display: 'flex', flexDirection: 'column' }}>
@@ -135,6 +161,13 @@ const DevicesList: React.FC = () => {
           itemName="Dispositivos"
         />
       </div>
+
+      <ImportUnitsDevicesModal
+        open={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        origin="devices"
+        onSuccess={handleImportSuccess}
+      />
     </div>
   );
 };

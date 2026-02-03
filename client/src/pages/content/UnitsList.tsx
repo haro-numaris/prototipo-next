@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
-import { PlusOutlined } from '@ant-design/icons';
+import { PlusOutlined, UploadOutlined, MoreOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
+import { Dropdown, Button } from 'antd';
+import type { MenuProps } from 'antd';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { DefaultTable, DefaultTableColumn, TablePagination } from '../../components/common/DefaultTable';
+import ImportUnitsDevicesModal from '../../components/common/ImportUnitsDevicesModal';
 
 interface Unit {
   id: string;
@@ -40,7 +43,21 @@ const mockUnits: Unit[] = [
 const UnitsList: React.FC = () => {
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
+  const [importModalOpen, setImportModalOpen] = useState(false);
   const pageSize = 100;
+
+  const menuItems: MenuProps['items'] = [
+    {
+      key: 'import',
+      label: 'Importar (CSV)',
+      icon: <UploadOutlined />,
+      onClick: () => setImportModalOpen(true),
+    },
+  ];
+
+  const handleImportSuccess = () => {
+    setCurrentPage(1);
+  };
 
   const columns: DefaultTableColumn<Unit>[] = [
     {
@@ -134,14 +151,23 @@ const UnitsList: React.FC = () => {
   return (
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
-        <ModulePageHeader 
-          title="Unidades" 
-          primaryAction={{
-            label: 'Crear Unidad',
-            onClick: () => navigate('/contenido/unidades/new'),
-            icon: <PlusOutlined />
-          }}
-        />
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <ModulePageHeader 
+            title="Unidades" 
+            primaryAction={{
+              label: 'Crear Unidad',
+              onClick: () => navigate('/contenido/unidades/new'),
+              icon: <PlusOutlined />
+            }}
+          />
+          <Dropdown menu={{ items: menuItems }} trigger={['click']}>
+            <Button 
+              type="text" 
+              icon={<MoreOutlined style={{ fontSize: 20 }} />}
+              data-testid="button-units-menu"
+            />
+          </Dropdown>
+        </div>
       </div>
       
       <div style={{ padding: '0 24px 24px 24px', flex: 1, display: 'flex', flexDirection: 'column' }}>
@@ -164,6 +190,13 @@ const UnitsList: React.FC = () => {
           itemName="Unidades"
         />
       </div>
+
+      <ImportUnitsDevicesModal
+        open={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        origin="units"
+        onSuccess={handleImportSuccess}
+      />
     </div>
   );
 };
