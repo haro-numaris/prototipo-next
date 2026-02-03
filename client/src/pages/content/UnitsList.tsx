@@ -250,7 +250,6 @@ const UnitsList: React.FC = () => {
       ),
       key: 'actions',
       width: 48,
-      fixed: 'right' as const,
       render: () => null,
     },
   ];
