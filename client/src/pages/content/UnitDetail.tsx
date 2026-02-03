@@ -454,46 +454,73 @@ const UnitDetail: React.FC = () => {
             </div>
           </div>
         ) : (
-          <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
-              <LinkOutlined style={{ color: '#8c8c8c' }} />
-              <Title level={5} style={{ margin: 0, fontWeight: 600 }}>Configuración Avanzada</Title>
-            </div>
-            
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 40 }}>
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                  <Text style={{ fontWeight: 600 }}>Estado de movimiento</Text>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
+                <LinkOutlined style={{ color: '#8c8c8c' }} />
+                <Title level={5} style={{ margin: 0, fontWeight: 600 }}>Configuración Avanzada</Title>
+              </div>
+              
+              <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, overflow: 'hidden' }}>
+                <div style={{ 
+                  display: 'flex', 
+                  justifyContent: 'space-between', 
+                  alignItems: 'center', 
+                  padding: '16px 20px',
+                  borderBottom: '1px solid #f0f0f0',
+                  background: '#fff'
+                }}>
+                  <Text style={{ fontWeight: 600, fontSize: 15 }}>Estado de movimiento</Text>
                   <SettingOutlined 
-                    style={{ color: '#8c8c8c', cursor: 'pointer' }} 
+                    style={{ color: '#8c8c8c', cursor: 'pointer', fontSize: 16 }} 
                     onClick={() => setMovementModalOpen(true)}
                     data-testid="button-movement-settings"
                   />
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <div style={{ padding: '0' }}>
+                  <div style={{ 
+                    display: 'flex', 
+                    justifyContent: 'space-between', 
+                    padding: '12px 20px',
+                    borderBottom: '1px solid #f0f0f0'
+                  }}>
                     <Text>Unidad en movimiento</Text>
-                    <Text>{unit.movementSpeed} Km/h</Text>
+                    <Text style={{ fontWeight: 500 }}>{unit.movementSpeed} Km/h</Text>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <div style={{ 
+                    display: 'flex', 
+                    justifyContent: 'space-between', 
+                    padding: '12px 20px'
+                  }}>
                     <Text>Unidad detenida</Text>
-                    <Text>{unit.stoppedTime} min</Text>
+                    <Text style={{ fontWeight: 500 }}>{unit.stoppedTime} min</Text>
                   </div>
                 </div>
               </div>
               
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                  <Text style={{ fontWeight: 600 }}>Distancia</Text>
+              <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, overflow: 'hidden', marginTop: 16 }}>
+                <div style={{ 
+                  display: 'flex', 
+                  justifyContent: 'space-between', 
+                  alignItems: 'center', 
+                  padding: '16px 20px',
+                  borderBottom: '1px solid #f0f0f0',
+                  background: '#fff'
+                }}>
+                  <Text style={{ fontWeight: 600, fontSize: 15 }}>Distancia</Text>
                   <SettingOutlined 
-                    style={{ color: '#8c8c8c', cursor: 'pointer' }} 
+                    style={{ color: '#8c8c8c', cursor: 'pointer', fontSize: 16 }} 
                     onClick={() => setDistanceModalOpen(true)}
                     data-testid="button-distance-settings"
                   />
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <div style={{ 
+                  display: 'flex', 
+                  justifyContent: 'space-between', 
+                  padding: '12px 20px'
+                }}>
                   <Text>Cálculo de distancia</Text>
-                  <Text>{unit.distanceCalculation}</Text>
+                  <Text style={{ fontWeight: 500 }}>{unit.distanceCalculation}</Text>
                 </div>
               </div>
             </div>
