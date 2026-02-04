@@ -555,7 +555,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
 
   const renderStep1 = () => (
     <div style={{ padding: '24px 0' }}>
-      <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24 }}>
+      <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24, border: '1px solid #D9D9D9' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 4, marginBottom: 12 }}>
           <Text style={{ color: '#ff4d4f' }}>*</Text>
           <Text style={{ color: '#595959' }}>Agrega tu archivo en CSV con la información necesaria para generar tus zonas dentro de la plataforma.</Text>
