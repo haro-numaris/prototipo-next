@@ -65,7 +65,11 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
   // Don't select any menu item when in /usuarios or /config - show settings icon as active instead
   if (currentPath.includes('/usuarios') || currentPath.includes('/config')) {
     selectedTopKey = ''; // Keep empty so settings icon is highlighted instead
-  } else if (currentPath.includes('/contenido')) {
+  } else if (currentPath.includes('/contenido/zonas') || currentPath.includes('/contenido/zonas-etiquetas')) {
+    selectedTopKey = 'zones';
+  } else if (currentPath.includes('/contenido/dispositivos')) {
+    selectedTopKey = 'devices';
+  } else if (currentPath.includes('/contenido/unidades') || currentPath.includes('/contenido/etiquetas') || currentPath.includes('/contenido')) {
     selectedTopKey = 'units';
   } else if (currentPath.includes('/reportes')) {
     selectedTopKey = 'reports';
