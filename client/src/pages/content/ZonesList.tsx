@@ -115,10 +115,11 @@ const ZonesList: React.FC = () => {
           extraAction={
             <Dropdown menu={{ items: headerMenuItems }} trigger={['click']}>
               <Button 
-                icon={<MoreOutlined style={{ fontSize: 18 }} />}
                 data-testid="button-zones-menu"
-                style={{ borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-              />
+                style={{ borderRadius: 8, width: 32, height: 32, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              >
+                <MoreOutlined style={{ fontSize: 16 }} />
+              </Button>
             </Dropdown>
           }
         />
