@@ -273,6 +273,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
   const [validationResults, setValidationResults] = useState<ValidationResult[]>([]);
   const [isValidating, setIsValidating] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
+  const [structureError, setStructureError] = useState(false);
 
   const validRows = validationResults.filter(r => r.isValid);
   const invalidRows = validationResults.filter(r => !r.isValid);
@@ -284,6 +285,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
     setValidationResults([]);
     setIsValidating(false);
     setIsImporting(false);
+    setStructureError(false);
   }, []);
 
   const handleClose = () => {
@@ -293,6 +295,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
 
   const handleFileUpload = (uploadedFile: File) => {
     setFile(uploadedFile);
+    setStructureError(false);
   };
 
   const uploadProps: UploadProps = {
@@ -324,7 +327,13 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       const missingHeaders = requiredHeaders.filter(h => !headers.includes(h));
       
       if (missingHeaders.length > 0) {
-        message.error(`Headers faltantes: ${missingHeaders.join(', ')}`);
+        const elapsed = Date.now() - startTime;
+        const minDuration = 5000;
+        if (elapsed < minDuration) {
+          await new Promise(resolve => setTimeout(resolve, minDuration - elapsed));
+        }
+        setFile(null);
+        setStructureError(true);
         setIsValidating(false);
         return;
       }
@@ -431,6 +440,23 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
 
   const renderStep0 = () => (
     <div style={{ paddingTop: 8 }}>
+      {structureError && (
+        <div style={{ 
+          background: 'rgba(255, 77, 79, 0.1)', 
+          borderRadius: 8, 
+          padding: '12px 16px', 
+          border: '1px solid rgba(255, 77, 79, 0.3)', 
+          marginBottom: 16,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8
+        }}>
+          <CloseCircleOutlined style={{ color: '#ff4d4f', fontSize: 16 }} />
+          <Text style={{ color: '#000' }}>
+            Estructura de archivo no válida, revisa que las columnas correspondan con la información solicitada en la plantilla.
+          </Text>
+        </div>
+      )}
       <div style={{ 
         background: 'rgba(250, 173, 20, 0.1)', 
         borderRadius: 8, 
