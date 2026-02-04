@@ -593,7 +593,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
                 justifyContent: 'center',
                 fontSize: 14,
                 fontWeight: currentStep >= index ? 600 : 400,
-                background: currentStep === index ? '#1867FF' : currentStep > index ? '#1867FF' : 'transparent',
+                background: currentStep === index ? '#1867FF' : currentStep > index ? '#1867FF' : '#f5f5f5',
                 color: currentStep >= index ? '#fff' : '#8c8c8c',
                 border: currentStep >= index ? 'none' : '1px solid #d9d9d9'
               }}>
