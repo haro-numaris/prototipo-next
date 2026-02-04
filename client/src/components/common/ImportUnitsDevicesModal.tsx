@@ -373,24 +373,24 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
   const renderStep0 = () => (
     <div style={{ paddingTop: 8 }}>
       <div style={{ 
-        background: 'rgba(24, 103, 255, 0.05)', 
+        background: 'rgba(250, 173, 20, 0.1)', 
         borderRadius: 8, 
         padding: '8px 16px', 
-        border: '1px solid rgba(24, 103, 255, 0.2)', 
+        border: '1px solid rgba(250, 173, 20, 0.3)', 
         marginBottom: 16,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <InfoCircleOutlined style={{ color: '#1867FF', fontSize: 16 }} />
-          <Text style={{ color: '#1867FF' }}>
-            Descarga la plantilla, completa tus datos y vuelve a subir el CSV.
+          <InfoCircleOutlined style={{ color: '#faad14', fontSize: 16 }} />
+          <Text style={{ color: '#d48806' }}>
+            Usa la plantilla para evitar errores de captura (encabezados y formato).
           </Text>
         </div>
         <Button 
           type="link"
-          style={{ padding: 0, color: '#1867FF', fontWeight: 500 }}
+          style={{ padding: 0, color: '#d48806', fontWeight: 500 }}
           onClick={handleDownloadTemplate}
         >
           Descargar plantilla <DownloadOutlined />
