@@ -820,7 +820,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
               data-testid="button-next-step"
               style={isDisabled && !isValidating ? { background: '#f5f5f5', borderColor: '#f5f5f5', color: '#8c8c8c' } : {}}
             >
-              Validar CSV
+              Validar archivo
             </Button>
           </div>
         </div>
