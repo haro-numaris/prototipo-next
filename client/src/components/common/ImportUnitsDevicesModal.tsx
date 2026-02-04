@@ -314,6 +314,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
     if (!file) return;
     
     setIsValidating(true);
+    const startTime = Date.now();
     
     try {
       const content = await file.text();
@@ -330,6 +331,12 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       
       const imeiSet = new Set<string>();
       const results = rows.map((row, index) => validateRow(row, index + 2, imeiSet));
+      
+      const elapsed = Date.now() - startTime;
+      const minDuration = 5000;
+      if (elapsed < minDuration) {
+        await new Promise(resolve => setTimeout(resolve, minDuration - elapsed));
+      }
       
       setValidationResults(results);
       setCurrentStep(1);
