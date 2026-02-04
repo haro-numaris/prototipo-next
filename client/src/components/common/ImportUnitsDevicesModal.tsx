@@ -272,6 +272,8 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
   const [isValidating, setIsValidating] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const [structureError, setStructureError] = useState(false);
+  const [importCompleted, setImportCompleted] = useState(false);
+  const [importedCount, setImportedCount] = useState(0);
 
   const validRows = validationResults.filter(r => r.isValid);
   const invalidRows = validationResults.filter(r => !r.isValid);
@@ -284,6 +286,8 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
     setIsValidating(false);
     setIsImporting(false);
     setStructureError(false);
+    setImportCompleted(false);
+    setImportedCount(0);
   }, []);
 
   const handleClose = () => {
@@ -358,7 +362,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
     setIsImporting(true);
     
     try {
-      const rowsToImport = [...validRows, ...warningRows];
+      const rowsToImport = validRows;
       const currentUser = 'sistema@numaris.com';
       
       const devicesData = rowsToImport.map(result => ({
@@ -411,14 +415,9 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       
       const createdUnits = await unitsResponse.json();
       
-      message.success(`Se han creado ${createdUnits.created} unidades y ${createdDevices.created} dispositivos`);
-      
-      if (warningRows.length > 0) {
-        message.info(`${warningRows.length} filas con observaciones fueron importadas como GENÉRICO`);
-      }
-      
+      setImportedCount(createdUnits.created || rowsToImport.length);
+      setImportCompleted(true);
       onSuccess();
-      handleClose();
     } catch (error: any) {
       message.error(error.message || 'Error al importar datos');
     } finally {
@@ -593,20 +592,21 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       {isImporting ? (
         <div style={{ textAlign: 'center', padding: '40px 0' }}>
           <Spin size="large" />
-          <Title level={4} style={{ marginTop: 24 }}>Creando unidades y dispositivos...</Title>
+          <Title level={4} style={{ marginTop: 24 }}>Importando unidades y dispositivos...</Title>
+          <Text style={{ color: '#8c8c8c' }}>Por favor espere mientras se procesan los datos.</Text>
         </div>
-      ) : (
+      ) : importCompleted ? (
         <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24, textAlign: 'center', border: '1px solid #D9D9D9' }}>
           <CheckCircleOutlined style={{ fontSize: 48, color: '#52c41a', marginBottom: 16 }} />
-          <Title level={4} style={{ marginBottom: 8 }}>Confirmación de importación</Title>
-          <Text style={{ display: 'block', marginBottom: 8 }}>
-            Se crearán <strong>{validRows.length} Unidades</strong> y <strong>{validRows.length} Dispositivos</strong>.
+          <Title level={4} style={{ marginBottom: 8 }}>Importación completada</Title>
+          <Text style={{ display: 'block' }}>
+            Se ha concluido la importación de <strong>{importedCount} unidades</strong> y <strong>{importedCount} dispositivos</strong> con éxito.
           </Text>
-          {warningRows.length > 0 && (
-            <Text style={{ color: '#faad14' }}>
-              {warningRows.length} filas con observaciones serán importadas como GENÉRICO donde aplique.
-            </Text>
-          )}
+        </div>
+      ) : (
+        <div style={{ textAlign: 'center', padding: '40px 0' }}>
+          <Spin size="large" />
+          <Title level={4} style={{ marginTop: 24 }}>Preparando importación...</Title>
         </div>
       )}
     </div>
@@ -620,8 +620,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       await handleValidate();
     } else if (currentStep === 1) {
       setCurrentStep(2);
-    } else if (currentStep === 2) {
-      await handleImport();
+      setTimeout(() => handleImport(), 100);
     }
   };
 
@@ -647,27 +646,49 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       styles={{ header: { borderBottom: '1px solid #e8e8e8', paddingBottom: 16, marginLeft: -24, marginRight: -24, paddingLeft: 24, paddingRight: 24 } }}
       footer={
         <div style={{ borderTop: '1px solid #e8e8e8', marginLeft: -24, marginRight: -24, paddingLeft: 24, paddingRight: 24, paddingTop: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <div>
-              {canGoBack && (
-                <Button onClick={handleBack} disabled={isImporting || isValidating}>
-                  Anterior
-                </Button>
-              )}
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <Button onClick={handleClose} disabled={isImporting}>Cancelar</Button>
-              <Button 
-                type="primary" 
-                onClick={handleNext}
-                disabled={!canGoNext && currentStep !== 2}
-                loading={isValidating || isImporting}
-                style={(!canGoNext && currentStep !== 2) ? { background: '#f5f5f5', borderColor: '#f5f5f5', color: '#8c8c8c' } : {}}
-              >
-                {getNextButtonText()}
+          {currentStep === 2 && importCompleted ? (
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <div>
+                {invalidRows.length > 0 && (
+                  <Button 
+                    icon={<DownloadOutlined />} 
+                    onClick={handleDownloadErrors}
+                  >
+                    Descargar CSV con observaciones
+                  </Button>
+                )}
+              </div>
+              <Button type="primary" onClick={handleClose}>
+                Cerrar
               </Button>
             </div>
-          </div>
+          ) : currentStep === 2 ? (
+            <div style={{ textAlign: 'center' }}>
+              <Text style={{ color: '#8c8c8c' }}>Importación en progreso...</Text>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <div>
+                {canGoBack && (
+                  <Button onClick={handleBack} disabled={isImporting || isValidating}>
+                    Anterior
+                  </Button>
+                )}
+              </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <Button onClick={handleClose} disabled={isImporting}>Cancelar</Button>
+                <Button 
+                  type="primary" 
+                  onClick={handleNext}
+                  disabled={!canGoNext}
+                  loading={isValidating || isImporting}
+                  style={!canGoNext ? { background: '#f5f5f5', borderColor: '#f5f5f5', color: '#8c8c8c' } : {}}
+                >
+                  {getNextButtonText()}
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       }
     >
