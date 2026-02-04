@@ -526,11 +526,11 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
               { title: 'Fila', dataIndex: ['row', 'rowNumber'], width: 60 },
               { title: 'Unidad', dataIndex: ['row', 'unit_name'], width: 120 },
               { title: 'Identificador', dataIndex: ['row', 'device_imei'], width: 150 },
-              { title: 'Errores', dataIndex: 'errors', render: (errors: string[]) => errors.join('; ') },
+              { title: 'Errores', dataIndex: 'errors', width: 280, render: (errors: string[]) => <span style={{ whiteSpace: 'nowrap' }}>{errors.join('; ')}</span> },
             ]}
             size="small"
             pagination={false}
-            scroll={{ y: 120 }}
+            scroll={{ x: 610, y: 120 }}
           />
         </div>
       )}
@@ -547,11 +547,11 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
               { title: 'Unidad', dataIndex: ['row', 'unit_name'], width: 120 },
               { title: 'Fabricante', dataIndex: 'normalizedManufacturer', width: 100 },
               { title: 'Modelo', dataIndex: 'normalizedModel', width: 100 },
-              { title: 'Observaciones', dataIndex: 'warnings', render: (w: string[]) => w.join('; ') },
+              { title: 'Observaciones', dataIndex: 'warnings', width: 280, render: (w: string[]) => <span style={{ whiteSpace: 'nowrap' }}>{w.join('; ')}</span> },
             ]}
             size="small"
             pagination={false}
-            scroll={{ y: 120 }}
+            scroll={{ x: 660, y: 120 }}
           />
         </div>
       )}
