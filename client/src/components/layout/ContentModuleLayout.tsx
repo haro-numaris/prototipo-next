@@ -24,9 +24,9 @@ const ContentModuleLayout: React.FC = () => {
     { key: '/contenido/zonas-etiquetas', label: 'Etiquetas', onClick: () => navigate('/contenido/zonas-etiquetas') },
   ];
 
-  const isUnitsSection = location.pathname.includes('/contenido/unidades') || location.pathname.includes('/contenido/etiquetas');
+  const isUnitsSection = location.pathname.includes('/contenido/unidades') || (location.pathname.includes('/contenido/etiquetas') && !location.pathname.includes('/contenido/zonas-etiquetas'));
   const isDevicesSection = location.pathname.includes('/contenido/dispositivos');
-  const isZonesSection = location.pathname.includes('/contenido/zonas');
+  const isZonesSection = location.pathname.includes('/contenido/zonas') || location.pathname.includes('/contenido/zonas-etiquetas');
 
   const listSidebarItems = isZonesSection 
     ? zonesSidebarItems 
