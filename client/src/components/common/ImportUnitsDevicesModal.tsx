@@ -532,7 +532,8 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
             pagination={false}
             scroll={{ x: 610, y: 120 }}
             bordered
-            style={{ background: '#fff', borderRadius: 4 }}
+            style={{ background: '#fff' }}
+            className="rounded-table"
           />
         </div>
       )}
@@ -555,7 +556,8 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
             pagination={false}
             scroll={{ x: 660, y: 120 }}
             bordered
-            style={{ background: '#fff', borderRadius: 4 }}
+            style={{ background: '#fff' }}
+            className="rounded-table"
           />
         </div>
       )}
