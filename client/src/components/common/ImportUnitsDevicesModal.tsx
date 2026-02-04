@@ -545,7 +545,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       open={open}
       onCancel={handleClose}
       width={700}
-      styles={{ header: { borderBottom: '1px solid #e8e8e8', paddingBottom: 16 } }}
+      styles={{ header: { borderBottom: '1px solid #e8e8e8', paddingBottom: 16, marginLeft: -24, marginRight: -24, paddingLeft: 24, paddingRight: 24 } }}
       footer={
         <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #e8e8e8', paddingTop: 16, marginTop: -8 }}>
           <div>
