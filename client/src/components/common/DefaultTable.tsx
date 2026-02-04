@@ -15,6 +15,7 @@ export interface DefaultTableColumn<T> {
   sortable?: boolean;
   isLink?: boolean;
   linkColor?: string;
+  align?: 'left' | 'center' | 'right';
   render?: (value: any, record: T, index: number) => ReactNode;
 }
 
@@ -87,6 +88,7 @@ export function DefaultTable<T extends Record<string, any>>({
       width: col.width || 150,
       fixed: col.fixed,
       ellipsis: true,
+      align: col.align,
       sorter: col.sortable 
         ? (a: T, b: T) => {
             const aVal = a[col.dataIndex];
@@ -141,7 +143,7 @@ export function DefaultTable<T extends Record<string, any>>({
         dataSource={data}
         rowKey={rowKey}
         pagination={false}
-        scroll={{ x: Math.max(totalWidth, 1200), y: scrollY }}
+        scroll={{ x: Math.max(totalWidth, 1200), y: scrollY === 'auto' ? undefined : scrollY }}
         locale={{
           emptyText: (
             <TableEmptyState 

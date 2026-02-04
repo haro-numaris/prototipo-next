@@ -100,7 +100,6 @@ const ZoneTagsList: React.FC = () => {
       key: 'name',
       title: 'Nombre',
       dataIndex: 'name',
-      width: 300,
       render: (_, record) => (
         <Tag 
           color={record.color} 
@@ -118,7 +117,8 @@ const ZoneTagsList: React.FC = () => {
       key: 'actions',
       title: '',
       dataIndex: 'id',
-      width: 50,
+      width: 60,
+      align: 'right',
       render: (_, record) => (
         <Dropdown 
           menu={{ items: getRowMenuItems(record) }} 
@@ -207,6 +207,8 @@ const ZoneTagsList: React.FC = () => {
             rowKey="id"
             emptyTitle="No hay etiquetas"
             emptyDescription="No se encontraron etiquetas de zonas."
+            scrollY="auto"
+            showColumnCustomizer={false}
           />
         </ModulePanel>
         
