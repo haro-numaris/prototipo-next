@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PlusOutlined, MoreOutlined } from '@ant-design/icons';
+import { PlusOutlined, MoreOutlined, UploadOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { Dropdown, Button } from 'antd';
 import type { MenuProps } from 'antd';
@@ -54,7 +54,8 @@ const ZonesList: React.FC = () => {
   const headerMenuItems: MenuProps['items'] = [
     { 
       key: 'import', 
-      label: 'Importar zonas (CSV)',
+      label: 'Importar (CSV)',
+      icon: <UploadOutlined />,
       onClick: () => setImportModalOpen(true),
     },
   ];
