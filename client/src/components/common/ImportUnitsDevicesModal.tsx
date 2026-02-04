@@ -408,7 +408,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       <div style={{ 
         background: 'rgba(24, 103, 255, 0.05)', 
         borderRadius: 8, 
-        padding: '12px 16px', 
+        padding: '8px 16px', 
         border: '1px solid rgba(24, 103, 255, 0.2)', 
         marginBottom: 16,
         display: 'flex',
