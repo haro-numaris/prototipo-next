@@ -136,6 +136,7 @@ export function DefaultTable<T extends Record<string, any>>({
   }
 
   const totalWidth = tableColumns.reduce((sum, col) => sum + (Number(col.width) || 150), 0);
+  const isEmpty = data.length === 0;
 
   return (
     <Spin spinning={loading}>
@@ -147,7 +148,7 @@ export function DefaultTable<T extends Record<string, any>>({
         pagination={false}
         scroll={{ 
           x: scrollX !== undefined ? (scrollX === false ? undefined : scrollX) : Math.max(totalWidth, 1200), 
-          y: scrollY === 'auto' ? undefined : scrollY 
+          y: isEmpty ? undefined : (scrollY === 'auto' ? undefined : scrollY)
         }}
         locale={{
           emptyText: (
