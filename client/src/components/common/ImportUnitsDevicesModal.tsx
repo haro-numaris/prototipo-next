@@ -523,14 +523,14 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
           <Table
             dataSource={invalidRows.map((r, i) => ({ key: i, ...r }))}
             columns={[
-              { title: 'Fila', dataIndex: ['row', 'rowNumber'], width: 60 },
-              { title: 'Unidad', dataIndex: ['row', 'unit_name'], width: 120 },
-              { title: 'Identificador', dataIndex: ['row', 'device_imei'], width: 150 },
-              { title: 'Errores', dataIndex: 'errors', width: 280, render: (errors: string[]) => <span style={{ whiteSpace: 'nowrap' }}>{errors.join('; ')}</span> },
+              { title: 'Fila', dataIndex: ['row', 'rowNumber'], width: 50 },
+              { title: 'Unidad', dataIndex: ['row', 'unit_name'], width: 100 },
+              { title: 'Identificador', dataIndex: ['row', 'device_imei'], width: 130 },
+              { title: 'Errores', dataIndex: 'errors', render: (errors: string[]) => errors.join('; ') },
             ]}
             size="small"
             pagination={false}
-            scroll={{ x: 610, y: 120 }}
+            scroll={{ y: 120 }}
             bordered
             style={{ background: '#fff' }}
             className="rounded-table"
@@ -546,15 +546,15 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
           <Table
             dataSource={warningRows.map((r, i) => ({ key: i, ...r }))}
             columns={[
-              { title: 'Fila', dataIndex: ['row', 'rowNumber'], width: 60 },
-              { title: 'Unidad', dataIndex: ['row', 'unit_name'], width: 120 },
-              { title: 'Fabricante', dataIndex: 'normalizedManufacturer', width: 100 },
-              { title: 'Modelo', dataIndex: 'normalizedModel', width: 100 },
-              { title: 'Observaciones', dataIndex: 'warnings', width: 280, render: (w: string[]) => <span style={{ whiteSpace: 'nowrap' }}>{w.join('; ')}</span> },
+              { title: 'Fila', dataIndex: ['row', 'rowNumber'], width: 50 },
+              { title: 'Unidad', dataIndex: ['row', 'unit_name'], width: 100 },
+              { title: 'Fabricante', dataIndex: 'normalizedManufacturer', width: 90 },
+              { title: 'Modelo', dataIndex: 'normalizedModel', width: 80 },
+              { title: 'Observaciones', dataIndex: 'warnings', render: (w: string[]) => w.join('; ') },
             ]}
             size="small"
             pagination={false}
-            scroll={{ x: 660, y: 120 }}
+            scroll={{ y: 120 }}
             bordered
             style={{ background: '#fff' }}
             className="rounded-table"
