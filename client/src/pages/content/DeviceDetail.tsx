@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
-import { Typography, Button, Tabs, Input, Dropdown, Table, Avatar, Modal, Select, Checkbox, Radio } from 'antd';
+import React, { useState, useEffect } from 'react';
+import { Typography, Button, Tabs, Input, Dropdown, Table, Avatar, Modal, Select, Checkbox, Radio, Spin } from 'antd';
 import { ArrowLeftOutlined, EditOutlined, MoreOutlined, PlusOutlined, DownOutlined, ExclamationCircleFilled, ClockCircleOutlined, SettingOutlined, LinkOutlined, SwapOutlined, CopyOutlined, DeleteOutlined, DesktopOutlined, ReloadOutlined, SendOutlined, FileTextOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ModulePanel } from '../../components/common/ModuleComponents';
-import { mockDevices, Device } from './DevicesList';
+import { Device } from './DevicesList';
 
 const { Title, Text } = Typography;
 
@@ -107,7 +107,43 @@ const DeviceDetail: React.FC = () => {
   const [consoleActiveTab, setConsoleActiveTab] = useState<'activity' | 'commands'>('activity');
   const [selectedCommand, setSelectedCommand] = useState<string | null>(null);
 
-  const device = mockDevices.find(d => d.id === id);
+  const [device, setDevice] = useState<Device | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchDevice = async () => {
+      if (!id) return;
+      try {
+        const response = await fetch(`/api/devices/${id}`);
+        if (response.ok) {
+          const data = await response.json();
+          setDevice({
+            id: data.id,
+            identifier: data.identifier,
+            manufacturer: data.manufacturer || '-',
+            model: data.model || '-',
+            type: 'GPS',
+            description: data.description || '-',
+            phone: data.phone || '-',
+            password: data.password || '-',
+            createdBy: data.createdBy,
+            createdAt: data.createdAt,
+            modifiedBy: data.modifiedBy,
+            modifiedAt: data.updatedAt,
+          });
+        }
+      } catch (error) {
+        console.error('Error fetching device:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchDevice();
+  }, [id]);
+
+  if (loading) {
+    return <div style={{ padding: 24, display: 'flex', justifyContent: 'center' }}><Spin size="large" /></div>;
+  }
 
   if (!device) {
     return <div style={{ padding: 24 }}>Dispositivo no encontrado</div>;

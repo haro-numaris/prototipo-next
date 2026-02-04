@@ -343,21 +343,73 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
   const handleImport = async () => {
     setIsImporting(true);
     
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    const unitsCreated = validRows.length;
-    const devicesCreated = validRows.length;
-    
-    setIsImporting(false);
-    
-    message.success(`Se han creado ${unitsCreated} unidades y ${devicesCreated} dispositivos`);
-    
-    if (warningRows.length > 0) {
-      message.info(`${warningRows.length} filas con observaciones fueron importadas como GENÉRICO`);
+    try {
+      const rowsToImport = [...validRows, ...warningRows];
+      const currentUser = 'sistema@numaris.com';
+      
+      const devicesData = rowsToImport.map(result => ({
+        identifier: result.row.device_imei,
+        name: result.row.device_description || null,
+        description: result.row.device_description || null,
+        manufacturer: result.normalizedManufacturer || 'GENERICO',
+        model: result.normalizedModel || 'GENERICO',
+        phone: result.row.device_phone || null,
+        password: result.row.device_password || null,
+        status: 'active',
+        createdBy: currentUser,
+        modifiedBy: currentUser,
+      }));
+      
+      const devicesResponse = await fetch('/api/devices/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(devicesData),
+      });
+      
+      if (!devicesResponse.ok) {
+        const errorData = await devicesResponse.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Error al crear dispositivos');
+      }
+      
+      const createdDevices = await devicesResponse.json();
+      
+      const unitsData = rowsToImport.map((result, index) => ({
+        name: result.row.unit_name,
+        description: result.row.unit_description || null,
+        type: 'vehicle',
+        plates: result.row.unit_plates || null,
+        vin: result.row.unit_vin || null,
+        deviceId: createdDevices.devices?.[index]?.id || null,
+        createdBy: currentUser,
+        modifiedBy: currentUser,
+      }));
+      
+      const unitsResponse = await fetch('/api/units/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(unitsData),
+      });
+      
+      if (!unitsResponse.ok) {
+        const errorData = await unitsResponse.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Error al crear unidades');
+      }
+      
+      const createdUnits = await unitsResponse.json();
+      
+      message.success(`Se han creado ${createdUnits.created} unidades y ${createdDevices.created} dispositivos`);
+      
+      if (warningRows.length > 0) {
+        message.info(`${warningRows.length} filas con observaciones fueron importadas como GENÉRICO`);
+      }
+      
+      onSuccess();
+      handleClose();
+    } catch (error: any) {
+      message.error(error.message || 'Error al importar datos');
+    } finally {
+      setIsImporting(false);
     }
-    
-    onSuccess();
-    handleClose();
   };
 
   const handleDownloadTemplate = () => {

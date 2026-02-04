@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
-import { Typography, Button, Input, Select, message, Modal } from 'antd';
+import React, { useState, useEffect } from 'react';
+import { Typography, Button, Input, Select, message, Modal, Spin } from 'antd';
 import { LinkOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
-import { mockDevices } from './DevicesList';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -29,22 +28,52 @@ const mockModels: Record<string, { value: string; label: string }[]> = {
   ],
 };
 
+interface DeviceData {
+  id: string;
+  identifier: string;
+  manufacturer: string;
+  model: string;
+  description: string;
+  phone: string;
+  password: string;
+}
+
 const DeviceForm: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const isEdit = !!id;
   
-  const existingDevice = id ? mockDevices.find(d => d.id === id) : null;
+  const [existingDevice, setExistingDevice] = useState<DeviceData | null>(null);
+  const [loading, setLoading] = useState(isEdit);
   
-  const [manufacturer, setManufacturer] = useState(existingDevice?.manufacturer.toLowerCase() || '');
-  const [model, setModel] = useState(existingDevice?.model.toLowerCase() || '');
-  const [identifier, setIdentifier] = useState(existingDevice?.identifier || '');
-  const [description, setDescription] = useState(existingDevice?.description === '-' ? '' : existingDevice?.description || '');
-  const [phone, setPhone] = useState(existingDevice?.phone === '-' ? '' : existingDevice?.phone || '');
-  const [password, setPassword] = useState(existingDevice?.password === '-' ? '' : existingDevice?.password || '');
+  const [manufacturer, setManufacturer] = useState('');
+  const [model, setModel] = useState('');
+  const [identifier, setIdentifier] = useState('');
+  const [description, setDescription] = useState('');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
   
   const [confirmCloseModalOpen, setConfirmCloseModalOpen] = useState(false);
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (isEdit && id) {
+      fetch(`/api/devices/${id}`)
+        .then(res => res.ok ? res.json() : null)
+        .then(data => {
+          if (data) {
+            setExistingDevice(data);
+            setManufacturer(data.manufacturer?.toLowerCase() || '');
+            setModel(data.model?.toLowerCase() || '');
+            setIdentifier(data.identifier || '');
+            setDescription(data.description === '-' ? '' : data.description || '');
+            setPhone(data.phone === '-' ? '' : data.phone || '');
+            setPassword(data.password === '-' ? '' : data.password || '');
+          }
+        })
+        .finally(() => setLoading(false));
+    }
+  }, [id, isEdit]);
 
   const hasFormChanges = () => {
     if (isEdit) {
