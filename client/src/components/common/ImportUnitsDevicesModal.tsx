@@ -498,18 +498,18 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
           <div style={{ padding: 12, background: '#fff', borderRadius: 8, textAlign: 'center', border: '1px solid #d9d9d9' }}>
             <Text style={{ display: 'block', color: '#8c8c8c', fontSize: 12 }}>Total filas</Text>
-            <Title level={4} style={{ margin: 0 }}>{validationResults.length}</Title>
+            <Title level={4} style={{ margin: 0, color: '#262626' }}>{validationResults.length}</Title>
           </div>
-          <div style={{ padding: 12, background: '#f6ffed', borderRadius: 8, textAlign: 'center', border: '1px solid #b7eb8f' }}>
-            <Text style={{ display: 'block', color: '#52c41a', fontSize: 12 }}>Válidas</Text>
+          <div style={{ padding: 12, background: '#fff', borderRadius: 8, textAlign: 'center', border: '1px solid #d9d9d9' }}>
+            <Text style={{ display: 'block', color: '#8c8c8c', fontSize: 12 }}>Válidas</Text>
             <Title level={4} style={{ margin: 0, color: '#52c41a' }}>{validRows.length}</Title>
           </div>
-          <div style={{ padding: 12, background: '#fffbe6', borderRadius: 8, textAlign: 'center', border: '1px solid #ffe58f' }}>
-            <Text style={{ display: 'block', color: '#faad14', fontSize: 12 }}>Con warnings</Text>
+          <div style={{ padding: 12, background: '#fff', borderRadius: 8, textAlign: 'center', border: '1px solid #d9d9d9' }}>
+            <Text style={{ display: 'block', color: '#8c8c8c', fontSize: 12 }}>Con warnings</Text>
             <Title level={4} style={{ margin: 0, color: '#faad14' }}>{warningRows.length}</Title>
           </div>
-          <div style={{ padding: 12, background: '#fff2f0', borderRadius: 8, textAlign: 'center', border: '1px solid #ffccc7' }}>
-            <Text style={{ display: 'block', color: '#ff4d4f', fontSize: 12 }}>Con errores</Text>
+          <div style={{ padding: 12, background: '#fff', borderRadius: 8, textAlign: 'center', border: '1px solid #d9d9d9' }}>
+            <Text style={{ display: 'block', color: '#8c8c8c', fontSize: 12 }}>Con errores</Text>
             <Title level={4} style={{ margin: 0, color: '#ff4d4f' }}>{invalidRows.length}</Title>
           </div>
         </div>
