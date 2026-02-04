@@ -564,7 +564,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
         {!file ? (
           <Dragger {...uploadProps} style={{ background: 'transparent' }}>
             <p className="ant-upload-drag-icon" style={{ marginBottom: 8 }}>
-              <InboxOutlined style={{ color: '#1867FF', fontSize: 40 }} />
+              <InboxOutlined className="upload-icon" style={{ color: '#595959', fontSize: 40 }} />
             </p>
             <p className="ant-upload-text" style={{ fontSize: 16, fontWeight: 500, margin: 0 }}>
               Arrastra tu archivo CSV aquí

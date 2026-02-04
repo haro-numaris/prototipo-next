@@ -277,7 +277,13 @@ a:hover {
   background-color: rgba(24, 103, 255, 0.05) !important;
 }
 
+.ant-upload-drag .ant-upload-text,
+.ant-upload-drag .ant-upload-hint {
+  color: #595959 !important;
+}
+
 .ant-upload-drag:hover .ant-upload-text,
-.ant-upload-drag:hover .ant-upload-hint {
+.ant-upload-drag:hover .ant-upload-hint,
+.ant-upload-drag:hover .upload-icon {
   color: #1867FF !important;
 }
