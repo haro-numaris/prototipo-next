@@ -812,8 +812,6 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
             <Button onClick={handleClose}>Cancelar</Button>
             <Button 
               type="primary"
-              icon={<RightOutlined />}
-              iconPosition="end"
               onClick={validateFile}
               disabled={isDisabled}
               loading={isValidating}
