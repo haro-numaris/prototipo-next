@@ -774,7 +774,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
   );
 
   const steps = [
-    { title: 'Cargar CSV' },
+    { title: 'Cargar archivo' },
     { title: 'Comprobar' },
     { title: 'Confirmar' },
   ];
