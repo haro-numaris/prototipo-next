@@ -12,7 +12,6 @@ interface ZoneImportRow {
   zone_name: string;
   zone_type: string;
   description: string;
-  tags: string;
   external_id: string;
   color: string;
   center_lat: string;
@@ -25,7 +24,6 @@ interface NormalizedZoneRow {
   zone_name: string;
   zone_type: 'CIRCULAR' | 'POLIGONAL';
   description: string;
-  tags: string[];
   external_id: string;
   color: string;
   center_lat?: number;
@@ -64,7 +62,6 @@ const HEADER_MAPPING: Record<string, string> = {
   'tipo de zona': 'zone_type',
   'descripción': 'description',
   'descripcion': 'description',
-  'etiquetas': 'tags',
   'id externo': 'external_id',
   'color (hex)': 'color',
   'centro (latitud)': 'center_lat',
@@ -178,7 +175,6 @@ const validateRow = (
     zone_name: sanitizeCSVField(row['zone_name'] || ''),
     zone_type: sanitizeCSVField(row['zone_type'] || ''),
     description: sanitizeCSVField(row['description'] || ''),
-    tags: sanitizeCSVField(row['tags'] || ''),
     external_id: sanitizeCSVField(row['external_id'] || ''),
     color: sanitizeCSVField(row['color'] || ''),
     center_lat: sanitizeCSVField(row['center_lat'] || ''),
@@ -254,7 +250,6 @@ const validateRow = (
         zone_name: importRow.zone_name,
         zone_type: 'CIRCULAR',
         description: importRow.description,
-        tags: importRow.tags ? importRow.tags.split(';').map(t => t.trim()).filter(t => t) : [],
         external_id: importRow.external_id,
         color: importRow.color,
         center_lat: lat,
@@ -285,21 +280,12 @@ const validateRow = (
             zone_name: importRow.zone_name,
             zone_type: 'POLIGONAL',
             description: importRow.description,
-            tags: importRow.tags ? importRow.tags.split(';').map(t => t.trim()).filter(t => t) : [],
             external_id: importRow.external_id,
             color: importRow.color,
             polygon_wkt: finalWKT,
           };
         }
       }
-    }
-  }
-  
-  if (importRow.tags) {
-    const originalTags = importRow.tags.split(';');
-    const trimmedTags = originalTags.map(t => t.trim());
-    if (originalTags.some((t, i) => t !== trimmedTags[i])) {
-      warnings.push('Etiquetas con espacios recortados');
     }
   }
   
@@ -317,7 +303,6 @@ const downloadTemplate = () => {
     'Nombre de zona',
     'Tipo de zona',
     'Descripción',
-    'Etiquetas',
     'ID externo',
     'Color (HEX)',
     'Centro (latitud)',
@@ -327,8 +312,8 @@ const downloadTemplate = () => {
   ];
   
   const exampleRows = [
-    ['Zona Centro', 'CIRCULAR', 'Zona céntrica de la ciudad', 'Clientes;Zona Norte', 'EXT-001', '#FFA500', '20.6736', '-103.3870', '800', ''],
-    ['Área Industrial', 'POLIGONAL', 'Polígono del parque industrial', 'Industrial', 'EXT-002', '#00FF00', '', '', '', 'POLYGON((-103.29250 20.70610, -103.28710 20.70490, -103.28860 20.70180, -103.29440 20.70280, -103.29250 20.70610))'],
+    ['Zona Centro', 'CIRCULAR', 'Zona céntrica de la ciudad', 'EXT-001', '#FFA500', '20.6736', '-103.3870', '800', ''],
+    ['Área Industrial', 'POLIGONAL', 'Polígono del parque industrial', 'EXT-002', '#00FF00', '', '', '', 'POLYGON((-103.29250 20.70610, -103.28710 20.70490, -103.28860 20.70180, -103.29440 20.70280, -103.29250 20.70610))'],
   ];
   
   const csvContent = [
