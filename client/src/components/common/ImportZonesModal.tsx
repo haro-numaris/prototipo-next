@@ -760,7 +760,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
   ];
 
   const renderStepper = () => (
-    <div style={{ display: 'flex', justifyContent: 'center', gap: 32, marginBottom: 24 }}>
+    <div style={{ display: 'flex', justifyContent: 'center', gap: 32, paddingBottom: 16, marginBottom: 16, borderBottom: '1px solid #e8e8e8' }}>
       {steps.map((step, index) => {
         const isCompleted = index < currentStep;
         const isCurrent = index === currentStep;
@@ -796,7 +796,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
   const renderFooter = () => {
     if (currentStep === 0) {
       return (
-        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '16px 0' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 16, borderTop: '1px solid #e8e8e8' }}>
           <Button onClick={handleClose}>Cancelar</Button>
           <Button 
             type="primary"
@@ -815,7 +815,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
     
     if (currentStep === 1) {
       return (
-        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '16px 0' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 16, borderTop: '1px solid #e8e8e8' }}>
           <Button 
             icon={<LeftOutlined />}
             onClick={() => setCurrentStep(0)}
@@ -837,7 +837,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
     }
     
     return (
-      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '16px 0' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 16, borderTop: '1px solid #e8e8e8' }}>
         <Button 
           icon={<LeftOutlined />}
           onClick={() => setCurrentStep(1)}
