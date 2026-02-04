@@ -639,7 +639,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
 
   const getNextButtonText = () => {
     if (currentStep === 0) return 'Validar CSV';
-    if (currentStep === 1) return 'Siguiente';
+    if (currentStep === 1) return `Importar (${validRows.length})`;
     return 'Crear';
   };
 
