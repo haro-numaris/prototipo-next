@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { Modal, Button, Upload, Typography, Alert, Table, message, Spin } from 'antd';
-import { InboxOutlined, DownloadOutlined, WarningOutlined, CheckCircleOutlined, CloseCircleOutlined, CheckOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons';
+import { InboxOutlined, DownloadOutlined, WarningOutlined, CheckCircleOutlined, CloseCircleOutlined, CheckOutlined, LeftOutlined, RightOutlined, PaperClipOutlined } from '@ant-design/icons';
 import type { UploadProps } from 'antd';
 import Papa from 'papaparse';
 
@@ -578,7 +578,10 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
             justifyContent: 'space-between',
             alignItems: 'center'
           }}>
-            <Text>{file.name}</Text>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <PaperClipOutlined style={{ color: '#8c8c8c' }} />
+              <Text>{file.name}</Text>
+            </div>
             <Button 
               type="link" 
               danger 
