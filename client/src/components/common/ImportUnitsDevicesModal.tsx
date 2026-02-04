@@ -36,6 +36,8 @@ interface ImportUnitsDevicesModalProps {
   onClose: () => void;
   origin: 'units' | 'devices';
   onSuccess: () => void;
+  testFileToLoad?: 'con_errores' | 'sin_errores' | null;
+  onTestFileLoaded?: () => void;
 }
 
 const SUPPORTED_MANUFACTURERS: Record<string, string[]> = {
@@ -265,6 +267,8 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
   onClose,
   origin,
   onSuccess,
+  testFileToLoad,
+  onTestFileLoaded,
 }) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [file, setFile] = useState<File | null>(null);
@@ -278,6 +282,26 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
   const validRows = validationResults.filter(r => r.isValid);
   const invalidRows = validationResults.filter(r => !r.isValid);
   const warningRows = validationResults.filter(r => r.isValid && r.warnings.length > 0);
+
+  React.useEffect(() => {
+    if (testFileToLoad && open) {
+      const loadTestFile = async () => {
+        try {
+          const fileName = testFileToLoad === 'con_errores' ? 'archivo_con_errores.csv' : 'archivo_sin_errores.csv';
+          const response = await fetch(`/test-files/${fileName}`);
+          const text = await response.text();
+          const blob = new Blob([text], { type: 'text/csv' });
+          const testFile = new File([blob], fileName, { type: 'text/csv' });
+          setFile(testFile);
+          setStructureError(false);
+          onTestFileLoaded?.();
+        } catch (error) {
+          message.error('Error al cargar archivo de prueba');
+        }
+      };
+      loadTestFile();
+    }
+  }, [testFileToLoad, open, onTestFileLoaded]);
 
   const resetModal = useCallback(() => {
     setCurrentStep(0);
@@ -435,20 +459,6 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
     downloadFile(csv, 'resultados_validacion.csv');
   };
 
-  const loadTestFile = async (type: 'con_errores' | 'sin_errores') => {
-    try {
-      const fileName = type === 'con_errores' ? 'archivo_con_errores.csv' : 'archivo_sin_errores.csv';
-      const response = await fetch(`/test-files/${fileName}`);
-      const text = await response.text();
-      const blob = new Blob([text], { type: 'text/csv' });
-      const testFile = new File([blob], fileName, { type: 'text/csv' });
-      setFile(testFile);
-      setStructureError(false);
-    } catch (error) {
-      message.error('Error al cargar archivo de prueba');
-    }
-  };
-
   const renderStep0 = () => (
     <div style={{ paddingTop: 8 }}>
       {structureError && (
@@ -524,21 +534,6 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
             <Button type="link" danger onClick={() => setFile(null)} style={{ paddingRight: 0 }}>Quitar <DeleteOutlined /></Button>
           </div>
         )}
-      </div>
-      
-      <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-start' }}>
-        <Button
-          onClick={() => loadTestFile('con_errores')}
-          style={{ background: '#1F1F1F', color: '#fff', border: 'none' }}
-        >
-          Archivo con errores
-        </Button>
-        <Button
-          onClick={() => loadTestFile('sin_errores')}
-          style={{ background: '#1F1F1F', color: '#fff', border: 'none' }}
-        >
-          Archivo sin errores
-        </Button>
       </div>
     </div>
   );

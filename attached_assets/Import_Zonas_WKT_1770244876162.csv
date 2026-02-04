@@ -1,0 +1,20 @@
+Nombre de zona,Tipo de zona,Descripción,ID externo,Color (HEX),Centro (latitud),Centro (longitud),Radio (metros),Polígono (WKT)
+Expo GDL - Circular,CIRCULAR,Zona circular de ejemplo (Expo),Z-001,#7ED957,20.6736,-103.3870,800,
+Las Juntas - Poligonal,POLIGONAL,Zona poligonal de ejemplo,Z-002,#FFA500,,,,"POLYGON((-103.29250 20.70610, -103.28710 20.70490, -103.28860 20.70180, -103.29440 20.70280, -103.29250 20.70610))"
+Centro Histórico - Circular,circular,Tipo en minúsculas (se normaliza),Z-003,#1E90FF,20.6762,-103.3475,500,
+Zona Industrial - Poligonal,POLIGONAL,Polígono válido,Z-004,#8A2BE2,,,,"POLYGON((-103.39580 20.65010, -103.38510 20.64680, -103.37720 20.65190, -103.38660 20.65620, -103.39580 20.65010))"
+Colinas - Poligonal (sin cerrar),POLIGONAL,WKT sin cierre (autocerrar),Z-005,#00CED1,,,,"POLYGON((-103.36000 20.70000, -103.35500 20.69800, -103.35300 20.70200, -103.35800 20.70400))"
+Parque - Circular (color sin #),CIRCULAR,Color sin # (normalizar a #),Z-006,FFAA00,20.6950,-103.3750,300,
+Circular con espacios,  CIRCULAR  ,Tipo con espacios (trim),Z-007,#2ECC71,20.7100,-103.4200,1200,
+Zona Tipo Inválido,RECTANGULAR,Debe fallar por tipo,Z-008,#FF0000,20.6800,-103.3500,400,
+Circular sin radio,CIRCULAR,Falta radio,Z-009,#FF00FF,20.6800,-103.3500,,
+Circular radio cero,CIRCULAR,Radio inválido (0),Z-010,#FF00FF,20.6800,-103.3500,0,
+Circular lat fuera de rango,CIRCULAR,Latitud inválida,Z-011,#FF00FF,95.0000,-103.3500,200,
+Circular lng fuera de rango,CIRCULAR,Longitud inválida,Z-012,#FF00FF,20.6800,-190.0000,200,
+Poligonal WKT inválido,POLIGONAL,Debe fallar por WKT,Z-013,#00FF00,,,,"POLYGOON((-103.30 20.70, -103.29 20.70, -103.29 20.69, -103.30 20.70))"
+Poligonal coords fuera de rango,POLIGONAL,Longitud inválida,Z-014,#00FF00,,,,"POLYGON((-203.29250 20.70610, -103.28710 20.70490, -103.28860 20.70180, -203.29250 20.70610))"
+Poligonal sin WKT,POLIGONAL,Falta Polígono (WKT),Z-015,#00FF00,,,,
+Poligonal pocos puntos,POLIGONAL,Muy pocos puntos,Z-016,#00FF00,,,,"POLYGON((-103.30 20.70, -103.29 20.70, -103.29 20.69))"
+,CIRCULAR,Nombre vacío,Z-017,#123456,20.6700,-103.3600,150,
+ID externo duplicado (1),CIRCULAR,Duplicado Z-018,Z-018,#123456,20.6700,-103.3600,150,
+ID externo duplicado (2),POLIGONAL,Duplicado Z-018,Z-018,#123456,,,,"POLYGON((-103.31 20.71, -103.30 20.70, -103.29 20.71, -103.31 20.71))"
