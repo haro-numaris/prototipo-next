@@ -49,10 +49,10 @@ const UnitsList: React.FC = () => {
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [units, setUnits] = useState<DisplayUnit[]>([]);
   const [loading, setLoading] = useState(true);
-  const [testFileToLoad, setTestFileToLoad] = useState<'con_errores' | 'sin_errores' | null>(null);
+  const [testFileToLoad, setTestFileToLoad] = useState<'con_errores' | 'sin_errores' | 'erroneo' | null>(null);
   const pageSize = 100;
 
-  const handleLoadTestFile = (type: 'con_errores' | 'sin_errores') => {
+  const handleLoadTestFile = (type: 'con_errores' | 'sin_errores' | 'erroneo') => {
     setTestFileToLoad(type);
     setImportModalOpen(true);
   };
@@ -274,6 +274,13 @@ const UnitsList: React.FC = () => {
           data-testid="button-load-test-success"
         >
           Archivo sin errores
+        </Button>
+        <Button
+          onClick={() => handleLoadTestFile('erroneo')}
+          style={{ background: '#1F1F1F', color: '#fff', border: 'none', borderRadius: 8, height: 40, padding: '0 20px' }}
+          data-testid="button-load-test-wrong"
+        >
+          Archivo erróneo
         </Button>
       </div>
     </div>

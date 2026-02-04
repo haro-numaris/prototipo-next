@@ -36,7 +36,7 @@ interface ImportUnitsDevicesModalProps {
   onClose: () => void;
   origin: 'units' | 'devices';
   onSuccess: () => void;
-  testFileToLoad?: 'con_errores' | 'sin_errores' | null;
+  testFileToLoad?: 'con_errores' | 'sin_errores' | 'erroneo' | null;
   onTestFileLoaded?: () => void;
 }
 
@@ -287,7 +287,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
     if (testFileToLoad && open) {
       const loadTestFile = async () => {
         try {
-          const fileName = testFileToLoad === 'con_errores' ? 'archivo_con_errores.csv' : 'archivo_sin_errores.csv';
+          const fileName = testFileToLoad === 'con_errores' ? 'archivo_con_errores.csv' : testFileToLoad === 'sin_errores' ? 'archivo_sin_errores.csv' : 'archivo_erroneo.csv';
           const response = await fetch(`/test-files/${fileName}`);
           const text = await response.text();
           const blob = new Blob([text], { type: 'text/csv' });
