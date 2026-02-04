@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Layout, Menu, Avatar, Button, Dropdown, theme, Badge, Alert } from 'antd';
+import { Layout, Menu, Avatar, Button, Dropdown, theme, Badge, Alert, Modal, message } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { 
   UserOutlined, 
@@ -7,6 +7,7 @@ import {
   SettingOutlined,
   BellOutlined,
   WarningOutlined,
+  ReloadOutlined,
 } from '@ant-design/icons';
 import logoImage from '@assets/image_1767136106168.png';
 import { DevWrap } from '../dev/DevWrap';
@@ -18,11 +19,38 @@ const MainLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { flow } = useABTest();
+  const [resetLoading, setResetLoading] = useState(false);
   const {
     token: { colorBgContainer },
   } = theme.useToken();
 
   const isVersionFinal = flow === 'C';
+
+  const handleResetPrototype = () => {
+    Modal.confirm({
+      title: 'Resetear datos del prototipo',
+      content: '¿Estás seguro de que quieres eliminar todos los datos del prototipo? Esta acción no se puede deshacer.',
+      okText: 'Sí, resetear',
+      cancelText: 'Cancelar',
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        setResetLoading(true);
+        try {
+          const response = await fetch('/api/prototype/reset', { method: 'POST' });
+          if (response.ok) {
+            message.success('Datos del prototipo reseteados exitosamente');
+            window.location.reload();
+          } else {
+            message.error('Error al resetear los datos');
+          }
+        } catch (error) {
+          message.error('Error al resetear los datos');
+        } finally {
+          setResetLoading(false);
+        }
+      },
+    });
+  };
 
   // Top Menu Items (Text only, no icons as per image)
   const allTopMenuItems = [
@@ -207,6 +235,25 @@ const MainLayout: React.FC = () => {
         </Layout>
       </Layout>
     </Layout>
+    <Button
+      type="primary"
+      icon={<ReloadOutlined />}
+      loading={resetLoading}
+      onClick={handleResetPrototype}
+      data-testid="button-reset-prototype"
+      style={{
+        position: 'fixed',
+        left: 16,
+        bottom: 16,
+        zIndex: 1000,
+        backgroundColor: '#1F1F1F',
+        borderColor: '#1F1F1F',
+        borderRadius: 8,
+        boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+      }}
+    >
+      Resetear prototipo
+    </Button>
     </>
   );
 };

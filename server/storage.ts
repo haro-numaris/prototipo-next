@@ -82,6 +82,9 @@ export interface IStorage {
   createDevices(devices: InsertDevice[]): Promise<Device[]>;
   updateDevice(id: string, updates: Partial<InsertDevice>): Promise<Device | undefined>;
   deleteDevice(id: string): Promise<boolean>;
+
+  // Prototype Reset
+  resetPrototypeData(): Promise<void>;
 }
 
 export class DBStorage implements IStorage {
@@ -336,6 +339,15 @@ export class DBStorage implements IStorage {
   async deleteDevice(id: string): Promise<boolean> {
     const result = await db.delete(schema.devices).where(eq(schema.devices.id, id)).returning();
     return result.length > 0;
+  }
+
+  // Prototype Reset
+  async resetPrototypeData(): Promise<void> {
+    await db.delete(schema.devices);
+    await db.delete(schema.units);
+    await db.delete(schema.ticketMessages);
+    await db.delete(schema.tickets);
+    await db.delete(schema.activityLog);
   }
 }
 

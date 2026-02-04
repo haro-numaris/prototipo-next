@@ -702,5 +702,17 @@ export async function registerRoutes(
     }
   });
 
+  // ============ PROTOTYPE RESET ============
+  
+  // Reset all prototype data
+  app.post("/api/prototype/reset", async (req, res) => {
+    try {
+      await storage.resetPrototypeData();
+      res.json({ message: "Prototype data reset successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   return httpServer;
 }
