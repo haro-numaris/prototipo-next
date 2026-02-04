@@ -188,16 +188,14 @@ const validateRow = (row: Record<string, string>, rowNumber: number, imeiSet: Se
       if (teltonikModel) {
         normalizedModel = teltonikModel;
       } else {
-        normalizedModel = 'GENERICO';
-        warnings.push(`Modelo "${rawModel}" no reconocido para Teltonika, se usará GENÉRICO`);
+        errors.push(`Modelo "${rawModel}" no reconocido para Teltonika.`);
       }
     } else {
       const normalizedModelInput = normalizeText(rawModel);
       if (normalizedModelInput === 'GENERICO' || normalizedModelInput === 'GENERIC') {
         normalizedModel = 'GENERICO';
       } else {
-        normalizedModel = 'GENERICO';
-        warnings.push(`Modelo "${rawModel}" no reconocido para ${normalizedManufacturer}, se usará GENÉRICO`);
+        errors.push(`Modelo "${rawModel}" no reconocido para ${normalizedManufacturer}.`);
       }
     }
   }
