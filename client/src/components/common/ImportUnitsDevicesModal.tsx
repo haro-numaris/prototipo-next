@@ -383,14 +383,14 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
         justifyContent: 'space-between'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <InfoCircleOutlined style={{ color: '#faad14', fontSize: 16 }} />
-          <Text style={{ color: '#d48806' }}>
+          <InfoCircleOutlined style={{ color: '#000', fontSize: 16 }} />
+          <Text style={{ color: '#000' }}>
             Usa la plantilla para evitar errores de captura (encabezados y formato).
           </Text>
         </div>
         <Button 
           type="link"
-          style={{ padding: 0, color: '#d48806', fontWeight: 500 }}
+          style={{ padding: 0, color: '#1867FF', fontWeight: 500 }}
           onClick={handleDownloadTemplate}
         >
           Descargar plantilla <DownloadOutlined />
