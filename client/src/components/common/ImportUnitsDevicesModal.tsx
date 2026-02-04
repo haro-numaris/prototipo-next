@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { Modal, Button, Upload, Typography, Steps, Alert, Table, message, Spin, Checkbox } from 'antd';
-import { InboxOutlined, DownloadOutlined, WarningOutlined, CheckCircleOutlined, CloseCircleOutlined, CheckOutlined, PaperClipOutlined, DeleteOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import { InboxOutlined, DownloadOutlined, ExclamationCircleOutlined, CheckCircleOutlined, CloseCircleOutlined, CheckOutlined, PaperClipOutlined, DeleteOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import type { UploadProps } from 'antd';
 import Papa from 'papaparse';
 
@@ -383,7 +383,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
         justifyContent: 'space-between'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <WarningOutlined style={{ color: '#faad14', fontSize: 16 }} />
+          <ExclamationCircleOutlined style={{ color: '#faad14', fontSize: 16 }} />
           <Text style={{ color: '#000' }}>
             Usa la plantilla para evitar errores de captura (encabezados y formato).
           </Text>
