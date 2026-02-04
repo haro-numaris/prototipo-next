@@ -910,7 +910,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
 
   return (
     <Modal
-      title={<Title level={4} style={{ margin: 0 }}>Importar zonas (CSV)</Title>}
+      title={<Title level={4} style={{ margin: 0 }}>Importar zonas</Title>}
       open={open}
       onCancel={handleClose}
       footer={null}
