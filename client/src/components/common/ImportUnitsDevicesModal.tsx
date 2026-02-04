@@ -543,6 +543,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       open={open}
       onCancel={handleClose}
       width={700}
+      styles={{ header: { borderBottom: '1px solid #e8e8e8', paddingBottom: 16 } }}
       footer={
         <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #e8e8e8', paddingTop: 16, marginTop: -8 }}>
           <div>
@@ -566,7 +567,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
         </div>
       }
     >
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 0, paddingBottom: 16, marginBottom: 16, borderBottom: '1px solid #e8e8e8' }}>
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 0, paddingTop: 16, marginBottom: 16 }}>
         {[
           { num: 1, title: 'Cargar CSV' },
           { num: 2, title: 'Comprobación' },

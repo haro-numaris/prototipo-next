@@ -760,7 +760,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
   ];
 
   const renderStepper = () => (
-    <div style={{ display: 'flex', justifyContent: 'center', gap: 32, paddingBottom: 16, marginBottom: 16, borderBottom: '1px solid #e8e8e8' }}>
+    <div style={{ display: 'flex', justifyContent: 'center', gap: 32, paddingTop: 16, marginBottom: 16 }}>
       {steps.map((step, index) => {
         const isCompleted = index < currentStep;
         const isCurrent = index === currentStep;
@@ -867,6 +867,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
       width={720}
       destroyOnClose
       maskClosable={false}
+      styles={{ header: { borderBottom: '1px solid #e8e8e8', paddingBottom: 16 } }}
     >
       {renderStepper()}
       
