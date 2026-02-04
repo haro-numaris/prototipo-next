@@ -409,7 +409,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
               <InboxOutlined className="upload-icon" style={{ color: '#595959', fontSize: 40 }} />
             </p>
             <p className="ant-upload-text" style={{ fontSize: 16, fontWeight: 500, margin: 0 }}>Haz clic o arrastra un archivo CSV aquí</p>
-            <p className="ant-upload-hint" style={{ color: '#8c8c8c', margin: 0 }}>Solo archivos .csv</p>
+            <p className="ant-upload-hint" style={{ color: '#8c8c8c', margin: 0 }}>Asegurate de subir tu archivo en formato CSV, separado por comas, máx. 5 MB y sin cambios en los encabezados.</p>
           </Dragger>
         ) : (
           <div style={{ 
