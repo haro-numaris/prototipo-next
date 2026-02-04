@@ -383,7 +383,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
         justifyContent: 'space-between'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <InfoCircleOutlined style={{ color: '#000', fontSize: 16 }} />
+          <WarningOutlined style={{ color: '#faad14', fontSize: 16 }} />
           <Text style={{ color: '#000' }}>
             Usa la plantilla para evitar errores de captura (encabezados y formato).
           </Text>
