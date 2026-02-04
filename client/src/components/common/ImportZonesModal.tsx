@@ -621,12 +621,19 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
         )}
         
         {fileError && (
-          <Alert
-            type="error"
-            message={fileError}
-            showIcon
-            style={{ marginTop: 16 }}
-          />
+          <div style={{ 
+            background: 'rgba(255, 77, 79, 0.1)', 
+            borderRadius: 8, 
+            padding: '12px 16px', 
+            border: '1px solid rgba(255, 77, 79, 0.3)', 
+            marginTop: 16,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8
+          }}>
+            <CloseCircleOutlined style={{ color: '#ff4d4f', fontSize: 16 }} />
+            <Text style={{ color: '#000' }}>{fileError}</Text>
+          </div>
         )}
       </div>
     </div>
