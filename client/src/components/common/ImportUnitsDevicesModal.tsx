@@ -688,7 +688,23 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
         ))}
       </div>
       
-      {currentStep === 0 && renderStep0()}
+      {currentStep === 0 && !isValidating && renderStep0()}
+      {currentStep === 0 && isValidating && (
+        <div style={{ 
+          display: 'flex', 
+          flexDirection: 'column', 
+          alignItems: 'center', 
+          justifyContent: 'center',
+          padding: '80px 24px',
+          gap: 16
+        }}>
+          <Spin size="large" />
+          <Text style={{ color: '#595959', fontSize: 16 }}>Validando datos...</Text>
+          <Text type="secondary" style={{ fontSize: 13 }}>
+            Verificando estructura y contenido del archivo
+          </Text>
+        </div>
+      )}
       {currentStep === 1 && renderStep1()}
       {currentStep === 2 && renderStep2()}
     </Modal>
