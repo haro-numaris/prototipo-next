@@ -836,7 +836,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
               disabled={isDisabled}
               loading={isValidating}
               data-testid="button-next-step"
-              style={isDisabled && !isValidating ? { background: '#f5f5f5', borderColor: '#f5f5f5', color: '#bfbfbf' } : {}}
+              style={isDisabled && !isValidating ? { background: '#f5f5f5', borderColor: '#f5f5f5', color: '#8c8c8c' } : {}}
             >
               Siguiente
             </Button>
@@ -863,7 +863,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
               onClick={() => setCurrentStep(2)}
               disabled={isDisabled}
               data-testid="button-continue-import"
-              style={isDisabled ? { background: '#f5f5f5', borderColor: '#f5f5f5', color: '#bfbfbf' } : {}}
+              style={isDisabled ? { background: '#f5f5f5', borderColor: '#f5f5f5', color: '#8c8c8c' } : {}}
             >
               Continuar e importar válidas
             </Button>

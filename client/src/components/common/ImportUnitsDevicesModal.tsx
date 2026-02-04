@@ -576,7 +576,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
                 onClick={handleNext}
                 disabled={!canGoNext && currentStep !== 2}
                 loading={isValidating || isImporting}
-                style={(!canGoNext && currentStep !== 2) ? { background: '#f5f5f5', borderColor: '#f5f5f5', color: '#bfbfbf' } : {}}
+                style={(!canGoNext && currentStep !== 2) ? { background: '#f5f5f5', borderColor: '#f5f5f5', color: '#8c8c8c' } : {}}
               >
                 {getNextButtonText()}
               </Button>
