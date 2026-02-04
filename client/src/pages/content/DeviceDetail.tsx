@@ -172,10 +172,10 @@ const DeviceDetail: React.FC = () => {
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <Button 
-              type="text" 
               icon={<ArrowLeftOutlined />} 
               onClick={() => navigate('/contenido/dispositivos')}
               data-testid="button-back"
+              style={{ borderRadius: 8 }}
             />
             <Title level={4} style={{ margin: 0, fontWeight: 600, fontSize: 18 }}>
               {device.identifier}

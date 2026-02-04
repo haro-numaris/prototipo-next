@@ -167,10 +167,11 @@ const ZoneDetail: React.FC = () => {
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#fff' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 24px', borderBottom: '1px solid #f0f0f0' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <ArrowLeftOutlined 
-            style={{ cursor: 'pointer', fontSize: 16 }} 
+          <Button
+            icon={<ArrowLeftOutlined />}
             onClick={handleBack}
             data-testid="button-back"
+            style={{ borderRadius: 8 }}
           />
           <Title level={4} style={{ margin: 0 }}>{zone.name}</Title>
         </div>
