@@ -519,7 +519,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
     <div>
       <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, marginBottom: 16, border: '1px solid #D9D9D9' }}>
         <Text style={{ display: 'block', marginBottom: 16, color: '#595959' }}>Resultado de la validación del archivo</Text>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
           <div style={{ padding: 12, background: '#fff', borderRadius: 8, textAlign: 'center', border: '1px solid #d9d9d9' }}>
             <Text style={{ display: 'block', color: '#8c8c8c', fontSize: 12 }}>Total filas</Text>
             <Title level={4} style={{ margin: 0, color: '#262626' }}>{validationResults.length}</Title>
@@ -527,10 +527,6 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
           <div style={{ padding: 12, background: '#fff', borderRadius: 8, textAlign: 'center', border: '1px solid #d9d9d9' }}>
             <Text style={{ display: 'block', color: '#8c8c8c', fontSize: 12 }}>Válidas</Text>
             <Title level={4} style={{ margin: 0, color: '#52c41a' }}>{validRows.length}</Title>
-          </div>
-          <div style={{ padding: 12, background: '#fff', borderRadius: 8, textAlign: 'center', border: '1px solid #d9d9d9' }}>
-            <Text style={{ display: 'block', color: '#8c8c8c', fontSize: 12 }}>Con warnings</Text>
-            <Title level={4} style={{ margin: 0, color: '#faad14' }}>{warningRows.length}</Title>
           </div>
           <div style={{ padding: 12, background: '#fff', borderRadius: 8, textAlign: 'center', border: '1px solid #d9d9d9' }}>
             <Text style={{ display: 'block', color: '#8c8c8c', fontSize: 12 }}>Con errores</Text>
