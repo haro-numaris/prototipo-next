@@ -192,14 +192,15 @@ const ZoneTagsList: React.FC = () => {
             icon: <PlusOutlined />
           }}
         />
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: -40, marginBottom: 16 }}>
+      </div>
+      
+      <div style={{ padding: '0 24px 24px 24px', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
           <Text style={{ color: '#8c8c8c' }}>
             Etiquetas usadas: <strong>{tags.length}/100</strong>
           </Text>
         </div>
-      </div>
-      
-      <div style={{ padding: '0 24px 24px 24px', flex: 1, display: 'flex', flexDirection: 'column' }}>
+        
         <ModulePanel padding={0}>
           <DefaultTable
             columns={columns}
