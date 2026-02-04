@@ -578,7 +578,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
             padding: '12px 16px', 
             background: '#fff', 
             borderRadius: 6,
-            border: '1px solid #d9d9d9',
+            border: '1px solid #F0F0F0',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center'

@@ -394,7 +394,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
             display: 'flex', 
             justifyContent: 'space-between',
             alignItems: 'center',
-            border: '1px solid #d9d9d9'
+            border: '1px solid #F0F0F0'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <PaperClipOutlined style={{ color: '#8c8c8c' }} />
