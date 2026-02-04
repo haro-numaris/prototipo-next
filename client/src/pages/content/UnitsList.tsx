@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { PlusOutlined, UploadOutlined, MoreOutlined, DeleteOutlined } from '@ant-design/icons';
+import { PlusOutlined, UploadOutlined, MoreOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import { Dropdown, Button, Spin, message, Modal } from 'antd';
+import { Dropdown, Button, Spin } from 'antd';
 import type { MenuProps } from 'antd';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { DefaultTable, DefaultTableColumn, TablePagination } from '../../components/common/DefaultTable';
@@ -240,43 +240,6 @@ const UnitsList: React.FC = () => {
         origin="units"
         onSuccess={handleImportSuccess}
       />
-
-      <Button
-        data-testid="button-reset-prototype"
-        onClick={() => {
-          Modal.confirm({
-            title: 'Reiniciar prototipo',
-            content: '¿Estás seguro de que deseas borrar todas las unidades y dispositivos? Esta acción no se puede deshacer.',
-            okText: 'Sí, borrar todo',
-            cancelText: 'Cancelar',
-            okButtonProps: { danger: true },
-            onOk: async () => {
-              try {
-                const response = await fetch('/api/reset-prototype', { method: 'DELETE' });
-                if (response.ok) {
-                  message.success('Prototipo reiniciado correctamente');
-                  fetchUnits();
-                } else {
-                  message.error('Error al reiniciar el prototipo');
-                }
-              } catch (error) {
-                message.error('Error al reiniciar el prototipo');
-              }
-            },
-          });
-        }}
-        style={{
-          position: 'fixed',
-          bottom: 24,
-          left: 24,
-          background: '#262626',
-          borderColor: '#262626',
-          color: '#fff',
-          borderRadius: 8,
-        }}
-      >
-        Reiniciar prototipo <DeleteOutlined />
-      </Button>
     </div>
   );
 };
