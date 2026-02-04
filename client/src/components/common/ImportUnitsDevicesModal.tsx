@@ -536,8 +536,8 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       
       {invalidRows.length > 0 && (
         <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, marginBottom: 16, border: '1px solid #D9D9D9' }}>
-          <Title level={5} style={{ color: '#ff4d4f', display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <CloseCircleOutlined /> Errores ({invalidRows.length})
+          <Title level={5} style={{ color: '#262626', display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+            <CloseCircleOutlined style={{ color: '#ff4d4f' }} /> Errores encontrados ({invalidRows.length})
           </Title>
           <Table
             dataSource={invalidRows.map((r, i) => ({ key: i, ...r }))}
