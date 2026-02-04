@@ -818,7 +818,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
               disabled={isDisabled}
               loading={isValidating}
               data-testid="button-next-step"
-              style={isDisabled && !isValidating ? { background: '#f5f5f5', borderColor: '#f5f5f5', color: '#8c8c8c' } : {}}
+              style={isDisabled && !isValidating ? { background: '#f5f5f5', borderColor: '#f5f5f5', color: '#595959' } : {}}
             >
               Validar archivo
             </Button>
