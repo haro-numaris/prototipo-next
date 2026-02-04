@@ -208,6 +208,7 @@ const ZoneTagsList: React.FC = () => {
             emptyTitle="No hay etiquetas"
             emptyDescription="No se encontraron etiquetas de zonas."
             scrollY="auto"
+            scrollX={false}
             showColumnCustomizer={false}
           />
         </ModulePanel>

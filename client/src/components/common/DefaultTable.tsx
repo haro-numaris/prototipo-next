@@ -30,6 +30,7 @@ export interface DefaultTableProps<T> {
   paginationItemName?: string;
   pageSize?: number;
   scrollY?: string;
+  scrollX?: number | string | boolean;
   showColumnCustomizer?: boolean;
 }
 
@@ -48,6 +49,7 @@ export function DefaultTable<T extends Record<string, any>>({
   emptyDescription = 'No se encontraron registros.',
   pageSize = 100,
   scrollY = 'calc(100vh - 280px)',
+  scrollX,
   showColumnCustomizer = true,
 }: DefaultTableProps<T>) {
   const [columnCustomizerOpen, setColumnCustomizerOpen] = useState(false);
@@ -143,7 +145,10 @@ export function DefaultTable<T extends Record<string, any>>({
         dataSource={data}
         rowKey={rowKey}
         pagination={false}
-        scroll={{ x: Math.max(totalWidth, 1200), y: scrollY === 'auto' ? undefined : scrollY }}
+        scroll={{ 
+          x: scrollX !== undefined ? (scrollX === false ? undefined : scrollX) : Math.max(totalWidth, 1200), 
+          y: scrollY === 'auto' ? undefined : scrollY 
+        }}
         locale={{
           emptyText: (
             <TableEmptyState 
