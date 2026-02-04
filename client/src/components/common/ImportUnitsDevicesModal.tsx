@@ -434,7 +434,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
 
   const renderStep1 = () => (
     <div>
-      <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, marginBottom: 16 }}>
+      <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, marginBottom: 16, border: '1px solid #D9D9D9' }}>
         <Text style={{ display: 'block', marginBottom: 16, color: '#595959' }}>Resultado de la validación del archivo</Text>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
           <div style={{ padding: 12, background: '#fff', borderRadius: 8, textAlign: 'center', border: '1px solid #d9d9d9' }}>
@@ -457,7 +457,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       </div>
       
       {invalidRows.length > 0 && (
-        <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, marginBottom: 16 }}>
+        <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, marginBottom: 16, border: '1px solid #D9D9D9' }}>
           <Title level={5} style={{ color: '#ff4d4f', display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <CloseCircleOutlined /> Errores ({invalidRows.length})
           </Title>
@@ -477,7 +477,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       )}
       
       {warningRows.length > 0 && (
-        <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, marginBottom: 16 }}>
+        <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, marginBottom: 16, border: '1px solid #D9D9D9' }}>
           <Title level={5} style={{ color: '#faad14', display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <WarningOutlined /> Observaciones ({warningRows.length})
           </Title>
@@ -511,7 +511,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
           <Title level={4} style={{ marginTop: 24 }}>Creando unidades y dispositivos...</Title>
         </div>
       ) : (
-        <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24, textAlign: 'center' }}>
+        <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24, textAlign: 'center', border: '1px solid #D9D9D9' }}>
           <CheckCircleOutlined style={{ fontSize: 48, color: '#52c41a', marginBottom: 16 }} />
           <Title level={4} style={{ marginBottom: 8 }}>Confirmación de importación</Title>
           <Text style={{ display: 'block', marginBottom: 8 }}>
