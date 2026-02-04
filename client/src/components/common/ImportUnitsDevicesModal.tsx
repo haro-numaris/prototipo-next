@@ -545,7 +545,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
               { title: 'Fila', dataIndex: ['row', 'rowNumber'], width: 50 },
               { title: 'Unidad', dataIndex: ['row', 'unit_name'], width: 100 },
               { title: 'Identificador', dataIndex: ['row', 'device_imei'], width: 130 },
-              { title: 'Errores', dataIndex: 'errors', width: 300, render: (errors: string[]) => <span style={{ whiteSpace: 'nowrap' }}>{errors.join('; ')}</span> },
+              { title: 'Errores', dataIndex: 'errors', width: 300, ellipsis: true, render: (errors: string[]) => <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block', maxWidth: 280 }}>{errors.join('; ')}</span> },
             ]}
             size="small"
             pagination={false}
@@ -569,7 +569,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
               { title: 'Unidad', dataIndex: ['row', 'unit_name'], width: 100 },
               { title: 'Fabricante', dataIndex: 'normalizedManufacturer', width: 90 },
               { title: 'Modelo', dataIndex: 'normalizedModel', width: 80 },
-              { title: 'Observaciones', dataIndex: 'warnings', width: 250, render: (w: string[]) => <span style={{ whiteSpace: 'nowrap' }}>{w.join('; ')}</span> },
+              { title: 'Observaciones', dataIndex: 'warnings', width: 250, ellipsis: true, render: (w: string[]) => <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block', maxWidth: 230 }}>{w.join('; ')}</span> },
             ]}
             size="small"
             pagination={false}
