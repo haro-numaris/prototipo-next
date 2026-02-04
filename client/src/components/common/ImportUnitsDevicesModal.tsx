@@ -379,7 +379,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
         </div>
         
         {!file ? (
-          <Dragger {...uploadProps} style={{ background: '#fff' }}>
+          <Dragger {...uploadProps} style={{ background: 'transparent' }}>
             <p className="ant-upload-drag-icon" style={{ marginBottom: 8 }}>
               <InboxOutlined style={{ color: '#1867FF', fontSize: 40 }} />
             </p>
