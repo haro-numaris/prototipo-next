@@ -554,7 +554,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
   };
 
   const renderStep1 = () => (
-    <div style={{ padding: '16px 0' }}>
+    <div style={{ paddingTop: 8 }}>
       <div style={{
         background: 'rgba(250, 173, 20, 0.1)',
         borderRadius: 8,
