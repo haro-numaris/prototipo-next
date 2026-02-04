@@ -405,7 +405,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
         )}
       </div>
       
-      <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20 }}>
+      <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, border: '1px solid #D9D9D9', marginBottom: 16 }}>
         <Text style={{ display: 'block', marginBottom: 12, color: '#595959' }}>
           Marcas soportadas: <strong>Teltonika</strong> (FMC125, FMC130, genérico), <strong>Ruptela</strong> (genérico), <strong>Suntech</strong> (genérico).
         </Text>
