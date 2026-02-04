@@ -96,7 +96,7 @@ const DevicesList: React.FC = () => {
   const menuItems: MenuProps['items'] = [
     {
       key: 'import',
-      label: 'Importar (CSV)',
+      label: 'Importar',
       icon: <UploadOutlined />,
       onClick: () => setImportModalOpen(true),
     },
