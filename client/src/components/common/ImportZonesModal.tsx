@@ -823,65 +823,75 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
 
   const renderFooter = () => {
     if (currentStep === 0) {
+      const isDisabled = !file || isValidating;
       return (
-        <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 16, borderTop: '1px solid #e8e8e8' }}>
-          <Button onClick={handleClose}>Cancelar</Button>
-          <Button 
-            type="primary"
-            icon={<RightOutlined />}
-            iconPosition="end"
-            onClick={validateFile}
-            disabled={!file || isValidating}
-            loading={isValidating}
-            data-testid="button-next-step"
-          >
-            Siguiente
-          </Button>
+        <div style={{ borderTop: '1px solid #e8e8e8', marginLeft: -24, marginRight: -24, paddingLeft: 24, paddingRight: 24, paddingTop: 16 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button onClick={handleClose}>Cancelar</Button>
+            <Button 
+              type="primary"
+              icon={<RightOutlined />}
+              iconPosition="end"
+              onClick={validateFile}
+              disabled={isDisabled}
+              loading={isValidating}
+              data-testid="button-next-step"
+              style={isDisabled && !isValidating ? { background: '#f5f5f5', borderColor: '#f5f5f5', color: '#bfbfbf' } : {}}
+            >
+              Siguiente
+            </Button>
+          </div>
         </div>
       );
     }
     
     if (currentStep === 1) {
+      const isDisabled = counts.valid === 0;
       return (
-        <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 16, borderTop: '1px solid #e8e8e8' }}>
-          <Button 
-            icon={<LeftOutlined />}
-            onClick={() => setCurrentStep(0)}
-          >
-            Anterior
-          </Button>
-          <Button 
-            type="primary"
-            icon={<RightOutlined />}
-            iconPosition="end"
-            onClick={() => setCurrentStep(2)}
-            disabled={counts.valid === 0}
-            data-testid="button-continue-import"
-          >
-            Continuar e importar válidas
-          </Button>
+        <div style={{ borderTop: '1px solid #e8e8e8', marginLeft: -24, marginRight: -24, paddingLeft: 24, paddingRight: 24, paddingTop: 16 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button 
+              icon={<LeftOutlined />}
+              onClick={() => setCurrentStep(0)}
+            >
+              Anterior
+            </Button>
+            <Button 
+              type="primary"
+              icon={<RightOutlined />}
+              iconPosition="end"
+              onClick={() => setCurrentStep(2)}
+              disabled={isDisabled}
+              data-testid="button-continue-import"
+              style={isDisabled ? { background: '#f5f5f5', borderColor: '#f5f5f5', color: '#bfbfbf' } : {}}
+            >
+              Continuar e importar válidas
+            </Button>
+          </div>
         </div>
       );
     }
     
     return (
-      <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 16, borderTop: '1px solid #e8e8e8' }}>
-        <Button 
-          icon={<LeftOutlined />}
-          onClick={() => setCurrentStep(1)}
-          disabled={isImporting}
-        >
-          Anterior
-        </Button>
-        <Button 
-          type="primary"
-          onClick={handleImport}
-          loading={isImporting}
-          disabled={isImporting}
-          data-testid="button-create-zones"
-        >
-          Crear
-        </Button>
+      <div style={{ borderTop: '1px solid #e8e8e8', marginLeft: -24, marginRight: -24, paddingLeft: 24, paddingRight: 24, paddingTop: 16 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <Button 
+            icon={<LeftOutlined />}
+            onClick={() => setCurrentStep(1)}
+            disabled={isImporting}
+          >
+            Anterior
+          </Button>
+          <Button 
+            type="primary"
+            onClick={handleImport}
+            loading={isImporting}
+            disabled={isImporting}
+            data-testid="button-create-zones"
+          >
+            Crear
+          </Button>
+        </div>
       </div>
     );
   };

@@ -560,24 +560,27 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       width={700}
       styles={{ header: { borderBottom: '1px solid #e8e8e8', paddingBottom: 16, marginLeft: -24, marginRight: -24, paddingLeft: 24, paddingRight: 24 } }}
       footer={
-        <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #e8e8e8', paddingTop: 16, marginTop: -8 }}>
-          <div>
-            {canGoBack && (
-              <Button onClick={handleBack} disabled={isImporting || isValidating}>
-                Anterior
+        <div style={{ borderTop: '1px solid #e8e8e8', marginLeft: -24, marginRight: -24, paddingLeft: 24, paddingRight: 24, paddingTop: 16 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <div>
+              {canGoBack && (
+                <Button onClick={handleBack} disabled={isImporting || isValidating}>
+                  Anterior
+                </Button>
+              )}
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <Button onClick={handleClose} disabled={isImporting}>Cancelar</Button>
+              <Button 
+                type="primary" 
+                onClick={handleNext}
+                disabled={!canGoNext && currentStep !== 2}
+                loading={isValidating || isImporting}
+                style={(!canGoNext && currentStep !== 2) ? { background: '#f5f5f5', borderColor: '#f5f5f5', color: '#bfbfbf' } : {}}
+              >
+                {getNextButtonText()}
               </Button>
-            )}
-          </div>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <Button onClick={handleClose} disabled={isImporting}>Cancelar</Button>
-            <Button 
-              type="primary" 
-              onClick={handleNext}
-              disabled={!canGoNext && currentStep !== 2}
-              loading={isValidating || isImporting}
-            >
-              {getNextButtonText()}
-            </Button>
+            </div>
           </div>
         </div>
       }
