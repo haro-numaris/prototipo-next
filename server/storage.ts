@@ -16,6 +16,10 @@ import type {
   InsertTicketMessage,
   InsertActivityLog,
   ActivityLog,
+  Unit,
+  InsertUnit,
+  Device,
+  InsertDevice,
 } from "@shared/schema";
 
 const pool = new Pool({
@@ -61,6 +65,23 @@ export interface IStorage {
   // Activity Log
   createActivityLog(log: InsertActivityLog): Promise<ActivityLog>;
   getActivityLog(filters?: { userId?: string; entity?: string; entityId?: string }): Promise<ActivityLog[]>;
+
+  // Units
+  getUnit(id: string): Promise<Unit | undefined>;
+  listUnits(): Promise<Unit[]>;
+  createUnit(unit: InsertUnit): Promise<Unit>;
+  createUnits(units: InsertUnit[]): Promise<Unit[]>;
+  updateUnit(id: string, updates: Partial<InsertUnit>): Promise<Unit | undefined>;
+  deleteUnit(id: string): Promise<boolean>;
+
+  // Devices
+  getDevice(id: string): Promise<Device | undefined>;
+  getDeviceByIdentifier(identifier: string): Promise<Device | undefined>;
+  listDevices(): Promise<Device[]>;
+  createDevice(device: InsertDevice): Promise<Device>;
+  createDevices(devices: InsertDevice[]): Promise<Device[]>;
+  updateDevice(id: string, updates: Partial<InsertDevice>): Promise<Device | undefined>;
+  deleteDevice(id: string): Promise<boolean>;
 }
 
 export class DBStorage implements IStorage {
@@ -240,6 +261,81 @@ export class DBStorage implements IStorage {
     }
 
     return await query.orderBy(desc(schema.activityLog.timestamp));
+  }
+
+  // Units
+  async getUnit(id: string): Promise<Unit | undefined> {
+    const result = await db.select().from(schema.units).where(eq(schema.units.id, id)).limit(1);
+    return result[0];
+  }
+
+  async listUnits(): Promise<Unit[]> {
+    return await db.select().from(schema.units).orderBy(desc(schema.units.createdAt));
+  }
+
+  async createUnit(unit: InsertUnit): Promise<Unit> {
+    const result = await db.insert(schema.units).values(unit).returning();
+    return result[0];
+  }
+
+  async createUnits(units: InsertUnit[]): Promise<Unit[]> {
+    if (units.length === 0) return [];
+    const result = await db.insert(schema.units).values(units).returning();
+    return result;
+  }
+
+  async updateUnit(id: string, updates: Partial<InsertUnit>): Promise<Unit | undefined> {
+    const result = await db
+      .update(schema.units)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(schema.units.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteUnit(id: string): Promise<boolean> {
+    const result = await db.delete(schema.units).where(eq(schema.units.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Devices
+  async getDevice(id: string): Promise<Device | undefined> {
+    const result = await db.select().from(schema.devices).where(eq(schema.devices.id, id)).limit(1);
+    return result[0];
+  }
+
+  async getDeviceByIdentifier(identifier: string): Promise<Device | undefined> {
+    const result = await db.select().from(schema.devices).where(eq(schema.devices.identifier, identifier)).limit(1);
+    return result[0];
+  }
+
+  async listDevices(): Promise<Device[]> {
+    return await db.select().from(schema.devices).orderBy(desc(schema.devices.createdAt));
+  }
+
+  async createDevice(device: InsertDevice): Promise<Device> {
+    const result = await db.insert(schema.devices).values(device).returning();
+    return result[0];
+  }
+
+  async createDevices(devices: InsertDevice[]): Promise<Device[]> {
+    if (devices.length === 0) return [];
+    const result = await db.insert(schema.devices).values(devices).returning();
+    return result;
+  }
+
+  async updateDevice(id: string, updates: Partial<InsertDevice>): Promise<Device | undefined> {
+    const result = await db
+      .update(schema.devices)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(schema.devices.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteDevice(id: string): Promise<boolean> {
+    const result = await db.delete(schema.devices).where(eq(schema.devices.id, id)).returning();
+    return result.length > 0;
   }
 }
 
