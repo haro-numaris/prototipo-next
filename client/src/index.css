@@ -303,3 +303,8 @@ a:hover {
 .ant-btn-primary[disabled] > span {
   color: #8c8c8c !important;
 }
+
+/* Import modal dragger padding */
+.ant-upload-dragger {
+  padding: 32px 16px !important;
+}
