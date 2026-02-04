@@ -1,13 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PlusOutlined, UploadOutlined, MoreOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import { Dropdown, Button } from 'antd';
+import { Dropdown, Button, Spin } from 'antd';
 import type { MenuProps } from 'antd';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { DefaultTable, DefaultTableColumn, TablePagination } from '../../components/common/DefaultTable';
 import ImportUnitsDevicesModal from '../../components/common/ImportUnitsDevicesModal';
 
 interface Unit {
+  id: string;
+  name: string;
+  description: string | null;
+  type: string;
+  deviceId: string | null;
+  createdBy: string;
+  createdAt: string;
+  modifiedBy: string;
+  updatedAt: string;
+}
+
+interface DisplayUnit {
   id: string;
   name: string;
   description: string;
@@ -19,32 +31,55 @@ interface Unit {
   modifiedAt: string;
 }
 
-const mockUnits: Unit[] = [
-  { id: '1', name: 'Unidad de prueba 123', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'jesus.haro@numaris.com', createdAt: '16 Diciembre 2025, 12:34', modifiedBy: 'jesus.haro@numaris.com', modifiedAt: '16 Diciembre 2025, 12:34' },
-  { id: '2', name: 'prueba', description: 'ads', type: 'Vehículo', assignedDevice: '-', createdBy: 'jesus.haro@numaris.com', createdAt: '7 Noviembre 2025, 13:49', modifiedBy: 'jesus.haro@numaris.com', modifiedAt: '7 Noviembre 2025, 13:49' },
-  { id: '3', name: 'test1234567', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '31 Octubre 2025, 15:43', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '31 Octubre 2025, 15:43' },
-  { id: '4', name: 'test4321', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '31 Octubre 2025, 15:43', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '31 Octubre 2025, 15:43' },
-  { id: '5', name: 'test 123456', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '31 Octubre 2025, 15:40', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '31 Octubre 2025, 15:40' },
-  { id: '6', name: 'test 12345', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '31 Octubre 2025, 15:39', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '31 Octubre 2025, 15:39' },
-  { id: '7', name: 'test 1234', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '31 Octubre 2025, 15:39', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '31 Octubre 2025, 15:39' },
-  { id: '8', name: 'Unidad de prueba X', description: 'Esta es una unidad de prueba', type: 'Vehículo', assignedDevice: 'Nueva unidad de prueba', createdBy: 'jesus.haro@numaris.com', createdAt: '24 Octubre 2025, 15:59', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '24 Octubre 2025, 15:59' },
-  { id: '9', name: 'test', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '16 Octubre 2025, 10:14', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '16 Octubre 2025, 10:14' },
-  { id: '10', name: 'TestOct9', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'hector.almeida@easytrack.mx', createdAt: '9 Octubre 2025, 13:08', modifiedBy: 'hector.almeida@easytrack.mx', modifiedAt: '9 Octubre 2025, 13:08' },
-  { id: '11', name: 'test1234567889', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '9 Octubre 2025, 11:44', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '9 Octubre 2025, 11:44' },
-  { id: '12', name: 'test', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '9 Octubre 2025, 11:42', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '9 Octubre 2025, 11:42' },
-  { id: '13', name: 'teeest', description: '-', type: 'Vehículo', assignedDevice: '-', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '9 Octubre 2025, 11:40', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '9 Octubre 2025, 11:40' },
-  { id: '14', name: 'test 1234556', description: '-', type: 'Vehículo', assignedDevice: 'prueba', createdBy: 'nicolas.rodriguez@numaris.com', createdAt: '9 Octubre 2025, 11:38', modifiedBy: 'nicolas.rodriguez@numaris.com', modifiedAt: '9 Octubre 2025, 11:38' },
-  { id: '15', name: 'Daniel Sanchez', description: '-', type: 'Vehículo', assignedDevice: '863719067340225', createdBy: 'david.barba@numaris.com', createdAt: '29 Septiembre 2025, 13:32', modifiedBy: 'david.barba@numaris.com', modifiedAt: '3 Octubre 2025, 12:56' },
-  { id: '16', name: 'TCV-dorito-1306', description: '-', type: 'Vehículo', assignedDevice: '865124070147220', createdBy: 'alberto.barba@easytrack.mx', createdAt: '22 Septiembre 2025, 18:20', modifiedBy: 'alberto.barba@easytrack.mx', modifiedAt: '22 Septiembre 2025, 18:20' },
-  { id: '17', name: 'TCV-dorito-1305', description: '-', type: 'Vehículo', assignedDevice: '865124070147154', createdBy: 'alberto.barba@easytrack.mx', createdAt: '22 Septiembre 2025, 18:20', modifiedBy: 'alberto.barba@easytrack.mx', modifiedAt: '22 Septiembre 2025, 18:20' },
-  { id: '18', name: 'TCV-dorito-1304', description: '-', type: 'Vehículo', assignedDevice: '863719069593706', createdBy: 'alberto.barba@easytrack.mx', createdAt: '22 Septiembre 2025, 18:20', modifiedBy: 'alberto.barba@easytrack.mx', modifiedAt: '22 Septiembre 2025, 18:20' },
-];
+const formatDate = (dateString: string | null): string => {
+  if (!dateString) return '-';
+  const date = new Date(dateString);
+  const day = date.getDate();
+  const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const month = months[date.getMonth()];
+  const year = date.getFullYear();
+  const hours = date.getHours().toString().padStart(2, '0');
+  const minutes = date.getMinutes().toString().padStart(2, '0');
+  return `${day} ${month} ${year}, ${hours}:${minutes}`;
+};
 
 const UnitsList: React.FC = () => {
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
   const [importModalOpen, setImportModalOpen] = useState(false);
+  const [units, setUnits] = useState<DisplayUnit[]>([]);
+  const [loading, setLoading] = useState(true);
   const pageSize = 100;
+
+  const fetchUnits = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch('/api/units');
+      if (response.ok) {
+        const data: Unit[] = await response.json();
+        const displayUnits: DisplayUnit[] = data.map(unit => ({
+          id: unit.id,
+          name: unit.name,
+          description: unit.description || '-',
+          type: unit.type === 'vehicle' ? 'Vehículo' : unit.type,
+          assignedDevice: unit.deviceId || '-',
+          createdBy: unit.createdBy,
+          createdAt: formatDate(unit.createdAt),
+          modifiedBy: unit.modifiedBy,
+          modifiedAt: formatDate(unit.updatedAt),
+        }));
+        setUnits(displayUnits);
+      }
+    } catch (error) {
+      console.error('Error fetching units:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchUnits();
+  }, []);
 
   const menuItems: MenuProps['items'] = [
     {
@@ -57,9 +92,10 @@ const UnitsList: React.FC = () => {
 
   const handleImportSuccess = () => {
     setCurrentPage(1);
+    fetchUnits();
   };
 
-  const columns: DefaultTableColumn<Unit>[] = [
+  const columns: DefaultTableColumn<DisplayUnit>[] = [
     {
       key: 'name',
       title: 'Nombre',
@@ -67,7 +103,7 @@ const UnitsList: React.FC = () => {
       width: 200,
       fixed: 'left',
       sortable: true,
-      render: (name: string, record: Unit) => (
+      render: (name: string, record: DisplayUnit) => (
         <a 
           onClick={(e) => {
             e.stopPropagation();
@@ -173,20 +209,26 @@ const UnitsList: React.FC = () => {
       
       <div style={{ padding: '0 24px 24px 24px', flex: 1, display: 'flex', flexDirection: 'column' }}>
         <ModulePanel padding={0}>
-          <DefaultTable
-            columns={columns}
-            data={mockUnits}
-            rowKey="id"
-            onRowClick={(record) => navigate(`/contenido/unidades/${record.id}`)}
-            emptyTitle="No hay unidades"
-            emptyDescription="No se encontraron unidades."
-          />
+          {loading ? (
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 48 }}>
+              <Spin size="large" />
+            </div>
+          ) : (
+            <DefaultTable
+              columns={columns}
+              data={units}
+              rowKey="id"
+              onRowClick={(record) => navigate(`/contenido/unidades/${record.id}`)}
+              emptyTitle="No hay unidades"
+              emptyDescription="No se encontraron unidades."
+            />
+          )}
         </ModulePanel>
         
         <TablePagination
           current={currentPage}
           pageSize={pageSize}
-          total={mockUnits.length}
+          total={units.length}
           onChange={(page: number) => setCurrentPage(page)}
           itemName="Unidades"
         />
