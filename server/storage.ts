@@ -73,6 +73,7 @@ export interface IStorage {
   createUnits(units: InsertUnit[]): Promise<Unit[]>;
   updateUnit(id: string, updates: Partial<InsertUnit>): Promise<Unit | undefined>;
   deleteUnit(id: string): Promise<boolean>;
+  deleteAllUnits(): Promise<void>;
 
   // Devices
   getDevice(id: string): Promise<Device | undefined>;
@@ -82,6 +83,7 @@ export interface IStorage {
   createDevices(devices: InsertDevice[]): Promise<Device[]>;
   updateDevice(id: string, updates: Partial<InsertDevice>): Promise<Device | undefined>;
   deleteDevice(id: string): Promise<boolean>;
+  deleteAllDevices(): Promise<void>;
 }
 
 export class DBStorage implements IStorage {
@@ -298,6 +300,10 @@ export class DBStorage implements IStorage {
     return result.length > 0;
   }
 
+  async deleteAllUnits(): Promise<void> {
+    await db.delete(schema.units);
+  }
+
   // Devices
   async getDevice(id: string): Promise<Device | undefined> {
     const result = await db.select().from(schema.devices).where(eq(schema.devices.id, id)).limit(1);
@@ -336,6 +342,10 @@ export class DBStorage implements IStorage {
   async deleteDevice(id: string): Promise<boolean> {
     const result = await db.delete(schema.devices).where(eq(schema.devices.id, id)).returning();
     return result.length > 0;
+  }
+
+  async deleteAllDevices(): Promise<void> {
+    await db.delete(schema.devices);
   }
 }
 

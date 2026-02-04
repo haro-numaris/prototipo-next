@@ -702,5 +702,16 @@ export async function registerRoutes(
     }
   });
 
+  // Reset prototype - delete all units and devices
+  app.delete("/api/reset-prototype", requireAuth, async (req, res) => {
+    try {
+      await storage.deleteAllUnits();
+      await storage.deleteAllDevices();
+      res.json({ message: "Prototype reset successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   return httpServer;
 }
