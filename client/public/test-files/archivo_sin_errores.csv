@@ -1,0 +1,11 @@
+Nombre de unidad*,Descripción de unidad,Placas,VIN,Fabricante*,Modelo*,Identificador*,Descripción de dispositivo,Teléfono de dispositivo,Contraseña de dispositivo,Odómetro de dispositivo (KM)
+Unidad OK 01,Registro de prueba sin errores,OK-0001,0Y0MZJHNSRS7KPNLA,Teltonika,FMC125,356789012345607,Dispositivo de prueba sin errores,525581000001,passOK01,1000
+Unidad OK 02,Registro de prueba sin errores,OK-0002,MKYH9AV1XLAL8Y8JV,Teltonika,FMC130,356789012345615,Dispositivo de prueba sin errores,525581000002,passOK02,2000
+Unidad OK 03,Registro de prueba sin errores,OK-0003,7D9MR58GLGTY9L5RD,Teltonika,FMC125,356789012345623,Dispositivo de prueba sin errores,525581000003,passOK03,3000
+Unidad OK 04,Registro de prueba sin errores,OK-0004,PGJEU2PKUTK70N5JL,Teltonika,FMC130,356789012345631,Dispositivo de prueba sin errores,525581000004,passOK04,4000
+Unidad OK 05,Registro de prueba sin errores,OK-0005,L9DVWB6UN44RYD8T7,Teltonika,FMC125,356789012345649,Dispositivo de prueba sin errores,525581000005,passOK05,5000
+Unidad OK 06,Registro de prueba sin errores,OK-0006,LU0ZEN3VGKE2AHT53,Teltonika,FMC130,356789012345656,Dispositivo de prueba sin errores,525581000006,passOK06,6000
+Unidad OK 07,Registro de prueba sin errores,OK-0007,WP1W386E0G9CSZH3U,Teltonika,FMC125,356789012345664,Dispositivo de prueba sin errores,525581000007,passOK07,7000
+Unidad OK 08,Registro de prueba sin errores,OK-0008,3B5J9ZU48PVS4K10X,Teltonika,FMC130,356789012345672,Dispositivo de prueba sin errores,525581000008,passOK08,8000
+Unidad OK 09,Registro de prueba sin errores,OK-0009,YZPV3XC4PS9X48BZG,Teltonika,FMC125,356789012345680,Dispositivo de prueba sin errores,525581000009,passOK09,9000
+Unidad OK 10,Registro de prueba sin errores,OK-0010,8SZPE1NR57Y6PKHP5,Teltonika,FMC130,356789012345698,Dispositivo de prueba sin errores,525581000010,passOK10,10000
