@@ -362,7 +362,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
 
   const handleDownloadTemplate = () => {
     const csv = generateTemplateCSV();
-    downloadFile(csv, 'plantilla_importacion.csv');
+    downloadFile(csv, 'plantilla_importar_unidades_dispositivos.csv');
   };
 
   const handleDownloadErrors = () => {
