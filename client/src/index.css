@@ -273,4 +273,5 @@ a:hover {
 
 .ant-upload-drag:hover {
   border-color: #000 !important;
+  background-color: rgba(0, 0, 0, 0.05) !important;
 }
