@@ -271,7 +271,6 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
   const [currentStep, setCurrentStep] = useState(0);
   const [file, setFile] = useState<File | null>(null);
   const [validationResults, setValidationResults] = useState<ValidationResult[]>([]);
-  const [isValidating, setIsValidating] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
 
   const validRows = validationResults.filter(r => r.isValid);
@@ -282,7 +281,6 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
     setCurrentStep(0);
     setFile(null);
     setValidationResults([]);
-    setIsValidating(false);
     setIsImporting(false);
   }, []);
 
@@ -313,7 +311,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
   const handleValidate = async () => {
     if (!file) return;
     
-    setIsValidating(true);
+    setCurrentStep(1);
     const startTime = Date.now();
     
     try {
@@ -325,7 +323,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       
       if (missingHeaders.length > 0) {
         message.error(`Headers faltantes: ${missingHeaders.join(', ')}`);
-        setIsValidating(false);
+        setCurrentStep(0);
         return;
       }
       
@@ -339,11 +337,10 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       }
       
       setValidationResults(results);
-      setCurrentStep(1);
+      setCurrentStep(2);
     } catch (error) {
       message.error('Error al procesar el archivo CSV');
-    } finally {
-      setIsValidating(false);
+      setCurrentStep(0);
     }
   };
 
@@ -568,52 +565,27 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
     </div>
   );
 
-  const renderStep2 = () => (
-    <div>
-      {isImporting ? (
-        <div style={{ textAlign: 'center', padding: '40px 0' }}>
-          <Spin size="large" />
-          <Title level={4} style={{ marginTop: 24 }}>Creando unidades y dispositivos...</Title>
-        </div>
-      ) : (
-        <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24, textAlign: 'center', border: '1px solid #D9D9D9' }}>
-          <CheckCircleOutlined style={{ fontSize: 48, color: '#52c41a', marginBottom: 16 }} />
-          <Title level={4} style={{ marginBottom: 8 }}>Confirmación de importación</Title>
-          <Text style={{ display: 'block', marginBottom: 8 }}>
-            Se crearán <strong>{validRows.length} Unidades</strong> y <strong>{validRows.length} Dispositivos</strong>.
-          </Text>
-          {warningRows.length > 0 && (
-            <Text style={{ color: '#faad14' }}>
-              {warningRows.length} filas con observaciones serán importadas como GENÉRICO donde aplique.
-            </Text>
-          )}
-        </div>
-      )}
-    </div>
-  );
-
-  const canGoBack = currentStep > 0;
-  const canGoNext = (currentStep === 0 && file) || (currentStep === 1 && validRows.length > 0);
+  const canGoBack = currentStep === 2;
+  const canGoNext = (currentStep === 0 && file) || (currentStep === 2 && validRows.length > 0);
 
   const handleNext = async () => {
     if (currentStep === 0) {
       await handleValidate();
-    } else if (currentStep === 1) {
-      setCurrentStep(2);
     } else if (currentStep === 2) {
       await handleImport();
     }
   };
 
   const handleBack = () => {
-    if (currentStep > 0) {
-      setCurrentStep(currentStep - 1);
+    if (currentStep === 2) {
+      setCurrentStep(0);
+      setValidationResults([]);
     }
   };
 
   const getNextButtonText = () => {
     if (currentStep === 0) return 'Validar CSV';
-    if (currentStep === 1) return 'Siguiente';
+    if (currentStep === 1) return 'Validando...';
     return 'Crear';
   };
 
@@ -625,12 +597,12 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       centered
       width={700}
       styles={{ header: { borderBottom: '1px solid #e8e8e8', paddingBottom: 16, marginLeft: -24, marginRight: -24, paddingLeft: 24, paddingRight: 24 } }}
-      footer={
+      footer={currentStep === 1 ? null : (
         <div style={{ borderTop: '1px solid #e8e8e8', marginLeft: -24, marginRight: -24, paddingLeft: 24, paddingRight: 24, paddingTop: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <div>
               {canGoBack && (
-                <Button onClick={handleBack} disabled={isImporting || isValidating}>
+                <Button onClick={handleBack} disabled={isImporting}>
                   Anterior
                 </Button>
               )}
@@ -640,22 +612,22 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
               <Button 
                 type="primary" 
                 onClick={handleNext}
-                disabled={!canGoNext && currentStep !== 2}
-                loading={isValidating || isImporting}
-                style={(!canGoNext && currentStep !== 2) ? { background: '#f5f5f5', borderColor: '#f5f5f5', color: '#8c8c8c' } : {}}
+                disabled={!canGoNext}
+                loading={isImporting}
+                style={!canGoNext ? { background: '#f5f5f5', borderColor: '#f5f5f5', color: '#8c8c8c' } : {}}
               >
                 {getNextButtonText()}
               </Button>
             </div>
           </div>
         </div>
-      }
+      )}
     >
       <div style={{ display: 'flex', justifyContent: 'space-around', paddingTop: 16, marginBottom: 8 }}>
         {[
           { num: 1, title: 'Cargar CSV' },
           { num: 2, title: 'Comprobación' },
-          { num: 3, title: 'Confirmar' },
+          { num: 3, title: 'Resultados' },
         ].map((step, index) => (
           <div key={step.num} style={{ 
             display: 'flex', 
@@ -702,8 +674,8 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
         ))}
       </div>
       
-      {currentStep === 0 && !isValidating && renderStep0()}
-      {currentStep === 0 && isValidating && (
+      {currentStep === 0 && renderStep0()}
+      {currentStep === 1 && (
         <div style={{ 
           display: 'flex', 
           flexDirection: 'column', 
@@ -717,10 +689,12 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
           <Text type="secondary" style={{ fontSize: 13 }}>
             Verificando estructura y contenido del archivo
           </Text>
+          <Text type="secondary" style={{ fontSize: 13 }}>
+            Esto puede tardar unos minutos
+          </Text>
         </div>
       )}
-      {currentStep === 1 && renderStep1()}
-      {currentStep === 2 && renderStep2()}
+      {currentStep === 2 && renderStep1()}
     </Modal>
   );
 };
