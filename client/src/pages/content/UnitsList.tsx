@@ -259,7 +259,7 @@ const UnitsList: React.FC = () => {
         transform: 'translateX(-50%)',
         display: 'flex', 
         gap: 12,
-        zIndex: 1000
+        zIndex: 2000
       }}>
         <Button
           onClick={() => handleLoadTestFile('con_errores')}
