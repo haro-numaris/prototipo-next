@@ -287,3 +287,10 @@ a:hover {
 .ant-upload-drag:hover .upload-icon {
   color: #1867FF !important;
 }
+
+.ant-btn-primary:disabled,
+.ant-btn-primary.ant-btn-disabled {
+  background: #f5f5f5 !important;
+  border-color: #f5f5f5 !important;
+  color: #8c8c8c !important;
+}
