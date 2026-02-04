@@ -8,7 +8,10 @@ import {
   insertAccessScopeSchema,
   insertTicketSchema,
   insertTicketMessageSchema,
+  insertUnitSchema,
+  insertDeviceSchema,
 } from "@shared/schema";
+import { z } from "zod";
 
 // Middleware to check if user is authenticated
 // NOTE: Disabled for prototype demo - all routes are public
@@ -548,6 +551,152 @@ export async function registerRoutes(
         entityId: entityId as string,
       });
       res.json(logs);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // ============ UNITS ROUTES ============
+  
+  // List all units
+  app.get("/api/units", requireAuth, async (req, res) => {
+    try {
+      const units = await storage.listUnits();
+      res.json(units);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Get single unit
+  app.get("/api/units/:id", requireAuth, async (req, res) => {
+    try {
+      const unit = await storage.getUnit(req.params.id);
+      if (!unit) {
+        return res.status(404).json({ message: "Unit not found" });
+      }
+      res.json(unit);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Create single unit
+  app.post("/api/units", requireAuth, async (req, res) => {
+    try {
+      const unitData = insertUnitSchema.parse(req.body);
+      const unit = await storage.createUnit(unitData);
+      res.json(unit);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Bulk create units
+  app.post("/api/units/bulk", requireAuth, async (req, res) => {
+    try {
+      const unitsArray = z.array(insertUnitSchema).parse(req.body);
+      const units = await storage.createUnits(unitsArray);
+      res.json({ created: units.length, units });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Update unit
+  app.put("/api/units/:id", requireAuth, async (req, res) => {
+    try {
+      const unit = await storage.updateUnit(req.params.id, req.body);
+      if (!unit) {
+        return res.status(404).json({ message: "Unit not found" });
+      }
+      res.json(unit);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Delete unit
+  app.delete("/api/units/:id", requireAuth, async (req, res) => {
+    try {
+      const deleted = await storage.deleteUnit(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Unit not found" });
+      }
+      res.json({ message: "Unit deleted successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // ============ DEVICES ROUTES ============
+  
+  // List all devices
+  app.get("/api/devices", requireAuth, async (req, res) => {
+    try {
+      const devices = await storage.listDevices();
+      res.json(devices);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Get single device
+  app.get("/api/devices/:id", requireAuth, async (req, res) => {
+    try {
+      const device = await storage.getDevice(req.params.id);
+      if (!device) {
+        return res.status(404).json({ message: "Device not found" });
+      }
+      res.json(device);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Create single device
+  app.post("/api/devices", requireAuth, async (req, res) => {
+    try {
+      const deviceData = insertDeviceSchema.parse(req.body);
+      const device = await storage.createDevice(deviceData);
+      res.json(device);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Bulk create devices
+  app.post("/api/devices/bulk", requireAuth, async (req, res) => {
+    try {
+      const devicesArray = z.array(insertDeviceSchema).parse(req.body);
+      const devices = await storage.createDevices(devicesArray);
+      res.json({ created: devices.length, devices });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Update device
+  app.put("/api/devices/:id", requireAuth, async (req, res) => {
+    try {
+      const device = await storage.updateDevice(req.params.id, req.body);
+      if (!device) {
+        return res.status(404).json({ message: "Device not found" });
+      }
+      res.json(device);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Delete device
+  app.delete("/api/devices/:id", requireAuth, async (req, res) => {
+    try {
+      const deleted = await storage.deleteDevice(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Device not found" });
+      }
+      res.json({ message: "Device deleted successfully" });
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }
