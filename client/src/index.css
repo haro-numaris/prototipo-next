@@ -268,10 +268,11 @@ a:hover {
 }
 
 .ant-upload-drag {
-  border-color: #1867FF !important;
+  border-color: #595959 !important;
+  background-color: transparent !important;
 }
 
 .ant-upload-drag:hover {
-  border-color: #000 !important;
-  background-color: rgba(0, 0, 0, 0.05) !important;
+  border-color: #1867FF !important;
+  background-color: rgba(24, 103, 255, 0.05) !important;
 }
