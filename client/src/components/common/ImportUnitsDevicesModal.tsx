@@ -383,8 +383,8 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
             <p className="ant-upload-drag-icon" style={{ marginBottom: 8 }}>
               <InboxOutlined style={{ color: '#1867FF', fontSize: 40 }} />
             </p>
-            <p className="ant-upload-text" style={{ fontSize: 16, fontWeight: 500, marginBottom: 4 }}>Haz clic o arrastra un archivo CSV aquí</p>
-            <p className="ant-upload-hint" style={{ color: '#8c8c8c', marginBottom: 0 }}>Solo archivos .csv</p>
+            <p className="ant-upload-text" style={{ fontSize: 16, fontWeight: 500, margin: 0 }}>Haz clic o arrastra un archivo CSV aquí</p>
+            <p className="ant-upload-hint" style={{ color: '#8c8c8c', margin: 0 }}>Solo archivos .csv</p>
           </Dragger>
         ) : (
           <div style={{ 
