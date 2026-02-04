@@ -425,7 +425,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
               <PaperClipOutlined style={{ color: '#8c8c8c' }} />
               <Text>{file.name}</Text>
             </div>
-            <Button type="link" danger icon={<DeleteOutlined />} onClick={() => setFile(null)}>Quitar</Button>
+            <Button type="link" danger onClick={() => setFile(null)}>Quitar <DeleteOutlined /></Button>
           </div>
         )}
       </div>

@@ -612,11 +612,10 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
             <Button 
               type="link" 
               danger 
-              icon={<DeleteOutlined />}
               onClick={() => setFile(null)}
               data-testid="button-remove-file"
             >
-              Quitar
+              Quitar <DeleteOutlined />
             </Button>
           </div>
         )}
