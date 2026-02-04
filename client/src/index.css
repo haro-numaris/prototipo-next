@@ -266,3 +266,11 @@ a:hover {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+.ant-upload-drag {
+  border-color: #1867FF !important;
+}
+
+.ant-upload-drag:hover {
+  border-color: #000 !important;
+}
