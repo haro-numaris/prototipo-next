@@ -132,9 +132,9 @@ const DevicesList: React.FC = () => {
           extraAction={
             <Dropdown menu={{ items: menuItems }} trigger={['click']}>
               <Button 
-                type="text" 
                 icon={<MoreOutlined style={{ fontSize: 20 }} />}
                 data-testid="button-devices-menu"
+                style={{ borderRadius: 8 }}
               />
             </Dropdown>
           }

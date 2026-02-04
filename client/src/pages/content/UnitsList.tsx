@@ -161,9 +161,9 @@ const UnitsList: React.FC = () => {
           extraAction={
             <Dropdown menu={{ items: menuItems }} trigger={['click']}>
               <Button 
-                type="text" 
                 icon={<MoreOutlined style={{ fontSize: 20 }} />}
                 data-testid="button-units-menu"
+                style={{ borderRadius: 8 }}
               />
             </Dropdown>
           }
