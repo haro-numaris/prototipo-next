@@ -1,16 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2">
   <Document>
-    <name>Plantilla de Zonas para Importación - Plataforma de Telemetría</name>
-    <description>Esta es una plantilla oficial para importar geocercas (zonas) a la plataforma. Cada &lt;Placemark&gt; representa una zona. Usa Google Earth o editores GIS para crear/editar. Asegúrate de que los polígonos estén cerrados (primer y último punto iguales). Soporte: Polígonos simples (recomendado). Máximo 500 puntos por zona.</description>
+    <name>Plantilla de Zonas - [Cambia este nombre si quieres]</name>
+    <description>
+Plantilla oficial para importar zonas a la plataforma de telemetría.
 
-    <!-- Ejemplo 1: Polígono rectangular simple (e.g., una bodega o estacionamiento) -->
+IMPORTANTE:
+1. Cada zona debe ir dentro de un &lt;Placemark&gt;
+2. Usa SOLO &lt;Polygon&gt; para geocercas cerradas (recomendado)
+3. El polígono debe estar CERRADO: el primer y último punto deben ser iguales
+4. Mínimo 3 puntos por zona, máximo recomendado 500
+5. BORRA o REEMPLAZA el ejemplo de abajo antes de subir tu archivo
+
+Cómo crear/editar:
+- Usa Google Earth (gratis) → dibuja polígonos → guarda como KML
+- O edita manualmente este archivo con un editor de texto
+    </description>
+
+    <!-- 
+    EJEMPLO (BORRA ESTA ZONA COMPLETA ANTES DE SUBIR TUS DATOS REALES)
+    -->
     <Placemark>
-      <name>Zona Bodega Principal</name>
-      <description>Zona de operaciones logísticas. Área aproximada: 500m²</description>
+      <name>EJEMPLO - BORRAR ESTA ZONA</name>
+      <description>Esta es SOLO una demostración. Elimínala o reemplázala con tus zonas reales.</description>
       <Style>
         <PolyStyle>
-          <color>7f00ff00</color> <!-- Verde semi-transparente (ARGB: alpha, rojo, verde, azul) -->
+          <color>7f888888</color> <!-- Gris semi-transparente para que sea obvio que es ejemplo -->
           <outline>1</outline>
         </PolyStyle>
       </Style>
@@ -18,45 +33,18 @@
         <outerBoundaryIs>
           <LinearRing>
             <coordinates>
-              -101.92064,21.3222,0
-              -101.91776,21.32254,0
-              -101.91788,21.32004,0
-              -101.92064,21.3222,0  <!-- Cierra el polígono -->
+              -103.5000,19.2500,0
+              -103.4900,19.2500,0
+              -103.4900,19.2400,0
+              -103.5000,19.2400,0
+              -103.5000,19.2500,0   <!-- ← Cierra el polígono (obligatorio) -->
             </coordinates>
           </LinearRing>
         </outerBoundaryIs>
       </Polygon>
     </Placemark>
 
-    <!-- Ejemplo 2: Polígono aproximando un círculo (e.g., zona de radio fijo) -->
-    <Placemark>
-      <name>Zona Circular - Punto de Entrega</name>
-      <description>Círculo aproximado de 150m de radio. Usa más puntos para mayor precisión.</description>
-      <Style>
-        <PolyStyle>
-          <color>7f0000ff</color> <!-- Azul semi-transparente -->
-          <outline>1</outline>
-        </PolyStyle>
-      </Style>
-      <Polygon>
-        <outerBoundaryIs>
-          <LinearRing>
-            <coordinates>
-              -101.93041,21.30752,0
-              -101.92936,21.30796,0
-              -101.92857,21.3083,0
-              -101.92821,21.30844,0
-              -101.92829,21.30705,0
-              -101.92831,21.30681,0
-              -101.92859,21.3019,0
-              -101.93041,21.30752,0  <!-- Cierra el polígono -->
-            </coordinates>
-          </LinearRing>
-        </outerBoundaryIs>
-      </Polygon>
-    </Placemark>
-
-    <!-- Agrega más Placemarks aquí para múltiples zonas... -->
+    <!-- Agrega aquí tus Placemarks reales (copia y pega el bloque de arriba y modifícalo) -->
 
   </Document>
 </kml>
