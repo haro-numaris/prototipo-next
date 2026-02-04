@@ -607,7 +607,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
 
   const getNextButtonText = () => {
     if (currentStep === 0) return 'Validar CSV';
-    if (currentStep === 1) return `Siguiente (${validRows.length})`;
+    if (currentStep === 1) return 'Siguiente';
     return 'Crear';
   };
 
@@ -616,6 +616,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       title="Importar Unidades y Dispositivos"
       open={open}
       onCancel={handleClose}
+      centered
       width={700}
       styles={{ header: { borderBottom: '1px solid #e8e8e8', paddingBottom: 16, marginLeft: -24, marginRight: -24, paddingLeft: 24, paddingRight: 24 } }}
       footer={
