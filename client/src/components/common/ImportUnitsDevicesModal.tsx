@@ -638,7 +638,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
 
   return (
     <Modal
-      title="Importar Unidades y Dispositivos"
+      title="Importar unidades y dispositivos"
       open={open}
       onCancel={handleClose}
       centered
