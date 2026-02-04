@@ -54,7 +54,7 @@ const ZonesList: React.FC = () => {
   const headerMenuItems: MenuProps['items'] = [
     { 
       key: 'import', 
-      label: 'Importar (CSV)',
+      label: 'Importar zonas',
       icon: <UploadOutlined />,
       onClick: () => setImportModalOpen(true),
     },
