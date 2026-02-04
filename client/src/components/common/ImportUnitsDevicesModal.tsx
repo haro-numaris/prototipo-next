@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { Modal, Button, Upload, Typography, Steps, Alert, Table, message, Spin, Checkbox } from 'antd';
-import { InboxOutlined, DownloadOutlined, ExclamationCircleOutlined, CheckCircleOutlined, CloseCircleOutlined, CheckOutlined, PaperClipOutlined, DeleteOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import { InboxOutlined, DownloadOutlined, ExclamationCircleOutlined, CheckCircleOutlined, CloseCircleOutlined, CheckOutlined, PaperClipOutlined, DeleteOutlined, InfoCircleOutlined, WarningOutlined } from '@ant-design/icons';
 import type { UploadProps } from 'antd';
 import Papa from 'papaparse';
 
