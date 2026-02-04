@@ -582,7 +582,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       )}
       
       <Button icon={<DownloadOutlined />} onClick={handleDownloadErrors}>
-        Descargar CSV con observaciones
+        Descargar observaciones
       </Button>
     </div>
   );
@@ -654,7 +654,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
                     icon={<DownloadOutlined />} 
                     onClick={handleDownloadErrors}
                   >
-                    Descargar CSV con observaciones
+                    Descargar observaciones
                   </Button>
                 )}
               </div>
