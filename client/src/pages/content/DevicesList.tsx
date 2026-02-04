@@ -96,7 +96,7 @@ const DevicesList: React.FC = () => {
   const menuItems: MenuProps['items'] = [
     {
       key: 'import',
-      label: 'Importar unidades y dispositivos',
+      label: 'Importar unidades',
       icon: <UploadOutlined />,
       onClick: () => setImportModalOpen(true),
     },
