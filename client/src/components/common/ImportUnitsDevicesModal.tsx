@@ -453,7 +453,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
         }}>
           <CloseCircleOutlined style={{ color: '#ff4d4f', fontSize: 16 }} />
           <Text style={{ color: '#000' }}>
-            Estructura de archivo no válida, revisa que las columnas correspondan con la información solicitada en la plantilla.
+            Estructura de archivo no válida, revisa que las columnas correspondan con la información solicitada.
           </Text>
         </div>
       )}
