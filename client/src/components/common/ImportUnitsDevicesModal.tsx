@@ -694,7 +694,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
     >
       <div style={{ display: 'flex', justifyContent: 'space-around', paddingTop: 16, marginBottom: 8 }}>
         {[
-          { num: 1, title: 'Cargar CSV' },
+          { num: 1, title: 'Cargar archivo' },
           { num: 2, title: 'Comprobación' },
           { num: 3, title: 'Confirmar' },
         ].map((step, index) => (
