@@ -630,22 +630,6 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
           />
         )}
       </div>
-      
-      <Alert
-        type="info"
-        message="Para POLIGONAL, WKT usa orden LONGITUD LATITUD (lng lat). Radio en metros."
-        style={{ marginTop: 16 }}
-      />
-      
-      <div style={{ marginTop: 24 }}>
-        <Button 
-          icon={<DownloadOutlined />}
-          onClick={downloadTemplate}
-          data-testid="button-download-template"
-        >
-          Descargar plantilla CSV
-        </Button>
-      </div>
     </div>
   );
 
