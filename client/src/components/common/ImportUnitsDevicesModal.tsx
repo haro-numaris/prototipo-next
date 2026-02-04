@@ -272,6 +272,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
   const [file, setFile] = useState<File | null>(null);
   const [validationResults, setValidationResults] = useState<ValidationResult[]>([]);
   const [isImporting, setIsImporting] = useState(false);
+  const [structureError, setStructureError] = useState<string | null>(null);
 
   const validRows = validationResults.filter(r => r.isValid);
   const invalidRows = validationResults.filter(r => !r.isValid);
@@ -282,6 +283,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
     setFile(null);
     setValidationResults([]);
     setIsImporting(false);
+    setStructureError(null);
   }, []);
 
   const handleClose = () => {
@@ -291,6 +293,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
 
   const handleFileUpload = (uploadedFile: File) => {
     setFile(uploadedFile);
+    setStructureError(null);
   };
 
   const uploadProps: UploadProps = {
@@ -312,6 +315,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
     if (!file) return;
     
     setCurrentStep(1);
+    setStructureError(null);
     const startTime = Date.now();
     
     try {
@@ -322,7 +326,13 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       const missingHeaders = requiredHeaders.filter(h => !headers.includes(h));
       
       if (missingHeaders.length > 0) {
-        message.error(`Headers faltantes: ${missingHeaders.join(', ')}`);
+        const elapsed = Date.now() - startTime;
+        const minShowValidating = 2000;
+        if (elapsed < minShowValidating) {
+          await new Promise(resolve => setTimeout(resolve, minShowValidating - elapsed));
+        }
+        setStructureError('Estructura de archivo no válida, revisa que las columnas correspondan con la información solicitada en la plantilla.');
+        setFile(null);
         setCurrentStep(0);
         return;
       }
@@ -339,7 +349,13 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       setValidationResults(results);
       setCurrentStep(2);
     } catch (error) {
-      message.error('Error al procesar el archivo CSV');
+      const elapsed = Date.now() - startTime;
+      const minShowValidating = 2000;
+      if (elapsed < minShowValidating) {
+        await new Promise(resolve => setTimeout(resolve, minShowValidating - elapsed));
+      }
+      setStructureError('Estructura de archivo no válida, revisa que las columnas correspondan con la información solicitada en la plantilla.');
+      setFile(null);
       setCurrentStep(0);
     }
   };
@@ -428,6 +444,21 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
 
   const renderStep0 = () => (
     <div style={{ paddingTop: 8 }}>
+      {structureError && (
+        <div style={{ 
+          background: 'rgba(255, 77, 79, 0.1)', 
+          borderRadius: 8, 
+          padding: '8px 16px', 
+          border: '1px solid rgba(255, 77, 79, 0.3)', 
+          marginBottom: 16,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8
+        }}>
+          <CloseCircleOutlined style={{ color: '#ff4d4f', fontSize: 16 }} />
+          <Text style={{ color: '#000' }}>{structureError}</Text>
+        </div>
+      )}
       <div style={{ 
         background: 'rgba(250, 173, 20, 0.1)', 
         borderRadius: 8, 
