@@ -569,7 +569,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
         </div>
       }
     >
-      <div style={{ display: 'flex', justifyContent: 'space-around', paddingTop: 16, marginBottom: 16 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-around', paddingTop: 16, marginBottom: 8 }}>
         {[
           { num: 1, title: 'Cargar CSV' },
           { num: 2, title: 'Comprobación' },
