@@ -759,33 +759,53 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
   ];
 
   const renderStepper = () => (
-    <div style={{ display: 'flex', justifyContent: 'center', gap: 32, paddingTop: 16, marginBottom: 16 }}>
+    <div style={{ display: 'flex', justifyContent: 'space-around', paddingTop: 16, marginBottom: 16 }}>
       {steps.map((step, index) => {
         const isCompleted = index < currentStep;
         const isCurrent = index === currentStep;
         
         return (
-          <div key={step.title} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{
-              width: 28,
-              height: 28,
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: isCompleted ? '#52c41a' : isCurrent ? '#1867FF' : '#f0f0f0',
-              color: isCompleted || isCurrent ? '#fff' : '#8c8c8c',
-              fontWeight: 600,
-              fontSize: 14,
-            }}>
-              {isCompleted ? <CheckOutlined /> : index + 1}
+          <div key={step.title} style={{ 
+            display: 'flex', 
+            flexDirection: 'column', 
+            alignItems: 'center',
+            flex: 1,
+            position: 'relative',
+            paddingBottom: 12
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{
+                width: 28,
+                height: 28,
+                borderRadius: '50%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: isCompleted ? '#1867FF' : isCurrent ? '#1867FF' : '#fff',
+                color: isCompleted || isCurrent ? '#fff' : '#8c8c8c',
+                border: isCompleted || isCurrent ? '2px solid #1867FF' : '2px solid #d9d9d9',
+                fontWeight: 600,
+                fontSize: 14,
+              }}>
+                {isCompleted ? <CheckOutlined /> : index + 1}
+              </div>
+              <Text style={{ 
+                fontWeight: isCurrent ? 600 : 400,
+                color: isCompleted || isCurrent ? '#1867FF' : '#8c8c8c'
+              }}>
+                {step.title}
+              </Text>
             </div>
-            <Text style={{ 
-              fontWeight: isCurrent ? 600 : 400,
-              color: isCurrent ? '#262626' : '#8c8c8c'
-            }}>
-              {step.title}
-            </Text>
+            {isCurrent && (
+              <div style={{
+                position: 'absolute',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                height: 3,
+                background: '#1867FF'
+              }} />
+            )}
           </div>
         );
       })}

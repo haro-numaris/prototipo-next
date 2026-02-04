@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { Modal, Button, Upload, Typography, Steps, Alert, Table, message, Spin, Checkbox } from 'antd';
-import { InboxOutlined, DownloadOutlined, WarningOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
+import { InboxOutlined, DownloadOutlined, WarningOutlined, CheckCircleOutlined, CloseCircleOutlined, CheckOutlined } from '@ant-design/icons';
 import type { UploadProps } from 'antd';
 import Papa from 'papaparse';
 
@@ -566,59 +566,54 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
         </div>
       }
     >
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 0, paddingTop: 16, marginBottom: 16 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-around', paddingTop: 16, marginBottom: 16 }}>
         {[
           { num: 1, title: 'Cargar CSV' },
           { num: 2, title: 'Comprobación' },
           { num: 3, title: 'Confirmar' },
         ].map((step, index) => (
-          <React.Fragment key={step.num}>
-            <div style={{ 
-              display: 'flex', 
-              flexDirection: 'column', 
-              alignItems: 'center',
-              minWidth: 140,
-              position: 'relative',
-              paddingBottom: 8
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <div style={{
-                  width: 24,
-                  height: 24,
-                  borderRadius: '50%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: 12,
-                  fontWeight: 500,
-                  background: currentStep === index ? '#1677ff' : currentStep > index ? '#1677ff' : '#fff',
-                  color: currentStep >= index ? '#fff' : '#8c8c8c',
-                  border: currentStep >= index ? '2px solid #1677ff' : '2px solid #d9d9d9'
-                }}>
-                  {currentStep > index ? '✓' : step.num}
-                </div>
-                <Text style={{ 
-                  color: currentStep === index ? '#1677ff' : currentStep > index ? '#1677ff' : '#8c8c8c',
-                  fontWeight: currentStep === index ? 500 : 400
-                }}>
-                  {step.title}
-                </Text>
+          <div key={step.num} style={{ 
+            display: 'flex', 
+            flexDirection: 'column', 
+            alignItems: 'center',
+            flex: 1,
+            position: 'relative',
+            paddingBottom: 12
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{
+                width: 28,
+                height: 28,
+                borderRadius: '50%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 14,
+                fontWeight: 600,
+                background: currentStep === index ? '#1867FF' : currentStep > index ? '#1867FF' : '#fff',
+                color: currentStep >= index ? '#fff' : '#8c8c8c',
+                border: currentStep >= index ? '2px solid #1867FF' : '2px solid #d9d9d9'
+              }}>
+                {currentStep > index ? <CheckOutlined /> : step.num}
               </div>
-              {currentStep === index && (
-                <div style={{
-                  position: 'absolute',
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  height: 2,
-                  background: '#1677ff'
-                }} />
-              )}
+              <Text style={{ 
+                color: currentStep === index ? '#1867FF' : currentStep > index ? '#1867FF' : '#8c8c8c',
+                fontWeight: currentStep === index ? 600 : 400
+              }}>
+                {step.title}
+              </Text>
             </div>
-            {index < 2 && (
-              <Text style={{ color: '#d9d9d9', fontSize: 12, margin: '0 8px' }}>{'>'}</Text>
+            {currentStep === index && (
+              <div style={{
+                position: 'absolute',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                height: 3,
+                background: '#1867FF'
+              }} />
             )}
-          </React.Fragment>
+          </div>
         ))}
       </div>
       
