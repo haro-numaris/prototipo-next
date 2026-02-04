@@ -179,7 +179,7 @@ const validateRow = (row: Record<string, string>, rowNumber: number, imeiSet: Se
   let normalizedModel = 'GENERICO';
   
   if (importRow.device_manufacturer && !SUPPORTED_MANUFACTURERS[normalizedManufacturer]) {
-    errors.push(`Fabricante "${importRow.device_manufacturer}" no soportado. Use: Teltonika, Ruptela, o Suntech`);
+    errors.push(`Fabricante "${importRow.device_manufacturer}" no soportado.`);
   } else if (importRow.device_manufacturer && importRow.device_model) {
     const rawModel = importRow.device_model.trim();
     
