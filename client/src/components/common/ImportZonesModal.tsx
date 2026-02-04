@@ -556,21 +556,20 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
   const renderStep1 = () => (
     <div style={{ padding: '24px 0' }}>
       <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24 }}>
-        <Dragger {...uploadProps} style={{ background: '#fff' }}>
-          <p className="ant-upload-drag-icon">
-            <InboxOutlined style={{ color: '#1867FF', fontSize: 48 }} />
-          </p>
-          <p className="ant-upload-text" style={{ fontSize: 16, fontWeight: 500 }}>
-            Arrastra tu archivo CSV aquí
-          </p>
-          <p className="ant-upload-hint" style={{ color: '#8c8c8c' }}>
-            o haz clic para seleccionar un archivo
-          </p>
-        </Dragger>
-        
-        {file && (
+        {!file ? (
+          <Dragger {...uploadProps} style={{ background: '#fff' }}>
+            <p className="ant-upload-drag-icon">
+              <InboxOutlined style={{ color: '#1867FF', fontSize: 48 }} />
+            </p>
+            <p className="ant-upload-text" style={{ fontSize: 16, fontWeight: 500 }}>
+              Arrastra tu archivo CSV aquí
+            </p>
+            <p className="ant-upload-hint" style={{ color: '#8c8c8c' }}>
+              o haz clic para seleccionar un archivo
+            </p>
+          </Dragger>
+        ) : (
           <div style={{ 
-            marginTop: 16, 
             padding: '12px 16px', 
             background: '#fff', 
             borderRadius: 6,

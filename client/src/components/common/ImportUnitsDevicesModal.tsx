@@ -378,15 +378,15 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
           <Text style={{ color: '#595959' }}>Selecciona el archivo CSV a importar</Text>
         </div>
         
-        <Dragger {...uploadProps} style={{ background: '#fff' }}>
-          <p className="ant-upload-drag-icon">
-            <InboxOutlined />
-          </p>
-          <p className="ant-upload-text">Haz clic o arrastra un archivo CSV aquí</p>
-          <p className="ant-upload-hint">Solo archivos .csv</p>
-        </Dragger>
-        
-        {file && (
+        {!file ? (
+          <Dragger {...uploadProps} style={{ background: '#fff' }}>
+            <p className="ant-upload-drag-icon">
+              <InboxOutlined />
+            </p>
+            <p className="ant-upload-text">Haz clic o arrastra un archivo CSV aquí</p>
+            <p className="ant-upload-hint">Solo archivos .csv</p>
+          </Dragger>
+        ) : (
           <div style={{ 
             padding: '12px 16px', 
             background: '#fff', 
@@ -394,11 +394,10 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
             display: 'flex', 
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginTop: 12,
             border: '1px solid #d9d9d9'
           }}>
             <Text>{file.name}</Text>
-            <Button type="link" danger onClick={() => setFile(null)}>Eliminar</Button>
+            <Button type="link" danger onClick={() => setFile(null)}>Quitar</Button>
           </div>
         )}
       </div>
