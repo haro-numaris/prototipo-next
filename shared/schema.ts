@@ -146,3 +146,59 @@ export const insertActivityLogSchema = createInsertSchema(activityLog).omit({
 
 export type InsertActivityLog = z.infer<typeof insertActivityLogSchema>;
 export type ActivityLog = typeof activityLog.$inferSelect;
+
+// Units table (Unidades)
+export const units = pgTable("units", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  type: varchar("type").notNull().default('vehicle'), // 'vehicle', 'asset', etc.
+  plates: varchar("plates"),
+  vin: varchar("vin"),
+  deviceId: varchar("device_id"), // Reference to device
+  tags: jsonb("tags").default(sql`'[]'::jsonb`),
+  createdBy: text("created_by").notNull(),
+  modifiedBy: text("modified_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertUnitSchema = createInsertSchema(units).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const selectUnitSchema = createSelectSchema(units);
+
+export type InsertUnit = z.infer<typeof insertUnitSchema>;
+export type Unit = typeof units.$inferSelect;
+
+// Devices table (Dispositivos)
+export const devices = pgTable("devices", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  identifier: varchar("identifier").notNull(), // IMEI or serial number
+  name: text("name"),
+  description: text("description"),
+  manufacturer: varchar("manufacturer"),
+  model: varchar("model"),
+  phone: varchar("phone"),
+  password: varchar("password"),
+  status: varchar("status").notNull().default('active'), // 'active', 'inactive'
+  tags: jsonb("tags").default(sql`'[]'::jsonb`),
+  createdBy: text("created_by").notNull(),
+  modifiedBy: text("modified_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertDeviceSchema = createInsertSchema(devices).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const selectDeviceSchema = createSelectSchema(devices);
+
+export type InsertDevice = z.infer<typeof insertDeviceSchema>;
+export type Device = typeof devices.$inferSelect;
