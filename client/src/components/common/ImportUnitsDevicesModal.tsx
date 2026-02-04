@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { Modal, Button, Upload, Typography, Steps, Alert, Table, message, Spin, Checkbox } from 'antd';
-import { InboxOutlined, DownloadOutlined, WarningOutlined, CheckCircleOutlined, CloseCircleOutlined, CheckOutlined, PaperClipOutlined } from '@ant-design/icons';
+import { InboxOutlined, DownloadOutlined, WarningOutlined, CheckCircleOutlined, CloseCircleOutlined, CheckOutlined, PaperClipOutlined, DeleteOutlined } from '@ant-design/icons';
 import type { UploadProps } from 'antd';
 import Papa from 'papaparse';
 
@@ -400,7 +400,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
               <PaperClipOutlined style={{ color: '#8c8c8c' }} />
               <Text>{file.name}</Text>
             </div>
-            <Button type="link" danger onClick={() => setFile(null)}>Quitar</Button>
+            <Button type="link" danger icon={<DeleteOutlined />} onClick={() => setFile(null)}>Quitar</Button>
           </div>
         )}
       </div>
