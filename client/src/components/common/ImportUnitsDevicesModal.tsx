@@ -531,6 +531,8 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
             size="small"
             pagination={false}
             scroll={{ x: 610, y: 120 }}
+            bordered
+            style={{ background: '#fff', borderRadius: 4 }}
           />
         </div>
       )}
@@ -552,6 +554,8 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
             size="small"
             pagination={false}
             scroll={{ x: 660, y: 120 }}
+            bordered
+            style={{ background: '#fff', borderRadius: 4 }}
           />
         </div>
       )}
