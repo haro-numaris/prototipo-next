@@ -716,9 +716,9 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
                 justifyContent: 'center',
                 fontSize: 14,
                 fontWeight: currentStep >= index ? 600 : 400,
-                background: currentStep === index ? '#1867FF' : currentStep > index ? '#1867FF' : '#f5f5f5',
-                color: currentStep >= index ? '#fff' : '#8c8c8c',
-                border: currentStep >= index ? 'none' : '1px solid #d9d9d9'
+                background: currentStep === index ? '#1867FF' : currentStep > index ? '#E6F4FF' : '#f5f5f5',
+                color: currentStep === index ? '#fff' : currentStep > index ? '#69B1FF' : '#8c8c8c',
+                border: currentStep === index ? 'none' : currentStep > index ? '1px solid #91CAFF' : '1px solid #d9d9d9'
               }}>
                 {currentStep > index ? <CheckOutlined /> : step.num}
               </div>
