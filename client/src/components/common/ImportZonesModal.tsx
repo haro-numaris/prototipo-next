@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { Modal, Button, Upload, Typography, Alert, Table, message, Spin } from 'antd';
-import { InboxOutlined, DownloadOutlined, WarningOutlined, CheckCircleOutlined, CloseCircleOutlined, CheckOutlined, LeftOutlined, RightOutlined, PaperClipOutlined, DeleteOutlined } from '@ant-design/icons';
+import { InboxOutlined, DownloadOutlined, WarningOutlined, CheckCircleOutlined, CloseCircleOutlined, CheckOutlined, LeftOutlined, RightOutlined, PaperClipOutlined, DeleteOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import type { UploadProps } from 'antd';
 import Papa from 'papaparse';
 
@@ -555,10 +555,36 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
 
   const renderStep1 = () => (
     <div style={{ padding: '16px 0' }}>
+      <div style={{
+        background: 'rgba(250, 173, 20, 0.1)',
+        borderRadius: 8,
+        padding: '12px 16px',
+        marginBottom: 16,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <ExclamationCircleOutlined style={{ color: '#faad14', fontSize: 16 }} />
+          <Text style={{ color: '#000' }}>
+            Usa la plantilla para evitar errores de captura (encabezados y formato).
+          </Text>
+        </div>
+        <Button 
+          type="link" 
+          icon={<DownloadOutlined />}
+          onClick={downloadTemplate}
+          style={{ padding: 0, height: 'auto', color: '#1867FF' }}
+          data-testid="button-download-template-banner"
+        >
+          Descargar plantilla
+        </Button>
+      </div>
+      
       <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24, border: '1px solid #D9D9D9' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 4, marginBottom: 12 }}>
           <Text style={{ color: '#ff4d4f' }}>*</Text>
-          <Text style={{ color: '#595959' }}>Agrega tu archivo en CSV con la información necesaria para generar tus zonas dentro de la plataforma.</Text>
+          <Text style={{ color: '#595959' }}>Selecciona el archivo CSV a importar</Text>
         </div>
         
         {!file ? (
@@ -566,12 +592,8 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
             <p className="ant-upload-drag-icon" style={{ marginBottom: 8 }}>
               <InboxOutlined className="upload-icon" style={{ color: '#595959', fontSize: 40 }} />
             </p>
-            <p className="ant-upload-text" style={{ fontSize: 16, fontWeight: 500, margin: 0 }}>
-              Arrastra tu archivo CSV aquí
-            </p>
-            <p className="ant-upload-hint" style={{ color: '#8c8c8c', margin: 0 }}>
-              o haz clic para seleccionar un archivo
-            </p>
+            <p className="ant-upload-text" style={{ fontSize: 16, fontWeight: 500, margin: 0 }}>Haz clic o arrastra el archivo aquí.</p>
+            <p className="ant-upload-hint" style={{ color: '#d9d9d9', margin: 0 }}>Asegúrate que sea en formato CSV, máx. 5 MB y sin cambios en los encabezados.</p>
           </Dragger>
         ) : (
           <div style={{ 
@@ -838,7 +860,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
               data-testid="button-next-step"
               style={isDisabled && !isValidating ? { background: '#f5f5f5', borderColor: '#f5f5f5', color: '#8c8c8c' } : {}}
             >
-              Siguiente
+              Validar CSV
             </Button>
           </div>
         </div>
