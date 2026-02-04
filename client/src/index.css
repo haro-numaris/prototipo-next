@@ -289,8 +289,17 @@ a:hover {
 }
 
 .ant-btn-primary:disabled,
-.ant-btn-primary.ant-btn-disabled {
-  background: #f5f5f5 !important;
+.ant-btn-primary.ant-btn-disabled,
+.ant-btn-primary[disabled],
+.ant-btn.ant-btn-primary:disabled,
+.ant-btn.ant-btn-primary[disabled] {
+  background-color: #f5f5f5 !important;
   border-color: #f5f5f5 !important;
+  color: #8c8c8c !important;
+  opacity: 1 !important;
+}
+
+.ant-btn-primary:disabled > span,
+.ant-btn-primary[disabled] > span {
   color: #8c8c8c !important;
 }
