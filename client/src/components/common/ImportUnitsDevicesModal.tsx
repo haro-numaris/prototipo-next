@@ -558,6 +558,14 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
         </div>
       </div>
       
+      {invalidRows.length === 0 && (
+        <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, marginBottom: 16, border: '1px solid #D9D9D9' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: "'Source Sans 3', sans-serif", fontWeight: 600, fontSize: 16, lineHeight: '24px', color: '#1F1F1F' }}>
+            <CheckCircleOutlined style={{ color: '#52c41a' }} /> No se encontraron errores en el archivo analizado.
+          </div>
+        </div>
+      )}
+      
       {invalidRows.length > 0 && (
         <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, marginBottom: 16, border: '1px solid #D9D9D9' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, fontFamily: "'Source Sans 3', sans-serif", fontWeight: 600, fontSize: 16, lineHeight: '24px', color: '#1F1F1F' }}>
