@@ -372,6 +372,31 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
 
   const renderStep0 = () => (
     <div style={{ paddingTop: 8 }}>
+      <div style={{ 
+        background: 'rgba(24, 103, 255, 0.05)', 
+        borderRadius: 8, 
+        padding: '8px 16px', 
+        border: '1px solid rgba(24, 103, 255, 0.2)', 
+        marginBottom: 16,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <InfoCircleOutlined style={{ color: '#1867FF', fontSize: 16 }} />
+          <Text style={{ color: '#1867FF' }}>
+            Descarga la plantilla, completa tus datos y vuelve a subir el CSV.
+          </Text>
+        </div>
+        <Button 
+          type="link"
+          style={{ padding: 0, color: '#1867FF', fontWeight: 500 }}
+          onClick={handleDownloadTemplate}
+        >
+          Descargar plantilla <DownloadOutlined />
+        </Button>
+      </div>
+      
       <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, marginBottom: 16, border: '1px solid #D9D9D9' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 4, marginBottom: 12 }}>
           <Text style={{ color: '#ff4d4f' }}>*</Text>
@@ -403,31 +428,6 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
             <Button type="link" danger icon={<DeleteOutlined />} onClick={() => setFile(null)}>Quitar</Button>
           </div>
         )}
-      </div>
-      
-      <div style={{ 
-        background: 'rgba(24, 103, 255, 0.05)', 
-        borderRadius: 8, 
-        padding: '8px 16px', 
-        border: '1px solid rgba(24, 103, 255, 0.2)', 
-        marginBottom: 16,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <InfoCircleOutlined style={{ color: '#1867FF', fontSize: 16 }} />
-          <Text style={{ color: '#1867FF' }}>
-            Descarga la plantilla, completa tus datos y vuelve a subir el CSV.
-          </Text>
-        </div>
-        <Button 
-          type="link"
-          style={{ padding: 0, color: '#1867FF', fontWeight: 500 }}
-          onClick={handleDownloadTemplate}
-        >
-          Descargar plantilla <DownloadOutlined />
-        </Button>
       </div>
     </div>
   );
