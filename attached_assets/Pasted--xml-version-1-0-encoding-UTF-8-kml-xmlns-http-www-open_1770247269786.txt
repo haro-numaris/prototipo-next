@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Plantilla de Zonas para Importación - Plataforma de Telemetría</name>
+    <description>Esta es una plantilla oficial para importar geocercas (zonas) a la plataforma. Cada &lt;Placemark&gt; representa una zona. Usa Google Earth o editores GIS para crear/editar. Asegúrate de que los polígonos estén cerrados (primer y último punto iguales). Soporte: Polígonos simples (recomendado). Máximo 500 puntos por zona.</description>
+
+    <!-- Ejemplo 1: Polígono rectangular simple (e.g., una bodega o estacionamiento) -->
+    <Placemark>
+      <name>Zona Bodega Principal</name>
+      <description>Zona de operaciones logísticas. Área aproximada: 500m²</description>
+      <Style>
+        <PolyStyle>
+          <color>7f00ff00</color> <!-- Verde semi-transparente (ARGB: alpha, rojo, verde, azul) -->
+          <outline>1</outline>
+        </PolyStyle>
+      </Style>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+              -101.92064,21.3222,0
+              -101.91776,21.32254,0
+              -101.91788,21.32004,0
+              -101.92064,21.3222,0  <!-- Cierra el polígono -->
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+
+    <!-- Ejemplo 2: Polígono aproximando un círculo (e.g., zona de radio fijo) -->
+    <Placemark>
+      <name>Zona Circular - Punto de Entrega</name>
+      <description>Círculo aproximado de 150m de radio. Usa más puntos para mayor precisión.</description>
+      <Style>
+        <PolyStyle>
+          <color>7f0000ff</color> <!-- Azul semi-transparente -->
+          <outline>1</outline>
+        </PolyStyle>
+      </Style>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+              -101.93041,21.30752,0
+              -101.92936,21.30796,0
+              -101.92857,21.3083,0
+              -101.92821,21.30844,0
+              -101.92829,21.30705,0
+              -101.92831,21.30681,0
+              -101.92859,21.3019,0
+              -101.93041,21.30752,0  <!-- Cierra el polígono -->
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+
+    <!-- Agrega más Placemarks aquí para múltiples zonas... -->
+
+  </Document>
+</kml>

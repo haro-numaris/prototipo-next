@@ -299,42 +299,12 @@ const validateRow = (
 };
 
 const downloadTemplate = () => {
-  const headers = [
-    'Nombre de zona',
-    'Tipo de zona',
-    'Descripción',
-    'ID externo',
-    'Color (HEX)',
-    'Centro (latitud)',
-    'Centro (longitud)',
-    'Radio (metros)',
-    'Polígono (WKT)'
-  ];
-  
-  const exampleRows = [
-    ['Zona Centro', 'CIRCULAR', 'Zona céntrica de la ciudad', 'EXT-001', '#FFA500', '20.6736', '-103.3870', '800', ''],
-    ['Área Industrial', 'POLIGONAL', 'Polígono del parque industrial', 'EXT-002', '#00FF00', '', '', '', 'POLYGON((-103.29250 20.70610, -103.28710 20.70490, -103.28860 20.70180, -103.29440 20.70280, -103.29250 20.70610))'],
-  ];
-  
-  const csvContent = [
-    headers.join(','),
-    ...exampleRows.map(row => row.map(cell => {
-      if (cell.includes(',') || cell.includes('"') || cell.includes('\n')) {
-        return `"${cell.replace(/"/g, '""')}"`;
-      }
-      return cell;
-    }).join(','))
-  ].join('\n');
-  
-  const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  link.href = url;
-  link.download = 'plantilla_importar_zonas.csv';
+  link.href = '/templates/plantilla_zonas.kml';
+  link.download = 'plantilla_zonas.kml';
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  URL.revokeObjectURL(url);
 };
 
 const downloadObservationsCSV = (validationResults: ValidationResult[], originalHeaders: string[]) => {
