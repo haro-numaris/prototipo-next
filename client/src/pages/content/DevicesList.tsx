@@ -58,7 +58,13 @@ const DevicesList: React.FC = () => {
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [devices, setDevices] = useState<Device[]>([]);
   const [loading, setLoading] = useState(true);
+  const [testFileToLoad, setTestFileToLoad] = useState<'con_errores' | 'sin_errores' | 'erroneo' | null>(null);
   const pageSize = 100;
+
+  const handleLoadTestFile = (type: 'con_errores' | 'sin_errores' | 'erroneo') => {
+    setTestFileToLoad(type);
+    setImportModalOpen(true);
+  };
 
   const fetchDevices = async () => {
     try {
@@ -214,10 +220,49 @@ const DevicesList: React.FC = () => {
 
       <ImportUnitsDevicesModal
         open={importModalOpen}
-        onClose={() => setImportModalOpen(false)}
+        onClose={() => {
+          setImportModalOpen(false);
+          setTestFileToLoad(null);
+        }}
         origin="devices"
         onSuccess={handleImportSuccess}
+        testFileToLoad={testFileToLoad}
+        onTestFileLoaded={() => setTestFileToLoad(null)}
       />
+
+      {importModalOpen && (
+        <div style={{ 
+          position: 'fixed', 
+          bottom: 24, 
+          left: '50%', 
+          transform: 'translateX(-50%)',
+          display: 'flex', 
+          gap: 12,
+          zIndex: 2000
+        }}>
+          <Button
+            onClick={() => handleLoadTestFile('con_errores')}
+            style={{ background: '#1F1F1F', color: '#fff', border: 'none', borderRadius: 8, height: 40, padding: '0 20px' }}
+            data-testid="button-load-test-errors"
+          >
+            Archivo con errores
+          </Button>
+          <Button
+            onClick={() => handleLoadTestFile('sin_errores')}
+            style={{ background: '#1F1F1F', color: '#fff', border: 'none', borderRadius: 8, height: 40, padding: '0 20px' }}
+            data-testid="button-load-test-success"
+          >
+            Archivo sin errores
+          </Button>
+          <Button
+            onClick={() => handleLoadTestFile('erroneo')}
+            style={{ background: '#1F1F1F', color: '#fff', border: 'none', borderRadius: 8, height: 40, padding: '0 20px' }}
+            data-testid="button-load-test-wrong"
+          >
+            Archivo erróneo
+          </Button>
+        </div>
+      )}
     </div>
   );
 };
