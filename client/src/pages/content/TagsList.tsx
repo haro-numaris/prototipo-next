@@ -136,7 +136,7 @@ const TagsList: React.FC = () => {
         />
       </div>
       
-      <div style={{ padding: '0 24px 24px 24px', flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ padding: '0 24px 24px 24px', flex: paginatedTags.length > 0 ? 1 : 'none', display: 'flex', flexDirection: 'column' }}>
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
           <Text style={{ color: '#8c8c8c' }}>Etiquetas usadas: <span style={{ fontWeight: 600, color: '#3F3F3F' }}>78</span>/100</Text>
         </div>

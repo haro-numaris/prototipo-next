@@ -125,7 +125,7 @@ const ZonesList: React.FC = () => {
         />
       </div>
       
-      <div style={{ padding: '0 24px 24px 24px', flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ padding: '0 24px 24px 24px', flex: zones.length > 0 ? 1 : 'none', display: 'flex', flexDirection: 'column' }}>
         <ModulePanel padding={0}>
           <DefaultTable
             columns={columns}
