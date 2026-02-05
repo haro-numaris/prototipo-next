@@ -552,7 +552,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
         </Button>
       </div>
       
-      <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24, border: '1px solid #D9D9D9', marginBottom: 16 }}>
+      <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24, border: '1px solid #D9D9D9', marginBottom: 24 }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 4, marginBottom: 12 }}>
           <Text style={{ color: '#ff4d4f' }}>*</Text>
           <Text style={{ color: '#595959' }}>Selecciona el archivo KML o KMZ a importar</Text>
@@ -674,9 +674,9 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
             icon={<DownloadOutlined />}
             onClick={() => downloadObservationsCSV(validationResults)}
             data-testid="button-download-observations"
-            style={{ marginBottom: 16 }}
+            style={{ marginBottom: 8 }}
           >
-            Descargar errores
+            Descargar listado de errores
           </Button>
         )}
       </div>
@@ -814,7 +814,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
               onClick={() => downloadObservationsCSV(validationResults)}
               data-testid="button-download-errors-step3"
             >
-              Descargar errores
+              Descargar listado de errores
             </Button>
           ) : (
             <div />
