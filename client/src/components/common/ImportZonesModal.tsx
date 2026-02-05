@@ -125,12 +125,12 @@ const parseKMLContent = (content: string): ParseKMLResult => {
   try {
     doc = parser.parseFromString(content, 'text/xml');
   } catch {
-    return { success: false, zones: [], globalError: 'Error al leer el archivo: Está mal formado o corrupto (problema de sintaxis XML).' };
+    return { success: false, zones: [], globalError: 'Error al leer el archivo: verifica que sea el formato correcto.' };
   }
   
   const parseError = doc.querySelector('parsererror');
   if (parseError) {
-    return { success: false, zones: [], globalError: 'Error al leer el archivo: Está mal formado o corrupto (problema de sintaxis XML).' };
+    return { success: false, zones: [], globalError: 'Error al leer el archivo: verifica que sea el formato correcto.' };
   }
   
   const kmlElement = doc.querySelector('kml');
