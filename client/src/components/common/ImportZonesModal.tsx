@@ -591,9 +591,11 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
     
     const errorColumns = [
       { title: 'Zona', dataIndex: 'zoneIndex', key: 'zoneIndex', width: 60 },
-      { title: 'Nombre', dataIndex: 'zoneName', key: 'zoneName', width: 150 },
+      { title: 'Nombre', dataIndex: 'zoneName', key: 'zoneName', width: 180, ellipsis: false, render: (name: string) => (
+        <span style={{ whiteSpace: 'nowrap' }}>{name}</span>
+      )},
       { title: 'Errores', dataIndex: 'errors', key: 'errors', render: (errors: string[]) => (
-        <span style={{ color: '#ff4d4f' }}>{errors.join('; ')}</span>
+        <span style={{ color: '#ff4d4f', whiteSpace: 'nowrap' }}>{errors.join('; ')}</span>
       )},
     ];
     
@@ -643,16 +645,21 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
             <Table
               size="small"
               columns={errorColumns}
-              dataSource={errorRows.map(r => ({
+              dataSource={errorRows.slice(0, 10).map(r => ({
                 key: r.zoneIndex,
                 zoneIndex: r.zoneIndex,
                 zoneName: r.zoneName,
                 errors: r.errors,
               }))}
-              pagination={{ pageSize: 5 }}
-              scroll={{ x: true }}
+              pagination={false}
+              scroll={{ x: 'max-content', y: 300 }}
               style={{ border: '1px solid #F0F0F0', borderRadius: 8 }}
             />
+            {errorRows.length > 10 && (
+              <Text style={{ display: 'block', marginTop: 8, color: '#8c8c8c', fontSize: 13 }}>
+                Mostrando 10 de {errorRows.length} errores. Descarga el archivo para ver todos.
+              </Text>
+            )}
           </div>
         )}
         
