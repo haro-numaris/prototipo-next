@@ -608,48 +608,53 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
         
         {showRequirements && (
           <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid rgba(250, 173, 20, 0.3)' }}>
-            <Title level={5} style={{ margin: '0 0 12px 0', fontSize: 14 }}>Requisitos</Title>
+            <Title level={5} style={{ margin: '0 0 12px 0', fontSize: 14 }}>Requisitos para el archivo KML/KMZ</Title>
+            
+            <Text style={{ color: '#595959', fontSize: 13, display: 'block', marginBottom: 12 }}>
+              Cada zona debe ir dentro de un {'<Placemark>'}. Puedes incluir varias en un mismo archivo.
+            </Text>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
-                <Text strong style={{ display: 'block', marginBottom: 4 }}>Cada zona como Placemark</Text>
+                <Text strong style={{ display: 'block', marginBottom: 4 }}>Nombre (obligatorio)</Text>
                 <Text style={{ color: '#595959', fontSize: 13 }}>
-                  Cada geocerca debe estar dentro de un {'<Placemark>'}. Puedes tener múltiples en un mismo archivo.
+                  {'<name>'} dentro de cada Placemark (ej. "Bodega Colima").
                 </Text>
               </div>
               
               <div>
-                <Text strong style={{ display: 'block', marginBottom: 4 }}>Nombre de la zona</Text>
+                <Text strong style={{ display: 'block', marginBottom: 4 }}>Descripción (opcional)</Text>
                 <Text style={{ color: '#595959', fontSize: 13 }}>
-                  Dentro de cada Placemark, un {'<name>'} obligatorio (ej. "Bodega Colima"). Debe ser único y descriptivo.
+                  {'<description>'} (ej. "Zona de alerta entrada/salida").
                 </Text>
               </div>
               
               <div>
-                <Text strong style={{ display: 'block', marginBottom: 4 }}>Descripción opcional</Text>
+                <Text strong style={{ display: 'block', marginBottom: 4 }}>Geometría</Text>
                 <Text style={{ color: '#595959', fontSize: 13 }}>
-                  Un {'<description>'} para agregar detalles como "Zona de alerta por entrada/salida".
+                  Usa {'<Polygon>'} para áreas cerradas (recomendado).
                 </Text>
-              </div>
-              
-              <div>
-                <Text strong style={{ display: 'block', marginBottom: 4 }}>Tipo de geometría</Text>
-                <Text style={{ color: '#595959', fontSize: 13 }}>
-                  Usa {'<Polygon>'} para áreas cerradas (recomendado). Opcionalmente {'<LineString>'} para rutas, pero con radio/buffer si es corredor.
+                <Text style={{ color: '#595959', fontSize: 13, display: 'block' }}>
+                  Opcional: {'<LineString>'} para rutas (con radio/buffer si es corredor).
                 </Text>
               </div>
               
               <div>
                 <Text strong style={{ display: 'block', marginBottom: 4 }}>Coordenadas</Text>
                 <Text style={{ color: '#595959', fontSize: 13 }}>
-                  Dentro de {'<LinearRing>'} (para Polygon), lista de puntos en formato "longitud,latitud,altura" (altura suele ser 0). Mínimo 3 puntos, máximo recomendado 500. El polígono debe cerrarse (el primer punto debe ser igual al último).
+                  Dentro de {'<LinearRing>'} (para Polygon):
                 </Text>
+                <ul style={{ margin: '4px 0 0 0', paddingLeft: 20, color: '#595959', fontSize: 13 }}>
+                  <li>Formato: "longitud,latitud,0"</li>
+                  <li>Mínimo 3 puntos. Máximo recomendado 500.</li>
+                  <li>El polígono debe cerrarse (primer punto = último punto).</li>
+                </ul>
               </div>
               
               <div>
-                <Text strong style={{ display: 'block', marginBottom: 4 }}>Estilo opcional</Text>
+                <Text strong style={{ display: 'block', marginBottom: 4 }}>Color (opcional)</Text>
                 <Text style={{ color: '#595959', fontSize: 13 }}>
-                  Un {'<Style>'} con {'<PolyStyle>'} para definir color (ej. {'<color>7f00ff00</color>'} para verde semi-transparente).
+                  {'<Style>'} con {'<PolyStyle>'} y {'<color>'} (ej. 7f00ff00 para verde semi-transparente).
                 </Text>
               </div>
             </div>
