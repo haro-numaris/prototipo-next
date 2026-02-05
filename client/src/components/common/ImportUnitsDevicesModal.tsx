@@ -692,7 +692,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
           )}
           
           {totalDuplicates > 0 && (
-            <div style={{ background: '#fff7e6', borderRadius: 8, padding: 24, textAlign: 'center', border: '1px solid #ffd591', marginBottom: 16 }}>
+            <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24, textAlign: 'center', border: '1px solid #D9D9D9', marginBottom: 16 }}>
               <WarningOutlined style={{ fontSize: 48, color: '#fa8c16', marginBottom: 16 }} />
               <Title level={4} style={{ marginBottom: 8 }}>Elementos no agregados</Title>
               <Text style={{ display: 'block' }}>
@@ -711,11 +711,6 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
             </div>
           )}
           
-          {totalDuplicates > 0 && (
-            <Button icon={<DownloadOutlined />} onClick={handleDownloadDuplicates}>
-              Descargar lista de no agregados
-            </Button>
-          )}
         </>
       ) : (
         <div style={{ textAlign: 'center', padding: '40px 0' }}>
@@ -763,12 +758,12 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
           {currentStep === 2 && importCompleted ? (
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <div>
-                {invalidRows.length > 0 && (
+                {totalDuplicates > 0 && (
                   <Button 
                     icon={<DownloadOutlined />} 
-                    onClick={handleDownloadErrors}
+                    onClick={handleDownloadDuplicates}
                   >
-                    Descargar listado de errores
+                    Descargar lista de no agregados
                   </Button>
                 )}
               </div>

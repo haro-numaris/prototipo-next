@@ -735,7 +735,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
       )}
       
       {duplicateZones.length > 0 && (
-        <div style={{ background: '#fff7e6', borderRadius: 8, padding: '24px', border: '1px solid #ffd591', textAlign: 'center', marginBottom: 16 }}>
+        <div style={{ background: '#f5f5f5', borderRadius: 8, padding: '24px', border: '1px solid #D9D9D9', textAlign: 'center', marginBottom: 16 }}>
           <WarningOutlined style={{ fontSize: 48, color: '#fa8c16', marginBottom: 16 }} />
           <Title level={4} style={{ marginBottom: 8 }}>Zonas no agregadas</Title>
           <Text style={{ fontSize: 16 }}>
@@ -752,12 +752,6 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
             No se realizaron cambios en la plataforma.
           </Text>
         </div>
-      )}
-      
-      {duplicateZones.length > 0 && (
-        <Button icon={<DownloadOutlined />} onClick={handleDownloadDuplicateZones} style={{ marginBottom: 8 }}>
-          Descargar lista de no agregados
-        </Button>
       )}
     </div>
   );
@@ -870,18 +864,16 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
       );
     }
     
-    const hasErrors = counts.invalid > 0;
-    
     return (
       <div style={{ borderTop: '1px solid #e8e8e8', marginLeft: -24, marginRight: -24, paddingLeft: 24, paddingRight: 24, paddingTop: 16 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          {hasErrors ? (
+          {duplicateZones.length > 0 ? (
             <Button
               icon={<DownloadOutlined />}
-              onClick={() => downloadObservationsCSV(validationResults)}
-              data-testid="button-download-errors-step3"
+              onClick={handleDownloadDuplicateZones}
+              data-testid="button-download-duplicates-step3"
             >
-              Descargar listado de errores
+              Descargar lista de no agregados
             </Button>
           ) : (
             <div />
