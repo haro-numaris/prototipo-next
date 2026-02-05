@@ -146,9 +146,20 @@ const UnitDetail: React.FC = () => {
         okText: 'Eliminar',
         okButtonProps: { danger: true },
         cancelText: 'Cancelar',
-        onOk: () => {
-          message.success('Unidad eliminada');
-          navigate('/contenido/unidades');
+        onOk: async () => {
+          try {
+            const response = await fetch(`/api/units/${id}`, {
+              method: 'DELETE',
+            });
+            if (response.ok) {
+              message.success('Unidad eliminada');
+              navigate('/contenido/unidades');
+            } else {
+              message.error('Error al eliminar la unidad');
+            }
+          } catch (error) {
+            message.error('Error al eliminar la unidad');
+          }
         }
       });
     } else if (key === 'share') {

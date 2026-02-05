@@ -20,6 +20,8 @@ import type {
   InsertUnit,
   Device,
   InsertDevice,
+  Zone,
+  InsertZone,
 } from "@shared/schema";
 
 const pool = new Pool({
@@ -83,6 +85,15 @@ export interface IStorage {
   createDevices(devices: InsertDevice[]): Promise<Device[]>;
   updateDevice(id: string, updates: Partial<InsertDevice>): Promise<Device | undefined>;
   deleteDevice(id: string): Promise<boolean>;
+
+  // Zones
+  getZone(id: string): Promise<Zone | undefined>;
+  getZoneByName(name: string): Promise<Zone | undefined>;
+  listZones(): Promise<Zone[]>;
+  createZone(zone: InsertZone): Promise<Zone>;
+  createZones(zones: InsertZone[]): Promise<Zone[]>;
+  updateZone(id: string, updates: Partial<InsertZone>): Promise<Zone | undefined>;
+  deleteZone(id: string): Promise<boolean>;
 
   // Prototype Reset
   resetPrototypeData(): Promise<void>;
@@ -347,8 +358,49 @@ export class DBStorage implements IStorage {
     return result.length > 0;
   }
 
+  // Zones
+  async getZone(id: string): Promise<Zone | undefined> {
+    const result = await db.select().from(schema.zones).where(eq(schema.zones.id, id)).limit(1);
+    return result[0];
+  }
+
+  async getZoneByName(name: string): Promise<Zone | undefined> {
+    const result = await db.select().from(schema.zones).where(eq(schema.zones.name, name)).limit(1);
+    return result[0];
+  }
+
+  async listZones(): Promise<Zone[]> {
+    return await db.select().from(schema.zones).orderBy(desc(schema.zones.createdAt));
+  }
+
+  async createZone(zone: InsertZone): Promise<Zone> {
+    const result = await db.insert(schema.zones).values(zone).returning();
+    return result[0];
+  }
+
+  async createZones(zones: InsertZone[]): Promise<Zone[]> {
+    if (zones.length === 0) return [];
+    const result = await db.insert(schema.zones).values(zones).returning();
+    return result;
+  }
+
+  async updateZone(id: string, updates: Partial<InsertZone>): Promise<Zone | undefined> {
+    const result = await db
+      .update(schema.zones)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(schema.zones.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteZone(id: string): Promise<boolean> {
+    const result = await db.delete(schema.zones).where(eq(schema.zones.id, id)).returning();
+    return result.length > 0;
+  }
+
   // Prototype Reset
   async resetPrototypeData(): Promise<void> {
+    await db.delete(schema.zones);
     await db.delete(schema.devices);
     await db.delete(schema.units);
     await db.delete(schema.ticketMessages);

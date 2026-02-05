@@ -295,7 +295,30 @@ const downloadObservationsCSV = (validationResults: ZoneValidationResult[]) => {
 };
 
 const executeZonesImport = async (zones: NormalizedZoneRow[]): Promise<{ createdCount: number; createdZones: CreatedZone[] }> => {
-  await new Promise(resolve => setTimeout(resolve, 1500));
+  const zonesToCreate = zones.map(zone => ({
+    name: zone.zone_name,
+    description: zone.description || null,
+    coordinates: [],
+    zoneType: 'polygon',
+    radius: null,
+    centerLat: null,
+    centerLng: null,
+    tags: [],
+    createdBy: 'sistema@numaris.com',
+    modifiedBy: 'sistema@numaris.com',
+  }));
+
+  const response = await fetch('/api/zones/bulk', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ zones: zonesToCreate }),
+  });
+
+  if (!response.ok) {
+    throw new Error('Error al crear zonas');
+  }
+
+  const createdApiZones = await response.json();
   
   const now = new Date();
   const dateStr = now.toLocaleDateString('es-MX', { 
@@ -307,14 +330,14 @@ const executeZonesImport = async (zones: NormalizedZoneRow[]): Promise<{ created
     minute: '2-digit' 
   });
   
-  const createdZones: CreatedZone[] = zones.map((zone, index) => ({
-    id: `imported-${Date.now()}-${index}`,
-    name: zone.zone_name,
+  const createdZones: CreatedZone[] = createdApiZones.map((zone: any) => ({
+    id: zone.id,
+    name: zone.name,
     description: zone.description || '-',
     type: 'POLIGONAL',
-    createdBy: 'sistema@numaris.com',
+    createdBy: zone.createdBy,
     createdAt: dateStr,
-    modifiedBy: 'sistema@numaris.com',
+    modifiedBy: zone.modifiedBy,
     modifiedAt: dateStr,
   }));
   

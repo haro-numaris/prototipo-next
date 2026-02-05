@@ -202,3 +202,31 @@ export const selectDeviceSchema = createSelectSchema(devices);
 
 export type InsertDevice = z.infer<typeof insertDeviceSchema>;
 export type Device = typeof devices.$inferSelect;
+
+// Zones table (Zonas)
+export const zones = pgTable("zones", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  coordinates: jsonb("coordinates").notNull(), // Array of {lat, lng} points or circle data
+  zoneType: varchar("zone_type").notNull().default('polygon'), // 'polygon', 'circle'
+  radius: integer("radius"), // For circle zones
+  centerLat: text("center_lat"), // For circle zones
+  centerLng: text("center_lng"), // For circle zones
+  tags: jsonb("tags").default(sql`'[]'::jsonb`),
+  createdBy: text("created_by").notNull(),
+  modifiedBy: text("modified_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertZoneSchema = createInsertSchema(zones).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const selectZoneSchema = createSelectSchema(zones);
+
+export type InsertZone = z.infer<typeof insertZoneSchema>;
+export type Zone = typeof zones.$inferSelect;

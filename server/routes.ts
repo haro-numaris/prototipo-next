@@ -759,6 +759,94 @@ export async function registerRoutes(
     }
   });
 
+  // ============ ZONES ============
+
+  // List all zones
+  app.get("/api/zones", requireAuth, async (req, res) => {
+    try {
+      const zones = await storage.listZones();
+      res.json(zones);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Get single zone
+  app.get("/api/zones/:id", requireAuth, async (req, res) => {
+    try {
+      const zone = await storage.getZone(req.params.id);
+      if (!zone) {
+        return res.status(404).json({ message: "Zone not found" });
+      }
+      res.json(zone);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Create zone
+  app.post("/api/zones", requireAuth, async (req, res) => {
+    try {
+      const zone = await storage.createZone(req.body);
+      res.status(201).json(zone);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Create multiple zones
+  app.post("/api/zones/bulk", requireAuth, async (req, res) => {
+    try {
+      const zones = await storage.createZones(req.body.zones);
+      res.status(201).json(zones);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Check for duplicate zones
+  app.post("/api/zones/check-duplicates", requireAuth, async (req, res) => {
+    try {
+      const { names } = req.body;
+      const duplicates: string[] = [];
+      for (const name of names) {
+        const existing = await storage.getZoneByName(name);
+        if (existing) {
+          duplicates.push(name);
+        }
+      }
+      res.json({ duplicates });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Update zone
+  app.put("/api/zones/:id", requireAuth, async (req, res) => {
+    try {
+      const zone = await storage.updateZone(req.params.id, req.body);
+      if (!zone) {
+        return res.status(404).json({ message: "Zone not found" });
+      }
+      res.json(zone);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Delete zone
+  app.delete("/api/zones/:id", requireAuth, async (req, res) => {
+    try {
+      const deleted = await storage.deleteZone(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Zone not found" });
+      }
+      res.json({ message: "Zone deleted successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
   // ============ PROTOTYPE RESET ============
   
   // Reset all prototype data

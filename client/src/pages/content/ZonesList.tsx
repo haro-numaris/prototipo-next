@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PlusOutlined, MoreOutlined, UploadOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import { Dropdown, Button } from 'antd';
+import { Dropdown, Button, Spin } from 'antd';
 import type { MenuProps } from 'antd';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { DefaultTable, DefaultTableColumn, TablePagination } from '../../components/common/DefaultTable';
@@ -17,23 +17,34 @@ interface Zone {
   modifiedAt: string;
 }
 
-const initialMockZones: Zone[] = [
-  { id: '1', name: 'test', description: '-', createdBy: 'hector.almeida@easytrack.mx', createdAt: '3 Febrero 2026, 09:23', modifiedBy: 'hector.almeida@easytrack.mx', modifiedAt: '3 Febrero 2026, 09:23' },
-  { id: '2', name: 'Valle del rey', description: '-', createdBy: 'jesus.haro@numaris.com', createdAt: '30 Diciembre 2025, 13:26', modifiedBy: 'jesus.haro@numaris.com', modifiedAt: '30 Diciembre 2025, 13:26' },
-  { id: '3', name: 'nueva arriba', description: '-', createdBy: 'mariana.manzo@numaris.com', createdAt: '30 Diciembre 2025, 10:02', modifiedBy: 'mariana.manzo@numaris.com', modifiedAt: '30 Diciembre 2025, 10:02' },
-  { id: '4', name: 'México', description: '-', createdBy: 'mariana.manzo@numaris.com', createdAt: '30 Diciembre 2025, 09:48', modifiedBy: 'mariana.manzo@numaris.com', modifiedAt: '30 Diciembre 2025, 09:49' },
-  { id: '5', name: 'nueva', description: '-', createdBy: 'mariana.manzo@numaris.com', createdAt: '29 Diciembre 2025, 11:55', modifiedBy: 'mariana.manzo@numaris.com', modifiedAt: '29 Diciembre 2025, 11:55' },
-  { id: '6', name: 'Estadio AKRON', description: '-', createdBy: 'mariana.manzo@numaris.com', createdAt: '29 Diciembre 2025, 11:42', modifiedBy: 'mariana.manzo@numaris.com', modifiedAt: '29 Diciembre 2025, 11:42' },
-  { id: '7', name: 'Centro de Guadalajara gra', description: '-', createdBy: 'mariana.manzo@numaris.com', createdAt: '29 Diciembre 2025, 10:09', modifiedBy: 'mariana.manzo@numaris.com', modifiedAt: '30 Diciembre 2025, 09:36' },
-  { id: '8', name: 'Oficinas Numaris GDL', description: '-', createdBy: 'david.barba@numaris.com', createdAt: '16 Diciembre 2025, 12:58', modifiedBy: 'david.barba@numaris.com', modifiedAt: '16 Diciembre 2025, 12:58' },
-  { id: '9', name: 'Expo Guadalajara', description: '-', createdBy: 'luis.bobadilla9@numaris.com', createdAt: '15 Diciembre 2025, 19:22', modifiedBy: 'luis.bobadilla9@numaris.com', modifiedAt: '15 Diciembre 2025, 19:22' },
-];
+interface APIZone {
+  id: string;
+  name: string;
+  description: string | null;
+  createdBy: string;
+  createdAt: string;
+  modifiedBy: string;
+  updatedAt: string;
+}
+
+const formatDate = (dateString: string | null): string => {
+  if (!dateString) return '-';
+  const date = new Date(dateString);
+  const day = date.getDate();
+  const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const month = months[date.getMonth()];
+  const year = date.getFullYear();
+  const hours = date.getHours().toString().padStart(2, '0');
+  const minutes = date.getMinutes().toString().padStart(2, '0');
+  return `${day} ${month} ${year}, ${hours}:${minutes}`;
+};
 
 const ZonesList: React.FC = () => {
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
   const [importModalOpen, setImportModalOpen] = useState(false);
-  const [zones, setZones] = useState<Zone[]>(initialMockZones);
+  const [zones, setZones] = useState<Zone[]>([]);
+  const [loading, setLoading] = useState(true);
   const [testFileToLoad, setTestFileToLoad] = useState<'con_errores' | 'sin_errores' | 'erroneo' | null>(null);
   const pageSize = 100;
 
@@ -42,18 +53,36 @@ const ZonesList: React.FC = () => {
     setImportModalOpen(true);
   };
 
+  const fetchZones = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch('/api/zones');
+      if (response.ok) {
+        const data: APIZone[] = await response.json();
+        const displayZones: Zone[] = data.map(zone => ({
+          id: zone.id,
+          name: zone.name,
+          description: zone.description || '-',
+          createdBy: zone.createdBy,
+          createdAt: formatDate(zone.createdAt),
+          modifiedBy: zone.modifiedBy,
+          modifiedAt: formatDate(zone.updatedAt),
+        }));
+        setZones(displayZones);
+      }
+    } catch (error) {
+      console.error('Error fetching zones:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchZones();
+  }, []);
+
   const handleImportSuccess = (createdZones: CreatedZone[]) => {
-    const newZones: Zone[] = createdZones.map(z => ({
-      id: z.id,
-      name: z.name,
-      description: z.description,
-      createdBy: z.createdBy,
-      createdAt: z.createdAt,
-      modifiedBy: z.modifiedBy,
-      modifiedAt: z.modifiedAt,
-    }));
-    
-    setZones(prev => [...newZones, ...prev]);
+    fetchZones();
     setCurrentPage(1);
   };
 
@@ -133,14 +162,20 @@ const ZonesList: React.FC = () => {
       
       <div style={{ padding: '0 24px 24px 24px', flex: zones.length > 0 ? 1 : 'none', display: 'flex', flexDirection: 'column' }}>
         <ModulePanel padding={0}>
-          <DefaultTable
-            columns={columns}
-            data={zones}
-            rowKey="id"
-            onRowClick={(record) => navigate(`/contenido/zonas/${record.id}`)}
-            emptyTitle="No hay zonas"
-            emptyDescription="No se encontraron zonas."
-          />
+          {loading ? (
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 48 }}>
+              <Spin size="large" />
+            </div>
+          ) : (
+            <DefaultTable
+              columns={columns}
+              data={zones}
+              rowKey="id"
+              onRowClick={(record) => navigate(`/contenido/zonas/${record.id}`)}
+              emptyTitle="No hay zonas"
+              emptyDescription="No se encontraron zonas."
+            />
+          )}
         </ModulePanel>
         
         <TablePagination
