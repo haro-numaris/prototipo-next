@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Archivo KML Valido - 20 Zonas</name>
+    <description>20 zonas validas para prueba en prototipo de telemetria.</description>
+    <Placemark>
+      <name>Zona Valida 1</name>
+      <description>Zona valida de prueba #1</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+
+              -103.71,19.25,0
+              -103.705,19.25,0
+              -103.705,19.245,0
+              -103.71,19.245,0
+              -103.71,19.25,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Zona Valida 2</name>
+      <description>Zona valida de prueba #2</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+
+              -103.7,19.259999999999998,0
+              -103.69500000000001,19.259999999999998,0
+              -103.69500000000001,19.255,0
+              -103.7,19.255,0
+              -103.7,19.259999999999998,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Zona Valida 3</name>
+      <description>Zona valida de prueba #3</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+
+              -103.69,19.27,0
+              -103.685,19.27,0
+              -103.685,19.265,0
+              -103.69,19.265,0
+              -103.69,19.27,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Zona Valida 4</name>
+      <description>Zona valida de prueba #4</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+
+              -103.67999999999999,19.279999999999998,0
+              -103.675,19.279999999999998,0
+              -103.675,19.275,0
+              -103.67999999999999,19.275,0
+              -103.67999999999999,19.279999999999998,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Zona Valida 5</name>
+      <description>Zona valida de prueba #5</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+
+              -103.67,19.29,0
+              -103.665,19.29,0
+              -103.665,19.285,0
+              -103.67,19.285,0
+              -103.67,19.29,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Zona Valida 6</name>
+      <description>Zona valida de prueba #6</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+
+              -103.66,19.299999999999997,0
+              -103.655,19.299999999999997,0
+              -103.655,19.294999999999998,0
+              -103.66,19.294999999999998,0
+              -103.66,19.299999999999997,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Zona Valida 7</name>
+      <description>Zona valida de prueba #7</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+
+              -103.65,19.31,0
+              -103.64500000000001,19.31,0
+              -103.64500000000001,19.305,0
+              -103.65,19.305,0
+              -103.65,19.31,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Zona Valida 8</name>
+      <description>Zona valida de prueba #8</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+
+              -103.64,19.319999999999997,0
+              -103.635,19.319999999999997,0
+              -103.635,19.314999999999998,0
+              -103.64,19.314999999999998,0
+              -103.64,19.319999999999997,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Zona Valida 9</name>
+      <description>Zona valida de prueba #9</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+
+              -103.63,19.33,0
+              -103.625,19.33,0
+              -103.625,19.325,0
+              -103.63,19.325,0
+              -103.63,19.33,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Zona Valida 10</name>
+      <description>Zona valida de prueba #10</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+
+              -103.62,19.34,0
+              -103.61500000000001,19.34,0
+              -103.61500000000001,19.335,0
+              -103.62,19.335,0
+              -103.62,19.34,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Zona Valida 11</name>
+      <description>Zona valida de prueba #11</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+
+              -103.61,19.349999999999998,0
+              -103.605,19.349999999999998,0
+              -103.605,19.345,0
+              -103.61,19.345,0
+              -103.61,19.349999999999998,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Zona Valida 12</name>
+      <description>Zona valida de prueba #12</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+
+              -103.6,19.36,0
+              -103.595,19.36,0
+              -103.595,19.355,0
+              -103.6,19.355,0
+              -103.6,19.36,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Zona Valida 13</name>
+      <description>Zona valida de prueba #13</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+
+              -103.59,19.369999999999997,0
+              -103.58500000000001,19.369999999999997,0
+              -103.58500000000001,19.365,0
+              -103.59,19.365,0
+              -103.59,19.369999999999997,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Zona Valida 14</name>
+      <description>Zona valida de prueba #14</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+
+              -103.58,19.38,0
+              -103.575,19.38,0
+              -103.575,19.375,0
+              -103.58,19.375,0
+              -103.58,19.38,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Zona Valida 15</name>
+      <description>Zona valida de prueba #15</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+
+              -103.57,19.389999999999997,0
+              -103.565,19.389999999999997,0
+              -103.565,19.384999999999998,0
+              -103.57,19.384999999999998,0
+              -103.57,19.389999999999997,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Zona Valida 16</name>
+      <description>Zona valida de prueba #16</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+
+              -103.56,19.4,0
+              -103.555,19.4,0
+              -103.555,19.395,0
+              -103.56,19.395,0
+              -103.56,19.4,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Zona Valida 17</name>
+      <description>Zona valida de prueba #17</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+
+              -103.55,19.41,0
+              -103.545,19.41,0
+              -103.545,19.405,0
+              -103.55,19.405,0
+              -103.55,19.41,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Zona Valida 18</name>
+      <description>Zona valida de prueba #18</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+
+              -103.53999999999999,19.419999999999998,0
+              -103.535,19.419999999999998,0
+              -103.535,19.415,0
+              -103.53999999999999,19.415,0
+              -103.53999999999999,19.419999999999998,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Zona Valida 19</name>
+      <description>Zona valida de prueba #19</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+
+              -103.53,19.43,0
+              -103.525,19.43,0
+              -103.525,19.425,0
+              -103.53,19.425,0
+              -103.53,19.43,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Zona Valida 20</name>
+      <description>Zona valida de prueba #20</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+
+              -103.52,19.439999999999998,0
+              -103.515,19.439999999999998,0
+              -103.515,19.435,0
+              -103.52,19.435,0
+              -103.52,19.439999999999998,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+  </Document>
+</kml>
