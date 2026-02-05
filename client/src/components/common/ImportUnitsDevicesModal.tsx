@@ -694,9 +694,12 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
           {(importedUnitsCount > 0 || importedDevicesCount > 0) && totalDuplicates > 0 && (
             <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24, textAlign: 'center', border: '1px solid #D9D9D9', marginBottom: 16 }}>
               <ExclamationCircleOutlined style={{ fontSize: 48, color: '#fa8c16', marginBottom: 16 }} />
-              <Title level={4} style={{ marginBottom: 8 }}>Importación parcial</Title>
+              <Title level={4} style={{ marginBottom: 8 }}>Importación parcial completada.</Title>
+              <Text style={{ display: 'block', marginBottom: 8 }}>
+                Algunos elementos ya existen en tu plataforma y no se agregaron para evitar duplicados.
+              </Text>
               <Text style={{ display: 'block' }}>
-                Se encontraron <strong>{duplicateUnits.length} unidades</strong> y <strong>{duplicateDevices.length} dispositivos</strong> en plataforma por lo que solo se agregaron <strong>{importedUnitsCount} unidades</strong> con dispositivo asignado.
+                Se importaron correctamente los elementos nuevos.
               </Text>
             </div>
           )}

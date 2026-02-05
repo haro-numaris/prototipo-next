@@ -801,7 +801,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
 
   const renderStep3 = () => (
     <div style={{ paddingTop: 8 }}>
-      {importedCount > 0 && (
+      {importedCount > 0 && duplicateZones.length === 0 && (
         <div style={{ background: '#f5f5f5', borderRadius: 8, padding: '24px', border: '1px solid #D9D9D9', textAlign: 'center', marginBottom: 16 }}>
           <CheckCircleOutlined style={{ fontSize: 48, color: '#52c41a', marginBottom: 16 }} />
           <Title level={4} style={{ marginBottom: 8 }}>Importación completada</Title>
@@ -811,12 +811,25 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
         </div>
       )}
       
-      {duplicateZones.length > 0 && (
+      {importedCount > 0 && duplicateZones.length > 0 && (
         <div style={{ background: '#f5f5f5', borderRadius: 8, padding: '24px', border: '1px solid #D9D9D9', textAlign: 'center', marginBottom: 16 }}>
           <ExclamationCircleOutlined style={{ fontSize: 48, color: '#fa8c16', marginBottom: 16 }} />
-          <Title level={4} style={{ marginBottom: 8 }}>Zonas no agregadas</Title>
+          <Title level={4} style={{ marginBottom: 8 }}>Importación parcial completada.</Title>
+          <Text style={{ display: 'block', fontSize: 16, marginBottom: 8 }}>
+            Algunos elementos ya existen en tu plataforma y no se agregaron para evitar duplicados.
+          </Text>
+          <Text style={{ display: 'block', fontSize: 16 }}>
+            Se importaron correctamente los elementos nuevos.
+          </Text>
+        </div>
+      )}
+      
+      {importedCount === 0 && duplicateZones.length > 0 && (
+        <div style={{ background: '#f5f5f5', borderRadius: 8, padding: '24px', border: '1px solid #D9D9D9', textAlign: 'center', marginBottom: 16 }}>
+          <ExclamationCircleOutlined style={{ fontSize: 48, color: '#fa8c16', marginBottom: 16 }} />
+          <Title level={4} style={{ marginBottom: 8 }}>Elementos no agregados</Title>
           <Text style={{ fontSize: 16 }}>
-            Hay <strong>{duplicateZones.length} zonas</strong> que ya existen en la plataforma y no se agregaron.
+            Se encontraron <strong>{duplicateZones.length} zonas</strong> que ya existen en plataforma por lo que no fueron agregadas.
           </Text>
         </div>
       )}
