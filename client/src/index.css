@@ -371,18 +371,33 @@ a:hover {
   padding: 24px !important;
 }
 
-.prototype-reset-modal-light .ant-modal-header {
+.prototype-reset-modal-light .ant-modal-confirm-body-wrapper {
   background: #fff !important;
 }
 
-.prototype-reset-modal-light .ant-modal-body {
+.prototype-reset-modal-light .ant-modal-confirm-body {
   background: #fff !important;
 }
 
-.prototype-reset-modal-light .ant-modal-title {
-  color: #000 !important;
+.prototype-reset-modal-light .ant-modal-confirm-title {
+  color: rgba(0, 0, 0, 0.88) !important;
 }
 
 .prototype-reset-modal-light .ant-modal-confirm-content {
+  color: rgba(0, 0, 0, 0.65) !important;
+}
+
+.prototype-reset-modal-light .ant-modal-confirm-btns {
+  background: #fff !important;
+}
+
+.prototype-reset-modal-light .ant-btn-default {
+  background: #fff !important;
+  border-color: #d9d9d9 !important;
   color: rgba(0, 0, 0, 0.88) !important;
+}
+
+.prototype-reset-modal-light .ant-btn-default:hover {
+  border-color: #1677ff !important;
+  color: #1677ff !important;
 }
