@@ -215,13 +215,13 @@ const validateRow = (row: Record<string, string>, rowNumber: number, imeiSet: Se
 const generateTemplateCSV = (): string => {
   const headers = [
     'Nombre de unidad*', 'Descripción de unidad', 'Placas', 'VIN', 'Color', 'Año', 'Marca', 'Modelo de unidad', 'No. Motor', 'No. Económico',
-    'Fabricante*', 'Modelo*', 'Identificador*', 'Descripción de dispositivo',
-    'Teléfono de dispositivo', 'Contraseña de dispositivo', 'Odómetro de dispositivo (KM)'
+    'Fabricante del dispositivo*', 'Modelo del dispositivo*', 'Identificador del dispositivo*', 'Descripción de dispositivo',
+    'Teléfono de dispositivo', 'Contraseña de dispositivo'
   ];
   const exampleRow = [
     'Unidad Ejemplo', 'Descripción de la unidad', 'ABC-123', 'VIN12345678901234', 'Blanco', '2024', 'Toyota', 'Hilux', 'MOT123456', 'ECO-001',
     'Teltonika', 'FMC125', '123456789012345', 'GPS tracker principal',
-    '+52 555 123 4567', 'password123', '50000'
+    '+52 555 123 4567', 'password123'
   ];
   return headers.join(',') + '\n' + exampleRow.join(',');
 };
