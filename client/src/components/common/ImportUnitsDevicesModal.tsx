@@ -705,7 +705,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
         {[
           { num: 1, title: 'Cargar archivo' },
           { num: 2, title: 'Comprobación' },
-          { num: 3, title: 'Confirmar' },
+          { num: 3, title: 'Finalizar' },
         ].map((step, index) => (
           <div key={step.num} style={{ 
             display: 'flex', 
