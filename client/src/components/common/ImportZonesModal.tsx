@@ -323,6 +323,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
   const [isImporting, setIsImporting] = useState(false);
   const [validationResults, setValidationResults] = useState<ZoneValidationResult[]>([]);
   const [counts, setCounts] = useState({ total: 0, valid: 0, invalid: 0 });
+  const [importedCount, setImportedCount] = useState(0);
 
   React.useEffect(() => {
     if (testFileToLoad && open) {
@@ -357,6 +358,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
     setIsImporting(false);
     setValidationResults([]);
     setCounts({ total: 0, valid: 0, invalid: 0 });
+    setImportedCount(0);
   }, []);
 
   const handleClose = useCallback(() => {
@@ -483,10 +485,9 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
       
       const result = await executeZonesImport(validZones);
       
-      message.success(`¡Listo! Tus ${result.createdCount} zonas ya están disponibles en el mapa.`);
-      
+      setImportedCount(result.createdCount);
       onSuccess(result.createdZones);
-      handleClose();
+      setCurrentStep(2);
     } catch {
       message.error('Error interno al guardar las zonas en la base de datos. Intenta de nuevo o contacta soporte.');
     } finally {
@@ -682,22 +683,14 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
   };
 
   const renderStep3 = () => (
-    <div style={{ padding: '48px 24px', textAlign: 'center' }}>
-      {isImporting ? (
-        <>
-          <Spin size="large" />
-          <Title level={4} style={{ marginTop: 24 }}>Creando zonas...</Title>
-          <Text style={{ color: '#8c8c8c' }}>Por favor espera mientras se crean las zonas</Text>
-        </>
-      ) : (
-        <>
-          <CheckCircleOutlined style={{ fontSize: 64, color: '#52c41a' }} />
-          <Title level={4} style={{ marginTop: 24 }}>Listo para importar</Title>
-          <Text style={{ fontSize: 18 }}>
-            Se crearán <strong>{counts.valid}</strong> zonas.
-          </Text>
-        </>
-      )}
+    <div style={{ paddingTop: 16 }}>
+      <div style={{ background: '#f5f5f5', borderRadius: 8, padding: '48px 24px', border: '1px solid #D9D9D9', textAlign: 'center' }}>
+        <CheckCircleOutlined style={{ fontSize: 64, color: '#52c41a' }} />
+        <Title level={4} style={{ marginTop: 24 }}>Importación completada</Title>
+        <Text style={{ fontSize: 16 }}>
+          Se ha concluido la importación de <strong>{importedCount} zonas</strong> con éxito.
+        </Text>
+      </div>
     </div>
   );
 
@@ -808,24 +801,28 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
       );
     }
     
+    const hasErrors = counts.invalid > 0;
+    
     return (
       <div style={{ borderTop: '1px solid #e8e8e8', marginLeft: -24, marginRight: -24, paddingLeft: 24, paddingRight: 24, paddingTop: 16 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <Button 
-            icon={<LeftOutlined />}
-            onClick={() => setCurrentStep(1)}
-            disabled={isImporting}
-          >
-            Anterior
-          </Button>
+          {hasErrors ? (
+            <Button
+              icon={<DownloadOutlined />}
+              onClick={() => downloadObservationsCSV(validationResults)}
+              data-testid="button-download-errors-step3"
+            >
+              Descargar errores
+            </Button>
+          ) : (
+            <div />
+          )}
           <Button 
             type="primary"
-            onClick={handleImport}
-            loading={isImporting}
-            disabled={isImporting}
-            data-testid="button-create-zones"
+            onClick={handleClose}
+            data-testid="button-close-zones"
           >
-            Crear
+            Cerrar
           </Button>
         </div>
       </div>
