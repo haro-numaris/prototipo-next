@@ -599,48 +599,55 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
         
         {showRequirements && (
           <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid rgba(250, 173, 20, 0.3)' }}>
-            <Title level={5} style={{ margin: '0 0 12px 0', fontSize: 14 }}>Requisitos para el archivo KML/KMZ</Title>
+            <Title level={5} style={{ margin: '0 0 12px 0', fontSize: 14 }}>Requisitos mínimos KML/KMZ</Title>
             
-            <Text style={{ color: '#595959', fontSize: 13, display: 'block', marginBottom: 12 }}>
-              Cada zona debe ir dentro de un {'<Placemark>'}. Puedes incluir varias en un mismo archivo.
-            </Text>
-            
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 12 }}>
               <div>
-                <Text strong>Nombre (obligatorio)</Text>
+                <Text strong>Zona</Text>
                 <Text style={{ color: '#595959', fontSize: 13, marginLeft: 8 }}>
-                  {'<name>'} dentro de cada Placemark (ej. "Bodega central").
+                  → dentro de {'<Placemark>'}
                 </Text>
               </div>
               
               <div>
-                <Text strong>Descripción (opcional)</Text>
+                <Text strong>Nombre (obligatorio):</Text>
                 <Text style={{ color: '#595959', fontSize: 13, marginLeft: 8 }}>
-                  {'<description>'} (ej. "Zona de alerta entrada/salida").
+                  {'<name>'} (ej. "Bodega Central")
                 </Text>
               </div>
               
               <div>
-                <Text strong>Geometría</Text>
+                <Text strong>Descripción (opcional):</Text>
                 <Text style={{ color: '#595959', fontSize: 13, marginLeft: 8 }}>
-                  Usa {'<Polygon>'} para áreas cerradas (recomendado). Opcional: {'<LineString>'} para rutas (con radio/buffer si es corredor).
+                  {'<description>'}
                 </Text>
               </div>
               
               <div>
-                <Text strong>Coordenadas</Text>
+                <Text strong>Geometría:</Text>
                 <Text style={{ color: '#595959', fontSize: 13, marginLeft: 8 }}>
-                  Dentro de {'<LinearRing>'} (para Polygon): Formato "longitud,latitud,0". Mínimo 3 puntos, máximo recomendado 500. El polígono debe cerrarse (primer punto = último punto).
+                  {'<Polygon>'} (recomendado) o {'<LineString>'} (rutas con buffer)
                 </Text>
               </div>
               
               <div>
-                <Text strong>Color (opcional)</Text>
+                <Text strong>Coordenadas:</Text>
                 <Text style={{ color: '#595959', fontSize: 13, marginLeft: 8 }}>
-                  {'<Style>'} con {'<PolyStyle>'} y {'<color>'} (ej. 7f00ff00 para verde semi-transparente).
+                  longitud,latitud,0 · Mín 3 pts · Máx 500 · Cerrar (primero = último)
+                </Text>
+              </div>
+              
+              <div>
+                <Text strong>Color (opcional):</Text>
+                <Text style={{ color: '#595959', fontSize: 13, marginLeft: 8 }}>
+                  {'<Style><PolyStyle><color>'} (ej. 7f00ff00)
                 </Text>
               </div>
             </div>
+            
+            <Text style={{ color: '#595959', fontSize: 13, fontStyle: 'italic' }}>
+              Recomendación: Dibuja en Google Earth → exporta KML → sube.
+            </Text>
           </div>
         )}
       </div>
