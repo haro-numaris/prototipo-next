@@ -194,7 +194,7 @@ const validateZone = (zone: KMLZone, index: number, nameSet: Set<string>): ZoneV
     }
     
     if (nameSet.has(zone.name.toLowerCase())) {
-      warnings.push(`Zona "${zoneName}": Nombre duplicado en el archivo.`);
+      errors.push(`Zona "${zoneName}": Nombre duplicado en el archivo.`);
     }
     nameSet.add(zone.name.toLowerCase());
   }
@@ -222,16 +222,11 @@ const validateZone = (zone: KMLZone, index: number, nameSet: Set<string>): ZoneV
     }
     
     if (!isPolygonClosed(zone.coordinates) && zone.coordinates.length >= MIN_POINTS_PER_ZONE) {
-      warnings.push(`Zona "${zoneName}": El polígono no está cerrado (el primer y último punto deben ser iguales). Se cerrará automáticamente.`);
+      errors.push(`Zona "${zoneName}": El polígono no está cerrado (el primer y último punto deben ser iguales).`);
     }
   }
   
   if (errors.length === 0) {
-    let finalCoordinates = zone.coordinates;
-    if (!isPolygonClosed(finalCoordinates)) {
-      finalCoordinates = closePolygon(finalCoordinates);
-    }
-    
     return {
       zoneName,
       zoneIndex: index + 1,
@@ -240,8 +235,7 @@ const validateZone = (zone: KMLZone, index: number, nameSet: Set<string>): ZoneV
       warnings,
       zone: {
         ...zone,
-        coordinates: finalCoordinates,
-        polygon_wkt: pointsToWKT(finalCoordinates),
+        polygon_wkt: pointsToWKT(zone.coordinates),
       },
     };
   }
@@ -265,7 +259,7 @@ const downloadTemplate = () => {
 };
 
 const downloadObservationsCSV = (validationResults: ZoneValidationResult[]) => {
-  const headers = ['Zona', 'Nombre', 'Estado', 'Errores', 'Advertencias'];
+  const headers = ['Zona', 'Nombre', 'Estado', 'Errores'];
   
   const rows = validationResults.map(result => {
     return [
@@ -273,7 +267,6 @@ const downloadObservationsCSV = (validationResults: ZoneValidationResult[]) => {
       result.zoneName,
       result.isValid ? 'Válida' : 'Con errores',
       result.errors.join('; '),
-      result.warnings.join('; '),
     ].map(cell => {
       if (cell.includes(',') || cell.includes('"') || cell.includes('\n')) {
         return `"${cell.replace(/"/g, '""')}"`;
@@ -329,7 +322,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
   const [isValidating, setIsValidating] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const [validationResults, setValidationResults] = useState<ZoneValidationResult[]>([]);
-  const [counts, setCounts] = useState({ total: 0, valid: 0, invalid: 0, warnings: 0 });
+  const [counts, setCounts] = useState({ total: 0, valid: 0, invalid: 0 });
 
   React.useEffect(() => {
     if (testFileToLoad && open) {
@@ -363,7 +356,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
     setIsValidating(false);
     setIsImporting(false);
     setValidationResults([]);
-    setCounts({ total: 0, valid: 0, invalid: 0, warnings: 0 });
+    setCounts({ total: 0, valid: 0, invalid: 0 });
   }, []);
 
   const handleClose = useCallback(() => {
@@ -450,13 +443,11 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
       
       const valid = results.filter(r => r.isValid).length;
       const invalid = results.filter(r => !r.isValid).length;
-      const withWarnings = results.filter(r => r.warnings.length > 0 && r.isValid).length;
       
       setCounts({
         total: results.length,
         valid,
         invalid,
-        warnings: withWarnings,
       });
       
       setCurrentStep(1);
@@ -487,11 +478,6 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
       const result = await executeZonesImport(validZones);
       
       message.success(`¡Listo! Tus ${result.createdCount} zonas ya están disponibles en el mapa.`);
-      
-      const hasWarnings = validationResults.some(r => r.isValid && r.warnings.length > 0);
-      if (hasWarnings) {
-        message.info('Algunas zonas se importaron con advertencias; revisa observaciones.', 5);
-      }
       
       onSuccess(result.createdZones);
       handleClose();
@@ -601,8 +587,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
 
   const renderStep2 = () => {
     const errorRows = validationResults.filter(r => !r.isValid);
-    const warningRows = validationResults.filter(r => r.warnings.length > 0 && r.isValid);
-    const hasIssues = errorRows.length > 0 || warningRows.length > 0;
+    const hasErrors = errorRows.length > 0;
     
     const errorColumns = [
       { title: 'Zona', dataIndex: 'zoneIndex', key: 'zoneIndex', width: 60 },
@@ -612,19 +597,11 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
       )},
     ];
     
-    const warningColumns = [
-      { title: 'Zona', dataIndex: 'zoneIndex', key: 'zoneIndex', width: 60 },
-      { title: 'Nombre', dataIndex: 'zoneName', key: 'zoneName', width: 150 },
-      { title: 'Advertencias', dataIndex: 'warnings', key: 'warnings', render: (warnings: string[]) => (
-        <span style={{ color: '#faad14' }}>{warnings.join('; ')}</span>
-      )},
-    ];
-    
     return (
       <div style={{ padding: '24px 0' }}>
         <div style={{ 
           display: 'grid', 
-          gridTemplateColumns: 'repeat(4, 1fr)', 
+          gridTemplateColumns: 'repeat(3, 1fr)', 
           gap: 16, 
           marginBottom: 24 
         }}>
@@ -639,10 +616,6 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
           <div style={{ background: '#fff2f0', padding: 16, borderRadius: 8, textAlign: 'center', border: '1px solid #F0F0F0' }}>
             <Text style={{ fontSize: 24, fontWeight: 600, display: 'block', color: '#ff4d4f' }}>{counts.invalid}</Text>
             <Text style={{ color: '#8c8c8c' }}>Con errores</Text>
-          </div>
-          <div style={{ background: '#fffbe6', padding: 16, borderRadius: 8, textAlign: 'center', border: '1px solid #F0F0F0' }}>
-            <Text style={{ fontSize: 24, fontWeight: 600, display: 'block', color: '#faad14' }}>{counts.warnings}</Text>
-            <Text style={{ color: '#8c8c8c' }}>Con advertencias</Text>
           </div>
         </div>
         
@@ -683,28 +656,6 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
           </div>
         )}
         
-        {warningRows.length > 0 && (
-          <div style={{ marginBottom: 24 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-              <WarningOutlined style={{ color: '#faad14' }} />
-              <Text strong>Advertencias ({warningRows.length} zonas)</Text>
-            </div>
-            <Table
-              size="small"
-              columns={warningColumns}
-              dataSource={warningRows.map(r => ({
-                key: r.zoneIndex,
-                zoneIndex: r.zoneIndex,
-                zoneName: r.zoneName,
-                warnings: r.warnings,
-              }))}
-              pagination={{ pageSize: 5 }}
-              scroll={{ x: true }}
-              style={{ border: '1px solid #F0F0F0', borderRadius: 8 }}
-            />
-          </div>
-        )}
-        
         {counts.valid === 0 && (
           <Alert
             type="error"
@@ -715,7 +666,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
           />
         )}
         
-        {hasIssues && (
+        {hasErrors && (
           <Button
             icon={<DownloadOutlined />}
             onClick={() => downloadObservationsCSV(validationResults)}
@@ -743,11 +694,6 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
           <Text style={{ fontSize: 18 }}>
             Se crearán <strong>{counts.valid}</strong> zonas.
           </Text>
-          {counts.warnings > 0 && (
-            <Text style={{ display: 'block', marginTop: 8, color: '#faad14' }}>
-              {counts.warnings} zonas tienen advertencias pero se importarán correctamente.
-            </Text>
-          )}
         </>
       )}
     </div>
