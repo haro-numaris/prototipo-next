@@ -648,11 +648,6 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
               style={{ background: '#fff', border: '1px solid #F0F0F0', borderRadius: 8, overflow: 'hidden' }}
               className="rounded-table"
             />
-            {errorRows.length > 10 && (
-              <Text style={{ display: 'block', marginTop: 8, color: '#8c8c8c', fontSize: 13 }}>
-                Mostrando 10 de {errorRows.length} errores. Descarga el archivo para ver todos.
-              </Text>
-            )}
           </div>
         )}
         
