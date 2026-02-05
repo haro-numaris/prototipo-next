@@ -584,7 +584,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <ExclamationCircleOutlined style={{ color: '#faad14', fontSize: 16 }} />
             <Text style={{ color: '#000' }}>
-              Asegúrate de cumplir con los requisitos mínimos para exportar tus zonas.
+              Asegúrate de cumplir con los requisitos mínimos para importar tus zonas.
             </Text>
           </div>
           <Button 
