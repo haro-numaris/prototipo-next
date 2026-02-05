@@ -475,25 +475,26 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
         polygon_wkt: r.zone!.polygon_wkt,
       }));
     
-    if (validZones.length === 0) return;
-    
     setIsImporting(true);
     
     try {
       // Esperar 3 segundos para mostrar la pantalla de carga
       await new Promise(resolve => setTimeout(resolve, 3000));
       
-      const result = await executeZonesImport(validZones);
-      
-      setImportedCount(result.createdCount);
-      onSuccess(result.createdZones);
+      if (validZones.length > 0) {
+        const result = await executeZonesImport(validZones);
+        setImportedCount(result.createdCount);
+        onSuccess(result.createdZones);
+      } else {
+        setImportedCount(0);
+      }
       setCurrentStep(2);
     } catch {
       message.error('Error interno al guardar las zonas en la base de datos. Intenta de nuevo o contacta soporte.');
     } finally {
       setIsImporting(false);
     }
-  }, [validationResults, onSuccess, handleClose]);
+  }, [validationResults, onSuccess]);
 
   const uploadProps: UploadProps = {
     name: 'file',
