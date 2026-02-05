@@ -580,7 +580,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
             ]}
             size="small"
             pagination={false}
-            scroll={{ x: 600, y: 120 }}
+            scroll={{ x: 600, y: 200 }}
             bordered
             style={{ background: '#fff', border: '1px solid #F0F0F0', borderRadius: 8, overflow: 'hidden' }}
             className="rounded-table import-errors-table"
