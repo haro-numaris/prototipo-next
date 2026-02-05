@@ -809,7 +809,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       <div style={{ display: 'flex', justifyContent: 'space-around', paddingTop: 16, marginBottom: 8 }}>
         {[
           { num: 1, title: 'Cargar archivo' },
-          { num: 2, title: 'Validación' },
+          { num: 2, title: 'Validar' },
           { num: 3, title: 'Finalizar' },
         ].map((step, index) => (
           <div key={step.num} style={{ 

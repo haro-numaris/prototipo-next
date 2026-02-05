@@ -764,7 +764,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
 
   const steps = [
     { title: 'Cargar archivo' },
-    { title: 'Validación' },
+    { title: 'Validar' },
     { title: 'Finalizar' },
   ];
 
