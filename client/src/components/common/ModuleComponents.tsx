@@ -230,8 +230,7 @@ export const ModulePanel: React.FC<ModulePanelProps> = ({ children, padding = 24
       borderRadius: 8, 
       border: '1px solid #f0f0f0', 
       padding: padding,
-      height: '100%', // Take full height of parent
-      overflow: 'hidden', // Contain table scroll
+      overflow: 'hidden',
       display: 'flex',
       flexDirection: 'column'
     }}>

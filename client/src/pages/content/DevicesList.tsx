@@ -191,7 +191,7 @@ const DevicesList: React.FC = () => {
         />
       </div>
       
-      <div style={{ padding: '0 24px 24px 24px', flex: devices.length > 0 ? 1 : 'none', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ padding: '0 24px 24px 24px', display: 'flex', flexDirection: 'column' }}>
         <ModulePanel padding={0}>
           {loading ? (
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 48 }}>
