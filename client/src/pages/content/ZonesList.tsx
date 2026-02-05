@@ -34,7 +34,13 @@ const ZonesList: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [zones, setZones] = useState<Zone[]>(initialMockZones);
+  const [testFileToLoad, setTestFileToLoad] = useState<'con_errores' | 'sin_errores' | 'erroneo' | null>(null);
   const pageSize = 100;
+
+  const handleLoadTestFile = (type: 'con_errores' | 'sin_errores' | 'erroneo') => {
+    setTestFileToLoad(type);
+    setImportModalOpen(true);
+  };
 
   const handleImportSuccess = (createdZones: CreatedZone[]) => {
     const newZones: Zone[] = createdZones.map(z => ({
@@ -148,9 +154,48 @@ const ZonesList: React.FC = () => {
 
       <ImportZonesModal
         open={importModalOpen}
-        onClose={() => setImportModalOpen(false)}
+        onClose={() => {
+          setImportModalOpen(false);
+          setTestFileToLoad(null);
+        }}
         onSuccess={handleImportSuccess}
+        testFileToLoad={testFileToLoad}
+        onTestFileLoaded={() => setTestFileToLoad(null)}
       />
+
+      {importModalOpen && (
+        <div style={{ 
+          position: 'fixed', 
+          bottom: 40, 
+          left: '50%', 
+          transform: 'translateX(-50%)',
+          display: 'flex', 
+          gap: 12,
+          zIndex: 2000
+        }}>
+          <Button
+            onClick={() => handleLoadTestFile('con_errores')}
+            style={{ background: '#1F1F1F', color: '#fff', border: 'none', borderRadius: 8, height: 40, padding: '0 20px' }}
+            data-testid="button-load-test-errors"
+          >
+            Archivo con errores
+          </Button>
+          <Button
+            onClick={() => handleLoadTestFile('sin_errores')}
+            style={{ background: '#1F1F1F', color: '#fff', border: 'none', borderRadius: 8, height: 40, padding: '0 20px' }}
+            data-testid="button-load-test-success"
+          >
+            Archivo sin errores
+          </Button>
+          <Button
+            onClick={() => handleLoadTestFile('erroneo')}
+            style={{ background: '#1F1F1F', color: '#fff', border: 'none', borderRadius: 8, height: 40, padding: '0 20px' }}
+            data-testid="button-load-test-wrong"
+          >
+            Archivo erróneo
+          </Button>
+        </div>
+      )}
     </div>
   );
 };

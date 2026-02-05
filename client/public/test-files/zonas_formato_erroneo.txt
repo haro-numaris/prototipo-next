@@ -1,0 +1,3 @@
+Este no es un archivo KML valido.
+Solo texto plano para probar el manejo de errores de formato.
+No tiene estructura XML ni tags KML.

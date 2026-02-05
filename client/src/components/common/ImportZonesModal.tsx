@@ -48,6 +48,8 @@ interface ImportZonesModalProps {
   open: boolean;
   onClose: () => void;
   onSuccess: (createdZones: CreatedZone[]) => void;
+  testFileToLoad?: 'con_errores' | 'sin_errores' | 'erroneo' | null;
+  onTestFileLoaded?: () => void;
 }
 
 const TEMPLATE_ZONE_NAMES = ['zona ejemplo 1', 'zona ejemplo 2', 'example zone', 'zona de ejemplo', 'zona ejemplo'];
@@ -320,7 +322,7 @@ const executeZonesImport = async (zones: NormalizedZoneRow[]): Promise<{ created
   return { createdCount: zones.length, createdZones };
 };
 
-const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSuccess }) => {
+const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSuccess, testFileToLoad, onTestFileLoaded }) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -328,6 +330,31 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
   const [isImporting, setIsImporting] = useState(false);
   const [validationResults, setValidationResults] = useState<ZoneValidationResult[]>([]);
   const [counts, setCounts] = useState({ total: 0, valid: 0, invalid: 0, warnings: 0 });
+
+  React.useEffect(() => {
+    if (testFileToLoad && open) {
+      const loadTestFile = async () => {
+        try {
+          const fileName = testFileToLoad === 'con_errores' 
+            ? 'zonas_con_errores.kml' 
+            : testFileToLoad === 'sin_errores' 
+              ? 'zonas_sin_errores.kml' 
+              : 'zonas_formato_erroneo.txt';
+          const response = await fetch(`/test-files/${fileName}`);
+          const text = await response.text();
+          const mimeType = testFileToLoad === 'erroneo' ? 'text/plain' : 'application/vnd.google-earth.kml+xml';
+          const blob = new Blob([text], { type: mimeType });
+          const testFile = new File([blob], fileName, { type: mimeType });
+          setFile(testFile);
+          setFileError(null);
+          onTestFileLoaded?.();
+        } catch (error) {
+          console.error('Error loading test file:', error);
+        }
+      };
+      loadTestFile();
+    }
+  }, [testFileToLoad, open, onTestFileLoaded]);
 
   const resetState = useCallback(() => {
     setCurrentStep(0);
