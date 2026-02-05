@@ -721,6 +721,11 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
             </div>
           )}
           
+          {totalDuplicates > 0 && (
+            <Button icon={<DownloadOutlined />} onClick={handleDownloadDuplicates}>
+              Descargar lista de no agregados
+            </Button>
+          )}
         </>
       ) : (
         <div style={{ textAlign: 'center', padding: '40px 0' }}>
@@ -766,17 +771,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       footer={
         <div style={{ borderTop: '1px solid #e8e8e8', marginLeft: -24, marginRight: -24, paddingLeft: 24, paddingRight: 24, paddingTop: 16 }}>
           {currentStep === 2 && importCompleted ? (
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <div>
-                {totalDuplicates > 0 && (
-                  <Button 
-                    icon={<DownloadOutlined />} 
-                    onClick={handleDownloadDuplicates}
-                  >
-                    Descargar lista de no agregados
-                  </Button>
-                )}
-              </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
               <Button type="primary" onClick={handleClose}>
                 Cerrar
               </Button>

@@ -753,6 +753,12 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
           </Text>
         </div>
       )}
+      
+      {duplicateZones.length > 0 && (
+        <Button icon={<DownloadOutlined />} onClick={handleDownloadDuplicateZones}>
+          Descargar lista de no agregados
+        </Button>
+      )}
     </div>
   );
 
@@ -866,18 +872,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
     
     return (
       <div style={{ borderTop: '1px solid #e8e8e8', marginLeft: -24, marginRight: -24, paddingLeft: 24, paddingRight: 24, paddingTop: 16 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          {duplicateZones.length > 0 ? (
-            <Button
-              icon={<DownloadOutlined />}
-              onClick={handleDownloadDuplicateZones}
-              data-testid="button-download-duplicates-step3"
-            >
-              Descargar lista de no agregados
-            </Button>
-          ) : (
-            <div />
-          )}
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <Button 
             type="primary"
             onClick={handleClose}
