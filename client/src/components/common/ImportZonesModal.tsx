@@ -605,46 +605,38 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
               Cada zona debe ir dentro de un {'<Placemark>'}. Puedes incluir varias en un mismo archivo.
             </Text>
             
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div>
-                <Text strong style={{ display: 'block', marginBottom: 4 }}>Nombre (obligatorio)</Text>
-                <Text style={{ color: '#595959', fontSize: 13 }}>
+                <Text strong>Nombre (obligatorio)</Text>
+                <Text style={{ color: '#595959', fontSize: 13, marginLeft: 8 }}>
                   {'<name>'} dentro de cada Placemark (ej. "Bodega Colima").
                 </Text>
               </div>
               
               <div>
-                <Text strong style={{ display: 'block', marginBottom: 4 }}>Descripción (opcional)</Text>
-                <Text style={{ color: '#595959', fontSize: 13 }}>
+                <Text strong>Descripción (opcional)</Text>
+                <Text style={{ color: '#595959', fontSize: 13, marginLeft: 8 }}>
                   {'<description>'} (ej. "Zona de alerta entrada/salida").
                 </Text>
               </div>
               
               <div>
-                <Text strong style={{ display: 'block', marginBottom: 4 }}>Geometría</Text>
-                <Text style={{ color: '#595959', fontSize: 13 }}>
-                  Usa {'<Polygon>'} para áreas cerradas (recomendado).
-                </Text>
-                <Text style={{ color: '#595959', fontSize: 13, display: 'block' }}>
-                  Opcional: {'<LineString>'} para rutas (con radio/buffer si es corredor).
+                <Text strong>Geometría</Text>
+                <Text style={{ color: '#595959', fontSize: 13, marginLeft: 8 }}>
+                  Usa {'<Polygon>'} para áreas cerradas (recomendado). Opcional: {'<LineString>'} para rutas (con radio/buffer si es corredor).
                 </Text>
               </div>
               
               <div>
-                <Text strong style={{ display: 'block', marginBottom: 4 }}>Coordenadas</Text>
-                <Text style={{ color: '#595959', fontSize: 13 }}>
-                  Dentro de {'<LinearRing>'} (para Polygon):
+                <Text strong>Coordenadas</Text>
+                <Text style={{ color: '#595959', fontSize: 13, marginLeft: 8 }}>
+                  Dentro de {'<LinearRing>'} (para Polygon): Formato "longitud,latitud,0". Mínimo 3 puntos, máximo recomendado 500. El polígono debe cerrarse (primer punto = último punto).
                 </Text>
-                <ul style={{ margin: '4px 0 0 0', paddingLeft: 20, color: '#595959', fontSize: 13 }}>
-                  <li>Formato: "longitud,latitud,0"</li>
-                  <li>Mínimo 3 puntos. Máximo recomendado 500.</li>
-                  <li>El polígono debe cerrarse (primer punto = último punto).</li>
-                </ul>
               </div>
               
               <div>
-                <Text strong style={{ display: 'block', marginBottom: 4 }}>Color (opcional)</Text>
-                <Text style={{ color: '#595959', fontSize: 13 }}>
+                <Text strong>Color (opcional)</Text>
+                <Text style={{ color: '#595959', fontSize: 13, marginLeft: 8 }}>
                   {'<Style>'} con {'<PolyStyle>'} y {'<color>'} (ej. 7f00ff00 para verde semi-transparente).
                 </Text>
               </div>
