@@ -596,7 +596,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
         <span style={{ whiteSpace: 'nowrap' }}>{name}</span>
       )},
       { title: 'Errores', dataIndex: 'errors', key: 'errors', render: (errors: string[]) => (
-        <span style={{ color: '#ff4d4f', whiteSpace: 'nowrap' }}>{errors.join('; ')}</span>
+        <span style={{ whiteSpace: 'nowrap' }}>{errors.join('; ')}</span>
       )},
     ];
     
