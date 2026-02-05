@@ -19,7 +19,6 @@ const ContentModuleLayout: React.FC = () => {
       okText: 'Sí, resetear',
       cancelText: 'Cancelar',
       okButtonProps: { danger: true },
-      icon: null,
       className: 'prototype-reset-modal-light',
       onOk: async () => {
         setResetLoading(true);
