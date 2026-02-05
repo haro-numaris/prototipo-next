@@ -609,7 +609,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
               <div>
                 <Text strong>Nombre (obligatorio)</Text>
                 <Text style={{ color: '#595959', fontSize: 13, marginLeft: 8 }}>
-                  {'<name>'} dentro de cada Placemark (ej. "Bodega Colima").
+                  {'<name>'} dentro de cada Placemark (ej. "Bodega central").
                 </Text>
               </div>
               
