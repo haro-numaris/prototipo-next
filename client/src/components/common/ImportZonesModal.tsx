@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { Modal, Button, Upload, Typography, Alert, Table, message, Spin } from 'antd';
-import { InboxOutlined, DownloadOutlined, WarningOutlined, CheckCircleOutlined, CloseCircleOutlined, CheckOutlined, LeftOutlined, RightOutlined, PaperClipOutlined, DeleteOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
+import { InboxOutlined, DownloadOutlined, WarningOutlined, CheckCircleOutlined, CloseCircleOutlined, CheckOutlined, LeftOutlined, RightOutlined, PaperClipOutlined, DeleteOutlined, ExclamationCircleOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import type { UploadProps } from 'antd';
 import JSZip from 'jszip';
 
@@ -44,12 +44,18 @@ export interface CreatedZone {
   modifiedAt: string;
 }
 
+interface ExistingZone {
+  id: string;
+  name: string;
+}
+
 interface ImportZonesModalProps {
   open: boolean;
   onClose: () => void;
   onSuccess: (createdZones: CreatedZone[]) => void;
   testFileToLoad?: 'con_errores' | 'sin_errores' | 'erroneo' | null;
   onTestFileLoaded?: () => void;
+  existingZones?: ExistingZone[];
 }
 
 const TEMPLATE_ZONE_NAMES = ['zona ejemplo 1', 'zona ejemplo 2', 'example zone', 'zona de ejemplo', 'zona ejemplo'];
@@ -315,7 +321,7 @@ const executeZonesImport = async (zones: NormalizedZoneRow[]): Promise<{ created
   return { createdCount: zones.length, createdZones };
 };
 
-const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSuccess, testFileToLoad, onTestFileLoaded }) => {
+const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSuccess, testFileToLoad, onTestFileLoaded, existingZones = [] }) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -324,6 +330,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
   const [validationResults, setValidationResults] = useState<ZoneValidationResult[]>([]);
   const [counts, setCounts] = useState({ total: 0, valid: 0, invalid: 0 });
   const [importedCount, setImportedCount] = useState(0);
+  const [duplicateZones, setDuplicateZones] = useState<{ name: string; reason: string }[]>([]);
 
   React.useEffect(() => {
     if (testFileToLoad && open) {
@@ -359,6 +366,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
     setValidationResults([]);
     setCounts({ total: 0, valid: 0, invalid: 0 });
     setImportedCount(0);
+    setDuplicateZones([]);
   }, []);
 
   const handleClose = useCallback(() => {
@@ -481,8 +489,23 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
       // Esperar 3 segundos para mostrar la pantalla de carga
       await new Promise(resolve => setTimeout(resolve, 3000));
       
-      if (validZones.length > 0) {
-        const result = await executeZonesImport(validZones);
+      // Detectar zonas duplicadas
+      const existingNames = new Set(existingZones.map(z => z.name.toLowerCase().trim()));
+      const duplicates: { name: string; reason: string }[] = [];
+      const zonesToCreate: typeof validZones = [];
+      
+      for (const zone of validZones) {
+        if (existingNames.has(zone.zone_name.toLowerCase().trim())) {
+          duplicates.push({ name: zone.zone_name, reason: 'La zona ya existe en la plataforma' });
+        } else {
+          zonesToCreate.push(zone);
+        }
+      }
+      
+      setDuplicateZones(duplicates);
+      
+      if (zonesToCreate.length > 0) {
+        const result = await executeZonesImport(zonesToCreate);
         setImportedCount(result.createdCount);
         onSuccess(result.createdZones);
       } else {
@@ -494,7 +517,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
     } finally {
       setIsImporting(false);
     }
-  }, [validationResults, onSuccess]);
+  }, [validationResults, onSuccess, existingZones]);
 
   const uploadProps: UploadProps = {
     name: 'file',
@@ -683,15 +706,59 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
     );
   };
 
+  const handleDownloadDuplicateZones = () => {
+    const headers = ['Zona', 'Razón'];
+    const rows = duplicateZones.map(dup => [dup.name, dup.reason].join(','));
+    const csvContent = [headers.join(','), ...rows].join('\n');
+    
+    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'lista_no_agregados.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   const renderStep3 = () => (
     <div style={{ paddingTop: 8 }}>
-      <div style={{ background: '#f5f5f5', borderRadius: 8, padding: '48px 24px', border: '1px solid #D9D9D9', textAlign: 'center', marginBottom: 16 }}>
-        <CheckCircleOutlined style={{ fontSize: 64, color: '#52c41a' }} />
-        <Title level={4} style={{ marginTop: 24 }}>Importación completada</Title>
-        <Text style={{ fontSize: 16 }}>
-          Se ha concluido la importación de <strong>{importedCount} zonas</strong> con éxito.
-        </Text>
-      </div>
+      {importedCount > 0 && (
+        <div style={{ background: '#f6ffed', borderRadius: 8, padding: '24px', border: '1px solid #b7eb8f', textAlign: 'center', marginBottom: 16 }}>
+          <CheckCircleOutlined style={{ fontSize: 48, color: '#52c41a', marginBottom: 16 }} />
+          <Title level={4} style={{ marginBottom: 8 }}>Importación completada</Title>
+          <Text style={{ fontSize: 16 }}>
+            Se agregaron <strong>{importedCount} zonas</strong> con éxito.
+          </Text>
+        </div>
+      )}
+      
+      {duplicateZones.length > 0 && (
+        <div style={{ background: '#fff7e6', borderRadius: 8, padding: '24px', border: '1px solid #ffd591', textAlign: 'center', marginBottom: 16 }}>
+          <WarningOutlined style={{ fontSize: 48, color: '#fa8c16', marginBottom: 16 }} />
+          <Title level={4} style={{ marginBottom: 8 }}>Zonas no agregadas</Title>
+          <Text style={{ fontSize: 16 }}>
+            Hay <strong>{duplicateZones.length} zonas</strong> que ya existen en la plataforma y no se agregaron.
+          </Text>
+        </div>
+      )}
+      
+      {importedCount === 0 && duplicateZones.length === 0 && (
+        <div style={{ background: '#f5f5f5', borderRadius: 8, padding: '48px 24px', border: '1px solid #D9D9D9', textAlign: 'center', marginBottom: 16 }}>
+          <InfoCircleOutlined style={{ fontSize: 48, color: '#8c8c8c', marginBottom: 16 }} />
+          <Title level={4} style={{ marginBottom: 8 }}>Sin cambios</Title>
+          <Text style={{ fontSize: 16 }}>
+            No se realizaron cambios en la plataforma.
+          </Text>
+        </div>
+      )}
+      
+      {duplicateZones.length > 0 && (
+        <Button icon={<DownloadOutlined />} onClick={handleDownloadDuplicateZones} style={{ marginBottom: 8 }}>
+          Descargar lista de no agregados
+        </Button>
+      )}
     </div>
   );
 

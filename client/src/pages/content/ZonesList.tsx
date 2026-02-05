@@ -161,6 +161,7 @@ const ZonesList: React.FC = () => {
         onSuccess={handleImportSuccess}
         testFileToLoad={testFileToLoad}
         onTestFileLoaded={() => setTestFileToLoad(null)}
+        existingZones={zones.map(z => ({ id: z.id, name: z.name }))}
       />
 
       {importModalOpen && (

@@ -277,7 +277,10 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
   const [isImporting, setIsImporting] = useState(false);
   const [structureError, setStructureError] = useState(false);
   const [importCompleted, setImportCompleted] = useState(false);
-  const [importedCount, setImportedCount] = useState(0);
+  const [importedUnitsCount, setImportedUnitsCount] = useState(0);
+  const [importedDevicesCount, setImportedDevicesCount] = useState(0);
+  const [duplicateUnits, setDuplicateUnits] = useState<{ name: string; reason: string }[]>([]);
+  const [duplicateDevices, setDuplicateDevices] = useState<{ identifier: string; reason: string }[]>([]);
 
   const validRows = validationResults.filter(r => r.isValid);
   const invalidRows = validationResults.filter(r => !r.isValid);
@@ -310,7 +313,10 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
     setIsImporting(false);
     setStructureError(false);
     setImportCompleted(false);
-    setImportedCount(0);
+    setImportedUnitsCount(0);
+    setImportedDevicesCount(0);
+    setDuplicateUnits([]);
+    setDuplicateDevices([]);
   }, []);
 
   const handleClose = () => {
@@ -414,13 +420,28 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       
       const createdDevices = await devicesResponse.json();
       
-      const unitsData = rowsToImport.map((result, index) => ({
+      // Save duplicate devices info
+      if (createdDevices.duplicateDetails && createdDevices.duplicateDetails.length > 0) {
+        setDuplicateDevices(createdDevices.duplicateDetails);
+      }
+      
+      // Build a map of created devices by identifier for proper unit-device linking
+      const deviceMap = new Map<string, string>();
+      createdDevices.devices?.forEach((device: any) => {
+        deviceMap.set(device.identifier, device.id);
+      });
+      
+      // Only create units for devices that were actually created (not duplicates)
+      const duplicateIdentifiers = new Set(createdDevices.duplicateDetails?.map((d: any) => d.identifier) || []);
+      const unitsToCreate = rowsToImport.filter(result => !duplicateIdentifiers.has(result.row.device_imei));
+      
+      const unitsData = unitsToCreate.map((result) => ({
         name: result.row.unit_name,
         description: result.row.unit_description || null,
         type: 'vehicle',
         plates: result.row.unit_plates || null,
         vin: result.row.unit_vin || null,
-        deviceId: createdDevices.devices?.[index]?.id || null,
+        deviceId: deviceMap.get(result.row.device_imei) || null,
         createdBy: currentUser,
         modifiedBy: currentUser,
       }));
@@ -438,7 +459,13 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       
       const createdUnits = await unitsResponse.json();
       
-      setImportedCount(createdUnits.created || rowsToImport.length);
+      // Save duplicate units info
+      if (createdUnits.duplicateDetails && createdUnits.duplicateDetails.length > 0) {
+        setDuplicateUnits(createdUnits.duplicateDetails);
+      }
+      
+      setImportedUnitsCount(createdUnits.created || 0);
+      setImportedDevicesCount(createdDevices.created || 0);
       setImportCompleted(true);
       onSuccess();
     } catch (error: any) {
@@ -596,6 +623,24 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
     </div>
   );
 
+  const totalDuplicates = duplicateUnits.length + duplicateDevices.length;
+  
+  const handleDownloadDuplicates = () => {
+    const headers = ['Tipo', 'Nombre/Identificador', 'Razón'];
+    const rows: string[][] = [];
+    
+    duplicateUnits.forEach(dup => {
+      rows.push(['Unidad', dup.name, dup.reason]);
+    });
+    
+    duplicateDevices.forEach(dup => {
+      rows.push(['Dispositivo', dup.identifier, dup.reason]);
+    });
+    
+    const csvContent = [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
+    downloadFile(csvContent, 'lista_no_agregados.csv');
+  };
+  
   const renderStep2 = () => (
     <div style={{ paddingTop: 8 }}>
       {isImporting ? (
@@ -605,13 +650,43 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
           <Text style={{ color: '#8c8c8c' }}>Por favor espere mientras se procesan los datos.</Text>
         </div>
       ) : importCompleted ? (
-        <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24, textAlign: 'center', border: '1px solid #D9D9D9', marginBottom: 16 }}>
-          <CheckCircleOutlined style={{ fontSize: 48, color: '#52c41a', marginBottom: 16 }} />
-          <Title level={4} style={{ marginBottom: 8 }}>Importación completada</Title>
-          <Text style={{ display: 'block' }}>
-            Se ha concluido la importación de <strong>{importedCount} unidades</strong> y <strong>{importedCount} dispositivos</strong> con éxito.
-          </Text>
-        </div>
+        <>
+          {(importedUnitsCount > 0 || importedDevicesCount > 0) && (
+            <div style={{ background: '#f6ffed', borderRadius: 8, padding: 24, textAlign: 'center', border: '1px solid #b7eb8f', marginBottom: 16 }}>
+              <CheckCircleOutlined style={{ fontSize: 48, color: '#52c41a', marginBottom: 16 }} />
+              <Title level={4} style={{ marginBottom: 8 }}>Importación completada</Title>
+              <Text style={{ display: 'block' }}>
+                Se agregaron <strong>{importedUnitsCount} unidades</strong> y <strong>{importedDevicesCount} dispositivos</strong> con éxito.
+              </Text>
+            </div>
+          )}
+          
+          {totalDuplicates > 0 && (
+            <div style={{ background: '#fff7e6', borderRadius: 8, padding: 24, textAlign: 'center', border: '1px solid #ffd591', marginBottom: 16 }}>
+              <WarningOutlined style={{ fontSize: 48, color: '#fa8c16', marginBottom: 16 }} />
+              <Title level={4} style={{ marginBottom: 8 }}>Elementos no agregados</Title>
+              <Text style={{ display: 'block' }}>
+                Hay <strong>{duplicateUnits.length} unidades</strong> y <strong>{duplicateDevices.length} dispositivos</strong> que ya existen en la plataforma y no se agregaron.
+              </Text>
+            </div>
+          )}
+          
+          {importedUnitsCount === 0 && importedDevicesCount === 0 && totalDuplicates === 0 && (
+            <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24, textAlign: 'center', border: '1px solid #D9D9D9', marginBottom: 16 }}>
+              <InfoCircleOutlined style={{ fontSize: 48, color: '#8c8c8c', marginBottom: 16 }} />
+              <Title level={4} style={{ marginBottom: 8 }}>Sin cambios</Title>
+              <Text style={{ display: 'block' }}>
+                No se realizaron cambios en la plataforma.
+              </Text>
+            </div>
+          )}
+          
+          {totalDuplicates > 0 && (
+            <Button icon={<DownloadOutlined />} onClick={handleDownloadDuplicates} style={{ marginBottom: 8 }}>
+              Descargar lista de no agregados
+            </Button>
+          )}
+        </>
       ) : (
         <div style={{ textAlign: 'center', padding: '40px 0' }}>
           <Spin size="large" />

@@ -68,6 +68,7 @@ export interface IStorage {
 
   // Units
   getUnit(id: string): Promise<Unit | undefined>;
+  getUnitByName(name: string): Promise<Unit | undefined>;
   listUnits(): Promise<Unit[]>;
   createUnit(unit: InsertUnit): Promise<Unit>;
   createUnits(units: InsertUnit[]): Promise<Unit[]>;
@@ -269,6 +270,11 @@ export class DBStorage implements IStorage {
   // Units
   async getUnit(id: string): Promise<Unit | undefined> {
     const result = await db.select().from(schema.units).where(eq(schema.units.id, id)).limit(1);
+    return result[0];
+  }
+
+  async getUnitByName(name: string): Promise<Unit | undefined> {
+    const result = await db.select().from(schema.units).where(eq(schema.units.name, name)).limit(1);
     return result[0];
   }
 

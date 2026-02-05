@@ -596,8 +596,27 @@ export async function registerRoutes(
   app.post("/api/units/bulk", requireAuth, async (req, res) => {
     try {
       const unitsArray = z.array(insertUnitSchema).parse(req.body);
-      const units = await storage.createUnits(unitsArray);
-      res.json({ created: units.length, units });
+      
+      // Check for duplicates
+      const toCreate: typeof unitsArray = [];
+      const duplicates: { name: string; reason: string }[] = [];
+      
+      for (const unit of unitsArray) {
+        const existingUnit = await storage.getUnitByName(unit.name);
+        if (existingUnit) {
+          duplicates.push({ name: unit.name, reason: 'La unidad ya existe en la plataforma' });
+        } else {
+          toCreate.push(unit);
+        }
+      }
+      
+      const units = await storage.createUnits(toCreate);
+      res.json({ 
+        created: units.length, 
+        units,
+        duplicates: duplicates.length,
+        duplicateDetails: duplicates
+      });
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }
@@ -669,8 +688,27 @@ export async function registerRoutes(
   app.post("/api/devices/bulk", requireAuth, async (req, res) => {
     try {
       const devicesArray = z.array(insertDeviceSchema).parse(req.body);
-      const devices = await storage.createDevices(devicesArray);
-      res.json({ created: devices.length, devices });
+      
+      // Check for duplicates
+      const toCreate: typeof devicesArray = [];
+      const duplicates: { identifier: string; reason: string }[] = [];
+      
+      for (const device of devicesArray) {
+        const existingDevice = await storage.getDeviceByIdentifier(device.identifier);
+        if (existingDevice) {
+          duplicates.push({ identifier: device.identifier, reason: 'El dispositivo ya existe en la plataforma' });
+        } else {
+          toCreate.push(device);
+        }
+      }
+      
+      const devices = await storage.createDevices(toCreate);
+      res.json({ 
+        created: devices.length, 
+        devices,
+        duplicates: duplicates.length,
+        duplicateDetails: duplicates
+      });
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }
