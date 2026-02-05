@@ -589,7 +589,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       )}
       
       {invalidRows.length > 0 && (
-        <Button icon={<DownloadOutlined />} onClick={handleDownloadErrors}>
+        <Button icon={<DownloadOutlined />} onClick={handleDownloadErrors} style={{ marginBottom: 8 }}>
           Descargar observaciones
         </Button>
       )}
@@ -605,7 +605,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
           <Text style={{ color: '#8c8c8c' }}>Por favor espere mientras se procesan los datos.</Text>
         </div>
       ) : importCompleted ? (
-        <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24, textAlign: 'center', border: '1px solid #D9D9D9' }}>
+        <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24, textAlign: 'center', border: '1px solid #D9D9D9', marginBottom: 8 }}>
           <CheckCircleOutlined style={{ fontSize: 48, color: '#52c41a', marginBottom: 16 }} />
           <Title level={4} style={{ marginBottom: 8 }}>Importación completada</Title>
           <Text style={{ display: 'block' }}>
