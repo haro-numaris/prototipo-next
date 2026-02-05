@@ -554,7 +554,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
       <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24, border: '1px solid #D9D9D9', marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 4, marginBottom: 12 }}>
           <Text style={{ color: '#ff4d4f' }}>*</Text>
-          <Text style={{ color: '#595959' }}>Selecciona el archivo KML a importar</Text>
+          <Text style={{ color: '#595959' }}>Selecciona el archivo KML o KMZ a importar</Text>
         </div>
         
         {!file ? (
@@ -562,8 +562,8 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
             <p className="ant-upload-drag-icon" style={{ marginBottom: 8 }}>
               <InboxOutlined className="upload-icon" style={{ color: '#595959', fontSize: 40 }} />
             </p>
-            <p className="ant-upload-text" style={{ fontSize: 16, fontWeight: 500, margin: 0 }}>Haz click o arrastra el archivo KML aquí.</p>
-            <p className="ant-upload-hint" style={{ color: '#d9d9d9', margin: 0 }}>Asegúrate que sea en formato KML, basado en la plantilla proporcionada.</p>
+            <p className="ant-upload-text" style={{ fontSize: 16, fontWeight: 500, margin: 0 }}>Haz click o arrastra el archivo KML o KMZ aquí.</p>
+            <p className="ant-upload-hint" style={{ color: '#d9d9d9', margin: 0 }}>Asegúrate que sea en formato KML o KMZ, basado en la plantilla proporcionada.</p>
           </Dragger>
         ) : (
           <div style={{ 
