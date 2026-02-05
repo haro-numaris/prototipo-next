@@ -590,7 +590,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       
       {invalidRows.length > 0 && (
         <Button icon={<DownloadOutlined />} onClick={handleDownloadErrors} style={{ marginBottom: 8 }}>
-          Descargar observaciones
+          Descargar listado de errores
         </Button>
       )}
     </div>
