@@ -609,7 +609,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
     ];
     
     return (
-      <div style={{ paddingTop: 16 }}>
+      <div style={{ paddingTop: 8 }}>
         <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, marginBottom: 16, border: '1px solid #D9D9D9' }}>
           <Text style={{ display: 'block', marginBottom: 16, color: '#595959' }}>Resultado de la validación del archivo</Text>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
@@ -684,7 +684,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
   };
 
   const renderStep3 = () => (
-    <div style={{ paddingTop: 16 }}>
+    <div style={{ paddingTop: 8 }}>
       <div style={{ background: '#f5f5f5', borderRadius: 8, padding: '48px 24px', border: '1px solid #D9D9D9', textAlign: 'center' }}>
         <CheckCircleOutlined style={{ fontSize: 64, color: '#52c41a' }} />
         <Title level={4} style={{ marginTop: 24 }}>Importación completada</Title>

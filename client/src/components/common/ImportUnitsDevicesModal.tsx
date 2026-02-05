@@ -597,7 +597,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
   );
 
   const renderStep2 = () => (
-    <div>
+    <div style={{ paddingTop: 8 }}>
       {isImporting ? (
         <div style={{ textAlign: 'center', padding: '40px 0' }}>
           <Spin size="large" />
