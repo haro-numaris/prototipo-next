@@ -736,7 +736,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
       
       {duplicateZones.length > 0 && (
         <div style={{ background: '#f5f5f5', borderRadius: 8, padding: '24px', border: '1px solid #D9D9D9', textAlign: 'center', marginBottom: 16 }}>
-          <WarningOutlined style={{ fontSize: 48, color: '#fa8c16', marginBottom: 16 }} />
+          <ExclamationCircleOutlined style={{ fontSize: 48, color: '#fa8c16', marginBottom: 16 }} />
           <Title level={4} style={{ marginBottom: 8 }}>Zonas no agregadas</Title>
           <Text style={{ fontSize: 16 }}>
             Hay <strong>{duplicateZones.length} zonas</strong> que ya existen en la plataforma y no se agregaron.
