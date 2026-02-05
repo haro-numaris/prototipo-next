@@ -845,7 +845,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
       )}
       
       {duplicateZones.length > 0 && (
-        <Button icon={<DownloadOutlined />} onClick={handleDownloadDuplicateZones}>
+        <Button icon={<DownloadOutlined />} onClick={handleDownloadDuplicateZones} style={{ marginBottom: 16 }}>
           Descargar lista de no agregados
         </Button>
       )}

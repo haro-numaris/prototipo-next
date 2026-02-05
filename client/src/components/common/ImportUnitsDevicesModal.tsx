@@ -725,7 +725,7 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
           )}
           
           {totalDuplicates > 0 && (
-            <Button icon={<DownloadOutlined />} onClick={handleDownloadDuplicates}>
+            <Button icon={<DownloadOutlined />} onClick={handleDownloadDuplicates} style={{ marginBottom: 16 }}>
               Descargar lista de no agregados
             </Button>
           )}
