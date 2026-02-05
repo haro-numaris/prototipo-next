@@ -840,7 +840,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
       width={720}
       destroyOnClose
       maskClosable={false}
-      style={{ top: 40 }}
+      centered
       styles={{ header: { borderBottom: '1px solid #e8e8e8', paddingBottom: 16, marginLeft: -24, marginRight: -24, paddingLeft: 24, paddingRight: 24 } }}
     >
       {renderStepper()}
