@@ -636,7 +636,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
             <Table
               size="small"
               columns={errorColumns}
-              dataSource={errorRows.slice(0, 10).map(r => ({
+              dataSource={errorRows.map(r => ({
                 key: r.zoneIndex,
                 zoneIndex: r.zoneIndex,
                 zoneName: r.zoneName,
