@@ -592,6 +592,25 @@ export async function registerRoutes(
     }
   });
 
+  // Check for duplicate unit names
+  app.post("/api/units/check-duplicates", requireAuth, async (req, res) => {
+    try {
+      const { names } = req.body as { names: string[] };
+      const duplicates: string[] = [];
+      
+      for (const name of names) {
+        const existingUnit = await storage.getUnitByName(name);
+        if (existingUnit) {
+          duplicates.push(name);
+        }
+      }
+      
+      res.json({ duplicates });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
   // Bulk create units
   app.post("/api/units/bulk", requireAuth, async (req, res) => {
     try {

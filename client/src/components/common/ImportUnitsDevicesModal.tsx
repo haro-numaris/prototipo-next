@@ -394,7 +394,31 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
       const rowsToImport = validRows;
       const currentUser = 'sistema@numaris.com';
       
-      const devicesData = rowsToImport.map(result => ({
+      // Step 1: Check which units already exist
+      const unitNames = rowsToImport.map(r => r.row.unit_name);
+      const checkUnitsResponse = await fetch('/api/units/check-duplicates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ names: unitNames }),
+      });
+      
+      const existingUnits = await checkUnitsResponse.json();
+      const existingUnitNames = new Set(existingUnits.duplicates || []);
+      
+      // Filter out rows where unit already exists - don't create device or unit
+      const rowsWithNewUnits = rowsToImport.filter(result => !existingUnitNames.has(result.row.unit_name));
+      const rowsWithDuplicateUnits = rowsToImport.filter(result => existingUnitNames.has(result.row.unit_name));
+      
+      // Save duplicate units info
+      if (rowsWithDuplicateUnits.length > 0) {
+        setDuplicateUnits(rowsWithDuplicateUnits.map(r => ({ 
+          name: r.row.unit_name, 
+          reason: 'La unidad ya existe en la plataforma' 
+        })));
+      }
+      
+      // Step 2: Create devices only for rows with new units
+      const devicesData = rowsWithNewUnits.map(result => ({
         identifier: result.row.device_imei,
         name: result.row.device_description || null,
         description: result.row.device_description || null,
@@ -407,33 +431,39 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
         modifiedBy: currentUser,
       }));
       
-      const devicesResponse = await fetch('/api/devices/bulk', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(devicesData),
-      });
+      let createdDevicesCount = 0;
+      let deviceMap = new Map<string, string>();
+      let duplicateDeviceIdentifiers = new Set<string>();
       
-      if (!devicesResponse.ok) {
-        const errorData = await devicesResponse.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Error al crear dispositivos');
+      if (devicesData.length > 0) {
+        const devicesResponse = await fetch('/api/devices/bulk', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(devicesData),
+        });
+        
+        if (!devicesResponse.ok) {
+          const errorData = await devicesResponse.json().catch(() => ({}));
+          throw new Error(errorData.message || 'Error al crear dispositivos');
+        }
+        
+        const createdDevices = await devicesResponse.json();
+        createdDevicesCount = createdDevices.created || 0;
+        
+        // Save duplicate devices info
+        if (createdDevices.duplicateDetails && createdDevices.duplicateDetails.length > 0) {
+          setDuplicateDevices(createdDevices.duplicateDetails);
+          duplicateDeviceIdentifiers = new Set(createdDevices.duplicateDetails.map((d: any) => d.identifier));
+        }
+        
+        // Build a map of created devices by identifier
+        createdDevices.devices?.forEach((device: any) => {
+          deviceMap.set(device.identifier, device.id);
+        });
       }
       
-      const createdDevices = await devicesResponse.json();
-      
-      // Save duplicate devices info
-      if (createdDevices.duplicateDetails && createdDevices.duplicateDetails.length > 0) {
-        setDuplicateDevices(createdDevices.duplicateDetails);
-      }
-      
-      // Build a map of created devices by identifier for proper unit-device linking
-      const deviceMap = new Map<string, string>();
-      createdDevices.devices?.forEach((device: any) => {
-        deviceMap.set(device.identifier, device.id);
-      });
-      
-      // Only create units for devices that were actually created (not duplicates)
-      const duplicateIdentifiers = new Set(createdDevices.duplicateDetails?.map((d: any) => d.identifier) || []);
-      const unitsToCreate = rowsToImport.filter(result => !duplicateIdentifiers.has(result.row.device_imei));
+      // Step 3: Create units only for rows where device was successfully created
+      const unitsToCreate = rowsWithNewUnits.filter(result => !duplicateDeviceIdentifiers.has(result.row.device_imei));
       
       const unitsData = unitsToCreate.map((result) => ({
         name: result.row.unit_name,
@@ -446,26 +476,26 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
         modifiedBy: currentUser,
       }));
       
-      const unitsResponse = await fetch('/api/units/bulk', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(unitsData),
-      });
+      let createdUnitsCount = 0;
       
-      if (!unitsResponse.ok) {
-        const errorData = await unitsResponse.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Error al crear unidades');
+      if (unitsData.length > 0) {
+        const unitsResponse = await fetch('/api/units/bulk', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(unitsData),
+        });
+        
+        if (!unitsResponse.ok) {
+          const errorData = await unitsResponse.json().catch(() => ({}));
+          throw new Error(errorData.message || 'Error al crear unidades');
+        }
+        
+        const createdUnits = await unitsResponse.json();
+        createdUnitsCount = createdUnits.created || 0;
       }
       
-      const createdUnits = await unitsResponse.json();
-      
-      // Save duplicate units info
-      if (createdUnits.duplicateDetails && createdUnits.duplicateDetails.length > 0) {
-        setDuplicateUnits(createdUnits.duplicateDetails);
-      }
-      
-      setImportedUnitsCount(createdUnits.created || 0);
-      setImportedDevicesCount(createdDevices.created || 0);
+      setImportedUnitsCount(createdUnitsCount);
+      setImportedDevicesCount(createdDevicesCount);
       setImportCompleted(true);
       onSuccess();
     } catch (error: any) {
