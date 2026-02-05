@@ -580,29 +580,18 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
         padding: '12px 16px',
         marginBottom: 16,
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <ExclamationCircleOutlined style={{ color: '#faad14', fontSize: 16 }} />
-            <Text style={{ color: '#000' }}>
-              Usa la plantilla para evitar errores de captura.
-            </Text>
-            <Button 
-              type="link" 
-              onClick={() => setShowRequirements(!showRequirements)}
-              style={{ padding: 0, height: 'auto', color: '#1867FF' }}
-              data-testid="button-toggle-requirements"
-            >
-              {showRequirements ? 'Ocultar requisitos' : 'Ver requisitos'}
-            </Button>
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <ExclamationCircleOutlined style={{ color: '#faad14', fontSize: 16 }} />
+          <Text style={{ color: '#000' }}>
+            Asegúrate de cumplir con los requisitos mínimos para exportar tus zonas.
+          </Text>
           <Button 
             type="link" 
-            icon={<DownloadOutlined />}
-            onClick={downloadTemplate}
+            onClick={() => setShowRequirements(!showRequirements)}
             style={{ padding: 0, height: 'auto', color: '#1867FF' }}
-            data-testid="button-download-template-banner"
+            data-testid="button-toggle-requirements"
           >
-            Descargar plantilla
+            {showRequirements ? 'Ocultar requisitos' : 'Ver requisitos'}
           </Button>
         </div>
         
