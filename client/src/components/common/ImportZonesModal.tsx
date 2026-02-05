@@ -801,7 +801,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
               data-testid="button-continue-import"
               style={isDisabled ? { background: '#f5f5f5', borderColor: '#f5f5f5', color: '#8c8c8c' } : {}}
             >
-              Continuar e importar válidas
+              Importar ({counts.valid})
             </Button>
           </div>
         </div>
