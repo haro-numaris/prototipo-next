@@ -796,8 +796,6 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
             </Button>
             <Button 
               type="primary"
-              icon={<RightOutlined />}
-              iconPosition="end"
               onClick={() => setCurrentStep(2)}
               disabled={isDisabled}
               data-testid="button-continue-import"
