@@ -12,6 +12,7 @@ interface KMLZone {
   description: string;
   coordinates: [number, number][];
   polygon_wkt: string;
+  hasPolygon?: boolean;
 }
 
 interface ZoneValidationResult {
@@ -79,6 +80,42 @@ interface ParseKMLResult {
   globalError?: string;
 }
 
+const extractCoordinatesFromElement = (element: Element): [number, number][] => {
+  const coordinates: [number, number][] = [];
+  
+  const outerBoundary = element.querySelector('outerBoundaryIs');
+  let coordsElement: Element | null = null;
+  
+  if (outerBoundary) {
+    const linearRing = outerBoundary.querySelector('LinearRing');
+    if (linearRing) {
+      coordsElement = linearRing.querySelector('coordinates');
+    }
+  }
+  
+  if (!coordsElement) {
+    coordsElement = element.querySelector('coordinates');
+  }
+  
+  const coordsText = coordsElement?.textContent?.trim() || '';
+  
+  if (coordsText) {
+    const coordPairs = coordsText.split(/\s+/).filter(c => c.trim());
+    for (const pair of coordPairs) {
+      const parts = pair.split(',');
+      if (parts.length >= 2) {
+        const lng = parseFloat(parts[0]);
+        const lat = parseFloat(parts[1]);
+        if (!isNaN(lng) && !isNaN(lat)) {
+          coordinates.push([lng, lat]);
+        }
+      }
+    }
+  }
+  
+  return coordinates;
+};
+
 const parseKMLContent = (content: string): ParseKMLResult => {
   const parser = new DOMParser();
   let doc: Document;
@@ -109,37 +146,34 @@ const parseKMLContent = (content: string): ParseKMLResult => {
   placemarks.forEach((placemark) => {
     const nameElement = placemark.querySelector('name');
     const descElement = placemark.querySelector('description');
-    const polygonElement = placemark.querySelector('Polygon');
     
     const name = nameElement?.textContent?.trim() || '';
     const description = descElement?.textContent?.trim() || '';
     
+    const polygonElement = placemark.querySelector('Polygon');
+    const multiGeometry = placemark.querySelector('MultiGeometry');
+    
+    let coordinates: [number, number][] = [];
+    let hasPolygon = false;
+    
     if (polygonElement) {
-      const coordsElement = polygonElement.querySelector('coordinates');
-      const coordsText = coordsElement?.textContent?.trim() || '';
-      
-      const coordinates: [number, number][] = [];
-      if (coordsText) {
-        const coordPairs = coordsText.split(/\s+/).filter(c => c.trim());
-        for (const pair of coordPairs) {
-          const parts = pair.split(',');
-          if (parts.length >= 2) {
-            const lng = parseFloat(parts[0]);
-            const lat = parseFloat(parts[1]);
-            if (!isNaN(lng) && !isNaN(lat)) {
-              coordinates.push([lng, lat]);
-            }
-          }
-        }
+      hasPolygon = true;
+      coordinates = extractCoordinatesFromElement(polygonElement);
+    } else if (multiGeometry) {
+      const polygonInMulti = multiGeometry.querySelector('Polygon');
+      if (polygonInMulti) {
+        hasPolygon = true;
+        coordinates = extractCoordinatesFromElement(polygonInMulti);
       }
-      
-      zones.push({
-        name,
-        description,
-        coordinates,
-        polygon_wkt: coordinates.length > 0 ? pointsToWKT(coordinates) : '',
-      });
     }
+    
+    zones.push({
+      name,
+      description,
+      coordinates,
+      polygon_wkt: coordinates.length > 0 ? pointsToWKT(coordinates) : '',
+      hasPolygon,
+    } as KMLZone & { hasPolygon: boolean });
   });
   
   return { success: true, zones };
@@ -163,7 +197,9 @@ const validateZone = (zone: KMLZone, index: number, nameSet: Set<string>): ZoneV
     nameSet.add(zone.name.toLowerCase());
   }
   
-  if (zone.coordinates.length === 0) {
+  if (!zone.hasPolygon) {
+    errors.push(`Zona "${zoneName}": No es un polígono válido (falta <Polygon> o <LinearRing>).`);
+  } else if (zone.coordinates.length === 0) {
     errors.push(`Zona "${zoneName}": No hay coordenadas o están vacías.`);
   } else {
     if (zone.coordinates.length < MIN_POINTS_PER_ZONE) {
@@ -539,7 +575,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
   const renderStep2 = () => {
     const errorRows = validationResults.filter(r => !r.isValid);
     const warningRows = validationResults.filter(r => r.warnings.length > 0 && r.isValid);
-    const hasErrors = errorRows.length > 0 || warningRows.length > 0;
+    const hasIssues = errorRows.length > 0 || warningRows.length > 0;
     
     const errorColumns = [
       { title: 'Zona', dataIndex: 'zoneIndex', key: 'zoneIndex', width: 60 },
@@ -583,7 +619,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
           </div>
         </div>
         
-        {!hasErrors && counts.valid > 0 && (
+        {errorRows.length === 0 && counts.valid > 0 && (
           <div style={{ 
             background: '#f6ffed', 
             borderRadius: 8, 
@@ -652,7 +688,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
           />
         )}
         
-        {hasErrors && (
+        {hasIssues && (
           <Button
             icon={<DownloadOutlined />}
             onClick={() => downloadObservationsCSV(validationResults)}
