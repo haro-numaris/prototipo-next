@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Typography, Button, Tabs, Dropdown, Modal, message, Spin } from 'antd';
-import { ArrowLeftOutlined, MoreOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, MoreOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { MapContainer, TileLayer, Circle, Marker, useMap } from 'react-leaflet';
 import L from 'leaflet';
@@ -242,7 +242,7 @@ const ZoneDetail: React.FC = () => {
           <Dropdown
             menu={{
               items: [
-                { key: 'delete', label: 'Eliminar zona', danger: true },
+                { key: 'delete', label: 'Eliminar zona', icon: <DeleteOutlined />, danger: true },
               ],
               onClick: handleMenuClick
             }}
