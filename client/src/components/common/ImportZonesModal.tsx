@@ -501,6 +501,23 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
 
   const renderStep1 = () => (
     <div style={{ paddingTop: 8 }}>
+      {fileError && (
+        <div style={{ 
+          background: 'rgba(255, 77, 79, 0.1)', 
+          borderRadius: 8, 
+          padding: '12px 16px', 
+          border: '1px solid rgba(255, 77, 79, 0.3)', 
+          marginBottom: 16,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8
+        }}>
+          <CloseCircleOutlined style={{ color: '#ff4d4f', fontSize: 16 }} />
+          <Text style={{ color: '#000' }}>
+            {fileError}
+          </Text>
+        </div>
+      )}
       <div style={{
         background: 'rgba(250, 173, 20, 0.1)',
         borderRadius: 8,
@@ -563,22 +580,6 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
             >
               Quitar <DeleteOutlined />
             </Button>
-          </div>
-        )}
-        
-        {fileError && (
-          <div style={{ 
-            background: 'rgba(255, 77, 79, 0.1)', 
-            borderRadius: 8, 
-            padding: '12px 16px', 
-            border: '1px solid rgba(255, 77, 79, 0.3)', 
-            marginTop: 16,
-            display: 'flex',
-            alignItems: 'flex-start',
-            gap: 8
-          }}>
-            <CloseCircleOutlined style={{ color: '#ff4d4f', fontSize: 16, marginTop: 2 }} />
-            <Text style={{ color: '#000' }}>{fileError}</Text>
           </div>
         )}
       </div>
