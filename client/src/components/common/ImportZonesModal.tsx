@@ -723,9 +723,9 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                background: isCompleted ? '#1867FF' : isCurrent ? '#1867FF' : '#f5f5f5',
-                color: isCompleted || isCurrent ? '#fff' : '#8c8c8c',
-                border: isCompleted || isCurrent ? 'none' : '1px solid #d9d9d9',
+                background: isCompleted ? 'rgba(24, 103, 255, 0.1)' : isCurrent ? '#1867FF' : '#f5f5f5',
+                color: isCompleted ? '#1867FF' : isCurrent ? '#fff' : '#8c8c8c',
+                border: isCompleted ? '1px solid rgba(24, 103, 255, 0.3)' : isCurrent ? 'none' : '1px solid #d9d9d9',
                 fontWeight: isCompleted || isCurrent ? 600 : 400,
                 fontSize: 14,
               }}>
