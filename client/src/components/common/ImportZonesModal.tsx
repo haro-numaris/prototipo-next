@@ -845,11 +845,43 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
     >
       {renderStepper()}
       
-      {currentStep === 0 && renderStep1()}
-      {currentStep === 1 && renderStep2()}
+      {currentStep === 0 && !isValidating && renderStep1()}
+      {currentStep === 0 && isValidating && (
+        <div style={{ 
+          display: 'flex', 
+          flexDirection: 'column', 
+          alignItems: 'center', 
+          justifyContent: 'center',
+          padding: '80px 24px',
+          gap: 16
+        }}>
+          <Spin size="large" />
+          <Text style={{ color: '#595959', fontSize: 16 }}>Validando datos...</Text>
+          <Text type="secondary" style={{ fontSize: 13 }}>
+            Verificando estructura y contenido del archivo
+          </Text>
+        </div>
+      )}
+      {currentStep === 1 && !isImporting && renderStep2()}
+      {currentStep === 1 && isImporting && (
+        <div style={{ 
+          display: 'flex', 
+          flexDirection: 'column', 
+          alignItems: 'center', 
+          justifyContent: 'center',
+          padding: '80px 24px',
+          gap: 16
+        }}>
+          <Spin size="large" />
+          <Text style={{ color: '#595959', fontSize: 16 }}>Importando zonas...</Text>
+          <Text type="secondary" style={{ fontSize: 13 }}>
+            Guardando las zonas en la base de datos
+          </Text>
+        </div>
+      )}
       {currentStep === 2 && renderStep3()}
       
-      {renderFooter()}
+      {!isValidating && !isImporting && renderFooter()}
     </Modal>
   );
 };
