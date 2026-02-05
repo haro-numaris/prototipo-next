@@ -14,21 +14,13 @@ const ContentModuleLayout: React.FC = () => {
 
   const handleResetPrototype = () => {
     Modal.confirm({
-      title: <span style={{ color: '#fff' }}>Resetear datos del prototipo</span>,
-      content: <span style={{ color: '#fff' }}>¿Estás seguro de que quieres eliminar todos los datos del prototipo? Esta acción no se puede deshacer.</span>,
+      title: 'Resetear datos del prototipo',
+      content: '¿Estás seguro de que quieres eliminar todos los datos del prototipo? Esta acción no se puede deshacer.',
       okText: 'Sí, resetear',
       cancelText: 'Cancelar',
-      okButtonProps: { style: { background: '#ff4d4f', borderColor: '#ff4d4f' } },
-      cancelButtonProps: { style: { background: 'transparent', borderColor: '#fff', color: '#fff' } },
+      okButtonProps: { danger: true },
       icon: null,
-      className: 'prototype-reset-modal',
-      styles: {
-        mask: { background: 'rgba(0,0,0,0.6)' },
-        content: { background: '#1F1F1F', padding: 24 },
-        header: { background: '#1F1F1F', borderBottom: 'none' },
-        body: { background: '#1F1F1F' },
-        footer: { background: '#1F1F1F', borderTop: 'none' },
-      },
+      className: 'prototype-reset-modal-light',
       onOk: async () => {
         setResetLoading(true);
         try {
