@@ -33,6 +33,7 @@ const MainLayout: React.FC = () => {
       okText: 'Sí, resetear',
       cancelText: 'Cancelar',
       okButtonProps: { danger: true },
+      className: 'prototype-reset-modal-light',
       onOk: async () => {
         setResetLoading(true);
         try {

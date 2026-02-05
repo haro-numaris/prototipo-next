@@ -364,3 +364,25 @@ a:hover {
 .ant-spin .ant-spin-dot-item {
   background-color: #1867FF !important;
 }
+
+/* Light theme modal for prototype reset */
+.prototype-reset-modal-light .ant-modal-content {
+  background: #fff !important;
+  padding: 24px !important;
+}
+
+.prototype-reset-modal-light .ant-modal-header {
+  background: #fff !important;
+}
+
+.prototype-reset-modal-light .ant-modal-body {
+  background: #fff !important;
+}
+
+.prototype-reset-modal-light .ant-modal-title {
+  color: #000 !important;
+}
+
+.prototype-reset-modal-light .ant-modal-confirm-content {
+  color: rgba(0, 0, 0, 0.88) !important;
+}
