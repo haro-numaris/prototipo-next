@@ -789,8 +789,9 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
             </Button>
             <Button 
               type="primary"
-              onClick={() => setCurrentStep(2)}
-              disabled={isDisabled}
+              onClick={handleImport}
+              disabled={isDisabled || isImporting}
+              loading={isImporting}
               data-testid="button-continue-import"
               style={isDisabled ? { background: '#f5f5f5', borderColor: '#f5f5f5', color: '#8c8c8c' } : {}}
             >
