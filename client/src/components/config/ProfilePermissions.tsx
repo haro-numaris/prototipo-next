@@ -60,6 +60,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Eliminar', value: 'delete' },
           { label: 'Compartir Ubicación', value: 'share_location' },
           { label: 'Actualizar odómetro', value: 'update_odometer' },
+          { label: 'Importar', value: 'import' },
         ]
       },
       { 
@@ -82,6 +83,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Crear', value: 'create' },
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
+          { label: 'Importar', value: 'import' },
         ]
       },
       { 
@@ -809,6 +811,96 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
                      };
                  }
              }
+        }
+    }
+
+    // Logic: Activating "import" (units) also activates "read" and "create" (devices)
+    if (moduleKey === 'units') {
+        const importUnitsEnabled = permission.enabled && permission.custom?.['import'];
+        if (importUnitsEnabled) {
+            const devicesModuleDef = PERMISSION_SECTIONS.flatMap(s => s.modules).find(m => m.key === 'devices');
+            if (devicesModuleDef) {
+                const devicesPerm = newPermissions['devices'] || {
+                    moduleKey: 'devices',
+                    enabled: false,
+                    level: 'none',
+                    granted: [],
+                    custom: getDefaultCustom('none', devicesModuleDef)
+                };
+                
+                const currentDevicesCustom = devicesPerm.custom || {};
+                
+                if (!devicesPerm.enabled || !currentDevicesCustom['read'] || !currentDevicesCustom['create']) {
+                    const newDevicesCustom = { ...currentDevicesCustom, read: true, create: true };
+                    newPermissions['devices'] = {
+                        ...devicesPerm,
+                        enabled: true,
+                        level: 'custom',
+                        custom: newDevicesCustom,
+                        granted: getGrantedText(devicesModuleDef, newDevicesCustom).split(', ')
+                    };
+                }
+            }
+        }
+    }
+
+    // Logic: Activating "import" (zones) also activates "read" and "create" (zones)
+    if (moduleKey === 'zones') {
+        const importZonesEnabled = permission.enabled && permission.custom?.['import'];
+        if (importZonesEnabled) {
+            const zonesModuleDef = PERMISSION_SECTIONS.flatMap(s => s.modules).find(m => m.key === 'zones');
+            if (zonesModuleDef) {
+                const currentZonesCustom = permission.custom || {};
+                
+                if (!currentZonesCustom['read'] || !currentZonesCustom['create']) {
+                    const newZonesCustom = { ...currentZonesCustom, read: true, create: true };
+                    newPermissions['zones'] = {
+                        ...permission,
+                        custom: newZonesCustom,
+                        granted: getGrantedText(zonesModuleDef, newZonesCustom).split(', ')
+                    };
+                }
+            }
+        }
+    }
+
+    // Logic: Deactivating "read" or "create" (zones) also deactivates "import" (zones)
+    if (moduleKey === 'zones') {
+        const readZonesEnabled = permission.enabled && permission.custom?.['read'];
+        const createZonesEnabled = permission.enabled && permission.custom?.['create'];
+        const importZonesEnabled = permission.custom?.['import'];
+        
+        if (importZonesEnabled && (!readZonesEnabled || !createZonesEnabled)) {
+            const zonesModuleDef = PERMISSION_SECTIONS.flatMap(s => s.modules).find(m => m.key === 'zones');
+            if (zonesModuleDef) {
+                const newZonesCustom = { ...permission.custom, import: false };
+                newPermissions['zones'] = {
+                    ...newPermissions['zones'],
+                    custom: newZonesCustom,
+                    granted: getGrantedText(zonesModuleDef, newZonesCustom).split(', ')
+                };
+            }
+        }
+    }
+
+    // Logic: Deactivating "read" or "create" (devices) also deactivates "import" (units)
+    if (moduleKey === 'devices') {
+        const readDevicesEnabled = permission.enabled && permission.custom?.['read'];
+        const createDevicesEnabled = permission.enabled && permission.custom?.['create'];
+        
+        if (!readDevicesEnabled || !createDevicesEnabled) {
+            const unitsPerm = newPermissions['units'];
+            if (unitsPerm && unitsPerm.enabled && unitsPerm.custom?.['import']) {
+                const unitsModuleDef = PERMISSION_SECTIONS.flatMap(s => s.modules).find(m => m.key === 'units');
+                if (unitsModuleDef) {
+                    const newUnitsCustom = { ...unitsPerm.custom, import: false };
+                    newPermissions['units'] = {
+                        ...unitsPerm,
+                        custom: newUnitsCustom,
+                        granted: getGrantedText(unitsModuleDef, newUnitsCustom).split(', ')
+                    };
+                }
+            }
         }
     }
 
