@@ -681,22 +681,32 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
         </div>
       ) : importCompleted ? (
         <>
-          {(importedUnitsCount > 0 || importedDevicesCount > 0) && (
+          {(importedUnitsCount > 0 || importedDevicesCount > 0) && totalDuplicates === 0 && (
             <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24, textAlign: 'center', border: '1px solid #D9D9D9', marginBottom: 16 }}>
               <CheckCircleOutlined style={{ fontSize: 48, color: '#52c41a', marginBottom: 16 }} />
               <Title level={4} style={{ marginBottom: 8 }}>Importación completada</Title>
               <Text style={{ display: 'block' }}>
-                Se agregaron <strong>{importedUnitsCount} unidades</strong> y <strong>{importedDevicesCount} dispositivos</strong> con éxito.
+                Se agregaron <strong>{importedUnitsCount} unidades</strong> con dispositivo asignado a plataforma.
               </Text>
             </div>
           )}
           
-          {totalDuplicates > 0 && (
+          {(importedUnitsCount > 0 || importedDevicesCount > 0) && totalDuplicates > 0 && (
+            <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24, textAlign: 'center', border: '1px solid #D9D9D9', marginBottom: 16 }}>
+              <ExclamationCircleOutlined style={{ fontSize: 48, color: '#fa8c16', marginBottom: 16 }} />
+              <Title level={4} style={{ marginBottom: 8 }}>Importación parcial</Title>
+              <Text style={{ display: 'block' }}>
+                Se encontraron <strong>{duplicateUnits.length} unidades</strong> y <strong>{duplicateDevices.length} dispositivos</strong> en plataforma por lo que solo se agregaron <strong>{importedUnitsCount} unidades</strong> con dispositivo asignado.
+              </Text>
+            </div>
+          )}
+          
+          {importedUnitsCount === 0 && importedDevicesCount === 0 && totalDuplicates > 0 && (
             <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24, textAlign: 'center', border: '1px solid #D9D9D9', marginBottom: 16 }}>
               <ExclamationCircleOutlined style={{ fontSize: 48, color: '#fa8c16', marginBottom: 16 }} />
               <Title level={4} style={{ marginBottom: 8 }}>Elementos no agregados</Title>
               <Text style={{ display: 'block' }}>
-                Hay <strong>{duplicateUnits.length} unidades</strong> y <strong>{duplicateDevices.length} dispositivos</strong> que ya existen en la plataforma y no se agregaron.
+                Se encontraron <strong>{duplicateUnits.length} unidades</strong> que ya existen en plataforma por lo que no fueron agregadas.
               </Text>
             </div>
           )}
