@@ -725,7 +725,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
   const renderStep3 = () => (
     <div style={{ paddingTop: 8 }}>
       {importedCount > 0 && (
-        <div style={{ background: '#f6ffed', borderRadius: 8, padding: '24px', border: '1px solid #b7eb8f', textAlign: 'center', marginBottom: 16 }}>
+        <div style={{ background: '#f5f5f5', borderRadius: 8, padding: '24px', border: '1px solid #D9D9D9', textAlign: 'center', marginBottom: 16 }}>
           <CheckCircleOutlined style={{ fontSize: 48, color: '#52c41a', marginBottom: 16 }} />
           <Title level={4} style={{ marginBottom: 8 }}>Importación completada</Title>
           <Text style={{ fontSize: 16 }}>
