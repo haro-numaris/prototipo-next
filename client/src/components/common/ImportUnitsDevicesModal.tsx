@@ -281,7 +281,6 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
 
   const validRows = validationResults.filter(r => r.isValid);
   const invalidRows = validationResults.filter(r => !r.isValid);
-  const warningRows = validationResults.filter(r => r.isValid && r.warnings.length > 0);
 
   React.useEffect(() => {
     if (testFileToLoad && open) {
@@ -585,30 +584,6 @@ const ImportUnitsDevicesModal: React.FC<ImportUnitsDevicesModalProps> = ({
             bordered
             style={{ background: '#fff', border: '1px solid #F0F0F0', borderRadius: 8, overflow: 'hidden' }}
             className="rounded-table import-errors-table"
-          />
-        </div>
-      )}
-      
-      {warningRows.length > 0 && (
-        <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, marginBottom: 16, border: '1px solid #D9D9D9' }}>
-          <Title level={5} style={{ color: '#faad14', display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <WarningOutlined /> Observaciones ({warningRows.length})
-          </Title>
-          <Table
-            dataSource={warningRows.map((r, i) => ({ key: i, ...r }))}
-            columns={[
-              { title: 'Fila', dataIndex: ['row', 'rowNumber'], width: 50 },
-              { title: 'Unidad', dataIndex: ['row', 'unit_name'], width: 100 },
-              { title: 'Fabricante', dataIndex: 'normalizedManufacturer', width: 90 },
-              { title: 'Modelo', dataIndex: 'normalizedModel', width: 80 },
-              { title: 'Observaciones', dataIndex: 'warnings', width: 250, ellipsis: true, render: (w: string[]) => <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block', maxWidth: 230 }}>{w.join('; ')}</span> },
-            ]}
-            size="small"
-            pagination={false}
-            scroll={{ x: 600, y: 120 }}
-            bordered
-            style={{ background: '#fff' }}
-            className="rounded-table"
           />
         </div>
       )}
