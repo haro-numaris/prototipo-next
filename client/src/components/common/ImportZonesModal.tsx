@@ -450,6 +450,9 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
         invalid,
       });
       
+      // Esperar 3 segundos para mostrar la pantalla de carga
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      
       setCurrentStep(1);
     } catch {
       setFileError('Error interno al procesar el archivo. Intenta de nuevo o contacta soporte.');
@@ -475,6 +478,9 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
     setIsImporting(true);
     
     try {
+      // Esperar 3 segundos para mostrar la pantalla de carga
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      
       const result = await executeZonesImport(validZones);
       
       message.success(`¡Listo! Tus ${result.createdCount} zonas ya están disponibles en el mapa.`);
