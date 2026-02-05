@@ -600,47 +600,37 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
     ];
     
     return (
-      <div style={{ padding: '24px 0' }}>
-        <div style={{ 
-          display: 'grid', 
-          gridTemplateColumns: 'repeat(3, 1fr)', 
-          gap: 16, 
-          marginBottom: 24 
-        }}>
-          <div style={{ background: '#f5f5f5', padding: 16, borderRadius: 8, textAlign: 'center', border: '1px solid #F0F0F0' }}>
-            <Text style={{ fontSize: 24, fontWeight: 600, display: 'block' }}>{counts.total}</Text>
-            <Text style={{ color: '#8c8c8c' }}>Total zonas</Text>
-          </div>
-          <div style={{ background: '#f6ffed', padding: 16, borderRadius: 8, textAlign: 'center', border: '1px solid #F0F0F0' }}>
-            <Text style={{ fontSize: 24, fontWeight: 600, display: 'block', color: '#52c41a' }}>{counts.valid}</Text>
-            <Text style={{ color: '#8c8c8c' }}>Válidas</Text>
-          </div>
-          <div style={{ background: '#fff2f0', padding: 16, borderRadius: 8, textAlign: 'center', border: '1px solid #F0F0F0' }}>
-            <Text style={{ fontSize: 24, fontWeight: 600, display: 'block', color: '#ff4d4f' }}>{counts.invalid}</Text>
-            <Text style={{ color: '#8c8c8c' }}>Con errores</Text>
+      <div style={{ paddingTop: 16 }}>
+        <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, marginBottom: 16, border: '1px solid #D9D9D9' }}>
+          <Text style={{ display: 'block', marginBottom: 16, color: '#595959' }}>Resultado de la validación del archivo</Text>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+            <div style={{ padding: 12, background: '#fff', borderRadius: 8, textAlign: 'center', border: '1px solid #F0F0F0' }}>
+              <Text style={{ display: 'block', color: '#8c8c8c', fontSize: 12 }}>Total zonas</Text>
+              <Title level={4} style={{ margin: 0, color: '#262626' }}>{counts.total}</Title>
+            </div>
+            <div style={{ padding: 12, background: '#fff', borderRadius: 8, textAlign: 'center', border: '1px solid #F0F0F0' }}>
+              <Text style={{ display: 'block', color: '#8c8c8c', fontSize: 12 }}>Válidas</Text>
+              <Title level={4} style={{ margin: 0, color: '#52c41a' }}>{counts.valid}</Title>
+            </div>
+            <div style={{ padding: 12, background: '#fff', borderRadius: 8, textAlign: 'center', border: '1px solid #F0F0F0' }}>
+              <Text style={{ display: 'block', color: '#8c8c8c', fontSize: 12 }}>Con errores</Text>
+              <Title level={4} style={{ margin: 0, color: '#ff4d4f' }}>{counts.invalid}</Title>
+            </div>
           </div>
         </div>
         
         {errorRows.length === 0 && counts.valid > 0 && (
-          <div style={{ 
-            background: '#f6ffed', 
-            borderRadius: 8, 
-            padding: '16px 20px', 
-            marginBottom: 24,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12
-          }}>
-            <CheckCircleOutlined style={{ color: '#52c41a', fontSize: 24 }} />
-            <Text style={{ color: '#000', fontSize: 16 }}>No se encontraron errores en el archivo analizado.</Text>
+          <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, marginBottom: 16, border: '1px solid #D9D9D9' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: "'Source Sans 3', sans-serif", fontWeight: 600, fontSize: 16, lineHeight: '24px', color: '#1F1F1F' }}>
+              <CheckCircleOutlined style={{ color: '#52c41a' }} /> No se encontraron errores en el archivo analizado.
+            </div>
           </div>
         )}
         
         {errorRows.length > 0 && (
-          <div style={{ marginBottom: 24 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-              <CloseCircleOutlined style={{ color: '#ff4d4f' }} />
-              <Text strong>Errores ({errorRows.length} zonas)</Text>
+          <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 20, marginBottom: 16, border: '1px solid #D9D9D9' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, fontFamily: "'Source Sans 3', sans-serif", fontWeight: 600, fontSize: 16, lineHeight: '24px', color: '#1F1F1F' }}>
+              <CloseCircleOutlined style={{ color: '#ff4d4f' }} /> Errores encontrados ({errorRows.length})
             </div>
             <Table
               size="small"
@@ -652,8 +642,10 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
                 errors: r.errors,
               }))}
               pagination={false}
-              scroll={{ x: 'max-content', y: 300 }}
-              style={{ border: '1px solid #F0F0F0', borderRadius: 8 }}
+              scroll={{ x: 'max-content', y: 200 }}
+              bordered
+              style={{ background: '#fff', border: '1px solid #F0F0F0', borderRadius: 8, overflow: 'hidden' }}
+              className="rounded-table"
             />
             {errorRows.length > 10 && (
               <Text style={{ display: 'block', marginTop: 8, color: '#8c8c8c', fontSize: 13 }}>
@@ -669,7 +661,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
             message="No hay zonas válidas para importar"
             description="Corrige los errores en tu archivo KML y vuelve a intentarlo."
             showIcon
-            style={{ marginBottom: 24 }}
+            style={{ marginBottom: 16 }}
           />
         )}
         
