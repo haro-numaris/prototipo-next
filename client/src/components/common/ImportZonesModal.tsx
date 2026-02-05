@@ -671,8 +671,9 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
             icon={<DownloadOutlined />}
             onClick={() => downloadObservationsCSV(validationResults)}
             data-testid="button-download-observations"
+            style={{ marginBottom: 16 }}
           >
-            Descargar observaciones
+            Descargar errores
           </Button>
         )}
       </div>
