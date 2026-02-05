@@ -359,3 +359,8 @@ a:hover {
 .rounded-table .ant-table-tbody > tr:last-child > td:last-child {
   border-bottom-right-radius: 8px !important;
 }
+
+/* Blue Spin loader */
+.ant-spin .ant-spin-dot-item {
+  background-color: #1867FF !important;
+}
