@@ -354,6 +354,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
   const [counts, setCounts] = useState({ total: 0, valid: 0, invalid: 0 });
   const [importedCount, setImportedCount] = useState(0);
   const [duplicateZones, setDuplicateZones] = useState<{ name: string; reason: string }[]>([]);
+  const [showRequirements, setShowRequirements] = useState(false);
 
   React.useEffect(() => {
     if (testFileToLoad && open) {
@@ -390,6 +391,7 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
     setCounts({ total: 0, valid: 0, invalid: 0 });
     setImportedCount(0);
     setDuplicateZones([]);
+    setShowRequirements(false);
   }, []);
 
   const handleClose = useCallback(() => {
@@ -577,25 +579,82 @@ const ImportZonesModal: React.FC<ImportZonesModalProps> = ({ open, onClose, onSu
         borderRadius: 8,
         padding: '12px 16px',
         marginBottom: 16,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between'
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <ExclamationCircleOutlined style={{ color: '#faad14', fontSize: 16 }} />
-          <Text style={{ color: '#000' }}>
-            Usa la plantilla para evitar errores de captura.
-          </Text>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <ExclamationCircleOutlined style={{ color: '#faad14', fontSize: 16 }} />
+            <Text style={{ color: '#000' }}>
+              Usa la plantilla para evitar errores de captura.
+            </Text>
+            <Button 
+              type="link" 
+              onClick={() => setShowRequirements(!showRequirements)}
+              style={{ padding: 0, height: 'auto', color: '#1867FF' }}
+              data-testid="button-toggle-requirements"
+            >
+              {showRequirements ? 'Ocultar requisitos' : 'Ver requisitos'}
+            </Button>
+          </div>
+          <Button 
+            type="link" 
+            icon={<DownloadOutlined />}
+            onClick={downloadTemplate}
+            style={{ padding: 0, height: 'auto', color: '#1867FF' }}
+            data-testid="button-download-template-banner"
+          >
+            Descargar plantilla
+          </Button>
         </div>
-        <Button 
-          type="link" 
-          icon={<DownloadOutlined />}
-          onClick={downloadTemplate}
-          style={{ padding: 0, height: 'auto', color: '#1867FF' }}
-          data-testid="button-download-template-banner"
-        >
-          Descargar plantilla
-        </Button>
+        
+        {showRequirements && (
+          <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid rgba(250, 173, 20, 0.3)' }}>
+            <Title level={5} style={{ margin: '0 0 12px 0', fontSize: 14 }}>Requisitos</Title>
+            
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div>
+                <Text strong style={{ display: 'block', marginBottom: 4 }}>Cada zona como Placemark</Text>
+                <Text style={{ color: '#595959', fontSize: 13 }}>
+                  Cada geocerca debe estar dentro de un {'<Placemark>'}. Puedes tener múltiples en un mismo archivo.
+                </Text>
+              </div>
+              
+              <div>
+                <Text strong style={{ display: 'block', marginBottom: 4 }}>Nombre de la zona</Text>
+                <Text style={{ color: '#595959', fontSize: 13 }}>
+                  Dentro de cada Placemark, un {'<name>'} obligatorio (ej. "Bodega Colima"). Debe ser único y descriptivo.
+                </Text>
+              </div>
+              
+              <div>
+                <Text strong style={{ display: 'block', marginBottom: 4 }}>Descripción opcional</Text>
+                <Text style={{ color: '#595959', fontSize: 13 }}>
+                  Un {'<description>'} para agregar detalles como "Zona de alerta por entrada/salida".
+                </Text>
+              </div>
+              
+              <div>
+                <Text strong style={{ display: 'block', marginBottom: 4 }}>Tipo de geometría</Text>
+                <Text style={{ color: '#595959', fontSize: 13 }}>
+                  Usa {'<Polygon>'} para áreas cerradas (recomendado). Opcionalmente {'<LineString>'} para rutas, pero con radio/buffer si es corredor.
+                </Text>
+              </div>
+              
+              <div>
+                <Text strong style={{ display: 'block', marginBottom: 4 }}>Coordenadas</Text>
+                <Text style={{ color: '#595959', fontSize: 13 }}>
+                  Dentro de {'<LinearRing>'} (para Polygon), lista de puntos en formato "longitud,latitud,altura" (altura suele ser 0). Mínimo 3 puntos, máximo recomendado 500. El polígono debe cerrarse (el primer punto debe ser igual al último).
+                </Text>
+              </div>
+              
+              <div>
+                <Text strong style={{ display: 'block', marginBottom: 4 }}>Estilo opcional</Text>
+                <Text style={{ color: '#595959', fontSize: 13 }}>
+                  Un {'<Style>'} con {'<PolyStyle>'} para definir color (ej. {'<color>7f00ff00</color>'} para verde semi-transparente).
+                </Text>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
       
       <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24, border: '1px solid #D9D9D9', marginBottom: 24 }}>
