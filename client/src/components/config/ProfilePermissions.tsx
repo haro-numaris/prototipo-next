@@ -814,7 +814,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
         }
     }
 
-    // Logic: Activating "import" (units) also activates "read" and "create" (devices)
+    // Logic: Activating "import" (units) also activates "read" (devices)
     if (moduleKey === 'units') {
         const importUnitsEnabled = permission.enabled && permission.custom?.['import'];
         if (importUnitsEnabled) {
@@ -830,8 +830,8 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
                 
                 const currentDevicesCustom = devicesPerm.custom || {};
                 
-                if (!devicesPerm.enabled || !currentDevicesCustom['read'] || !currentDevicesCustom['create']) {
-                    const newDevicesCustom = { ...currentDevicesCustom, read: true, create: true };
+                if (!devicesPerm.enabled || !currentDevicesCustom['read']) {
+                    const newDevicesCustom = { ...currentDevicesCustom, read: true };
                     newPermissions['devices'] = {
                         ...devicesPerm,
                         enabled: true,
@@ -883,12 +883,11 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
         }
     }
 
-    // Logic: Deactivating "read" or "create" (devices) also deactivates "import" (units)
+    // Logic: Deactivating "read" (devices) also deactivates "import" (units)
     if (moduleKey === 'devices') {
         const readDevicesEnabled = permission.enabled && permission.custom?.['read'];
-        const createDevicesEnabled = permission.enabled && permission.custom?.['create'];
         
-        if (!readDevicesEnabled || !createDevicesEnabled) {
+        if (!readDevicesEnabled) {
             const unitsPerm = newPermissions['units'];
             if (unitsPerm && unitsPerm.enabled && unitsPerm.custom?.['import']) {
                 const unitsModuleDef = PERMISSION_SECTIONS.flatMap(s => s.modules).find(m => m.key === 'units');
