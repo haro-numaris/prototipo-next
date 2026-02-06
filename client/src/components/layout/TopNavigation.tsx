@@ -62,35 +62,37 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
   const { notifications, unreadCount, fetchNotifications, fetchUnreadCount, markRead, markAllRead } = useNotificationsStore();
   const [notifPopoverOpen, setNotifPopoverOpen] = useState(false);
 
-  useEffect(() => {
-    if (currentUser?.id) {
-      fetchNotifications(currentUser.id);
-      fetchUnreadCount(currentUser.id);
-    }
-  }, [currentUser?.id]);
+  const notifUserId = currentUser?.dbUserId;
 
   useEffect(() => {
-    if (!currentUser?.id) return;
+    if (notifUserId) {
+      fetchNotifications(notifUserId);
+      fetchUnreadCount(notifUserId);
+    }
+  }, [notifUserId]);
+
+  useEffect(() => {
+    if (!notifUserId) return;
     const interval = setInterval(() => {
-      fetchUnreadCount(currentUser.id);
+      fetchUnreadCount(notifUserId);
     }, 30000);
     return () => clearInterval(interval);
-  }, [currentUser?.id]);
+  }, [notifUserId]);
 
   const handleMarkAllRead = useCallback(async () => {
-    if (!currentUser?.id) return;
-    await markAllRead(currentUser.id);
-    await fetchUnreadCount(currentUser.id);
-  }, [currentUser?.id, markAllRead, fetchUnreadCount]);
+    if (!notifUserId) return;
+    await markAllRead(notifUserId);
+    await fetchUnreadCount(notifUserId);
+  }, [notifUserId, markAllRead, fetchUnreadCount]);
 
   const handleNotificationClick = useCallback(async (item: any) => {
-    if (!item.readAt && currentUser?.id) {
-      await markRead(item.notificationId, currentUser.id);
-      await fetchUnreadCount(currentUser.id);
+    if (!item.readAt && notifUserId) {
+      await markRead(item.notificationId, notifUserId);
+      await fetchUnreadCount(notifUserId);
     }
     setNotifPopoverOpen(false);
     navigate(`/notificaciones/${item.notification.id}`);
-  }, [currentUser?.id, markRead, fetchUnreadCount, navigate]);
+  }, [notifUserId, markRead, fetchUnreadCount, navigate]);
 
   // Top Menu Items (Text only, no icons as per image)
   const allTopMenuItems = [

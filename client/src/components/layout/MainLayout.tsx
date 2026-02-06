@@ -12,6 +12,8 @@ import {
 import logoImage from '@assets/image_1767136106168.png';
 import { DevWrap } from '../dev/DevWrap';
 import { useABTest } from '../../lib/abTestContext';
+import { useAuth } from '../../lib/authContext';
+import { useNotificationsStore } from '../../lib/notificationsStore';
 
 const { Header, Sider, Content } = Layout;
 
@@ -20,6 +22,31 @@ const MainLayout: React.FC = () => {
   const location = useLocation();
   const { flow } = useABTest();
   const [resetLoading, setResetLoading] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
+  const { currentUser } = useAuth();
+  const { fetchNotifications, fetchUnreadCount } = useNotificationsStore();
+
+  const handleCreateDemoNotification = async () => {
+    const userId = currentUser?.dbUserId;
+    if (!userId) { message.warning('Esperando resolución del usuario...'); return; }
+    setDemoLoading(true);
+    try {
+      const res = await fetch('/api/notifications/demo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ userId }),
+      });
+      if (res.ok) {
+        message.success('Nueva notificación creada');
+        fetchNotifications(userId);
+        fetchUnreadCount(userId);
+      } else {
+        message.error('Error al crear notificación');
+      }
+    } catch { message.error('Error al crear notificación'); }
+    finally { setDemoLoading(false); }
+  };
   const {
     token: { colorBgContainer },
   } = theme.useToken();
@@ -236,25 +263,38 @@ const MainLayout: React.FC = () => {
         </Layout>
       </Layout>
     </Layout>
-    <Button
-      type="primary"
-      icon={<ReloadOutlined />}
-      loading={resetLoading}
-      onClick={handleResetPrototype}
-      data-testid="button-reset-prototype"
-      style={{
-        position: 'fixed',
-        left: 16,
-        bottom: 16,
-        zIndex: 1000,
-        backgroundColor: '#1F1F1F',
-        borderColor: '#1F1F1F',
-        borderRadius: 8,
-        boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-      }}
-    >
-      Resetear prototipo
-    </Button>
+    <div style={{ position: 'fixed', left: 16, bottom: 16, zIndex: 1000, display: 'flex', gap: 8 }}>
+      <Button
+        type="primary"
+        icon={<ReloadOutlined />}
+        loading={resetLoading}
+        onClick={handleResetPrototype}
+        data-testid="button-reset-prototype"
+        style={{
+          backgroundColor: '#1F1F1F',
+          borderColor: '#1F1F1F',
+          borderRadius: 8,
+          boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+        }}
+      >
+        Resetear prototipo
+      </Button>
+      <Button
+        type="primary"
+        icon={<BellOutlined />}
+        loading={demoLoading}
+        onClick={handleCreateDemoNotification}
+        data-testid="button-new-notification"
+        style={{
+          backgroundColor: '#1F1F1F',
+          borderColor: '#1F1F1F',
+          borderRadius: 8,
+          boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+        }}
+      >
+        Nueva notificación
+      </Button>
+    </div>
     </>
   );
 };

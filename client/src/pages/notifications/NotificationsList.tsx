@@ -26,12 +26,13 @@ const NotificationsList: React.FC = () => {
   const { notifications, isLoading, fetchNotifications, markRead, markUnread, markArchived, markAllRead } = useNotificationsStore();
   const [activeTab, setActiveTab] = useState('todas');
   const [searchTerm, setSearchTerm] = useState('');
+  const notifUserId = currentUser?.dbUserId;
 
   useEffect(() => {
-    if (currentUser?.id) {
-      fetchNotifications(currentUser.id);
+    if (notifUserId) {
+      fetchNotifications(notifUserId);
     }
-  }, [currentUser?.id]);
+  }, [notifUserId]);
 
   const filteredNotifications = notifications.filter((item) => {
     let tabMatch = false;
@@ -140,7 +141,7 @@ const NotificationsList: React.FC = () => {
                 icon={<CheckOutlined />}
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (currentUser?.id) markRead(record.notificationId, currentUser.id);
+                  if (notifUserId) markRead(record.notificationId, notifUserId);
                 }}
               >
                 Leer
@@ -154,7 +155,7 @@ const NotificationsList: React.FC = () => {
                 icon={<BellOutlined />}
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (currentUser?.id) markUnread(record.notificationId, currentUser.id);
+                  if (notifUserId) markUnread(record.notificationId, notifUserId);
                 }}
               >
                 No leído
@@ -168,7 +169,7 @@ const NotificationsList: React.FC = () => {
               icon={<DeleteOutlined />}
               onClick={(e) => {
                 e.stopPropagation();
-                if (currentUser?.id) markArchived(record.notificationId, currentUser.id);
+                if (notifUserId) markArchived(record.notificationId, notifUserId);
               }}
             >
               Archivar
@@ -209,14 +210,14 @@ const NotificationsList: React.FC = () => {
           <Button
             data-testid="button-mark-all-read"
             icon={<CheckOutlined />}
-            onClick={() => currentUser?.id && markAllRead(currentUser.id)}
+            onClick={() => notifUserId && markAllRead(notifUserId)}
           >
             Marcar todo leído
           </Button>
           <Button
             data-testid="button-refresh"
             icon={<ReloadOutlined />}
-            onClick={() => currentUser?.id && fetchNotifications(currentUser.id)}
+            onClick={() => notifUserId && fetchNotifications(notifUserId)}
           >
             Actualizar
           </Button>

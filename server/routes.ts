@@ -128,6 +128,21 @@ export async function registerRoutes(
   
   // ============ USER ROUTES ============
   
+  // Get first user by profile ID (for persona resolution)
+  app.get("/api/users/by-profile/:profileId", requireAuth, async (req, res) => {
+    try {
+      const users = await storage.listUsers();
+      const user = users.find(u => u.profileId === req.params.profileId);
+      if (!user) {
+        return res.status(404).json({ message: "No user found for profile" });
+      }
+      const { password, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
   // List all users
   app.get("/api/users", requireAuth, async (req, res) => {
     try {
@@ -1150,6 +1165,59 @@ export async function registerRoutes(
       const { userId } = req.body;
       await storage.markAllRead(userId);
       res.json({ message: "All notifications marked as read" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Create a random demo notification for a specific user
+  app.post("/api/notifications/demo", requireAuth, async (req, res) => {
+    try {
+      const { userId } = req.body;
+      if (!userId) {
+        return res.status(400).json({ message: "userId is required" });
+      }
+
+      const demoOptions = [
+        { type: "operativa", subtype: "telemetria", severity: "Alta", title: "Exceso de velocidad detectado", body: "La unidad TRK-{N} registró {S} km/h superando el límite permitido." },
+        { type: "operativa", subtype: "zona", severity: "Media", title: "Salida de geocerca", body: "La unidad VAN-{N} salió de la zona asignada a las {T}." },
+        { type: "operativa", subtype: "telemetria", severity: "Baja", title: "Batería baja en dispositivo", body: "El dispositivo GPS-{N} reporta batería al {B}%." },
+        { type: "operativa", subtype: "telemetria", severity: "Alta", title: "Motor sobrecalentado", body: "El sensor de temperatura de la unidad TRK-{N} registró {S}°C." },
+        { type: "sistema", subtype: "sistema", severity: "Informativo", title: "Mantenimiento programado", body: "Se realizará mantenimiento el próximo domingo de 02:00 a 04:00 hrs." },
+        { type: "comunicacion", subtype: "plantilla", severity: "Informativo", title: "Nuevo reporte disponible", body: "El reporte de operaciones de este mes ya está disponible para descarga." },
+        { type: "operativa", subtype: "telemetria", severity: "Media", title: "Frenado brusco detectado", body: "Se detectó un evento de frenado brusco en la unidad CAR-{N}." },
+        { type: "operativa", subtype: "zona", severity: "Media", title: "Ingreso a zona restringida", body: "La unidad VAN-{N} ingresó a una zona restringida sin autorización." },
+        { type: "sistema", subtype: "sistema", severity: "Media", title: "Conexión intermitente", body: "El dispositivo GPS-{N} ha perdido conexión {B} veces en las últimas 2 horas." },
+        { type: "operativa", subtype: "telemetria", severity: "Baja", title: "Nivel de combustible bajo", body: "La unidad TRK-{N} reporta nivel de combustible al {B}%." },
+      ];
+
+      const pick = demoOptions[Math.floor(Math.random() * demoOptions.length)];
+      const n = Math.floor(Math.random() * 999) + 1;
+      const s = Math.floor(Math.random() * 50) + 120;
+      const b = Math.floor(Math.random() * 20) + 3;
+      const t = `${String(Math.floor(Math.random() * 24)).padStart(2, '0')}:${String(Math.floor(Math.random() * 60)).padStart(2, '0')}`;
+
+      const notification = await storage.createNotification({
+        type: pick.type,
+        subtype: pick.subtype,
+        severity: pick.severity,
+        title: pick.title,
+        body: pick.body
+          .replace('{N}', String(n).padStart(3, '0'))
+          .replace('{S}', String(s))
+          .replace('{B}', String(b))
+          .replace('{T}', t),
+        metadata: {},
+        context: {},
+        fingerprint: `demo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      });
+
+      await storage.createNotificationState({
+        notificationId: notification.id,
+        userId,
+      });
+
+      res.json({ notification });
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }

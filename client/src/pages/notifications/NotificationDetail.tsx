@@ -92,10 +92,10 @@ const NotificationDetailPage: React.FC = () => {
     };
 
     fetchNotification();
-    if (currentUser?.id) {
-      markRead(id, currentUser.id);
+    if (currentUser?.dbUserId) {
+      markRead(id, currentUser.dbUserId);
     }
-  }, [id, currentUser?.id, markRead]);
+  }, [id, currentUser?.dbUserId, markRead]);
 
   if (loading) {
     return (

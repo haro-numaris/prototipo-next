@@ -1,11 +1,11 @@
-import React, { createContext, useContext, useState, useMemo } from 'react';
+import React, { createContext, useContext, useState, useMemo, useEffect } from 'react';
 
-// Mock currentUser types
 export interface CurrentUser {
   id: string;
+  dbUserId: string | null;
   name: string;
   profileId: string;
-  isAdmin: boolean; // Computed for convenience
+  isAdmin: boolean;
   permissions: {
     users: {
       edit: boolean;
@@ -14,17 +14,18 @@ export interface CurrentUser {
   };
 }
 
-// Available personas to switch between
 export const PERSONAS: Record<string, CurrentUser> = {
   admin: {
-    id: 'user-1', // Matches mock data admin
+    id: 'user-1',
+    dbUserId: null,
     name: 'Juan Pérez (Admin)',
     profileId: 'sys-admin',
     isAdmin: true,
     permissions: { users: { edit: true, assign_admin: true } }
   },
   operator_editor: {
-    id: 'user-6', // Matches mock data config/operator
+    id: 'user-6',
+    dbUserId: null,
     name: 'Elena Sánchez (Editor)',
     profileId: 'sys-config',
     isAdmin: false,
@@ -32,6 +33,7 @@ export const PERSONAS: Record<string, CurrentUser> = {
   },
   viewer: {
     id: 'user-13',
+    dbUserId: null,
     name: 'Pedro Gutierrez (Viewer)',
     profileId: 'sys-operator',
     isAdmin: false,
@@ -39,6 +41,7 @@ export const PERSONAS: Record<string, CurrentUser> = {
   },
   support_agent: {
     id: 'temp-support-1',
+    dbUserId: null,
     name: 'Agente Numaris (Temporal)',
     profileId: 'support_admin_limited',
     isAdmin: false,
@@ -56,8 +59,29 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentUserKey, setCurrentUserKey] = useState<string>('admin');
+  const [dbUserIds, setDbUserIds] = useState<Record<string, string>>({});
 
-  const currentUser = useMemo(() => PERSONAS[currentUserKey], [currentUserKey]);
+  useEffect(() => {
+    Object.entries(PERSONAS).forEach(([key, persona]) => {
+      fetch(`/api/users/by-profile/${persona.profileId}`, { credentials: 'include' })
+        .then(res => res.ok ? res.json() : null)
+        .then(data => {
+          if (data?.id) {
+            setDbUserIds(prev => ({ ...prev, [key]: data.id }));
+          }
+        })
+        .catch(() => {});
+    });
+  }, []);
+
+  const currentUser = useMemo(() => {
+    const persona = PERSONAS[currentUserKey];
+    const resolvedDbId = dbUserIds[currentUserKey];
+    return {
+      ...persona,
+      dbUserId: resolvedDbId || null,
+    };
+  }, [currentUserKey, dbUserIds]);
 
   return (
     <AuthContext.Provider value={{ currentUser, setCurrentUserKey, currentUserKey }}>
