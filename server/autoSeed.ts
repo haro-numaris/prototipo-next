@@ -76,7 +76,8 @@ export async function autoSeed() {
     const existingProfiles = await storage.listProfiles();
     
     if (existingProfiles.length > 0) {
-      console.log('✅ Database already has data, skipping auto-seed');
+      console.log('✅ Profiles already exist, checking notification data...');
+      await seedNotificationDataIfEmpty();
       return;
     }
 
@@ -166,46 +167,8 @@ export async function autoSeed() {
       }
     }
 
-    // Seed notification templates
-    const templates = [
-      {
-        channel: "in_app" as const,
-        name: "Alerta de telemetría",
-        appliesTo: "telemetria",
-        subject: "Alerta: {{title}}",
-        body: "Se detectó una anomalía en la unidad {{unitName}}: {{description}}",
-      },
-      {
-        channel: "email" as const,
-        name: "Correo de alerta operativa",
-        appliesTo: "telemetria",
-        subject: "⚠️ Alerta operativa - {{unitName}}",
-        body: "Estimado usuario,\n\nSe ha generado una alerta operativa:\n\n{{description}}\n\nUnidad: {{unitName}}\nFecha: {{timestamp}}\n\nSaludos,\nNumaris/NEXT",
-      },
-      {
-        channel: "in_app" as const,
-        name: "Entrada/salida de zona",
-        appliesTo: "zona",
-        subject: "Zona: {{zoneName}}",
-        body: "La unidad {{unitName}} ha {{action}} la zona {{zoneName}}",
-      },
-      {
-        channel: "webhook" as const,
-        name: "Webhook genérico",
-        appliesTo: "sistema",
-        body: "Evento del sistema: {{description}}",
-        payloadTemplate: '{"event":"{{eventType}}","unit":"{{unitId}}","timestamp":"{{timestamp}}","data":{{data}}}',
-      },
-      {
-        channel: "push" as const,
-        name: "Push de alerta crítica",
-        appliesTo: "telemetria",
-        subject: "🚨 {{title}}",
-        body: "{{description}} – Unidad: {{unitName}}",
-      },
-    ];
-
-    for (const tpl of templates) {
+    // Seed notification data (templates, webhooks, event rules, demo notifications)
+    for (const tpl of NOTIFICATION_TEMPLATES) {
       try {
         await storage.createNotificationTemplate(tpl);
         console.log(`  ✓ Created template: ${tpl.name}`);
@@ -214,13 +177,7 @@ export async function autoSeed() {
       }
     }
 
-    // Seed webhook endpoints
-    const webhooks = [
-      { name: "Integración ERP", url: "https://erp.empresa.com/api/webhooks/fleet", secret: "whsec_demo123", enabled: true },
-      { name: "Slack Operaciones", url: "https://hooks.slack.com/services/T00/B00/demo", enabled: true },
-    ];
-
-    for (const wh of webhooks) {
+    for (const wh of WEBHOOK_ENDPOINTS) {
       try {
         await storage.createWebhookEndpoint(wh);
         console.log(`  ✓ Created webhook: ${wh.name}`);
@@ -229,51 +186,7 @@ export async function autoSeed() {
       }
     }
 
-    // Seed event rules
-    const eventRules = [
-      {
-        name: "Exceso de velocidad > 120 km/h",
-        description: "Alerta cuando una unidad supera los 120 km/h",
-        module: "unidades",
-        conditionType: "threshold",
-        conditionConfig: { metric: "speed", operator: "gt", value: 120, unit: "km/h" },
-        severity: "Alta",
-        enabled: true,
-        notificationActions: { in_app: true, email: true, push: true },
-      },
-      {
-        name: "Salida de geocerca",
-        description: "Notificar cuando una unidad sale de su geocerca asignada",
-        module: "zonas",
-        conditionType: "geofence_exit",
-        conditionConfig: { zoneType: "any" },
-        severity: "Media",
-        enabled: true,
-        notificationActions: { in_app: true, webhook: true },
-      },
-      {
-        name: "Batería baja dispositivo",
-        description: "Alerta cuando la batería del dispositivo cae debajo del 15%",
-        module: "dispositivos",
-        conditionType: "threshold",
-        conditionConfig: { metric: "battery", operator: "lt", value: 15, unit: "%" },
-        severity: "Baja",
-        enabled: true,
-        notificationActions: { in_app: true },
-      },
-      {
-        name: "Sin comunicación > 2 horas",
-        description: "Dispositivo sin reportar datos en más de 2 horas",
-        module: "dispositivos",
-        conditionType: "inactivity",
-        conditionConfig: { timeout: 7200, unit: "seconds" },
-        severity: "Media",
-        enabled: false,
-        notificationActions: { in_app: true, email: true },
-      },
-    ];
-
-    for (const rule of eventRules) {
+    for (const rule of EVENT_RULES) {
       try {
         await storage.createEventRule(rule);
         console.log(`  ✓ Created event rule: ${rule.name}`);
@@ -282,63 +195,9 @@ export async function autoSeed() {
       }
     }
 
-    // Seed demo notifications for the first user (Ana López)
     const users = await storage.listUsers();
     if (users.length > 0) {
-      const demoNotifications = [
-        {
-          type: "operativa",
-          subtype: "telemetria",
-          severity: "Alta",
-          title: "Exceso de velocidad detectado",
-          body: "La unidad TRK-001 registró 135 km/h en Av. Insurgentes, superando el límite de 120 km/h.",
-          metadata: { unitId: "unit-1", speed: 135, limit: 120 },
-          context: { tags: ["Zona Norte"] },
-          fingerprint: "speed-trk001-insurgentes",
-        },
-        {
-          type: "operativa",
-          subtype: "zona",
-          severity: "Media",
-          title: "Salida de geocerca: Centro de distribución",
-          body: "La unidad VAN-003 ha salido de la zona 'Centro de distribución Norte' a las 14:32.",
-          metadata: { unitId: "unit-3", zoneId: "zone-1" },
-          context: { tags: ["Zona Norte", "Flota Premium"] },
-          fingerprint: "geofence-van003-cdnorte",
-        },
-        {
-          type: "operativa",
-          subtype: "telemetria",
-          severity: "Baja",
-          title: "Batería baja en dispositivo",
-          body: "El dispositivo GPS-2045 en la unidad CAR-012 reporta batería al 12%.",
-          metadata: { deviceId: "dev-1", battery: 12 },
-          context: { tags: ["Flota Premium"] },
-          fingerprint: "battery-gps2045",
-        },
-        {
-          type: "sistema",
-          subtype: "sistema",
-          severity: "Informativo",
-          title: "Actualización del sistema programada",
-          body: "Se realizará mantenimiento programado el próximo domingo de 02:00 a 04:00 hrs. El servicio podría experimentar interrupciones breves.",
-          metadata: {},
-          context: {},
-          fingerprint: "maintenance-2024-01",
-        },
-        {
-          type: "comunicacion",
-          subtype: "plantilla",
-          severity: "Informativo",
-          title: "Nuevo reporte mensual disponible",
-          body: "El reporte de operaciones del mes de enero ya está disponible para descarga en la sección de reportes.",
-          metadata: { reportMonth: "2024-01" },
-          context: {},
-          fingerprint: "report-monthly-2024-01",
-        },
-      ];
-
-      for (const notif of demoNotifications) {
+      for (const notif of DEMO_NOTIFICATIONS) {
         try {
           const notification = await storage.createNotification(notif);
           for (const user of users) {
@@ -357,5 +216,205 @@ export async function autoSeed() {
     console.log('✅ Auto-seed completed!');
   } catch (error) {
     console.error('❌ Auto-seed error:', error);
+  }
+}
+
+const NOTIFICATION_TEMPLATES = [
+  {
+    channel: "in_app" as const,
+    name: "Alerta de telemetría",
+    appliesTo: "telemetria",
+    subject: "Alerta: {{title}}",
+    body: "Se detectó una anomalía en la unidad {{unitName}}: {{description}}",
+  },
+  {
+    channel: "email" as const,
+    name: "Correo de alerta operativa",
+    appliesTo: "telemetria",
+    subject: "Alerta operativa - {{unitName}}",
+    body: "Estimado usuario,\n\nSe ha generado una alerta operativa:\n\n{{description}}\n\nUnidad: {{unitName}}\nFecha: {{timestamp}}\n\nSaludos,\nNumaris/NEXT",
+  },
+  {
+    channel: "in_app" as const,
+    name: "Entrada/salida de zona",
+    appliesTo: "zona",
+    subject: "Zona: {{zoneName}}",
+    body: "La unidad {{unitName}} ha {{action}} la zona {{zoneName}}",
+  },
+  {
+    channel: "webhook" as const,
+    name: "Webhook genérico",
+    appliesTo: "sistema",
+    body: "Evento del sistema: {{description}}",
+    payloadTemplate: '{"event":"{{eventType}}","unit":"{{unitId}}","timestamp":"{{timestamp}}","data":{{data}}}',
+  },
+  {
+    channel: "push" as const,
+    name: "Push de alerta crítica",
+    appliesTo: "telemetria",
+    subject: "{{title}}",
+    body: "{{description}} - Unidad: {{unitName}}",
+  },
+];
+
+const WEBHOOK_ENDPOINTS = [
+  { name: "Integración ERP", url: "https://erp.empresa.com/api/webhooks/fleet", secret: "whsec_demo123", enabled: true },
+  { name: "Slack Operaciones", url: "https://hooks.slack.com/services/T00/B00/demo", enabled: true },
+];
+
+const EVENT_RULES = [
+  {
+    name: "Exceso de velocidad > 120 km/h",
+    description: "Alerta cuando una unidad supera los 120 km/h",
+    module: "unidades",
+    conditionType: "threshold",
+    conditionConfig: { metric: "speed", operator: "gt", value: 120, unit: "km/h" },
+    severity: "Alta",
+    enabled: true,
+    notificationActions: { in_app: true, email: true, push: true },
+  },
+  {
+    name: "Salida de geocerca",
+    description: "Notificar cuando una unidad sale de su geocerca asignada",
+    module: "zonas",
+    conditionType: "geofence_exit",
+    conditionConfig: { zoneType: "any" },
+    severity: "Media",
+    enabled: true,
+    notificationActions: { in_app: true, webhook: true },
+  },
+  {
+    name: "Batería baja dispositivo",
+    description: "Alerta cuando la batería del dispositivo cae debajo del 15%",
+    module: "dispositivos",
+    conditionType: "threshold",
+    conditionConfig: { metric: "battery", operator: "lt", value: 15, unit: "%" },
+    severity: "Baja",
+    enabled: true,
+    notificationActions: { in_app: true },
+  },
+  {
+    name: "Sin comunicación > 2 horas",
+    description: "Dispositivo sin reportar datos en más de 2 horas",
+    module: "dispositivos",
+    conditionType: "inactivity",
+    conditionConfig: { timeout: 7200, unit: "seconds" },
+    severity: "Media",
+    enabled: false,
+    notificationActions: { in_app: true, email: true },
+  },
+];
+
+const DEMO_NOTIFICATIONS = [
+  {
+    type: "operativa",
+    subtype: "telemetria",
+    severity: "Alta",
+    title: "Exceso de velocidad detectado",
+    body: "La unidad TRK-001 registró 135 km/h en Av. Insurgentes, superando el límite de 120 km/h.",
+    metadata: { unitId: "unit-1", speed: 135, limit: 120 },
+    context: { tags: ["Zona Norte"] },
+    fingerprint: "speed-trk001-insurgentes",
+  },
+  {
+    type: "operativa",
+    subtype: "zona",
+    severity: "Media",
+    title: "Salida de geocerca: Centro de distribución",
+    body: "La unidad VAN-003 ha salido de la zona 'Centro de distribución Norte' a las 14:32.",
+    metadata: { unitId: "unit-3", zoneId: "zone-1" },
+    context: { tags: ["Zona Norte", "Flota Premium"] },
+    fingerprint: "geofence-van003-cdnorte",
+  },
+  {
+    type: "operativa",
+    subtype: "telemetria",
+    severity: "Baja",
+    title: "Batería baja en dispositivo",
+    body: "El dispositivo GPS-2045 en la unidad CAR-012 reporta batería al 12%.",
+    metadata: { deviceId: "dev-1", battery: 12 },
+    context: { tags: ["Flota Premium"] },
+    fingerprint: "battery-gps2045",
+  },
+  {
+    type: "sistema",
+    subtype: "sistema",
+    severity: "Informativo",
+    title: "Actualización del sistema programada",
+    body: "Se realizará mantenimiento programado el próximo domingo de 02:00 a 04:00 hrs.",
+    metadata: {},
+    context: {},
+    fingerprint: "maintenance-2024-01",
+  },
+  {
+    type: "comunicacion",
+    subtype: "plantilla",
+    severity: "Informativo",
+    title: "Nuevo reporte mensual disponible",
+    body: "El reporte de operaciones del mes de enero ya está disponible para descarga en la sección de reportes.",
+    metadata: { reportMonth: "2024-01" },
+    context: {},
+    fingerprint: "report-monthly-2024-01",
+  },
+];
+
+async function seedNotificationDataIfEmpty() {
+  try {
+    const existingTemplates = await storage.listNotificationTemplates();
+    if (existingTemplates.length > 0) {
+      console.log('  ✅ Notification data already exists');
+      return;
+    }
+
+    console.log('  🌱 Seeding notification data...');
+
+    for (const tpl of NOTIFICATION_TEMPLATES) {
+      try {
+        await storage.createNotificationTemplate(tpl);
+        console.log(`    ✓ Created template: ${tpl.name}`);
+      } catch (error) {
+        console.error(`    ✗ Error creating template ${tpl.name}:`, error);
+      }
+    }
+
+    for (const wh of WEBHOOK_ENDPOINTS) {
+      try {
+        await storage.createWebhookEndpoint(wh);
+        console.log(`    ✓ Created webhook: ${wh.name}`);
+      } catch (error) {
+        console.error(`    ✗ Error creating webhook ${wh.name}:`, error);
+      }
+    }
+
+    for (const rule of EVENT_RULES) {
+      try {
+        await storage.createEventRule(rule);
+        console.log(`    ✓ Created event rule: ${rule.name}`);
+      } catch (error) {
+        console.error(`    ✗ Error creating event rule ${rule.name}:`, error);
+      }
+    }
+
+    const users = await storage.listUsers();
+    if (users.length > 0) {
+      for (const notif of DEMO_NOTIFICATIONS) {
+        try {
+          const notification = await storage.createNotification(notif);
+          for (const user of users) {
+            await storage.createNotificationState({
+              notificationId: notification.id,
+              userId: user.id,
+            });
+          }
+          console.log(`    ✓ Created notification: ${notif.title}`);
+        } catch (error) {
+          console.error(`    ✗ Error creating notification:`, error);
+        }
+      }
+    }
+
+    console.log('  ✅ Notification seed completed!');
+  } catch (error) {
+    console.error('  ❌ Notification seed error:', error);
   }
 }
