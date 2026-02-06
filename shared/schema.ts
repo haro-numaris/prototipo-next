@@ -230,3 +230,127 @@ export const selectZoneSchema = createSelectSchema(zones);
 
 export type InsertZone = z.infer<typeof insertZoneSchema>;
 export type Zone = typeof zones.$inferSelect;
+
+// ============ NOTIFICATIONS MODULE V1 ============
+
+// Webhook Endpoints
+export const webhookEndpoints = pgTable("webhook_endpoints", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  url: text("url").notNull(),
+  secret: text("secret"),
+  enabled: boolean("enabled").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertWebhookEndpointSchema = createInsertSchema(webhookEndpoints).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertWebhookEndpoint = z.infer<typeof insertWebhookEndpointSchema>;
+export type WebhookEndpoint = typeof webhookEndpoints.$inferSelect;
+
+// Notification Templates
+export const notificationTemplates = pgTable("notification_templates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  channel: varchar("channel").notNull(), // 'in_app' | 'email' | 'push' | 'webhook'
+  name: text("name").notNull(),
+  appliesTo: varchar("applies_to").notNull(), // 'operativa-zona' | 'operativa-telemetria' | 'sistema' | 'comunicacion'
+  subject: text("subject"), // email only
+  body: text("body").notNull(),
+  payloadTemplate: text("payload_template"), // webhook only, JSON string
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertNotificationTemplateSchema = createInsertSchema(notificationTemplates).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertNotificationTemplate = z.infer<typeof insertNotificationTemplateSchema>;
+export type NotificationTemplate = typeof notificationTemplates.$inferSelect;
+
+// Event Rules
+export const eventRules = pgTable("event_rules", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  module: varchar("module").notNull(), // 'unidades' | 'dispositivos' | 'zonas'
+  conditionType: varchar("condition_type").notNull(), // 'speed' | 'geofence_enter' | 'geofence_exit' | 'sensor' | 'connection_lost'
+  conditionConfig: jsonb("condition_config").default(sql`'{}'::jsonb`),
+  severity: varchar("severity").notNull().default('Media'), // 'Alta' | 'Media' | 'Baja' | 'Informativo'
+  enabled: boolean("enabled").notNull().default(true),
+  notificationActions: jsonb("notification_actions").default(sql`'{}'::jsonb`),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertEventRuleSchema = createInsertSchema(eventRules).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertEventRule = z.infer<typeof insertEventRuleSchema>;
+export type EventRule = typeof eventRules.$inferSelect;
+
+// Notifications
+export const notifications = pgTable("notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  type: varchar("type").notNull(), // 'operativa' | 'comunicacion' | 'sistema'
+  subtype: varchar("subtype").notNull(), // 'telemetria' | 'zona' | 'plantilla' | 'sistema'
+  severity: varchar("severity").notNull(), // 'Alta' | 'Media' | 'Baja' | 'Informativo'
+  title: text("title").notNull(),
+  body: text("body").notNull(),
+  metadata: jsonb("metadata").default(sql`'{}'::jsonb`), // { ruleId, unitId, deviceId, zoneId, eventId, tags[] }
+  context: jsonb("context").default(sql`'{}'::jsonb`), // { module, entityId }
+  fingerprint: varchar("fingerprint"),
+  count: integer("count").notNull().default(1),
+  firstSeenAt: timestamp("first_seen_at").defaultNow(),
+  lastSeenAt: timestamp("last_seen_at").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type Notification = typeof notifications.$inferSelect;
+
+// Notification State (per user)
+export const notificationState = pgTable("notification_state", {
+  id: serial("id").primaryKey(),
+  notificationId: varchar("notification_id").notNull(),
+  userId: varchar("user_id").notNull(),
+  readAt: timestamp("read_at"),
+  archivedAt: timestamp("archived_at"),
+});
+
+export const insertNotificationStateSchema = createInsertSchema(notificationState).omit({
+  id: true,
+});
+
+export type InsertNotificationState = z.infer<typeof insertNotificationStateSchema>;
+export type NotificationState = typeof notificationState.$inferSelect;
+
+// Delivery Attempts (simulated)
+export const deliveryAttempts = pgTable("delivery_attempts", {
+  id: serial("id").primaryKey(),
+  notificationId: varchar("notification_id").notNull(),
+  channel: varchar("channel").notNull(), // 'in_app' | 'email' | 'push' | 'webhook'
+  status: varchar("status").notNull().default('queued'), // 'queued' | 'sent' | 'failed'
+  attempts: integer("attempts").notNull().default(1),
+  providerResponse: text("provider_response"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertDeliveryAttemptSchema = createInsertSchema(deliveryAttempts).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertDeliveryAttempt = z.infer<typeof insertDeliveryAttemptSchema>;
+export type DeliveryAttempt = typeof deliveryAttempts.$inferSelect;

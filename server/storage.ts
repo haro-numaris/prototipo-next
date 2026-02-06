@@ -1,4 +1,4 @@
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, gte, isNull, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pkg from "pg";
 const { Pool } = pkg;
@@ -22,6 +22,18 @@ import type {
   InsertDevice,
   Zone,
   InsertZone,
+  WebhookEndpoint,
+  InsertWebhookEndpoint,
+  NotificationTemplate,
+  InsertNotificationTemplate,
+  EventRule,
+  InsertEventRule,
+  Notification,
+  InsertNotification,
+  NotificationState,
+  InsertNotificationState,
+  DeliveryAttempt,
+  InsertDeliveryAttempt,
 } from "@shared/schema";
 
 const pool = new Pool({
@@ -94,6 +106,49 @@ export interface IStorage {
   createZones(zones: InsertZone[]): Promise<Zone[]>;
   updateZone(id: string, updates: Partial<InsertZone>): Promise<Zone | undefined>;
   deleteZone(id: string): Promise<boolean>;
+
+  // Webhook Endpoints
+  getWebhookEndpoint(id: string): Promise<WebhookEndpoint | undefined>;
+  listWebhookEndpoints(): Promise<WebhookEndpoint[]>;
+  createWebhookEndpoint(endpoint: InsertWebhookEndpoint): Promise<WebhookEndpoint>;
+  updateWebhookEndpoint(id: string, updates: Partial<InsertWebhookEndpoint>): Promise<WebhookEndpoint | undefined>;
+  deleteWebhookEndpoint(id: string): Promise<boolean>;
+
+  // Notification Templates
+  getNotificationTemplate(id: string): Promise<NotificationTemplate | undefined>;
+  listNotificationTemplates(): Promise<NotificationTemplate[]>;
+  createNotificationTemplate(template: InsertNotificationTemplate): Promise<NotificationTemplate>;
+  updateNotificationTemplate(id: string, updates: Partial<InsertNotificationTemplate>): Promise<NotificationTemplate | undefined>;
+  deleteNotificationTemplate(id: string): Promise<boolean>;
+
+  // Event Rules
+  getEventRule(id: string): Promise<EventRule | undefined>;
+  listEventRules(): Promise<EventRule[]>;
+  createEventRule(rule: InsertEventRule): Promise<EventRule>;
+  updateEventRule(id: string, updates: Partial<InsertEventRule>): Promise<EventRule | undefined>;
+  deleteEventRule(id: string): Promise<boolean>;
+
+  // Notifications
+  getNotification(id: string): Promise<Notification | undefined>;
+  listNotifications(): Promise<Notification[]>;
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  getNotificationByFingerprint(fingerprint: string): Promise<Notification | undefined>;
+  updateNotificationDedup(id: string): Promise<Notification | undefined>;
+
+  // Notification State
+  getNotificationStates(userId: string, filters?: { unreadOnly?: boolean; archivedOnly?: boolean }): Promise<(NotificationState & { notification: Notification })[]>;
+  getNotificationState(notificationId: string, userId: string): Promise<NotificationState | undefined>;
+  createNotificationState(state: InsertNotificationState): Promise<NotificationState>;
+  markRead(notificationId: string, userId: string): Promise<NotificationState | undefined>;
+  markUnread(notificationId: string, userId: string): Promise<NotificationState | undefined>;
+  markArchived(notificationId: string, userId: string): Promise<NotificationState | undefined>;
+  markUnarchived(notificationId: string, userId: string): Promise<NotificationState | undefined>;
+  markAllRead(userId: string): Promise<void>;
+  getUnreadCount(userId: string): Promise<number>;
+
+  // Delivery Attempts
+  createDeliveryAttempt(attempt: InsertDeliveryAttempt): Promise<DeliveryAttempt>;
+  getDeliveryAttempts(notificationId: string): Promise<DeliveryAttempt[]>;
 
   // Prototype Reset
   resetPrototypeData(): Promise<void>;
@@ -398,8 +453,224 @@ export class DBStorage implements IStorage {
     return result.length > 0;
   }
 
+  // Webhook Endpoints
+  async getWebhookEndpoint(id: string): Promise<WebhookEndpoint | undefined> {
+    const result = await db.select().from(schema.webhookEndpoints).where(eq(schema.webhookEndpoints.id, id)).limit(1);
+    return result[0];
+  }
+
+  async listWebhookEndpoints(): Promise<WebhookEndpoint[]> {
+    return await db.select().from(schema.webhookEndpoints).orderBy(schema.webhookEndpoints.name);
+  }
+
+  async createWebhookEndpoint(endpoint: InsertWebhookEndpoint): Promise<WebhookEndpoint> {
+    const result = await db.insert(schema.webhookEndpoints).values(endpoint).returning();
+    return result[0];
+  }
+
+  async updateWebhookEndpoint(id: string, updates: Partial<InsertWebhookEndpoint>): Promise<WebhookEndpoint | undefined> {
+    const result = await db.update(schema.webhookEndpoints).set(updates).where(eq(schema.webhookEndpoints.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteWebhookEndpoint(id: string): Promise<boolean> {
+    const result = await db.delete(schema.webhookEndpoints).where(eq(schema.webhookEndpoints.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Notification Templates
+  async getNotificationTemplate(id: string): Promise<NotificationTemplate | undefined> {
+    const result = await db.select().from(schema.notificationTemplates).where(eq(schema.notificationTemplates.id, id)).limit(1);
+    return result[0];
+  }
+
+  async listNotificationTemplates(): Promise<NotificationTemplate[]> {
+    return await db.select().from(schema.notificationTemplates).orderBy(schema.notificationTemplates.name);
+  }
+
+  async createNotificationTemplate(template: InsertNotificationTemplate): Promise<NotificationTemplate> {
+    const result = await db.insert(schema.notificationTemplates).values(template).returning();
+    return result[0];
+  }
+
+  async updateNotificationTemplate(id: string, updates: Partial<InsertNotificationTemplate>): Promise<NotificationTemplate | undefined> {
+    const result = await db.update(schema.notificationTemplates).set(updates).where(eq(schema.notificationTemplates.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteNotificationTemplate(id: string): Promise<boolean> {
+    const result = await db.delete(schema.notificationTemplates).where(eq(schema.notificationTemplates.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Event Rules
+  async getEventRule(id: string): Promise<EventRule | undefined> {
+    const result = await db.select().from(schema.eventRules).where(eq(schema.eventRules.id, id)).limit(1);
+    return result[0];
+  }
+
+  async listEventRules(): Promise<EventRule[]> {
+    return await db.select().from(schema.eventRules).orderBy(desc(schema.eventRules.createdAt));
+  }
+
+  async createEventRule(rule: InsertEventRule): Promise<EventRule> {
+    const result = await db.insert(schema.eventRules).values(rule).returning();
+    return result[0];
+  }
+
+  async updateEventRule(id: string, updates: Partial<InsertEventRule>): Promise<EventRule | undefined> {
+    const result = await db.update(schema.eventRules).set({ ...updates, updatedAt: new Date() }).where(eq(schema.eventRules.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteEventRule(id: string): Promise<boolean> {
+    const result = await db.delete(schema.eventRules).where(eq(schema.eventRules.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Notifications
+  async getNotification(id: string): Promise<Notification | undefined> {
+    const result = await db.select().from(schema.notifications).where(eq(schema.notifications.id, id)).limit(1);
+    return result[0];
+  }
+
+  async listNotifications(): Promise<Notification[]> {
+    return await db.select().from(schema.notifications).orderBy(desc(schema.notifications.lastSeenAt));
+  }
+
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const result = await db.insert(schema.notifications).values(notification).returning();
+    return result[0];
+  }
+
+  async getNotificationByFingerprint(fingerprint: string): Promise<Notification | undefined> {
+    const result = await db.select().from(schema.notifications).where(eq(schema.notifications.fingerprint, fingerprint)).limit(1);
+    return result[0];
+  }
+
+  async updateNotificationDedup(id: string): Promise<Notification | undefined> {
+    const result = await db.update(schema.notifications)
+      .set({ count: sql`${schema.notifications.count} + 1`, lastSeenAt: new Date() })
+      .where(eq(schema.notifications.id, id))
+      .returning();
+    return result[0];
+  }
+
+  // Notification State
+  async getNotificationStates(userId: string, filters?: { unreadOnly?: boolean; archivedOnly?: boolean }): Promise<(NotificationState & { notification: Notification })[]> {
+    const conditions = [eq(schema.notificationState.userId, userId)];
+    if (filters?.unreadOnly) conditions.push(isNull(schema.notificationState.readAt));
+    if (filters?.archivedOnly) {
+      // show archived
+    } else {
+      conditions.push(isNull(schema.notificationState.archivedAt));
+    }
+
+    const results = await db.select({
+      id: schema.notificationState.id,
+      notificationId: schema.notificationState.notificationId,
+      userId: schema.notificationState.userId,
+      readAt: schema.notificationState.readAt,
+      archivedAt: schema.notificationState.archivedAt,
+      notification: schema.notifications,
+    })
+    .from(schema.notificationState)
+    .innerJoin(schema.notifications, eq(schema.notificationState.notificationId, schema.notifications.id))
+    .where(and(...conditions))
+    .orderBy(desc(schema.notifications.lastSeenAt));
+
+    return results.map(r => ({
+      id: r.id,
+      notificationId: r.notificationId,
+      userId: r.userId,
+      readAt: r.readAt,
+      archivedAt: r.archivedAt,
+      notification: r.notification,
+    }));
+  }
+
+  async getNotificationState(notificationId: string, userId: string): Promise<NotificationState | undefined> {
+    const result = await db.select().from(schema.notificationState)
+      .where(and(eq(schema.notificationState.notificationId, notificationId), eq(schema.notificationState.userId, userId)))
+      .limit(1);
+    return result[0];
+  }
+
+  async createNotificationState(state: InsertNotificationState): Promise<NotificationState> {
+    const result = await db.insert(schema.notificationState).values(state).returning();
+    return result[0];
+  }
+
+  async markRead(notificationId: string, userId: string): Promise<NotificationState | undefined> {
+    const result = await db.update(schema.notificationState)
+      .set({ readAt: new Date() })
+      .where(and(eq(schema.notificationState.notificationId, notificationId), eq(schema.notificationState.userId, userId)))
+      .returning();
+    return result[0];
+  }
+
+  async markUnread(notificationId: string, userId: string): Promise<NotificationState | undefined> {
+    const result = await db.update(schema.notificationState)
+      .set({ readAt: null })
+      .where(and(eq(schema.notificationState.notificationId, notificationId), eq(schema.notificationState.userId, userId)))
+      .returning();
+    return result[0];
+  }
+
+  async markArchived(notificationId: string, userId: string): Promise<NotificationState | undefined> {
+    const result = await db.update(schema.notificationState)
+      .set({ archivedAt: new Date() })
+      .where(and(eq(schema.notificationState.notificationId, notificationId), eq(schema.notificationState.userId, userId)))
+      .returning();
+    return result[0];
+  }
+
+  async markUnarchived(notificationId: string, userId: string): Promise<NotificationState | undefined> {
+    const result = await db.update(schema.notificationState)
+      .set({ archivedAt: null })
+      .where(and(eq(schema.notificationState.notificationId, notificationId), eq(schema.notificationState.userId, userId)))
+      .returning();
+    return result[0];
+  }
+
+  async markAllRead(userId: string): Promise<void> {
+    await db.update(schema.notificationState)
+      .set({ readAt: new Date() })
+      .where(and(eq(schema.notificationState.userId, userId), isNull(schema.notificationState.readAt)));
+  }
+
+  async getUnreadCount(userId: string): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)::int` })
+      .from(schema.notificationState)
+      .innerJoin(schema.notifications, eq(schema.notificationState.notificationId, schema.notifications.id))
+      .where(and(
+        eq(schema.notificationState.userId, userId),
+        isNull(schema.notificationState.readAt),
+        isNull(schema.notificationState.archivedAt)
+      ));
+    return result[0]?.count ?? 0;
+  }
+
+  // Delivery Attempts
+  async createDeliveryAttempt(attempt: InsertDeliveryAttempt): Promise<DeliveryAttempt> {
+    const result = await db.insert(schema.deliveryAttempts).values(attempt).returning();
+    return result[0];
+  }
+
+  async getDeliveryAttempts(notificationId: string): Promise<DeliveryAttempt[]> {
+    return await db.select().from(schema.deliveryAttempts)
+      .where(eq(schema.deliveryAttempts.notificationId, notificationId))
+      .orderBy(desc(schema.deliveryAttempts.createdAt));
+  }
+
   // Prototype Reset
   async resetPrototypeData(): Promise<void> {
+    await db.delete(schema.deliveryAttempts);
+    await db.delete(schema.notificationState);
+    await db.delete(schema.notifications);
+    await db.delete(schema.eventRules);
+    await db.delete(schema.notificationTemplates);
+    await db.delete(schema.webhookEndpoints);
     await db.delete(schema.zones);
     await db.delete(schema.devices);
     await db.delete(schema.units);
