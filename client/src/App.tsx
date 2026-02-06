@@ -38,6 +38,10 @@ import SupportSessionNew from '@/pages/config/SupportSessionNew';
 import SupportSessionDetail from '@/pages/config/SupportSessionDetail';
 import ReportsList from '@/pages/reports/ReportsList';
 import OrganizationSettings from '@/pages/config/OrganizationSettings';
+import NotificationTemplatesPage from '@/pages/config/NotificationTemplatesPage';
+import EventRulesPage from '@/pages/config/EventRulesPage';
+import NotificationsList from '@/pages/notifications/NotificationsList';
+import NotificationDetail from '@/pages/notifications/NotificationDetail';
 import NotFound from "@/pages/not-found";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "./lib/authContext";
@@ -105,6 +109,8 @@ function App() {
             {/* Main Layout for Top Nav modules like Reports */}
             <Route element={<MainLayout />}>
               <Route path="/reportes" element={<ReportsList />} />
+              <Route path="/notificaciones" element={<NotificationsList />} />
+              <Route path="/notificaciones/:id" element={<NotificationDetail />} />
             </Route>
             
             {/* Header Only Layout for Full Screen Forms */}
@@ -136,6 +142,10 @@ function App() {
                
                {/* Organization Settings */}
                <Route path="organizacion" element={<OrganizationSettings />} />
+               
+               {/* Notification Templates & Event Rules */}
+               <Route path="plantillas-notificacion" element={<NotificationTemplatesPage />} />
+               <Route path="reglas-evento" element={<EventRulesPage />} />
             </Route>
 
             {/* Content Module Layout */}

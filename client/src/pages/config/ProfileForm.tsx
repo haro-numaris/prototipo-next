@@ -38,8 +38,8 @@ const GROUPS = [
     key: 'admin',
     title: 'Administración y Reportes',
     icon: <BarChartOutlined style={{ color: '#52c41a' }} />,
-    modules: ['users', 'reports_templates'],
-    description: 'Gestión de usuarios, auditoría y análisis de datos.'
+    modules: ['users', 'reports_templates', 'notifications'],
+    description: 'Gestión de usuarios, auditoría, notificaciones y análisis de datos.'
   }
 ];
 

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Layout, Menu, Avatar, Button, Dropdown, theme, Badge, Modal, Space, Tag, Typography } from 'antd';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Layout, Menu, Avatar, Button, Dropdown, theme, Badge, Modal, Space, Tag, Typography, Popover, List, Empty } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { 
   UserOutlined, 
@@ -10,10 +10,13 @@ import {
   ClockCircleOutlined,
   EyeOutlined,
   StopOutlined,
-  PlusOutlined
+  PlusOutlined,
+  CheckOutlined
 } from '@ant-design/icons';
 import logoImage from '@assets/image_1767136106168.png';
 import { useSupportSessionsStore } from '../../lib/supportSessionsStore';
+import { useNotificationsStore } from '../../lib/notificationsStore';
+import { useAuth } from '../../lib/authContext';
 
 const { Header } = Layout;
 const { Text } = Typography;
@@ -21,6 +24,27 @@ const { Text } = Typography;
 interface TopNavigationProps {
   bannerHeight?: number;
 }
+
+const SEVERITY_COLORS: Record<string, string> = {
+  'Alta': '#ff4d4f',
+  'Media': '#faad14',
+  'Baja': '#1890ff',
+  'Informativo': '#52c41a',
+};
+
+const formatRelativeTime = (dateStr: string): string => {
+  const now = new Date();
+  const date = new Date(dateStr);
+  const diffMs = now.getTime() - date.getTime();
+  const diffMin = Math.floor(diffMs / 60000);
+  if (diffMin < 1) return 'ahora';
+  if (diffMin < 60) return `hace ${diffMin} min`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `hace ${diffHr} hr`;
+  const diffDays = Math.floor(diffHr / 24);
+  if (diffDays < 7) return `hace ${diffDays} día${diffDays > 1 ? 's' : ''}`;
+  return date.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+};
 
 const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
   const navigate = useNavigate();
@@ -31,9 +55,42 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
   
   const [isSupportModalOpen, setIsSupportModalOpen] = useState(false);
   const sessions = useSupportSessionsStore((state) => state.sessions);
-  // Find the most relevant active ticket (open or waiting)
   const activeSession = sessions.find(s => s.status === 'open' || s.status === 'waiting');
   const { updateSession, addLog } = useSupportSessionsStore();
+
+  const { currentUser } = useAuth();
+  const { notifications, unreadCount, fetchNotifications, fetchUnreadCount, markRead, markAllRead } = useNotificationsStore();
+  const [notifPopoverOpen, setNotifPopoverOpen] = useState(false);
+
+  useEffect(() => {
+    if (currentUser?.id) {
+      fetchNotifications(currentUser.id);
+      fetchUnreadCount(currentUser.id);
+    }
+  }, [currentUser?.id]);
+
+  useEffect(() => {
+    if (!currentUser?.id) return;
+    const interval = setInterval(() => {
+      fetchUnreadCount(currentUser.id);
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [currentUser?.id]);
+
+  const handleMarkAllRead = useCallback(async () => {
+    if (!currentUser?.id) return;
+    await markAllRead(currentUser.id);
+    await fetchUnreadCount(currentUser.id);
+  }, [currentUser?.id, markAllRead, fetchUnreadCount]);
+
+  const handleNotificationClick = useCallback(async (item: any) => {
+    if (!item.readAt && currentUser?.id) {
+      await markRead(item.notificationId, currentUser.id);
+      await fetchUnreadCount(currentUser.id);
+    }
+    setNotifPopoverOpen(false);
+    navigate(`/notificaciones/${item.notification.id}`);
+  }, [currentUser?.id, markRead, fetchUnreadCount, navigate]);
 
   // Top Menu Items (Text only, no icons as per image)
   const allTopMenuItems = [
@@ -137,7 +194,92 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
             onClick={() => navigate('/usuarios')}
             data-testid="button-settings"
           />
-          <Button type="text" icon={<BellOutlined style={{ fontSize: 18, color: '#595959' }} />} />
+          <Popover
+            open={notifPopoverOpen}
+            onOpenChange={setNotifPopoverOpen}
+            trigger="click"
+            placement="bottomRight"
+            content={
+              <div style={{ width: 360 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0 12px' }}>
+                  <Text strong style={{ fontSize: 16 }}>Notificaciones</Text>
+                  <Button
+                    type="link"
+                    size="small"
+                    icon={<CheckOutlined />}
+                    onClick={handleMarkAllRead}
+                    data-testid="button-mark-all-read"
+                  >
+                    Marcar todo leído
+                  </Button>
+                </div>
+                {notifications.length === 0 ? (
+                  <Empty description="Sin notificaciones" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                ) : (
+                  <List
+                    dataSource={notifications.slice(0, 5)}
+                    renderItem={(item) => (
+                      <List.Item
+                        style={{ cursor: 'pointer', padding: '8px 4px' }}
+                        onClick={() => handleNotificationClick(item)}
+                        data-testid={`notification-item-${item.notification.id}`}
+                      >
+                        <div style={{ display: 'flex', gap: 10, width: '100%', alignItems: 'flex-start' }}>
+                          <div
+                            style={{
+                              width: 8,
+                              height: 8,
+                              borderRadius: '50%',
+                              backgroundColor: SEVERITY_COLORS[item.notification.severity] || '#d9d9d9',
+                              marginTop: 6,
+                              flexShrink: 0,
+                            }}
+                          />
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <Text
+                              strong={!item.readAt}
+                              style={{ display: 'block', fontSize: 13 }}
+                              ellipsis
+                            >
+                              {item.notification.title}
+                            </Text>
+                            <Text type="secondary" style={{ display: 'block', fontSize: 12 }}>
+                              {item.notification.body && item.notification.body.length > 60
+                                ? `${item.notification.body.substring(0, 60)}...`
+                                : item.notification.body}
+                            </Text>
+                            <Text type="secondary" style={{ fontSize: 11 }}>
+                              {formatRelativeTime(item.notification.createdAt)}
+                            </Text>
+                          </div>
+                        </div>
+                      </List.Item>
+                    )}
+                  />
+                )}
+                <div style={{ textAlign: 'center', borderTop: '1px solid #f0f0f0', paddingTop: 8, marginTop: 4 }}>
+                  <Button
+                    type="link"
+                    onClick={() => {
+                      setNotifPopoverOpen(false);
+                      navigate('/notificaciones');
+                    }}
+                    data-testid="link-view-all-notifications"
+                  >
+                    Ver todas las notificaciones
+                  </Button>
+                </div>
+              </div>
+            }
+          >
+            <Badge count={unreadCount} size="small" offset={[-4, 4]} showZero={false}>
+              <Button
+                type="text"
+                icon={<BellOutlined style={{ fontSize: 18, color: '#595959' }} />}
+                data-testid="button-notifications"
+              />
+            </Badge>
+          </Popover>
           <div style={{ marginLeft: 8 }}>
             <Avatar 
               icon={<UserOutlined />} 

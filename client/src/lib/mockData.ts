@@ -341,6 +341,14 @@ export const MODULES_V2 = [
       { label: 'Ver Etiquetas', value: 'view_tags' },
     ]
   },
+  {
+    key: 'notifications',
+    label: 'Notificaciones',
+    actions: [
+      { label: 'Leer', value: 'read' },
+      { label: 'Administrar plantillas de notificación', value: 'manage_templates' },
+    ]
+  },
 ];
 
 export const GOVERNANCE_MODULES = [

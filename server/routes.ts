@@ -10,6 +10,12 @@ import {
   insertTicketMessageSchema,
   insertUnitSchema,
   insertDeviceSchema,
+  insertWebhookEndpointSchema,
+  insertNotificationTemplateSchema,
+  insertEventRuleSchema,
+  insertNotificationSchema,
+  insertNotificationStateSchema,
+  insertDeliveryAttemptSchema,
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -842,6 +848,308 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Zone not found" });
       }
       res.json({ message: "Zone deleted successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // ============ WEBHOOK ENDPOINTS ============
+
+  app.get("/api/webhook-endpoints", requireAuth, async (req, res) => {
+    try {
+      const endpoints = await storage.listWebhookEndpoints();
+      res.json(endpoints);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/webhook-endpoints/:id", requireAuth, async (req, res) => {
+    try {
+      const endpoint = await storage.getWebhookEndpoint(req.params.id);
+      if (!endpoint) return res.status(404).json({ message: "Webhook endpoint not found" });
+      res.json(endpoint);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/webhook-endpoints", requireAuth, async (req, res) => {
+    try {
+      const data = insertWebhookEndpointSchema.parse(req.body);
+      const endpoint = await storage.createWebhookEndpoint(data);
+      res.json(endpoint);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/webhook-endpoints/:id", requireAuth, async (req, res) => {
+    try {
+      const endpoint = await storage.updateWebhookEndpoint(req.params.id, req.body);
+      if (!endpoint) return res.status(404).json({ message: "Webhook endpoint not found" });
+      res.json(endpoint);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/webhook-endpoints/:id", requireAuth, async (req, res) => {
+    try {
+      const success = await storage.deleteWebhookEndpoint(req.params.id);
+      if (!success) return res.status(404).json({ message: "Webhook endpoint not found" });
+      res.json({ message: "Webhook endpoint deleted" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // ============ NOTIFICATION TEMPLATES ============
+
+  app.get("/api/notification-templates", requireAuth, async (req, res) => {
+    try {
+      const templates = await storage.listNotificationTemplates();
+      res.json(templates);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/notification-templates/:id", requireAuth, async (req, res) => {
+    try {
+      const template = await storage.getNotificationTemplate(req.params.id);
+      if (!template) return res.status(404).json({ message: "Template not found" });
+      res.json(template);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/notification-templates", requireAuth, async (req, res) => {
+    try {
+      const data = insertNotificationTemplateSchema.parse(req.body);
+      const template = await storage.createNotificationTemplate(data);
+      res.json(template);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/notification-templates/:id", requireAuth, async (req, res) => {
+    try {
+      const template = await storage.updateNotificationTemplate(req.params.id, req.body);
+      if (!template) return res.status(404).json({ message: "Template not found" });
+      res.json(template);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/notification-templates/:id", requireAuth, async (req, res) => {
+    try {
+      const success = await storage.deleteNotificationTemplate(req.params.id);
+      if (!success) return res.status(404).json({ message: "Template not found" });
+      res.json({ message: "Template deleted" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // ============ EVENT RULES ============
+
+  app.get("/api/event-rules", requireAuth, async (req, res) => {
+    try {
+      const rules = await storage.listEventRules();
+      res.json(rules);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/event-rules/:id", requireAuth, async (req, res) => {
+    try {
+      const rule = await storage.getEventRule(req.params.id);
+      if (!rule) return res.status(404).json({ message: "Event rule not found" });
+      res.json(rule);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/event-rules", requireAuth, async (req, res) => {
+    try {
+      const data = insertEventRuleSchema.parse(req.body);
+      const rule = await storage.createEventRule(data);
+      res.json(rule);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/event-rules/:id", requireAuth, async (req, res) => {
+    try {
+      const rule = await storage.updateEventRule(req.params.id, req.body);
+      if (!rule) return res.status(404).json({ message: "Event rule not found" });
+      res.json(rule);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/event-rules/:id", requireAuth, async (req, res) => {
+    try {
+      const success = await storage.deleteEventRule(req.params.id);
+      if (!success) return res.status(404).json({ message: "Event rule not found" });
+      res.json({ message: "Event rule deleted" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Simulate fire event rule
+  app.post("/api/event-rules/:id/fire", requireAuth, async (req, res) => {
+    try {
+      const rule = await storage.getEventRule(req.params.id);
+      if (!rule) return res.status(404).json({ message: "Event rule not found" });
+
+      const fingerprint = `rule:${rule.id}:${Date.now()}`;
+      const notification = await storage.createNotification({
+        type: "operativa",
+        subtype: rule.module === "unidades" ? "telemetria" : rule.module === "zonas" ? "zona" : "sistema",
+        severity: rule.severity,
+        title: `[Simulado] ${rule.name}`,
+        body: rule.description || `Regla de evento disparada: ${rule.name}`,
+        metadata: { ruleId: rule.id, simulated: true },
+        context: rule.conditionConfig as Record<string, unknown> || {},
+        fingerprint,
+      });
+
+      const users = await storage.listUsers();
+      for (const user of users) {
+        await storage.createNotificationState({
+          notificationId: notification.id,
+          userId: user.id,
+        });
+      }
+
+      const actions = rule.notificationActions as any;
+      const channels: string[] = [];
+      if (actions?.in_app) channels.push("in_app");
+      if (actions?.email) channels.push("email");
+      if (actions?.push) channels.push("push");
+      if (actions?.webhook) channels.push("webhook");
+      if (channels.length === 0) channels.push("in_app");
+
+      for (const channel of channels) {
+        await storage.createDeliveryAttempt({
+          notificationId: notification.id,
+          channel,
+          status: "delivered",
+          providerResponse: `Simulated delivery via ${channel}`,
+        });
+      }
+
+      res.json({ notification, channels });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // ============ NOTIFICATIONS ============
+
+  app.get("/api/notifications", requireAuth, async (req, res) => {
+    try {
+      const notifications = await storage.listNotifications();
+      res.json(notifications);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/notifications/:id", requireAuth, async (req, res) => {
+    try {
+      const notification = await storage.getNotification(req.params.id);
+      if (!notification) return res.status(404).json({ message: "Notification not found" });
+      const deliveryAttempts = await storage.getDeliveryAttempts(notification.id);
+      res.json({ ...notification, deliveryAttempts });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // ============ NOTIFICATION STATE (per-user) ============
+
+  app.get("/api/notifications/user/:userId", requireAuth, async (req, res) => {
+    try {
+      const { unreadOnly, archivedOnly } = req.query;
+      const states = await storage.getNotificationStates(req.params.userId, {
+        unreadOnly: unreadOnly === "true",
+        archivedOnly: archivedOnly === "true",
+      });
+      res.json(states);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/notifications/user/:userId/unread-count", requireAuth, async (req, res) => {
+    try {
+      const count = await storage.getUnreadCount(req.params.userId);
+      res.json({ count });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/notifications/:id/read", requireAuth, async (req, res) => {
+    try {
+      const { userId } = req.body;
+      const state = await storage.markRead(req.params.id, userId);
+      if (!state) return res.status(404).json({ message: "Notification state not found" });
+      res.json(state);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/notifications/:id/unread", requireAuth, async (req, res) => {
+    try {
+      const { userId } = req.body;
+      const state = await storage.markUnread(req.params.id, userId);
+      if (!state) return res.status(404).json({ message: "Notification state not found" });
+      res.json(state);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/notifications/:id/archive", requireAuth, async (req, res) => {
+    try {
+      const { userId } = req.body;
+      const state = await storage.markArchived(req.params.id, userId);
+      if (!state) return res.status(404).json({ message: "Notification state not found" });
+      res.json(state);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/notifications/:id/unarchive", requireAuth, async (req, res) => {
+    try {
+      const { userId } = req.body;
+      const state = await storage.markUnarchived(req.params.id, userId);
+      if (!state) return res.status(404).json({ message: "Notification state not found" });
+      res.json(state);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/notifications/mark-all-read", requireAuth, async (req, res) => {
+    try {
+      const { userId } = req.body;
+      await storage.markAllRead(userId);
+      res.json({ message: "All notifications marked as read" });
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }
