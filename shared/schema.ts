@@ -251,7 +251,7 @@ export const insertWebhookEndpointSchema = createInsertSchema(webhookEndpoints).
 export type InsertWebhookEndpoint = z.infer<typeof insertWebhookEndpointSchema>;
 export type WebhookEndpoint = typeof webhookEndpoints.$inferSelect;
 
-// Notification Templates
+// Notification Templates (V1 "todo incluido" for email)
 export const notificationTemplates = pgTable("notification_templates", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   channel: varchar("channel").notNull(), // 'in_app' | 'email' | 'push' | 'webhook'
@@ -260,6 +260,10 @@ export const notificationTemplates = pgTable("notification_templates", {
   subject: text("subject"), // email only
   body: text("body").notNull(),
   payloadTemplate: text("payload_template"), // webhook only, JSON string
+  fromName: text("from_name"), // email sender display name
+  fromEmail: text("from_email"), // email sender address
+  subjectTemplate: text("subject_template"), // email subject with {{variables}}
+  bodyTemplate: text("body_template"), // email body with {{variables}}
   createdAt: timestamp("created_at").defaultNow(),
 });
 

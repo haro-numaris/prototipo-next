@@ -33,6 +33,10 @@ interface NotificationTemplate {
   subject: string | null;
   body: string;
   payloadTemplate: string | null;
+  fromName: string | null;
+  fromEmail: string | null;
+  subjectTemplate: string | null;
+  bodyTemplate: string | null;
   createdAt: string;
 }
 

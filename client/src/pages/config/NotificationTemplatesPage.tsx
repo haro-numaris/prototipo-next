@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Typography, Table, Tag, Button, Space, Modal, Form, Input, Select, Empty, Popconfirm, message } from 'antd';
+import React, { useEffect, useState, useRef } from 'react';
+import { Typography, Table, Tag, Button, Space, Modal, Form, Input, Select, Empty, Popconfirm, message, Divider } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, MailOutlined, BellOutlined, GlobalOutlined, SendOutlined } from '@ant-design/icons';
 import { useNotificationsStore } from '../../lib/notificationsStore';
 
@@ -13,11 +13,18 @@ const channelConfig: Record<string, { icon: React.ReactNode; label: string; colo
   webhook: { icon: <GlobalOutlined />, label: 'Webhook', color: 'purple' },
 };
 
+const templateVariables = [
+  '{{unidad.nombre}}', '{{unidad.placa}}', '{{dispositivo.nombre}}', '{{dispositivo.serial}}',
+  '{{zona.nombre}}', '{{regla.nombre}}', '{{severidad}}', '{{fecha}}', '{{hora}}',
+];
+
 const NotificationTemplatesPage: React.FC = () => {
   const { templates, fetchTemplates, createTemplate, updateTemplate, deleteTemplate } = useNotificationsStore();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState<any>(null);
   const [form] = Form.useForm();
+  const bodyRef = useRef<any>(null);
+  const subjectRef = useRef<any>(null);
 
   useEffect(() => {
     fetchTemplates();
@@ -40,6 +47,10 @@ const NotificationTemplatesPage: React.FC = () => {
       subject: record.subject,
       body: record.body,
       payloadTemplate: record.payloadTemplate,
+      fromName: record.fromName,
+      fromEmail: record.fromEmail,
+      subjectTemplate: record.subjectTemplate,
+      bodyTemplate: record.bodyTemplate,
     });
     setModalOpen(true);
   };
@@ -68,6 +79,11 @@ const NotificationTemplatesPage: React.FC = () => {
     }
   };
 
+  const insertVariableToField = (fieldName: string, variable: string) => {
+    const current = form.getFieldValue(fieldName) || '';
+    form.setFieldsValue({ [fieldName]: current + variable });
+  };
+
   const columns = [
     {
       title: 'Nombre',
@@ -93,16 +109,22 @@ const NotificationTemplatesPage: React.FC = () => {
       key: 'appliesTo',
     },
     {
-      title: 'Asunto',
-      dataIndex: 'subject',
-      key: 'subject',
-      render: (subject: string | null) => subject || '-',
+      title: 'Remitente',
+      key: 'sender',
+      render: (_: any, record: any) => {
+        if (record.channel !== 'email') return <Text type="secondary">—</Text>;
+        return record.fromName ? (
+          <Text style={{ fontSize: 12 }}>{record.fromName} &lt;{record.fromEmail || '—'}&gt;</Text>
+        ) : (
+          <Text type="secondary" style={{ fontSize: 12 }}>Sin configurar</Text>
+        );
+      },
     },
     {
       title: 'Fecha',
       dataIndex: 'createdAt',
       key: 'createdAt',
-      render: (date: string) => date ? new Date(date).toLocaleDateString() : '-',
+      render: (date: string) => date ? new Date(date).toLocaleDateString('es-MX') : '-',
     },
     {
       title: 'Acciones',
@@ -132,6 +154,26 @@ const NotificationTemplatesPage: React.FC = () => {
       ),
     },
   ];
+
+  const VariableButtons: React.FC<{ targetField: string }> = ({ targetField }) => (
+    <div style={{ marginBottom: 4 }}>
+      <Space size={4} wrap>
+        <Text type="secondary" style={{ fontSize: 11 }}>Variables:</Text>
+        {templateVariables.map((v) => (
+          <Button
+            key={v}
+            size="small"
+            type="dashed"
+            onClick={() => insertVariableToField(targetField, v)}
+            data-testid={`button-var-${targetField}-${v}`}
+            style={{ fontSize: 10, padding: '0 4px', height: 20 }}
+          >
+            {v}
+          </Button>
+        ))}
+      </Space>
+    </div>
+  );
 
   return (
     <div style={{ padding: 24, overflow: 'auto', height: '100%' }}>
@@ -169,6 +211,8 @@ const NotificationTemplatesPage: React.FC = () => {
         }}
         okText={editingTemplate ? 'Guardar' : 'Crear'}
         cancelText="Cancelar"
+        width={640}
+        destroyOnClose
         data-testid="modal-template-form"
       >
         <Form form={form} layout="vertical">
@@ -180,38 +224,70 @@ const NotificationTemplatesPage: React.FC = () => {
             <Input data-testid="input-template-name" />
           </Form.Item>
 
-          <Form.Item
-            name="channel"
-            label="Canal"
-            rules={[{ required: true, message: 'El canal es requerido' }]}
-          >
-            <Select data-testid="select-template-channel">
-              <Select.Option value="in_app">En app</Select.Option>
-              <Select.Option value="email">Correo</Select.Option>
-              <Select.Option value="push">Push</Select.Option>
-              <Select.Option value="webhook">Webhook</Select.Option>
-            </Select>
-          </Form.Item>
+          <div style={{ display: 'flex', gap: 16 }}>
+            <Form.Item
+              name="channel"
+              label="Canal"
+              rules={[{ required: true, message: 'El canal es requerido' }]}
+              style={{ flex: 1 }}
+            >
+              <Select data-testid="select-template-channel">
+                <Select.Option value="in_app">En app</Select.Option>
+                <Select.Option value="email">Correo</Select.Option>
+                <Select.Option value="push">Push</Select.Option>
+                <Select.Option value="webhook">Webhook</Select.Option>
+              </Select>
+            </Form.Item>
 
-          <Form.Item
-            name="appliesTo"
-            label="Aplica a"
-            rules={[{ required: true, message: 'Este campo es requerido' }]}
-          >
-            <Select data-testid="select-template-applies-to">
-              <Select.Option value="telemetria">Telemetría</Select.Option>
-              <Select.Option value="zona">Zona</Select.Option>
-              <Select.Option value="plantilla">Plantilla</Select.Option>
-              <Select.Option value="sistema">Sistema</Select.Option>
-            </Select>
-          </Form.Item>
+            <Form.Item
+              name="appliesTo"
+              label="Aplica a"
+              rules={[{ required: true, message: 'Este campo es requerido' }]}
+              style={{ flex: 1 }}
+            >
+              <Select data-testid="select-template-applies-to">
+                <Select.Option value="telemetria">Telemetría</Select.Option>
+                <Select.Option value="zona">Zona</Select.Option>
+                <Select.Option value="plantilla">Plantilla</Select.Option>
+                <Select.Option value="sistema">Sistema</Select.Option>
+              </Select>
+            </Form.Item>
+          </div>
+
+          {channelValue === 'email' && (
+            <>
+              <Divider orientation={"left" as any} plain style={{ margin: '8px 0 16px' }}>
+                <Text strong style={{ fontSize: 13 }}>Configuración de correo</Text>
+              </Divider>
+
+              <div style={{ display: 'flex', gap: 16 }}>
+                <Form.Item name="fromName" label="Nombre del remitente" style={{ flex: 1 }}>
+                  <Input placeholder="Numaris/NEXT Alertas" data-testid="input-from-name" />
+                </Form.Item>
+                <Form.Item name="fromEmail" label="Email del remitente" style={{ flex: 1 }}>
+                  <Input placeholder="alertas@numaris.io" data-testid="input-from-email" />
+                </Form.Item>
+              </div>
+
+              <VariableButtons targetField="subjectTemplate" />
+              <Form.Item name="subjectTemplate" label="Asunto del correo">
+                <Input placeholder="Alerta: {{regla.nombre}} - {{severidad}}" data-testid="input-subject-template" />
+              </Form.Item>
+
+              <VariableButtons targetField="bodyTemplate" />
+              <Form.Item name="bodyTemplate" label="Cuerpo del correo (HTML o texto)">
+                <TextArea rows={5} placeholder="Contenido del correo con {{variables}}" data-testid="input-body-template" />
+              </Form.Item>
+            </>
+          )}
 
           {(channelValue === 'email' || channelValue === 'push' || channelValue === 'in_app') && (
-            <Form.Item name="subject" label="Asunto">
+            <Form.Item name="subject" label="Asunto (genérico)">
               <Input data-testid="input-template-subject" />
             </Form.Item>
           )}
 
+          <VariableButtons targetField="body" />
           <Form.Item
             name="body"
             label="Cuerpo"
@@ -221,9 +297,12 @@ const NotificationTemplatesPage: React.FC = () => {
           </Form.Item>
 
           {channelValue === 'webhook' && (
-            <Form.Item name="payloadTemplate" label="Payload Template">
-              <TextArea rows={4} data-testid="input-template-payload" />
-            </Form.Item>
+            <>
+              <VariableButtons targetField="payloadTemplate" />
+              <Form.Item name="payloadTemplate" label="Payload Template (JSON)">
+                <TextArea rows={4} data-testid="input-template-payload" style={{ fontFamily: 'monospace', fontSize: 12 }} />
+              </Form.Item>
+            </>
           )}
         </Form>
       </Modal>

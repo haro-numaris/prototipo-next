@@ -233,6 +233,10 @@ const NOTIFICATION_TEMPLATES = [
     appliesTo: "telemetria",
     subject: "Alerta operativa - {{unitName}}",
     body: "Estimado usuario,\n\nSe ha generado una alerta operativa:\n\n{{description}}\n\nUnidad: {{unitName}}\nFecha: {{timestamp}}\n\nSaludos,\nNumaris/NEXT",
+    fromName: "Numaris/NEXT Alertas",
+    fromEmail: "alertas@numaris.io",
+    subjectTemplate: "Alerta: {{regla.nombre}} - {{severidad}} - {{unidad.nombre}}",
+    bodyTemplate: "<h2>Alerta Operativa</h2><p>Se ha disparado la regla <strong>{{regla.nombre}}</strong> con severidad <strong>{{severidad}}</strong>.</p><p>Unidad: {{unidad.nombre}} ({{unidad.placa}})</p><p>Fecha: {{fecha}} {{hora}}</p><hr/><p>Este correo fue generado automáticamente por Numaris/NEXT.</p>",
   },
   {
     channel: "in_app" as const,
@@ -271,7 +275,11 @@ const EVENT_RULES = [
     conditionConfig: { metric: "speed", operator: "gt", value: 120, unit: "km/h" },
     severity: "Alta",
     enabled: true,
-    notificationActions: { in_app: true, email: true, push: true },
+    notificationActions: {
+      in_app: true, email: true, push: true,
+      event_message_template: "La unidad {{unidad.nombre}} ({{unidad.placa}}) superó el umbral configurado. Velocidad: {{velocidad}} km/h. Detectado el {{fecha}} a las {{hora}}.",
+      cooldown_seconds: 600,
+    },
   },
   {
     name: "Salida de geocerca",
@@ -281,7 +289,11 @@ const EVENT_RULES = [
     conditionConfig: { zoneType: "any" },
     severity: "Media",
     enabled: true,
-    notificationActions: { in_app: true, webhook: true },
+    notificationActions: {
+      in_app: true, webhook: true,
+      event_message_template: "Evento de salida detectado en zona {{zona.nombre}}. Entidad: {{entidad.nombre}}. {{fecha}} {{hora}}.",
+      cooldown_seconds: 300,
+    },
   },
   {
     name: "Batería baja dispositivo",
@@ -291,7 +303,11 @@ const EVENT_RULES = [
     conditionConfig: { metric: "battery", operator: "lt", value: 15, unit: "%" },
     severity: "Baja",
     enabled: true,
-    notificationActions: { in_app: true },
+    notificationActions: {
+      in_app: true,
+      event_message_template: "El dispositivo {{dispositivo.nombre}} ({{dispositivo.serial}}) tiene batería baja. Detectado el {{fecha}} a las {{hora}}.",
+      cooldown_seconds: 1800,
+    },
   },
   {
     name: "Sin comunicación > 2 horas",
@@ -301,7 +317,11 @@ const EVENT_RULES = [
     conditionConfig: { timeout: 7200, unit: "seconds" },
     severity: "Media",
     enabled: false,
-    notificationActions: { in_app: true, email: true },
+    notificationActions: {
+      in_app: true, email: true,
+      event_message_template: "El dispositivo {{dispositivo.nombre}} ({{dispositivo.serial}}) no reporta desde {{fecha}} {{hora}}.",
+      cooldown_seconds: 3600,
+    },
   },
 ];
 
@@ -312,8 +332,8 @@ const DEMO_NOTIFICATIONS = [
     severity: "Alta",
     title: "Exceso de velocidad detectado",
     body: "La unidad TRK-001 registró 135 km/h en Av. Insurgentes, superando el límite de 120 km/h.",
-    metadata: { unitId: "unit-1", speed: 135, limit: 120 },
-    context: { tags: ["Zona Norte"] },
+    metadata: { unitId: "unit-1", unitName: "TRK-001", speed: 135, limit: 120 },
+    context: { module: "unidades", entityId: "unit-1", tags: ["Zona Norte"] },
     fingerprint: "speed-trk001-insurgentes",
   },
   {
@@ -322,8 +342,8 @@ const DEMO_NOTIFICATIONS = [
     severity: "Media",
     title: "Salida de geocerca: Centro de distribución",
     body: "La unidad VAN-003 ha salido de la zona 'Centro de distribución Norte' a las 14:32.",
-    metadata: { unitId: "unit-3", zoneId: "zone-1" },
-    context: { tags: ["Zona Norte", "Flota Premium"] },
+    metadata: { unitId: "unit-3", zoneId: "zone-1", unitName: "VAN-003", zoneName: "Centro de distribución Norte" },
+    context: { module: "unidades", entityId: "unit-3", tags: ["Zona Norte", "Flota Premium"] },
     fingerprint: "geofence-van003-cdnorte",
   },
   {
@@ -332,8 +352,8 @@ const DEMO_NOTIFICATIONS = [
     severity: "Baja",
     title: "Batería baja en dispositivo",
     body: "El dispositivo GPS-2045 en la unidad CAR-012 reporta batería al 12%.",
-    metadata: { deviceId: "dev-1", battery: 12 },
-    context: { tags: ["Flota Premium"] },
+    metadata: { deviceId: "dev-1", deviceName: "GPS-2045", battery: 12 },
+    context: { module: "dispositivos", entityId: "dev-1", tags: ["Flota Premium"] },
     fingerprint: "battery-gps2045",
   },
   {

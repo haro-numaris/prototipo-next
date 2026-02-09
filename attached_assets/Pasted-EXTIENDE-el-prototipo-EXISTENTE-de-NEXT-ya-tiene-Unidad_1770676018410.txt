@@ -1,0 +1,215 @@
+EXTIENDE el prototipo EXISTENTE de NEXT (ya tiene Unidades, Dispositivos, Zonas, Settings con perfiles/permisos y reglas de acceso). NO rehagas el proyecto desde cero. Agrega el MÓDULO DE NOTIFICACIONES V1 siguiendo la OPCIÓN 1: “MENSAJE ÚNICO” (Mensaje de evento) + distribución multicanal.
+
+ACLARACIONES / REGLAS CLAVE (V1)
+1) Notificaciones NO se limitan por Perfil para lectura
+- El Centro de Notificaciones (campana + /notifications) debe estar disponible para todos los usuarios activos.
+- En el panel de permisos aparece el módulo “Notificaciones”, pero NO se puede desactivar “Leer”.
+- Solo existe un permiso avanzado opcional: “Administrar plantillas de notificación”. Sin ese permiso, el usuario no puede entrar a /settings/notification-templates.
+
+2) Visibilidad por entidad se limita SOLO por Reglas de acceso
+- Si un usuario tiene acceso a una unidad/dispositivo/zona por su Regla de acceso, entonces debe poder ver contexto y datos.
+- Si llega una notificación de una entidad que no puede ver:
+  - NO ocultar la notificación
+  - Mostrar mensaje: “No tienes acceso al contexto de esta notificación.”
+  - Deshabilitar “Ver en contexto”
+  - Anonimizar datos sensibles (p. ej. “Unidad restringida”) si aplica.
+
+3) Canales V1
+- Web/In-app (Centro)
+- Push móvil
+- Email
+- Webhook (sistema a sistema; canal separado de notificaciones directas al usuario)
+
+4) Mensaje Único (core de configuración)
+- En una Regla de Evento se define un único campo: “Mensaje de evento”.
+- El usuario escribe el mensaje una sola vez e inserta variables ({{unit_name}}, {{speed}}, etc.).
+- El usuario solo marca checkboxes de a qué canales enviar: Web, Móvil, Email, Webhook.
+- El sistema puede autocompletar el “Mensaje de evento” con un placeholder sugerido dependiendo del tipo de regla (telemetría/zona).
+
+5) Anti-ruido / dedupe
+- fingerprint + cooldown (por regla).
+- Si se repite dentro de cooldown: NO crear nueva notificación; actualizar count y last_seen_at.
+
+OBJETIVO DEL PROTOTIPO
+Implementar:
+A) Centro de Notificaciones In-app (campana + panel recientes + lista + detalle)
+B) Configuración de notificaciones dentro de Reglas de Evento (Acciones: Mensaje único + canales + preview)
+C) Plantillas de Email (V1 “todo incluido”: remitente, asunto, destinatarios y cuerpo) + variables + vista previa
+D) Webhook payload default (usa mensaje único + metadata)
+E) Simulación de disparos para demo (crea/actualiza notificaciones con dedupe)
+F) Notificaciones de Informes (reportes async) al solicitante (sistema)
+
+INTEGRACIÓN EN UI / RUTAS
+1) Header global: campana con contador de no leídas.
+- Siempre visible a usuarios activos.
+- Click abre panel con recientes + acciones rápidas.
+
+2) /notifications
+- Vista completa del Centro.
+
+3) /notifications/:id
+- Detalle de notificación.
+
+4) En Reglas de Evento (ya existe módulo):
+- Agrega sección “Notificaciones” dentro de la regla (en el paso Acciones o dentro del editor):
+  - Mensaje de evento (único)
+  - Checkboxes de canales: Web / Móvil / Email / Webhook
+  - Cooldown (min/seg)
+  - Preview por canal
+  - (Si Email) seleccionar plantilla de Email
+  - (Si Webhook) seleccionar endpoint
+
+5) /settings/notification-templates (solo permiso avanzado)
+- CRUD de Plantillas de Email.
+
+6) /settings/webhook-endpoints (si no existe)
+- CRUD de endpoints webhook (name, url, secret, enabled).
+
+7) /debug/notifications (solo demo)
+- Disparar manualmente ejemplos para telemetría/zona/sistema y probar dedupe + permisos.
+
+MODELO DE DATOS (ajústalo a tu storage actual)
+1) notification
+- id
+- source: "rule" | "system" | "report"
+- type: "operativa" | "sistema" | "comunicacion"
+- subtype: "telemetria" | "zona" | "reporte" | "integracion" | "plantilla"
+- severity: "Alta" | "Media" | "Baja" | "Informativo"
+- message: string (mensaje único renderizado con variables)
+- title: string (derivado: corto) (ej. “Zona: salida detectada”)
+- metadata: json (ruleId, unitId, zoneId, deviceId, speed, etc.)
+- context: { module: "unidades|dispositivos|zonas|eventos|reportes|sistema", entityId }
+- fingerprint: string
+- count: number default 1
+- first_seen_at, last_seen_at, created_at
+
+2) notification_state (por usuario)
+- notificationId
+- userId
+- read_at (nullable)
+- archived_at (nullable)
+
+3) delivery_attempt (simulado)
+- id
+- notificationId
+- channel: "web" | "push" | "email" | "webhook"
+- status: "queued" | "sent" | "failed"
+- provider_response (string/json)
+- created_at
+
+4) rule.notification_config (dentro de regla)
+- enabled: boolean
+- event_message_template: string (texto con variables)  <-- “Mensaje de evento”
+- channels_enabled: { web, push, email, webhook }
+- cooldown_seconds: number
+- email_template_id?: string (requerido si email enabled)
+- webhook_endpoint_id?: string (requerido si webhook enabled)
+- recipients: { userIds: [] } (y roles opcional si existe)
+- (opcional) autocompose_mode: "suggested" | "custom" (para autocompletar)
+
+5) email_notification_template (V1 “todo incluido”)
+- id
+- name
+- from_name, from_email (o solo from)
+- subject_template (con variables)
+- body_template (HTML simple o markdown; V1 puede ser texto plano)
+- default_recipients_mode: "RULE" (mantener destinatarios en regla) o "TEMPLATE" (si ya lo tenían). RECOMENDACIÓN: RULE.
+- created_at
+
+6) webhook_endpoint
+- id, name, url, secret, enabled
+
+VARIABLES / INSERTAR VARIABLES
+- Muestra una lista de variables a la derecha del input “Mensaje de evento” para insertar con click.
+- Variables mínimas:
+  {{unit_name}}, {{unit_id}}
+  {{device_name}}, {{device_id}}
+  {{zone_name}}, {{zone_id}}
+  {{rule_name}}, {{rule_id}}
+  {{severity}}
+  {{timestamp}}
+  {{speed}} (telemetría)
+  {{context_url}} (link interno al detalle/mapa)
+  {{count}}
+
+AUTOCOMPLETADO (V1)
+- Si la regla es de Zonas:
+  sugerir: “La unidad {{unit_name}} {{event_action}} la zona {{zone_name}} a las {{timestamp}}.”
+- Si la regla es de Telemetría (ej. velocidad):
+  sugerir: “La unidad {{unit_name}} excedió {{threshold}} (actual: {{speed}}) a las {{timestamp}}.”
+- Botón “Usar sugerencia” para rellenar el campo si está vacío.
+
+VISTA PREVIA (requisito)
+En la configuración de notificación dentro de la regla, mostrar una preview por canal:
+- Web/In-app: cómo se verá en la lista (title + message)
+- Push: recorte y contador de caracteres (soft limit 120)
+- Email: subject + snippet del body (usa plantilla seleccionada y el mensaje único)
+- Webhook: payload JSON (default) con campos y message
+
+LÍMITES DE MENSAJE
+- Push: soft limit 120 caracteres (mostrar contador y advertencia, permitir guardar).
+- Web/In-app: sin límite estricto.
+- Email: subject recomendado <= 78 chars (warning).
+- Webhook: sin límite, pero payload debe incluir `message`.
+
+CENTRO DE NOTIFICACIONES (IN-APP)
+1) Campana + panel recientes
+- Muestra últimas 10 no archivadas.
+- Acciones: Ver todas / Marcar todo leído / Archivar visibles.
+- Badges: no leída, severidad, tipo/subtipo.
+
+2) /notifications (listado)
+- Filtros: tipo/subtipo, estado (no leída/leída/archivada), severidad, fecha, búsqueda.
+- Acciones: marcar leído/no leído, archivar/desarchivar, ver detalle.
+
+3) /notifications/:id (detalle)
+- Muestra title, message, metadata (no sensible), severity, timestamps, count/last_seen_at.
+- Contexto:
+  - Si hasAccessToContext(user, notification.context) => habilitar “Ver en contexto”
+  - Si no => mostrar mensaje “No tienes acceso al contexto de esta notificación.” y deshabilitar link.
+  - Anonimizar nombre de entidad si no hay acceso.
+
+ACCESO POR REGLA DE ACCESO (FUNCIÓN CENTRAL)
+Implementa:
+- hasAccessToContext(user, context) -> boolean
+Usa SOLO reglas de acceso (por tags/ids) ya implementadas en el prototipo.
+NO uses perfil para bloquear lectura de notificaciones.
+
+GENERACIÓN DE NOTIFICACIONES (SIMULACIÓN / DEMO)
+- En la vista de Regla agrega botón “Simular disparo”.
+Al simular:
+1) Construir un evento simulado con contexto (elige una unidad/zone/device existente).
+2) Renderizar mensaje único aplicando variables (template engine simple tipo mustache).
+3) Calcular fingerprint estable:
+   hash(ruleId + subtype + entityId + severity + renderedMessageNormalized)
+4) Aplicar cooldown:
+   - existe misma fingerprint y dentro cooldown => update count/last_seen_at
+   - si no => create notification
+5) Crear notification_state para cada destinatario configurado.
+6) Crear delivery_attempt por cada canal habilitado (simulado):
+   - web: sent
+   - push/email/webhook: queued -> sent (o con toggle para simular fail)
+7) Reflejar inmediatamente en UI.
+
+NOTIFICACIONES DE INFORMES (V1)
+- Simula un “job” de reporte con estado:
+  - queued -> processing -> finished/failed
+- Al terminar, crea notificación al usuario solicitante:
+  - subtype: "reporte"
+  - message: “Tu reporte {{report_name}} está listo para descargar.”
+  - context.module = "reportes" (o ruta existente)
+- Incluye el caso “failed” con mensaje.
+
+SEED / DATA DEMO (OBLIGATORIO)
+- Crear 2–3 usuarios con reglas de acceso diferentes para probar el caso “sin acceso”.
+- Crear 2 reglas (una zona, una telemetría) con notification_config configurado.
+- Crear 1 email template default “Alerta operativa”.
+- Crear 1 webhook endpoint de ejemplo.
+- Crear 6–10 notificaciones seed para ver panel y filtros (incluye algunas con count>1).
+
+CRITERIOS DE ACEPTACIÓN
+- Campana y Centro visibles para usuarios activos sin depender de perfil.
+- En reglas: existe “Mensaje de evento” único, selección de canales, cooldown, preview por canal, y selección de plantilla email/endpoint webhook cuando aplica.
+- Dedupe/cooldown actualiza count/last_seen_at.
+- Si no hay acceso al contexto, la notificación se ve pero muestra “sin acceso” y deshabilita “Ver en contexto”.
+- Plantillas de Email solo editables con permiso avanzado “Administrar plantillas de notificación”.

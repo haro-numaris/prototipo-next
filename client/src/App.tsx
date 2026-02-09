@@ -40,6 +40,7 @@ import ReportsList from '@/pages/reports/ReportsList';
 import OrganizationSettings from '@/pages/config/OrganizationSettings';
 import NotificationTemplatesPage from '@/pages/config/NotificationTemplatesPage';
 import EventRulesPage from '@/pages/config/EventRulesPage';
+import WebhookEndpointsPage from '@/pages/config/WebhookEndpointsPage';
 import NotificationsList from '@/pages/notifications/NotificationsList';
 import NotificationDetail from '@/pages/notifications/NotificationDetail';
 import NotFound from "@/pages/not-found";
@@ -144,6 +145,7 @@ function App() {
                {/* Notification Templates & Event Rules */}
                <Route path="plantillas-notificacion" element={<NotificationTemplatesPage />} />
                <Route path="reglas-evento" element={<EventRulesPage />} />
+               <Route path="webhook-endpoints" element={<WebhookEndpointsPage />} />
             </Route>
 
             {/* Content Module Layout */}
