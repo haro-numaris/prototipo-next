@@ -405,3 +405,7 @@ a:hover {
 .prototype-reset-modal-light .anticon-exclamation-circle {
   color: #faad14 !important;
 }
+
+.notif-badge-white .ant-badge-count {
+  color: #ffffff !important;
+}

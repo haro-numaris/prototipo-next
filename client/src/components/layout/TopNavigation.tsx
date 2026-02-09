@@ -274,7 +274,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
               </div>
             }
           >
-            <Badge count={unreadCount} size="small" offset={[-4, 4]} showZero={false} styles={{ indicator: { color: '#fff' } }}>
+            <Badge count={unreadCount} size="small" offset={[-4, 4]} showZero={false} className="notif-badge-white">
               <Button
                 type="text"
                 icon={<BellOutlined style={{ fontSize: 18, color: '#595959' }} />}
