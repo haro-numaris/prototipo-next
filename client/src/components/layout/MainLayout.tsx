@@ -80,15 +80,14 @@ const MainLayout: React.FC = () => {
     });
   };
 
-  // Top Menu Items (Text only, no icons as per image)
   const allTopMenuItems = [
     { key: 'monitoring', label: 'Monitoreo' },
-    { key: 'units', label: 'Unidades' },
-    { key: 'devices', label: 'Dispositivos' },
-    { key: 'zones', label: 'Zonas' },
+    { key: 'units', label: 'Unidades', onClick: () => navigate('/contenido/unidades') },
+    { key: 'devices', label: 'Dispositivos', onClick: () => navigate('/contenido/dispositivos') },
+    { key: 'zones', label: 'Zonas', onClick: () => navigate('/contenido/zonas') },
     { key: 'events', label: 'Eventos' },
     { key: 'reports', label: 'Reportes' },
-    { key: 'users', label: 'Usuarios' },
+    { key: 'users', label: 'Usuarios', onClick: () => navigate('/usuarios') },
   ];
 
   // Logic to show only first 5 items, rest in "Menú" dropdown
@@ -129,7 +128,21 @@ const MainLayout: React.FC = () => {
   // In the image, "Reportes" is blue. I'll mock that for now or just leave it empty if we are in config.
   // Let's set it to 'reports' to match the visual reference exactly if that's what they want,
   // OR we keep it realistic. The image shows "Reportes" active.
-  const selectedTopKey = 'reports'; 
+  const currentPath = location.pathname;
+  let selectedTopKey = '';
+  if (currentPath.includes('/usuarios') || currentPath.includes('/config')) {
+    selectedTopKey = '';
+  } else if (currentPath.includes('/contenido/zonas') || currentPath.includes('/contenido/zonas-etiquetas')) {
+    selectedTopKey = 'zones';
+  } else if (currentPath.includes('/contenido/dispositivos')) {
+    selectedTopKey = 'devices';
+  } else if (currentPath.includes('/contenido/unidades') || currentPath.includes('/contenido/etiquetas') || currentPath.includes('/contenido')) {
+    selectedTopKey = 'units';
+  } else if (currentPath.includes('/reportes')) {
+    selectedTopKey = 'reports';
+  } else if (currentPath.includes('/notificaciones')) {
+    selectedTopKey = '';
+  }
 
   const selectedSiderKey = location.pathname.startsWith('/config/perfiles') 
     ? '/config/perfiles' 
