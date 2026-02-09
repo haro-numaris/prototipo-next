@@ -109,8 +109,6 @@ function App() {
             {/* Main Layout for Top Nav modules like Reports */}
             <Route element={<MainLayout />}>
               <Route path="/reportes" element={<ReportsList />} />
-              <Route path="/notificaciones" element={<NotificationsList />} />
-              <Route path="/notificaciones/:id" element={<NotificationDetail />} />
             </Route>
             
             {/* Header Only Layout for Full Screen Forms */}
@@ -149,6 +147,10 @@ function App() {
             </Route>
 
             {/* Content Module Layout */}
+            <Route element={<ContentModuleLayout />}>
+               <Route path="/notificaciones" element={<NotificationsList />} />
+               <Route path="/notificaciones/:id" element={<NotificationDetail />} />
+            </Route>
             <Route path="/contenido" element={<ContentModuleLayout />}>
                <Route index element={<Navigate to="/contenido/unidades" replace />} />
                <Route path="unidades" element={<UnitsList />} />
