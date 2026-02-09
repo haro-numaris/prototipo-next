@@ -406,6 +406,10 @@ a:hover {
   color: #faad14 !important;
 }
 
-.notif-badge-white .ant-badge-count {
+.notif-badge-white sup,
+.notif-badge-white [class*="badge"] span,
+.notif-badge-white [class*="Badge"] span,
+.notif-badge-white .ant-badge-count,
+.notif-badge-white .ant-scroll-number {
   color: #ffffff !important;
 }
