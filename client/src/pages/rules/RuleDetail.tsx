@@ -105,7 +105,6 @@ const RuleDetail: React.FC = () => {
   const [rule, setRule] = useState<RuleData | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('general');
-  const [activeSubTab, setActiveSubTab] = useState('parametros');
 
   useEffect(() => {
     const fetchRule = async () => {
@@ -461,11 +460,12 @@ const RuleDetail: React.FC = () => {
     </div>
   );
 
-  const subTabs = [
-    { key: 'parametros', label: 'Parámetros' },
-    { key: 'configuracion', label: 'Configuración' },
-    { key: 'acciones', label: 'Acciones a realizar' },
-  ];
+  const collapseSectionStyle: React.CSSProperties = {
+    background: '#fff',
+    border: '1px solid #f0f0f0',
+    borderRadius: 8,
+    marginBottom: 16,
+  };
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
@@ -529,29 +529,47 @@ const RuleDetail: React.FC = () => {
       <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
         {activeTab === 'general' && (
           <div>
-            <div style={{ display: 'flex', gap: 24, marginBottom: 24 }}>
-              {subTabs.map((tab) => (
-                <Text
-                  key={tab.key}
-                  onClick={() => setActiveSubTab(tab.key)}
-                  style={{
-                    cursor: 'pointer',
-                    fontWeight: activeSubTab === tab.key ? 600 : 400,
-                    color: activeSubTab === tab.key ? '#1867FF' : '#8c8c8c',
-                    borderBottom: activeSubTab === tab.key ? '2px solid #1867FF' : '2px solid transparent',
-                    paddingBottom: 8,
-                    transition: 'all 0.2s',
-                  }}
-                  data-testid={`subtab-${tab.key}`}
-                >
-                  {tab.label}
-                </Text>
-              ))}
-            </div>
-
-            {activeSubTab === 'parametros' && renderParametrosSubTab()}
-            {activeSubTab === 'configuracion' && renderConfiguracionSubTab()}
-            {activeSubTab === 'acciones' && renderAccionesSubTab()}
+            <Collapse
+              defaultActiveKey={['parametros', 'configuracion', 'acciones']}
+              bordered={false}
+              style={{ background: 'transparent' }}
+              items={[
+                {
+                  key: 'parametros',
+                  label: (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <SettingOutlined style={{ color: '#1867FF' }} />
+                      <Text strong style={{ fontSize: 15 }}>Parámetros</Text>
+                    </div>
+                  ),
+                  children: renderParametrosSubTab(),
+                  style: collapseSectionStyle,
+                },
+                {
+                  key: 'configuracion',
+                  label: (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <FileTextOutlined style={{ color: '#1867FF' }} />
+                      <Text strong style={{ fontSize: 15 }}>Configuración</Text>
+                    </div>
+                  ),
+                  children: renderConfiguracionSubTab(),
+                  style: collapseSectionStyle,
+                },
+                {
+                  key: 'acciones',
+                  label: (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <BellOutlined style={{ color: '#1867FF' }} />
+                      <Text strong style={{ fontSize: 15 }}>Acciones a realizar</Text>
+                    </div>
+                  ),
+                  children: renderAccionesSubTab(),
+                  style: collapseSectionStyle,
+                },
+              ]}
+              data-testid="collapse-sections"
+            />
           </div>
         )}
 
