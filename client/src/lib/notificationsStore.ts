@@ -65,6 +65,7 @@ interface WebhookEndpoint {
 
 interface NotificationsStore {
   notifications: NotificationStateItem[];
+  allNotifications: NotificationStateItem[];
   unreadCount: number;
   isLoading: boolean;
   templates: NotificationTemplate[];
@@ -72,6 +73,7 @@ interface NotificationsStore {
   webhookEndpoints: WebhookEndpoint[];
 
   fetchNotifications: (userId: string) => Promise<void>;
+  fetchAllNotifications: () => Promise<void>;
   fetchUnreadCount: (userId: string) => Promise<void>;
   markRead: (notificationId: string, userId: string) => Promise<void>;
   markUnread: (notificationId: string, userId: string) => Promise<void>;
@@ -97,6 +99,7 @@ interface NotificationsStore {
 
 export const useNotificationsStore = create<NotificationsStore>((set, get) => ({
   notifications: [],
+  allNotifications: [],
   unreadCount: 0,
   isLoading: false,
   templates: [],
@@ -113,6 +116,29 @@ export const useNotificationsStore = create<NotificationsStore>((set, get) => ({
       }
     } catch (error) {
       console.error('Error fetching notifications:', error);
+    } finally {
+      set({ isLoading: false });
+    }
+  },
+
+  fetchAllNotifications: async () => {
+    set({ isLoading: true });
+    try {
+      const response = await fetch('/api/notifications', { credentials: 'include' });
+      if (response.ok) {
+        const data = await response.json();
+        const mapped: NotificationStateItem[] = data.map((n: any) => ({
+          id: n.id,
+          notificationId: n.id,
+          userId: '',
+          readAt: null,
+          archivedAt: null,
+          notification: n,
+        }));
+        set({ allNotifications: mapped });
+      }
+    } catch (error) {
+      console.error('Error fetching all notifications:', error);
     } finally {
       set({ isLoading: false });
     }

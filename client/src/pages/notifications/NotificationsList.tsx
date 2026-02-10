@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Typography, Tag, Button, Space, Tabs, Badge, Input, Tooltip, Spin } from 'antd';
 import { SearchOutlined, CheckOutlined, DeleteOutlined, ReloadOutlined, InboxOutlined, BellOutlined, WarningOutlined } from '@ant-design/icons';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
 import { useAuth } from '../../lib/authContext';
 import { DefaultTable, DefaultTableColumn, TablePagination } from '../../components/common/DefaultTable';
@@ -24,21 +24,28 @@ const typeLabels: Record<string, string> = {
 
 const NotificationsList: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { currentUser } = useAuth();
-  const { notifications, isLoading, fetchNotifications, markRead, markUnread, markArchived, markAllRead } = useNotificationsStore();
+  const { notifications, allNotifications, isLoading, fetchNotifications, fetchAllNotifications, markRead, markUnread, markArchived, markAllRead } = useNotificationsStore();
   const [activeTab, setActiveTab] = useState('todas');
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
   const notifUserId = currentUser?.dbUserId;
 
+  const isAllView = location.pathname === '/notificaciones/todas';
+  const pageTitle = isAllView ? 'Todas las notificaciones' : 'Mis notificaciones';
+  const dataSource = isAllView ? allNotifications : notifications;
+
   useEffect(() => {
-    if (notifUserId) {
+    if (isAllView) {
+      fetchAllNotifications();
+    } else if (notifUserId) {
       fetchNotifications(notifUserId);
     }
-  }, [notifUserId]);
+  }, [notifUserId, isAllView]);
 
-  const filteredNotifications = notifications.filter((item) => {
+  const filteredNotifications = dataSource.filter((item) => {
     let tabMatch = false;
     if (activeTab === 'todas') {
       tabMatch = item.archivedAt === null;
@@ -59,10 +66,10 @@ const NotificationsList: React.FC = () => {
   });
 
   const paginatedNotifications = filteredNotifications.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-  const unreadCount = notifications.filter((n) => n.readAt === null && n.archivedAt === null).length;
+  const unreadCount = dataSource.filter((n) => n.readAt === null && n.archivedAt === null).length;
 
   const columns: DefaultTableColumn<any>[] = [
-    {
+    ...(!isAllView ? [{
       key: 'estado',
       title: '',
       dataIndex: 'readAt',
@@ -78,7 +85,7 @@ const NotificationsList: React.FC = () => {
           }}
         />
       ),
-    },
+    }] : []),
     {
       key: 'severidad',
       title: 'Severidad',
@@ -155,7 +162,7 @@ const NotificationsList: React.FC = () => {
         </span>
       ),
     },
-    {
+    ...(!isAllView ? [{
       key: 'acciones',
       title: 'Acciones',
       dataIndex: 'id',
@@ -209,7 +216,7 @@ const NotificationsList: React.FC = () => {
           </Tooltip>
         </Space>
       ),
-    },
+    }] : []),
   ];
 
   const tabItems = [
@@ -229,12 +236,12 @@ const NotificationsList: React.FC = () => {
     <div className="module-page" data-testid="page-notifications" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader
-          title="Notificaciones"
-          primaryAction={{
+          title={pageTitle}
+          primaryAction={!isAllView ? {
             label: 'Marcar todo leído',
             onClick: () => notifUserId && markAllRead(notifUserId),
             icon: <CheckOutlined />,
-          }}
+          } : undefined}
         />
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
@@ -259,7 +266,7 @@ const NotificationsList: React.FC = () => {
               <Button
                 data-testid="button-refresh"
                 icon={<ReloadOutlined />}
-                onClick={() => notifUserId && fetchNotifications(notifUserId)}
+                onClick={() => isAllView ? fetchAllNotifications() : (notifUserId && fetchNotifications(notifUserId))}
               />
             </Tooltip>
           </Space>

@@ -47,6 +47,7 @@ import RulesList from '@/pages/rules/RulesList';
 import RuleDetail from '@/pages/rules/RuleDetail';
 import RuleWizard from '@/pages/rules/RuleWizard';
 import RulesModuleLayout from '@/components/layout/RulesModuleLayout';
+import NotificationsModuleLayout from '@/components/layout/NotificationsModuleLayout';
 import NotFound from "@/pages/not-found";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "./lib/authContext";
@@ -154,9 +155,10 @@ function App() {
                <Route path="reglas-evento" element={<EventRulesPage />} />
             </Route>
 
-            {/* Content Module Layout */}
-            <Route element={<ContentModuleLayout />}>
+            {/* Notifications Module Layout */}
+            <Route element={<NotificationsModuleLayout />}>
                <Route path="/notificaciones" element={<NotificationsList />} />
+               <Route path="/notificaciones/todas" element={<NotificationsList />} />
                <Route path="/notificaciones/:id" element={<NotificationDetail />} />
             </Route>
             <Route path="/contenido" element={<ContentModuleLayout />}>
