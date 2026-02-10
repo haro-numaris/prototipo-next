@@ -216,7 +216,7 @@ const NotificationsList: React.FC = () => {
       key: 'no_leidas',
       label: (
         <span>
-          No leídas <Badge count={unreadCount} overflowCount={99} size="small" style={{ marginLeft: 4 }} styles={{ indicator: { color: '#fff' } }} />
+          No leídas <Badge count={unreadCount} overflowCount={9} size="small" style={{ marginLeft: 4 }} styles={{ indicator: { color: '#fff' } }} />
         </span>
       ),
     },
