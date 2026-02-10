@@ -1,0 +1,108 @@
+EXTIENDE el prototipo EXISTENTE de NEXT. Agrega una sección de CONFIGURACIÓN de Notificaciones dentro de SETTINGS, alineada al alcance V1 ya acordado. NO rehagas el proyecto.
+
+CONTEXTO V1 (lo que SÍ y NO)
+- Canales V1: In-app (Centro), Push móvil, Email, Webhook
+- Configuración por regla: “Mensaje de evento” único + checkboxes de canales + preview
+- Notificaciones NO se limitan por perfil para lectura.
+- En permisos: el módulo “Notificaciones” aparece, pero “Leer” NO se puede desactivar.
+- En Settings SOLO habrá configuración avanzada: Plantillas (Email) y Webhook endpoints (si no existe).
+- No políticas, no preferencias por usuario (quiet hours), no tickets.
+
+OBJETIVO DE ESTE CAMBIO
+- En Settings agregar el apartado “Notificaciones” con 2 secciones:
+  1) Plantillas de Email (CRUD) — requiere permiso avanzado
+  2) Webhook endpoints (CRUD) — requiere permiso avanzado (o el mismo permiso de plantillas para simplificar)
+- Además, en Settings mostrar “Defaults informativos” (NO editables) para V1:
+  - Canales soportados
+  - Reglas de dedupe/cooldown como concepto
+  - Variables disponibles para el “Mensaje de evento”
+  - Límite recomendado para Push (120 chars) y Email subject (warning)
+Estos defaults ayudan a documentar V1 dentro del producto sin añadir políticas.
+
+PERMISOS / VISIBILIDAD EN SETTINGS
+1) Agrega un permiso avanzado en el catálogo (si aún no existe):
+- “Administrar plantillas de notificación” (aplica para: Plantillas Email + Webhook endpoints)
+2) UI:
+- Si el usuario NO tiene ese permiso:
+  - En Settings aún se ve el título “Notificaciones”
+  - Pero el contenido de Plantillas y Webhooks se muestra como bloqueado (read-only) con un empty state:
+    “No tienes permiso para administrar plantillas de notificación.”
+  - No permitir crear/editar/eliminar.
+- Si SÍ tiene permiso:
+  - Puede usar CRUD.
+
+NAVEGACIÓN / IA
+- En Settings agrega un item de menú: “Notificaciones”
+- Dentro, tabs o subsecciones:
+  - “Resumen”
+  - “Plantillas de Email”
+  - “Webhooks”
+(Usa el patrón UI actual de Settings: tabs, sidebar interno o cards con enlaces, lo que ya tenga el prototipo.)
+
+PÁGINA SETTINGS → NOTIFICACIONES (RESUMEN) (V1)
+Ruta sugerida: /settings/notifications (o como se organicen tus settings)
+Contenido (informativo, no editable):
+A) Canales V1
+- Web (in-app), Push, Email, Webhook
+B) Mensaje de evento (en reglas)
+- Explicar que el usuario escribe un solo mensaje y elige canales
+- Mostrar lista de variables disponibles (click para copiar):
+  {{unit_name}}, {{unit_id}}, {{device_name}}, {{device_id}}, {{zone_name}}, {{zone_id}},
+  {{rule_name}}, {{rule_id}}, {{severity}}, {{timestamp}}, {{context_url}}, {{count}}, {{speed}}
+C) Dedupe/Cooldown
+- Explicar: “Si se repite, se agrupa y aumenta el contador”
+D) Recomendaciones de longitud
+- Push: 120 caracteres (warning)
+- Subject email: recomendado <= 78 caracteres (warning)
+E) Enlaces internos
+- Botón “Ir al Centro de Notificaciones” → /notifications
+- Botón “Ir a Reglas de Evento” → /event-rules (o la ruta que ya exista)
+
+SECCIÓN 1 — PLANTILLAS DE EMAIL (CRUD)
+Ruta: /settings/notification-templates (o /settings/notifications/templates)
+Requerimientos:
+- Listado con búsqueda por nombre
+- Crear / Editar / Duplicar / Eliminar (soft delete si ya tienes patrón)
+Campos plantilla (V1 “todo incluido”):
+- Nombre (obligatorio)
+- Remitente (from_name + from_email) (puede ser un campo único “From” si quieres simplificar)
+- Asunto (subject_template) (obligatorio)
+- Cuerpo (body_template) (obligatorio)
+- Variables disponibles (panel lateral o lista) con botón “Insertar” en asunto/cuerpo
+- Vista previa:
+  - Un área “Preview” que renderiza el email con datos de ejemplo (unit_name, zone_name, etc.)
+Reglas:
+- No incluir destinatarios en plantilla para V1 (mantener destinatarios en la regla). 
+  (Si ya existe concepto de destinatarios en plantilla en tu prototipo previo, desactívalo para V1 o márcalo como “V2”.)
+Validaciones:
+- Campos obligatorios
+- Warnings por longitud:
+  - subject > 78 chars => warning (permitir guardar)
+- Botón “Guardar” y “Cancelar”
+
+SECCIÓN 2 — WEBHOOK ENDPOINTS (CRUD)
+Ruta: /settings/webhook-endpoints (o /settings/notifications/webhooks)
+Requerimientos:
+- Listado con: nombre, URL, estado (enabled), última actualización
+- Crear/Editar:
+  - Nombre (obligatorio)
+  - URL (obligatorio)
+  - Secret (string; se muestra en modo enmascarado y con “copiar”)
+  - Enabled (toggle)
+- (Opcional) Botón “Enviar prueba”:
+  - Dispara un payload de ejemplo y muestra resultado (sent/failed) en UI.
+- Validaciones:
+  - URL válida
+  - Secret requerido
+- Nota informativa:
+  - “Webhook es sistema-a-sistema y se configura por regla usando el Mensaje de evento.”
+
+DATOS DE EJEMPLO (SEED)
+- Si no existen plantillas de email: crear 1 plantilla default “Alerta operativa”
+- Si no existen endpoints: crear 1 endpoint “Demo Webhook”
+- Asegurar que haya datos de ejemplo para preview.
+
+INTEGRACIÓN CON REGLAS DE EVENTO (CONSISTENCIA)
+- En la configuración de notificaciones de una regla:
+  - Si Email está marcado: dropdown para seleccionar plantilla (desde estas plantillas de settings)
+  - Si Webhook está marcado: dropdown para seleccionar

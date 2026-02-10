@@ -41,6 +41,7 @@ import OrganizationSettings from '@/pages/config/OrganizationSettings';
 import NotificationTemplatesPage from '@/pages/config/NotificationTemplatesPage';
 import EventRulesPage from '@/pages/config/EventRulesPage';
 import WebhookEndpointsPage from '@/pages/config/WebhookEndpointsPage';
+import NotificationsSettingsOverview from '@/pages/config/NotificationsSettingsOverview';
 import NotificationsList from '@/pages/notifications/NotificationsList';
 import NotificationDetail from '@/pages/notifications/NotificationDetail';
 import RulesList from '@/pages/rules/RulesList';
@@ -147,8 +148,10 @@ function App() {
                {/* Organization Settings */}
                <Route path="organizacion" element={<OrganizationSettings />} />
                
-               {/* Notification Templates & Event Rules */}
+               {/* Notifications Settings */}
+               <Route path="notificaciones" element={<NotificationsSettingsOverview />} />
                <Route path="plantillas-notificacion" element={<NotificationTemplatesPage />} />
+               <Route path="plantillas-email" element={<NotificationTemplatesPage />} />
                <Route path="reglas-evento" element={<EventRulesPage />} />
                <Route path="webhook-endpoints" element={<WebhookEndpointsPage />} />
             </Route>

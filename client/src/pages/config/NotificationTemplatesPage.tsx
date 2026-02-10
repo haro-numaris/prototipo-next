@@ -1,40 +1,41 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Typography, Table, Tag, Button, Space, Modal, Form, Input, Select, Empty, Popconfirm, message, Divider } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined, MailOutlined, BellOutlined, GlobalOutlined, SendOutlined } from '@ant-design/icons';
+import { Typography, Button, Space, Modal, Form, Input, Empty, Popconfirm, message, Divider, Tag, Spin, Alert } from 'antd';
+import { PlusOutlined, EditOutlined, DeleteOutlined, MailOutlined, CopyOutlined, EyeOutlined, WarningOutlined } from '@ant-design/icons';
 import { useNotificationsStore } from '../../lib/notificationsStore';
+import { DefaultTable, DefaultTableColumn, TablePagination } from '../../components/common/DefaultTable';
+import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 
-const channelConfig: Record<string, { icon: React.ReactNode; label: string; color: string }> = {
-  in_app: { icon: <BellOutlined />, label: 'En app', color: 'blue' },
-  email: { icon: <MailOutlined />, label: 'Correo', color: 'green' },
-  push: { icon: <SendOutlined />, label: 'Push', color: 'orange' },
-  webhook: { icon: <GlobalOutlined />, label: 'Webhook', color: 'purple' },
-};
-
 const templateVariables = [
-  '{{unidad.nombre}}', '{{unidad.placa}}', '{{dispositivo.nombre}}', '{{dispositivo.serial}}',
-  '{{zona.nombre}}', '{{regla.nombre}}', '{{severidad}}', '{{fecha}}', '{{hora}}',
+  '{{unit_name}}', '{{unit_id}}', '{{device_name}}', '{{device_id}}',
+  '{{zone_name}}', '{{zone_id}}', '{{rule_name}}', '{{rule_id}}',
+  '{{severity}}', '{{timestamp}}', '{{context_url}}', '{{count}}', '{{speed}}',
 ];
 
 const NotificationTemplatesPage: React.FC = () => {
   const { templates, fetchTemplates, createTemplate, updateTemplate, deleteTemplate } = useNotificationsStore();
   const [modalOpen, setModalOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewTemplate, setPreviewTemplate] = useState<any>(null);
   const [editingTemplate, setEditingTemplate] = useState<any>(null);
   const [form] = Form.useForm();
-  const bodyRef = useRef<any>(null);
-  const subjectRef = useRef<any>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const pageSize = 10;
 
   useEffect(() => {
-    fetchTemplates();
+    setLoading(true);
+    fetchTemplates().finally(() => setLoading(false));
   }, []);
 
-  const channelValue = Form.useWatch('channel', form);
+  const subjectValue = Form.useWatch('subjectTemplate', form);
 
   const handleCreate = () => {
     setEditingTemplate(null);
     form.resetFields();
+    form.setFieldsValue({ channel: 'email' });
     setModalOpen(true);
   };
 
@@ -42,17 +43,29 @@ const NotificationTemplatesPage: React.FC = () => {
     setEditingTemplate(record);
     form.setFieldsValue({
       name: record.name,
-      channel: record.channel,
-      appliesTo: record.appliesTo,
-      subject: record.subject,
-      body: record.body,
-      payloadTemplate: record.payloadTemplate,
-      fromName: record.fromName,
-      fromEmail: record.fromEmail,
-      subjectTemplate: record.subjectTemplate,
-      bodyTemplate: record.bodyTemplate,
+      fromName: record.fromName || '',
+      fromEmail: record.fromEmail || '',
+      subjectTemplate: record.subjectTemplate || record.subject || '',
+      bodyTemplate: record.bodyTemplate || record.body || '',
     });
     setModalOpen(true);
+  };
+
+  const handleDuplicate = (record: any) => {
+    setEditingTemplate(null);
+    form.setFieldsValue({
+      name: `${record.name} (copia)`,
+      fromName: record.fromName || '',
+      fromEmail: record.fromEmail || '',
+      subjectTemplate: record.subjectTemplate || record.subject || '',
+      bodyTemplate: record.bodyTemplate || record.body || '',
+    });
+    setModalOpen(true);
+  };
+
+  const handlePreview = (record: any) => {
+    setPreviewTemplate(record);
+    setPreviewOpen(true);
   };
 
   const handleDelete = async (id: string) => {
@@ -64,11 +77,18 @@ const NotificationTemplatesPage: React.FC = () => {
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
+      const payload = {
+        ...values,
+        channel: 'email',
+        appliesTo: 'sistema',
+        subject: values.subjectTemplate,
+        body: values.bodyTemplate,
+      };
       if (editingTemplate) {
-        await updateTemplate(editingTemplate.id, values);
+        await updateTemplate(editingTemplate.id, payload);
         message.success('Plantilla actualizada');
       } else {
-        await createTemplate(values);
+        await createTemplate(payload);
         message.success('Plantilla creada');
       }
       setModalOpen(false);
@@ -79,232 +99,248 @@ const NotificationTemplatesPage: React.FC = () => {
     }
   };
 
-  const insertVariableToField = (fieldName: string, variable: string) => {
+  const insertVariable = (fieldName: string, variable: string) => {
     const current = form.getFieldValue(fieldName) || '';
     form.setFieldsValue({ [fieldName]: current + variable });
   };
 
-  const columns = [
+  const renderPreview = (text: string) => {
+    if (!text) return '';
+    return text
+      .replace(/\{\{unit_name\}\}/g, 'Unidad ABC-123')
+      .replace(/\{\{unit_id\}\}/g, 'U-001')
+      .replace(/\{\{device_name\}\}/g, 'GPS Tracker Pro')
+      .replace(/\{\{device_id\}\}/g, 'D-042')
+      .replace(/\{\{zone_name\}\}/g, 'Base Central CDMX')
+      .replace(/\{\{zone_id\}\}/g, 'Z-007')
+      .replace(/\{\{rule_name\}\}/g, 'Exceso de velocidad')
+      .replace(/\{\{rule_id\}\}/g, 'R-015')
+      .replace(/\{\{severity\}\}/g, 'Alta')
+      .replace(/\{\{timestamp\}\}/g, new Date().toLocaleString('es-MX'))
+      .replace(/\{\{context_url\}\}/g, 'https://app.numaris.io/evento/123')
+      .replace(/\{\{count\}\}/g, '3')
+      .replace(/\{\{speed\}\}/g, '95 km/h');
+  };
+
+  const emailTemplates = templates.filter((t: any) => !t.channel || t.channel === 'email');
+  const paginatedTemplates = emailTemplates.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  const columns: DefaultTableColumn<any>[] = [
     {
+      key: 'name',
       title: 'Nombre',
       dataIndex: 'name',
-      key: 'name',
+      width: 200,
+      sortable: true,
+      isLink: true,
+      render: (name: string) => (
+        <span style={{ color: '#1867FF', fontWeight: 500, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={name}>
+          {name}
+        </span>
+      ),
     },
     {
-      title: 'Canal',
-      dataIndex: 'channel',
-      key: 'channel',
-      render: (channel: string) => {
-        const config = channelConfig[channel];
-        return config ? (
-          <Tag icon={config.icon} color={config.color} data-testid={`tag-channel-${channel}`}>
-            {config.label}
-          </Tag>
-        ) : channel;
-      },
-    },
-    {
-      title: 'Aplica a',
-      dataIndex: 'appliesTo',
-      key: 'appliesTo',
-    },
-    {
+      key: 'fromName',
       title: 'Remitente',
-      key: 'sender',
+      dataIndex: 'fromName',
+      width: 200,
       render: (_: any, record: any) => {
-        if (record.channel !== 'email') return <Text type="secondary">—</Text>;
-        return record.fromName ? (
-          <Text style={{ fontSize: 12 }}>{record.fromName} &lt;{record.fromEmail || '—'}&gt;</Text>
-        ) : (
-          <Text type="secondary" style={{ fontSize: 12 }}>Sin configurar</Text>
+        const from = record.fromName ? `${record.fromName} <${record.fromEmail || ''}>` : 'Sin configurar';
+        return (
+          <span style={{ color: record.fromName ? '#3F3F3F' : '#8c8c8c', fontSize: 13, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={from}>
+            {from}
+          </span>
         );
       },
     },
     {
-      title: 'Fecha',
-      dataIndex: 'createdAt',
-      key: 'createdAt',
-      render: (date: string) => date ? new Date(date).toLocaleDateString('es-MX') : '-',
+      key: 'subjectTemplate',
+      title: 'Asunto',
+      dataIndex: 'subjectTemplate',
+      width: 250,
+      render: (subject: string, record: any) => {
+        const s = subject || record.subject || '-';
+        return (
+          <span style={{ color: '#3F3F3F', fontSize: 13, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={s}>
+            {s}
+          </span>
+        );
+      },
     },
     {
-      title: 'Acciones',
+      key: 'createdAt',
+      title: 'Fecha',
+      dataIndex: 'createdAt',
+      width: 120,
+      sortable: true,
+      render: (date: string) => (
+        <span style={{ color: '#3F3F3F' }}>{date ? new Date(date).toLocaleDateString('es-MX') : '-'}</span>
+      ),
+    },
+    {
       key: 'actions',
+      title: 'Acciones',
+      dataIndex: 'id',
+      width: 140,
       render: (_: any, record: any) => (
-        <Space>
-          <Button
-            icon={<EditOutlined />}
-            size="small"
-            onClick={() => handleEdit(record)}
-            data-testid={`button-edit-template-${record.id}`}
-          />
-          <Popconfirm
-            title="¿Eliminar esta plantilla?"
-            onConfirm={() => handleDelete(record.id)}
-            okText="Sí"
-            cancelText="No"
-          >
-            <Button
-              icon={<DeleteOutlined />}
-              size="small"
-              danger
-              data-testid={`button-delete-template-${record.id}`}
-            />
+        <Space size={4}>
+          <Button type="text" icon={<EyeOutlined />} onClick={() => handlePreview(record)} size="small" data-testid={`button-preview-${record.id}`} />
+          <Button type="text" icon={<EditOutlined />} onClick={() => handleEdit(record)} size="small" data-testid={`button-edit-template-${record.id}`} />
+          <Button type="text" icon={<CopyOutlined />} onClick={() => handleDuplicate(record)} size="small" data-testid={`button-duplicate-${record.id}`} />
+          <Popconfirm title="¿Eliminar esta plantilla?" onConfirm={() => handleDelete(record.id)} okText="Sí" cancelText="No">
+            <Button type="text" danger icon={<DeleteOutlined />} size="small" data-testid={`button-delete-template-${record.id}`} />
           </Popconfirm>
         </Space>
       ),
     },
   ];
 
-  const VariableButtons: React.FC<{ targetField: string }> = ({ targetField }) => (
-    <div style={{ marginBottom: 4 }}>
-      <Space size={4} wrap>
-        <Text type="secondary" style={{ fontSize: 11 }}>Variables:</Text>
+  const VariableChips: React.FC<{ targetField: string }> = ({ targetField }) => (
+    <div style={{ background: '#f9f0ff', border: '1px solid #d3adf7', borderRadius: 8, padding: 12, marginBottom: 12 }}>
+      <Text strong style={{ color: '#722ed1', fontSize: 12, display: 'block', marginBottom: 8 }}>Variables disponibles (clic para insertar)</Text>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
         {templateVariables.map((v) => (
-          <Button
+          <Tag
             key={v}
-            size="small"
-            type="dashed"
-            onClick={() => insertVariableToField(targetField, v)}
-            data-testid={`button-var-${targetField}-${v}`}
-            style={{ fontSize: 10, padding: '0 4px', height: 20 }}
+            style={{ cursor: 'pointer', borderColor: '#d3adf7', background: '#fff', borderRadius: 4, fontSize: 11 }}
+            onClick={() => insertVariable(targetField, v)}
+            data-testid={`tag-var-${targetField}-${v.replace(/[{}]/g, '')}`}
           >
-            {v}
-          </Button>
+            <span style={{ color: '#722ed1' }}>{v}</span>
+          </Tag>
         ))}
-      </Space>
+      </div>
     </div>
   );
 
   return (
-    <div style={{ padding: 24, overflow: 'auto', height: '100%' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 }}>
-        <div>
-          <Title level={4} style={{ margin: 0 }} data-testid="text-page-title">Plantillas de Notificación</Title>
-          <Text type="secondary" data-testid="text-page-subtitle">Administra las plantillas para cada canal de notificación</Text>
-        </div>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={handleCreate}
-          data-testid="button-new-template"
-        >
-          Nueva plantilla
-        </Button>
+    <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ padding: '24px 24px 0 24px' }}>
+        <ModulePageHeader
+          title="Plantillas de Email"
+          primaryAction={{ label: 'Nueva plantilla', onClick: handleCreate, icon: <PlusOutlined /> }}
+        />
+        <Text type="secondary" style={{ display: 'block', marginTop: -16, marginBottom: 16 }}>
+          Administra las plantillas de correo electrónico para notificaciones
+        </Text>
       </div>
 
-      <Table
-        columns={columns}
-        dataSource={templates}
-        rowKey="id"
-        locale={{ emptyText: <Empty description="Sin plantillas" /> }}
-        data-testid="table-templates"
-      />
+      <div style={{ padding: '0 24px 24px 24px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+        <ModulePanel padding={0}>
+          {loading ? (
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 48 }}>
+              <Spin size="large" />
+            </div>
+          ) : (
+            <DefaultTable
+              columns={columns}
+              data={paginatedTemplates}
+              rowKey="id"
+              onRowClick={(record) => handleEdit(record)}
+              emptyTitle="No hay plantillas de email"
+              emptyDescription="Crea tu primera plantilla para personalizar las notificaciones por correo."
+            />
+          )}
+        </ModulePanel>
+
+        <TablePagination
+          current={currentPage}
+          pageSize={pageSize}
+          total={emailTemplates.length}
+          onChange={(page: number) => setCurrentPage(page)}
+          itemName="Plantillas"
+        />
+      </div>
 
       <Modal
-        title={editingTemplate ? 'Editar plantilla' : 'Nueva plantilla'}
+        title={editingTemplate ? 'Editar plantilla de email' : 'Nueva plantilla de email'}
         open={modalOpen}
         onOk={handleSubmit}
-        onCancel={() => {
-          setModalOpen(false);
-          form.resetFields();
-          setEditingTemplate(null);
-        }}
+        onCancel={() => { setModalOpen(false); form.resetFields(); setEditingTemplate(null); }}
         okText={editingTemplate ? 'Guardar' : 'Crear'}
         cancelText="Cancelar"
-        width={640}
+        width={680}
         destroyOnClose
         data-testid="modal-template-form"
       >
-        <Form form={form} layout="vertical">
-          <Form.Item
-            name="name"
-            label="Nombre"
-            rules={[{ required: true, message: 'El nombre es requerido' }]}
-          >
-            <Input data-testid="input-template-name" />
+        <Form form={form} layout="vertical" initialValues={{ channel: 'email' }}>
+          <Form.Item name="name" label="Nombre" rules={[{ required: true, message: 'El nombre es requerido' }]}>
+            <Input placeholder="Ej: Alerta operativa" data-testid="input-template-name" />
           </Form.Item>
 
-          <div style={{ display: 'flex', gap: 16 }}>
-            <Form.Item
-              name="channel"
-              label="Canal"
-              rules={[{ required: true, message: 'El canal es requerido' }]}
-              style={{ flex: 1 }}
-            >
-              <Select data-testid="select-template-channel">
-                <Select.Option value="in_app">En app</Select.Option>
-                <Select.Option value="email">Correo</Select.Option>
-                <Select.Option value="push">Push</Select.Option>
-                <Select.Option value="webhook">Webhook</Select.Option>
-              </Select>
-            </Form.Item>
+          <Divider orientation={"left" as any} plain style={{ margin: '8px 0 16px' }}>
+            <Text strong style={{ fontSize: 13 }}>Remitente</Text>
+          </Divider>
 
-            <Form.Item
-              name="appliesTo"
-              label="Aplica a"
-              rules={[{ required: true, message: 'Este campo es requerido' }]}
-              style={{ flex: 1 }}
-            >
-              <Select data-testid="select-template-applies-to">
-                <Select.Option value="telemetria">Telemetría</Select.Option>
-                <Select.Option value="zona">Zona</Select.Option>
-                <Select.Option value="plantilla">Plantilla</Select.Option>
-                <Select.Option value="sistema">Sistema</Select.Option>
-              </Select>
+          <div style={{ display: 'flex', gap: 16 }}>
+            <Form.Item name="fromName" label="Nombre del remitente" style={{ flex: 1 }}>
+              <Input placeholder="Numaris/NEXT Alertas" data-testid="input-from-name" />
+            </Form.Item>
+            <Form.Item name="fromEmail" label="Email del remitente" style={{ flex: 1 }}>
+              <Input placeholder="alertas@numaris.io" data-testid="input-from-email" />
             </Form.Item>
           </div>
 
-          {channelValue === 'email' && (
-            <>
-              <Divider orientation={"left" as any} plain style={{ margin: '8px 0 16px' }}>
-                <Text strong style={{ fontSize: 13 }}>Configuración de correo</Text>
-              </Divider>
+          <Divider orientation={"left" as any} plain style={{ margin: '8px 0 16px' }}>
+            <Text strong style={{ fontSize: 13 }}>Contenido</Text>
+          </Divider>
 
-              <div style={{ display: 'flex', gap: 16 }}>
-                <Form.Item name="fromName" label="Nombre del remitente" style={{ flex: 1 }}>
-                  <Input placeholder="Numaris/NEXT Alertas" data-testid="input-from-name" />
-                </Form.Item>
-                <Form.Item name="fromEmail" label="Email del remitente" style={{ flex: 1 }}>
-                  <Input placeholder="alertas@numaris.io" data-testid="input-from-email" />
-                </Form.Item>
-              </div>
-
-              <VariableButtons targetField="subjectTemplate" />
-              <Form.Item name="subjectTemplate" label="Asunto del correo">
-                <Input placeholder="Alerta: {{regla.nombre}} - {{severidad}}" data-testid="input-subject-template" />
-              </Form.Item>
-
-              <VariableButtons targetField="bodyTemplate" />
-              <Form.Item name="bodyTemplate" label="Cuerpo del correo (HTML o texto)">
-                <TextArea rows={5} placeholder="Contenido del correo con {{variables}}" data-testid="input-body-template" />
-              </Form.Item>
-            </>
-          )}
-
-          {(channelValue === 'email' || channelValue === 'push' || channelValue === 'in_app') && (
-            <Form.Item name="subject" label="Asunto (genérico)">
-              <Input data-testid="input-template-subject" />
-            </Form.Item>
-          )}
-
-          <VariableButtons targetField="body" />
+          <VariableChips targetField="subjectTemplate" />
           <Form.Item
-            name="body"
-            label="Cuerpo"
-            rules={[{ required: true, message: 'El cuerpo es requerido' }]}
+            name="subjectTemplate"
+            label="Asunto del correo"
+            rules={[{ required: true, message: 'El asunto es requerido' }]}
+            help={subjectValue && subjectValue.length > 78 ? (
+              <span style={{ color: '#faad14' }}>
+                <WarningOutlined /> El asunto tiene {subjectValue.length} caracteres. Se recomienda ≤ 78 para mejor visualización.
+              </span>
+            ) : undefined}
           >
-            <TextArea rows={4} data-testid="input-template-body" />
+            <Input placeholder="Alerta: {{rule_name}} - {{severity}}" data-testid="input-subject-template" />
           </Form.Item>
 
-          {channelValue === 'webhook' && (
-            <>
-              <VariableButtons targetField="payloadTemplate" />
-              <Form.Item name="payloadTemplate" label="Payload Template (JSON)">
-                <TextArea rows={4} data-testid="input-template-payload" style={{ fontFamily: 'monospace', fontSize: 12 }} />
-              </Form.Item>
-            </>
-          )}
+          <VariableChips targetField="bodyTemplate" />
+          <Form.Item
+            name="bodyTemplate"
+            label="Cuerpo del correo (HTML o texto)"
+            rules={[{ required: true, message: 'El cuerpo es requerido' }]}
+          >
+            <TextArea rows={8} placeholder="Contenido del correo con {{variables}}" data-testid="input-body-template" />
+          </Form.Item>
         </Form>
+      </Modal>
+
+      <Modal
+        title="Vista previa del email"
+        open={previewOpen}
+        onCancel={() => setPreviewOpen(false)}
+        footer={<Button onClick={() => setPreviewOpen(false)}>Cerrar</Button>}
+        width={600}
+        data-testid="modal-preview"
+      >
+        {previewTemplate && (
+          <div>
+            <div style={{ marginBottom: 16 }}>
+              <Text strong>De: </Text>
+              <Text>{previewTemplate.fromName || 'Numaris/NEXT'} &lt;{previewTemplate.fromEmail || 'alertas@numaris.io'}&gt;</Text>
+            </div>
+            <div style={{ marginBottom: 16 }}>
+              <Text strong>Asunto: </Text>
+              <Text>{renderPreview(previewTemplate.subjectTemplate || previewTemplate.subject || '')}</Text>
+            </div>
+            <Divider />
+            <div
+              style={{ padding: 16, background: '#fafafa', borderRadius: 8, border: '1px solid #f0f0f0', minHeight: 200 }}
+              dangerouslySetInnerHTML={{ __html: renderPreview(previewTemplate.bodyTemplate || previewTemplate.body || '') }}
+            />
+            <Alert
+              type="info"
+              showIcon
+              style={{ marginTop: 16 }}
+              message="Los valores mostrados son datos de ejemplo para previsualización."
+            />
+          </div>
+        )}
       </Modal>
     </div>
   );
