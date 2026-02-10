@@ -74,13 +74,14 @@ const RulesList: React.FC = () => {
       dataIndex: 'name',
       key: 'name',
       width: 180,
+      ellipsis: true,
       render: (name: string, record: Rule) => (
         <a
           onClick={(e) => {
             e.stopPropagation();
             navigate(`/reglas/${record.id}`);
           }}
-          style={{ color: '#1890ff', fontWeight: 500, cursor: 'pointer' }}
+          style={{ color: '#1867FF', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}
           data-testid={`link-rule-${record.id}`}
         >
           {name}
@@ -92,9 +93,10 @@ const RulesList: React.FC = () => {
       dataIndex: 'description',
       key: 'description',
       width: 200,
+      ellipsis: true,
       render: (desc: string | null) => (
-        <Text style={{ color: '#595959' }} data-testid="text-description">
-          {desc ? truncate(desc, 40) : '-'}
+        <Text style={{ color: '#595959', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }} data-testid="text-description">
+          {desc || '-'}
         </Text>
       ),
     },
@@ -103,6 +105,7 @@ const RulesList: React.FC = () => {
       dataIndex: 'type',
       key: 'type',
       width: 120,
+      ellipsis: true,
       render: (type: string) => {
         const label = type === 'telemetria' ? 'Telemetría' : type === 'zonas' ? 'Zonas' : type;
         const color = type === 'telemetria' ? 'blue' : type === 'zonas' ? 'green' : 'default';
@@ -114,12 +117,13 @@ const RulesList: React.FC = () => {
       dataIndex: 'enabled',
       key: 'enabled',
       width: 110,
+      ellipsis: true,
       render: (enabled: boolean) => (
         <Text
-          style={{ color: enabled ? '#52c41a' : '#8c8c8c' }}
+          style={{ color: enabled ? '#52c41a' : '#8c8c8c', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}
           data-testid={`text-status-${enabled ? 'active' : 'inactive'}`}
         >
-          {enabled ? 'Activado' : 'Desactiv...'}
+          {enabled ? 'Activado' : 'Desactivado'}
         </Text>
       ),
     },
@@ -128,10 +132,11 @@ const RulesList: React.FC = () => {
       dataIndex: 'severity',
       key: 'severity',
       width: 130,
+      ellipsis: true,
       render: (severity: string) => {
         const config = severityConfig[severity] || { color: '#8c8c8c', label: severity };
         return (
-          <Space size={4} data-testid={`severity-${severity.toLowerCase()}`}>
+          <Space size={4} style={{ whiteSpace: 'nowrap' }} data-testid={`severity-${severity.toLowerCase()}`}>
             <WarningOutlined style={{ color: config.color, fontSize: 14 }} />
             <Text style={{ color: config.color }}>{config.label}</Text>
           </Space>
@@ -142,8 +147,9 @@ const RulesList: React.FC = () => {
       title: 'Último evento',
       key: 'lastEvent',
       width: 130,
+      ellipsis: true,
       render: (_: unknown, record: Rule) => (
-        <Text style={{ color: '#8c8c8c' }} data-testid="text-last-event">
+        <Text style={{ color: '#8c8c8c', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }} data-testid="text-last-event">
           {record.lastEventAt ? new Date(record.lastEventAt).toLocaleDateString() : 'Sin eventos'}
         </Text>
       ),
@@ -152,19 +158,20 @@ const RulesList: React.FC = () => {
       title: 'Responsable',
       key: 'responsible',
       width: 200,
+      ellipsis: true,
       render: (_: unknown, record: Rule) => {
         const email = record.responsibleEmail;
         if (!email) return <Text style={{ color: '#8c8c8c' }}>-</Text>;
         return (
-          <Space size={8} data-testid={`responsible-${record.id}`}>
+          <Space size={8} style={{ whiteSpace: 'nowrap', overflow: 'hidden' }} data-testid={`responsible-${record.id}`}>
             <Avatar
               size={24}
-              style={{ backgroundColor: getAvatarColor(email), fontSize: 12 }}
+              style={{ backgroundColor: getAvatarColor(email), fontSize: 12, flexShrink: 0 }}
             >
               {getInitial(email)}
             </Avatar>
-            <Text style={{ color: '#595959', fontSize: 13 }}>
-              {truncate(email, 25)}
+            <Text style={{ color: '#595959', fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {email}
             </Text>
           </Space>
         );
