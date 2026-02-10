@@ -10,7 +10,10 @@ export interface CurrentUser {
     users: {
       edit: boolean;
       assign_admin: boolean;
-    }
+    };
+    notifications: {
+      manage_templates: boolean;
+    };
   };
 }
 
@@ -21,7 +24,7 @@ export const PERSONAS: Record<string, CurrentUser> = {
     name: 'Juan Pérez (Admin)',
     profileId: 'sys-admin',
     isAdmin: true,
-    permissions: { users: { edit: true, assign_admin: true } }
+    permissions: { users: { edit: true, assign_admin: true }, notifications: { manage_templates: true } }
   },
   operator_editor: {
     id: 'user-6',
@@ -29,7 +32,7 @@ export const PERSONAS: Record<string, CurrentUser> = {
     name: 'Elena Sánchez (Editor)',
     profileId: 'sys-config',
     isAdmin: false,
-    permissions: { users: { edit: true, assign_admin: false } }
+    permissions: { users: { edit: true, assign_admin: false }, notifications: { manage_templates: true } }
   },
   viewer: {
     id: 'user-13',
@@ -37,7 +40,7 @@ export const PERSONAS: Record<string, CurrentUser> = {
     name: 'Pedro Gutierrez (Viewer)',
     profileId: 'sys-operator',
     isAdmin: false,
-    permissions: { users: { edit: false, assign_admin: false } }
+    permissions: { users: { edit: false, assign_admin: false }, notifications: { manage_templates: false } }
   },
   support_agent: {
     id: 'temp-support-1',
@@ -45,7 +48,7 @@ export const PERSONAS: Record<string, CurrentUser> = {
     name: 'Agente Numaris (Temporal)',
     profileId: 'support_admin_limited',
     isAdmin: false,
-    permissions: { users: { edit: false, assign_admin: false } }
+    permissions: { users: { edit: false, assign_admin: false }, notifications: { manage_templates: false } }
   }
 };
 

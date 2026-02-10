@@ -1,7 +1,7 @@
-import React from 'react';
-import { Typography, Card, Tag, Button, message } from 'antd';
+import React, { useState } from 'react';
+import { Typography, Card, Tag, Button, message, Collapse } from 'antd';
 import {
-  BellOutlined, MailOutlined, MobileOutlined, LinkOutlined, DesktopOutlined,
+  BellOutlined, MailOutlined, MobileOutlined, DesktopOutlined,
   CopyOutlined, WarningOutlined, ClockCircleOutlined, ThunderboltOutlined,
   ArrowRightOutlined, InfoCircleOutlined,
 } from '@ant-design/icons';
@@ -10,7 +10,7 @@ import { useNavigate } from 'react-router-dom';
 const { Title, Text, Paragraph } = Typography;
 
 const variables = [
-  '{{unit_name}}', '{{unit_id}}', '{{device_name}}', '{{device_id}}',
+  '{{event_message}}', '{{unit_name}}', '{{unit_id}}', '{{device_name}}', '{{device_id}}',
   '{{zone_name}}', '{{zone_id}}', '{{rule_name}}', '{{rule_id}}',
   '{{severity}}', '{{timestamp}}', '{{context_url}}', '{{count}}', '{{speed}}',
 ];
@@ -39,12 +39,11 @@ const NotificationsSettingsOverview: React.FC = () => {
           <BellOutlined style={{ color: '#1867FF', fontSize: 18 }} />
           <Title level={5} style={{ margin: 0 }}>Canales soportados (V1)</Title>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
           {[
             { icon: <DesktopOutlined style={{ fontSize: 24, color: '#1867FF' }} />, title: 'Web (In-app)', desc: 'Centro de notificaciones en la plataforma. Siempre activo.' },
             { icon: <MobileOutlined style={{ fontSize: 24, color: '#52c41a' }} />, title: 'Push Móvil', desc: 'Notificaciones push a dispositivos iOS y Android.' },
             { icon: <MailOutlined style={{ fontSize: 24, color: '#faad14' }} />, title: 'Email', desc: 'Correo electrónico con plantillas personalizables.' },
-            { icon: <LinkOutlined style={{ fontSize: 24, color: '#722ed1' }} />, title: 'Webhook', desc: 'Integración sistema-a-sistema con endpoints externos.' },
           ].map((ch) => (
             <div key={ch.title} style={{ padding: 16, background: '#fafafa', borderRadius: 8, textAlign: 'center' }}>
               {ch.icon}
@@ -64,6 +63,32 @@ const NotificationsSettingsOverview: React.FC = () => {
           Al configurar una regla, el usuario escribe un único mensaje de evento y selecciona los canales por los que desea recibir la notificación. 
           Este mensaje se reutiliza en todos los canales seleccionados.
         </Paragraph>
+
+        <Collapse
+          ghost
+          style={{ marginBottom: 16 }}
+          items={[{
+            key: 'examples',
+            label: <Text strong style={{ color: '#722ed1' }}>Ver ejemplo sugerido</Text>,
+            children: (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div style={{ padding: 12, background: '#f9f0ff', border: '1px solid #d3adf7', borderRadius: 8 }}>
+                  <Text strong style={{ display: 'block', marginBottom: 4 }}>Telemetría</Text>
+                  <Text style={{ color: '#595959', fontSize: 13 }}>
+                    Exceso de velocidad detectado en {'{{unit_name}}'}. Velocidad: {'{{speed}}'}. Regla: {'{{rule_name}}'}.
+                  </Text>
+                </div>
+                <div style={{ padding: 12, background: '#f9f0ff', border: '1px solid #d3adf7', borderRadius: 8 }}>
+                  <Text strong style={{ display: 'block', marginBottom: 4 }}>Zona</Text>
+                  <Text style={{ color: '#595959', fontSize: 13 }}>
+                    {'{{unit_name}}'} ha salido de la zona {'{{zone_name}}'}. Regla: {'{{rule_name}}'}.
+                  </Text>
+                </div>
+              </div>
+            ),
+          }]}
+        />
+
         <Text strong style={{ display: 'block', marginBottom: 8 }}>Variables disponibles</Text>
         <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block', marginBottom: 12 }}>
           Haz clic en una variable para copiarla al portapapeles
@@ -158,14 +183,6 @@ const NotificationsSettingsOverview: React.FC = () => {
             data-testid="button-go-templates"
           >
             Plantillas de Email
-          </Button>
-          <Button
-            type="default"
-            icon={<LinkOutlined />}
-            onClick={() => navigate('/usuarios/webhook-endpoints')}
-            data-testid="button-go-webhooks"
-          >
-            Webhook Endpoints
           </Button>
         </div>
       </Card>

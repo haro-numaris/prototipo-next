@@ -53,7 +53,6 @@ const UsersModuleLayout: React.FC = () => {
       children: [
         { key: '/usuarios/notificaciones', label: 'Resumen', onClick: () => navigate('/usuarios/notificaciones') },
         { key: '/usuarios/plantillas-email', label: 'Plantillas de Email', onClick: () => navigate('/usuarios/plantillas-email') },
-        { key: '/usuarios/webhook-endpoints', label: 'Webhooks', onClick: () => navigate('/usuarios/webhook-endpoints') },
       ]
     },
     {
@@ -125,7 +124,7 @@ const UsersModuleLayout: React.FC = () => {
   // Simple heuristic: if path has 3 segments and last is not known keyword
   const pathParts = location.pathname.split('/').filter(Boolean);
   const isUserDetail = pathParts.length === 2 && pathParts[0] === 'usuarios' && 
-                       !['invite', 'perfiles', 'alcance', 'organizacion', 'soporte', 'plantillas-notificacion', 'plantillas-email', 'reglas-evento', 'webhook-endpoints', 'notificaciones', 'logs'].includes(pathParts[1]);
+                       !['invite', 'perfiles', 'alcance', 'organizacion', 'soporte', 'plantillas-notificacion', 'plantillas-email', 'reglas-evento', 'notificaciones', 'logs'].includes(pathParts[1]);
 
   // Check if we are in Profile Detail View
   // Path: /usuarios/perfiles/:id (but not /usuarios/perfiles or /usuarios/perfiles/new if exists)

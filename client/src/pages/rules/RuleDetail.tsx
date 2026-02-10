@@ -7,7 +7,7 @@ import {
   ArrowLeftOutlined, EditOutlined, MoreOutlined, SettingOutlined,
   GlobalOutlined, FileTextOutlined, UserOutlined, WarningOutlined,
   ClockCircleOutlined, TagOutlined, BellOutlined, MailOutlined,
-  ApiOutlined, DeleteOutlined, PauseCircleOutlined
+  DeleteOutlined, PauseCircleOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -63,7 +63,6 @@ interface RuleData {
       web: boolean;
       mobile: boolean;
       email: { enabled: boolean; recipients: string[]; subject: string };
-      webhook: { enabled: boolean; url: string };
     };
   };
   history: Array<{
@@ -169,7 +168,7 @@ const RuleDetail: React.FC = () => {
 
   const params = rule.parameters || { conditionGroups: [], groupsLogic: 'all', unitScope: 'all', units: [], tags: [], advancedConfig: { geographicZone: 'En cualquier lugar', eventGeneration: 'Cuando se cumplan las condiciones', ruleActivation: 'En todo momento' } };
   const config = rule.configuration || { instructions: '', eventTags: [], closureMode: 'Manualmente', closureRequiresNote: false, assignTags: [], unassignTags: [] };
-  const actions = rule.actions || { eventMessage: '', channels: { web: false, mobile: false, email: { enabled: false, recipients: [], subject: '' }, webhook: { enabled: false, url: '' } } };
+  const actions = rule.actions || { eventMessage: '', channels: { web: false, mobile: false, email: { enabled: false, recipients: [], subject: '' } } };
   const history = rule.history || [];
 
   const renderParametrosSubTab = () => (
@@ -414,21 +413,6 @@ const RuleDetail: React.FC = () => {
             )}
           </div>
 
-          <div style={{ padding: '8px 0' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: actions.channels?.webhook?.enabled ? 12 : 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <ApiOutlined style={{ color: '#595959' }} />
-                <Text>Webhook</Text>
-              </div>
-              <Switch checked={actions.channels?.webhook?.enabled || false} disabled data-testid="switch-webhook" />
-            </div>
-            {actions.channels?.webhook?.enabled && (
-              <div style={{ paddingLeft: 28 }}>
-                <Text style={{ color: '#8c8c8c' }}>URL del webhook: </Text>
-                <Text data-testid="text-webhook-url">{actions.channels.webhook.url}</Text>
-              </div>
-            )}
-          </div>
         </div>
       </div>
     </div>

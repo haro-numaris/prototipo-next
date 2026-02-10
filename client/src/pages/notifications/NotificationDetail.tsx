@@ -57,7 +57,6 @@ const channelLabels: Record<string, string> = {
   in_app: 'En app',
   email: 'Correo',
   push: 'Push',
-  webhook: 'Webhook',
 };
 
 const statusColors: Record<string, string> = {

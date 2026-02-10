@@ -1,7 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Button, Select, Input, InputNumber, Switch, Typography, Segmented, Collapse, Checkbox, message, Modal, Tag } from 'antd';
-import { ArrowLeftOutlined, PlusOutlined, CloseOutlined, DeleteOutlined, SettingOutlined, EnvironmentOutlined, DashboardOutlined, HolderOutlined, InfoCircleOutlined, FileTextOutlined, StarOutlined, WarningOutlined, ClockCircleOutlined, TagOutlined, SendOutlined, DesktopOutlined, MobileOutlined, MailOutlined, LinkOutlined, ThunderboltOutlined, BellOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, PlusOutlined, CloseOutlined, DeleteOutlined, SettingOutlined, EnvironmentOutlined, DashboardOutlined, HolderOutlined, InfoCircleOutlined, FileTextOutlined, StarOutlined, WarningOutlined, ClockCircleOutlined, TagOutlined, SendOutlined, DesktopOutlined, MobileOutlined, MailOutlined, ThunderboltOutlined, BellOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
+import { useNotificationsStore } from '../../lib/notificationsStore';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -87,6 +88,7 @@ const genId = () => `c_${++conditionIdCounter}_${Date.now()}`;
 
 const RuleWizard: React.FC = () => {
   const navigate = useNavigate();
+  const { templates, fetchTemplates } = useNotificationsStore();
 
   const [currentStep, setCurrentStep] = useState(0);
   const [ruleType, setRuleType] = useState<RuleType>('telemetria');
@@ -127,12 +129,8 @@ const RuleWizard: React.FC = () => {
   const [showMobilePreview, setShowMobilePreview] = useState(false);
   const [emailNotification, setEmailNotification] = useState(false);
   const [emailTemplate, setEmailTemplate] = useState('');
-  const [webhookEnabled, setWebhookEnabled] = useState(false);
-  const [webhookUrl, setWebhookUrl] = useState('');
-  const [webhookMethod, setWebhookMethod] = useState('POST');
-  const [webhookHeaders, setWebhookHeaders] = useState<Array<{name: string; value: string}>>([]);
-  const [webhookRetries, setWebhookRetries] = useState('3');
-  const [webhookTimeout, setWebhookTimeout] = useState('30');
+
+  useEffect(() => { fetchTemplates(); }, []);
 
   const getSensorConfig = (sensorValue: string) => SENSORS.find((s) => s.value === sensorValue);
 
@@ -270,12 +268,6 @@ const RuleWizard: React.FC = () => {
         mobileNotification,
         emailNotification,
         emailTemplate: emailNotification ? emailTemplate : undefined,
-        webhookEnabled,
-        webhookUrl: webhookEnabled ? webhookUrl : undefined,
-        webhookMethod: webhookEnabled ? webhookMethod : undefined,
-        webhookHeaders: webhookEnabled ? webhookHeaders : undefined,
-        webhookRetries: webhookEnabled ? webhookRetries : undefined,
-        webhookTimeout: webhookEnabled ? webhookTimeout : undefined,
       };
 
       const res = await fetch('/api/rules', {
@@ -1101,22 +1093,35 @@ const RuleWizard: React.FC = () => {
             {emailNotification && (
               <div style={{ paddingTop: 8 }}>
                 <Text style={{ display: 'block', marginBottom: 8 }}>Seleccionar plantilla</Text>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <Select
-                    style={{ flex: 1, maxWidth: 400 }}
-                    value={emailTemplate || undefined}
-                    onChange={setEmailTemplate}
-                    placeholder="Selecciona una plantilla base para personalizar"
-                    suffixIcon={<StarOutlined style={{ color: '#faad14' }} />}
-                    options={[
-                      { value: 'nueva_velocidad', label: 'nueva velocidad' },
-                      { value: 'alerta_zona', label: 'alerta de zona' },
-                      { value: 'mantenimiento', label: 'mantenimiento programado' },
-                    ]}
-                    data-testid="select-email-template"
-                  />
-                  <Button type="link" icon={<PlusOutlined />} data-testid="button-create-template">Crear plantilla</Button>
-                </div>
+                {(() => {
+                  const emailTemplateOptions = templates
+                    .filter((t: any) => !t.channel || t.channel === 'email')
+                    .map((t: any) => ({ value: t.id, label: t.name }));
+                  if (emailTemplateOptions.length === 0) {
+                    return (
+                      <div style={{ padding: 12, background: '#fffbe6', border: '1px solid #ffe58f', borderRadius: 8 }}>
+                        <Text style={{ color: '#8c8c8c', fontSize: 13 }}>No hay plantillas de Email. </Text>
+                        <Button type="link" size="small" onClick={() => navigate('/usuarios/plantillas-email')} data-testid="button-create-template-link">
+                          Crear una plantilla
+                        </Button>
+                      </div>
+                    );
+                  }
+                  return (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                      <Select
+                        style={{ flex: 1, maxWidth: 400 }}
+                        value={emailTemplate || undefined}
+                        onChange={setEmailTemplate}
+                        placeholder="Selecciona una plantilla base para personalizar"
+                        suffixIcon={<StarOutlined style={{ color: '#faad14' }} />}
+                        options={emailTemplateOptions}
+                        data-testid="select-email-template"
+                      />
+                      <Button type="link" icon={<PlusOutlined />} onClick={() => navigate('/usuarios/plantillas-email')} data-testid="button-create-template">Crear plantilla</Button>
+                    </div>
+                  );
+                })()}
                 <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block', marginTop: 4 }}>
                   Selecciona una plantilla base para personalizar
                 </Text>
@@ -1124,131 +1129,6 @@ const RuleWizard: React.FC = () => {
             )}
           </div>
 
-          <div style={{ padding: '16px 0' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: webhookEnabled ? 16 : 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <LinkOutlined style={{ fontSize: 20, color: '#595959' }} />
-                <div>
-                  <Text strong style={{ display: 'block' }}>Webhook</Text>
-                  <Text style={{ color: '#8c8c8c', fontSize: 13 }}>Configura un webhook para enviar datos del evento a sistemas externos</Text>
-                </div>
-              </div>
-              <Switch checked={webhookEnabled} onChange={setWebhookEnabled} data-testid="switch-webhook" />
-            </div>
-            {webhookEnabled && (
-              <div style={{ paddingTop: 8 }}>
-                <div style={{ marginBottom: 16 }}>
-                  <Text style={{ display: 'block', marginBottom: 8 }}>URL del endpoint</Text>
-                  <Input
-                    value={webhookUrl}
-                    onChange={(e) => setWebhookUrl(e.target.value)}
-                    placeholder="https://ejemplo.com/webhook/events"
-                    data-testid="input-webhook-url"
-                  />
-                </div>
-
-                <div style={{ marginBottom: 16 }}>
-                  <Text style={{ display: 'block', marginBottom: 8 }}>Método HTTP</Text>
-                  <Select
-                    style={{ width: '100%' }}
-                    value={webhookMethod}
-                    onChange={setWebhookMethod}
-                    options={[
-                      { value: 'POST', label: 'POST' },
-                      { value: 'PUT', label: 'PUT' },
-                      { value: 'PATCH', label: 'PATCH' },
-                    ]}
-                    data-testid="select-webhook-method"
-                  />
-                </div>
-
-                <div style={{ marginBottom: 16 }}>
-                  <Text style={{ display: 'block', marginBottom: 8 }}>Headers personalizados</Text>
-                  {webhookHeaders.map((header, i) => (
-                    <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-                      <Input
-                        placeholder="Nombre del header"
-                        value={header.name}
-                        onChange={(e) => {
-                          const updated = [...webhookHeaders];
-                          updated[i] = { ...updated[i], name: e.target.value };
-                          setWebhookHeaders(updated);
-                        }}
-                        style={{ flex: 1 }}
-                        data-testid={`input-header-name-${i}`}
-                      />
-                      <Input
-                        placeholder="Valor"
-                        value={header.value}
-                        onChange={(e) => {
-                          const updated = [...webhookHeaders];
-                          updated[i] = { ...updated[i], value: e.target.value };
-                          setWebhookHeaders(updated);
-                        }}
-                        style={{ flex: 1 }}
-                        data-testid={`input-header-value-${i}`}
-                      />
-                      <Button
-                        type="text"
-                        icon={<CloseOutlined />}
-                        onClick={() => setWebhookHeaders((prev) => prev.filter((_, j) => j !== i))}
-                        data-testid={`button-remove-header-${i}`}
-                      />
-                    </div>
-                  ))}
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    <Input placeholder="Nombre del header" disabled style={{ flex: 1 }} />
-                    <Input placeholder="Valor" disabled style={{ flex: 1 }} />
-                    <Button
-                      type="primary"
-                      icon={<PlusOutlined />}
-                      onClick={() => setWebhookHeaders((prev) => [...prev, { name: '', value: '' }])}
-                      data-testid="button-add-header"
-                    />
-                  </div>
-                  <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block', marginTop: 4 }}>
-                    Agrega headers de autenticación o personalización según lo requiera tu endpoint
-                  </Text>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
-                  <div>
-                    <Text style={{ display: 'block', marginBottom: 8 }}>Reintentos</Text>
-                    <Select
-                      style={{ width: '100%' }}
-                      value={webhookRetries}
-                      onChange={setWebhookRetries}
-                      options={[
-                        { value: '0', label: 'Sin reintentos' },
-                        { value: '1', label: '1 reintento' },
-                        { value: '3', label: '3 reintentos' },
-                        { value: '5', label: '5 reintentos' },
-                      ]}
-                      data-testid="select-webhook-retries"
-                    />
-                  </div>
-                  <div>
-                    <Text style={{ display: 'block', marginBottom: 8 }}>Timeout (segundos)</Text>
-                    <Select
-                      style={{ width: '100%' }}
-                      value={webhookTimeout}
-                      onChange={setWebhookTimeout}
-                      options={[
-                        { value: '10', label: '10 segundos' },
-                        { value: '30', label: '30 segundos' },
-                        { value: '60', label: '60 segundos' },
-                      ]}
-                      data-testid="select-webhook-timeout"
-                    />
-                  </div>
-                </div>
-
-                <Button block style={{ borderColor: '#d9d9d9' }} data-testid="button-test-webhook">
-                  Probar webhook
-                </Button>
-              </div>
-            )}
-          </div>
         </div>
       </div>
     </div>

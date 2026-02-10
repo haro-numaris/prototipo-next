@@ -1,0 +1,112 @@
+EXTIENDE el prototipo EXISTENTE de NEXT. Agrega una sección de CONFIGURACIÓN de Notificaciones dentro de SETTINGS alineada al alcance V1. NO rehagas el proyecto.
+
+ACTUALIZACIÓN IMPORTANTE (V1)
+- Webhooks ya NO forman parte del módulo de Notificaciones: se movieron a un feature separado de “Data Sharing”.
+- Por lo tanto, en Settings/Notificaciones NO debe existir nada de Webhook endpoints, payloads, ni pruebas.
+- En Reglas de Evento (notificaciones V1) tampoco se debe configurar webhook como canal dentro de este módulo.
+- Canales V1 de Notificaciones quedan SOLO:
+  - In-app (Web)
+  - Push móvil
+  - Email
+
+CONTEXTO V1 (lo que SÍ y NO)
+- Configuración por regla: “Mensaje de evento” único + checkboxes de canales + preview por canal.
+- Notificaciones NO se limitan por perfil para lectura.
+- En permisos: el módulo “Notificaciones” aparece, pero “Leer” NO se puede desactivar.
+- En Settings SOLO habrá configuración avanzada: Plantillas de Email (CRUD) + documentación/ayuda V1.
+- No políticas, no preferencias por usuario (quiet hours), no tickets.
+
+OBJETIVO DE ESTE CAMBIO
+- En Settings agregar el apartado “Notificaciones” con:
+  1) “Resumen” (informativo, no editable) con definición V1, variables, dedupe, recomendaciones de longitud
+  2) “Plantillas de Email” (CRUD) — requiere permiso avanzado
+- NO incluir Webhooks.
+
+PERMISOS / VISIBILIDAD EN SETTINGS
+1) Agrega (si no existe) un permiso avanzado:
+- “Administrar plantillas de notificación”
+2) UI:
+- Si el usuario NO tiene ese permiso:
+  - En Settings se ve el apartado “Notificaciones”
+  - “Plantillas de Email” aparece bloqueado con mensaje:
+    “No tienes permiso para administrar plantillas de notificación.”
+  - No permitir crear/editar/eliminar.
+- Si SÍ tiene permiso:
+  - CRUD completo.
+
+NAVEGACIÓN EN SETTINGS
+- Agrega item: “Notificaciones”
+- Dentro, tabs o subsecciones:
+  - “Resumen”
+  - “Plantillas de Email”
+(Usa el patrón actual de Settings en el prototipo: tabs/side menu/cards.)
+
+PÁGINA SETTINGS → NOTIFICACIONES → RESUMEN (V1)
+Ruta sugerida: /settings/notifications
+Contenido (informativo, NO editable):
+A) Canales V1
+- In-app (Web/Centro), Push móvil, Email
+B) Mensaje de evento (en reglas)
+- Explicar: “Escribes un solo mensaje y eliges canales”
+- Botón “Ver ejemplo sugerido” (telemetría/zona) (solo texto, no configuración)
+C) Variables disponibles (click para copiar)
+- {{unit_name}}, {{unit_id}}
+- {{device_name}}, {{device_id}}
+- {{zone_name}}, {{zone_id}}
+- {{rule_name}}, {{rule_id}}
+- {{severity}}
+- {{timestamp}}
+- {{context_url}}
+- {{count}}
+- {{speed}} (si aplica en telemetría)
+D) Dedupe/Cooldown
+- Explicar: “Si se repite dentro del cooldown, se agrupa y aumenta el contador”
+E) Recomendaciones de longitud
+- Push: soft limit 120 caracteres (warning)
+- Subject Email: recomendado <= 78 caracteres (warning)
+F) Enlaces internos
+- “Ir al Centro de Notificaciones” → /notifications
+- “Ir a Reglas de Evento” → ruta existente del módulo
+
+SECCIÓN — PLANTILLAS DE EMAIL (CRUD)
+Ruta: /settings/notification-templates (o /settings/notifications/templates)
+Requerimientos:
+- Listado con búsqueda por nombre
+- Crear / Editar / Duplicar / Eliminar (soft delete si ya tienes patrón)
+Campos plantilla (V1 “todo incluido”):
+- Nombre (obligatorio)
+- Remitente (from_name + from_email) (o un campo “From” si prefieres simplificar)
+- Asunto (subject_template) (obligatorio) con variables
+- Cuerpo (body_template) (obligatorio) con variables
+- Panel/lista de variables con botón “Insertar” para asunto/cuerpo
+- Vista previa:
+  - Renderizar la plantilla con datos de ejemplo y el “Mensaje de evento” como variable principal:
+    - {{event_message}} (NUEVA variable estándar para Email)
+Reglas:
+- Destinatarios NO viven en la plantilla en V1 (se definen en la regla).
+- El email se compone como:
+  - Subject = subject_template renderizado
+  - Body = body_template renderizado (incluye {{event_message}} y {{context_url}})
+Validaciones:
+- Campos obligatorios
+- Warning si subject > 78 chars (permitir guardar)
+
+INTEGRACIÓN CON REGLAS DE EVENTO (CONSISTENCIA)
+- En la configuración de notificaciones dentro de una regla:
+  - Canales: In-app, Push, Email (checkboxes)
+  - Campo único “Mensaje de evento” con variables
+  - Si Email está marcado: dropdown para seleccionar plantilla de Email (desde Settings)
+- Si no hay plantillas:
+  - Mostrar “No hay plantillas de Email” con CTA a Settings (si tiene permiso)
+  - Si no tiene permiso, mostrar “Solicita acceso”.
+
+SEED / DATOS DE EJEMPLO
+- Si no hay plantillas de email: crear 1 plantilla default “Alerta operativa”
+- Asegurar datos dummy para preview (unit_name, zone_name, speed, etc.)
+
+CRITERIOS DE ACEPTACIÓN
+1) Existe sección “Notificaciones” en Settings con “Resumen” y “Plantillas de Email”.
+2) CRUD de Plantillas Email funciona y tiene preview con variables, incluyendo {{event_message}}.
+3) Acceso a Plantillas controlado por permiso avanzado “Administrar plantillas de notificación”.
+4) Reglas de Evento consumen plantillas de Email desde Settings y NO muestran Webhook como canal.
+5) No se agregan políticas, preferencias por usuario ni tickets en V1.

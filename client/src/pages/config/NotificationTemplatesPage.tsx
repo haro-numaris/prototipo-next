@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Typography, Button, Space, Modal, Form, Input, Empty, Popconfirm, message, Divider, Tag, Spin, Alert } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined, MailOutlined, CopyOutlined, EyeOutlined, WarningOutlined } from '@ant-design/icons';
+import { PlusOutlined, EditOutlined, DeleteOutlined, MailOutlined, CopyOutlined, EyeOutlined, WarningOutlined, LockOutlined, SearchOutlined } from '@ant-design/icons';
 import { useNotificationsStore } from '../../lib/notificationsStore';
+import { useAuth } from '../../lib/authContext';
 import { DefaultTable, DefaultTableColumn, TablePagination } from '../../components/common/DefaultTable';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 
@@ -9,12 +10,13 @@ const { Title, Text } = Typography;
 const { TextArea } = Input;
 
 const templateVariables = [
-  '{{unit_name}}', '{{unit_id}}', '{{device_name}}', '{{device_id}}',
+  '{{event_message}}', '{{unit_name}}', '{{unit_id}}', '{{device_name}}', '{{device_id}}',
   '{{zone_name}}', '{{zone_id}}', '{{rule_name}}', '{{rule_id}}',
   '{{severity}}', '{{timestamp}}', '{{context_url}}', '{{count}}', '{{speed}}',
 ];
 
 const NotificationTemplatesPage: React.FC = () => {
+  const { currentUser } = useAuth();
   const { templates, fetchTemplates, createTemplate, updateTemplate, deleteTemplate } = useNotificationsStore();
   const [modalOpen, setModalOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -23,7 +25,9 @@ const NotificationTemplatesPage: React.FC = () => {
   const [form] = Form.useForm();
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [searchText, setSearchText] = useState('');
   const pageSize = 10;
+  const canManageTemplates = currentUser.permissions.notifications.manage_templates;
 
   useEffect(() => {
     setLoading(true);
@@ -119,11 +123,15 @@ const NotificationTemplatesPage: React.FC = () => {
       .replace(/\{\{timestamp\}\}/g, new Date().toLocaleString('es-MX'))
       .replace(/\{\{context_url\}\}/g, 'https://app.numaris.io/evento/123')
       .replace(/\{\{count\}\}/g, '3')
-      .replace(/\{\{speed\}\}/g, '95 km/h');
+      .replace(/\{\{speed\}\}/g, '95 km/h')
+      .replace(/\{\{event_message\}\}/g, 'Se ha detectado un exceso de velocidad en la unidad TRK-001. Velocidad: 135 km/h.');
   };
 
   const emailTemplates = templates.filter((t: any) => !t.channel || t.channel === 'email');
-  const paginatedTemplates = emailTemplates.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const filteredTemplates = searchText
+    ? emailTemplates.filter((t: any) => t.name?.toLowerCase().includes(searchText.toLowerCase()))
+    : emailTemplates;
+  const paginatedTemplates = filteredTemplates.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const columns: DefaultTableColumn<any>[] = [
     {
@@ -218,7 +226,7 @@ const NotificationTemplatesPage: React.FC = () => {
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader
           title="Plantillas de Email"
-          primaryAction={{ label: 'Nueva plantilla', onClick: handleCreate, icon: <PlusOutlined /> }}
+          primaryAction={canManageTemplates ? { label: 'Nueva plantilla', onClick: handleCreate, icon: <PlusOutlined /> } : undefined}
         />
         <Text type="secondary" style={{ display: 'block', marginTop: -16, marginBottom: 16 }}>
           Administra las plantillas de correo electrónico para notificaciones
@@ -226,30 +234,55 @@ const NotificationTemplatesPage: React.FC = () => {
       </div>
 
       <div style={{ padding: '0 24px 24px 24px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-        <ModulePanel padding={0}>
-          {loading ? (
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 48 }}>
-              <Spin size="large" />
+        {!canManageTemplates ? (
+          <ModulePanel padding={0}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 64 }}>
+              <LockOutlined style={{ fontSize: 48, color: '#d9d9d9', marginBottom: 16 }} />
+              <Text strong style={{ fontSize: 16, marginBottom: 8 }}>Acceso restringido</Text>
+              <Text style={{ color: '#8c8c8c', textAlign: 'center', maxWidth: 400 }}>
+                No tienes permiso para administrar plantillas de notificación. Contacta a un administrador para obtener acceso.
+              </Text>
             </div>
-          ) : (
-            <DefaultTable
-              columns={columns}
-              data={paginatedTemplates}
-              rowKey="id"
-              onRowClick={(record) => handleEdit(record)}
-              emptyTitle="No hay plantillas de email"
-              emptyDescription="Crea tu primera plantilla para personalizar las notificaciones por correo."
-            />
-          )}
-        </ModulePanel>
+          </ModulePanel>
+        ) : (
+          <>
+            <div style={{ marginBottom: 16 }}>
+              <Input
+                prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+                placeholder="Buscar plantilla por nombre..."
+                style={{ width: 280 }}
+                value={searchText}
+                onChange={(e) => { setSearchText(e.target.value); setCurrentPage(1); }}
+                allowClear
+                data-testid="input-search-templates"
+              />
+            </div>
+            <ModulePanel padding={0}>
+              {loading ? (
+                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 48 }}>
+                  <Spin size="large" />
+                </div>
+              ) : (
+                <DefaultTable
+                  columns={columns}
+                  data={paginatedTemplates}
+                  rowKey="id"
+                  onRowClick={(record) => handleEdit(record)}
+                  emptyTitle="No hay plantillas de email"
+                  emptyDescription="Crea tu primera plantilla para personalizar las notificaciones por correo."
+                />
+              )}
+            </ModulePanel>
 
-        <TablePagination
-          current={currentPage}
-          pageSize={pageSize}
-          total={emailTemplates.length}
-          onChange={(page: number) => setCurrentPage(page)}
-          itemName="Plantillas"
-        />
+            <TablePagination
+              current={currentPage}
+              pageSize={pageSize}
+              total={filteredTemplates.length}
+              onChange={(page: number) => setCurrentPage(page)}
+              itemName="Plantillas"
+            />
+          </>
+        )}
       </div>
 
       <Modal
