@@ -237,22 +237,7 @@ const NotificationsList: React.FC = () => {
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader
           title={pageTitle}
-          primaryAction={!isAllView ? {
-            label: 'Marcar todo leído',
-            onClick: () => notifUserId && markAllRead(notifUserId),
-            icon: <CheckOutlined />,
-          } : undefined}
-        />
-
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-          <Tabs
-            data-testid="tabs-notifications"
-            activeKey={activeTab}
-            onChange={(key) => { setActiveTab(key); setCurrentPage(1); }}
-            items={tabItems}
-            style={{ marginBottom: 0 }}
-          />
-          <Space>
+          searchBar={
             <Input
               data-testid="input-search"
               placeholder="Buscar..."
@@ -262,6 +247,13 @@ const NotificationsList: React.FC = () => {
               allowClear
               style={{ width: 240 }}
             />
+          }
+          primaryAction={!isAllView ? {
+            label: 'Marcar todo leído',
+            onClick: () => notifUserId && markAllRead(notifUserId),
+            icon: <CheckOutlined />,
+          } : undefined}
+          extraAction={
             <Tooltip title="Actualizar">
               <Button
                 data-testid="button-refresh"
@@ -269,11 +261,19 @@ const NotificationsList: React.FC = () => {
                 onClick={() => isAllView ? fetchAllNotifications() : (notifUserId && fetchNotifications(notifUserId))}
               />
             </Tooltip>
-          </Space>
-        </div>
+          }
+        />
       </div>
 
-      <div style={{ padding: '0 24px 24px 24px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+      <div style={{ padding: '0 24px 24px 24px' }}>
+        <Tabs
+          data-testid="tabs-notifications"
+          activeKey={activeTab}
+          onChange={(key) => { setActiveTab(key); setCurrentPage(1); }}
+          items={tabItems}
+          style={{ marginBottom: 0, marginTop: -8 }}
+        />
+
         <ModulePanel padding={0}>
           {isLoading ? (
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 48 }}>
