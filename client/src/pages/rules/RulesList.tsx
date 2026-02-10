@@ -23,8 +23,8 @@ interface Rule {
 const severityConfig: Record<string, { color: string; label: string }> = {
   'Alta': { color: '#ff4d4f', label: 'Alta' },
   'Media': { color: '#faad14', label: 'Media' },
-  'Baja': { color: '#1890ff', label: 'Baja' },
-  'Informativo': { color: '#52c41a', label: 'Informativo' },
+  'Baja': { color: '#faad14', label: 'Baja' },
+  'Informativo': { color: '#1890ff', label: 'Informativo' },
 };
 
 const getAvatarColor = (email: string): string => {
