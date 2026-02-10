@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { Button, Select, Input, InputNumber, Switch, Typography, Segmented, Collapse, Checkbox, message } from 'antd';
-import { ArrowLeftOutlined, PlusOutlined, CloseOutlined, DeleteOutlined, SettingOutlined, EnvironmentOutlined, DashboardOutlined, HolderOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import { Button, Select, Input, InputNumber, Switch, Typography, Segmented, Collapse, Checkbox, message, Modal, Tag } from 'antd';
+import { ArrowLeftOutlined, PlusOutlined, CloseOutlined, DeleteOutlined, SettingOutlined, EnvironmentOutlined, DashboardOutlined, HolderOutlined, InfoCircleOutlined, FileTextOutlined, StarOutlined, WarningOutlined, ClockCircleOutlined, TagOutlined, SendOutlined, DesktopOutlined, MobileOutlined, MailOutlined, LinkOutlined, ThunderboltOutlined, BellOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 
 const { Title, Text } = Typography;
@@ -108,22 +108,31 @@ const RuleWizard: React.FC = () => {
   const [activeSchedule, setActiveSchedule] = useState('todo_momento');
 
   const [instructions, setInstructions] = useState('');
+  const [responsibleEnabled, setResponsibleEnabled] = useState(false);
   const [responsibleEmail, setResponsibleEmail] = useState('');
-  const [severity, setSeverity] = useState('media');
+  const [severity, setSeverity] = useState('baja');
   const [eventTags, setEventTags] = useState<string[]>([]);
   const [closureType, setClosureType] = useState('manual');
-  const [requireNoteOnClose, setRequireNoteOnClose] = useState(false);
+  const [requireNoteOnClose, setRequireNoteOnClose] = useState(true);
+  const [assignTagsEnabled, setAssignTagsEnabled] = useState(false);
   const [assignTags, setAssignTags] = useState<string[]>([]);
+  const [unassignTagsEnabled, setUnassignTagsEnabled] = useState(false);
   const [unassignTags, setUnassignTags] = useState<string[]>([]);
+  const [sendCommandEnabled, setSendCommandEnabled] = useState(false);
 
   const [eventMessage, setEventMessage] = useState('');
-  const [webNotification, setWebNotification] = useState(false);
+  const [showMoreVariables, setShowMoreVariables] = useState(false);
+  const [webNotification, setWebNotification] = useState(true);
   const [mobileNotification, setMobileNotification] = useState(false);
+  const [showMobilePreview, setShowMobilePreview] = useState(false);
   const [emailNotification, setEmailNotification] = useState(false);
-  const [emailRecipients, setEmailRecipients] = useState('');
-  const [emailSubject, setEmailSubject] = useState('');
+  const [emailTemplate, setEmailTemplate] = useState('');
   const [webhookEnabled, setWebhookEnabled] = useState(false);
   const [webhookUrl, setWebhookUrl] = useState('');
+  const [webhookMethod, setWebhookMethod] = useState('POST');
+  const [webhookHeaders, setWebhookHeaders] = useState<Array<{name: string; value: string}>>([]);
+  const [webhookRetries, setWebhookRetries] = useState('3');
+  const [webhookTimeout, setWebhookTimeout] = useState('30');
 
   const getSensorConfig = (sensorValue: string) => SENSORS.find((s) => s.value === sensorValue);
 
@@ -245,21 +254,28 @@ const RuleWizard: React.FC = () => {
         eventTiming,
         activeSchedule,
         instructions,
-        responsibleEmail,
+        responsibleEnabled,
+        responsibleEmail: responsibleEnabled ? responsibleEmail : undefined,
         severity,
         eventTags,
         closureType,
         requireNoteOnClose,
-        assignTags,
-        unassignTags,
+        assignTagsEnabled,
+        assignTags: assignTagsEnabled ? assignTags : undefined,
+        unassignTagsEnabled,
+        unassignTags: unassignTagsEnabled ? unassignTags : undefined,
+        sendCommandEnabled,
         eventMessage,
         webNotification,
         mobileNotification,
         emailNotification,
-        emailRecipients: emailNotification ? emailRecipients : undefined,
-        emailSubject: emailNotification ? emailSubject : undefined,
+        emailTemplate: emailNotification ? emailTemplate : undefined,
         webhookEnabled,
         webhookUrl: webhookEnabled ? webhookUrl : undefined,
+        webhookMethod: webhookEnabled ? webhookMethod : undefined,
+        webhookHeaders: webhookEnabled ? webhookHeaders : undefined,
+        webhookRetries: webhookEnabled ? webhookRetries : undefined,
+        webhookTimeout: webhookEnabled ? webhookTimeout : undefined,
       };
 
       const res = await fetch('/api/rules', {
@@ -690,202 +706,546 @@ const RuleWizard: React.FC = () => {
     </div>
   );
 
+  const cardStyle = { border: '1px solid #f0f0f0', borderRadius: 8, padding: 24, marginBottom: 16 };
+  const cardHeaderStyle = { display: 'flex' as const, alignItems: 'center' as const, gap: 8 as const, marginBottom: 4 };
+  const cardSubtitle = { color: '#8c8c8c', fontSize: 13, display: 'block' as const, marginBottom: 16 };
+
   const renderStep2 = () => (
     <div>
-      <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24, marginBottom: 24 }}>
-        <Title level={5} style={{ margin: '0 0 20px 0' }}>Configuración del evento</Title>
+      <Text style={{ color: '#8c8c8c', display: 'block', marginBottom: 16 }}>Configura la información básica del evento que genera la regla</Text>
 
-        <div style={{ marginBottom: 20 }}>
-          <Text style={{ display: 'block', marginBottom: 8 }}>Instrucciones a realizar</Text>
+      <div style={cardStyle}>
+        <div style={cardHeaderStyle}>
+          <FileTextOutlined style={{ color: '#1867FF' }} />
+          <Text strong>Instrucciones a realizar</Text>
+        </div>
+        <Text style={cardSubtitle}>Instrucciones a realizar cuando se genere un evento</Text>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 24 }}>
+          <Text style={{ minWidth: 280, paddingTop: 8 }}>¿Qué debe realizar el usuario que atienda este evento?</Text>
           <TextArea
             rows={3}
             value={instructions}
             onChange={(e) => setInstructions(e.target.value)}
-            placeholder="Describe las instrucciones que se deben seguir al activarse esta regla..."
+            placeholder="Agregar instrucciones"
+            style={{ flex: 1 }}
             data-testid="input-instructions"
           />
         </div>
+      </div>
 
-        <div style={{ marginBottom: 20 }}>
-          <Text style={{ display: 'block', marginBottom: 8 }}>Responsable del evento</Text>
-          <Input
-            value={responsibleEmail}
-            onChange={(e) => setResponsibleEmail(e.target.value)}
-            placeholder="correo@ejemplo.com"
-            type="email"
-            style={{ maxWidth: 400 }}
-            data-testid="input-responsible"
+      <div style={cardStyle}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={cardHeaderStyle}>
+            <StarOutlined style={{ color: '#1867FF' }} />
+            <Text strong>Asignar responsable al evento</Text>
+          </div>
+          <Switch checked={responsibleEnabled} onChange={setResponsibleEnabled} data-testid="switch-responsible" />
+        </div>
+        <Text style={cardSubtitle}>Selecciona el usuario al que se asignará cuando los eventos ocurran</Text>
+        {responsibleEnabled && (
+          <div style={{ marginTop: 8 }}>
+            <Input
+              value={responsibleEmail}
+              onChange={(e) => setResponsibleEmail(e.target.value)}
+              placeholder="correo@ejemplo.com"
+              type="email"
+              style={{ maxWidth: 400 }}
+              data-testid="input-responsible"
+            />
+          </div>
+        )}
+      </div>
+
+      <div style={cardStyle}>
+        <div style={cardHeaderStyle}>
+          <WarningOutlined style={{ color: '#1867FF' }} />
+          <Text strong>Clasificación del evento</Text>
+        </div>
+        <Text style={cardSubtitle}>Configura la información básica del evento que genera la regla</Text>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
+          <Text style={{ minWidth: 180 }}><span style={{ color: '#ff4d4f' }}>*</span> Severidad del evento</Text>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Select
+              style={{ width: 60 }}
+              value="icon"
+              suffixIcon={null}
+              data-testid="select-severity-icon"
+              options={[{ value: 'icon', label: <InfoCircleOutlined /> }]}
+            />
+            <Select
+              style={{ width: 180 }}
+              value={severity}
+              onChange={setSeverity}
+              data-testid="select-severity"
+              options={[
+                { value: 'alta', label: <span><InfoCircleOutlined style={{ color: '#ff4d4f', marginRight: 6 }} />Alta</span> },
+                { value: 'media', label: <span><InfoCircleOutlined style={{ color: '#faad14', marginRight: 6 }} />Media</span> },
+                { value: 'baja', label: <span><InfoCircleOutlined style={{ color: '#1890ff', marginRight: 6 }} />Baja</span> },
+                { value: 'informativo', label: <span><InfoCircleOutlined style={{ color: '#52c41a', marginRight: 6 }} />Informativo</span> },
+              ]}
+            />
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <Text style={{ minWidth: 180 }}>Asigna una etiqueta al evento generado <InfoCircleOutlined style={{ color: '#8c8c8c', fontSize: 12 }} /></Text>
+          <Select
+            mode="tags"
+            style={{ flex: 1 }}
+            value={eventTags}
+            onChange={setEventTags}
+            placeholder="Seleccionar etiquetas"
+            data-testid="select-event-tags"
+          />
+        </div>
+      </div>
+
+      <div style={cardStyle}>
+        <div style={cardHeaderStyle}>
+          <ClockCircleOutlined style={{ color: '#1867FF' }} />
+          <Text strong>Cierre del evento</Text>
+        </div>
+        <Text style={cardSubtitle}>Configura la información básica del evento que genera la regla</Text>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
+          <Text style={{ minWidth: 220 }}><span style={{ color: '#ff4d4f' }}>*</span> ¿Cómo debe cerrarse el evento?</Text>
+          <Select
+            style={{ flex: 1, maxWidth: 300 }}
+            value={closureType}
+            onChange={setClosureType}
+            options={[
+              { value: 'manual', label: 'Manualmente' },
+              { value: 'automatico', label: 'Automáticamente' },
+            ]}
+            data-testid="select-closure"
           />
         </div>
 
-        <div style={{ marginBottom: 20 }}>
-          <Title level={5} style={{ margin: '0 0 12px 0', fontSize: 14 }}>Clasificación del evento</Title>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-            <div>
-              <Text style={{ display: 'block', marginBottom: 8 }}>Severidad:</Text>
-              <Select
-                style={{ width: '100%' }}
-                value={severity}
-                onChange={setSeverity}
-                options={[
-                  { value: 'alta', label: 'Alta' },
-                  { value: 'media', label: 'Media' },
-                  { value: 'baja', label: 'Baja' },
-                  { value: 'informativo', label: 'Informativo' },
-                ]}
-                data-testid="select-severity"
-              />
-            </div>
-            <div>
-              <Text style={{ display: 'block', marginBottom: 8 }}>Etiquetas del evento:</Text>
-              <Select
-                mode="tags"
-                style={{ width: '100%' }}
-                value={eventTags}
-                onChange={setEventTags}
-                placeholder="Agregar etiquetas"
-                data-testid="select-event-tags"
-              />
-            </div>
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text>Requerir nota al cierre del evento</Text>
+          <Switch checked={requireNoteOnClose} onChange={setRequireNoteOnClose} data-testid="switch-require-note" />
         </div>
+      </div>
 
-        <div style={{ marginBottom: 20 }}>
-          <Text style={{ display: 'block', marginBottom: 8 }}>Cierre del evento:</Text>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <Select
-              style={{ width: 240 }}
-              value={closureType}
-              onChange={setClosureType}
-              options={[
-                { value: 'manual', label: 'Manualmente' },
-                { value: 'automatico', label: 'Automáticamente' },
-              ]}
-              data-testid="select-closure"
-            />
-            <Checkbox
-              checked={requireNoteOnClose}
-              onChange={(e) => setRequireNoteOnClose(e.target.checked)}
-              data-testid="checkbox-require-note"
-            >
-              Requiere nota al cerrar evento
-            </Checkbox>
+      <div style={cardStyle}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={cardHeaderStyle}>
+            <TagOutlined style={{ color: '#1867FF' }} />
+            <Text strong>Asignar etiqueta a la unidad</Text>
           </div>
+          <Switch checked={assignTagsEnabled} onChange={setAssignTagsEnabled} data-testid="switch-assign-tags" />
         </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+        <Text style={cardSubtitle}>Selecciona la etiqueta que se le asignará a la unidad cuando ocurra el evento</Text>
+        {assignTagsEnabled && (
           <div>
-            <Text style={{ display: 'block', marginBottom: 8 }}>Asignar etiqueta a la unidad</Text>
+            <Text style={{ display: 'block', marginBottom: 8 }}>Asigna una etiqueta a la unidad</Text>
             <Select
               mode="tags"
               style={{ width: '100%' }}
               value={assignTags}
               onChange={setAssignTags}
-              placeholder="Agregar etiquetas"
+              placeholder="Seleccionar etiquetas"
               data-testid="select-assign-tags"
             />
+            <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block', marginTop: 12 }}>
+              <strong>Nota:</strong> Cada unidad puede tener un máximo de 10 etiquetas activas.{'\n'}
+              Si la regla que estás configurando intenta asignar una nueva etiqueta y la unidad ya alcanzó el límite, la etiqueta no será añadida.
+            </Text>
           </div>
+        )}
+      </div>
+
+      <div style={cardStyle}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={cardHeaderStyle}>
+            <TagOutlined style={{ color: '#1867FF' }} />
+            <Text strong>Desasignar etiqueta a la unidad</Text>
+          </div>
+          <Switch checked={unassignTagsEnabled} onChange={setUnassignTagsEnabled} data-testid="switch-unassign-tags" />
+        </div>
+        <Text style={cardSubtitle}>Selecciona la etiqueta que se le desasignará a la unidad cuando ocurra el evento</Text>
+        {unassignTagsEnabled && (
           <div>
-            <Text style={{ display: 'block', marginBottom: 8 }}>Desasignar etiqueta a la unidad</Text>
+            <Text style={{ display: 'block', marginBottom: 8 }}>Desasigna una etiqueta de la unidad</Text>
             <Select
               mode="tags"
               style={{ width: '100%' }}
               value={unassignTags}
               onChange={setUnassignTags}
-              placeholder="Agregar etiquetas"
+              placeholder="Seleccionar etiquetas"
               data-testid="select-unassign-tags"
             />
+            <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block', marginTop: 12 }}>
+              <strong>Nota:</strong> Las etiquetas seleccionadas serán removidas de la unidad cuando ocurra el evento.{'\n'}
+              En caso de que la etiqueta no esté asociada a la unidad, no se realizará ninguna acción.
+            </Text>
           </div>
+        )}
+      </div>
+
+      <div style={cardStyle}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={cardHeaderStyle}>
+            <SendOutlined style={{ color: '#1867FF' }} />
+            <Text strong>Enviar comando al dispositivo</Text>
+          </div>
+          <Switch checked={sendCommandEnabled} onChange={setSendCommandEnabled} data-testid="switch-send-command" />
         </div>
+        <Text style={cardSubtitle}>Seleccionar como se notificará a usuarios cuando este evento ocurra. Puedes seleccionar múltiples opciones</Text>
       </div>
     </div>
   );
 
-  const renderStep3 = () => (
-    <div>
-      <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24, marginBottom: 24 }}>
-        <Title level={5} style={{ margin: '0 0 20px 0' }}>Mensaje del evento</Title>
-        <TextArea
-          rows={4}
-          value={eventMessage}
-          onChange={(e) => setEventMessage(e.target.value)}
-          placeholder="Escribe el mensaje del evento. Puedes usar variables como {unidad}, {velocidad}, {fecha}..."
-          data-testid="input-event-message"
-        />
-        <Text style={{ color: '#8c8c8c', fontSize: 12, marginTop: 8, display: 'block' }}>
-          Variables disponibles: {'{unidad}'}, {'{sensor}'}, {'{valor}'}, {'{fecha}'}, {'{zona}'}
+  const SUGGESTED_VARIABLES = [
+    '{ignicion}', '{distancia}', '{unidad}', '{fecha_hora}', '{ubicacion_link}', '{chofer}',
+  ];
+  const MORE_VARIABLES = [
+    '{velocidad}', '{temperatura}', '{bateria}', '{sensor}', '{valor}', '{zona}', '{odometro}', '{rpm}',
+  ];
+
+  const insertVariable = (variable: string) => {
+    setEventMessage((prev) => prev + ' ' + variable);
+  };
+
+  const renderMobilePreviewModal = () => (
+    <Modal
+      open={showMobilePreview}
+      onCancel={() => setShowMobilePreview(false)}
+      footer={<Button onClick={() => setShowMobilePreview(false)} data-testid="button-close-preview">Cerrar</Button>}
+      title="Ejemplos de Notificaciones Móviles"
+      width={520}
+      data-testid="modal-mobile-preview"
+    >
+      <Text style={{ color: '#8c8c8c', display: 'block', marginBottom: 20 }}>
+        Así es como se verán las notificaciones en dispositivos móviles con sus respectivos límites de caracteres
+      </Text>
+
+      <div style={{ marginBottom: 20 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <MobileOutlined />
+            <Text strong>Notificación Push Móvil</Text>
+            <Text style={{ color: '#8c8c8c', fontSize: 12 }}>iOS/Android</Text>
+          </div>
+          <Text style={{ color: '#8c8c8c', fontSize: 12 }}>84/120</Text>
+        </div>
+        <div style={{ background: '#1a1a2e', borderRadius: 12, padding: 16, color: '#fff' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+            <div style={{ width: 24, height: 24, borderRadius: '50%', background: '#52c41a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: '#fff', fontSize: 10, fontWeight: 700 }}>N</Text>
+            </div>
+            <Text style={{ color: '#fff', fontWeight: 600, fontSize: 13 }}>Numaris</Text>
+            <Text style={{ color: '#aaa', fontSize: 11 }}>ahora</Text>
+          </div>
+          <Text style={{ color: '#e0e0e0', fontSize: 13 }}>
+            {eventMessage || 'La unidad Unidad ABC-123 ha excedido el límite de velocidad. Velocidad actual: 85 km/h'}
+          </Text>
+        </div>
+        <Text style={{ color: '#8c8c8c', fontSize: 11, display: 'block', marginTop: 6, textAlign: 'center' }}>
+          Esta notificación aparecerá en el dispositivo móvil del usuario
         </Text>
       </div>
 
-      <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
-        <Title level={5} style={{ margin: '0 0 20px 0' }}>Canales de notificación</Title>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px solid #f0f0f0' }}>
-            <div>
-              <Text strong style={{ display: 'block' }}>Notificación Web</Text>
-              <Text style={{ color: '#8c8c8c', fontSize: 13 }}>Mostrar notificación en el panel de control</Text>
-            </div>
-            <Switch checked={webNotification} onChange={setWebNotification} data-testid="switch-web-notification" />
+      <div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <MailOutlined style={{ color: '#fa8c16' }} />
+            <Text strong>Mensaje SMS</Text>
+            <Text style={{ color: '#8c8c8c', fontSize: 12 }}>Móvil</Text>
           </div>
+          <Text style={{ color: '#8c8c8c', fontSize: 12 }}>109/160</Text>
+        </div>
+        <div style={{ background: '#52c41a', borderRadius: 12, padding: 16, color: '#fff' }}>
+          <Text style={{ color: '#e8ffe8', fontSize: 11, fontWeight: 600, display: 'block', marginBottom: 4 }}>Numaris - Gestión de Flotas</Text>
+          <Text style={{ color: '#fff', fontSize: 13 }}>
+            ALERTA: La unidad Unidad ABC-123 ha excedido el límite de velocidad. Velocidad: 85 km/h. Revisa inmediatamente.
+          </Text>
+          <Text style={{ color: '#c8ffc8', fontSize: 11, display: 'block', marginTop: 8, textAlign: 'right' }}>01:10 a. m.</Text>
+        </div>
+        <Text style={{ color: '#8c8c8c', fontSize: 11, display: 'block', marginTop: 6, textAlign: 'center' }}>
+          Este SMS se enviará al número de teléfono configurado del usuario
+        </Text>
+      </div>
+    </Modal>
+  );
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px solid #f0f0f0' }}>
-            <div>
-              <Text strong style={{ display: 'block' }}>Notificación móvil</Text>
-              <Text style={{ color: '#8c8c8c', fontSize: 13 }}>Enviar notificación push al dispositivo móvil</Text>
+  const renderStep3 = () => (
+    <div>
+      {renderMobilePreviewModal()}
+
+      <div style={cardStyle}>
+        <div style={cardHeaderStyle}>
+          <BellOutlined style={{ color: '#1867FF' }} />
+          <Text strong>Mensaje del evento</Text>
+        </div>
+        <Text style={cardSubtitle}>Redacta el mensaje que se enviará cuando ocurra este evento. Puedes usar variables para personalizar el contenido.</Text>
+
+        <div style={{ background: '#F8F4FF', border: '1px solid #E8DFFF', borderRadius: 8, padding: 16, marginBottom: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <ThunderboltOutlined style={{ color: '#722ed1' }} />
+              <Text strong style={{ color: '#722ed1' }}>Variables sugeridas</Text>
             </div>
-            <Switch checked={mobileNotification} onChange={setMobileNotification} data-testid="switch-mobile-notification" />
+            <Button
+              type="link"
+              size="small"
+              style={{ color: '#722ed1' }}
+              onClick={() => setShowMoreVariables(!showMoreVariables)}
+              data-testid="button-more-variables"
+            >
+              Más variables {showMoreVariables ? '▲' : '▼'}
+            </Button>
           </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {SUGGESTED_VARIABLES.map((v) => (
+              <Tag
+                key={v}
+                style={{ cursor: 'pointer', borderColor: '#d9d9d9', background: '#fff', borderRadius: 4 }}
+                onClick={() => insertVariable(v)}
+                data-testid={`tag-variable-${v.replace(/[{}]/g, '')}`}
+              >
+                <span style={{ color: '#722ed1', marginRight: 4 }}>⊞</span> {v}
+              </Tag>
+            ))}
+            {showMoreVariables && MORE_VARIABLES.map((v) => (
+              <Tag
+                key={v}
+                style={{ cursor: 'pointer', borderColor: '#d9d9d9', background: '#fff', borderRadius: 4 }}
+                onClick={() => insertVariable(v)}
+                data-testid={`tag-variable-${v.replace(/[{}]/g, '')}`}
+              >
+                <span style={{ color: '#722ed1', marginRight: 4 }}>⊞</span> {v}
+              </Tag>
+            ))}
+          </div>
+        </div>
 
-          <div style={{ padding: '12px 0', borderBottom: '1px solid #f0f0f0' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: emailNotification ? 12 : 0 }}>
+        <Text style={{ display: 'block', marginBottom: 8 }}><span style={{ color: '#ff4d4f' }}>*</span> Mensaje del evento</Text>
+        <TextArea
+          rows={3}
+          value={eventMessage}
+          onChange={(e) => {
+            if (e.target.value.length <= 120) setEventMessage(e.target.value);
+          }}
+          placeholder="Escribe el mensaje del evento (máx. 120 caracteres) o arrastra variables desde la barra superior. Ejemplo: {unidad} ha superado {velocidad} km/h en {ubicacion_link}"
+          data-testid="input-event-message"
+        />
+        <Text style={{ color: '#8c8c8c', fontSize: 12, textAlign: 'right', display: 'block', marginTop: 4 }}>{eventMessage.length}/120</Text>
+      </div>
+
+      <div style={cardStyle}>
+        <div style={cardHeaderStyle}>
+          <BellOutlined style={{ color: '#1867FF' }} />
+          <Text strong>Canales de notificación</Text>
+        </div>
+        <Text style={cardSubtitle}>Selecciona por qué medios quieres enviar el mensaje cuando ocurra este evento</Text>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 0', borderBottom: '1px solid #f0f0f0' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <DesktopOutlined style={{ fontSize: 20, color: '#595959' }} />
               <div>
-                <Text strong style={{ display: 'block' }}>Correo electrónico</Text>
-                <Text style={{ color: '#8c8c8c', fontSize: 13 }}>Enviar correo electrónico a los destinatarios</Text>
+                <Text strong style={{ display: 'block' }}>Notificación Web</Text>
+                <Text style={{ color: '#8c8c8c', fontSize: 13 }}>Notificación en la plataforma web (siempre activo)</Text>
+              </div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <Button
+                type="link"
+                size="small"
+                icon={<DesktopOutlined />}
+                style={{ color: '#595959' }}
+                data-testid="button-web-preview"
+              >
+                Ver ejemplo
+              </Button>
+              <Switch checked={webNotification} onChange={setWebNotification} data-testid="switch-web-notification" />
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 0', borderBottom: '1px solid #f0f0f0' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <MobileOutlined style={{ fontSize: 20, color: '#595959' }} />
+              <div>
+                <Text strong style={{ display: 'block' }}>Notificación Móvil</Text>
+                <Text style={{ color: '#8c8c8c', fontSize: 13 }}>Push notification en la app móvil</Text>
+              </div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <Button
+                type="link"
+                size="small"
+                icon={<MobileOutlined />}
+                style={{ color: '#595959' }}
+                onClick={() => setShowMobilePreview(true)}
+                data-testid="button-mobile-preview"
+              >
+                Ver ejemplo
+              </Button>
+              <Switch checked={mobileNotification} onChange={setMobileNotification} data-testid="switch-mobile-notification" />
+            </div>
+          </div>
+
+          <div style={{ padding: '16px 0', borderBottom: '1px solid #f0f0f0' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: emailNotification ? 16 : 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <MailOutlined style={{ fontSize: 20, color: '#595959' }} />
+                <div>
+                  <Text strong style={{ display: 'block' }}>Correo electrónico</Text>
+                  <Text style={{ color: '#8c8c8c', fontSize: 13 }}>Envío por email con asunto personalizable</Text>
+                </div>
               </div>
               <Switch checked={emailNotification} onChange={setEmailNotification} data-testid="switch-email-notification" />
             </div>
             {emailNotification && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, paddingTop: 8 }}>
-                <div>
-                  <Text style={{ display: 'block', marginBottom: 8 }}>Destinatarios</Text>
-                  <Input
-                    value={emailRecipients}
-                    onChange={(e) => setEmailRecipients(e.target.value)}
-                    placeholder="correo1@ejemplo.com, correo2@ejemplo.com"
-                    data-testid="input-email-recipients"
+              <div style={{ paddingTop: 8 }}>
+                <Text style={{ display: 'block', marginBottom: 8 }}>Seleccionar plantilla</Text>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <Select
+                    style={{ flex: 1, maxWidth: 400 }}
+                    value={emailTemplate || undefined}
+                    onChange={setEmailTemplate}
+                    placeholder="Selecciona una plantilla base para personalizar"
+                    suffixIcon={<StarOutlined style={{ color: '#faad14' }} />}
+                    options={[
+                      { value: 'nueva_velocidad', label: 'nueva velocidad' },
+                      { value: 'alerta_zona', label: 'alerta de zona' },
+                      { value: 'mantenimiento', label: 'mantenimiento programado' },
+                    ]}
+                    data-testid="select-email-template"
                   />
+                  <Button type="link" icon={<PlusOutlined />} data-testid="button-create-template">Crear plantilla</Button>
                 </div>
-                <div>
-                  <Text style={{ display: 'block', marginBottom: 8 }}>Asunto</Text>
-                  <Input
-                    value={emailSubject}
-                    onChange={(e) => setEmailSubject(e.target.value)}
-                    placeholder="Asunto del correo"
-                    data-testid="input-email-subject"
-                  />
-                </div>
+                <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block', marginTop: 4 }}>
+                  Selecciona una plantilla base para personalizar
+                </Text>
               </div>
             )}
           </div>
 
-          <div style={{ padding: '12px 0' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: webhookEnabled ? 12 : 0 }}>
-              <div>
-                <Text strong style={{ display: 'block' }}>Webhook</Text>
-                <Text style={{ color: '#8c8c8c', fontSize: 13 }}>Enviar datos a una URL externa</Text>
+          <div style={{ padding: '16px 0' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: webhookEnabled ? 16 : 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <LinkOutlined style={{ fontSize: 20, color: '#595959' }} />
+                <div>
+                  <Text strong style={{ display: 'block' }}>Webhook</Text>
+                  <Text style={{ color: '#8c8c8c', fontSize: 13 }}>Configura un webhook para enviar datos del evento a sistemas externos</Text>
+                </div>
               </div>
               <Switch checked={webhookEnabled} onChange={setWebhookEnabled} data-testid="switch-webhook" />
             </div>
             {webhookEnabled && (
               <div style={{ paddingTop: 8 }}>
-                <Text style={{ display: 'block', marginBottom: 8 }}>URL del webhook</Text>
-                <Input
-                  value={webhookUrl}
-                  onChange={(e) => setWebhookUrl(e.target.value)}
-                  placeholder="https://ejemplo.com/webhook"
-                  data-testid="input-webhook-url"
-                />
+                <div style={{ marginBottom: 16 }}>
+                  <Text style={{ display: 'block', marginBottom: 8 }}>URL del endpoint</Text>
+                  <Input
+                    value={webhookUrl}
+                    onChange={(e) => setWebhookUrl(e.target.value)}
+                    placeholder="https://ejemplo.com/webhook/events"
+                    data-testid="input-webhook-url"
+                  />
+                </div>
+
+                <div style={{ marginBottom: 16 }}>
+                  <Text style={{ display: 'block', marginBottom: 8 }}>Método HTTP</Text>
+                  <Select
+                    style={{ width: '100%' }}
+                    value={webhookMethod}
+                    onChange={setWebhookMethod}
+                    options={[
+                      { value: 'POST', label: 'POST' },
+                      { value: 'PUT', label: 'PUT' },
+                      { value: 'PATCH', label: 'PATCH' },
+                    ]}
+                    data-testid="select-webhook-method"
+                  />
+                </div>
+
+                <div style={{ marginBottom: 16 }}>
+                  <Text style={{ display: 'block', marginBottom: 8 }}>Headers personalizados</Text>
+                  {webhookHeaders.map((header, i) => (
+                    <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+                      <Input
+                        placeholder="Nombre del header"
+                        value={header.name}
+                        onChange={(e) => {
+                          const updated = [...webhookHeaders];
+                          updated[i] = { ...updated[i], name: e.target.value };
+                          setWebhookHeaders(updated);
+                        }}
+                        style={{ flex: 1 }}
+                        data-testid={`input-header-name-${i}`}
+                      />
+                      <Input
+                        placeholder="Valor"
+                        value={header.value}
+                        onChange={(e) => {
+                          const updated = [...webhookHeaders];
+                          updated[i] = { ...updated[i], value: e.target.value };
+                          setWebhookHeaders(updated);
+                        }}
+                        style={{ flex: 1 }}
+                        data-testid={`input-header-value-${i}`}
+                      />
+                      <Button
+                        type="text"
+                        icon={<CloseOutlined />}
+                        onClick={() => setWebhookHeaders((prev) => prev.filter((_, j) => j !== i))}
+                        data-testid={`button-remove-header-${i}`}
+                      />
+                    </div>
+                  ))}
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <Input placeholder="Nombre del header" disabled style={{ flex: 1 }} />
+                    <Input placeholder="Valor" disabled style={{ flex: 1 }} />
+                    <Button
+                      type="primary"
+                      icon={<PlusOutlined />}
+                      onClick={() => setWebhookHeaders((prev) => [...prev, { name: '', value: '' }])}
+                      data-testid="button-add-header"
+                    />
+                  </div>
+                  <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block', marginTop: 4 }}>
+                    Agrega headers de autenticación o personalización según lo requiera tu endpoint
+                  </Text>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
+                  <div>
+                    <Text style={{ display: 'block', marginBottom: 8 }}>Reintentos</Text>
+                    <Select
+                      style={{ width: '100%' }}
+                      value={webhookRetries}
+                      onChange={setWebhookRetries}
+                      options={[
+                        { value: '0', label: 'Sin reintentos' },
+                        { value: '1', label: '1 reintento' },
+                        { value: '3', label: '3 reintentos' },
+                        { value: '5', label: '5 reintentos' },
+                      ]}
+                      data-testid="select-webhook-retries"
+                    />
+                  </div>
+                  <div>
+                    <Text style={{ display: 'block', marginBottom: 8 }}>Timeout (segundos)</Text>
+                    <Select
+                      style={{ width: '100%' }}
+                      value={webhookTimeout}
+                      onChange={setWebhookTimeout}
+                      options={[
+                        { value: '10', label: '10 segundos' },
+                        { value: '30', label: '30 segundos' },
+                        { value: '60', label: '60 segundos' },
+                      ]}
+                      data-testid="select-webhook-timeout"
+                    />
+                  </div>
+                </div>
+
+                <Button block style={{ borderColor: '#d9d9d9' }} data-testid="button-test-webhook">
+                  Probar webhook
+                </Button>
               </div>
             )}
           </div>
