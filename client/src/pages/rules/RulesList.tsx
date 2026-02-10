@@ -222,17 +222,37 @@ const RulesList: React.FC = () => {
             columns={columns}
             dataSource={rules}
             rowKey="id"
-            pagination={false}
+            pagination={{ pageSize: 10, showSizeChanger: true, showTotal: (total, range) => `${range[0]}-${range[1]} de ${total} reglas` }}
             size="small"
-            rowClassName={(_, index) => (index % 2 === 1 ? 'ant-table-row-striped' : '')}
+            className="rules-table"
             data-testid="table-rules"
           />
         )}
       </div>
 
       <style>{`
-        .ant-table-row-striped td {
-          background-color: #fafafa !important;
+        .rules-table .ant-table {
+          border: 1px solid #f0f0f0;
+          border-radius: 8px;
+          overflow: hidden;
+        }
+        .rules-table .ant-table-thead > tr > th {
+          background: #fafafa;
+          border-bottom: 1px solid #f0f0f0;
+          font-weight: 500;
+          color: #262626;
+        }
+        .rules-table .ant-table-tbody > tr > td {
+          border-bottom: 1px solid #f0f0f0;
+        }
+        .rules-table .ant-table-tbody > tr:last-child > td {
+          border-bottom: none;
+        }
+        .rules-table .ant-table-tbody > tr:hover > td {
+          background: #f5f8ff !important;
+        }
+        .rules-table .ant-pagination {
+          margin-top: 16px;
         }
       `}</style>
     </div>
