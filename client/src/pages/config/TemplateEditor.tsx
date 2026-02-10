@@ -240,7 +240,7 @@ const TemplateEditor: React.FC = () => {
         await createTemplate(payload);
         message.success('Plantilla guardada');
       }
-      navigate('/config/plantillas-notificacion');
+      navigate('/usuarios/plantillas-notificacion');
     } catch {
       message.error('Error al guardar la plantilla');
     } finally {
@@ -269,12 +269,12 @@ const TemplateEditor: React.FC = () => {
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', background: '#fff' }}>
       <div style={{ background: '#fff', padding: '12px 24px', borderBottom: '1px solid #E4E7EC', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <ArrowLeftOutlined style={{ fontSize: 14, cursor: 'pointer' }} onClick={() => navigate('/config/plantillas-notificacion')} data-testid="button-back" />
+          <ArrowLeftOutlined style={{ fontSize: 14, cursor: 'pointer' }} onClick={() => navigate('/usuarios/plantillas-notificacion')} data-testid="button-back" />
           <Title level={5} style={{ margin: 0, fontWeight: 600 }}>{isEditing ? 'Editar Plantilla' : 'Crear Plantilla'}</Title>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Button icon={<EyeOutlined />} onClick={() => setPreviewOpen(true)} data-testid="button-preview">Vista Previa</Button>
-          <Button onClick={() => navigate('/config/plantillas-notificacion')} data-testid="button-cancel">Cancelar</Button>
+          <Button onClick={() => navigate('/usuarios/plantillas-notificacion')} data-testid="button-cancel">Cancelar</Button>
           <Button type="primary" icon={<SaveOutlined />} onClick={handleSave} loading={loading} data-testid="button-save">Guardar</Button>
         </div>
       </div>

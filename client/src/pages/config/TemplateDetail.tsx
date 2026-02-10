@@ -91,7 +91,7 @@ const TemplateDetail: React.FC = () => {
 
   const handleDuplicate = async () => {
     if (!template) return;
-    navigate(`/config/plantillas/nueva?duplicate=${template.id}`);
+    navigate(`/usuarios/plantillas/nueva?duplicate=${template.id}`);
   };
 
   const handleDelete = () => {
@@ -105,7 +105,7 @@ const TemplateDetail: React.FC = () => {
       onOk: async () => {
         await deleteTemplate(template.id);
         message.success('Plantilla eliminada');
-        navigate('/config/plantillas-notificacion');
+        navigate('/usuarios/plantillas-notificacion');
       },
     });
   };
@@ -133,7 +133,7 @@ const TemplateDetail: React.FC = () => {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 16 }}>
         <Text style={{ color: '#667085', fontSize: 16 }}>Plantilla no encontrada</Text>
-        <Button onClick={() => navigate('/config/plantillas-notificacion')} data-testid="button-back-list">Volver a la lista</Button>
+        <Button onClick={() => navigate('/usuarios/plantillas-notificacion')} data-testid="button-back-list">Volver a la lista</Button>
       </div>
     );
   }
@@ -149,13 +149,13 @@ const TemplateDetail: React.FC = () => {
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', background: '#fff' }}>
       <div style={{ background: '#fff', padding: '12px 24px', borderBottom: '1px solid #E4E7EC', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }} onClick={() => navigate('/config/plantillas-notificacion')} data-testid="button-back">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }} onClick={() => navigate('/usuarios/plantillas-notificacion')} data-testid="button-back">
           <ArrowLeftOutlined style={{ fontSize: 14 }} />
           <Title level={5} style={{ margin: 0, fontWeight: 600 }}>{template.name}</Title>
           {template.status === 'inactive' && <Tag color="default" style={{ marginLeft: 8 }}>Inactiva</Tag>}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Button icon={<EditOutlined />} onClick={() => navigate(`/config/plantillas/${template.id}/editar`)} data-testid="button-edit">Editar</Button>
+          <Button icon={<EditOutlined />} onClick={() => navigate(`/usuarios/plantillas/${template.id}/editar`)} data-testid="button-edit">Editar</Button>
           <Dropdown menu={{ items: menuItems }} trigger={['click']}>
             <Button icon={<MoreOutlined />} data-testid="button-actions" />
           </Dropdown>

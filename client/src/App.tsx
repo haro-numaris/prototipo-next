@@ -124,6 +124,9 @@ function App() {
               <Route path="/usuarios/alcance/new" element={<ScopeFormPage />} />
               <Route path="/usuarios/alcance/:id/editar" element={<ScopeFormPage />} />
               <Route path="/reglas/nueva" element={<RuleWizard />} />
+              <Route path="/usuarios/plantillas/:id" element={<TemplateDetail />} />
+              <Route path="/usuarios/plantillas/:id/editar" element={<TemplateEditor />} />
+              <Route path="/usuarios/plantillas/nueva" element={<TemplateEditor />} />
             </Route>
 
             {/* Users Module Layout */}
@@ -154,9 +157,6 @@ function App() {
                <Route path="notificaciones" element={<NotificationsSettingsOverview />} />
                <Route path="plantillas-notificacion" element={<NotificationTemplatesPage />} />
                <Route path="plantillas-email" element={<NotificationTemplatesPage />} />
-               <Route path="plantillas/:id" element={<TemplateDetail />} />
-               <Route path="plantillas/:id/editar" element={<TemplateEditor />} />
-               <Route path="plantillas/nueva" element={<TemplateEditor />} />
                <Route path="reglas-evento" element={<EventRulesPage />} />
             </Route>
 
