@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Typography, Tag, Button, Space, Tabs, Badge, Input, Tooltip, Spin } from 'antd';
-import { SearchOutlined, CheckOutlined, DeleteOutlined, ReloadOutlined, InboxOutlined, BellOutlined, WarningOutlined } from '@ant-design/icons';
+import { Typography, Tag, Button, Space, Tabs, Badge, Tooltip, Spin } from 'antd';
+import { CheckOutlined, DeleteOutlined, ReloadOutlined, BellOutlined, WarningOutlined } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
 import { useAuth } from '../../lib/authContext';
@@ -28,7 +28,6 @@ const NotificationsList: React.FC = () => {
   const { currentUser } = useAuth();
   const { notifications, allNotifications, isLoading, fetchNotifications, fetchAllNotifications, markRead, markUnread, markArchived, markAllRead } = useNotificationsStore();
   const [activeTab, setActiveTab] = useState('todas');
-  const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
   const notifUserId = currentUser?.dbUserId;
@@ -54,15 +53,7 @@ const NotificationsList: React.FC = () => {
     } else if (activeTab === 'archivadas') {
       tabMatch = item.archivedAt !== null;
     }
-    if (!tabMatch) return false;
-    if (searchTerm) {
-      const term = searchTerm.toLowerCase();
-      return (
-        item.notification.title.toLowerCase().includes(term) ||
-        item.notification.body.toLowerCase().includes(term)
-      );
-    }
-    return true;
+    return tabMatch;
   });
 
   const paginatedNotifications = filteredNotifications.slice((currentPage - 1) * pageSize, currentPage * pageSize);
@@ -237,17 +228,6 @@ const NotificationsList: React.FC = () => {
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader
           title={pageTitle}
-          searchBar={
-            <Input
-              data-testid="input-search"
-              placeholder="Buscar..."
-              prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
-              value={searchTerm}
-              onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
-              allowClear
-              style={{ width: 240 }}
-            />
-          }
           primaryAction={!isAllView ? {
             label: 'Marcar todo leído',
             onClick: () => notifUserId && markAllRead(notifUserId),
