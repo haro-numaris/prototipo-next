@@ -135,11 +135,16 @@ const RulesList: React.FC = () => {
       ellipsis: true,
       render: (severity: string) => {
         const config = severityConfig[severity] || { color: '#8c8c8c', label: severity };
+        const bgColors: Record<string, string> = { '#ff4d4f': '#fff1f0', '#faad14': '#fff7e6', '#1890ff': '#e6f7ff', '#8c8c8c': '#f5f5f5' };
+        const bg = bgColors[config.color] || '#f5f5f5';
         return (
-          <Space size={4} style={{ whiteSpace: 'nowrap' }} data-testid={`severity-${severity.toLowerCase()}`}>
+          <span
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: bg, borderRadius: 999, padding: '4px 14px 4px 10px', whiteSpace: 'nowrap' }}
+            data-testid={`severity-${severity.toLowerCase()}`}
+          >
             <WarningOutlined style={{ color: config.color, fontSize: 14 }} />
-            <Text style={{ color: config.color }}>{config.label}</Text>
-          </Space>
+            <span style={{ color: config.color, fontWeight: 500, fontSize: 13 }}>{config.label}</span>
+          </span>
         );
       },
     },
