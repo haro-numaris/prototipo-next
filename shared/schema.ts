@@ -231,6 +231,37 @@ export const selectZoneSchema = createSelectSchema(zones);
 export type InsertZone = z.infer<typeof insertZoneSchema>;
 export type Zone = typeof zones.$inferSelect;
 
+// Rules table (Reglas)
+export const rules = pgTable("rules", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  type: varchar("type").notNull(), // 'telemetria' | 'zonas' | 'entidades'
+  enabled: boolean("enabled").notNull().default(true),
+  severity: varchar("severity").notNull().default('Media'), // 'Alta' | 'Media' | 'Baja' | 'Informativo'
+  responsibleEmail: text("responsible_email"),
+  responsibleName: text("responsible_name"),
+  responsibleAvatar: text("responsible_avatar"),
+  lastEventAt: timestamp("last_event_at"),
+  parameters: jsonb("parameters").default(sql`'{}'::jsonb`),
+  configuration: jsonb("configuration").default(sql`'{}'::jsonb`),
+  actions: jsonb("actions").default(sql`'{}'::jsonb`),
+  history: jsonb("history").default(sql`'[]'::jsonb`),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertRuleSchema = createInsertSchema(rules).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const selectRuleSchema = createSelectSchema(rules);
+
+export type InsertRule = z.infer<typeof insertRuleSchema>;
+export type Rule = typeof rules.$inferSelect;
+
 // ============ NOTIFICATIONS MODULE V1 ============
 
 // Webhook Endpoints

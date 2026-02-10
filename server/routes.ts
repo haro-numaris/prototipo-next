@@ -16,6 +16,7 @@ import {
   insertNotificationSchema,
   insertNotificationStateSchema,
   insertDeliveryAttemptSchema,
+  insertRuleSchema,
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -1218,6 +1219,63 @@ export async function registerRoutes(
       });
 
       res.json({ notification });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // ============ RULES ROUTES ============
+
+  app.get("/api/rules", requireAuth, async (req, res) => {
+    try {
+      const rules = await storage.listRules();
+      res.json(rules);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/rules/:id", requireAuth, async (req, res) => {
+    try {
+      const rule = await storage.getRule(req.params.id);
+      if (!rule) {
+        return res.status(404).json({ message: "Rule not found" });
+      }
+      res.json(rule);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/rules", requireAuth, async (req, res) => {
+    try {
+      const ruleData = insertRuleSchema.parse(req.body);
+      const rule = await storage.createRule(ruleData);
+      res.json(rule);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/rules/:id", requireAuth, async (req, res) => {
+    try {
+      const rule = await storage.updateRule(req.params.id, req.body);
+      if (!rule) {
+        return res.status(404).json({ message: "Rule not found" });
+      }
+      res.json(rule);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/rules/:id", requireAuth, async (req, res) => {
+    try {
+      const deleted = await storage.deleteRule(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Rule not found" });
+      }
+      res.json({ message: "Rule deleted successfully" });
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }

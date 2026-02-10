@@ -20,12 +20,12 @@ const HeaderOnlyLayout: React.FC = () => {
     { key: 'devices', label: 'Dispositivos' },
     { key: 'zones', label: 'Zonas' },
     { key: 'events', label: 'Eventos' },
-    { key: 'reports', label: 'Reportes' },
-    { key: 'users', label: 'Usuarios' },
+    { key: 'routes', label: 'Rutas' },
+    { key: 'rules', label: 'Reglas' },
   ];
 
-  const visibleItems = allTopMenuItems.slice(0, 5);
-  const overflowItems = allTopMenuItems.slice(5);
+  const visibleItems = allTopMenuItems.slice(0, 7);
+  const overflowItems = allTopMenuItems.slice(7);
 
   const topMenuItems = [
     ...visibleItems,

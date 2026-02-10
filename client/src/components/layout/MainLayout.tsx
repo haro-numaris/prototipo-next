@@ -86,13 +86,12 @@ const MainLayout: React.FC = () => {
     { key: 'devices', label: 'Dispositivos', onClick: () => navigate('/contenido/dispositivos') },
     { key: 'zones', label: 'Zonas', onClick: () => navigate('/contenido/zonas') },
     { key: 'events', label: 'Eventos' },
-    { key: 'reports', label: 'Reportes' },
-    { key: 'users', label: 'Usuarios', onClick: () => navigate('/usuarios') },
+    { key: 'routes', label: 'Rutas' },
+    { key: 'rules', label: 'Reglas', onClick: () => navigate('/reglas') },
   ];
 
-  // Logic to show only first 5 items, rest in "Menú" dropdown
-  const visibleItems = allTopMenuItems.slice(0, 5);
-  const overflowItems = allTopMenuItems.slice(5);
+  const visibleItems = allTopMenuItems.slice(0, 7);
+  const overflowItems = allTopMenuItems.slice(7);
 
   const topMenuItems = [
     ...visibleItems,
@@ -132,6 +131,8 @@ const MainLayout: React.FC = () => {
   let selectedTopKey = '';
   if (currentPath.includes('/usuarios') || currentPath.includes('/config')) {
     selectedTopKey = '';
+  } else if (currentPath.startsWith('/reglas')) {
+    selectedTopKey = 'rules';
   } else if (currentPath.includes('/contenido/zonas') || currentPath.includes('/contenido/zonas-etiquetas')) {
     selectedTopKey = 'zones';
   } else if (currentPath.includes('/contenido/dispositivos')) {

@@ -34,6 +34,8 @@ import type {
   InsertNotificationState,
   DeliveryAttempt,
   InsertDeliveryAttempt,
+  Rule,
+  InsertRule,
 } from "@shared/schema";
 
 const pool = new Pool({
@@ -106,6 +108,13 @@ export interface IStorage {
   createZones(zones: InsertZone[]): Promise<Zone[]>;
   updateZone(id: string, updates: Partial<InsertZone>): Promise<Zone | undefined>;
   deleteZone(id: string): Promise<boolean>;
+
+  // Rules
+  getRule(id: string): Promise<Rule | undefined>;
+  listRules(): Promise<Rule[]>;
+  createRule(rule: InsertRule): Promise<Rule>;
+  updateRule(id: string, updates: Partial<InsertRule>): Promise<Rule | undefined>;
+  deleteRule(id: string): Promise<boolean>;
 
   // Webhook Endpoints
   getWebhookEndpoint(id: string): Promise<WebhookEndpoint | undefined>;
@@ -453,6 +462,35 @@ export class DBStorage implements IStorage {
     return result.length > 0;
   }
 
+  // Rules
+  async getRule(id: string): Promise<Rule | undefined> {
+    const result = await db.select().from(schema.rules).where(eq(schema.rules.id, id)).limit(1);
+    return result[0];
+  }
+
+  async listRules(): Promise<Rule[]> {
+    return await db.select().from(schema.rules).orderBy(desc(schema.rules.createdAt));
+  }
+
+  async createRule(rule: InsertRule): Promise<Rule> {
+    const result = await db.insert(schema.rules).values(rule).returning();
+    return result[0];
+  }
+
+  async updateRule(id: string, updates: Partial<InsertRule>): Promise<Rule | undefined> {
+    const result = await db
+      .update(schema.rules)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(schema.rules.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteRule(id: string): Promise<boolean> {
+    const result = await db.delete(schema.rules).where(eq(schema.rules.id, id)).returning();
+    return result.length > 0;
+  }
+
   // Webhook Endpoints
   async getWebhookEndpoint(id: string): Promise<WebhookEndpoint | undefined> {
     const result = await db.select().from(schema.webhookEndpoints).where(eq(schema.webhookEndpoints.id, id)).limit(1);
@@ -671,6 +709,7 @@ export class DBStorage implements IStorage {
     await db.delete(schema.eventRules);
     await db.delete(schema.notificationTemplates);
     await db.delete(schema.webhookEndpoints);
+    await db.delete(schema.rules);
     await db.delete(schema.zones);
     await db.delete(schema.devices);
     await db.delete(schema.units);

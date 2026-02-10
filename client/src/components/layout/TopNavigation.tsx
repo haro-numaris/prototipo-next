@@ -94,20 +94,18 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
     navigate(`/notificaciones/${item.notification.id}`);
   }, [notifUserId, markRead, fetchUnreadCount, navigate]);
 
-  // Top Menu Items (Text only, no icons as per image)
   const allTopMenuItems = [
     { key: 'monitoring', label: 'Monitoreo' },
     { key: 'units', label: 'Unidades', onClick: () => navigate('/contenido/unidades') },
     { key: 'devices', label: 'Dispositivos', onClick: () => navigate('/contenido/dispositivos') },
     { key: 'zones', label: 'Zonas', onClick: () => navigate('/contenido/zonas') },
     { key: 'events', label: 'Eventos' },
-    { key: 'reports', label: 'Reportes' },
-    { key: 'users', label: 'Usuarios', onClick: () => navigate('/usuarios') },
+    { key: 'routes', label: 'Rutas' },
+    { key: 'rules', label: 'Reglas', onClick: () => navigate('/reglas') },
   ];
 
-  // Logic to show only first 5 items, rest in "Menú" dropdown
-  const visibleItems = allTopMenuItems.slice(0, 5);
-  const overflowItems = allTopMenuItems.slice(5);
+  const visibleItems = allTopMenuItems.slice(0, 7);
+  const overflowItems = allTopMenuItems.slice(7);
 
   const topMenuItems = [
     ...visibleItems,
@@ -118,12 +116,12 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
     }] : [])
   ];
 
-  // Determine selected top key based on path
   const currentPath = location.pathname;
   let selectedTopKey = '';
-  // Don't select any menu item when in /usuarios or /config - show settings icon as active instead
   if (currentPath.includes('/usuarios') || currentPath.includes('/config')) {
-    selectedTopKey = ''; // Keep empty so settings icon is highlighted instead
+    selectedTopKey = '';
+  } else if (currentPath.startsWith('/reglas')) {
+    selectedTopKey = 'rules';
   } else if (currentPath.includes('/contenido/zonas') || currentPath.includes('/contenido/zonas-etiquetas')) {
     selectedTopKey = 'zones';
   } else if (currentPath.includes('/contenido/dispositivos')) {

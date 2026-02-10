@@ -43,6 +43,10 @@ import EventRulesPage from '@/pages/config/EventRulesPage';
 import WebhookEndpointsPage from '@/pages/config/WebhookEndpointsPage';
 import NotificationsList from '@/pages/notifications/NotificationsList';
 import NotificationDetail from '@/pages/notifications/NotificationDetail';
+import RulesList from '@/pages/rules/RulesList';
+import RuleDetail from '@/pages/rules/RuleDetail';
+import RuleWizard from '@/pages/rules/RuleWizard';
+import RulesModuleLayout from '@/components/layout/RulesModuleLayout';
 import NotFound from "@/pages/not-found";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "./lib/authContext";
@@ -116,6 +120,7 @@ function App() {
             <Route element={<HeaderOnlyLayout />}>
               <Route path="/usuarios/alcance/new" element={<ScopeFormPage />} />
               <Route path="/usuarios/alcance/:id/editar" element={<ScopeFormPage />} />
+              <Route path="/reglas/nueva" element={<RuleWizard />} />
             </Route>
 
             {/* Users Module Layout */}
@@ -169,6 +174,12 @@ function App() {
                <Route path="zonas/:id" element={<ZoneDetail />} />
                <Route path="zonas/:id/editar" element={<ZoneForm />} />
                <Route path="zonas-etiquetas" element={<ZoneTagsList />} />
+            </Route>
+
+            {/* Rules Module Layout */}
+            <Route path="/reglas" element={<RulesModuleLayout />}>
+               <Route index element={<RulesList />} />
+               <Route path=":id" element={<RuleDetail />} />
             </Route>
 
             {/* Legacy/Config routes */}
