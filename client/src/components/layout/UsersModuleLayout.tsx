@@ -182,9 +182,11 @@ const UsersModuleLayout: React.FC = () => {
     { key: 'changes', label: 'Cambios', onClick: () => {} },
   ];
 
+  const isTemplateDetail = pathParts[0] === 'usuarios' && pathParts[1] === 'plantillas';
+
   // Choose sidebar items based on context
   let currentSidebarItems = sidebarItems;
-  let currentActiveKey = activeKey;
+  let currentActiveKey = isTemplateDetail ? '/usuarios/plantillas-email' : activeKey;
   let sidebarTitle = 'Configuración';
 
   if (isUserDetail) {
