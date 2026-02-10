@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Typography, Button, Dropdown, Tag, Switch, Spin, Modal, message, Divider } from 'antd';
 import {
   ArrowLeftOutlined, EditOutlined, MoreOutlined, CopyOutlined,
-  DeleteOutlined, MailOutlined, MobileOutlined, DesktopOutlined,
-  UserOutlined, CalendarOutlined
+  DeleteOutlined, MailOutlined, MobileOutlined, DesktopOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
@@ -15,20 +14,13 @@ const templateVariables = [
   'zone_name', 'zone_id', 'rule_name', 'rule_id',
   'severity', 'timestamp', 'context_url', 'count', 'speed', 'conductor',
   'companyName', 'firstName', 'lastName', 'evento', 'ubicacion', 'hora', 'fecha', 'velocidad',
+  'speed_limit', 'location', 'driver_name',
 ];
 
-const categoryLabels: Record<string, string> = {
-  alertas_operativas: 'Alertas Operativas',
-  mantenimiento: 'Eventos de Mantenimiento',
-  reportes: 'Reportes Programados',
-  comunicacion_interna: 'Comunicación Interna',
-  marketing: 'Marketing y Branding',
-};
-
-const channelConfig: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
-  email: { label: 'Email', icon: <MailOutlined />, color: '#1867FF' },
-  push: { label: 'Móvil', icon: <MobileOutlined />, color: '#52c41a' },
-  in_app: { label: 'Web', icon: <DesktopOutlined />, color: '#722ed1' },
+const channelConfig: Record<string, { label: string; icon: React.ReactNode }> = {
+  email: { label: 'Correo electrónico', icon: <MailOutlined style={{ color: '#1867FF' }} /> },
+  push: { label: 'Notificación push', icon: <MobileOutlined style={{ color: '#52c41a' }} /> },
+  in_app: { label: 'Notificación web', icon: <DesktopOutlined style={{ color: '#722ed1' }} /> },
 };
 
 const SectionCard: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
@@ -40,10 +32,10 @@ const SectionCard: React.FC<{ title: string; children: React.ReactNode }> = ({ t
   </div>
 );
 
-const InfoRow: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
-  <div style={{ display: 'flex', marginBottom: 16 }}>
-    <Text style={{ color: '#667085', fontSize: 13, width: 180, flexShrink: 0 }}>{label}</Text>
-    <div style={{ flex: 1 }}>{children}</div>
+const FieldBlock: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+  <div style={{ marginBottom: 20 }}>
+    <Text style={{ color: '#667085', fontSize: 13, display: 'block', marginBottom: 4 }}>{label}</Text>
+    <div>{children}</div>
   </div>
 );
 
@@ -52,9 +44,10 @@ const highlightVariables = (text: string) => {
   const parts = text.split(/(\{\{[^}]+\}\})/g);
   return parts.map((part, i) => {
     if (part.match(/^\{\{[^}]+\}\}$/)) {
+      const varName = part.replace(/\{\{|\}\}/g, '');
       return (
-        <Tag key={i} style={{ background: '#f9f0ff', color: '#722ed1', border: '1px solid #d3adf7', borderRadius: 4, margin: '0 2px', fontSize: 12 }}>
-          {part}
+        <Tag key={i} style={{ background: '#f9f0ff', color: '#722ed1', border: '1px solid #d3adf7', borderRadius: 4, margin: '0 2px', fontSize: 12, verticalAlign: 'middle' }}>
+          {varName}
         </Tag>
       );
     }
@@ -89,7 +82,7 @@ const TemplateDetail: React.FC = () => {
     fetchTemplates();
   };
 
-  const handleDuplicate = async () => {
+  const handleDuplicate = () => {
     if (!template) return;
     navigate(`/usuarios/plantillas/nueva?duplicate=${template.id}`);
   };
@@ -145,107 +138,128 @@ const TemplateDetail: React.FC = () => {
     return (template.subjectTemplate || template.subject || '').includes(pattern) ||
            (template.bodyTemplate || template.body || '').includes(pattern);
   });
+  const createdByEmail = template.createdBy || 'admin@numaris.com';
+  const updatedByEmail = template.updatedBy || 'admin@numaris.com';
+  const fromEmails: string[] = template.fromEmail ? [template.fromEmail] : [];
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', background: '#fff' }}>
-      <div style={{ background: '#fff', padding: '12px 24px', borderBottom: '1px solid #E4E7EC', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }} onClick={() => navigate('/usuarios/plantillas-notificacion')} data-testid="button-back">
-          <ArrowLeftOutlined style={{ fontSize: 14 }} />
-          <Title level={5} style={{ margin: 0, fontWeight: 600 }}>{template.name}</Title>
-          {template.status === 'inactive' && <Tag color="default" style={{ marginLeft: 8 }}>Inactiva</Tag>}
+    <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      {/* Header */}
+      <div style={{ padding: '16px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }} onClick={() => navigate('/usuarios/plantillas-notificacion')} data-testid="button-back">
+          <ArrowLeftOutlined style={{ fontSize: 14, color: '#344054' }} />
+          <Title level={4} style={{ margin: 0, fontWeight: 600 }}>{template.name}</Title>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Button icon={<EditOutlined />} onClick={() => navigate(`/usuarios/plantillas/${template.id}/editar`)} data-testid="button-edit">Editar</Button>
+          <Button onClick={() => navigate(`/usuarios/plantillas/${template.id}/editar`)} data-testid="button-edit">Editar</Button>
           <Dropdown menu={{ items: menuItems }} trigger={['click']}>
             <Button icon={<MoreOutlined />} data-testid="button-actions" />
           </Dropdown>
         </div>
       </div>
 
-      <div style={{ flex: 1, overflow: 'auto', padding: 24 }}>
-        <div style={{ maxWidth: 896, margin: '0 auto' }}>
+      {/* Content */}
+      <div style={{ flex: 1, overflow: 'auto', padding: '0 24px 24px 24px' }}>
+        <div style={{ maxWidth: 896 }}>
           <SectionCard title="Configuración de plantilla">
-            <InfoRow label="Nombre">
-              <Text strong style={{ color: '#1D2939' }}>{template.name}</Text>
-            </InfoRow>
-            <InfoRow label="Tipo">
-              <Tag icon={ch.icon} color="blue" style={{ borderRadius: 4 }}>{ch.label}</Tag>
-            </InfoRow>
-            {template.category && (
-              <InfoRow label="Categoría">
-                <Text style={{ color: '#3F3F3F' }}>{categoryLabels[template.category] || template.category}</Text>
-              </InfoRow>
-            )}
-            <InfoRow label="Asunto">
-              <div style={{ lineHeight: 2 }}>{highlightVariables(template.subjectTemplate || template.subject || '-')}</div>
-            </InfoRow>
+            {/* Row: Name + Subject */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 4 }}>
+              <FieldBlock label="Nombre de la plantilla">
+                <Text strong style={{ color: '#1D2939', fontSize: 14 }}>{template.name}</Text>
+              </FieldBlock>
+              <FieldBlock label="Asunto">
+                <div style={{ lineHeight: 2 }}>{highlightVariables(template.subjectTemplate || template.subject || '-')}</div>
+              </FieldBlock>
+            </div>
 
-            <Divider style={{ margin: '16px 0' }} />
-
-            <InfoRow label="Remitente">
-              <div>
-                <Text style={{ color: '#1D2939' }}>{template.fromName || 'Sin configurar'}</Text>
-                {template.fromEmail && <Text style={{ color: '#667085', marginLeft: 8 }}>&lt;{template.fromEmail}&gt;</Text>}
+            {/* Tipo */}
+            <FieldBlock label="Tipo">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                {ch.icon}
+                <Text style={{ color: '#1D2939' }}>{ch.label}</Text>
               </div>
-            </InfoRow>
-            <InfoRow label="Destinatarios">
-              {recipients.length > 0 ? (
+            </FieldBlock>
+
+            <Divider style={{ margin: '8px 0 20px' }} />
+
+            {/* Sender / Recipient config */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+              <div>
+                <Text strong style={{ color: '#1D2939', fontSize: 13, display: 'block', marginBottom: 16 }}>Configuración del Remitente</Text>
+                <FieldBlock label="Nombre">
+                  <Text style={{ color: '#1D2939' }}>{template.fromName || 'Sin configurar'}</Text>
+                </FieldBlock>
+                <FieldBlock label="Remitentes">
+                  {fromEmails.length > 0 ? (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {fromEmails.map((email: string, i: number) => (
+                        <Tag key={i} color="blue" style={{ borderRadius: 4 }}>{email}</Tag>
+                      ))}
+                    </div>
+                  ) : (
+                    <Text style={{ color: '#8c8c8c' }}>Sin remitentes configurados</Text>
+                  )}
+                </FieldBlock>
+              </div>
+              <div>
+                <Text strong style={{ color: '#1D2939', fontSize: 13, display: 'block', marginBottom: 16 }}>Configuración del Destinatario</Text>
+                <FieldBlock label="Destinatarios">
+                  {recipients.length > 0 ? (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {recipients.map((r: string, i: number) => (
+                        <Tag key={i} style={{ borderRadius: 4 }}>{r}</Tag>
+                      ))}
+                    </div>
+                  ) : (
+                    <Text style={{ color: '#8c8c8c' }}>Sin destinatarios configurados</Text>
+                  )}
+                </FieldBlock>
+              </div>
+            </div>
+
+            <Divider style={{ margin: '4px 0 20px' }} />
+
+            {/* Created / Modified */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 4 }}>
+              <FieldBlock label="Creado por">
+                <div>
+                  <a style={{ color: '#1867FF', fontSize: 14 }}>{createdByEmail}</a>
+                  {template.createdAt && (
+                    <Text style={{ color: '#667085', fontSize: 13, display: 'block', marginTop: 2 }}>
+                      {new Date(template.createdAt).toLocaleString('es-MX', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                    </Text>
+                  )}
+                </div>
+              </FieldBlock>
+              <FieldBlock label="Modificado por">
+                <div>
+                  <a style={{ color: '#1867FF', fontSize: 14 }}>{updatedByEmail}</a>
+                  {template.updatedAt && (
+                    <Text style={{ color: '#667085', fontSize: 13, display: 'block', marginTop: 2 }}>
+                      {new Date(template.updatedAt).toLocaleString('es-MX', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                    </Text>
+                  )}
+                </div>
+              </FieldBlock>
+            </div>
+
+            {/* Variables */}
+            {usedVars.length > 0 && (
+              <FieldBlock label="Variables disponibles">
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                  {recipients.map((r: string, i: number) => (
-                    <Tag key={i} style={{ borderRadius: 4 }}>{r}</Tag>
+                  {usedVars.map(v => (
+                    <Tag key={v} style={{ background: '#fff', color: '#344054', border: '1px solid #D0D5DD', borderRadius: 4, fontSize: 12 }}>
+                      {v}
+                    </Tag>
                   ))}
                 </div>
-              ) : (
-                <Text style={{ color: '#8c8c8c' }}>Sin destinatarios configurados</Text>
-              )}
-            </InfoRow>
-
-            <Divider style={{ margin: '16px 0' }} />
-
-            <InfoRow label="Creado por">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <UserOutlined style={{ color: '#667085' }} />
-                <Text style={{ color: '#3F3F3F' }}>{template.createdBy || '-'}</Text>
-                {template.createdAt && (
-                  <Text style={{ color: '#8c8c8c', fontSize: 12 }}>
-                    <CalendarOutlined style={{ marginRight: 4 }} />
-                    {new Date(template.createdAt).toLocaleString('es-MX')}
-                  </Text>
-                )}
-              </div>
-            </InfoRow>
-            <InfoRow label="Modificado por">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <UserOutlined style={{ color: '#667085' }} />
-                <Text style={{ color: '#3F3F3F' }}>{template.updatedBy || '-'}</Text>
-                {template.updatedAt && (
-                  <Text style={{ color: '#8c8c8c', fontSize: 12 }}>
-                    <CalendarOutlined style={{ marginRight: 4 }} />
-                    {new Date(template.updatedAt).toLocaleString('es-MX')}
-                  </Text>
-                )}
-              </div>
-            </InfoRow>
-
-            {usedVars.length > 0 && (
-              <>
-                <Divider style={{ margin: '16px 0' }} />
-                <InfoRow label="Variables disponibles">
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                    {usedVars.map(v => (
-                      <Tag key={v} style={{ background: '#f9f0ff', color: '#722ed1', border: '1px solid #d3adf7', borderRadius: 4, fontSize: 12 }}>
-                        {`{{${v}}}`}
-                      </Tag>
-                    ))}
-                  </div>
-                </InfoRow>
-              </>
+              </FieldBlock>
             )}
           </SectionCard>
 
           <SectionCard title="Mensaje del evento">
             <div
-              style={{ lineHeight: 1.8, color: '#3F3F3F', fontSize: 14 }}
+              style={{ lineHeight: 1.8, color: '#3F3F3F', fontSize: 14, whiteSpace: 'pre-wrap' }}
               data-testid="text-template-body"
             >
               {highlightVariables(template.bodyTemplate || template.body || '')}
