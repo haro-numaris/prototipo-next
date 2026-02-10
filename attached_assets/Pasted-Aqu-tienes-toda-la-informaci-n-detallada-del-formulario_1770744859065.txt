@@ -1,0 +1,58 @@
+Aquí tienes toda la información detallada del formulario de nueva regla de telemetría y zonas:
+
+Formulario de Nueva Regla de Telemetría
+Componente principal
+TelemetryWizard.tsx (1,388 líneas) - Es un wizard de 3 pasos con navegación por Steps de Ant Design y Tabs de Radix UI.
+
+Estructura del wizard (3 pasos)
+Paso 1 - Parámetros:
+
+Parámetros a evaluar (SectionCard con icono Gauge): Condiciones dinámicas con selector de sensor, operador y valor. Permite agregar múltiples condiciones y grupos.
+Sensores: velocidad, combustible, temperatura motor, temperatura carga, RPM, odómetro
+Operadores: igual a, mayor que, menor que, etc.
+Aplica esta regla a (SectionCard con icono Truck): Grid de 2 columnas con UnidadesSelectorInput y EtiquetasSelectorInput
+Configuración avanzada (Collapsible): Sección colapsable con:
+Zona geográfica (MapPin): Select de "cualquier lugar" / "personalizado", con radio buttons "dentro/fuera de zona" y ZonasSelectorInput
+Etiquetas de zona (Tag): Select de etiquetas cuando zona es personalizada
+Momento del evento (Clock): Cuándo generar evento (cumplir condiciones, inmediato, después de tiempo)
+Horario activo (Calendar): "Todo momento" o personalizado con tabla de días/horarios
+Paso 2 - Acciones a realizar:
+
+Clasificación del evento (AlertTriangle): Severidad (bajo/medio/alto/crítico), icono del evento, etiquetas con GenericSelectorInput
+Cierre del evento (XCircle): Política de cierre (manual, automático por condiciones/tiempo, inmediato), toggle de nota obligatoria al cierre
+Enviar comando al dispositivo (Tag): Switch activable con selector de comando
+Paso 3 - Notificaciones:
+
+Correo electrónico (Mail): Switch activable, RecipientsSelector para destinatarios, asunto con variables ({{ruleName}}, {{vehicleName}}), descripción con contador de caracteres
+Notificación Push (Bell): Switch activable
+Webhook (Link): Switch activable
+Notificación en la plataforma (Bell): Switch activable
+Componentes de selección de zonas
+ZonasSelectorInput.tsx: Input que muestra pastillas de zonas seleccionadas (máximo 3 visibles + contador "+X"). Al hacer clic abre el modal ZoneSelector.
+
+ZoneSelector.tsx: Modal de transferencia con dos columnas (disponibles / seleccionadas) usando UnitsTransferModal. Tiene búsqueda, seleccionar todo, y limpiar. Mock de 10 zonas (Ciudad, Comercial, Ruta, Industrial, Urbana, Transporte, Logística, Mantenimiento).
+
+Otros componentes clave
+SectionCard.tsx: Tarjeta con header gris (#FAFAFA), ícono, título, descripción, bordes redondeados 16px, borde #E4E7EC
+SensorSelectorWithSearch.tsx: Popover con Command (cmdk) para buscar sensores, separados en "Sistema" y "Personalizados"
+UnidadesSelectorInput.tsx: Input con pastillas + modal VehicleSelector de transferencia (23 vehículos mock)
+EtiquetasSelectorInput.tsx: Dropdown con cápsulas de color para etiquetas, búsqueda, limpiar (18 etiquetas mock)
+GenericSelectorInput.tsx: Selector genérico reutilizable con Dropdown de Ant Design, pills de colores, medición dinámica de cuántas caben
+RecipientsSelector.tsx: Input de correos con validación (.com/.mx), autocompletado, pegado múltiple, tags con tooltip para ocultos
+SaveRuleModal.tsx: Modal con nombre (3-50 chars, obligatorio) y descripción
+Tipos (TypeScript)
+Rule { id, name, description, status, ruleType ('telemetry'|'zone'), severity, conditions, conditionGroups, appliesTo, zoneScope, schedule, closePolicy, eventSettings, notifications }
+RuleCondition { id, sensor, operator, value, dataType, logicOperator }
+RuleZoneScope { type: 'all'|'inside'|'outside', zones?, zoneTags? }
+RuleSchedule { type: 'always'|'custom', days?, timeRanges? }
+RuleClosePolicy { type: 'manual'|'auto-time'|'auto-condition', duration? }
+RuleEventSettings { instructions, responsible, severity, icon, shortName?, tags, unitTags? }
+RuleNotifications { email { enabled, recipients, subject, body }, push?, webhook?, platform? }
+Estilos generales
+Font size base: 14px, labels: 14px medium
+Colores: blue-600 para acciones, gray-600/700 para texto, gray-300 bordes
+Inputs: height 32px, border-radius 8px, border gray-300
+Cards: border-radius 16px, border #E4E7EC, header bg #FAFAFA
+Layout: max-width 4xl centrado, padding 24px, grid de 2 columnas para formularios
+Librería UI: Radix UI primitives + Ant Design (Steps, Dropdown, Layout, Flex)
+Íconos: Lucide React + @ant-design/icons

@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Button, Select, Input, InputNumber, Switch, Typography, Segmented, Collapse, Checkbox, message, Modal, Tag } from 'antd';
-import { ArrowLeftOutlined, PlusOutlined, CloseOutlined, DeleteOutlined, SettingOutlined, EnvironmentOutlined, DashboardOutlined, HolderOutlined, InfoCircleOutlined, FileTextOutlined, StarOutlined, WarningOutlined, ClockCircleOutlined, TagOutlined, SendOutlined, DesktopOutlined, MobileOutlined, MailOutlined, ThunderboltOutlined, BellOutlined } from '@ant-design/icons';
+import { Button, Select, Input, InputNumber, Switch, Typography, Segmented, Collapse, Checkbox, message, Modal, Tag, Steps, Popover, Radio } from 'antd';
+import { ArrowLeftOutlined, PlusOutlined, CloseOutlined, DeleteOutlined, InfoCircleOutlined, DesktopOutlined, MobileOutlined, MailOutlined, BellOutlined, StarOutlined, ThunderboltOutlined, CheckOutlined } from '@ant-design/icons';
+import { Gauge, Truck, MapPin, Tag as TagIcon, Clock, Calendar, AlertTriangle, XCircle, Terminal, MessageSquare, Bell, GripVertical, X, Plus, Search, Mail } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
 
@@ -33,11 +34,13 @@ const SENSORS = [
   { value: 'distancia_relativa', label: 'Distancia relativa (m)', category: 'Sistema', type: 'numeric', unit: 'm' },
   { value: 'fecha_servidor', label: 'Fecha del servidor', category: 'Sistema', type: 'text', unit: '' },
   { value: 'fecha_dispositivo', label: 'Fecha del dispositivo', category: 'Sistema', type: 'text', unit: '' },
-  { value: 'velocidad', label: 'Velocidad (km/h)', category: 'Telemetría', type: 'numeric', unit: 'km/h' },
-  { value: 'temperatura', label: 'Temperatura (°C)', category: 'Telemetría', type: 'numeric', unit: '°C' },
-  { value: 'rpm', label: 'RPM', category: 'Telemetría', type: 'numeric', unit: '' },
-  { value: 'nivel_combustible', label: 'Nivel de combustible (%)', category: 'Telemetría', type: 'numeric', unit: '%' },
-  { value: 'odometro', label: 'Odómetro (km)', category: 'Telemetría', type: 'numeric', unit: 'km' },
+  { value: 'velocidad', label: 'Velocidad (km/h)', category: 'Sistema', type: 'numeric', unit: 'km/h' },
+  { value: 'temperatura', label: 'Temperatura (°C)', category: 'Sistema', type: 'numeric', unit: '°C' },
+  { value: 'rpm', label: 'RPM', category: 'Sistema', type: 'numeric', unit: '' },
+  { value: 'nivel_combustible', label: 'Nivel de combustible (%)', category: 'Sistema', type: 'numeric', unit: '%' },
+  { value: 'odometro', label: 'Odómetro (km)', category: 'Sistema', type: 'numeric', unit: 'km' },
+  { value: 'temp_motor', label: 'Temperatura motor (°C)', category: 'Personalizados', type: 'numeric', unit: '°C' },
+  { value: 'temp_carga', label: 'Temperatura carga (°C)', category: 'Personalizados', type: 'numeric', unit: '°C' },
 ];
 
 const NUMERIC_OPERATORS = [
@@ -55,84 +58,347 @@ const STATE_OPERATORS = [
 ];
 
 const OPERATOR_SYMBOLS: Record<string, string> = {
-  'mayor': '>',
-  'menor': '<',
-  'igual': '=',
-  'distinto': '≠',
-  'mayor_igual': '≥',
-  'menor_igual': '≤',
+  'mayor': '>', 'menor': '<', 'igual': '=', 'distinto': '≠', 'mayor_igual': '≥', 'menor_igual': '≤',
 };
 
-const MOCK_ZONES = [
-  { value: 'zona_1', label: 'Oficina Central' },
-  { value: 'zona_2', label: 'Bodega Norte' },
-  { value: 'zona_3', label: 'Zona Industrial' },
-  { value: 'zona_4', label: 'Área Restringida' },
+const MOCK_VEHICLES = [
+  { value: 'TRK-001', label: 'TRK-001' }, { value: 'TRK-002', label: 'TRK-002' }, { value: 'TRK-003', label: 'TRK-003' },
+  { value: 'VAN-001', label: 'VAN-001' }, { value: 'VAN-002', label: 'VAN-002' }, { value: 'VAN-003', label: 'VAN-003' },
+  { value: 'CAR-001', label: 'CAR-001' }, { value: 'CAR-002', label: 'CAR-002' }, { value: 'CAR-003', label: 'CAR-003' },
+  { value: 'MOT-001', label: 'MOT-001' }, { value: 'MOT-002', label: 'MOT-002' }, { value: 'MOT-003', label: 'MOT-003' },
 ];
 
-const MOCK_UNITS = [
-  { value: 'unit_1', label: 'Unidad 001' },
-  { value: 'unit_2', label: 'Unidad 002' },
-  { value: 'unit_3', label: 'Unidad 003' },
-  { value: 'unit_4', label: 'Daniel Sanchez' },
+const MOCK_ZONES = [
+  { value: 'zona_1', label: 'Oficina Central' }, { value: 'zona_2', label: 'Bodega Norte' },
+  { value: 'zona_3', label: 'Zona Industrial' }, { value: 'zona_4', label: 'Área Restringida' },
+  { value: 'zona_5', label: 'Centro Distribución' }, { value: 'zona_6', label: 'Puerto Logístico' },
+  { value: 'zona_7', label: 'Parque Industrial' }, { value: 'zona_8', label: 'Terminal de Carga' },
 ];
 
 const MOCK_TAGS = [
-  { value: 'tag_1', label: 'Carga pesada' },
-  { value: 'tag_2', label: 'Última milla' },
-  { value: 'tag_3', label: 'Refrigerado' },
+  { value: 'tag_1', label: 'Carga pesada', color: 'blue' },
+  { value: 'tag_2', label: 'Última milla', color: 'green' },
+  { value: 'tag_3', label: 'Refrigerado', color: 'cyan' },
+  { value: 'tag_4', label: 'Zona Norte', color: 'orange' },
+  { value: 'tag_5', label: 'Zona Sur', color: 'purple' },
+  { value: 'tag_6', label: 'Flota Premium', color: 'gold' },
+  { value: 'tag_7', label: 'Mantenimiento', color: 'red' },
+  { value: 'tag_8', label: 'Express', color: 'lime' },
+  { value: 'tag_9', label: 'Nocturno', color: 'geekblue' },
+  { value: 'tag_10', label: 'VIP', color: 'magenta' },
 ];
+
+const SUGGESTED_VARIABLES = ['{ignicion}', '{distancia}', '{unidad}', '{fecha_hora}', '{ubicacion_link}', '{chofer}'];
+const MORE_VARIABLES = ['{velocidad}', '{temperatura}', '{bateria}', '{sensor}', '{valor}', '{zona}', '{odometro}', '{rpm}'];
 
 let conditionIdCounter = 0;
 const genId = () => `c_${++conditionIdCounter}_${Date.now()}`;
 
+const SectionCard: React.FC<{ icon: React.ReactNode; title: string; description: string; children: React.ReactNode }> = ({ icon, title, description, children }) => (
+  <div style={{ border: '1px solid #E4E7EC', borderRadius: 16, overflow: 'hidden', marginBottom: 24 }}>
+    <div style={{ background: '#FAFAFA', padding: '20px 24px', display: 'flex', alignItems: 'center', gap: 12 }}>
+      <div style={{ width: 40, height: 40, borderRadius: 10, background: '#EFF4FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        {icon}
+      </div>
+      <div>
+        <div style={{ fontSize: 14, fontWeight: 600, color: '#1D2939' }}>{title}</div>
+        <div style={{ fontSize: 13, color: '#667085' }}>{description}</div>
+      </div>
+    </div>
+    <div style={{ padding: 24 }}>{children}</div>
+  </div>
+);
+
+const SensorSelectorWithSearch: React.FC<{ value: string; onChange: (v: string) => void; testId: string }> = ({ value, onChange, testId }) => {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const sensorLabel = SENSORS.find(s => s.value === value)?.label || '';
+  const filtered = SENSORS.filter(s => s.label.toLowerCase().includes(search.toLowerCase()));
+  const categories = ['Sistema', 'Personalizados'];
+  return (
+    <Popover
+      open={open}
+      onOpenChange={setOpen}
+      trigger="click"
+      placement="bottomLeft"
+      content={
+        <div style={{ width: 280 }} data-testid={`${testId}-popover`}>
+          <Input
+            prefix={<Search size={14} color="#667085" />}
+            placeholder="Buscar sensor..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            style={{ marginBottom: 8, borderRadius: 8 }}
+            data-testid={`${testId}-search`}
+            allowClear
+          />
+          <div style={{ maxHeight: 240, overflowY: 'auto' }}>
+            {categories.map(cat => {
+              const items = filtered.filter(s => s.category === cat);
+              if (items.length === 0) return null;
+              return (
+                <div key={cat}>
+                  <div style={{ fontSize: 12, color: '#667085', fontWeight: 600, padding: '6px 0 4px' }}>{cat}</div>
+                  {items.map(s => (
+                    <div
+                      key={s.value}
+                      data-testid={`${testId}-option-${s.value}`}
+                      style={{ padding: '6px 8px', cursor: 'pointer', borderRadius: 6, background: value === s.value ? '#EFF4FF' : 'transparent', fontSize: 13 }}
+                      onClick={() => { onChange(s.value); setOpen(false); setSearch(''); }}
+                    >
+                      {s.label}
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      }
+    >
+      <div
+        data-testid={testId}
+        style={{ minWidth: 200, minHeight: 32, border: '1px solid #E4E7EC', borderRadius: 8, padding: '4px 11px', display: 'flex', alignItems: 'center', cursor: 'pointer', background: '#fff', fontSize: 13, color: value ? '#1D2939' : '#667085' }}
+      >
+        {sensorLabel || 'Seleccionar sensor'}
+      </div>
+    </Popover>
+  );
+};
+
+const VehicleSelectorModal: React.FC<{ open: boolean; onClose: () => void; selected: string[]; onConfirm: (v: string[]) => void }> = ({ open, onClose, selected, onConfirm }) => {
+  const [temp, setTemp] = useState<string[]>(selected);
+  const [search, setSearch] = useState('');
+  useEffect(() => { if (open) { setTemp(selected); setSearch(''); } }, [open, selected]);
+  const filtered = MOCK_VEHICLES.filter(v => v.label.toLowerCase().includes(search.toLowerCase()));
+  const allFilteredSelected = filtered.length > 0 && filtered.every(v => temp.includes(v.value));
+  return (
+    <Modal open={open} onCancel={onClose} title="Seleccionar unidades" width={640} data-testid="modal-vehicle-selector"
+      footer={[
+        <Button key="cancel" onClick={onClose} data-testid="button-vehicle-cancel">Cancelar</Button>,
+        <Button key="ok" type="primary" onClick={() => { onConfirm(temp); onClose(); }} data-testid="button-vehicle-confirm">Confirmar ({temp.length})</Button>
+      ]}
+    >
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, minHeight: 300 }}>
+        <div>
+          <Input prefix={<Search size={14} color="#667085" />} placeholder="Buscar unidad..." value={search} onChange={e => setSearch(e.target.value)} style={{ marginBottom: 8, borderRadius: 8 }} data-testid="input-vehicle-search" allowClear />
+          <Checkbox checked={allFilteredSelected} indeterminate={!allFilteredSelected && filtered.some(v => temp.includes(v.value))} onChange={e => { if (e.target.checked) setTemp(prev => Array.from(new Set([...prev, ...filtered.map(v => v.value)]))); else setTemp(prev => prev.filter(p => !filtered.some(v => v.value === p))); }} data-testid="checkbox-select-all-vehicles">Seleccionar todos</Checkbox>
+          <div style={{ marginTop: 8, maxHeight: 220, overflowY: 'auto' }}>
+            {filtered.map(v => (
+              <div key={v.value} style={{ padding: '6px 0', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Checkbox checked={temp.includes(v.value)} onChange={e => { if (e.target.checked) setTemp(prev => [...prev, v.value]); else setTemp(prev => prev.filter(p => p !== v.value)); }} data-testid={`checkbox-vehicle-${v.value}`} />
+                <span style={{ fontSize: 13 }}>{v.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{ borderLeft: '1px solid #E4E7EC', paddingLeft: 16 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: '#1D2939', marginBottom: 8 }}>Seleccionadas ({temp.length})</div>
+          <div style={{ maxHeight: 260, overflowY: 'auto' }}>
+            {temp.map(v => (
+              <div key={v} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 0' }}>
+                <span style={{ fontSize: 13 }}>{v}</span>
+                <Button type="text" size="small" icon={<X size={14} />} onClick={() => setTemp(prev => prev.filter(p => p !== v))} data-testid={`button-remove-vehicle-${v}`} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Modal>
+  );
+};
+
+const UnidadesSelectorInput: React.FC<{ value: string[]; onChange: (v: string[]) => void }> = ({ value, onChange }) => {
+  const [modalOpen, setModalOpen] = useState(false);
+  const visible = value.slice(0, 3);
+  const extra = value.length - 3;
+  return (
+    <>
+      <div
+        data-testid="input-unidades-selector"
+        onClick={() => setModalOpen(true)}
+        style={{ minHeight: 32, border: '1px solid #E4E7EC', borderRadius: 8, padding: '4px 8px', display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap', cursor: 'pointer', background: '#fff' }}
+      >
+        {value.length === 0 && <span style={{ color: '#667085', fontSize: 13 }}>Seleccionar unidades</span>}
+        {visible.map(v => <Tag key={v} closable onClose={e => { e.stopPropagation(); onChange(value.filter(x => x !== v)); }} style={{ margin: 2 }} data-testid={`tag-unit-${v}`}>{v}</Tag>)}
+        {extra > 0 && <Tag style={{ margin: 2, background: '#EFF4FF', color: '#1867FF', border: 'none' }} data-testid="tag-units-extra-count">+{extra} más</Tag>}
+      </div>
+      <VehicleSelectorModal open={modalOpen} onClose={() => setModalOpen(false)} selected={value} onConfirm={onChange} />
+    </>
+  );
+};
+
+const ZonaSelectorModal: React.FC<{ open: boolean; onClose: () => void; selected: string[]; onConfirm: (v: string[]) => void }> = ({ open, onClose, selected, onConfirm }) => {
+  const [temp, setTemp] = useState<string[]>(selected);
+  const [search, setSearch] = useState('');
+  useEffect(() => { if (open) { setTemp(selected); setSearch(''); } }, [open, selected]);
+  const filtered = MOCK_ZONES.filter(z => z.label.toLowerCase().includes(search.toLowerCase()));
+  const allFilteredSelected = filtered.length > 0 && filtered.every(z => temp.includes(z.value));
+  return (
+    <Modal open={open} onCancel={onClose} title="Seleccionar zonas" width={640} data-testid="modal-zona-selector"
+      footer={[
+        <Button key="cancel" onClick={onClose} data-testid="button-zona-cancel">Cancelar</Button>,
+        <Button key="ok" type="primary" onClick={() => { onConfirm(temp); onClose(); }} data-testid="button-zona-confirm">Confirmar ({temp.length})</Button>
+      ]}
+    >
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, minHeight: 260 }}>
+        <div>
+          <Input prefix={<Search size={14} color="#667085" />} placeholder="Buscar zona..." value={search} onChange={e => setSearch(e.target.value)} style={{ marginBottom: 8, borderRadius: 8 }} data-testid="input-zona-search" allowClear />
+          <Checkbox checked={allFilteredSelected} indeterminate={!allFilteredSelected && filtered.some(z => temp.includes(z.value))} onChange={e => { if (e.target.checked) setTemp(prev => Array.from(new Set([...prev, ...filtered.map(z => z.value)]))); else setTemp(prev => prev.filter(p => !filtered.some(z => z.value === p))); }} data-testid="checkbox-select-all-zones">Seleccionar todos</Checkbox>
+          <div style={{ maxHeight: 200, overflowY: 'auto' }}>
+            {filtered.map(z => (
+              <div key={z.value} style={{ padding: '6px 0', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Checkbox checked={temp.includes(z.value)} onChange={e => { if (e.target.checked) setTemp(prev => [...prev, z.value]); else setTemp(prev => prev.filter(p => p !== z.value)); }} data-testid={`checkbox-zona-${z.value}`} />
+                <span style={{ fontSize: 13 }}>{z.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{ borderLeft: '1px solid #E4E7EC', paddingLeft: 16 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: '#1D2939', marginBottom: 8 }}>Seleccionadas ({temp.length})</div>
+          {temp.map(v => {
+            const z = MOCK_ZONES.find(z => z.value === v);
+            return (
+              <div key={v} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 0' }}>
+                <span style={{ fontSize: 13 }}>{z?.label || v}</span>
+                <Button type="text" size="small" icon={<X size={14} />} onClick={() => setTemp(prev => prev.filter(p => p !== v))} data-testid={`button-remove-zona-${v}`} />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </Modal>
+  );
+};
+
+const ZonasSelectorInput: React.FC<{ value: string[]; onChange: (v: string[]) => void }> = ({ value, onChange }) => {
+  const [modalOpen, setModalOpen] = useState(false);
+  const visible = value.slice(0, 3);
+  const extra = value.length - 3;
+  return (
+    <>
+      <div
+        data-testid="input-zonas-selector"
+        onClick={() => setModalOpen(true)}
+        style={{ minHeight: 32, border: '1px solid #E4E7EC', borderRadius: 8, padding: '4px 8px', display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap', cursor: 'pointer', background: '#fff' }}
+      >
+        {value.length === 0 && <span style={{ color: '#667085', fontSize: 13 }}>Seleccionar zonas</span>}
+        {visible.map(v => { const z = MOCK_ZONES.find(z => z.value === v); return <Tag key={v} closable onClose={e => { e.stopPropagation(); onChange(value.filter(x => x !== v)); }} style={{ margin: 2 }} data-testid={`tag-zona-${v}`}>{z?.label || v}</Tag>; })}
+        {extra > 0 && <Tag style={{ margin: 2, background: '#EFF4FF', color: '#1867FF', border: 'none' }} data-testid="tag-zones-extra-count">+{extra} más</Tag>}
+      </div>
+      <ZonaSelectorModal open={modalOpen} onClose={() => setModalOpen(false)} selected={value} onConfirm={onChange} />
+    </>
+  );
+};
+
+const RecipientsSelector: React.FC<{ value: string[]; onChange: (v: string[]) => void }> = ({ value, onChange }) => {
+  const [inputVal, setInputVal] = useState('');
+  const validateEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(email.trim());
+  const addEmails = (raw: string) => {
+    const parts = raw.split(/[,;\n\s]+/).map(s => s.trim()).filter(s => s);
+    const valid = parts.filter(validateEmail);
+    const invalid = parts.filter(s => !validateEmail(s));
+    if (valid.length > 0) onChange(Array.from(new Set([...value, ...valid])));
+    setInputVal(invalid.join(', '));
+    if (invalid.length > 0 && valid.length === 0) message.warning('Correo electrónico inválido');
+  };
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' || e.key === ',' || e.key === ';') {
+      e.preventDefault();
+      if (inputVal.trim()) addEmails(inputVal);
+    }
+  };
+  return (
+    <div data-testid="input-recipients">
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: value.length > 0 ? 8 : 0 }}>
+        {value.map(email => (
+          <Tag key={email} closable onClose={() => onChange(value.filter(e => e !== email))} style={{ borderRadius: 6 }} data-testid={`tag-email-${email}`}>{email}</Tag>
+        ))}
+      </div>
+      <Input
+        value={inputVal}
+        onChange={e => setInputVal(e.target.value)}
+        onKeyDown={handleKeyDown}
+        onBlur={() => { if (inputVal.trim()) addEmails(inputVal); }}
+        onPaste={e => { e.preventDefault(); addEmails(e.clipboardData.getData('text')); }}
+        placeholder="correo@ejemplo.com"
+        style={{ borderRadius: 8 }}
+        data-testid="input-email-add"
+      />
+    </div>
+  );
+};
+
+const SaveRuleModal: React.FC<{ open: boolean; onCancel: () => void; onSave: (name: string, desc: string) => void }> = ({ open, onCancel, onSave }) => {
+  const [name, setName] = useState('');
+  const [desc, setDesc] = useState('');
+  const valid = name.length >= 3 && name.length <= 50;
+  return (
+    <Modal open={open} onCancel={onCancel} title="Guardar regla" data-testid="modal-save-rule"
+      footer={[
+        <Button key="cancel" onClick={onCancel} data-testid="button-save-cancel">Cancelar</Button>,
+        <Button key="save" type="primary" disabled={!valid} onClick={() => onSave(name, desc)} data-testid="button-save-confirm">Guardar regla</Button>
+      ]}
+    >
+      <div style={{ marginBottom: 16 }}>
+        <div style={{ fontSize: 14, fontWeight: 500, marginBottom: 6, color: '#1D2939' }}><span style={{ color: '#ff4d4f' }}>*</span> Nombre de la regla</div>
+        <Input value={name} onChange={e => setName(e.target.value)} placeholder="Nombre de la regla" maxLength={50} style={{ borderRadius: 8 }} data-testid="input-rule-name" />
+        <div style={{ fontSize: 12, color: '#667085', marginTop: 4 }}>{name.length}/50 caracteres (mínimo 3)</div>
+      </div>
+      <div>
+        <div style={{ fontSize: 14, fontWeight: 500, marginBottom: 6, color: '#1D2939' }}>Descripción (opcional)</div>
+        <TextArea value={desc} onChange={e => setDesc(e.target.value)} placeholder="Descripción de la regla" rows={3} style={{ borderRadius: 8 }} data-testid="input-rule-description" />
+      </div>
+    </Modal>
+  );
+};
+
 const RuleWizard: React.FC = () => {
   const navigate = useNavigate();
-  const { templates, fetchTemplates } = useNotificationsStore();
+  const { fetchTemplates } = useNotificationsStore();
 
   const [currentStep, setCurrentStep] = useState(0);
   const [ruleType, setRuleType] = useState<RuleType>('telemetria');
+  const [showSaveModal, setShowSaveModal] = useState(false);
 
   const [groups, setGroups] = useState<ConditionGroup[]>([
     { id: genId(), logic: 'todas', conditions: [{ id: genId(), sensor: '', operator: '', value: '' }] },
   ]);
   const [groupsLogic, setGroupsLogic] = useState<'ambos' | 'cualquiera'>('ambos');
 
-  const [zoneEventType, setZoneEventType] = useState('entrada');
-  const [selectedZone, setSelectedZone] = useState<string>('');
-
-  const [unitScope, setUnitScope] = useState('todas');
   const [selectedUnits, setSelectedUnits] = useState<string[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
   const [geoZone, setGeoZone] = useState('cualquier_lugar');
+  const [geoZoneDirection, setGeoZoneDirection] = useState('dentro');
+  const [selectedGeoZones, setSelectedGeoZones] = useState<string[]>([]);
+  const [zoneTags, setZoneTags] = useState<string[]>([]);
   const [eventTiming, setEventTiming] = useState('cuando_cumplan');
   const [activeSchedule, setActiveSchedule] = useState('todo_momento');
 
-  const [instructions, setInstructions] = useState('');
-  const [responsibleEnabled, setResponsibleEnabled] = useState(false);
-  const [responsibleEmail, setResponsibleEmail] = useState('');
-  const [severity, setSeverity] = useState('baja');
+  const [severity, setSeverity] = useState('bajo');
   const [eventTags, setEventTags] = useState<string[]>([]);
   const [closureType, setClosureType] = useState('manual');
-  const [requireNoteOnClose, setRequireNoteOnClose] = useState(true);
-  const [assignTagsEnabled, setAssignTagsEnabled] = useState(false);
-  const [assignTags, setAssignTags] = useState<string[]>([]);
-  const [unassignTagsEnabled, setUnassignTagsEnabled] = useState(false);
-  const [unassignTags, setUnassignTags] = useState<string[]>([]);
+  const [closureDuration, setClosureDuration] = useState<number>(30);
+  const [requireNoteOnClose, setRequireNoteOnClose] = useState(false);
   const [sendCommandEnabled, setSendCommandEnabled] = useState(false);
+  const [commandType, setCommandType] = useState('');
 
   const [eventMessage, setEventMessage] = useState('');
   const [showMoreVariables, setShowMoreVariables] = useState(false);
-  const [webNotification, setWebNotification] = useState(true);
-  const [mobileNotification, setMobileNotification] = useState(false);
-  const [showMobilePreview, setShowMobilePreview] = useState(false);
   const [emailNotification, setEmailNotification] = useState(false);
-  const [emailTemplate, setEmailTemplate] = useState('');
+  const [emailRecipients, setEmailRecipients] = useState<string[]>([]);
+  const [emailSubject, setEmailSubject] = useState('');
+  const [emailBody, setEmailBody] = useState('');
+  const [pushNotification, setPushNotification] = useState(false);
+  const [platformNotification, setPlatformNotification] = useState(true);
+
+  const [zoneEventType, setZoneEventType] = useState('entrada');
+  const [selectedZone, setSelectedZone] = useState('');
 
   useEffect(() => { fetchTemplates(); }, []);
 
-  const getSensorConfig = (sensorValue: string) => SENSORS.find((s) => s.value === sensorValue);
+  const getSensorConfig = (sensorValue: string) => SENSORS.find(s => s.value === sensorValue);
 
   const getOperatorsForSensor = (sensorValue: string) => {
     const sensor = getSensorConfig(sensorValue);
@@ -141,141 +407,84 @@ const RuleWizard: React.FC = () => {
   };
 
   const addCondition = (groupId: string) => {
-    setGroups((prev) =>
-      prev.map((g) =>
-        g.id === groupId && g.conditions.length < 3
-          ? { ...g, conditions: [...g.conditions, { id: genId(), sensor: '', operator: '', value: '' }] }
-          : g
-      )
-    );
+    setGroups(prev => prev.map(g => g.id === groupId && g.conditions.length < 3 ? { ...g, conditions: [...g.conditions, { id: genId(), sensor: '', operator: '', value: '' }] } : g));
   };
 
   const removeCondition = (groupId: string, conditionId: string) => {
-    setGroups((prev) =>
-      prev.map((g) =>
-        g.id === groupId
-          ? { ...g, conditions: g.conditions.filter((c) => c.id !== conditionId) }
-          : g
-      )
-    );
+    setGroups(prev => prev.map(g => g.id === groupId ? { ...g, conditions: g.conditions.filter(c => c.id !== conditionId) } : g));
   };
 
   const updateCondition = (groupId: string, conditionId: string, field: keyof Condition, value: string) => {
-    setGroups((prev) =>
-      prev.map((g) =>
-        g.id === groupId
-          ? {
-              ...g,
-              conditions: g.conditions.map((c) => {
-                if (c.id !== conditionId) return c;
-                const updated = { ...c, [field]: value };
-                if (field === 'sensor') {
-                  updated.operator = '';
-                  updated.value = '';
-                }
-                return updated;
-              }),
-            }
-          : g
-      )
-    );
+    setGroups(prev => prev.map(g => g.id === groupId ? {
+      ...g,
+      conditions: g.conditions.map(c => {
+        if (c.id !== conditionId) return c;
+        const updated = { ...c, [field]: value };
+        if (field === 'sensor') { updated.operator = ''; updated.value = ''; }
+        return updated;
+      }),
+    } : g));
   };
 
   const addGroup = () => {
-    if (groups.length < 2) {
-      setGroups((prev) => [...prev, { id: genId(), logic: 'todas', conditions: [{ id: genId(), sensor: '', operator: '', value: '' }] }]);
-    }
+    if (groups.length < 2) setGroups(prev => [...prev, { id: genId(), logic: 'todas', conditions: [{ id: genId(), sensor: '', operator: '', value: '' }] }]);
   };
 
-  const removeGroup = (groupId: string) => {
-    setGroups((prev) => prev.filter((g) => g.id !== groupId));
-  };
+  const removeGroup = (groupId: string) => { setGroups(prev => prev.filter(g => g.id !== groupId)); };
+  const clearAll = () => { setGroups([{ id: genId(), logic: 'todas', conditions: [{ id: genId(), sensor: '', operator: '', value: '' }] }]); };
 
-  const clearAll = () => {
-    setGroups([{ id: genId(), logic: 'todas', conditions: [{ id: genId(), sensor: '', operator: '', value: '' }] }]);
-  };
-
-  const typeLabels: Record<RuleType, string> = {
-    telemetria: 'Telemetría',
-    zona: 'Zona',
-    entidades: 'Entidades',
-  };
+  const insertVariable = (variable: string) => { setEventMessage(prev => prev + ' ' + variable); };
 
   const ruleSummary = useMemo(() => {
     if (ruleType !== 'telemetria') return null;
     const summaryGroups = groups.map((g, gi) => {
-      const lines = g.conditions
-        .filter((c) => c.sensor && c.operator)
-        .map((c) => {
-          const sensor = getSensorConfig(c.sensor);
-          const sensorLabel = sensor?.label || c.sensor;
-          const opSymbol = OPERATOR_SYMBOLS[c.operator] || c.operator;
-          let valueLabel = c.value;
-          if (sensor?.type === 'state' && sensor.stateOptions) {
-            const opt = sensor.stateOptions.find((o) => o.value === c.value);
-            if (opt) valueLabel = opt.label;
-          }
-          const unit = sensor?.unit || '';
-          return `${sensorLabel} ${opSymbol} ${valueLabel}${unit ? ' ' + unit : ''}`;
-        });
+      const lines = g.conditions.filter(c => c.sensor && c.operator).map(c => {
+        const sensor = getSensorConfig(c.sensor);
+        const sensorLabel = sensor?.label || c.sensor;
+        const opSymbol = OPERATOR_SYMBOLS[c.operator] || c.operator;
+        let valueLabel = c.value;
+        if (sensor?.type === 'state' && (sensor as any).stateOptions) {
+          const opt = (sensor as any).stateOptions.find((o: any) => o.value === c.value);
+          if (opt) valueLabel = opt.label;
+        }
+        const unit = sensor?.unit || '';
+        return `${sensorLabel} ${opSymbol} ${valueLabel}${unit ? ' ' + unit : ''}`;
+      });
       return { groupIndex: gi + 1, logic: g.logic, lines };
-    }).filter((g) => g.lines.length > 0);
-
+    }).filter(g => g.lines.length > 0);
     if (summaryGroups.length === 0) return null;
     return summaryGroups;
   }, [groups, ruleType]);
 
-  const isFormValid = useMemo(() => {
-    if (currentStep < 1) return false;
-    if (ruleType === 'telemetria') {
-      const hasCondition = groups.some((g) => g.conditions.some((c) => c.sensor && c.operator && c.value));
-      return hasCondition;
-    }
-    if (ruleType === 'zona') {
-      return !!selectedZone;
-    }
-    return true;
-  }, [currentStep, ruleType, groups, selectedZone]);
-
-  const handleSave = async () => {
+  const handleSave = async (ruleName: string, ruleDesc: string) => {
     try {
       const payload = {
+        name: ruleName,
+        description: ruleDesc,
         type: ruleType,
         groups: ruleType === 'telemetria' ? groups : undefined,
         groupsLogic,
         zoneEventType: ruleType === 'zona' ? zoneEventType : undefined,
         selectedZone: ruleType === 'zona' ? selectedZone : undefined,
-        unitScope,
-        selectedUnits: unitScope === 'personalizado' ? selectedUnits : undefined,
-        selectedTags: unitScope === 'personalizado' ? selectedTags : undefined,
+        selectedUnits,
+        selectedTags,
         geoZone,
         eventTiming,
         activeSchedule,
-        instructions,
-        responsibleEnabled,
-        responsibleEmail: responsibleEnabled ? responsibleEmail : undefined,
         severity,
         eventTags,
         closureType,
         requireNoteOnClose,
-        assignTagsEnabled,
-        assignTags: assignTagsEnabled ? assignTags : undefined,
-        unassignTagsEnabled,
-        unassignTags: unassignTagsEnabled ? unassignTags : undefined,
         sendCommandEnabled,
+        commandType: sendCommandEnabled ? commandType : undefined,
         eventMessage,
-        webNotification,
-        mobileNotification,
         emailNotification,
-        emailTemplate: emailNotification ? emailTemplate : undefined,
+        emailRecipients: emailNotification ? emailRecipients : undefined,
+        emailSubject: emailNotification ? emailSubject : undefined,
+        pushNotification,
+        platformNotification,
       };
-
-      const res = await fetch('/api/rules', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
+      const res = await fetch('/api/rules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       if (!res.ok) throw new Error('Error al guardar');
       const newRule = await res.json();
       message.success('Regla creada exitosamente');
@@ -286,76 +495,25 @@ const RuleWizard: React.FC = () => {
     }
   };
 
+  const typeLabels: Record<RuleType, string> = { telemetria: 'Telemetría', zona: 'Zona', entidades: 'Entidades' };
+
   const renderTypeSelection = () => (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, padding: 48 }}>
-      <Title level={4} style={{ marginBottom: 32, fontWeight: 500 }} data-testid="text-type-selection-title">
-        Selecciona el tipo de regla para comenzar
-      </Title>
+      <Title level={4} style={{ marginBottom: 32, fontWeight: 500 }} data-testid="text-type-selection-title">Selecciona el tipo de regla para comenzar</Title>
       <div style={{ display: 'flex', gap: 24, maxWidth: 900, width: '100%' }}>
         {([
-          {
-            key: 'telemetria' as RuleType,
-            icon: <DashboardOutlined style={{ fontSize: 24, color: ruleType === 'telemetria' ? '#1867FF' : '#8c8c8c' }} />,
-            title: 'Telemetría',
-            desc: 'Configura reglas y acciones basadas en información proporcionada por tu dispositivo (velocidad, temperatura...)',
-          },
-          {
-            key: 'zona' as RuleType,
-            icon: <EnvironmentOutlined style={{ fontSize: 24, color: ruleType === 'zona' ? '#1867FF' : '#8c8c8c' }} />,
-            title: 'Zona',
-            desc: 'Define acciones automáticas al entrar o salir de una zona delimitada.',
-          },
-          {
-            key: 'entidades' as RuleType,
-            icon: <SettingOutlined style={{ fontSize: 24, color: ruleType === 'entidades' ? '#1867FF' : '#8c8c8c' }} />,
-            title: 'Entidades',
-            desc: 'Genera una acción al crear, editar, modificar o eliminar cualquier registro del sistema (unidades, usuarios, comandos, sensores...)',
-          },
-        ]).map((card) => (
-          <div
-            key={card.key}
-            data-testid={`card-type-${card.key}`}
-            style={{
-              flex: 1,
-              border: ruleType === card.key ? '2px solid #1867FF' : '1px solid #f0f0f0',
-              borderRadius: 8,
-              padding: 24,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              textAlign: 'center',
-              cursor: 'pointer',
-              transition: 'border-color 0.2s',
-            }}
+          { key: 'telemetria' as RuleType, icon: <Gauge size={24} color={ruleType === 'telemetria' ? '#1867FF' : '#8c8c8c'} />, title: 'Telemetría', desc: 'Configura reglas y acciones basadas en información proporcionada por tu dispositivo (velocidad, temperatura...)' },
+          { key: 'zona' as RuleType, icon: <MapPin size={24} color={ruleType === 'zona' ? '#1867FF' : '#8c8c8c'} />, title: 'Zona', desc: 'Define acciones automáticas al entrar o salir de una zona delimitada.' },
+          { key: 'entidades' as RuleType, icon: <Terminal size={24} color={ruleType === 'entidades' ? '#1867FF' : '#8c8c8c'} />, title: 'Entidades', desc: 'Genera una acción al crear, editar, modificar o eliminar cualquier registro del sistema (unidades, usuarios, comandos, sensores...)' },
+        ]).map(card => (
+          <div key={card.key} data-testid={`card-type-${card.key}`}
+            style={{ flex: 1, border: ruleType === card.key ? '2px solid #1867FF' : '1px solid #E4E7EC', borderRadius: 16, padding: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', cursor: 'pointer', transition: 'border-color 0.2s' }}
             onClick={() => setRuleType(card.key)}
           >
-            <div
-              style={{
-                width: 56,
-                height: 56,
-                borderRadius: '50%',
-                background: ruleType === card.key ? '#E6F0FF' : '#f5f5f5',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: 16,
-              }}
-            >
-              {card.icon}
-            </div>
+            <div style={{ width: 56, height: 56, borderRadius: '50%', background: ruleType === card.key ? '#EFF4FF' : '#f5f5f5', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>{card.icon}</div>
             <Title level={5} style={{ margin: '0 0 8px 0' }}>{card.title}</Title>
-            <Text style={{ color: '#8c8c8c', fontSize: 13, marginBottom: 20, flex: 1 }}>{card.desc}</Text>
-            <Button
-              type={ruleType === card.key ? 'primary' : 'default'}
-              onClick={(e) => {
-                e.stopPropagation();
-                setRuleType(card.key);
-                setCurrentStep(1);
-              }}
-              data-testid={`button-select-${card.key}`}
-            >
-              Seleccionar
-            </Button>
+            <Text style={{ color: '#667085', fontSize: 13, marginBottom: 20, flex: 1 }}>{card.desc}</Text>
+            <Button type={ruleType === card.key ? 'primary' : 'default'} onClick={e => { e.stopPropagation(); setRuleType(card.key); setCurrentStep(1); }} data-testid={`button-select-${card.key}`}>Seleccionar</Button>
           </div>
         ))}
       </div>
@@ -365,891 +523,380 @@ const RuleWizard: React.FC = () => {
   const renderConditionRow = (group: ConditionGroup, condition: Condition, conditionIndex: number) => {
     const sensorConfig = getSensorConfig(condition.sensor);
     const operators = getOperatorsForSensor(condition.sensor);
-
     const renderValueInput = () => {
-      if (!condition.sensor || !condition.operator) return <Input disabled style={{ width: 160 }} placeholder="Valor" data-testid={`input-value-${group.id}-${conditionIndex}`} />;
-
-      if (sensorConfig?.type === 'state' && sensorConfig.stateOptions) {
-        return (
-          <Select
-            style={{ width: 160 }}
-            value={condition.value || undefined}
-            onChange={(v) => updateCondition(group.id, condition.id, 'value', v)}
-            placeholder="Seleccionar"
-            options={sensorConfig.stateOptions}
-            data-testid={`select-value-${group.id}-${conditionIndex}`}
-          />
-        );
+      if (!condition.sensor || !condition.operator) return <Input disabled style={{ width: 160, borderRadius: 8 }} placeholder="Valor" data-testid={`input-value-${group.id}-${conditionIndex}`} />;
+      if (sensorConfig?.type === 'state' && (sensorConfig as any).stateOptions) {
+        return <Select style={{ width: 160 }} value={condition.value || undefined} onChange={v => updateCondition(group.id, condition.id, 'value', v)} placeholder="Seleccionar" options={(sensorConfig as any).stateOptions} data-testid={`select-value-${group.id}-${conditionIndex}`} />;
       }
-
-      return (
-        <InputNumber
-          style={{ width: 160 }}
-          value={condition.value ? Number(condition.value) : undefined}
-          onChange={(v) => updateCondition(group.id, condition.id, 'value', String(v ?? ''))}
-          placeholder="0"
-          addonAfter={sensorConfig?.unit || undefined}
-          data-testid={`input-value-${group.id}-${conditionIndex}`}
-        />
-      );
+      return <InputNumber style={{ width: 160 }} value={condition.value ? Number(condition.value) : undefined} onChange={v => updateCondition(group.id, condition.id, 'value', String(v ?? ''))} placeholder="0" addonAfter={sensorConfig?.unit || undefined} data-testid={`input-value-${group.id}-${conditionIndex}`} />;
     };
-
     return (
       <div key={condition.id} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-        <HolderOutlined style={{ color: '#bfbfbf', cursor: 'grab', fontSize: 16 }} />
-        <Select
-          style={{ width: 220 }}
-          value={condition.sensor || undefined}
-          onChange={(v) => updateCondition(group.id, condition.id, 'sensor', v)}
-          placeholder="Sensor"
-          showSearch
-          optionFilterProp="label"
-          data-testid={`select-sensor-${group.id}-${conditionIndex}`}
-          options={[
-            {
-              label: 'Sistema',
-              options: SENSORS.filter((s) => s.category === 'Sistema').map((s) => ({ value: s.value, label: s.label })),
-            },
-            {
-              label: 'Telemetría',
-              options: SENSORS.filter((s) => s.category === 'Telemetría').map((s) => ({ value: s.value, label: s.label })),
-            },
-          ]}
-        />
-        <Select
-          style={{ width: 180 }}
-          value={condition.operator || undefined}
-          onChange={(v) => updateCondition(group.id, condition.id, 'operator', v)}
-          placeholder="Operador"
-          disabled={!condition.sensor}
-          options={operators}
-          data-testid={`select-operator-${group.id}-${conditionIndex}`}
-        />
+        <GripVertical size={16} color="#bfbfbf" style={{ cursor: 'grab', flexShrink: 0 }} />
+        <SensorSelectorWithSearch value={condition.sensor} onChange={v => updateCondition(group.id, condition.id, 'sensor', v)} testId={`select-sensor-${group.id}-${conditionIndex}`} />
+        <Select style={{ width: 180 }} value={condition.operator || undefined} onChange={v => updateCondition(group.id, condition.id, 'operator', v)} placeholder="Operador" disabled={!condition.sensor} options={operators} data-testid={`select-operator-${group.id}-${conditionIndex}`} />
         {renderValueInput()}
         {group.conditions.length > 1 && (
-          <Button
-            type="text"
-            icon={<CloseOutlined />}
-            onClick={() => removeCondition(group.id, condition.id)}
-            style={{ color: '#8c8c8c' }}
-            data-testid={`button-remove-condition-${group.id}-${conditionIndex}`}
-          />
+          <Button type="text" icon={<X size={16} color="#667085" />} onClick={() => removeCondition(group.id, condition.id)} data-testid={`button-remove-condition-${group.id}-${conditionIndex}`} />
         )}
       </div>
     );
   };
 
-  const renderTelemetriaParams = () => (
+  const renderStep1 = () => (
     <div>
-      <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24, marginBottom: 24 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-          <SettingOutlined style={{ color: '#1867FF' }} />
-          <Title level={5} style={{ margin: 0 }}>Parámetros a evaluar</Title>
-        </div>
-        <Text style={{ color: '#8c8c8c', display: 'block', marginBottom: 20 }}>¿Qué condiciones evalúa esta regla?</Text>
-
-        {groups.map((group, gi) => (
-          <div key={group.id} style={{ marginBottom: 16 }}>
-            {gi > 0 && groups.length > 1 && (
-              <div style={{ display: 'flex', justifyContent: 'center', margin: '16px 0' }}>
-                <Segmented
-                  value={groupsLogic}
-                  onChange={(v) => setGroupsLogic(v as 'ambos' | 'cualquiera')}
-                  options={[
-                    { value: 'ambos', label: 'Ambos grupos deben cumplirse' },
-                    { value: 'cualquiera', label: 'Cualquiera' },
-                  ]}
-                  data-testid="segmented-groups-logic"
-                />
-              </div>
-            )}
-            <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <Text strong>Grupo {gi + 1}</Text>
-                  <Segmented
-                    size="small"
-                    value={group.logic}
-                    onChange={(v) =>
-                      setGroups((prev) => prev.map((g) => (g.id === group.id ? { ...g, logic: v as 'todas' | 'cualquiera' } : g)))
-                    }
-                    options={[
-                      { value: 'todas', label: 'Todas' },
-                      { value: 'cualquiera', label: 'Cualquiera' },
-                    ]}
-                    data-testid={`segmented-group-logic-${gi}`}
-                  />
-                  {group.conditions.length < 3 && (
-                    <Button
-                      type="link"
-                      size="small"
-                      icon={<PlusOutlined />}
-                      onClick={() => addCondition(group.id)}
-                      data-testid={`button-add-condition-${gi}`}
-                    >
-                      Agregar condición ({group.conditions.length}/3)
-                    </Button>
-                  )}
+      {ruleType === 'telemetria' && (
+        <SectionCard icon={<Gauge size={20} color="#1867FF" />} title="Parámetros a evaluar" description="¿Qué condiciones evalúa esta regla?">
+          {groups.map((group, gi) => (
+            <div key={group.id} style={{ marginBottom: 16 }}>
+              {gi > 0 && groups.length > 1 && (
+                <div style={{ display: 'flex', justifyContent: 'center', margin: '16px 0' }}>
+                  <Segmented value={groupsLogic} onChange={v => setGroupsLogic(v as 'ambos' | 'cualquiera')} options={[{ value: 'ambos', label: 'Ambos grupos deben cumplirse' }, { value: 'cualquiera', label: 'Cualquiera' }]} data-testid="segmented-groups-logic" />
                 </div>
-                {groups.length > 1 && (
-                  <Button
-                    type="text"
-                    icon={<DeleteOutlined />}
-                    onClick={() => removeGroup(group.id)}
-                    style={{ color: '#ff4d4f' }}
-                    data-testid={`button-remove-group-${gi}`}
-                  />
-                )}
+              )}
+              <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, padding: 16 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <Text strong style={{ color: '#1D2939' }}>Grupo {gi + 1}</Text>
+                    <Segmented size="small" value={group.logic} onChange={v => setGroups(prev => prev.map(g => g.id === group.id ? { ...g, logic: v as 'todas' | 'cualquiera' } : g))} options={[{ value: 'todas', label: 'Todas' }, { value: 'cualquiera', label: 'Cualquiera' }]} data-testid={`segmented-group-logic-${gi}`} />
+                    {group.conditions.length < 3 && (
+                      <Button type="link" size="small" icon={<PlusOutlined />} onClick={() => addCondition(group.id)} data-testid={`button-add-condition-${gi}`}>Agregar condición ({group.conditions.length}/3)</Button>
+                    )}
+                  </div>
+                  {groups.length > 1 && <Button type="text" icon={<DeleteOutlined />} onClick={() => removeGroup(group.id)} style={{ color: '#ff4d4f' }} data-testid={`button-remove-group-${gi}`} />}
+                </div>
+                {group.conditions.map((c, ci) => renderConditionRow(group, c, ci))}
               </div>
-              {group.conditions.map((c, ci) => renderConditionRow(group, c, ci))}
-            </div>
-          </div>
-        ))}
-
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12 }}>
-          {groups.length < 2 ? (
-            <Button type="link" icon={<PlusOutlined />} onClick={addGroup} data-testid="button-add-group">
-              Agregar grupo ({groups.length}/2)
-            </Button>
-          ) : (
-            <div />
-          )}
-          <Button type="link" onClick={clearAll} style={{ color: '#8c8c8c' }} data-testid="button-clear-all">
-            Limpiar todo
-          </Button>
-        </div>
-      </div>
-
-      {ruleSummary && ruleSummary.length > 0 && (
-        <div style={{ background: '#F0F5FF', border: '1px solid #D6E4FF', borderRadius: 8, padding: 16, marginBottom: 24 }} data-testid="section-rule-summary">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-            <InfoCircleOutlined style={{ color: '#1867FF' }} />
-            <Text strong>Resumen de la regla</Text>
-          </div>
-          {ruleSummary.map((sg) => (
-            <div key={sg.groupIndex} style={{ marginBottom: 8 }}>
-              <Text>
-                Grupo {sg.groupIndex}: <strong>{sg.logic === 'todas' ? 'Todas' : 'Cualquiera'}</strong> {sg.logic === 'todas' ? 'deben cumplirse' : 'puede cumplirse'}
-              </Text>
-              {sg.lines.map((line, li) => (
-                <div key={li} style={{ paddingLeft: 16, color: '#595959' }}>- {line}</div>
-              ))}
             </div>
           ))}
-          {ruleSummary.length > 1 && (
-            <Text style={{ color: '#595959', fontSize: 13, marginTop: 8, display: 'block' }}>
-              La regla se activará cuando se cumplan las condiciones de {ruleSummary.map((s) => `Grupo ${s.groupIndex}`).join(groupsLogic === 'ambos' ? ' y ' : ' o ')}.
-            </Text>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12 }}>
+            {groups.length < 2 ? <Button type="link" icon={<PlusOutlined />} onClick={addGroup} data-testid="button-add-group">Agregar grupo ({groups.length}/2)</Button> : <div />}
+            <Button type="link" onClick={clearAll} style={{ color: '#667085' }} data-testid="button-clear-all">Limpiar todo</Button>
+          </div>
+          {ruleSummary && ruleSummary.length > 0 && (
+            <div style={{ background: '#F0F5FF', border: '1px solid #D6E4FF', borderRadius: 12, padding: 16, marginTop: 16 }} data-testid="section-rule-summary">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <InfoCircleOutlined style={{ color: '#1867FF' }} />
+                <Text strong style={{ color: '#1D2939' }}>Resumen de la regla</Text>
+              </div>
+              {ruleSummary.map(sg => (
+                <div key={sg.groupIndex} style={{ marginBottom: 8 }}>
+                  <Text>Grupo {sg.groupIndex}: <strong>{sg.logic === 'todas' ? 'Todas' : 'Cualquiera'}</strong> {sg.logic === 'todas' ? 'deben cumplirse' : 'puede cumplirse'}</Text>
+                  {sg.lines.map((line, li) => <div key={li} style={{ paddingLeft: 16, color: '#667085' }}>- {line}</div>)}
+                </div>
+              ))}
+              {ruleSummary.length > 1 && (
+                <Text style={{ color: '#667085', fontSize: 13, marginTop: 8, display: 'block' }}>La regla se activará cuando se cumplan las condiciones de {ruleSummary.map(s => `Grupo ${s.groupIndex}`).join(groupsLogic === 'ambos' ? ' y ' : ' o ')}.</Text>
+              )}
+            </div>
           )}
-        </div>
+        </SectionCard>
       )}
-    </div>
-  );
 
-  const renderZonaParams = () => (
-    <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24, marginBottom: 24 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-        <EnvironmentOutlined style={{ color: '#1867FF' }} />
-        <Title level={5} style={{ margin: 0 }}>Parámetros de zona</Title>
-      </div>
-      <Text style={{ color: '#8c8c8c', display: 'block', marginBottom: 20 }}>Configura el evento de zona</Text>
+      {ruleType === 'zona' && (
+        <SectionCard icon={<MapPin size={20} color="#1867FF" />} title="Parámetros de zona" description="Configura el evento de zona">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+            <div>
+              <Text style={{ display: 'block', marginBottom: 8, color: '#1D2939', fontWeight: 500 }}>Tipo de evento de zona:</Text>
+              <Select style={{ width: '100%' }} value={zoneEventType} onChange={setZoneEventType} options={[{ value: 'entrada', label: 'Entrada a zona' }, { value: 'salida', label: 'Salida de zona' }, { value: 'entrada_salida', label: 'Entrada y salida' }]} data-testid="select-zone-event-type" />
+            </div>
+            <div>
+              <Text style={{ display: 'block', marginBottom: 8, color: '#1D2939', fontWeight: 500 }}>Zona:</Text>
+              <Select style={{ width: '100%' }} value={selectedZone || undefined} onChange={setSelectedZone} placeholder="Seleccionar zona" options={MOCK_ZONES} showSearch optionFilterProp="label" data-testid="select-zone" />
+            </div>
+          </div>
+        </SectionCard>
+      )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-        <div>
-          <Text style={{ display: 'block', marginBottom: 8 }}>Tipo de evento de zona:</Text>
-          <Select
-            style={{ width: '100%' }}
-            value={zoneEventType}
-            onChange={setZoneEventType}
-            options={[
-              { value: 'entrada', label: 'Entrada a zona' },
-              { value: 'salida', label: 'Salida de zona' },
-              { value: 'entrada_salida', label: 'Entrada y salida' },
-            ]}
-            data-testid="select-zone-event-type"
-          />
-        </div>
-        <div>
-          <Text style={{ display: 'block', marginBottom: 8 }}>Zona:</Text>
-          <Select
-            style={{ width: '100%' }}
-            value={selectedZone || undefined}
-            onChange={setSelectedZone}
-            placeholder="Seleccionar zona"
-            options={MOCK_ZONES}
-            showSearch
-            optionFilterProp="label"
-            data-testid="select-zone"
-          />
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderApplyTo = () => (
-    <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24, marginBottom: 24 }}>
-      <Title level={5} style={{ margin: '0 0 4px 0' }}>Aplica esta regla a</Title>
-      <Text style={{ color: '#8c8c8c', display: 'block', marginBottom: 20 }}>Elige a cuáles unidades o etiquetas esta regla debe aplicar</Text>
-
-      <div style={{ marginBottom: 16 }}>
-        <Text style={{ display: 'block', marginBottom: 8 }}>¿A qué unidades aplicará la regla?</Text>
-        <Select
-          style={{ width: '100%', maxWidth: 400 }}
-          value={unitScope}
-          onChange={setUnitScope}
-          options={[
-            { value: 'todas', label: 'Todas las unidades' },
-            { value: 'personalizado', label: 'Personalizado' },
-          ]}
-          data-testid="select-unit-scope"
-        />
-      </div>
-
-      {unitScope === 'personalizado' && (
+      <SectionCard icon={<Truck size={20} color="#1867FF" />} title="Aplica esta regla a" description="Elige a cuáles unidades o etiquetas esta regla debe aplicar">
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
           <div>
-            <Text style={{ display: 'block', marginBottom: 8 }}>Unidades</Text>
-            <Select
-              mode="multiple"
-              style={{ width: '100%' }}
-              value={selectedUnits}
-              onChange={setSelectedUnits}
-              placeholder="Seleccionar unidades"
-              options={MOCK_UNITS}
-              data-testid="select-units"
-            />
+            <Text style={{ display: 'block', marginBottom: 8, color: '#1D2939', fontWeight: 500 }}>Unidades</Text>
+            <UnidadesSelectorInput value={selectedUnits} onChange={setSelectedUnits} />
           </div>
           <div>
-            <Text style={{ display: 'block', marginBottom: 8 }}>Etiquetas</Text>
+            <Text style={{ display: 'block', marginBottom: 8, color: '#1D2939', fontWeight: 500 }}>Etiquetas</Text>
             <Select
               mode="multiple"
               style={{ width: '100%' }}
               value={selectedTags}
               onChange={setSelectedTags}
               placeholder="Seleccionar etiquetas"
-              options={MOCK_TAGS}
               data-testid="select-tags"
+              tagRender={props => {
+                const tag = MOCK_TAGS.find(t => t.value === props.value);
+                return <Tag color={tag?.color || 'default'} closable onClose={props.onClose} style={{ marginRight: 4, borderRadius: 10 }}>{props.label}</Tag>;
+              }}
+              options={MOCK_TAGS.map(t => ({ value: t.value, label: t.label }))}
             />
           </div>
         </div>
-      )}
-    </div>
-  );
+      </SectionCard>
 
-  const renderAdvancedConfig = () => (
-    <Collapse
-      ghost
-      items={[
-        {
-          key: 'advanced',
-          label: <Text strong>Configuración avanzada</Text>,
-          children: (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
-              <div>
-                <Text style={{ display: 'block', marginBottom: 8 }}>¿En qué zona geográfica aplica esta regla?</Text>
-                <Select
-                  style={{ width: '100%' }}
-                  value={geoZone}
-                  onChange={setGeoZone}
-                  options={[{ value: 'cualquier_lugar', label: 'En cualquier lugar' }, ...MOCK_ZONES]}
-                  data-testid="select-geo-zone"
-                />
+      <Collapse ghost items={[{
+        key: 'advanced',
+        label: <Text strong style={{ color: '#1D2939' }}>Configuración avanzada</Text>,
+        children: (
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <MapPin size={16} color="#1867FF" />
+                <Text style={{ fontWeight: 500, color: '#1D2939' }}>Zona geográfica</Text>
               </div>
-              <div>
-                <Text style={{ display: 'block', marginBottom: 8 }}>¿En qué momento se debe generar el evento?</Text>
-                <Select
-                  style={{ width: '100%' }}
-                  value={eventTiming}
-                  onChange={setEventTiming}
-                  options={[
-                    { value: 'cuando_cumplan', label: 'Cuando se cumplan las condiciones' },
-                    { value: 'cuando_dejen', label: 'Cuando dejen de cumplirse' },
-                  ]}
-                  data-testid="select-event-timing"
-                />
-              </div>
-              <div>
-                <Text style={{ display: 'block', marginBottom: 8 }}>¿Cuándo estará activa esta regla?</Text>
-                <Select
-                  style={{ width: '100%' }}
-                  value={activeSchedule}
-                  onChange={setActiveSchedule}
-                  options={[
-                    { value: 'todo_momento', label: 'En todo momento' },
-                    { value: 'horario', label: 'Horario personalizado' },
-                  ]}
-                  data-testid="select-active-schedule"
-                />
-              </div>
+              <Select style={{ width: '100%' }} value={geoZone} onChange={setGeoZone} options={[{ value: 'cualquier_lugar', label: 'En cualquier lugar' }, { value: 'personalizada', label: 'Zona personalizada' }]} data-testid="select-geo-zone" />
+              {geoZone === 'personalizada' && (
+                <div style={{ marginTop: 12 }}>
+                  <Radio.Group value={geoZoneDirection} onChange={e => setGeoZoneDirection(e.target.value)} style={{ marginBottom: 8 }} data-testid="radio-geo-direction">
+                    <Radio value="dentro">Dentro de zona</Radio>
+                    <Radio value="fuera">Fuera de zona</Radio>
+                  </Radio.Group>
+                  <ZonasSelectorInput value={selectedGeoZones} onChange={setSelectedGeoZones} />
+                </div>
+              )}
             </div>
-          ),
-        },
-      ]}
-      data-testid="collapse-advanced"
-    />
-  );
-
-  const renderStep1 = () => (
-    <div>
-      {ruleType === 'telemetria' && renderTelemetriaParams()}
-      {ruleType === 'zona' && renderZonaParams()}
-      {renderApplyTo()}
-      {renderAdvancedConfig()}
+            {geoZone === 'personalizada' && (
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                  <TagIcon size={16} color="#1867FF" />
+                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Etiquetas de zona</Text>
+                </div>
+                <Select mode="multiple" style={{ width: '100%' }} value={zoneTags} onChange={setZoneTags} placeholder="Seleccionar etiquetas de zona" options={MOCK_TAGS.map(t => ({ value: t.value, label: t.label }))} data-testid="select-zone-tags" />
+              </div>
+            )}
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <Clock size={16} color="#1867FF" />
+                <Text style={{ fontWeight: 500, color: '#1D2939' }}>Momento del evento</Text>
+              </div>
+              <Select style={{ width: '100%' }} value={eventTiming} onChange={setEventTiming} options={[{ value: 'cuando_cumplan', label: 'Cuando se cumplan las condiciones' }, { value: 'inmediatamente', label: 'Inmediatamente' }, { value: 'despues_tiempo', label: 'Después de un tiempo' }]} data-testid="select-event-timing" />
+            </div>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <Calendar size={16} color="#1867FF" />
+                <Text style={{ fontWeight: 500, color: '#1D2939' }}>Horario activo</Text>
+              </div>
+              <Select style={{ width: '100%' }} value={activeSchedule} onChange={setActiveSchedule} options={[{ value: 'todo_momento', label: 'En todo momento' }, { value: 'horario', label: 'Horario personalizado' }]} data-testid="select-active-schedule" />
+            </div>
+          </div>
+        ),
+      }]} data-testid="collapse-advanced" />
     </div>
   );
 
-  const cardStyle = { border: '1px solid #f0f0f0', borderRadius: 8, padding: 24, marginBottom: 16 };
-  const cardHeaderStyle = { display: 'flex' as const, alignItems: 'center' as const, gap: 8 as const, marginBottom: 4 };
-  const cardSubtitle = { color: '#8c8c8c', fontSize: 13, display: 'block' as const, marginBottom: 16 };
+  const severityOptions = [
+    { key: 'bajo', label: 'Bajo', color: '#1867FF' },
+    { key: 'medio', label: 'Medio', color: '#F59E0B' },
+    { key: 'alto', label: 'Alto', color: '#EF4444' },
+    { key: 'critico', label: 'Crítico', color: '#991B1B' },
+  ];
 
   const renderStep2 = () => (
     <div>
-      <Text style={{ color: '#8c8c8c', display: 'block', marginBottom: 16 }}>Configura la información básica del evento que genera la regla</Text>
-
-      <div style={cardStyle}>
-        <div style={cardHeaderStyle}>
-          <FileTextOutlined style={{ color: '#1867FF' }} />
-          <Text strong>Instrucciones a realizar</Text>
-        </div>
-        <Text style={cardSubtitle}>Instrucciones a realizar cuando se genere un evento</Text>
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 24 }}>
-          <Text style={{ minWidth: 280, paddingTop: 8 }}>¿Qué debe realizar el usuario que atienda este evento?</Text>
-          <TextArea
-            rows={3}
-            value={instructions}
-            onChange={(e) => setInstructions(e.target.value)}
-            placeholder="Agregar instrucciones"
-            style={{ flex: 1 }}
-            data-testid="input-instructions"
-          />
-        </div>
-      </div>
-
-      <div style={cardStyle}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={cardHeaderStyle}>
-            <StarOutlined style={{ color: '#1867FF' }} />
-            <Text strong>Asignar responsable al evento</Text>
+      <SectionCard icon={<AlertTriangle size={20} color="#1867FF" />} title="Clasificación del evento" description="Configura la severidad y etiquetas del evento">
+        <div style={{ marginBottom: 20 }}>
+          <Text style={{ display: 'block', marginBottom: 8, fontWeight: 500, color: '#1D2939' }}>Severidad del evento</Text>
+          <div style={{ display: 'flex', gap: 8 }}>
+            {severityOptions.map(opt => (
+              <div
+                key={opt.key}
+                data-testid={`button-severity-${opt.key}`}
+                onClick={() => setSeverity(opt.key)}
+                style={{
+                  padding: '8px 20px', borderRadius: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8,
+                  border: severity === opt.key ? `2px solid ${opt.color}` : '1px solid #E4E7EC',
+                  background: severity === opt.key ? `${opt.color}10` : '#fff',
+                }}
+              >
+                <div style={{ width: 8, height: 8, borderRadius: '50%', background: opt.color }} />
+                <span style={{ fontSize: 13, fontWeight: 500, color: '#1D2939' }}>{opt.label}</span>
+              </div>
+            ))}
           </div>
-          <Switch checked={responsibleEnabled} onChange={setResponsibleEnabled} data-testid="switch-responsible" />
         </div>
-        <Text style={cardSubtitle}>Selecciona el usuario al que se asignará cuando los eventos ocurran</Text>
-        {responsibleEnabled && (
-          <div style={{ marginTop: 8 }}>
-            <Input
-              value={responsibleEmail}
-              onChange={(e) => setResponsibleEmail(e.target.value)}
-              placeholder="correo@ejemplo.com"
-              type="email"
-              style={{ maxWidth: 400 }}
-              data-testid="input-responsible"
-            />
+        <div style={{ marginBottom: 20 }}>
+          <Text style={{ display: 'block', marginBottom: 8, fontWeight: 500, color: '#1D2939' }}>Ícono del evento</Text>
+          <Select style={{ width: 80 }} value="info" options={[{ value: 'info', label: <InfoCircleOutlined /> }]} data-testid="select-event-icon" />
+        </div>
+        <div>
+          <Text style={{ display: 'block', marginBottom: 8, fontWeight: 500, color: '#1D2939' }}>Etiquetas del evento</Text>
+          <Select mode="tags" style={{ width: '100%' }} value={eventTags} onChange={setEventTags} placeholder="Agregar etiquetas" data-testid="select-event-tags" />
+        </div>
+      </SectionCard>
+
+      <SectionCard icon={<XCircle size={20} color="#1867FF" />} title="Cierre del evento" description="Configura cómo se cierra el evento generado">
+        <div style={{ marginBottom: 16 }}>
+          <Text style={{ display: 'block', marginBottom: 8, fontWeight: 500, color: '#1D2939' }}>Política de cierre</Text>
+          <Select style={{ width: '100%', maxWidth: 400 }} value={closureType} onChange={setClosureType} options={[
+            { value: 'manual', label: 'Manualmente' },
+            { value: 'auto_condicion', label: 'Automáticamente al dejar de cumplirse' },
+            { value: 'auto_tiempo', label: 'Automáticamente después de un tiempo' },
+            { value: 'inmediato', label: 'Inmediato (no genera evento abierto)' },
+          ]} data-testid="select-closure" />
+        </div>
+        {closureType === 'auto_tiempo' && (
+          <div style={{ marginBottom: 16 }}>
+            <Text style={{ display: 'block', marginBottom: 8, fontWeight: 500, color: '#1D2939' }}>Duración (minutos)</Text>
+            <InputNumber min={1} value={closureDuration} onChange={v => setClosureDuration(v || 30)} style={{ width: 160 }} data-testid="input-closure-duration" />
           </div>
         )}
-      </div>
-
-      <div style={cardStyle}>
-        <div style={cardHeaderStyle}>
-          <WarningOutlined style={{ color: '#1867FF' }} />
-          <Text strong>Clasificación del evento</Text>
-        </div>
-        <Text style={cardSubtitle}>Configura la información básica del evento que genera la regla</Text>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
-          <Text style={{ minWidth: 180 }}><span style={{ color: '#ff4d4f' }}>*</span> Severidad del evento</Text>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Select
-              style={{ width: 60 }}
-              value="icon"
-              suffixIcon={null}
-              data-testid="select-severity-icon"
-              options={[{ value: 'icon', label: <InfoCircleOutlined /> }]}
-            />
-            <Select
-              style={{ width: 180 }}
-              value={severity}
-              onChange={setSeverity}
-              data-testid="select-severity"
-              options={[
-                { value: 'alta', label: <span><InfoCircleOutlined style={{ color: '#ff4d4f', marginRight: 6 }} />Alta</span> },
-                { value: 'media', label: <span><InfoCircleOutlined style={{ color: '#faad14', marginRight: 6 }} />Media</span> },
-                { value: 'baja', label: <span><InfoCircleOutlined style={{ color: '#1890ff', marginRight: 6 }} />Baja</span> },
-                { value: 'informativo', label: <span><InfoCircleOutlined style={{ color: '#52c41a', marginRight: 6 }} />Informativo</span> },
-              ]}
-            />
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <Text style={{ minWidth: 180 }}>Asigna una etiqueta al evento generado <InfoCircleOutlined style={{ color: '#8c8c8c', fontSize: 12 }} /></Text>
-          <Select
-            mode="tags"
-            style={{ flex: 1 }}
-            value={eventTags}
-            onChange={setEventTags}
-            placeholder="Seleccionar etiquetas"
-            data-testid="select-event-tags"
-          />
-        </div>
-      </div>
-
-      <div style={cardStyle}>
-        <div style={cardHeaderStyle}>
-          <ClockCircleOutlined style={{ color: '#1867FF' }} />
-          <Text strong>Cierre del evento</Text>
-        </div>
-        <Text style={cardSubtitle}>Configura la información básica del evento que genera la regla</Text>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
-          <Text style={{ minWidth: 220 }}><span style={{ color: '#ff4d4f' }}>*</span> ¿Cómo debe cerrarse el evento?</Text>
-          <Select
-            style={{ flex: 1, maxWidth: 300 }}
-            value={closureType}
-            onChange={setClosureType}
-            options={[
-              { value: 'manual', label: 'Manualmente' },
-              { value: 'automatico', label: 'Automáticamente' },
-            ]}
-            data-testid="select-closure"
-          />
-        </div>
-
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text>Requerir nota al cierre del evento</Text>
+          <Text style={{ color: '#1D2939' }}>Requerir nota obligatoria al cierre</Text>
           <Switch checked={requireNoteOnClose} onChange={setRequireNoteOnClose} data-testid="switch-require-note" />
         </div>
-      </div>
+      </SectionCard>
 
-      <div style={cardStyle}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={cardHeaderStyle}>
-            <TagOutlined style={{ color: '#1867FF' }} />
-            <Text strong>Asignar etiqueta a la unidad</Text>
-          </div>
-          <Switch checked={assignTagsEnabled} onChange={setAssignTagsEnabled} data-testid="switch-assign-tags" />
-        </div>
-        <Text style={cardSubtitle}>Selecciona la etiqueta que se le asignará a la unidad cuando ocurra el evento</Text>
-        {assignTagsEnabled && (
-          <div>
-            <Text style={{ display: 'block', marginBottom: 8 }}>Asigna una etiqueta a la unidad</Text>
-            <Select
-              mode="tags"
-              style={{ width: '100%' }}
-              value={assignTags}
-              onChange={setAssignTags}
-              placeholder="Seleccionar etiquetas"
-              data-testid="select-assign-tags"
-            />
-            <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block', marginTop: 12 }}>
-              <strong>Nota:</strong> Cada unidad puede tener un máximo de 10 etiquetas activas.{'\n'}
-              Si la regla que estás configurando intenta asignar una nueva etiqueta y la unidad ya alcanzó el límite, la etiqueta no será añadida.
-            </Text>
-          </div>
-        )}
-      </div>
-
-      <div style={cardStyle}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={cardHeaderStyle}>
-            <TagOutlined style={{ color: '#1867FF' }} />
-            <Text strong>Desasignar etiqueta a la unidad</Text>
-          </div>
-          <Switch checked={unassignTagsEnabled} onChange={setUnassignTagsEnabled} data-testid="switch-unassign-tags" />
-        </div>
-        <Text style={cardSubtitle}>Selecciona la etiqueta que se le desasignará a la unidad cuando ocurra el evento</Text>
-        {unassignTagsEnabled && (
-          <div>
-            <Text style={{ display: 'block', marginBottom: 8 }}>Desasigna una etiqueta de la unidad</Text>
-            <Select
-              mode="tags"
-              style={{ width: '100%' }}
-              value={unassignTags}
-              onChange={setUnassignTags}
-              placeholder="Seleccionar etiquetas"
-              data-testid="select-unassign-tags"
-            />
-            <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block', marginTop: 12 }}>
-              <strong>Nota:</strong> Las etiquetas seleccionadas serán removidas de la unidad cuando ocurra el evento.{'\n'}
-              En caso de que la etiqueta no esté asociada a la unidad, no se realizará ninguna acción.
-            </Text>
-          </div>
-        )}
-      </div>
-
-      <div style={cardStyle}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={cardHeaderStyle}>
-            <SendOutlined style={{ color: '#1867FF' }} />
-            <Text strong>Enviar comando al dispositivo</Text>
-          </div>
+      <SectionCard icon={<Terminal size={20} color="#1867FF" />} title="Enviar comando al dispositivo" description="Envía un comando automático al dispositivo cuando ocurra el evento">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: sendCommandEnabled ? 16 : 0 }}>
+          <Text style={{ color: '#1D2939', fontWeight: 500 }}>Habilitar envío de comando</Text>
           <Switch checked={sendCommandEnabled} onChange={setSendCommandEnabled} data-testid="switch-send-command" />
         </div>
-        <Text style={cardSubtitle}>Seleccionar como se notificará a usuarios cuando este evento ocurra. Puedes seleccionar múltiples opciones</Text>
-      </div>
+        {sendCommandEnabled && (
+          <Select style={{ width: '100%', maxWidth: 300 }} value={commandType || undefined} onChange={setCommandType} placeholder="Seleccionar comando" options={[
+            { value: 'apagar_motor', label: 'Apagar motor' },
+            { value: 'bloquear_puertas', label: 'Bloquear puertas' },
+            { value: 'activar_alarma', label: 'Activar alarma' },
+            { value: 'enviar_ubicacion', label: 'Enviar ubicación' },
+          ]} data-testid="select-command-type" />
+        )}
+      </SectionCard>
     </div>
-  );
-
-  const SUGGESTED_VARIABLES = [
-    '{ignicion}', '{distancia}', '{unidad}', '{fecha_hora}', '{ubicacion_link}', '{chofer}',
-  ];
-  const MORE_VARIABLES = [
-    '{velocidad}', '{temperatura}', '{bateria}', '{sensor}', '{valor}', '{zona}', '{odometro}', '{rpm}',
-  ];
-
-  const insertVariable = (variable: string) => {
-    setEventMessage((prev) => prev + ' ' + variable);
-  };
-
-  const renderMobilePreviewModal = () => (
-    <Modal
-      open={showMobilePreview}
-      onCancel={() => setShowMobilePreview(false)}
-      footer={<Button onClick={() => setShowMobilePreview(false)} data-testid="button-close-preview">Cerrar</Button>}
-      title="Ejemplos de Notificaciones Móviles"
-      width={520}
-      data-testid="modal-mobile-preview"
-    >
-      <Text style={{ color: '#8c8c8c', display: 'block', marginBottom: 20 }}>
-        Así es como se verán las notificaciones en dispositivos móviles con sus respectivos límites de caracteres
-      </Text>
-
-      <div style={{ marginBottom: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <MobileOutlined />
-            <Text strong>Notificación Push Móvil</Text>
-            <Text style={{ color: '#8c8c8c', fontSize: 12 }}>iOS/Android</Text>
-          </div>
-          <Text style={{ color: '#8c8c8c', fontSize: 12 }}>84/120</Text>
-        </div>
-        <div style={{ background: '#1a1a2e', borderRadius: 12, padding: 16, color: '#fff' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-            <div style={{ width: 24, height: 24, borderRadius: '50%', background: '#52c41a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: '#fff', fontSize: 10, fontWeight: 700 }}>N</Text>
-            </div>
-            <Text style={{ color: '#fff', fontWeight: 600, fontSize: 13 }}>Numaris</Text>
-            <Text style={{ color: '#aaa', fontSize: 11 }}>ahora</Text>
-          </div>
-          <Text style={{ color: '#e0e0e0', fontSize: 13 }}>
-            {eventMessage || 'La unidad Unidad ABC-123 ha excedido el límite de velocidad. Velocidad actual: 85 km/h'}
-          </Text>
-        </div>
-        <Text style={{ color: '#8c8c8c', fontSize: 11, display: 'block', marginTop: 6, textAlign: 'center' }}>
-          Esta notificación aparecerá en el dispositivo móvil del usuario
-        </Text>
-      </div>
-
-      <div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <MailOutlined style={{ color: '#fa8c16' }} />
-            <Text strong>Mensaje SMS</Text>
-            <Text style={{ color: '#8c8c8c', fontSize: 12 }}>Móvil</Text>
-          </div>
-          <Text style={{ color: '#8c8c8c', fontSize: 12 }}>109/160</Text>
-        </div>
-        <div style={{ background: '#52c41a', borderRadius: 12, padding: 16, color: '#fff' }}>
-          <Text style={{ color: '#e8ffe8', fontSize: 11, fontWeight: 600, display: 'block', marginBottom: 4 }}>Numaris - Gestión de Flotas</Text>
-          <Text style={{ color: '#fff', fontSize: 13 }}>
-            ALERTA: La unidad Unidad ABC-123 ha excedido el límite de velocidad. Velocidad: 85 km/h. Revisa inmediatamente.
-          </Text>
-          <Text style={{ color: '#c8ffc8', fontSize: 11, display: 'block', marginTop: 8, textAlign: 'right' }}>01:10 a. m.</Text>
-        </div>
-        <Text style={{ color: '#8c8c8c', fontSize: 11, display: 'block', marginTop: 6, textAlign: 'center' }}>
-          Este SMS se enviará al número de teléfono configurado del usuario
-        </Text>
-      </div>
-    </Modal>
   );
 
   const renderStep3 = () => (
     <div>
-      {renderMobilePreviewModal()}
-
-      <div style={cardStyle}>
-        <div style={cardHeaderStyle}>
-          <BellOutlined style={{ color: '#1867FF' }} />
-          <Text strong>Mensaje del evento</Text>
-        </div>
-        <Text style={cardSubtitle}>Redacta el mensaje que se enviará cuando ocurra este evento. Puedes usar variables para personalizar el contenido.</Text>
-
-        <div style={{ background: '#F8F4FF', border: '1px solid #E8DFFF', borderRadius: 8, padding: 16, marginBottom: 16 }}>
+      <SectionCard icon={<MessageSquare size={20} color="#1867FF" />} title="Mensaje del evento" description="Redacta el mensaje que se enviará cuando ocurra este evento">
+        <div style={{ background: '#F8F4FF', border: '1px solid #E8DFFF', borderRadius: 12, padding: 16, marginBottom: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <ThunderboltOutlined style={{ color: '#722ed1' }} />
               <Text strong style={{ color: '#722ed1' }}>Variables sugeridas</Text>
             </div>
-            <Button
-              type="link"
-              size="small"
-              style={{ color: '#722ed1' }}
-              onClick={() => setShowMoreVariables(!showMoreVariables)}
-              data-testid="button-more-variables"
-            >
+            <Button type="link" size="small" style={{ color: '#722ed1' }} onClick={() => setShowMoreVariables(!showMoreVariables)} data-testid="button-more-variables">
               Más variables {showMoreVariables ? '▲' : '▼'}
             </Button>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {SUGGESTED_VARIABLES.map((v) => (
-              <Tag
-                key={v}
-                style={{ cursor: 'pointer', borderColor: '#d9d9d9', background: '#fff', borderRadius: 4 }}
-                onClick={() => insertVariable(v)}
-                data-testid={`tag-variable-${v.replace(/[{}]/g, '')}`}
-              >
+            {SUGGESTED_VARIABLES.map(v => (
+              <Tag key={v} style={{ cursor: 'pointer', borderColor: '#d9d9d9', background: '#fff', borderRadius: 4 }} onClick={() => insertVariable(v)} data-testid={`tag-variable-${v.replace(/[{}]/g, '')}`}>
                 <span style={{ color: '#722ed1', marginRight: 4 }}>⊞</span> {v}
               </Tag>
             ))}
-            {showMoreVariables && MORE_VARIABLES.map((v) => (
-              <Tag
-                key={v}
-                style={{ cursor: 'pointer', borderColor: '#d9d9d9', background: '#fff', borderRadius: 4 }}
-                onClick={() => insertVariable(v)}
-                data-testid={`tag-variable-${v.replace(/[{}]/g, '')}`}
-              >
+            {showMoreVariables && MORE_VARIABLES.map(v => (
+              <Tag key={v} style={{ cursor: 'pointer', borderColor: '#d9d9d9', background: '#fff', borderRadius: 4 }} onClick={() => insertVariable(v)} data-testid={`tag-variable-${v.replace(/[{}]/g, '')}`}>
                 <span style={{ color: '#722ed1', marginRight: 4 }}>⊞</span> {v}
               </Tag>
             ))}
           </div>
         </div>
+        <Text style={{ display: 'block', marginBottom: 8, fontWeight: 500, color: '#1D2939' }}><span style={{ color: '#ff4d4f' }}>*</span> Mensaje del evento</Text>
+        <TextArea rows={3} value={eventMessage} onChange={e => { if (e.target.value.length <= 120) setEventMessage(e.target.value); }} placeholder="Escribe el mensaje del evento (máx. 120 caracteres)" style={{ borderRadius: 8 }} data-testid="input-event-message" />
+        <Text style={{ color: '#667085', fontSize: 12, textAlign: 'right', display: 'block', marginTop: 4 }}>{eventMessage.length}/120</Text>
+      </SectionCard>
 
-        <Text style={{ display: 'block', marginBottom: 8 }}><span style={{ color: '#ff4d4f' }}>*</span> Mensaje del evento</Text>
-        <TextArea
-          rows={3}
-          value={eventMessage}
-          onChange={(e) => {
-            if (e.target.value.length <= 120) setEventMessage(e.target.value);
-          }}
-          placeholder="Escribe el mensaje del evento (máx. 120 caracteres) o arrastra variables desde la barra superior. Ejemplo: {unidad} ha superado {velocidad} km/h en {ubicacion_link}"
-          data-testid="input-event-message"
-        />
-        <Text style={{ color: '#8c8c8c', fontSize: 12, textAlign: 'right', display: 'block', marginTop: 4 }}>{eventMessage.length}/120</Text>
-      </div>
-
-      <div style={cardStyle}>
-        <div style={cardHeaderStyle}>
-          <BellOutlined style={{ color: '#1867FF' }} />
-          <Text strong>Canales de notificación</Text>
-        </div>
-        <Text style={cardSubtitle}>Selecciona por qué medios quieres enviar el mensaje cuando ocurra este evento</Text>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 0', borderBottom: '1px solid #f0f0f0' }}>
+      <SectionCard icon={<Bell size={20} color="#1867FF" />} title="Canales de notificación" description="Selecciona por qué medios quieres enviar el mensaje cuando ocurra este evento">
+        <div style={{ padding: '16px 0', borderBottom: '1px solid #E4E7EC' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: emailNotification ? 16 : 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <DesktopOutlined style={{ fontSize: 20, color: '#595959' }} />
+              <MailOutlined style={{ fontSize: 20, color: '#667085' }} />
               <div>
-                <Text strong style={{ display: 'block' }}>Notificación Web</Text>
-                <Text style={{ color: '#8c8c8c', fontSize: 13 }}>Notificación en la plataforma web (siempre activo)</Text>
+                <Text strong style={{ display: 'block', color: '#1D2939' }}>Correo electrónico</Text>
+                <Text style={{ color: '#667085', fontSize: 13 }}>Envío por email con asunto personalizable</Text>
               </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <Button
-                type="link"
-                size="small"
-                icon={<DesktopOutlined />}
-                style={{ color: '#595959' }}
-                data-testid="button-web-preview"
-              >
-                Ver ejemplo
-              </Button>
-              <Switch checked={webNotification} onChange={setWebNotification} data-testid="switch-web-notification" />
-            </div>
+            <Switch checked={emailNotification} onChange={setEmailNotification} data-testid="switch-email-notification" />
           </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 0', borderBottom: '1px solid #f0f0f0' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <MobileOutlined style={{ fontSize: 20, color: '#595959' }} />
+          {emailNotification && (
+            <div style={{ paddingTop: 8, paddingLeft: 32 }}>
+              <div style={{ marginBottom: 12 }}>
+                <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Destinatarios</Text>
+                <RecipientsSelector value={emailRecipients} onChange={setEmailRecipients} />
+              </div>
+              <div style={{ marginBottom: 12 }}>
+                <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Asunto</Text>
+                <Input value={emailSubject} onChange={e => setEmailSubject(e.target.value)} placeholder="Asunto del correo" style={{ borderRadius: 8 }} data-testid="input-email-subject" />
+              </div>
               <div>
-                <Text strong style={{ display: 'block' }}>Notificación Móvil</Text>
-                <Text style={{ color: '#8c8c8c', fontSize: 13 }}>Push notification en la app móvil</Text>
+                <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Descripción</Text>
+                <TextArea value={emailBody} onChange={e => { if (e.target.value.length <= 500) setEmailBody(e.target.value); }} placeholder="Contenido del correo" rows={3} style={{ borderRadius: 8 }} data-testid="input-email-body" />
+                <Text style={{ color: '#667085', fontSize: 12, textAlign: 'right', display: 'block', marginTop: 4 }}>{emailBody.length}/500</Text>
               </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <Button
-                type="link"
-                size="small"
-                icon={<MobileOutlined />}
-                style={{ color: '#595959' }}
-                onClick={() => setShowMobilePreview(true)}
-                data-testid="button-mobile-preview"
-              >
-                Ver ejemplo
-              </Button>
-              <Switch checked={mobileNotification} onChange={setMobileNotification} data-testid="switch-mobile-notification" />
-            </div>
-          </div>
-
-          <div style={{ padding: '16px 0', borderBottom: '1px solid #f0f0f0' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: emailNotification ? 16 : 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <MailOutlined style={{ fontSize: 20, color: '#595959' }} />
-                <div>
-                  <Text strong style={{ display: 'block' }}>Correo electrónico</Text>
-                  <Text style={{ color: '#8c8c8c', fontSize: 13 }}>Envío por email con asunto personalizable</Text>
-                </div>
-              </div>
-              <Switch checked={emailNotification} onChange={setEmailNotification} data-testid="switch-email-notification" />
-            </div>
-            {emailNotification && (
-              <div style={{ paddingTop: 8 }}>
-                <Text style={{ display: 'block', marginBottom: 8 }}>Seleccionar plantilla</Text>
-                {(() => {
-                  const emailTemplateOptions = templates
-                    .filter((t: any) => !t.channel || t.channel === 'email')
-                    .map((t: any) => ({ value: t.id, label: t.name }));
-                  if (emailTemplateOptions.length === 0) {
-                    return (
-                      <div style={{ padding: 12, background: '#fffbe6', border: '1px solid #ffe58f', borderRadius: 8 }}>
-                        <Text style={{ color: '#8c8c8c', fontSize: 13 }}>No hay plantillas de Email. </Text>
-                        <Button type="link" size="small" onClick={() => navigate('/usuarios/plantillas-email')} data-testid="button-create-template-link">
-                          Crear una plantilla
-                        </Button>
-                      </div>
-                    );
-                  }
-                  return (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <Select
-                        style={{ flex: 1, maxWidth: 400 }}
-                        value={emailTemplate || undefined}
-                        onChange={setEmailTemplate}
-                        placeholder="Selecciona una plantilla base para personalizar"
-                        suffixIcon={<StarOutlined style={{ color: '#faad14' }} />}
-                        options={emailTemplateOptions}
-                        data-testid="select-email-template"
-                      />
-                      <Button type="link" icon={<PlusOutlined />} onClick={() => navigate('/usuarios/plantillas-email')} data-testid="button-create-template">Crear plantilla</Button>
-                    </div>
-                  );
-                })()}
-                <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block', marginTop: 4 }}>
-                  Selecciona una plantilla base para personalizar
-                </Text>
-              </div>
-            )}
-          </div>
-
+          )}
         </div>
-      </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 0', borderBottom: '1px solid #E4E7EC' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <BellOutlined style={{ fontSize: 20, color: '#667085' }} />
+            <div>
+              <Text strong style={{ display: 'block', color: '#1D2939' }}>Notificación Push</Text>
+              <Text style={{ color: '#667085', fontSize: 13 }}>Push notification en la app móvil</Text>
+            </div>
+          </div>
+          <Switch checked={pushNotification} onChange={setPushNotification} data-testid="switch-push-notification" />
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <DesktopOutlined style={{ fontSize: 20, color: '#667085' }} />
+            <div>
+              <Text strong style={{ display: 'block', color: '#1D2939' }}>Notificación en la plataforma</Text>
+              <Text style={{ color: '#667085', fontSize: 13 }}>Notificación en la plataforma web (siempre activo)</Text>
+            </div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Tag color="blue" style={{ margin: 0 }}>siempre activo</Tag>
+            <Switch checked={platformNotification} disabled data-testid="switch-platform-notification" />
+          </div>
+        </div>
+      </SectionCard>
     </div>
   );
 
-  const stepLabels = ['Parámetros', 'Configuración', 'Acción a realizar'];
-
-  const renderStepIndicator = () => (
-    <div style={{ display: 'flex', gap: 32, padding: '16px 0', marginBottom: 24 }} data-testid="step-indicator">
-      {stepLabels.map((label, i) => {
-        const stepNum = i + 1;
-        const isActive = currentStep === stepNum;
-        const isCompleted = currentStep > stepNum;
-        return (
-          <div
-            key={i}
-            style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', opacity: !isActive && !isCompleted ? 0.5 : 1 }}
-            onClick={() => {
-              if (stepNum <= currentStep) setCurrentStep(stepNum);
-            }}
-          >
-            <div
-              style={{
-                width: 28,
-                height: 28,
-                borderRadius: '50%',
-                background: isActive ? '#1867FF' : isCompleted ? '#1867FF' : '#e8e8e8',
-                color: isActive || isCompleted ? '#fff' : '#8c8c8c',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 13,
-                fontWeight: 600,
-              }}
-            >
-              {stepNum}
-            </div>
-            <Text strong={isActive} style={{ color: isActive ? '#1867FF' : '#595959' }}>
-              {label}
-            </Text>
-          </div>
-        );
-      })}
-    </div>
-  );
+  const stepItems = [{ title: 'Parámetros' }, { title: 'Acciones a realizar' }, { title: 'Notificaciones' }];
+  const wizardStep = currentStep - 1;
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', background: '#fff' }}>
-      <div
-        style={{
-          background: '#fff',
-          padding: '12px 24px',
-          borderBottom: '1px solid #f0f0f0',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          flexShrink: 0,
-        }}
-      >
+      <div style={{ background: '#fff', padding: '12px 24px', borderBottom: '1px solid #E4E7EC', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexShrink: 0 }}>
         <div>
-          <div
-            style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', marginBottom: 2 }}
-            onClick={() => navigate('/reglas')}
-            data-testid="button-back"
-          >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', marginBottom: 2 }} onClick={() => navigate('/reglas')} data-testid="button-back">
             <ArrowLeftOutlined style={{ fontSize: 14 }} />
             <Title level={5} style={{ margin: 0, fontWeight: 600 }}>Crear regla</Title>
           </div>
-          {currentStep > 0 && (
-            <Text style={{ color: '#8c8c8c', fontSize: 13, paddingLeft: 22 }} data-testid="text-selected-type">
-              {typeLabels[ruleType]}
-            </Text>
-          )}
+          {currentStep > 0 && <Text style={{ color: '#667085', fontSize: 13, paddingLeft: 22 }} data-testid="text-selected-type">{typeLabels[ruleType]}</Text>}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Button onClick={() => navigate('/reglas')} data-testid="button-cancel">Cancelar</Button>
-          <Button type="primary" disabled={!isFormValid} onClick={handleSave} data-testid="button-save">
-            Guardar regla
-          </Button>
+          <Button type="primary" onClick={() => setShowSaveModal(true)} data-testid="button-save-header">Guardar regla</Button>
         </div>
       </div>
 
-      {currentStep === 0 ? (
-        renderTypeSelection()
-      ) : (
+      {currentStep === 0 ? renderTypeSelection() : (
         <>
-          <div style={{ flex: 1, overflow: 'auto', padding: 24 }}>
-            {renderStepIndicator()}
-            {currentStep === 1 && renderStep1()}
-            {currentStep === 2 && renderStep2()}
-            {currentStep === 3 && renderStep3()}
+          <div style={{ padding: '16px 24px 0', flexShrink: 0 }}>
+            <div style={{ maxWidth: 896, margin: '0 auto' }}>
+              <Steps current={wizardStep} items={stepItems} data-testid="step-indicator" />
+            </div>
           </div>
-
-          <div
-            style={{
-              background: '#fff',
-              padding: '12px 24px',
-              borderTop: '1px solid #f0f0f0',
-              display: 'flex',
-              justifyContent: 'space-between',
-              flexShrink: 0,
-            }}
-          >
-            <Button
-              disabled={currentStep <= 1}
-              onClick={() => setCurrentStep((s) => Math.max(1, s - 1))}
-              data-testid="button-previous"
-            >
-              Anterior
-            </Button>
-            <Button
-              type="primary"
-              disabled={currentStep >= 3}
-              onClick={() => setCurrentStep((s) => Math.min(3, s + 1))}
-              data-testid="button-next"
-            >
-              Siguiente
-            </Button>
+          <div style={{ flex: 1, overflow: 'auto', padding: 24 }}>
+            <div style={{ maxWidth: 896, margin: '0 auto' }}>
+              {wizardStep === 0 && renderStep1()}
+              {wizardStep === 1 && renderStep2()}
+              {wizardStep === 2 && renderStep3()}
+            </div>
+          </div>
+          <div style={{ background: '#fff', padding: '12px 24px', borderTop: '1px solid #E4E7EC', display: 'flex', justifyContent: 'space-between', flexShrink: 0 }}>
+            <Button disabled={wizardStep <= 0} onClick={() => setCurrentStep(s => Math.max(1, s - 1))} data-testid="button-previous">Anterior</Button>
+            {wizardStep < 2 ? (
+              <Button type="primary" onClick={() => setCurrentStep(s => Math.min(3, s + 1))} data-testid="button-next">Siguiente</Button>
+            ) : (
+              <Button type="primary" onClick={() => setShowSaveModal(true)} data-testid="button-save-bottom">Guardar regla</Button>
+            )}
           </div>
         </>
       )}
+
+      <SaveRuleModal open={showSaveModal} onCancel={() => setShowSaveModal(false)} onSave={(name, desc) => { setShowSaveModal(false); handleSave(name, desc); }} />
     </div>
   );
 };
