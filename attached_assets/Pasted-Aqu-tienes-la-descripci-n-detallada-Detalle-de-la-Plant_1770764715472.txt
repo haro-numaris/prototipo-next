@@ -1,0 +1,73 @@
+Aquí tienes la descripción detallada:
+
+Detalle de la Plantilla (TemplateDetail)
+Cuando haces clic en una plantilla de la lista, se abre una vista de detalle con:
+
+Encabezado:
+
+Flecha para volver a la lista
+Nombre de la plantilla como título
+Botón "Editar"
+Menú de acciones (...) con: Duplicar, Activar/Desactivar (con switch), Eliminar
+Card "Configuración de plantilla":
+
+Nombre de la plantilla y Tipo (Email/Móvil/Web con su icono)
+Asunto del email (con las variables resaltadas en morado)
+Separador
+Configuración del Remitente: nombre y email del remitente
+Configuración del Destinatario: lista de destinatarios como tags
+Separador
+Creado por: email del creador + fecha y hora
+Modificado por: email + fecha y hora de la última modificación
+Variables disponibles: tags morados con las variables usadas (ej: unit_name, speed, etc.)
+Card "Mensaje del evento":
+
+Muestra el contenido completo del email con las variables resaltadas en morado
+Flujo de Crear Plantilla
+Desde la lista, se hace clic en "+ Crear plantilla"
+Se oculta el sidebar lateral y se abre el TemplateCreator a pantalla completa
+El encabezado dice "Crear Plantilla" con botones: "Vista Previa", "Cancelar" y "Guardar"
+La pantalla se divide en 3 paneles redimensionables:
+
+Panel Izquierdo - Configuración:
+
+Nombre de la Plantilla (obligatorio, marcado con *)
+Asunto del Email (obligatorio, con contador de caracteres 0/60)
+Configuración del Remitente: nombre + emails del remitente (obligatorio)
+Configuración del Destinatario: emails de destinatarios (opcional)
+Panel Central - Editor de Contenido:
+
+Barra de herramientas de formato: Negrita, Cursiva, Subrayado, Enlace, Imagen, Código, Cita, Alineación (izq/centro/der), Lista con viñetas, Lista numerada, Color de texto, Deshacer/Rehacer
+Editor de texto editable tipo contentEditable con soporte drag & drop
+Las variables se resaltan automáticamente en morado
+Al escribir "#" aparece un dropdown con las variables disponibles para autocompletar
+Se pueden arrastrar componentes y variables desde el panel derecho
+Panel Derecho - Componentes y Variables:
+
+Sección "Componentes" (arrastrables): Encabezado, Bloque de Texto, Botón (CTA), Imagen, Separador, Enlaces Sociales
+Sección "Variables Disponibles" (arrastrables y buscables): {{companyName}}, {{firstName}}, {{lastName}}, {{event.url}}, {{unidad}}, {{evento}}, {{ubicacion}}, {{hora}}, {{fecha}}, {{velocidad}}, {{conductor}}, etc.
+Vista Previa (modal):
+
+Simula cómo se verá el email con datos de ejemplo en las variables
+Muestra remitente, fecha, asunto, cuerpo del mensaje y pie con emails
+Validación al guardar:
+
+Nombre obligatorio
+Asunto obligatorio
+Al menos un email de remitente válido
+Emails de destinatarios deben ser válidos (si se proporcionan)
+Plantillas predefinidas por categoría:
+
+Alertas Operativas (Exceso de velocidad, Entrada/Salida de zona, Desconexión)
+Eventos de Mantenimiento (Próximo servicio, Alerta de kilometraje, Chequeo de sensores)
+Reportes Programados (Resumen diario, Reporte semanal)
+Comunicación Interna (Actualización de políticas, Reconocimientos)
+Relación con Cliente Final (Confirmación de entrega, Incidente en ruta, Seguimiento de viaje)
+Marketing y Branding (Newsletter, Promoción de servicios, Boletín de seguridad vial)
+Flujo de Editar Plantilla
+Desde el detalle de la plantilla se hace clic en "Editar", o desde la lista se selecciona editar en el menú de acciones
+Se abre el mismo TemplateCreator pero con el encabezado "Editar Plantilla"
+Todos los campos vienen prellenados con los datos de la plantilla existente (nombre, asunto, contenido, remitentes, destinatarios)
+Se mantiene el ID original, el estado, la fecha de creación y el creador
+Al guardar, se actualiza la plantilla existente en la lista (en vez de crear una nueva)
+El toast muestra "Plantilla Actualizada" en vez de "Plantilla Guardada"

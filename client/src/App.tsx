@@ -39,6 +39,8 @@ import SupportSessionDetail from '@/pages/config/SupportSessionDetail';
 import ReportsList from '@/pages/reports/ReportsList';
 import OrganizationSettings from '@/pages/config/OrganizationSettings';
 import NotificationTemplatesPage from '@/pages/config/NotificationTemplatesPage';
+import TemplateDetail from '@/pages/config/TemplateDetail';
+import TemplateEditor from '@/pages/config/TemplateEditor';
 import EventRulesPage from '@/pages/config/EventRulesPage';
 import NotificationsSettingsOverview from '@/pages/config/NotificationsSettingsOverview';
 import NotificationsList from '@/pages/notifications/NotificationsList';
@@ -152,6 +154,9 @@ function App() {
                <Route path="notificaciones" element={<NotificationsSettingsOverview />} />
                <Route path="plantillas-notificacion" element={<NotificationTemplatesPage />} />
                <Route path="plantillas-email" element={<NotificationTemplatesPage />} />
+               <Route path="plantillas/:id" element={<TemplateDetail />} />
+               <Route path="plantillas/:id/editar" element={<TemplateEditor />} />
+               <Route path="plantillas/nueva" element={<TemplateEditor />} />
                <Route path="reglas-evento" element={<EventRulesPage />} />
             </Route>
 

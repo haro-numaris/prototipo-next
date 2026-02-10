@@ -288,6 +288,7 @@ export const notificationTemplates = pgTable("notification_templates", {
   channel: varchar("channel").notNull(), // 'in_app' | 'email' | 'push' | 'webhook'
   name: text("name").notNull(),
   appliesTo: varchar("applies_to").notNull(), // 'operativa-zona' | 'operativa-telemetria' | 'sistema' | 'comunicacion'
+  category: varchar("category"), // template category for grouping
   subject: text("subject"), // email only
   body: text("body").notNull(),
   payloadTemplate: text("payload_template"), // webhook only, JSON string
@@ -295,12 +296,18 @@ export const notificationTemplates = pgTable("notification_templates", {
   fromEmail: text("from_email"), // email sender address
   subjectTemplate: text("subject_template"), // email subject with {{variables}}
   bodyTemplate: text("body_template"), // email body with {{variables}}
+  recipients: jsonb("recipients").default(sql`'[]'::jsonb`), // array of recipient emails
+  status: varchar("status").notNull().default("active"), // 'active' | 'inactive'
+  createdBy: text("created_by"),
+  updatedBy: text("updated_by"),
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const insertNotificationTemplateSchema = createInsertSchema(notificationTemplates).omit({
   id: true,
   createdAt: true,
+  updatedAt: true,
 });
 
 export type InsertNotificationTemplate = z.infer<typeof insertNotificationTemplateSchema>;

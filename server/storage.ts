@@ -532,7 +532,7 @@ export class DBStorage implements IStorage {
   }
 
   async updateNotificationTemplate(id: string, updates: Partial<InsertNotificationTemplate>): Promise<NotificationTemplate | undefined> {
-    const result = await db.update(schema.notificationTemplates).set(updates).where(eq(schema.notificationTemplates.id, id)).returning();
+    const result = await db.update(schema.notificationTemplates).set({ ...updates, updatedAt: new Date() }).where(eq(schema.notificationTemplates.id, id)).returning();
     return result[0];
   }
 
