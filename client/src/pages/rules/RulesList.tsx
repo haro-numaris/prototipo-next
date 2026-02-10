@@ -231,7 +231,7 @@ const RulesList: React.FC = () => {
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader
-          title="Reglas"
+          title="Mis reglas"
           primaryAction={{
             label: 'Nueva regla',
             onClick: () => navigate('/reglas/nueva'),

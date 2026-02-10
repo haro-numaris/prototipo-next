@@ -18,7 +18,7 @@ const RulesModuleLayout: React.FC = () => {
   };
 
   const listSidebarItems: SidebarEntry[] = [
-    { key: '/reglas', label: 'Reglas', onClick: () => navigate('/reglas') },
+    { key: '/reglas', label: 'Mis reglas', onClick: () => navigate('/reglas') },
   ];
 
   const detailSidebarItems: SidebarEntry[] = [
@@ -34,7 +34,7 @@ const RulesModuleLayout: React.FC = () => {
                    pathParts[1] !== 'nueva';
 
   const currentSidebarItems = isDetail ? detailSidebarItems : listSidebarItems;
-  const sidebarTitle = isDetail ? 'Contenido' : 'Reglas';
+  const sidebarTitle = isDetail ? 'Contenido' : 'Mis reglas';
   const activeKey = isDetail ? 'regla' : '/reglas';
 
   return (
