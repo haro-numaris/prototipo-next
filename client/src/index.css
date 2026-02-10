@@ -137,6 +137,12 @@ span, div, p {
   color: #ffffff !important;
 }
 
+/* Steps active item: white text on blue circle */
+.ant-steps-item-active .ant-steps-item-icon .ant-steps-icon,
+.ant-steps-item-finish .ant-steps-item-icon .ant-steps-icon {
+  color: #ffffff !important;
+}
+
 /* Fix for Button Text Color Inheritance */
 .ant-btn span {
   color: inherit;

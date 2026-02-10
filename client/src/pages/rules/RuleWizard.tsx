@@ -885,13 +885,15 @@ const RuleWizard: React.FC = () => {
               {wizardStep === 2 && renderStep3()}
             </div>
           </div>
-          <div style={{ background: '#fff', padding: '12px 24px', borderTop: '1px solid #E4E7EC', display: 'flex', justifyContent: 'space-between', flexShrink: 0 }}>
-            <Button disabled={wizardStep <= 0} onClick={() => setCurrentStep(s => Math.max(1, s - 1))} data-testid="button-previous">Anterior</Button>
-            {wizardStep < 2 ? (
-              <Button type="primary" onClick={() => setCurrentStep(s => Math.min(3, s + 1))} data-testid="button-next">Siguiente</Button>
-            ) : (
-              <Button type="primary" onClick={() => setShowSaveModal(true)} data-testid="button-save-bottom">Guardar regla</Button>
-            )}
+          <div style={{ background: '#fff', padding: '12px 24px', borderTop: '1px solid #E4E7EC', flexShrink: 0 }}>
+            <div style={{ maxWidth: 896, margin: '0 auto', display: 'flex', justifyContent: 'space-between' }}>
+              <Button disabled={wizardStep <= 0} onClick={() => setCurrentStep(s => Math.max(1, s - 1))} data-testid="button-previous">Anterior</Button>
+              {wizardStep < 2 ? (
+                <Button type="primary" onClick={() => setCurrentStep(s => Math.min(3, s + 1))} data-testid="button-next">Siguiente</Button>
+              ) : (
+                <Button type="primary" onClick={() => setShowSaveModal(true)} data-testid="button-save-bottom">Guardar regla</Button>
+              )}
+            </div>
           </div>
         </>
       )}
