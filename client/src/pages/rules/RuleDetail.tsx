@@ -1,17 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Typography, Button, Tabs, Dropdown, Tag, Switch, Avatar, Spin, Collapse,
-  Timeline, Modal, message
+  Typography, Button, Dropdown, Tag, Switch, Avatar, Spin, Collapse,
+  Timeline, Modal, message, Input, Select, Table, Pagination
 } from 'antd';
 import {
   ArrowLeftOutlined, EditOutlined, MoreOutlined, SettingOutlined,
   GlobalOutlined, FileTextOutlined, UserOutlined, WarningOutlined,
   ClockCircleOutlined, TagOutlined, BellOutlined, MailOutlined,
-  DeleteOutlined, PauseCircleOutlined
+  DeleteOutlined, PauseCircleOutlined, PlusOutlined, InfoCircleOutlined,
+  CheckCircleOutlined, SyncOutlined
 } from '@ant-design/icons';
+import { ChevronDown, ChevronUp, Paperclip } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 const { Title, Text } = Typography;
+const { TextArea } = Input;
 
 interface ConditionItem {
   sensor: string;
@@ -73,22 +76,27 @@ interface RuleData {
   }>;
 }
 
-const cardStyle: React.CSSProperties = {
-  background: '#fff',
-  border: '1px solid #f0f0f0',
-  borderRadius: 8,
-  padding: 24,
-  marginBottom: 16,
-};
-
-const sectionTitleStyle: React.CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 8,
-  marginBottom: 16,
-};
+interface EventItem {
+  id: string;
+  event: string;
+  date: string;
+  unit: string;
+  location: string;
+  status: 'Abierto' | 'Cerrado';
+  severity: 'Alta' | 'Media' | 'Baja' | 'Informativo';
+}
 
 const getSeverityColor = (severity: string) => {
+  switch (severity) {
+    case 'Alta': return '#ff4d4f';
+    case 'Media': return '#faad14';
+    case 'Baja': return '#1890ff';
+    case 'Informativo': return '#52c41a';
+    default: return '#d9d9d9';
+  }
+};
+
+const getSeverityTagColor = (severity: string) => {
   switch (severity) {
     case 'Alta': return 'red';
     case 'Media': return 'orange';
@@ -98,12 +106,44 @@ const getSeverityColor = (severity: string) => {
   }
 };
 
+const MOCK_EVENTS: EventItem[] = [
+  { id: 'evt-1', event: 'Exceso de velocidad', date: '22/01/24, 14:30', unit: 'unit-1', location: 'Anillo Perif. Nte. Manu...', status: 'Abierto', severity: 'Alta' },
+  { id: 'evt-4', event: 'Exceso de velocidad', date: '23/01/24, 10:45', unit: 'unit-4', location: '90210 Sunset Bouleva...', status: 'Abierto', severity: 'Alta' },
+  { id: 'evt-6', event: 'Exceso de velocidad', date: '24/01/24, 08:15', unit: 'unit-6', location: 'Wisteria Lane, Fairview', status: 'Abierto', severity: 'Alta' },
+  { id: 'evt-8', event: 'Exceso de velocidad', date: '20/01/24, 15:30', unit: 'unit-8', location: '1600 Amphitheatre Pk...', status: 'Cerrado', severity: 'Alta' },
+];
+
+const sectionCardStyle: React.CSSProperties = {
+  border: '1px solid #E4E7EC',
+  borderRadius: 16,
+  overflow: 'hidden',
+  marginBottom: 24,
+};
+
+const sectionHeaderStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 8,
+  marginBottom: 16,
+};
+
+const innerCardStyle: React.CSSProperties = {
+  background: '#fff',
+  border: '1px solid #f0f0f0',
+  borderRadius: 8,
+  padding: 20,
+  marginBottom: 12,
+};
+
 const RuleDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [rule, setRule] = useState<RuleData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('general');
+  const [expandedPanels, setExpandedPanels] = useState<string[]>([]);
+  const [noteText, setNoteText] = useState('');
+  const [noteSortOrder, setNoteSortOrder] = useState('recent');
+  const [eventPage, setEventPage] = useState(1);
 
   useEffect(() => {
     const fetchRule = async () => {
@@ -156,6 +196,14 @@ const RuleDetail: React.FC = () => {
     }
   };
 
+  const toggleAllPanels = () => {
+    if (expandedPanels.length === 3) {
+      setExpandedPanels([]);
+    } else {
+      setExpandedPanels(['parametros', 'configuracion', 'acciones']);
+    }
+  };
+
   if (loading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
@@ -169,12 +217,11 @@ const RuleDetail: React.FC = () => {
   const params = rule.parameters || { conditionGroups: [], groupsLogic: 'all', unitScope: 'all', units: [], tags: [], advancedConfig: { geographicZone: 'En cualquier lugar', eventGeneration: 'Cuando se cumplan las condiciones', ruleActivation: 'En todo momento' } };
   const config = rule.configuration || { instructions: '', eventTags: [], closureMode: 'Manualmente', closureRequiresNote: false, assignTags: [], unassignTags: [] };
   const actions = rule.actions || { eventMessage: '', channels: { web: false, mobile: false, email: { enabled: false, recipients: [], subject: '' } } };
-  const history = rule.history || [];
 
-  const renderParametrosSubTab = () => (
-    <div>
-      <div style={cardStyle}>
-        <div style={sectionTitleStyle}>
+  const renderParametrosContent = () => (
+    <div style={{ padding: 24 }}>
+      <div style={innerCardStyle}>
+        <div style={sectionHeaderStyle}>
           <SettingOutlined style={{ color: '#8c8c8c' }} />
           <Text strong>Parámetros a evaluar</Text>
         </div>
@@ -198,8 +245,8 @@ const RuleDetail: React.FC = () => {
         )}
       </div>
 
-      <div style={cardStyle}>
-        <div style={sectionTitleStyle}>
+      <div style={innerCardStyle}>
+        <div style={sectionHeaderStyle}>
           <GlobalOutlined style={{ color: '#8c8c8c' }} />
           <Text strong>Aplica esta regla a</Text>
         </div>
@@ -208,9 +255,7 @@ const RuleDetail: React.FC = () => {
             <Text style={{ color: '#8c8c8c', display: 'block', marginBottom: 8 }}>Unidades:</Text>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
               {(params.units || []).length > 0
-                ? params.units.map((u, i) => (
-                    <Tag key={i} color="blue" data-testid={`tag-unit-${i}`}>{u}</Tag>
-                  ))
+                ? params.units.map((u, i) => <Tag key={i} color="blue" data-testid={`tag-unit-${i}`}>{u}</Tag>)
                 : <Text style={{ color: '#8c8c8c' }}>Todas las unidades</Text>}
             </div>
           </div>
@@ -218,68 +263,53 @@ const RuleDetail: React.FC = () => {
             <Text style={{ color: '#8c8c8c', display: 'block', marginBottom: 8 }}>Etiquetas:</Text>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
               {(params.tags || []).length > 0
-                ? params.tags.map((t, i) => (
-                    <Tag key={i} data-testid={`tag-label-${i}`}>{t}</Tag>
-                  ))
+                ? params.tags.map((t, i) => <Tag key={i} data-testid={`tag-label-${i}`}>{t}</Tag>)
                 : <Text style={{ color: '#8c8c8c' }}>Sin etiquetas específicas</Text>}
             </div>
           </div>
         </div>
       </div>
 
-      <Collapse
-        ghost
-        items={[{
-          key: 'advanced',
-          label: (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <SettingOutlined style={{ color: '#8c8c8c' }} />
-              <Text strong>Configuración avanzada</Text>
-            </div>
-          ),
-          children: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div>
-                <Text style={{ color: '#8c8c8c' }}>Zona geográfica: </Text>
-                <Text>{params.advancedConfig?.geographicZone || 'En cualquier lugar'}</Text>
-              </div>
-              <div>
-                <Text style={{ color: '#8c8c8c' }}>Generación de evento: </Text>
-                <Text>{params.advancedConfig?.eventGeneration || 'Cuando se cumplan las condiciones'}</Text>
-              </div>
-              <div>
-                <Text style={{ color: '#8c8c8c' }}>Activación de la regla: </Text>
-                <Text>{params.advancedConfig?.ruleActivation || 'En todo momento'}</Text>
-              </div>
-            </div>
-          ),
-        }]}
-        style={{ ...cardStyle, padding: 0 }}
-      />
+      <div style={innerCardStyle}>
+        <div style={sectionHeaderStyle}>
+          <SettingOutlined style={{ color: '#8c8c8c' }} />
+          <Text strong>Configuración avanzada</Text>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div>
+            <Text style={{ color: '#8c8c8c' }}>Zona geográfica: </Text>
+            <Text>{params.advancedConfig?.geographicZone || 'En cualquier lugar'}</Text>
+          </div>
+          <div>
+            <Text style={{ color: '#8c8c8c' }}>Generación de evento: </Text>
+            <Text>{params.advancedConfig?.eventGeneration || 'Cuando se cumplan las condiciones'}</Text>
+          </div>
+          <div>
+            <Text style={{ color: '#8c8c8c' }}>Activación de la regla: </Text>
+            <Text>{params.advancedConfig?.ruleActivation || 'En todo momento'}</Text>
+          </div>
+        </div>
+      </div>
     </div>
   );
 
-  const renderConfiguracionSubTab = () => (
-    <div>
-      <div style={cardStyle}>
-        <div style={sectionTitleStyle}>
+  const renderConfiguracionContent = () => (
+    <div style={{ padding: 24 }}>
+      <div style={innerCardStyle}>
+        <div style={sectionHeaderStyle}>
           <FileTextOutlined style={{ color: '#8c8c8c' }} />
           <Text strong>Instrucciones a realizar</Text>
         </div>
         <Text data-testid="text-instructions">{config.instructions || 'Sin instrucciones'}</Text>
       </div>
 
-      <div style={cardStyle}>
-        <div style={sectionTitleStyle}>
+      <div style={innerCardStyle}>
+        <div style={sectionHeaderStyle}>
           <UserOutlined style={{ color: '#8c8c8c' }} />
           <Text strong>Responsable del evento</Text>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Avatar
-            src={rule.responsibleAvatar}
-            style={{ background: '#1867FF' }}
-            data-testid="avatar-responsible"
-          >
+          <Avatar src={rule.responsibleAvatar} style={{ background: '#1867FF' }} data-testid="avatar-responsible">
             {(rule.responsibleName || rule.responsibleEmail || '?')[0]?.toUpperCase()}
           </Avatar>
           <div>
@@ -289,16 +319,16 @@ const RuleDetail: React.FC = () => {
         </div>
       </div>
 
-      <div style={cardStyle}>
-        <div style={sectionTitleStyle}>
+      <div style={innerCardStyle}>
+        <div style={sectionHeaderStyle}>
           <WarningOutlined style={{ color: '#8c8c8c' }} />
           <Text strong>Clasificación del evento</Text>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
           <div>
             <Text style={{ color: '#8c8c8c', display: 'block', marginBottom: 8 }}>Severidad del evento:</Text>
-            <Tag color={getSeverityColor(rule.severity)} data-testid="tag-severity">
-              <WarningOutlined style={{ marginRight: 4 }} />
+            <Tag color={getSeverityTagColor(rule.severity)} data-testid="tag-severity">
+              <InfoCircleOutlined style={{ marginRight: 4 }} />
               {rule.severity}
             </Tag>
           </div>
@@ -306,17 +336,15 @@ const RuleDetail: React.FC = () => {
             <Text style={{ color: '#8c8c8c', display: 'block', marginBottom: 8 }}>Etiquetas del evento:</Text>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
               {(config.eventTags || []).length > 0
-                ? config.eventTags.map((t, i) => (
-                    <Tag key={i} style={{ borderStyle: 'dashed' }} data-testid={`tag-event-${i}`}>{t}</Tag>
-                  ))
+                ? config.eventTags.map((t, i) => <Tag key={i} style={{ borderStyle: 'dashed' }} data-testid={`tag-event-${i}`}>{t}</Tag>)
                 : <Text style={{ color: '#8c8c8c' }}>Sin etiquetas</Text>}
             </div>
           </div>
         </div>
       </div>
 
-      <div style={cardStyle}>
-        <div style={sectionTitleStyle}>
+      <div style={innerCardStyle}>
+        <div style={sectionHeaderStyle}>
           <ClockCircleOutlined style={{ color: '#8c8c8c' }} />
           <Text strong>Cierre del evento</Text>
         </div>
@@ -326,70 +354,64 @@ const RuleDetail: React.FC = () => {
         </Text>
       </div>
 
-      <div style={cardStyle}>
-        <div style={sectionTitleStyle}>
+      <div style={innerCardStyle}>
+        <div style={sectionHeaderStyle}>
           <TagOutlined style={{ color: '#8c8c8c' }} />
-          <Text strong>Asignar etiqueta a la unidad</Text>
+          <Text strong>Etiquetas de unidad</Text>
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-          {(config.assignTags || []).length > 0
-            ? config.assignTags.map((t, i) => (
-                <Tag key={i} color="volcano" data-testid={`tag-assign-${i}`}>{t}</Tag>
-              ))
-            : <Text style={{ color: '#8c8c8c' }}>Sin etiquetas</Text>}
-        </div>
-      </div>
-
-      <div style={cardStyle}>
-        <div style={sectionTitleStyle}>
-          <TagOutlined style={{ color: '#8c8c8c' }} />
-          <Text strong>Desasignar etiqueta a la unidad</Text>
-        </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-          {(config.unassignTags || []).length > 0
-            ? config.unassignTags.map((t, i) => (
-                <Tag key={i} color="green" data-testid={`tag-unassign-${i}`}>{t}</Tag>
-              ))
-            : <Text style={{ color: '#8c8c8c' }}>Sin etiquetas</Text>}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+          <div>
+            <Text style={{ color: '#8c8c8c', display: 'block', marginBottom: 8 }}>Asignar:</Text>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+              {(config.assignTags || []).length > 0
+                ? config.assignTags.map((t, i) => <Tag key={i} color="volcano" data-testid={`tag-assign-${i}`}>{t}</Tag>)
+                : <Text style={{ color: '#8c8c8c' }}>Sin etiquetas</Text>}
+            </div>
+          </div>
+          <div>
+            <Text style={{ color: '#8c8c8c', display: 'block', marginBottom: 8 }}>Desasignar:</Text>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+              {(config.unassignTags || []).length > 0
+                ? config.unassignTags.map((t, i) => <Tag key={i} color="green" data-testid={`tag-unassign-${i}`}>{t}</Tag>)
+                : <Text style={{ color: '#8c8c8c' }}>Sin etiquetas</Text>}
+            </div>
+          </div>
         </div>
       </div>
     </div>
   );
 
-  const renderAccionesSubTab = () => (
-    <div>
-      <div style={cardStyle}>
-        <div style={sectionTitleStyle}>
+  const renderAccionesContent = () => (
+    <div style={{ padding: 24 }}>
+      <div style={innerCardStyle}>
+        <div style={sectionHeaderStyle}>
           <FileTextOutlined style={{ color: '#8c8c8c' }} />
           <Text strong>Mensaje del evento</Text>
         </div>
         <Text data-testid="text-event-message">{actions.eventMessage || 'Sin mensaje configurado'}</Text>
       </div>
 
-      <div style={cardStyle}>
-        <div style={sectionTitleStyle}>
+      <div style={innerCardStyle}>
+        <div style={sectionHeaderStyle}>
           <BellOutlined style={{ color: '#8c8c8c' }} />
           <Text strong>Canales de notificación</Text>
         </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: '1px solid #f5f5f5' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid #f5f5f5' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <BellOutlined style={{ color: '#595959' }} />
               <Text>Notificación Web</Text>
             </div>
             <Switch checked={actions.channels?.web || false} disabled data-testid="switch-web" />
           </div>
-
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: '1px solid #f5f5f5' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid #f5f5f5' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <BellOutlined style={{ color: '#595959' }} />
               <Text>Notificación móvil</Text>
             </div>
             <Switch checked={actions.channels?.mobile || false} disabled data-testid="switch-mobile" />
           </div>
-
-          <div style={{ padding: '8px 0', borderBottom: '1px solid #f5f5f5' }}>
+          <div style={{ padding: '12px 0' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: actions.channels?.email?.enabled ? 12 : 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <MailOutlined style={{ color: '#595959' }} />
@@ -412,44 +434,75 @@ const RuleDetail: React.FC = () => {
               </div>
             )}
           </div>
-
         </div>
       </div>
     </div>
   );
 
-  const renderHistorialTab = () => (
-    <div style={{ padding: 24 }}>
-      {history.length > 0 ? (
-        <Timeline
-          items={history.map((h, i) => ({
-            color: h.type === 'created' ? 'blue' : 'green',
-            children: (
-              <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }} data-testid={`timeline-item-${i}`}>
-                <div>
-                  <Text strong>{h.label}</Text>
-                  <Text style={{ color: '#8c8c8c', marginLeft: 8 }}>Por {h.user}</Text>
-                </div>
-                <Text style={{ color: '#8c8c8c', whiteSpace: 'nowrap' }}>{h.date}</Text>
-              </div>
-            ),
-          }))}
-        />
-      ) : (
-        <div style={{ textAlign: 'center', padding: 40 }}>
-          <ClockCircleOutlined style={{ fontSize: 32, color: '#d9d9d9', marginBottom: 8 }} />
-          <div><Text style={{ color: '#8c8c8c' }}>Sin historial de cambios</Text></div>
-        </div>
-      )}
-    </div>
-  );
+  const allExpanded = expandedPanels.length === 3;
 
-  const collapseSectionStyle: React.CSSProperties = {
-    background: '#fff',
-    border: '1px solid #f0f0f0',
-    borderRadius: 8,
-    marginBottom: 16,
-  };
+  const eventColumns = [
+    {
+      title: 'Identificador',
+      dataIndex: 'id',
+      key: 'id',
+      render: (text: string) => <a style={{ color: '#1867FF' }} data-testid={`link-event-${text}`}>{text}</a>,
+    },
+    {
+      title: 'Evento',
+      dataIndex: 'event',
+      key: 'event',
+      render: (text: string, record: EventItem) => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ width: 24, height: 24, borderRadius: '50%', background: `${getSeverityColor(record.severity)}15`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <WarningOutlined style={{ color: getSeverityColor(record.severity), fontSize: 12 }} />
+          </div>
+          <Text>{text}</Text>
+        </div>
+      ),
+    },
+    {
+      title: 'Fecha de evento',
+      dataIndex: 'date',
+      key: 'date',
+    },
+    {
+      title: 'Unidad',
+      dataIndex: 'unit',
+      key: 'unit',
+      render: (text: string) => <a style={{ color: '#1867FF' }} data-testid={`link-unit-${text}`}>{text}</a>,
+    },
+    {
+      title: 'Ubicación',
+      dataIndex: 'location',
+      key: 'location',
+    },
+    {
+      title: 'Estatus',
+      dataIndex: 'status',
+      key: 'status',
+      render: (status: string) => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          {status === 'Abierto'
+            ? <CheckCircleOutlined style={{ color: '#52c41a', fontSize: 14 }} />
+            : <SyncOutlined style={{ color: '#8c8c8c', fontSize: 14 }} />
+          }
+          <Text>{status}</Text>
+        </div>
+      ),
+    },
+    {
+      title: 'Severidad',
+      dataIndex: 'severity',
+      key: 'severity',
+      render: (severity: string) => (
+        <Tag color={getSeverityTagColor(severity)} style={{ borderRadius: 12 }} data-testid={`tag-severity-${severity}`}>
+          <InfoCircleOutlined style={{ marginRight: 4 }} />
+          {severity}
+        </Tag>
+      ),
+    },
+  ];
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
@@ -498,66 +551,134 @@ const RuleDetail: React.FC = () => {
         </div>
       </div>
 
-      <div style={{ padding: '0 24px', background: '#fff', borderBottom: '1px solid #f0f0f0' }}>
-        <Tabs
-          activeKey={activeTab}
-          onChange={(key) => { setActiveTab(key); }}
-          items={[
-            { key: 'general', label: 'Información general' },
-            { key: 'historial', label: 'Historial del registro' },
-          ]}
-          style={{ marginBottom: 0 }}
-        />
-      </div>
-
       <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
-        {activeTab === 'general' && (
-          <div>
-            <Collapse
-              defaultActiveKey={['parametros', 'configuracion', 'acciones']}
-              bordered={false}
-              style={{ background: 'transparent' }}
-              items={[
-                {
-                  key: 'parametros',
-                  label: (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <SettingOutlined style={{ color: '#1867FF' }} />
-                      <Text strong style={{ fontSize: 15 }}>Parámetros</Text>
+        <div style={sectionCardStyle}>
+          <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Información general</Text>
+            <Button
+              type="link"
+              onClick={toggleAllPanels}
+              style={{ color: '#1867FF', padding: 0, height: 'auto', display: 'flex', alignItems: 'center', gap: 4 }}
+              data-testid="button-toggle-all"
+            >
+              {allExpanded ? 'Cerrar todo' : 'Abrir todo'}
+              {allExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </Button>
+          </div>
+
+          <div style={{ padding: '0 24px 24px' }}>
+            {[
+              { key: 'parametros', label: 'Parámetros', content: renderParametrosContent },
+              { key: 'configuracion', label: 'Configuración', content: renderConfiguracionContent },
+              { key: 'acciones', label: 'Acciones a realizar', content: renderAccionesContent },
+            ].map((section) => {
+              const isExpanded = expandedPanels.includes(section.key);
+              return (
+                <div key={section.key} style={{ marginBottom: 12 }}>
+                  <div
+                    onClick={() => {
+                      setExpandedPanels(prev =>
+                        prev.includes(section.key)
+                          ? prev.filter(k => k !== section.key)
+                          : [...prev, section.key]
+                      );
+                    }}
+                    style={{
+                      background: '#F5F5F5',
+                      borderRadius: 12,
+                      padding: '14px 20px',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      cursor: 'pointer',
+                      transition: 'background 0.2s',
+                    }}
+                    data-testid={`panel-header-${section.key}`}
+                  >
+                    <Text strong style={{ fontSize: 14, color: '#1D2939' }}>{section.label}</Text>
+                    {isExpanded ? <ChevronUp size={16} color="#667085" /> : <ChevronDown size={16} color="#667085" />}
+                  </div>
+                  {isExpanded && (
+                    <div style={{ background: '#fff', borderRadius: '0 0 12px 12px' }} data-testid={`panel-content-${section.key}`}>
+                      {section.content()}
                     </div>
-                  ),
-                  children: renderParametrosSubTab(),
-                  style: collapseSectionStyle,
-                },
-                {
-                  key: 'configuracion',
-                  label: (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <FileTextOutlined style={{ color: '#1867FF' }} />
-                      <Text strong style={{ fontSize: 15 }}>Configuración</Text>
-                    </div>
-                  ),
-                  children: renderConfiguracionSubTab(),
-                  style: collapseSectionStyle,
-                },
-                {
-                  key: 'acciones',
-                  label: (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <BellOutlined style={{ color: '#1867FF' }} />
-                      <Text strong style={{ fontSize: 15 }}>Acciones a realizar</Text>
-                    </div>
-                  ),
-                  children: renderAccionesSubTab(),
-                  style: collapseSectionStyle,
-                },
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div style={sectionCardStyle}>
+          <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Notas</Text>
+            <Select
+              value={noteSortOrder}
+              onChange={setNoteSortOrder}
+              variant="borderless"
+              style={{ minWidth: 180 }}
+              options={[
+                { value: 'recent', label: 'Recientes al principio' },
+                { value: 'oldest', label: 'Más antiguos al principio' },
               ]}
-              data-testid="collapse-sections"
+              data-testid="select-note-sort"
             />
           </div>
-        )}
+          <div style={{ padding: '0 24px 24px' }}>
+            <TextArea
+              rows={3}
+              placeholder="Agregar nota..."
+              value={noteText}
+              onChange={e => setNoteText(e.target.value)}
+              style={{ borderRadius: 8, borderColor: '#E4E7EC', resize: 'vertical' }}
+              data-testid="input-note"
+            />
+          </div>
+        </div>
 
-        {activeTab === 'historial' && renderHistorialTab()}
+        <div style={sectionCardStyle}>
+          <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Archivos adjuntos</Text>
+              <Text style={{ color: '#667085', fontSize: 13 }}>No tienes archivos adjuntos</Text>
+            </div>
+            <Button
+              icon={<PlusOutlined />}
+              style={{ borderRadius: 8 }}
+              data-testid="button-attach"
+            >
+              Adjuntar
+            </Button>
+          </div>
+        </div>
+
+        <div style={sectionCardStyle}>
+          <div style={{ padding: '20px 24px 0' }}>
+            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Eventos</Text>
+          </div>
+          <div style={{ padding: '16px 24px 24px' }}>
+            <Table
+              columns={eventColumns}
+              dataSource={MOCK_EVENTS}
+              rowKey="id"
+              pagination={false}
+              size="middle"
+              style={{ marginBottom: 16 }}
+              data-testid="table-events"
+            />
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8 }}>
+              <Text style={{ color: '#667085', fontSize: 13 }}>1 - {MOCK_EVENTS.length} Eventos</Text>
+              <Pagination
+                current={eventPage}
+                total={MOCK_EVENTS.length}
+                pageSize={10}
+                onChange={setEventPage}
+                size="small"
+                data-testid="pagination-events"
+              />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
