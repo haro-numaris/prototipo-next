@@ -9,6 +9,28 @@ import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleCom
 
 const { Text } = Typography;
 
+const varFriendlyNames: Record<string, string> = {
+  companyName: 'Nombre de la compañía', firstName: 'Nombre', lastName: 'Apellido',
+  'event.url': 'URL del evento', 'event.url_web': 'URL pública', 'location.url_gmaps': 'URL Google Maps',
+  'event.time_local': 'Hora local', 'unit.name': 'Nombre de la unidad', 'unit_name': 'Nombre de la unidad',
+  unidad: 'ID de Unidad', evento: 'Nombre del evento', ubicacion: 'Ubicación',
+  hora: 'Hora', fecha: 'Fecha', velocidad: 'Velocidad', conductor: 'Conductor',
+  timestamp: 'Fecha y hora', device_name: 'Nombre del dispositivo', zone_name: 'Nombre de la zona',
+  'regla.nombre': 'Nombre de la regla', severidad: 'Severidad', 'unidad.nombre': 'Nombre de la unidad',
+};
+
+const renderSubjectWithVars = (text: string) => {
+  const parts = text.split(/(\{\{[\w.]+\}\})/g);
+  return parts.map((part, i) => {
+    const match = part.match(/^\{\{([\w.]+)\}\}$/);
+    if (match) {
+      const friendly = varFriendlyNames[match[1]] || match[1];
+      return <span key={i} style={{ fontWeight: 600 }}>{friendly}</span>;
+    }
+    return <span key={i}>{part}</span>;
+  });
+};
+
 const categoryLabels: Record<string, string> = {
   alertas_operativas: 'Alertas Operativas',
   mantenimiento: 'Mantenimiento',
@@ -87,7 +109,7 @@ const NotificationTemplatesPage: React.FC = () => {
         const s = subject || record.subject || '-';
         return (
           <span style={{ color: '#3F3F3F', fontSize: 13, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={s}>
-            {s}
+            {renderSubjectWithVars(s)}
           </span>
         );
       },
