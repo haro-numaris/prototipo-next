@@ -1,0 +1,101 @@
+Vas a MODIFICAR el prototipo EXISTENTE de NEXT. NO crees un proyecto nuevo. Objetivo: convertir la pantalla actual de Settings > Notificaciones (que hoy es un “Resumen V1” con ejemplos/variables) en una pantalla de “Preferencias” (configuración) para V1.
+
+REGLAS V1 (NO NEGOCIABLES)
+- Canales del módulo Notificaciones V1: In-app (Web/Centro), Push móvil, Email.
+- Webhooks NO pertenecen a Notificaciones (se movieron a “Data Sharing”). NO agregar nada de webhooks aquí.
+- Preferencias son POR USUARIO (no políticas por equipo).
+- Notificaciones NO se limitan por perfil para lectura. El Centro/Notificaciones debe existir para todos los usuarios activos.
+- En permisos: el módulo “Notificaciones” aparece, pero NO se puede desactivar “Leer”. (Siempre ON)
+- Existe un permiso avanzado separado: “Administrar plantillas de notificación” (solo para CRUD de plantillas; no aplica a preferencias).
+- Esta tarea es SOLO para la pantalla de Preferencias (reemplazar el contenido actual).
+
+ESTADO ACTUAL A REEMPLAZAR
+En la pantalla actual existen secciones como:
+- “Canales soportados (V1)” (cards informativas)
+- “Mensaje de evento (en reglas)” con “Ver ejemplo sugerido”
+- “Variables disponibles” (chips)
+- “Dedupe y Cooldown” (texto + ejemplo en caja verde)
+- “Recomendaciones de longitud” (cards amarillas)
+
+CAMBIO REQUERIDO
+1) Cambia el título/subtítulo de la pantalla a:
+- Título: “Preferencias de notificaciones”
+- Subtítulo: “Configura cómo quieres recibir y visualizar notificaciones. Esto aplica solo para ti.”
+
+2) Elimina por completo (UI y lógica):
+- La sección “Mensaje de evento (en reglas)”
+- El acordeón “Ver ejemplo sugerido”
+- La sección “Variables disponibles” y chips
+- Cualquier bloque de “ejemplos” o “estadísticas”
+
+3) Reemplaza el contenido por las siguientes CARDS (en este orden). Deben ser 100% configurables, no informativas.
+
+CARD A — Canales
+- Web (In-app): siempre activo (toggle disabled + badge “Siempre activo”)
+- Push móvil: toggle ON/OFF
+- Email: toggle ON/OFF
+Helper: “Si una regla te incluye como destinatario, estas preferencias controlan si recibes push/email.”
+
+CARD B — Severidad mínima (por canal)
+- Push: dropdown con {Informativo, Baja, Media, Alta}
+- Email: dropdown con {Informativo, Baja, Media, Alta}
+Helper: “In-app siempre registra todas; este filtro solo aplica a push/email.”
+
+CARD C — Dedupe y cooldown
+- Toggle: “Agrupar notificaciones repetidas”
+- Dropdown: “Ventana de agrupación (cooldown)” {1 min, 5 min, 15 min, 30 min, 60 min}
+- Toggle: “Mostrar contador de ocurrencias (xN) en el Centro”
+- Radio (opcional, pero inclúyelo): “Durante la ventana”:
+  - “Enviar solo la primera” (default)
+  - “Enviar primera y última”
+Helper: “No cambia cuándo se dispara una regla; solo cómo se te entrega y se muestra.”
+
+CARD D — Horario silencioso
+- Toggle: “Activar horario silencioso”
+- Inputs: Desde (HH:MM) / Hasta (HH:MM)
+- Días: L M M J V S D (checkboxes)
+- Aplica a: checkboxes {Push, Email} (In-app no)
+Helper: “Durante este horario no se envía push/email, pero las notificaciones quedan registradas en el Centro.”
+
+CARD E — Centro de notificaciones (lectura y orden)
+- Toggle: “Abrir detalle marca como leído”
+- Toggle: “Mostrar solo no leídas por defecto”
+- Dropdown: “Orden por defecto” {Más recientes, Severidad primero}
+
+CARD F — Privacidad y acceso a contexto
+- Toggle (default ON): “Ocultar detalles si no tengo acceso al contexto”
+- Helper: “Si recibes una notificación de una unidad/dispositivo que no puedes ver, se mostrará un mensaje de acceso restringido.”
+
+CARD G — Validaciones de longitud (reemplaza ‘recomendaciones’)
+- Toggle: “Advertir si Push excede 120 caracteres” (default ON)
+- Toggle: “Advertir si Asunto de Email excede 78 caracteres” (default ON)
+
+4) Acciones de pantalla (sticky footer)
+- Botón primario: “Guardar cambios”
+- Botón secundario: “Restablecer valores por defecto”
+- Toast al guardar: “Preferencias guardadas”
+
+5) Persistencia
+- Guarda estas preferencias por usuario en el estado persistente existente (localStorage o store persistente si ya existe).
+- Agrega defaults V1:
+  - Push ON, Email ON
+  - Severidad mínima: Push = Media, Email = Baja
+  - Dedupe ON, cooldown = 5 min, contador ON, modo = “Enviar solo la primera”
+  - Horario silencioso OFF
+  - Abrir detalle marca leído ON
+  - Mostrar solo no leídas OFF
+  - Orden por defecto = Más recientes
+  - Ocultar detalles sin acceso ON
+  - Warnings de longitud ON
+
+6) No romper navegación
+- Mantén la ruta actual de Settings > Notificaciones, pero el label del menú debe ser “Preferencias” o “Notificaciones” según el patrón existente.
+- Si existe una sección aparte para “Plantillas de Email”, NO la modifiques en este cambio.
+
+7) Criterios de aceptación
+- La pantalla ya no contiene ejemplos ni variables.
+- Todo lo visible son controles editables (excepto Web in-app que es fijo).
+- Guardar y restablecer funcionan y persisten.
+- No existe nada de Webhooks en esta pantalla.
+
+Implementa con el mismo estilo visual del prototipo (cards, tipografía, spacing). Reutiliza componentes existentes (Switch, Select, Checkbox, RadioGroup, Button, Toast).

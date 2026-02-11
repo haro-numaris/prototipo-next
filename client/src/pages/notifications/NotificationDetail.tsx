@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Typography, Tag, Button, Spin, Tooltip, Divider } from 'antd';
 import {
   ArrowLeftOutlined, ClockCircleOutlined, LockOutlined, ExportOutlined,
-  MailOutlined, MobileOutlined, DesktopOutlined, ThunderboltOutlined,
+  MailOutlined, MobileOutlined, DesktopOutlined, ThunderboltOutlined, WarningOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useNotificationsStore, hasAccessToContext } from '../../lib/notificationsStore';
@@ -55,11 +55,11 @@ interface NotificationDetailData {
   deliveryAttempts: DeliveryAttempt[];
 }
 
-const severityConfig: Record<string, { label: string; color: string }> = {
-  alta: { label: 'Alta', color: 'red' },
-  media: { label: 'Media', color: 'orange' },
-  baja: { label: 'Baja', color: 'blue' },
-  informativo: { label: 'Informativo', color: 'green' },
+const severityConfig: Record<string, { label: string; color: string; bg: string; icon: boolean }> = {
+  alta: { label: 'Alta', color: '#ff4d4f', bg: '#fff1f0', icon: true },
+  media: { label: 'Media', color: '#faad14', bg: '#fff7e6', icon: true },
+  baja: { label: 'Baja', color: '#1890ff', bg: '#e6f7ff', icon: true },
+  informativo: { label: 'Informativo', color: '#1890ff', bg: '#e6f7ff', icon: false },
 };
 
 const typeLabels: Record<string, string> = {
@@ -243,7 +243,18 @@ const NotificationDetailPage: React.FC = () => {
                 <Text style={{ fontSize: 14, color: '#1D2939', fontWeight: 500 }}>{notification.title}</Text>
               </FieldBlock>
               <FieldBlock label="Severidad">
-                <Tag color={severity.color} data-testid="tag-severity">{severity.label}</Tag>
+                <span
+                  data-testid="tag-severity"
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 4,
+                    padding: '2px 10px', borderRadius: 20,
+                    background: severity.bg, color: severity.color,
+                    fontSize: 12, fontWeight: 500,
+                  }}
+                >
+                  {severity.icon && <WarningOutlined style={{ fontSize: 10 }} />}
+                  {severity.label}
+                </span>
               </FieldBlock>
             </div>
 
