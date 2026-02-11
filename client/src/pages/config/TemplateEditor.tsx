@@ -268,7 +268,7 @@ const TemplateEditor: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [componentsExpanded, setComponentsExpanded] = useState(true);
-  const [varsExpanded, setVarsExpanded] = useState(false);
+  const [varsExpanded, setVarsExpanded] = useState(true);
   const [isDragOver, setIsDragOver] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({});
 
