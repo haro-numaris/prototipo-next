@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Typography, Button, Space, Popconfirm, message, Tag, Spin, Input } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined, CopyOutlined, EyeOutlined, LockOutlined, SearchOutlined } from '@ant-design/icons';
+import { PlusOutlined, EditOutlined, DeleteOutlined, CopyOutlined, LockOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
 import { useAuth } from '../../lib/authContext';
@@ -138,9 +138,6 @@ const NotificationTemplatesPage: React.FC = () => {
           title="Plantillas de Email"
           primaryAction={canManageTemplates ? { label: 'Nueva plantilla', onClick: () => navigate('/usuarios/plantillas/nueva'), icon: <PlusOutlined /> } : undefined}
         />
-        <Text type="secondary" style={{ display: 'block', marginTop: -16, marginBottom: 16 }}>
-          Administra las plantillas de correo electrónico para notificaciones
-        </Text>
       </div>
 
       <div style={{ padding: '0 24px 24px 24px', display: 'flex', flexDirection: 'column', flex: 1 }}>
@@ -156,17 +153,6 @@ const NotificationTemplatesPage: React.FC = () => {
           </ModulePanel>
         ) : (
           <>
-            <div style={{ marginBottom: 16 }}>
-              <Input
-                prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
-                placeholder="Buscar plantilla por nombre..."
-                style={{ width: 280 }}
-                value={searchText}
-                onChange={(e) => { setSearchText(e.target.value); setCurrentPage(1); }}
-                allowClear
-                data-testid="input-search-templates"
-              />
-            </div>
             <ModulePanel padding={0}>
               {loading ? (
                 <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 48 }}>
