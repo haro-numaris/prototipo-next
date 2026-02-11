@@ -565,6 +565,7 @@ const TemplateEditor: React.FC = () => {
         {/* Left Panel - Configuration */}
         <div style={{ width: '30%', minWidth: 280, maxWidth: 420, borderRight: '1px solid #E4E7EC', overflow: 'auto', flexShrink: 0 }}>
           <div style={{ padding: 20 }}>
+            <Text strong style={{ fontSize: 15, display: 'block', marginBottom: 16, color: '#1D2939' }}>Información General</Text>
             <div style={{ marginBottom: 16 }}>
               <FieldLabel label="Nombre de la Plantilla" required />
               <Input
