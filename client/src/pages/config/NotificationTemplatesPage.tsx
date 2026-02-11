@@ -112,14 +112,18 @@ const NotificationTemplatesPage: React.FC = () => {
       },
     },
     {
-      key: 'updatedAt',
-      title: 'Modificada',
-      dataIndex: 'updatedAt',
-      width: 120,
+      key: 'createdAt',
+      title: 'Fecha de creación',
+      dataIndex: 'createdAt',
+      width: 180,
       sortable: true,
       render: (_: any, record: any) => {
-        const date = (record as any).updatedAt || record.createdAt;
-        return <span style={{ color: '#667085', fontSize: 13 }}>{date ? new Date(date).toLocaleDateString('es-MX') : '-'}</span>;
+        const date = (record as any).createdAt;
+        if (!date) return <span style={{ color: '#667085', fontSize: 13 }}>-</span>;
+        const d = new Date(date);
+        const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+        const formatted = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        return <span style={{ color: '#667085', fontSize: 13 }}>{formatted}</span>;
       },
     },
   ];
