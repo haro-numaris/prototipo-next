@@ -507,12 +507,11 @@ const RuleWizard: React.FC = () => {
         ]).map(card => (
           <div key={card.key} data-testid={`card-type-${card.key}`}
             style={{ flex: 1, border: ruleType === card.key ? '2px solid #1867FF' : '1px solid #E4E7EC', borderRadius: 16, padding: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', cursor: 'pointer', transition: 'border-color 0.2s' }}
-            onClick={() => setRuleType(card.key)}
+            onClick={() => { setRuleType(card.key); setCurrentStep(1); }}
           >
             <div style={{ width: 56, height: 56, borderRadius: '50%', background: ruleType === card.key ? '#EFF4FF' : '#f5f5f5', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>{card.icon}</div>
             <Title level={5} style={{ margin: '0 0 8px 0' }}>{card.title}</Title>
-            <Text style={{ color: '#667085', fontSize: 13, marginBottom: 20, flex: 1 }}>{card.desc}</Text>
-            <Button type={ruleType === card.key ? 'primary' : 'default'} onClick={e => { e.stopPropagation(); setRuleType(card.key); setCurrentStep(1); }} data-testid={`button-select-${card.key}`}>Seleccionar</Button>
+            <Text style={{ color: '#667085', fontSize: 13, flex: 1 }}>{card.desc}</Text>
           </div>
         ))}
       </div>
