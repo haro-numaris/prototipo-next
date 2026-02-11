@@ -1046,7 +1046,7 @@ const TemplateEditor: React.FC = () => {
                     dropdownVars.map((v, i) => (
                       <div key={v.key} onClick={() => insertVariable(v.key)} style={{
                         padding: '8px 12px', cursor: 'pointer', fontSize: 13,
-                        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                        display: 'flex', flexDirection: 'column', gap: 2,
                         background: i === dropdownIndex ? '#f3e8ff' : 'transparent',
                       }} className="sidebar-item-hover" data-testid={`var-option-${v.key}`}>
                         <span style={{ color: '#7c3aed', fontWeight: 500 }}>{v.label}</span>
