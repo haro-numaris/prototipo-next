@@ -783,7 +783,7 @@ const TemplateEditor: React.FC = () => {
             </div>
           </CollapsibleSection>
 
-          <Divider style={{ margin: '4px 0' }} />
+          <Divider style={{ margin: '4px -16px', width: 'calc(100% + 32px)' }} />
 
           <CollapsibleSection title="Variables Disponibles" expanded={varsExpanded} onToggle={() => setVarsExpanded(!varsExpanded)}>
             <Input
