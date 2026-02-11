@@ -20,21 +20,21 @@ import { useAuth } from '../../lib/authContext';
 const { Title, Text } = Typography;
 
 const templateVariables = [
-  { key: 'companyName', label: 'Nombre de la empresa' },
-  { key: 'firstName', label: 'Nombre del destinatario' },
-  { key: 'lastName', label: 'Apellido del destinatario' },
+  { key: 'companyName', label: 'Nombre de la compañía' },
+  { key: 'firstName', label: 'Nombre' },
+  { key: 'lastName', label: 'Apellido' },
   { key: 'event.url', label: 'URL del evento' },
-  { key: 'event.url_web', label: 'URL web del evento' },
-  { key: 'location.url_gmaps', label: 'Enlace de Google Maps' },
+  { key: 'event.url_web', label: 'URL pública del evento' },
+  { key: 'location.url_gmaps', label: 'URL de ubicación en Google Maps' },
   { key: 'event.time_local', label: 'Hora local del evento' },
   { key: 'unit.name', label: 'Nombre de la unidad' },
-  { key: 'unidad', label: 'Unidad (alias)' },
-  { key: 'evento', label: 'Tipo de evento' },
+  { key: 'unidad', label: 'ID de Unidad' },
+  { key: 'evento', label: 'Nombre del evento' },
   { key: 'ubicacion', label: 'Ubicación' },
   { key: 'hora', label: 'Hora' },
   { key: 'fecha', label: 'Fecha' },
   { key: 'velocidad', label: 'Velocidad' },
-  { key: 'conductor', label: 'Nombre del conductor' },
+  { key: 'conductor', label: 'Conductor' },
 ];
 
 const draggableComponents = [
