@@ -141,7 +141,7 @@ const NotificationsSettingsOverview: React.FC = () => {
 
         <div style={cardStyle} data-testid="card-channels">
           <div style={sectionHeaderStyle}>
-            <BellOutlined style={{ color: '#1867FF', fontSize: 16, marginTop: 3 }} />
+            <BellOutlined style={{ color: '#3F3F3F', fontSize: 16, marginTop: 3 }} />
             <div style={{ flex: 1 }}>
               <Text strong style={{ fontSize: 14 }}>Canales de entrega</Text>
             </div>
@@ -152,7 +152,7 @@ const NotificationsSettingsOverview: React.FC = () => {
 
           <div style={fieldRow}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <DesktopOutlined style={{ color: '#1867FF' }} />
+              <DesktopOutlined style={{ color: '#3F3F3F' }} />
               <Text style={labelStyle}>Web (In-app)</Text>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -163,7 +163,7 @@ const NotificationsSettingsOverview: React.FC = () => {
 
           <div style={fieldRow}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <MobileOutlined style={{ color: '#52c41a' }} />
+              <MobileOutlined style={{ color: '#3F3F3F' }} />
               <Text style={labelStyle}>Push móvil</Text>
             </div>
             <Switch checked={prefs.pushEnabled} onChange={v => update('pushEnabled', v)} data-testid="switch-push" />
@@ -171,7 +171,7 @@ const NotificationsSettingsOverview: React.FC = () => {
 
           <div style={fieldRow}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <MailOutlined style={{ color: '#faad14' }} />
+              <MailOutlined style={{ color: '#3F3F3F' }} />
               <Text style={labelStyle}>Email</Text>
             </div>
             <Switch checked={prefs.emailEnabled} onChange={v => update('emailEnabled', v)} data-testid="switch-email" />
@@ -180,7 +180,7 @@ const NotificationsSettingsOverview: React.FC = () => {
 
         <div style={cardStyle} data-testid="card-severity">
           <div style={sectionHeaderStyle}>
-            <BellOutlined style={{ color: '#faad14', fontSize: 16, marginTop: 3 }} />
+            <BellOutlined style={{ color: '#3F3F3F', fontSize: 16, marginTop: 3 }} />
             <div style={{ flex: 1 }}>
               <Text strong style={{ fontSize: 14 }}>Severidad mínima por canal</Text>
             </div>
@@ -191,7 +191,7 @@ const NotificationsSettingsOverview: React.FC = () => {
 
           <div style={fieldRow}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <MobileOutlined style={{ color: '#52c41a' }} />
+              <MobileOutlined style={{ color: '#3F3F3F' }} />
               <Text style={labelStyle}>Push</Text>
             </div>
             <Select
@@ -205,7 +205,7 @@ const NotificationsSettingsOverview: React.FC = () => {
 
           <div style={fieldRow}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <MailOutlined style={{ color: '#faad14' }} />
+              <MailOutlined style={{ color: '#3F3F3F' }} />
               <Text style={labelStyle}>Email</Text>
             </div>
             <Select
@@ -222,7 +222,7 @@ const NotificationsSettingsOverview: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
             <div>
               <div style={sectionHeaderStyle}>
-                <ClockCircleOutlined style={{ color: '#1867FF', fontSize: 16, marginTop: 3 }} />
+                <ClockCircleOutlined style={{ color: '#3F3F3F', fontSize: 16, marginTop: 3 }} />
                 <Text strong style={{ fontSize: 14 }}>Deduplicación y cooldown</Text>
               </div>
               <Text style={sectionDescStyle}>
@@ -278,7 +278,7 @@ const NotificationsSettingsOverview: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
             <div>
               <div style={sectionHeaderStyle}>
-                <ClockCircleOutlined style={{ color: '#722ed1', fontSize: 16, marginTop: 3 }} />
+                <ClockCircleOutlined style={{ color: '#3F3F3F', fontSize: 16, marginTop: 3 }} />
                 <Text strong style={{ fontSize: 14 }}>Horario silencioso</Text>
               </div>
               <Text style={sectionDescStyle}>
@@ -372,7 +372,7 @@ const NotificationsSettingsOverview: React.FC = () => {
 
         <div style={cardStyle} data-testid="card-center">
           <div style={sectionHeaderStyle}>
-            <EyeOutlined style={{ color: '#1867FF', fontSize: 16, marginTop: 3 }} />
+            <EyeOutlined style={{ color: '#3F3F3F', fontSize: 16, marginTop: 3 }} />
             <div style={{ flex: 1 }}>
               <Text strong style={{ fontSize: 14 }}>Centro de notificaciones</Text>
             </div>
@@ -410,7 +410,7 @@ const NotificationsSettingsOverview: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
             <div>
               <div style={sectionHeaderStyle}>
-                <LockOutlined style={{ color: '#1867FF', fontSize: 16, marginTop: 3 }} />
+                <LockOutlined style={{ color: '#3F3F3F', fontSize: 16, marginTop: 3 }} />
                 <Text strong style={{ fontSize: 14 }}>Privacidad y acceso a contexto</Text>
               </div>
               <Text style={sectionDescStyle}>
@@ -423,7 +423,7 @@ const NotificationsSettingsOverview: React.FC = () => {
 
         <div style={cardStyle} data-testid="card-length-warnings">
           <div style={sectionHeaderStyle}>
-            <FileTextOutlined style={{ color: '#faad14', fontSize: 16, marginTop: 3 }} />
+            <FileTextOutlined style={{ color: '#3F3F3F', fontSize: 16, marginTop: 3 }} />
             <div style={{ flex: 1 }}>
               <Text strong style={{ fontSize: 14 }}>Validaciones de longitud</Text>
             </div>
