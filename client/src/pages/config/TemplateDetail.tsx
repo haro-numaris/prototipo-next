@@ -56,6 +56,11 @@ const highlightVariables = (text: string) => {
   });
 };
 
+const highlightVariablesHtml = (html: string) => {
+  if (!html) return '';
+  return html.replace(/\{\{([^}]+)\}\}/g, '<span style="background:#f9f0ff;color:#722ed1;border:1px solid #d3adf7;border-radius:4px;padding:1px 8px;font-size:12px;display:inline-block;margin:0 2px;vertical-align:middle;font-weight:500;">$1</span>');
+};
+
 const TemplateDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
@@ -271,11 +276,10 @@ const TemplateDetail: React.FC = () => {
 
           <SectionCard title="Mensaje del evento">
             <div
-              style={{ lineHeight: 1.8, color: '#3F3F3F', fontSize: 14, whiteSpace: 'pre-wrap' }}
+              style={{ lineHeight: 1.8, color: '#3F3F3F', fontSize: 14 }}
               data-testid="text-template-body"
-            >
-              {highlightVariables(template.bodyTemplate || template.body || '')}
-            </div>
+              dangerouslySetInnerHTML={{ __html: highlightVariablesHtml(template.bodyTemplate || template.body || '') }}
+            />
           </SectionCard>
         </div>
       </div>
