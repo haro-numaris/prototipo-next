@@ -25,11 +25,11 @@ const channelConfig: Record<string, { label: string; icon: React.ReactNode }> = 
 };
 
 const SectionCard: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div style={{ border: '1px solid #E4E7EC', borderRadius: 16, overflow: 'hidden', marginBottom: 24 }}>
-    <div style={{ background: '#FAFAFA', padding: '14px 24px', borderBottom: '1px solid #E4E7EC' }}>
-      <Text strong style={{ fontSize: 14, color: '#1D2939' }}>{title}</Text>
+  <div style={{ border: '1px solid #d9d9d9', borderRadius: 12, overflow: 'hidden', marginBottom: 24, boxShadow: 'none' }}>
+    <div style={{ padding: '16px 24px 0 24px' }}>
+      <Text strong style={{ fontSize: 15, color: '#1D2939' }}>{title}</Text>
     </div>
-    <div style={{ padding: 24 }}>{children}</div>
+    <div style={{ padding: '16px 24px 24px 24px' }}>{children}</div>
   </div>
 );
 
