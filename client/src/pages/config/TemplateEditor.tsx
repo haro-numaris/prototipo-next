@@ -806,7 +806,7 @@ const TemplateEditor: React.FC = () => {
                 error={errors.subject}
               />
               <Text style={{ color: '#8c8c8c', fontSize: 11, display: 'block', marginTop: 4 }}>
-                Escribe '#' para abrir el listado de variables disponibles para agregar a tu asunto.
+                Escribe # para ver las variables disponibles para tu asunto.
               </Text>
               {errors.subject && <Text style={{ color: '#ff4d4f', fontSize: 12, display: 'block', marginTop: 4 }}>{errors.subject}</Text>}
             </div>
