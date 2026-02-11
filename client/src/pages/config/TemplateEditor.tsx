@@ -217,22 +217,33 @@ const RecipientsSelector: React.FC<{
   };
   return (
     <div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: value.length > 0 ? 8 : 0 }}>
+      <div
+        style={{
+          display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4,
+          border: `1px solid ${error ? '#ff4d4f' : '#d9d9d9'}`, borderRadius: 6,
+          padding: '4px 8px', minHeight: 36, cursor: 'text', background: '#fff',
+          transition: 'border-color 0.2s',
+        }}
+        onClick={() => {
+          const inp = document.querySelector(`[data-testid="${testId || 'input-recipient'}"]`) as HTMLInputElement;
+          inp?.focus();
+        }}
+      >
         {value.map((email, i) => (
-          <Tag key={i} closable onClose={() => onChange(value.filter((_, idx) => idx !== i))} style={{ borderRadius: 4 }}>
+          <Tag key={i} closable onClose={() => onChange(value.filter((_, idx) => idx !== i))} style={{ borderRadius: 4, margin: 0 }}>
             {email}
           </Tag>
         ))}
+        <input
+          placeholder={value.length === 0 ? (placeholder || 'email@ejemplo.com') : ''}
+          value={input}
+          onChange={e => setInput(e.target.value)}
+          onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addEmail(); } }}
+          data-testid={testId || 'input-recipient'}
+          style={{ flex: 1, minWidth: 120, border: 'none', outline: 'none', fontSize: 14, padding: '2px 0', background: 'transparent' }}
+        />
+        <Button type="text" size="small" icon={<PlusOutlined />} onClick={addEmail} style={{ marginLeft: 'auto', flexShrink: 0 }} />
       </div>
-      <Input
-        placeholder={placeholder || 'email@ejemplo.com'}
-        value={input}
-        onChange={e => setInput(e.target.value)}
-        onPressEnter={addEmail}
-        status={error ? 'error' : undefined}
-        suffix={<Button type="text" size="small" icon={<PlusOutlined />} onClick={addEmail} style={{ marginRight: -4 }} />}
-        data-testid={testId || 'input-recipient'}
-      />
       {error && <Text style={{ color: '#ff4d4f', fontSize: 12, display: 'block', marginTop: 4 }}>{error}</Text>}
     </div>
   );
