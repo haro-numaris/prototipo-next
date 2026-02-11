@@ -10,12 +10,39 @@ import { ModulePageHeader } from '../../components/common/ModuleComponents';
 
 const { Title, Text } = Typography;
 
-const templateVariables = [
-  'event_message', 'unit_name', 'unit_id', 'device_name', 'device_id',
-  'zone_name', 'zone_id', 'rule_name', 'rule_id',
-  'severity', 'timestamp', 'context_url', 'count', 'speed', 'conductor',
-  'companyName', 'firstName', 'lastName', 'evento', 'ubicacion', 'hora', 'fecha', 'velocidad',
-  'speed_limit', 'location', 'driver_name',
+const templateVariables: { key: string; label: string }[] = [
+  { key: 'companyName', label: 'Nombre de la compañía' },
+  { key: 'firstName', label: 'Nombre' },
+  { key: 'lastName', label: 'Apellido' },
+  { key: 'event.url', label: 'URL del evento' },
+  { key: 'event.url_web', label: 'URL pública del evento' },
+  { key: 'location.url_gmaps', label: 'URL de ubicación en Google Maps' },
+  { key: 'event.time_local', label: 'Hora local del evento' },
+  { key: 'unit.name', label: 'Nombre de la unidad' },
+  { key: 'unidad', label: 'ID de Unidad' },
+  { key: 'evento', label: 'Nombre del evento' },
+  { key: 'ubicacion', label: 'Ubicación' },
+  { key: 'hora', label: 'Hora' },
+  { key: 'fecha', label: 'Fecha' },
+  { key: 'velocidad', label: 'Velocidad' },
+  { key: 'conductor', label: 'Conductor' },
+  { key: 'event_message', label: 'Mensaje del evento' },
+  { key: 'unit_name', label: 'Nombre de unidad' },
+  { key: 'unit_id', label: 'ID de unidad' },
+  { key: 'device_name', label: 'Nombre del dispositivo' },
+  { key: 'device_id', label: 'ID del dispositivo' },
+  { key: 'zone_name', label: 'Nombre de zona' },
+  { key: 'zone_id', label: 'ID de zona' },
+  { key: 'rule_name', label: 'Nombre de regla' },
+  { key: 'rule_id', label: 'ID de regla' },
+  { key: 'severity', label: 'Severidad' },
+  { key: 'timestamp', label: 'Fecha y hora' },
+  { key: 'context_url', label: 'URL de contexto' },
+  { key: 'count', label: 'Conteo' },
+  { key: 'speed', label: 'Velocidad actual' },
+  { key: 'speed_limit', label: 'Límite de velocidad' },
+  { key: 'location', label: 'Ubicación GPS' },
+  { key: 'driver_name', label: 'Nombre del conductor' },
 ];
 
 const channelConfig: Record<string, { label: string; icon: React.ReactNode }> = {
@@ -45,10 +72,11 @@ const highlightVariables = (text: string) => {
   const parts = text.split(/(\{\{[^}]+\}\})/g);
   return parts.map((part, i) => {
     if (part.match(/^\{\{[^}]+\}\}$/)) {
-      const varName = part.replace(/\{\{|\}\}/g, '');
+      const varName = part.replace(/\{\{|\}\}/g, '').trim();
+      const label = getVarLabel(varName);
       return (
-        <Tag key={i} style={{ background: '#f9f0ff', color: '#722ed1', border: '1px solid #d3adf7', borderRadius: 4, margin: '0 2px', fontSize: 12, verticalAlign: 'middle' }}>
-          {varName}
+        <Tag key={i} style={{ background: '#f9f0ff', color: '#722ed1', border: '1px solid #d3adf7', borderRadius: 4, margin: '0 2px', fontSize: 12, verticalAlign: 'middle', fontWeight: 500 }}>
+          {label}
         </Tag>
       );
     }
@@ -56,9 +84,17 @@ const highlightVariables = (text: string) => {
   });
 };
 
+const getVarLabel = (key: string) => {
+  const v = templateVariables.find(tv => tv.key === key);
+  return v ? v.label : key;
+};
+
 const highlightVariablesHtml = (html: string) => {
   if (!html) return '';
-  return html.replace(/\{\{([^}]+)\}\}/g, '<span style="background:#f9f0ff;color:#722ed1;border:1px solid #d3adf7;border-radius:4px;padding:1px 8px;font-size:12px;display:inline-block;margin:0 2px;vertical-align:middle;font-weight:500;">$1</span>');
+  return html.replace(/\{\{([^}]+)\}\}/g, (_match, key) => {
+    const label = getVarLabel(key.trim());
+    return `<span style="background:#f9f0ff;color:#722ed1;border:1px solid #d3adf7;border-radius:4px;padding:1px 8px;font-size:12px;display:inline-block;margin:0 2px;vertical-align:middle;font-weight:500;">${label}</span>`;
+  });
 };
 
 const TemplateDetail: React.FC = () => {
@@ -140,7 +176,7 @@ const TemplateDetail: React.FC = () => {
   const ch = channelConfig[template.channel] || channelConfig.email;
   const recipients: string[] = Array.isArray(template.recipients) ? template.recipients : [];
   const usedVars = templateVariables.filter(v => {
-    const pattern = `{{${v}}}`;
+    const pattern = `{{${v.key}}}`;
     return (template.subjectTemplate || template.subject || '').includes(pattern) ||
            (template.bodyTemplate || template.body || '').includes(pattern);
   });
@@ -257,8 +293,8 @@ const TemplateDetail: React.FC = () => {
               <FieldBlock label="Variables disponibles">
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                   {usedVars.map(v => (
-                    <Tag key={v} style={{ background: '#fff', color: '#344054', border: '1px solid #D0D5DD', borderRadius: 4, fontSize: 12 }}>
-                      {v}
+                    <Tag key={v.key} style={{ background: '#f9f0ff', color: '#722ed1', border: '1px solid #d3adf7', borderRadius: 4, fontSize: 12, fontWeight: 500 }}>
+                      {v.label}
                     </Tag>
                   ))}
                 </div>
