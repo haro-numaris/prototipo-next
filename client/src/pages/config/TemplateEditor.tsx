@@ -68,17 +68,7 @@ const previewSampleData: Record<string, string> = {
   velocidad: '85 km/h', conductor: 'Carlos Martínez',
 };
 
-const defaultNewContent = `<p>¡Bienvenido a ${varSpan('companyName')}!</p>
-<p>Hola ${varSpan('firstName')},</p>
-<p>¡Nos complace tenerte a bordo! Tu cuenta ha sido creada exitosamente y estás listo para comenzar.</p>
-<p><strong>¿Qué sigue?</strong></p>
-<ul>
-<li>Explora tu panel de control</li>
-<li>Completa la configuración de tu perfil</li>
-<li>Revisa nuestra guía de inicio</li>
-</ul>
-<p>Si tienes alguna pregunta, no dudes en contactar a nuestro equipo de soporte.</p>
-<p>Saludos cordiales,<br/>El equipo de ${varSpan('companyName')}</p>`;
+const defaultNewContent = `<p>¡Bienvenido a ${varSpan('companyName')}!</p><p>Hola ${varSpan('firstName')},</p><p>¡Nos complace tenerte a bordo! Tu cuenta ha sido creada exitosamente y estás listo para comenzar.</p><p><strong>¿Qué sigue?</strong></p><p>Explora tu panel de control<br/>Completa la configuración de tu perfil<br/>Revisa nuestra guía de inicio<br/>Si tienes alguna pregunta, no dudes en contactar a nuestro equipo de soporte.</p><p>Saludos cordiales,<br/>El equipo de ${varSpan('companyName')}</p>`;
 
 interface PredefinedTemplate {
   name: string;
