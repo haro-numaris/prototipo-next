@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Typography, Tag, Button, Space, Tabs, Badge, Tooltip, Spin } from 'antd';
-import { CheckOutlined, DeleteOutlined, ReloadOutlined, BellOutlined, WarningOutlined } from '@ant-design/icons';
+import { CheckOutlined, ReloadOutlined, WarningOutlined } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
 import { useAuth } from '../../lib/authContext';
@@ -26,7 +26,7 @@ const NotificationsList: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { currentUser } = useAuth();
-  const { notifications, allNotifications, isLoading, fetchNotifications, fetchAllNotifications, markRead, markUnread, markArchived, markAllRead } = useNotificationsStore();
+  const { notifications, allNotifications, isLoading, fetchNotifications, fetchAllNotifications, markAllRead } = useNotificationsStore();
   const [activeTab, setActiveTab] = useState('todas');
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
@@ -153,61 +153,6 @@ const NotificationsList: React.FC = () => {
         </span>
       ),
     },
-    ...(!isAllView ? [{
-      key: 'acciones',
-      title: 'Acciones',
-      dataIndex: 'id',
-      width: 180,
-      render: (_: any, record: any) => (
-        <Space size={4}>
-          {record.readAt === null ? (
-            <Tooltip title="Marcar como leído">
-              <Button
-                data-testid={`button-read-${record.id}`}
-                type="text"
-                size="small"
-                icon={<CheckOutlined />}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (notifUserId) markRead(record.notificationId, notifUserId);
-                }}
-              >
-                Leer
-              </Button>
-            </Tooltip>
-          ) : (
-            <Tooltip title="Marcar como no leído">
-              <Button
-                data-testid={`button-unread-${record.id}`}
-                type="text"
-                size="small"
-                icon={<BellOutlined />}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (notifUserId) markUnread(record.notificationId, notifUserId);
-                }}
-              >
-                No leído
-              </Button>
-            </Tooltip>
-          )}
-          <Tooltip title="Archivar">
-            <Button
-              data-testid={`button-archive-${record.id}`}
-              type="text"
-              size="small"
-              icon={<DeleteOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                if (notifUserId) markArchived(record.notificationId, notifUserId);
-              }}
-            >
-              Archivar
-            </Button>
-          </Tooltip>
-        </Space>
-      ),
-    }] : []),
   ];
 
   const tabItems = [
