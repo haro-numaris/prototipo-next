@@ -727,13 +727,10 @@ const TemplateEditor: React.FC = () => {
       if (sel && sel.rangeCount > 0) {
         const range = sel.getRangeAt(0);
         const rect = range.getBoundingClientRect();
-        const editorRect = editorRef.current?.getBoundingClientRect();
-        if (editorRect) {
-          setVarDropdownPos({ top: rect.bottom - editorRect.top + 4, left: rect.left - editorRect.left });
-          setShowVarDropdown(true);
-          setHashFilter('');
-          setDropdownIndex(0);
-        }
+        setVarDropdownPos({ top: rect.bottom + 4, left: rect.left });
+        setShowVarDropdown(true);
+        setHashFilter('');
+        setDropdownIndex(0);
       }
       e.preventDefault();
     }
@@ -1034,9 +1031,9 @@ const TemplateEditor: React.FC = () => {
               );
               return (
                 <div style={{
-                  position: 'absolute', top: varDropdownPos.top + 24, left: varDropdownPos.left + 24,
+                  position: 'fixed', top: varDropdownPos.top, left: varDropdownPos.left,
                   background: '#fff', border: '1px solid #E4E7EC', borderRadius: 8,
-                  boxShadow: '0 4px 16px rgba(0,0,0,0.12)', width: 260, maxHeight: 260, overflow: 'auto', zIndex: 10,
+                  boxShadow: '0 4px 16px rgba(0,0,0,0.12)', width: 260, maxHeight: 260, overflow: 'auto', zIndex: 1000,
                 }} data-testid="dropdown-variables">
                   {hashFilter && (
                     <div style={{ padding: '6px 12px', borderBottom: '1px solid #f0f0f0', fontSize: 12, color: '#8c8c8c' }}>
