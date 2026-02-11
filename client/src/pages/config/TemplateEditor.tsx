@@ -37,6 +37,19 @@ const templateVariables = [
   { key: 'conductor', label: 'Conductor' },
 ];
 
+const varSpan = (key: string) => {
+  const v = templateVariables.find(tv => tv.key === key);
+  const label = v ? v.label : key;
+  return `<span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false" data-var="${key}" title="{{${key}}}">${label}</span>`;
+};
+
+const convertOldVarSpans = (html: string) => {
+  return html.replace(/<span[^>]*contenteditable="false"[^>]*>\{\{(\w[\w.]*)\}\}<\/span>/g, (match, key) => {
+    if (match.includes('data-var=')) return match;
+    return varSpan(key);
+  });
+};
+
 const draggableComponents = [
   { key: 'header', label: 'Encabezado', icon: <Heading size={16} />, html: '<h2 style="margin:0 0 8px;font-size:20px;color:#1D2939;">Encabezado Principal</h2>' },
   { key: 'text', label: 'Bloque de Texto', icon: <Type size={16} />, html: '<p style="margin:8px 0;color:#344054;">Escribe aquí tu contenido de texto. Puedes incluir variables como {{companyName}} para personalizar el mensaje.</p>' },
@@ -55,8 +68,8 @@ const previewSampleData: Record<string, string> = {
   velocidad: '85 km/h', conductor: 'Carlos Martínez',
 };
 
-const defaultNewContent = `<p>¡Bienvenido a <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{companyName}}</span>!</p>
-<p>Hola <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{firstName}}</span>,</p>
+const defaultNewContent = `<p>¡Bienvenido a ${varSpan('companyName')}!</p>
+<p>Hola ${varSpan('firstName')},</p>
 <p>¡Nos complace tenerte a bordo! Tu cuenta ha sido creada exitosamente y estás listo para comenzar.</p>
 <p><strong>¿Qué sigue?</strong></p>
 <ul>
@@ -65,7 +78,7 @@ const defaultNewContent = `<p>¡Bienvenido a <span style="background:#f3e8ff;col
 <li>Revisa nuestra guía de inicio</li>
 </ul>
 <p>Si tienes alguna pregunta, no dudes en contactar a nuestro equipo de soporte.</p>
-<p>Saludos cordiales,<br/>El equipo de <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{companyName}}</span></p>`;
+<p>Saludos cordiales,<br/>El equipo de ${varSpan('companyName')}</p>`;
 
 interface PredefinedTemplate {
   name: string;
@@ -83,19 +96,19 @@ const predefinedTemplates: { category: string; icon: React.ReactNode; templates:
         name: 'Exceso de velocidad',
         subject: '[ALERTA] Exceso de velocidad - {{unidad}}',
         description: 'Alerta con datos de unidad, velocidad, ubicación',
-        body: '<p>Estimado supervisor,</p><p>Se ha detectado un exceso de velocidad en el vehículo <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{unidad}}</span>.</p><p>Detalles del evento:</p><ul><li>Vehículo: <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{unidad}}</span></li><li>Velocidad registrada: <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{velocidad}}</span></li><li>Ubicación: <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{ubicacion}}</span></li><li>Fecha y hora: <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{fecha}}</span> <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{hora}}</span></li><li>Conductor: <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{conductor}}</span></li></ul><p>Por favor, tome las medidas necesarias.</p><p>Saludos cordiales,<br/>Sistema de Monitoreo <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{companyName}}</span></p>',
+        body: `<p>Estimado supervisor,</p><p>Se ha detectado un exceso de velocidad en el vehículo ${varSpan('unidad')}.</p><p>Detalles del evento:</p><ul><li>Vehículo: ${varSpan('unidad')}</li><li>Velocidad registrada: ${varSpan('velocidad')}</li><li>Ubicación: ${varSpan('ubicacion')}</li><li>Fecha y hora: ${varSpan('fecha')} ${varSpan('hora')}</li><li>Conductor: ${varSpan('conductor')}</li></ul><p>Por favor, tome las medidas necesarias.</p><p>Saludos cordiales,<br/>Sistema de Monitoreo ${varSpan('companyName')}</p>`,
       },
       {
         name: 'Entrada/Salida de zona',
         subject: '[GEOCERCA] {{evento}} - {{unidad}}',
         description: 'Notificación de geocerca con ubicación y hora',
-        body: '<p>Se ha detectado un evento de geocerca:</p><ul><li>Unidad: <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{unidad}}</span></li><li>Evento: <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{evento}}</span></li><li>Ubicación: <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{ubicacion}}</span></li><li>Hora: <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{hora}}</span></li></ul>',
+        body: `<p>Se ha detectado un evento de geocerca:</p><ul><li>Unidad: ${varSpan('unidad')}</li><li>Evento: ${varSpan('evento')}</li><li>Ubicación: ${varSpan('ubicacion')}</li><li>Hora: ${varSpan('hora')}</li></ul>`,
       },
       {
         name: 'Desconexión de unidad',
         subject: '[ALERTA] Pérdida de señal - {{unidad}}',
         description: 'Alerta de pérdida de señal GPS',
-        body: '<p>Se ha perdido la señal GPS de la unidad <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{unidad}}</span>.</p><p>Última ubicación conocida: <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{ubicacion}}</span></p><p>Hora de desconexión: <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{hora}}</span></p>',
+        body: `<p>Se ha perdido la señal GPS de la unidad ${varSpan('unidad')}.</p><p>Última ubicación conocida: ${varSpan('ubicacion')}</p><p>Hora de desconexión: ${varSpan('hora')}</p>`,
       },
     ],
   },
@@ -107,13 +120,13 @@ const predefinedTemplates: { category: string; icon: React.ReactNode; templates:
         name: 'Próximo servicio',
         subject: '[MANTENIMIENTO] Servicio programado - {{unidad}}',
         description: 'Recordatorio de mantenimiento programado',
-        body: '<p>Recordatorio: La unidad <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{unidad}}</span> tiene un servicio de mantenimiento programado.</p><p>Por favor, coordine con el taller para su atención.</p>',
+        body: `<p>Recordatorio: La unidad ${varSpan('unidad')} tiene un servicio de mantenimiento programado.</p><p>Por favor, coordine con el taller para su atención.</p>`,
       },
       {
         name: 'Alerta de kilometraje',
         subject: '[MANTENIMIENTO] Kilometraje alcanzado - {{unidad}}',
         description: 'Aviso de umbral de kilometraje alcanzado',
-        body: '<p>La unidad <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{unidad}}</span> ha alcanzado el umbral de kilometraje configurado.</p>',
+        body: `<p>La unidad ${varSpan('unidad')} ha alcanzado el umbral de kilometraje configurado.</p>`,
       },
     ],
   },
@@ -125,13 +138,13 @@ const predefinedTemplates: { category: string; icon: React.ReactNode; templates:
         name: 'Resumen diario',
         subject: 'Resumen diario de flota - {{fecha}}',
         description: 'Reporte con métricas del día',
-        body: '<h2>Resumen Diario de Flota</h2><p>Fecha: <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{fecha}}</span></p><p>A continuación se presentan las métricas del día para su revisión.</p>',
+        body: `<h2>Resumen Diario de Flota</h2><p>Fecha: ${varSpan('fecha')}</p><p>A continuación se presentan las métricas del día para su revisión.</p>`,
       },
       {
         name: 'Reporte semanal',
         subject: 'Reporte semanal de flota',
         description: 'Análisis con gráficas de la semana',
-        body: '<h2>Reporte Semanal</h2><p>Estimado <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{firstName}}</span>,</p><p>Adjuntamos el reporte semanal de operaciones de flota.</p>',
+        body: `<h2>Reporte Semanal</h2><p>Estimado ${varSpan('firstName')},</p><p>Adjuntamos el reporte semanal de operaciones de flota.</p>`,
       },
     ],
   },
@@ -143,13 +156,13 @@ const predefinedTemplates: { category: string; icon: React.ReactNode; templates:
         name: 'Actualización de políticas',
         subject: 'Actualización de políticas - {{companyName}}',
         description: 'Comunicado de cambios internos',
-        body: '<p>Estimado equipo,</p><p>Les comunicamos las siguientes actualizaciones en nuestras políticas internas. Por favor, revisen los cambios y completen la capacitación correspondiente.</p><p>Saludos,<br/><span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{companyName}}</span></p>',
+        body: `<p>Estimado equipo,</p><p>Les comunicamos las siguientes actualizaciones en nuestras políticas internas. Por favor, revisen los cambios y completen la capacitación correspondiente.</p><p>Saludos,<br/>${varSpan('companyName')}</p>`,
       },
       {
         name: 'Reconocimientos',
         subject: 'Reconocimiento por buen desempeño',
         description: 'Reconocimiento por buen desempeño con métricas',
-        body: '<p>Estimado <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{firstName}}</span>,</p><p>Nos complace reconocer tu excelente desempeño. ¡Felicitaciones!</p>',
+        body: `<p>Estimado ${varSpan('firstName')},</p><p>Nos complace reconocer tu excelente desempeño. ¡Felicitaciones!</p>`,
       },
     ],
   },
@@ -161,7 +174,7 @@ const predefinedTemplates: { category: string; icon: React.ReactNode; templates:
         name: 'Confirmación de entrega',
         subject: 'Confirmación de entrega - {{unidad}}',
         description: 'Email al cliente con detalles de entrega',
-        body: '<p>Estimado cliente,</p><p>Confirmamos que su envío ha sido entregado exitosamente.</p><p>Detalles:</p><ul><li>Unidad: <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{unidad}}</span></li><li>Ubicación: <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{ubicacion}}</span></li><li>Fecha: <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{fecha}}</span></li></ul>',
+        body: `<p>Estimado cliente,</p><p>Confirmamos que su envío ha sido entregado exitosamente.</p><p>Detalles:</p><ul><li>Unidad: ${varSpan('unidad')}</li><li>Ubicación: ${varSpan('ubicacion')}</li><li>Fecha: ${varSpan('fecha')}</li></ul>`,
       },
       {
         name: 'Incidente en ruta',
@@ -179,7 +192,7 @@ const predefinedTemplates: { category: string; icon: React.ReactNode; templates:
         name: 'Newsletter de flota',
         subject: 'Boletín semanal - {{companyName}}',
         description: 'Boletín semanal con métricas y logros',
-        body: '<h2>Boletín Semanal</h2><p>Estimado <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{firstName}}</span>,</p><p>Aquí están las novedades de esta semana en <span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{companyName}}</span>.</p>',
+        body: `<h2>Boletín Semanal</h2><p>Estimado ${varSpan('firstName')},</p><p>Aquí están las novedades de esta semana en ${varSpan('companyName')}.</p>`,
       },
       {
         name: 'Boletín de seguridad vial',
@@ -298,7 +311,7 @@ const TemplateEditor: React.FC = () => {
         const fe = t.fromEmail ? [t.fromEmail] : ['noreply@numaris.com'];
         setFromEmails(fe);
         setRecipients(Array.isArray((t as any).recipients) ? (t as any).recipients : []);
-        const body = t.bodyTemplate || t.body || '';
+        const body = convertOldVarSpans(t.bodyTemplate || t.body || '');
         setBodyContent(body);
         if (editorRef.current) editorRef.current.innerHTML = body;
         setHistory([body]);
@@ -331,8 +344,11 @@ const TemplateEditor: React.FC = () => {
   const syncBody = () => {
     if (editorRef.current) {
       const html = editorRef.current.innerHTML;
-      setBodyContent(html);
-      pushHistory(html);
+      const serialized = html.replace(/<span[^>]*data-var="([^"]+)"[^>]*>[^<]*<\/span>/g, (_, key) => {
+        return `<span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false" data-var="${key}" title="{{${key}}}">${templateVariables.find(v => v.key === key)?.label || key}</span>`;
+      });
+      setBodyContent(serialized);
+      pushHistory(serialized);
     }
   };
 
@@ -357,12 +373,13 @@ const TemplateEditor: React.FC = () => {
   };
 
   const insertVariable = (varKey: string) => {
-    const tag = `{{${varKey}}}`;
+    const v = templateVariables.find(tv => tv.key === varKey);
+    const label = v ? v.label : varKey;
     if (editorRef.current) {
       editorRef.current.focus();
-      document.execCommand('insertHTML', false, `<span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">${tag}</span>&nbsp;`);
+      document.execCommand('insertHTML', false, `${varSpan(varKey)}&nbsp;`);
       syncBody();
-      message.success({ content: `Variable agregada: ${varKey}`, duration: 1.5 });
+      message.success({ content: `Variable agregada: ${label}`, duration: 1.5 });
     }
     setShowVarDropdown(false);
   };
@@ -498,6 +515,10 @@ const TemplateEditor: React.FC = () => {
   const renderPreviewHtml = (html: string) => {
     if (!html) return '';
     let result = html;
+    result = result.replace(/<span[^>]*data-var="([^"]+)"[^>]*>[^<]*<\/span>/g, (_, key) => {
+      const value = previewSampleData[key] || `{{${key}}}`;
+      return `<span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;">${value}</span>`;
+    });
     for (const [key, value] of Object.entries(previewSampleData)) {
       result = result.replace(new RegExp(`\\{\\{${key.replace('.', '\\.')}\\}\\}`, 'g'), `<span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;">${value}</span>`);
     }
@@ -709,8 +730,8 @@ const TemplateEditor: React.FC = () => {
                         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                         background: i === dropdownIndex ? '#f3e8ff' : 'transparent',
                       }} className="sidebar-item-hover" data-testid={`var-option-${v.key}`}>
-                        <span style={{ color: '#7c3aed', fontWeight: 500 }}>{`{{${v.key}}}`}</span>
-                        <span style={{ color: '#8c8c8c', fontSize: 11 }}>{v.label}</span>
+                        <span style={{ color: '#7c3aed', fontWeight: 500 }}>{v.label}</span>
+                        <span style={{ color: '#8c8c8c', fontSize: 11 }}>{`{{${v.key}}}`}</span>
                       </div>
                     ))
                   )}
@@ -763,7 +784,7 @@ const TemplateEditor: React.FC = () => {
                 <Tooltip key={v.key} title={`{{${v.key}}}`}>
                   <Tag
                     draggable
-                    onDragStart={(e) => handleDragStart(e, `<span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{${v.key}}}</span>&nbsp;`)}
+                    onDragStart={(e) => handleDragStart(e, `${varSpan(v.key)}&nbsp;`)}
                     onClick={() => insertVariable(v.key)}
                     style={{
                       background: '#f3e8ff', color: '#7c3aed', border: '1px solid #d3adf7',
