@@ -6,6 +6,7 @@ import {
   ArrowRightOutlined, InfoCircleOutlined,
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
+import { ModulePageHeader } from '../../components/common/ModuleComponents';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -27,12 +28,7 @@ const NotificationsSettingsOverview: React.FC = () => {
 
   return (
     <div style={{ padding: 24, overflow: 'auto', height: '100%' }}>
-      <div style={{ marginBottom: 24 }}>
-        <Title level={4} style={{ margin: 0 }} data-testid="text-page-title">Notificaciones</Title>
-        <Text type="secondary" data-testid="text-page-subtitle">
-          Resumen de la configuración de notificaciones del sistema V1
-        </Text>
-      </div>
+      <ModulePageHeader title="Preferencias" />
 
       <Card style={sectionCard} data-testid="card-channels">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
