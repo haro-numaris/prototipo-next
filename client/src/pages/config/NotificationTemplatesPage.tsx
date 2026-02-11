@@ -87,20 +87,6 @@ const NotificationTemplatesPage: React.FC = () => {
       ),
     },
     {
-      key: 'category',
-      title: 'Categoría',
-      dataIndex: 'category',
-      width: 140,
-      render: (_: any, record: any) => {
-        const cat = (record as any).category;
-        return cat ? (
-          <Tag style={{ borderRadius: 4 }}>{categoryLabels[cat] || cat}</Tag>
-        ) : (
-          <span style={{ color: '#8c8c8c' }}>-</span>
-        );
-      },
-    },
-    {
       key: 'subjectTemplate',
       title: 'Asunto',
       dataIndex: 'subjectTemplate',
