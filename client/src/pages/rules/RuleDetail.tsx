@@ -86,6 +86,29 @@ interface EventItem {
   severity: 'Alta' | 'Media' | 'Baja' | 'Informativo';
 }
 
+const TEMPLATE_PREVIEWS: Record<string, { subject: string; body: string }> = {
+  'Exceso de velocidad': {
+    subject: '[ALERTA] Exceso de velocidad - {{unidad}}',
+    body: '<p>Estimado supervisor,</p><p>Se ha detectado un exceso de velocidad en el vehículo <strong>{{unidad}}</strong>.</p><p>Detalles del evento:</p><ul><li>Vehículo: <strong>{{unidad}}</strong></li><li>Velocidad registrada: <strong>{{velocidad}}</strong></li><li>Ubicación: <strong>{{ubicacion}}</strong></li><li>Fecha y hora: <strong>{{fecha}}</strong> <strong>{{hora}}</strong></li><li>Conductor: <strong>{{conductor}}</strong></li></ul><p>Por favor, tome las medidas necesarias.</p><p>Saludos cordiales,<br/>Sistema de Monitoreo <strong>{{companyName}}</strong></p>',
+  },
+  'Entrada/Salida de zona': {
+    subject: '[GEOCERCA] {{evento}} - {{unidad}}',
+    body: '<p>Se ha detectado un evento de geocerca:</p><ul><li>Unidad: <strong>{{unidad}}</strong></li><li>Evento: <strong>{{evento}}</strong></li><li>Ubicación: <strong>{{ubicacion}}</strong></li><li>Hora: <strong>{{hora}}</strong></li></ul>',
+  },
+  'Desconexión de unidad': {
+    subject: '[ALERTA] Pérdida de señal - {{unidad}}',
+    body: '<p>Se ha perdido la señal GPS de la unidad <strong>{{unidad}}</strong>.</p><p>Última ubicación conocida: <strong>{{ubicacion}}</strong></p><p>Hora de desconexión: <strong>{{hora}}</strong></p>',
+  },
+  'Alerta de kilometraje': {
+    subject: '[MANTENIMIENTO] Kilometraje alcanzado - {{unidad}}',
+    body: '<p>La unidad <strong>{{unidad}}</strong> ha alcanzado el umbral de kilometraje configurado.</p><p>Se recomienda programar una revisión o mantenimiento preventivo a la brevedad.</p>',
+  },
+  'Resumen diario': {
+    subject: 'Resumen diario de flota - {{fecha}}',
+    body: '<h3>Resumen Diario de Flota</h3><p>Fecha: <strong>{{fecha}}</strong></p><p>A continuación se presentan las métricas del día para su revisión.</p>',
+  },
+};
+
 const getSeverityColor = (severity: string) => {
   switch (severity) {
     case 'Alta': return '#ff4d4f';
@@ -144,6 +167,8 @@ const RuleDetail: React.FC = () => {
   const [noteText, setNoteText] = useState('');
   const [noteSortOrder, setNoteSortOrder] = useState('recent');
   const [eventPage, setEventPage] = useState(1);
+  const [templateModalOpen, setTemplateModalOpen] = useState(false);
+  const [templateModalName, setTemplateModalName] = useState('');
 
   useEffect(() => {
     const fetchRule = async () => {
@@ -434,7 +459,13 @@ const RuleDetail: React.FC = () => {
                 {actions.channels.email.template && (
                   <div>
                     <Text style={{ color: '#8c8c8c' }}>Plantilla: </Text>
-                    <Text data-testid="text-email-template">{actions.channels.email.template}</Text>
+                    <Text
+                      style={{ color: '#1867FF', cursor: 'pointer', fontWeight: 500 }}
+                      onClick={() => { setTemplateModalName(actions.channels.email.template!); setTemplateModalOpen(true); }}
+                      data-testid="text-email-template"
+                    >
+                      {actions.channels.email.template}
+                    </Text>
                   </div>
                 )}
               </div>
@@ -686,6 +717,48 @@ const RuleDetail: React.FC = () => {
           </div>
         </div>
       </div>
+      {(() => {
+        const tplData = TEMPLATE_PREVIEWS[templateModalName];
+        return (
+          <Modal
+            open={templateModalOpen}
+            onCancel={() => setTemplateModalOpen(false)}
+            footer={[
+              <Button key="close" onClick={() => setTemplateModalOpen(false)} data-testid="button-close-template-modal">Cerrar</Button>
+            ]}
+            title={null}
+            width={600}
+            data-testid="modal-template-preview"
+          >
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+                <MailOutlined style={{ fontSize: 20, color: '#1867FF' }} />
+                <Text strong style={{ fontSize: 16, color: '#1D2939' }}>{templateModalName}</Text>
+              </div>
+              {tplData ? (
+                <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, overflow: 'hidden' }}>
+                  <div style={{ background: '#F9FAFB', padding: '12px 20px', borderBottom: '1px solid #E4E7EC' }}>
+                    <Text style={{ color: '#8c8c8c', fontSize: 12 }}>Asunto</Text>
+                    <div style={{ fontSize: 14, fontWeight: 500, color: '#1D2939', marginTop: 2 }}>{tplData.subject}</div>
+                  </div>
+                  <div style={{ padding: 20 }}>
+                    <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block', marginBottom: 8 }}>Contenido</Text>
+                    <div
+                      style={{ fontSize: 14, color: '#344054', lineHeight: 1.7 }}
+                      dangerouslySetInnerHTML={{ __html: tplData.body }}
+                      data-testid="preview-template-body"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div style={{ padding: 24, textAlign: 'center', color: '#8c8c8c' }}>
+                  <Text>Vista previa no disponible para esta plantilla.</Text>
+                </div>
+              )}
+            </div>
+          </Modal>
+        );
+      })()}
     </div>
   );
 };
