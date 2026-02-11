@@ -691,7 +691,7 @@ const TemplateEditor: React.FC = () => {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <span style={{ fontWeight: 600, fontSize: 14, color: '#1D2939' }}>{fromName || 'Remitente'}</span>
-                    <span style={{ fontSize: 13, color: '#667085', marginLeft: 'auto' }}>15 de enero de 2025</span>
+                    <span style={{ fontSize: 13, color: '#667085', marginLeft: 'auto' }}>Fecha de envío</span>
                   </div>
                   {subject ? (
                     <div style={{ fontSize: 14, fontWeight: 500, color: '#1D2939', marginTop: 2 }}>{subject}</div>
