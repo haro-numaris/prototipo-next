@@ -156,7 +156,7 @@ const NotificationsSettingsOverview: React.FC = () => {
               <Text style={labelStyle}>Web (In-app)</Text>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: 12, color: '#8c8c8c' }}>Desactivado</span>
+              <span style={{ fontSize: 12, color: '#8c8c8c' }}>Siempre activo</span>
               <Switch checked disabled data-testid="switch-web" />
             </div>
           </div>
