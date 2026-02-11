@@ -328,6 +328,33 @@ const RecipientsSelector: React.FC<{
   );
 };
 
+const subjectVarSpan = (key: string) => {
+  const label = templateVariables.find(v => v.key === key)?.label || key;
+  return `<span style="background:#f3e8ff;color:#7c3aed;padding:1px 6px;border-radius:4px;font-weight:500;font-size:13px;white-space:nowrap;" contenteditable="false" data-var="${key}" title="{{${key}}}">${label}</span>`;
+};
+
+const subjectValueToHtml = (val: string) => {
+  return val.replace(/\{\{(\w+)\}\}/g, (_, key) => subjectVarSpan(key));
+};
+
+const subjectHtmlToValue = (el: HTMLElement) => {
+  let result = '';
+  el.childNodes.forEach(node => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      result += node.textContent || '';
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      const span = node as HTMLElement;
+      const varKey = span.getAttribute('data-var');
+      if (varKey) {
+        result += `{{${varKey}}}`;
+      } else {
+        result += span.textContent || '';
+      }
+    }
+  });
+  return result;
+};
+
 const SubjectInputWithVars: React.FC<{
   value: string;
   onChange: (v: string) => void;
@@ -336,15 +363,40 @@ const SubjectInputWithVars: React.FC<{
   const [showVars, setShowVars] = useState(false);
   const [highlightIdx, setHighlightIdx] = useState(-1);
   const [varSearch, setVarSearch] = useState('');
-  const inputRef = useRef<HTMLInputElement>(null);
+  const editRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const cursorPosRef = useRef(0);
+  const lastValueRef = useRef(value);
+  const [isEmpty, setIsEmpty] = useState(!value);
 
   const filtered = useMemo(() => {
     if (!varSearch) return templateVariables;
     const q = varSearch.toLowerCase();
     return templateVariables.filter(v => v.label.toLowerCase().includes(q) || v.key.toLowerCase().includes(q));
   }, [varSearch]);
+
+  useEffect(() => {
+    if (editRef.current && value !== lastValueRef.current) {
+      const sel = window.getSelection();
+      const hadFocus = document.activeElement === editRef.current;
+      editRef.current.innerHTML = subjectValueToHtml(value);
+      lastValueRef.current = value;
+      setIsEmpty(!value);
+      if (hadFocus && sel) {
+        const range = document.createRange();
+        range.selectNodeContents(editRef.current);
+        range.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    }
+  }, [value]);
+
+  useEffect(() => {
+    if (editRef.current && !editRef.current.innerHTML) {
+      editRef.current.innerHTML = subjectValueToHtml(value);
+      lastValueRef.current = value;
+    }
+  }, []);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -354,35 +406,63 @@ const SubjectInputWithVars: React.FC<{
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
+  const getTextBeforeCursor = (): string => {
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount || !editRef.current) return '';
+    const range = sel.getRangeAt(0).cloneRange();
+    range.setStart(editRef.current, 0);
+    const fragment = range.cloneContents();
+    const div = document.createElement('div');
+    div.appendChild(fragment);
+    return div.textContent || '';
+  };
+
+  const removeHashAndSearch = () => {
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount || !editRef.current) return;
+    const range = sel.getRangeAt(0);
+    const textNode = range.startContainer;
+    if (textNode.nodeType === Node.TEXT_NODE) {
+      const text = textNode.textContent || '';
+      const cursorPos = range.startOffset;
+      const beforeCursor = text.substring(0, cursorPos);
+      const hashIdx = beforeCursor.lastIndexOf('#');
+      if (hashIdx >= 0) {
+        textNode.textContent = text.substring(0, hashIdx) + text.substring(cursorPos);
+        const newRange = document.createRange();
+        newRange.setStart(textNode, hashIdx);
+        newRange.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(newRange);
+      }
+    }
+  };
+
   const insertVar = (v: typeof templateVariables[0]) => {
-    const before = value.substring(0, cursorPosRef.current);
-    const after = value.substring(cursorPosRef.current);
-    const hashIdx = before.lastIndexOf('#');
-    const newBefore = before.substring(0, hashIdx) + `{{${v.key}}}`;
-    onChange(newBefore + after);
+    if (!editRef.current) return;
+    editRef.current.focus();
+    removeHashAndSearch();
+    document.execCommand('insertHTML', false, `${subjectVarSpan(v.key)}\u00A0`);
+    const newVal = subjectHtmlToValue(editRef.current);
+    lastValueRef.current = newVal;
+    onChange(newVal);
     setShowVars(false);
     setVarSearch('');
     setHighlightIdx(-1);
-    setTimeout(() => {
-      if (inputRef.current) {
-        const pos = newBefore.length;
-        inputRef.current.focus();
-        inputRef.current.setSelectionRange(pos, pos);
-      }
-    }, 0);
+    setIsEmpty(false);
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    const pos = e.target.selectionStart || 0;
-    cursorPosRef.current = pos;
-    onChange(val);
+  const handleInput = () => {
+    if (!editRef.current) return;
+    const newVal = subjectHtmlToValue(editRef.current);
+    lastValueRef.current = newVal;
+    onChange(newVal);
+    setIsEmpty(!editRef.current.textContent?.trim());
 
-    const textBefore = val.substring(0, pos);
+    const textBefore = getTextBeforeCursor();
     const hashIdx = textBefore.lastIndexOf('#');
     if (hashIdx >= 0 && !textBefore.substring(hashIdx).includes(' ')) {
-      const searchTerm = textBefore.substring(hashIdx + 1);
-      setVarSearch(searchTerm);
+      setVarSearch(textBefore.substring(hashIdx + 1));
       setShowVars(true);
       setHighlightIdx(-1);
     } else {
@@ -391,7 +471,8 @@ const SubjectInputWithVars: React.FC<{
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter') { e.preventDefault(); return; }
     if (!showVars) return;
     if (e.key === 'ArrowDown') { e.preventDefault(); setHighlightIdx(prev => Math.min(prev + 1, filtered.length - 1)); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setHighlightIdx(prev => Math.max(prev - 1, 0)); }
@@ -400,19 +481,39 @@ const SubjectInputWithVars: React.FC<{
     } else if (e.key === 'Escape') { setShowVars(false); setVarSearch(''); }
   };
 
+  const plainLen = value.replace(/\{\{\w+\}\}/g, m => m).length;
+
   return (
     <div ref={wrapperRef} style={{ position: 'relative' }}>
-      <Input
-        ref={inputRef as any}
-        value={value}
-        onChange={handleChange}
-        onKeyDown={handleKeyDown}
-        onClick={e => { cursorPosRef.current = (e.target as HTMLInputElement).selectionStart || 0; }}
-        placeholder="Ingresa el asunto del email"
-        status={error ? 'error' : undefined}
-        suffix={<span style={{ color: '#8c8c8c', fontSize: 12, whiteSpace: 'nowrap' }}>{value.length}/60</span>}
-        data-testid="input-subject"
-      />
+      <div style={{
+        display: 'flex', alignItems: 'center',
+        border: `1px solid ${error ? '#ff4d4f' : '#d9d9d9'}`, borderRadius: 6,
+        padding: '4px 11px', minHeight: 32, background: '#fff',
+        transition: 'border-color 0.2s',
+      }}>
+        <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
+          {isEmpty && (
+            <div style={{ position: 'absolute', top: '50%', transform: 'translateY(-50%)', color: '#bfbfbf', fontSize: 14, pointerEvents: 'none' }}>
+              Ingresa el asunto del email
+            </div>
+          )}
+          <div
+            ref={editRef}
+            contentEditable
+            suppressContentEditableWarning
+            onInput={handleInput}
+            onKeyDown={handleKeyDown}
+            onFocus={() => setIsEmpty(!editRef.current?.textContent?.trim())}
+            onBlur={() => setIsEmpty(!editRef.current?.textContent?.trim())}
+            data-testid="input-subject"
+            style={{
+              outline: 'none', fontSize: 14, lineHeight: '24px', whiteSpace: 'nowrap',
+              overflowX: 'auto', overflowY: 'hidden', minHeight: 24,
+            }}
+          />
+        </div>
+        <span style={{ color: '#8c8c8c', fontSize: 12, whiteSpace: 'nowrap', marginLeft: 8, flexShrink: 0 }}>{plainLen}/60</span>
+      </div>
       {showVars && filtered.length > 0 && (
         <div style={{
           position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 50,
