@@ -78,10 +78,52 @@ const NotificationsList: React.FC = () => {
       ),
     }] : []),
     {
+      key: 'titulo',
+      title: 'Título',
+      dataIndex: 'notification',
+      render: (_: any, record: any) => (
+        <span
+          data-testid={`text-title-${record.id}`}
+          style={{
+            fontWeight: record.readAt === null ? 600 : 400,
+            color: '#1867FF',
+            display: 'block',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+          title={record.notification.title}
+        >
+          {record.notification.title}
+        </span>
+      ),
+    },
+    {
+      key: 'descripcion',
+      title: 'Descripción',
+      dataIndex: 'notification',
+      render: (_: any, record: any) => (
+        <span
+          data-testid={`text-desc-${record.id}`}
+          style={{
+            color: '#8c8c8c',
+            fontSize: 13,
+            display: 'block',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+          title={record.notification.body}
+        >
+          {record.notification.body}
+        </span>
+      ),
+    },
+    {
       key: 'severidad',
       title: 'Severidad',
       dataIndex: 'notification',
-      width: 120,
+      width: 140,
       render: (_: any, record: any) => {
         const sev = severityConfig[record.notification.severity?.toLowerCase()] || { label: record.notification.severity, color: '#8c8c8c', bg: '#fafafa', icon: false };
         return (
@@ -121,31 +163,10 @@ const NotificationsList: React.FC = () => {
       },
     },
     {
-      key: 'titulo',
-      title: 'Título',
-      dataIndex: 'notification',
-      render: (_: any, record: any) => (
-        <span
-          data-testid={`text-title-${record.id}`}
-          style={{
-            fontWeight: record.readAt === null ? 600 : 400,
-            color: '#1867FF',
-            display: 'block',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-          title={record.notification.title}
-        >
-          {record.notification.title}
-        </span>
-      ),
-    },
-    {
       key: 'fecha',
-      title: 'Fecha',
+      title: 'Fecha de creación',
       dataIndex: 'notification',
-      width: 120,
+      width: 200,
       sortable: true,
       render: (_: any, record: any) => {
         const d = new Date(record.notification.lastSeenAt);
