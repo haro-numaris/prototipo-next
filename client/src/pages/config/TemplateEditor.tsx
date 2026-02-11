@@ -599,7 +599,7 @@ const TemplateEditor: React.FC = () => {
 
             <Divider style={{ margin: '12px -20px 20px', width: 'calc(100% + 40px)' }} />
 
-            <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 16, color: '#1D2939' }}>Configuración del Remitente</Text>
+            <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 16, color: '#1D2939' }}>Información del Remitente</Text>
 
             <div style={{ marginBottom: 16 }}>
               <FieldLabel label="Nombre del Remitente" />
@@ -619,7 +619,7 @@ const TemplateEditor: React.FC = () => {
 
             <Divider style={{ margin: '12px -20px 20px', width: 'calc(100% + 40px)' }} />
 
-            <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 16, color: '#1D2939' }}>Configuración del Destinatario</Text>
+            <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 16, color: '#1D2939' }}>Información del Destinatario</Text>
 
             <div style={{ marginBottom: 16 }}>
               <FieldLabel label="Destinatarios" />
