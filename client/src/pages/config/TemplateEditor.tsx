@@ -928,9 +928,6 @@ const TemplateEditor: React.FC = () => {
                 error={errors.fromEmails}
                 testId="input-from-emails"
               />
-              <Text style={{ color: '#8c8c8c', fontSize: 11, display: 'block', marginTop: 6 }}>
-                Comienza a escribir y selecciona de la lista, o presiona Enter para agregar un correo nuevo (.com o .mx).
-              </Text>
             </div>
 
             <Divider style={{ margin: '12px -20px 20px', width: 'calc(100% + 40px)' }} />
@@ -946,10 +943,6 @@ const TemplateEditor: React.FC = () => {
                 error={errors.recipients}
                 testId="input-recipients"
               />
-              <Text style={{ color: '#8c8c8c', fontSize: 11, display: 'block', marginTop: 6 }}>
-                Comienza a escribir y selecciona de la lista, o presiona Enter para agregar un correo nuevo (.com o .mx).
-                <br />Opcional. Si no se indica, se usará la configuración del sistema.
-              </Text>
             </div>
           </div>
         </div>
