@@ -64,7 +64,7 @@ const NotificationsList: React.FC = () => {
       key: 'estado',
       title: '',
       dataIndex: 'readAt',
-      width: 40,
+      width: 20,
       render: (_: any, record: any) => (
         <div
           data-testid={`status-dot-${record.id}`}
