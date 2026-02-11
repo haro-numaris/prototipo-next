@@ -287,7 +287,6 @@ const RecipientsSelector: React.FC<{
           data-testid={testId || 'input-recipient'}
           style={{ flex: 1, minWidth: 120, border: 'none', outline: 'none', fontSize: 14, padding: '2px 0', background: 'transparent' }}
         />
-        <Button type="text" size="small" icon={<PlusOutlined />} onClick={() => addEmail()} style={{ marginLeft: 'auto', flexShrink: 0 }} />
       </div>
       {showSuggestions && suggestions.length > 0 && (
         <div style={{
