@@ -994,7 +994,7 @@ const TemplateEditor: React.FC = () => {
                     <span style={{ fontSize: 13, color: '#667085', marginLeft: 'auto' }}>Fecha de envío</span>
                   </div>
                   {subject ? (
-                    <div style={{ fontSize: 14, fontWeight: 500, color: '#1D2939', marginTop: 2 }}>{subject}</div>
+                    <div style={{ fontSize: 14, fontWeight: 500, color: '#1D2939', marginTop: 2 }} dangerouslySetInnerHTML={{ __html: subjectValueToHtml(subject) }} />
                   ) : (
                     <div style={{ fontSize: 14, fontWeight: 500, color: '#98A2B3', fontStyle: 'italic', marginTop: 2 }}>Sin asunto</div>
                   )}
