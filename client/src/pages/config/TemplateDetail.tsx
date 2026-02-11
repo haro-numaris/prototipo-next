@@ -19,7 +19,7 @@ const templateVariables = [
 ];
 
 const channelConfig: Record<string, { label: string; icon: React.ReactNode }> = {
-  email: { label: 'Correo electrónico', icon: <MailOutlined style={{ color: '#1867FF' }} /> },
+  email: { label: 'Email', icon: <MailOutlined style={{ color: '#1867FF' }} /> },
   push: { label: 'Notificación push', icon: <MobileOutlined style={{ color: '#52c41a' }} /> },
   in_app: { label: 'Notificación web', icon: <DesktopOutlined style={{ color: '#722ed1' }} /> },
 };
