@@ -53,7 +53,7 @@ const convertOldVarSpans = (html: string) => {
 
 const draggableComponents = [
   { key: 'header', label: 'Encabezado', icon: <Heading size={16} />, html: '<h2 style="margin:0 0 8px;font-size:20px;color:#1D2939;">Encabezado Principal</h2>' },
-  { key: 'text', label: 'Bloque de Texto', icon: <Type size={16} />, html: '<p style="margin:8px 0;color:#344054;">Escribe aquí tu contenido de texto. Puedes incluir variables como {{companyName}} para personalizar el mensaje.</p>' },
+  { key: 'text', label: 'Bloque de Texto', icon: <Type size={16} />, html: `<p style="margin:8px 0;color:#344054;">Hola ${varSpan('firstName')}, te informamos que la ${varSpan('unidad')} ha registrado un ${varSpan('evento')} el ${varSpan('fecha')} a las ${varSpan('hora')} en ${varSpan('ubicacion')}. La velocidad registrada fue de ${varSpan('velocidad')}.</p>` },
   { key: 'button', label: 'Botón (CTA)', icon: <MousePointerClick size={16} />, html: '<a href="#" style="display:inline-block;background:#1867FF;color:#fff;padding:10px 24px;border-radius:6px;text-decoration:none;font-weight:500;margin:8px 0;">Texto del Botón</a>' },
   { key: 'image', label: 'Imagen', icon: <Image size={16} />, html: '<div style="border:2px dashed #d9d9d9;border-radius:8px;padding:24px;text-align:center;margin:8px 0;color:#8c8c8c;">📷 Haz clic para cargar una imagen</div>' },
   { key: 'separator', label: 'Separador', icon: <Minus size={16} />, html: '<hr style="border:none;border-top:1px solid #e4e7ec;margin:16px 0;" />' },
