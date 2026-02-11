@@ -1,16 +1,101 @@
 Nombre de unidad*,Descripción de unidad,Fabricante del dispositivo*,Modelo del dispositivo*,Identificador del dispositivo*,Teléfono del dispositivo,Contraseña del dispositivo
-Unidad Válida 01,Registro correcto número 1,TELTONIKA,FMC125,352093082000001,+52 555 200 0001,passA01
-Unidad Válida 02,Registro correcto número 2,TELTONIKA,FMC130,352093082000002,+52 555 200 0002,passA02
-,Falta el nombre de unidad,TELTONIKA,FMC125,352093082000003,+52 555 200 0003,passA03
-Unidad Válida 04,Registro correcto número 4,TELTONIKA,FMC125,352093082000004,+52 555 200 0004,passA04
-Unidad Error 05,Fabricante no soportado GARMIN,GARMIN,DriveTrack 71,352093082000005,+52 555 200 0005,passA05
-Unidad Válida 06,Registro correcto número 6,TELTONIKA,FMC130,352093082000006,+52 555 200 0006,passA06
-Unidad Error 07,IMEI inválido solo 5 dígitos,TELTONIKA,FMC125,12345,+52 555 200 0007,passA07
-Unidad Válida 08,Registro correcto número 8,TELTONIKA,FMC130,352093082000008,+52 555 200 0008,passA08
-Unidad Error 09,Fabricante vacío,,FMC125,352093082000009,+52 555 200 0009,passA09
-Unidad Válida 10,Registro correcto número 10,TELTONIKA,FMC125,352093082000010,+52 555 200 0010,passA10
-Unidad Error 11,Modelo no reconocido para TELTONIKA,TELTONIKA,XYZ999,352093082000011,+52 555 200 0011,passA11
-Unidad Error 12,IMEI duplicado con fila 13,TELTONIKA,FMC125,352093082000012,+52 555 200 0012,passA12
-Unidad Error 13,IMEI duplicado con fila 12,TELTONIKA,FMC130,352093082000012,+52 555 200 0013,passA13
-Unidad Válida 14,Registro correcto número 14,TELTONIKA,FMC125,352093082000014,+52 555 200 0014,passA14
-Unidad Válida 15,Registro correcto número 15,TELTONIKA,FMC130,352093082000015,+52 555 200 0015,passA15
+Camioneta Sur 01,Registro válido zona Sur,RUPTELA,GENERICO,352093080000101,+52 555 001 1007,pass001
+Van Centro 02,Registro válido zona Centro,SUNTECH,GENERICO,352093080000201,+52 555 002 1014,pass002
+Sedán Oriente 03,Registro válido zona Oriente,TELTONIKA,FMC130,352093080000301,+52 555 003 1021,pass003
+SUV Poniente 04,Registro válido zona Poniente,RUPTELA,GENERICO,352093080000401,+52 555 004 1028,pass004
+Pickup Metro 05,Registro válido zona Metro,SUNTECH,GENERICO,352093080000501,+52 555 005 1035,pass005
+Trailer Industrial 06,Registro válido zona Industrial,TELTONIKA,FMC125,352093080000601,+52 555 006 1042,pass006
+Unidad Comercial 07,Registro válido zona Comercial,RUPTELA,GENERICO,352093080000701,+52 555 007 1049,pass007
+Camión Norte 08,Registro válido zona Norte,SUNTECH,GENERICO,352093080000801,+52 555 008 1056,pass008
+Camioneta Sur 09,Registro válido zona Sur,TELTONIKA,FMC130,352093080000901,+52 555 009 1063,pass009
+Van Centro 10,Registro válido zona Centro,RUPTELA,GENERICO,352093080001001,+52 555 010 1070,pass010
+Sedán Oriente 11,Registro válido zona Oriente,SUNTECH,GENERICO,352093080001101,+52 555 011 1077,pass011
+SUV Poniente 12,Registro válido zona Poniente,TELTONIKA,FMC125,352093080001201,+52 555 012 1084,pass012
+Pickup Metro 13,Registro válido zona Metro,RUPTELA,GENERICO,352093080001301,+52 555 013 1091,pass013
+Trailer Industrial 14,Registro válido zona Industrial,SUNTECH,GENERICO,352093080001401,+52 555 014 1098,pass014
+Unidad Comercial 15,Registro válido zona Comercial,TELTONIKA,FMC130,352093080001501,+52 555 015 1105,pass015
+Camión Norte 16,Registro válido zona Norte,RUPTELA,GENERICO,352093080001601,+52 555 016 1112,pass016
+Camioneta Sur 17,Registro válido zona Sur,SUNTECH,GENERICO,352093080001701,+52 555 017 1119,pass017
+Van Centro 18,Registro válido zona Centro,TELTONIKA,FMC125,352093080001801,+52 555 018 1126,pass018
+Sedán Oriente 19,Registro válido zona Oriente,RUPTELA,GENERICO,352093080001901,+52 555 019 1133,pass019
+SUV Poniente 20,Registro válido zona Poniente,SUNTECH,GENERICO,352093080002001,+52 555 020 1140,pass020
+,Falta nombre de unidad,TELTONIKA,FMC125,352093080002101,+52 555 021 1147,pass021
+Unidad Error 22,Fabricante no soportado,QUECLINK,DriveTrack,352093080002201,+52 555 022 1154,pass022
+Unidad Error 23,IMEI muy corto,TELTONIKA,FMC125,10023,+52 555 023 1161,pass023
+Unidad Error 24,Fabricante vacío,,FMC125,352093080002401,+52 555 024 1168,pass024
+Unidad Error 25,Modelo no reconocido,TELTONIKA,ABC100,352093080002501,+52 555 025 1175,pass025
+Unidad Dup 26,IMEI duplicado,TELTONIKA,FMC130,352093080002501,+52 555 026 1182,pass026
+Unidad Error 27,Sin identificador,TELTONIKA,FMC125,,+52 555 027 1189,pass027
+,Falta nombre de unidad,TELTONIKA,FMC125,352093080002801,+52 555 028 1196,pass028
+Unidad Error 29,Fabricante no soportado,SIERRA,DriveTrack,352093080002901,+52 555 029 1203,pass029
+Unidad Error 30,IMEI muy corto,TELTONIKA,FMC125,10030,+52 555 030 1210,pass030
+Unidad Error 31,Fabricante vacío,,FMC125,352093080003101,+52 555 031 1217,pass031
+Unidad Error 32,Modelo no reconocido,TELTONIKA,XYZ999,352093080003201,+52 555 032 1224,pass032
+Unidad Dup 33,IMEI duplicado,TELTONIKA,FMC130,352093080003201,+52 555 033 1231,pass033
+Unidad Error 34,Sin identificador,TELTONIKA,FMC125,,+52 555 034 1238,pass034
+Sedán Oriente 35,Registro válido zona Oriente,SUNTECH,GENERICO,352093080003501,+52 555 035 1245,pass035
+Unidad Error 36,Fabricante no soportado,TOMTOM,DriveTrack,352093080003601,+52 555 036 1252,pass036
+Unidad Error 37,IMEI muy corto,TELTONIKA,FMC125,10037,+52 555 037 1259,pass037
+Unidad Error 38,Fabricante vacío,,FMC125,352093080003801,+52 555 038 1266,pass038
+Unidad Error 39,Modelo no reconocido,TELTONIKA,GT06N,352093080003901,+52 555 039 1273,pass039
+Camión Norte 40,Registro válido zona Norte,RUPTELA,GENERICO,352093080004001,+52 555 040 1280,pass040
+Unidad Error 41,Sin identificador,TELTONIKA,FMC125,,+52 555 041 1287,pass041
+,Falta nombre de unidad,TELTONIKA,FMC125,352093080004201,+52 555 042 1294,pass042
+Unidad Error 43,Fabricante no soportado,CALAMP,DriveTrack,352093080004301,+52 555 043 1301,pass043
+Unidad Error 44,IMEI muy corto,TELTONIKA,FMC125,10044,+52 555 044 1308,pass044
+Unidad Error 45,Fabricante vacío,,FMC125,352093080004501,+52 555 045 1315,pass045
+Unidad Error 46,Modelo no reconocido,TELTONIKA,PROTRACK,352093080004601,+52 555 046 1322,pass046
+Unidad Dup 47,IMEI duplicado,TELTONIKA,FMC130,352093080004601,+52 555 047 1329,pass047
+Unidad Error 48,Sin identificador,TELTONIKA,FMC125,,+52 555 048 1336,pass048
+,Falta nombre de unidad,TELTONIKA,FMC125,352093080004901,+52 555 049 1343,pass049
+Van Centro 50,Registro válido zona Centro,SUNTECH,GENERICO,352093080005001,+52 555 050 1350,pass050
+Unidad Error 51,IMEI muy corto,TELTONIKA,FMC125,10051,+52 555 051 1357,pass051
+Unidad Error 52,Fabricante vacío,,FMC125,352093080005201,+52 555 052 1364,pass052
+Unidad Error 53,Modelo no reconocido,TELTONIKA,ABC100,352093080005301,+52 555 053 1371,pass053
+Unidad Dup 54,IMEI duplicado,TELTONIKA,FMC130,352093080005301,+52 555 054 1378,pass054
+Unidad Error 55,Sin identificador,TELTONIKA,FMC125,,+52 555 055 1385,pass055
+,Falta nombre de unidad,TELTONIKA,FMC125,352093080005601,+52 555 056 1392,pass056
+Unidad Error 57,Fabricante no soportado,QUECLINK,DriveTrack,352093080005701,+52 555 057 1399,pass057
+Unidad Error 58,IMEI muy corto,TELTONIKA,FMC125,10058,+52 555 058 1406,pass058
+Unidad Error 59,Fabricante vacío,,FMC125,352093080005901,+52 555 059 1413,pass059
+SUV Poniente 60,Registro válido zona Poniente,TELTONIKA,FMC125,352093080006001,+52 555 060 1420,pass060
+Unidad Dup 61,IMEI duplicado,TELTONIKA,FMC130,352093080006001,+52 555 061 1427,pass061
+Unidad Error 62,Sin identificador,TELTONIKA,FMC125,,+52 555 062 1434,pass062
+,Falta nombre de unidad,TELTONIKA,FMC125,352093080006301,+52 555 063 1441,pass063
+Unidad Error 64,Fabricante no soportado,SIERRA,DriveTrack,352093080006401,+52 555 064 1448,pass064
+Unidad Error 65,IMEI muy corto,TELTONIKA,FMC125,10065,+52 555 065 1455,pass065
+Unidad Error 66,Fabricante vacío,,FMC125,352093080006601,+52 555 066 1462,pass066
+Unidad Error 67,Modelo no reconocido,TELTONIKA,GT06N,352093080006701,+52 555 067 1469,pass067
+Unidad Dup 68,IMEI duplicado,TELTONIKA,FMC130,352093080006701,+52 555 068 1476,pass068
+Unidad Error 69,Sin identificador,TELTONIKA,FMC125,,+52 555 069 1483,pass069
+Trailer Industrial 70,Registro válido zona Industrial,RUPTELA,GENERICO,352093080007001,+52 555 070 1490,pass070
+Unidad Error 71,Fabricante no soportado,TOMTOM,DriveTrack,352093080007101,+52 555 071 1497,pass071
+Unidad Error 72,IMEI muy corto,TELTONIKA,FMC125,10072,+52 555 072 1504,pass072
+Unidad Error 73,Fabricante vacío,,FMC125,352093080007301,+52 555 073 1511,pass073
+Unidad Error 74,Modelo no reconocido,TELTONIKA,PROTRACK,352093080007401,+52 555 074 1518,pass074
+Unidad Dup 75,IMEI duplicado,TELTONIKA,FMC130,352093080007401,+52 555 075 1525,pass075
+Unidad Error 76,Sin identificador,TELTONIKA,FMC125,,+52 555 076 1532,pass076
+,Falta nombre de unidad,TELTONIKA,FMC125,352093080007701,+52 555 077 1539,pass077
+Unidad Error 78,Fabricante no soportado,CALAMP,DriveTrack,352093080007801,+52 555 078 1546,pass078
+Unidad Error 79,IMEI muy corto,TELTONIKA,FMC125,10079,+52 555 079 1553,pass079
+Camión Norte 80,Registro válido zona Norte,SUNTECH,GENERICO,352093080008001,+52 555 080 1560,pass080
+Unidad Error 81,Modelo no reconocido,TELTONIKA,ABC100,352093080008101,+52 555 081 1567,pass081
+Unidad Dup 82,IMEI duplicado,TELTONIKA,FMC130,352093080008101,+52 555 082 1574,pass082
+Unidad Error 83,Sin identificador,TELTONIKA,FMC125,,+52 555 083 1581,pass083
+,Falta nombre de unidad,TELTONIKA,FMC125,352093080008401,+52 555 084 1588,pass084
+Unidad Error 85,Fabricante no soportado,GARMIN,DriveTrack,352093080008501,+52 555 085 1595,pass085
+Unidad Error 86,IMEI muy corto,TELTONIKA,FMC125,10086,+52 555 086 1602,pass086
+Unidad Error 87,Fabricante vacío,,FMC125,352093080008701,+52 555 087 1609,pass087
+Unidad Error 88,Modelo no reconocido,TELTONIKA,XYZ999,352093080008801,+52 555 088 1616,pass088
+Unidad Dup 89,IMEI duplicado,TELTONIKA,FMC130,352093080008801,+52 555 089 1623,pass089
+Van Centro 90,Registro válido zona Centro,TELTONIKA,FMC125,352093080009001,+52 555 090 1630,pass090
+,Falta nombre de unidad,TELTONIKA,FMC125,352093080009101,+52 555 091 1637,pass091
+Unidad Error 92,Fabricante no soportado,QUECLINK,DriveTrack,352093080009201,+52 555 092 1644,pass092
+Unidad Error 93,IMEI muy corto,TELTONIKA,FMC125,10093,+52 555 093 1651,pass093
+Unidad Error 94,Fabricante vacío,,FMC125,352093080009401,+52 555 094 1658,pass094
+Unidad Error 95,Modelo no reconocido,TELTONIKA,GT06N,352093080009501,+52 555 095 1665,pass095
+Unidad Dup 96,IMEI duplicado,TELTONIKA,FMC130,352093080009501,+52 555 096 1672,pass096
+Unidad Error 97,Sin identificador,TELTONIKA,FMC125,,+52 555 097 1679,pass097
+,Falta nombre de unidad,TELTONIKA,FMC125,352093080009801,+52 555 098 1686,pass098
+Unidad Error 99,Fabricante no soportado,SIERRA,DriveTrack,352093080009901,+52 555 099 1693,pass099
+Unidad Error 100,IMEI muy corto,TELTONIKA,FMC125,10100,+52 555 100 1700,pass100

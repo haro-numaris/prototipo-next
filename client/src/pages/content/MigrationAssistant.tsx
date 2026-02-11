@@ -82,6 +82,17 @@ const MigrationAssistant: React.FC = () => {
       ),
     },
     {
+      key: 'type',
+      title: 'Tipo',
+      dataIndex: 'type',
+      width: 250,
+      render: (_: any, record: MigrationRecord) => (
+        <span data-testid={`text-type-${record.id}`} style={{ color: '#3F3F3F', fontSize: 13 }}>
+          {record.type}
+        </span>
+      ),
+    },
+    {
       key: 'status',
       title: 'Estado',
       dataIndex: 'status',
@@ -112,6 +123,17 @@ const MigrationAssistant: React.FC = () => {
       render: (_: any, record: MigrationRecord) => (
         <span data-testid={`text-records-${record.id}`} style={{ color: '#3F3F3F', fontSize: 13 }}>
           {record.importedRecords}/{record.totalRecords}
+        </span>
+      ),
+    },
+    {
+      key: 'createdBy',
+      title: 'Importado por',
+      dataIndex: 'createdBy',
+      width: 250,
+      render: (_: any, record: MigrationRecord) => (
+        <span data-testid={`text-createdby-${record.id}`} style={{ color: '#3F3F3F', fontSize: 13 }}>
+          {record.createdBy}
         </span>
       ),
     },
@@ -177,6 +199,7 @@ const MigrationAssistant: React.FC = () => {
             columns={columns}
             data={paginatedData}
             rowKey="id"
+            initialHiddenColumns={['type', 'createdBy']}
           />
           <TablePagination
             current={currentPage}

@@ -32,6 +32,7 @@ export interface DefaultTableProps<T> {
   scrollY?: string;
   scrollX?: number | string | boolean;
   showColumnCustomizer?: boolean;
+  initialHiddenColumns?: string[];
 }
 
 export interface DefaultTableWithPaginationProps<T> extends DefaultTableProps<T> {
@@ -51,13 +52,14 @@ export function DefaultTable<T extends Record<string, any>>({
   scrollY = 'calc(100vh - 280px)',
   scrollX,
   showColumnCustomizer = true,
+  initialHiddenColumns = [],
 }: DefaultTableProps<T>) {
   const [columnCustomizerOpen, setColumnCustomizerOpen] = useState(false);
   const [columnConfig, setColumnConfig] = useState<ColumnConfig[]>(
     columns.map(col => ({
       key: col.key,
       title: col.title,
-      visible: true,
+      visible: !initialHiddenColumns.includes(col.key),
       pinned: col.fixed === 'left',
     }))
   );
