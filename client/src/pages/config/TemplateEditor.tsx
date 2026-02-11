@@ -760,20 +760,21 @@ const TemplateEditor: React.FC = () => {
             />
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {filteredVars.map(v => (
-                <Tag
-                  key={v.key}
-                  draggable
-                  onDragStart={(e) => handleDragStart(e, `<span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{${v.key}}}</span>&nbsp;`)}
-                  onClick={() => insertVariable(v.key)}
-                  style={{
-                    background: '#f3e8ff', color: '#7c3aed', border: '1px solid #d3adf7',
-                    borderRadius: 4, fontSize: 12, cursor: 'grab', padding: '2px 8px',
-                  }}
-                  data-testid={`drag-var-${v.key}`}
-                >
-                  <GripVertical size={10} style={{ marginRight: 4, verticalAlign: 'middle', display: 'inline' }} />
-                  {`{{${v.key}}}`}
-                </Tag>
+                <Tooltip key={v.key} title={`{{${v.key}}}`}>
+                  <Tag
+                    draggable
+                    onDragStart={(e) => handleDragStart(e, `<span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;" contenteditable="false">{{${v.key}}}</span>&nbsp;`)}
+                    onClick={() => insertVariable(v.key)}
+                    style={{
+                      background: '#f3e8ff', color: '#7c3aed', border: '1px solid #d3adf7',
+                      borderRadius: 4, fontSize: 12, cursor: 'grab', padding: '2px 8px',
+                    }}
+                    data-testid={`drag-var-${v.key}`}
+                  >
+                    <GripVertical size={10} style={{ marginRight: 4, verticalAlign: 'middle', display: 'inline' }} />
+                    {v.label}
+                  </Tag>
+                </Tooltip>
               ))}
             </div>
           </CollapsibleSection>
