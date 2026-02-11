@@ -150,31 +150,39 @@ const NotificationsSettingsOverview: React.FC = () => {
             Configura por qué canales quieres recibir notificaciones. Web (in-app) siempre está activo.
           </Text>
 
-          <div style={fieldRow}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <DesktopOutlined style={{ color: '#3F3F3F' }} />
-              <Text style={labelStyle}>Web (In-app)</Text>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
+            <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }} data-testid="channel-card-web">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <DesktopOutlined style={{ color: '#3F3F3F', fontSize: 18 }} />
+                  <Text strong style={{ fontSize: 14, color: '#1D2939' }}>Web (In-app)</Text>
+                </div>
+                <Switch checked disabled data-testid="switch-web" />
+              </div>
+              <Text style={{ fontSize: 12, color: '#8c8c8c' }}>Siempre activo</Text>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: 12, color: '#8c8c8c' }}>Siempre activo</span>
-              <Switch checked disabled data-testid="switch-web" />
-            </div>
-          </div>
 
-          <div style={fieldRow}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <MobileOutlined style={{ color: '#3F3F3F' }} />
-              <Text style={labelStyle}>Push móvil</Text>
+            <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }} data-testid="channel-card-push">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <MobileOutlined style={{ color: '#3F3F3F', fontSize: 18 }} />
+                  <Text strong style={{ fontSize: 14, color: '#1D2939' }}>Push móvil</Text>
+                </div>
+                <Switch checked={prefs.pushEnabled} onChange={v => update('pushEnabled', v)} data-testid="switch-push" />
+              </div>
+              <Text style={{ fontSize: 12, color: '#8c8c8c' }}>Notificaciones push en la app móvil</Text>
             </div>
-            <Switch checked={prefs.pushEnabled} onChange={v => update('pushEnabled', v)} data-testid="switch-push" />
-          </div>
 
-          <div style={fieldRow}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <MailOutlined style={{ color: '#3F3F3F' }} />
-              <Text style={labelStyle}>Email</Text>
+            <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }} data-testid="channel-card-email">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <MailOutlined style={{ color: '#3F3F3F', fontSize: 18 }} />
+                  <Text strong style={{ fontSize: 14, color: '#1D2939' }}>Email</Text>
+                </div>
+                <Switch checked={prefs.emailEnabled} onChange={v => update('emailEnabled', v)} data-testid="switch-email" />
+              </div>
+              <Text style={{ fontSize: 12, color: '#8c8c8c' }}>Notificaciones por correo electrónico</Text>
             </div>
-            <Switch checked={prefs.emailEnabled} onChange={v => update('emailEnabled', v)} data-testid="switch-email" />
           </div>
         </div>
 
