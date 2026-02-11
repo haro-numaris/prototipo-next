@@ -177,7 +177,7 @@ const TemplateDetail: React.FC = () => {
 
       {/* Content */}
       <div style={{ flex: 1, overflow: 'auto', padding: '0 24px 24px 24px' }}>
-        <div style={{ maxWidth: 896 }}>
+        <div style={{ width: '100%' }}>
           <SectionCard title="Información General">
             {/* Row: Name + Subject */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 4 }}>
