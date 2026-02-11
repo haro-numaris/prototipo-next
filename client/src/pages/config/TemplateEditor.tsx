@@ -689,6 +689,22 @@ const TemplateEditor: React.FC = () => {
               transition: 'border-color 0.2s',
               ...(isDragOver ? { backgroundColor: '#f0f7ff' } : {}),
             }}>
+              {/* Email Header */}
+              <div style={{ padding: '16px 24px', borderBottom: '1px solid #E4E7EC' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: subject ? 8 : 0 }}>
+                  <div style={{ width: 28, height: 28, borderRadius: 6, background: '#1867FF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                  </div>
+                  <span style={{ fontWeight: 600, fontSize: 14, color: '#1D2939' }}>{fromName || 'Remitente'}</span>
+                  <span style={{ fontSize: 13, color: '#667085', marginLeft: 'auto' }}>15 de enero de 2025</span>
+                </div>
+                {subject ? (
+                  <div style={{ fontSize: 15, fontWeight: 500, color: '#1D2939', paddingLeft: 36 }}>{subject}</div>
+                ) : (
+                  <div style={{ fontSize: 15, fontWeight: 500, color: '#98A2B3', fontStyle: 'italic', paddingLeft: 36 }}>Sin asunto</div>
+                )}
+              </div>
+
               <div
                 ref={editorRef}
                 contentEditable
@@ -700,10 +716,15 @@ const TemplateEditor: React.FC = () => {
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onClick={() => setShowVarDropdown(false)}
-                style={{ padding: 24, minHeight: 400, outline: 'none', fontSize: 14, lineHeight: 1.6, color: '#344054', whiteSpace: 'pre-wrap' }}
+                style={{ padding: 24, minHeight: 350, outline: 'none', fontSize: 14, lineHeight: 1.6, color: '#344054', whiteSpace: 'pre-wrap' }}
                 data-testid="editor-content"
                 data-placeholder="Comienza a escribir tu plantilla de email aquí... ¡También puedes arrastrar componentes y variables desde el panel derecho! Escribe # para ver variables disponibles."
               />
+
+              {/* Email Footer */}
+              <div style={{ padding: '12px 24px', borderTop: '1px solid #E4E7EC', background: '#F9FAFB', borderRadius: '0 0 8px 8px' }}>
+                <span style={{ fontSize: 12, color: '#98A2B3' }}>De: {fromEmails[0] || 'noreply@numaris.com'}</span>
+              </div>
             </div>
 
             {showVarDropdown && (() => {
