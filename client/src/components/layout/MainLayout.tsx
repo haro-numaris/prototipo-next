@@ -218,7 +218,7 @@ const MainLayout: React.FC = () => {
         {/* Far Right: Icons */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Button type="text" icon={<QuestionCircleOutlined style={{ fontSize: 18, color: '#595959' }} />} />
-          <Button type="text" icon={<SettingOutlined style={{ fontSize: 18, color: '#595959' }} />} />
+          <Button type="text" icon={<SettingOutlined style={{ fontSize: 18, color: '#595959' }} />} onClick={() => navigate('/usuarios')} />
           <NotificationBell />
           <div style={{ marginLeft: 8 }}>
             <Badge dot offset={[-6, 6]} color="#ff4d4f">

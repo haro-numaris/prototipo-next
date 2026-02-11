@@ -16,12 +16,12 @@ const HeaderOnlyLayout: React.FC = () => {
 
   const allTopMenuItems = [
     { key: 'monitoring', label: 'Monitoreo' },
-    { key: 'units', label: 'Unidades' },
-    { key: 'devices', label: 'Dispositivos' },
-    { key: 'zones', label: 'Zonas' },
+    { key: 'units', label: 'Unidades', onClick: () => navigate('/contenido/unidades') },
+    { key: 'devices', label: 'Dispositivos', onClick: () => navigate('/contenido/dispositivos') },
+    { key: 'zones', label: 'Zonas', onClick: () => navigate('/contenido/zonas') },
     { key: 'events', label: 'Eventos' },
     { key: 'routes', label: 'Rutas' },
-    { key: 'rules', label: 'Reglas' },
+    { key: 'rules', label: 'Reglas', onClick: () => navigate('/reglas') },
   ];
 
   const visibleItems = allTopMenuItems.slice(0, 7);
@@ -74,7 +74,7 @@ const HeaderOnlyLayout: React.FC = () => {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Button type="text" icon={<QuestionCircleOutlined style={{ fontSize: 18, color: '#595959' }} />} />
-          <Button type="text" icon={<SettingOutlined style={{ fontSize: 18, color: '#595959' }} />} />
+          <Button type="text" icon={<SettingOutlined style={{ fontSize: 18, color: '#595959' }} />} onClick={() => navigate('/usuarios')} />
           <NotificationBell />
           <div style={{ marginLeft: 8 }}>
             <Badge dot offset={[-6, 6]} color="#ff4d4f">
