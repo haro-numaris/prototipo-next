@@ -152,40 +152,6 @@ const NotificationsSettingsOverview: React.FC = () => {
         </div>
       </Card>
 
-      <Card style={sectionCard} data-testid="card-links">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-          <ArrowRightOutlined style={{ color: '#1867FF', fontSize: 18 }} />
-          <Title level={5} style={{ margin: 0 }}>Enlaces rápidos</Title>
-        </div>
-        <div style={{ display: 'flex', gap: 12 }}>
-          <Button
-            type="primary"
-            ghost
-            icon={<BellOutlined />}
-            onClick={() => navigate('/notificaciones')}
-            data-testid="button-go-notifications"
-          >
-            Ir al Centro de Notificaciones
-          </Button>
-          <Button
-            type="primary"
-            ghost
-            icon={<ThunderboltOutlined />}
-            onClick={() => navigate('/reglas')}
-            data-testid="button-go-rules"
-          >
-            Ir a Reglas
-          </Button>
-          <Button
-            type="default"
-            icon={<MailOutlined />}
-            onClick={() => navigate('/usuarios/plantillas-email')}
-            data-testid="button-go-templates"
-          >
-            Plantillas de Email
-          </Button>
-        </div>
-      </Card>
     </div>
   );
 };
