@@ -1,17 +1,32 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { Typography, Tag, Button, Spin, Tooltip, Divider } from 'antd';
 import {
-  Typography, Descriptions, Tag, Card, Timeline, Button, Space, Breadcrumb, Divider, Spin, Alert, Tooltip,
-} from 'antd';
-import {
-  ArrowLeftOutlined, BellOutlined, CheckOutlined, ClockCircleOutlined, SendOutlined,
-  EyeOutlined, LockOutlined, ExportOutlined,
+  ArrowLeftOutlined, ClockCircleOutlined, LockOutlined, ExportOutlined,
+  MailOutlined, MobileOutlined, DesktopOutlined, ThunderboltOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useNotificationsStore, hasAccessToContext } from '../../lib/notificationsStore';
 import { useAuth } from '../../lib/authContext';
+import { ModulePageHeader } from '../../components/common/ModuleComponents';
 
-const { Title, Text, Paragraph } = Typography;
+const { Text } = Typography;
+
+const SectionCard: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+  <div style={{ border: '1px solid #d9d9d9', borderRadius: 12, overflow: 'hidden', marginBottom: 24, boxShadow: 'none' }}>
+    <div style={{ padding: '16px 24px 0 24px' }}>
+      <Text strong style={{ fontSize: 15, color: '#1D2939' }}>{title}</Text>
+    </div>
+    <div style={{ padding: '16px 24px 24px 24px' }}>{children}</div>
+  </div>
+);
+
+const FieldBlock: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+  <div style={{ marginBottom: 20 }}>
+    <Text style={{ color: '#667085', fontSize: 13, display: 'block', marginBottom: 4 }}>{label}</Text>
+    <div>{children}</div>
+  </div>
+);
 
 interface DeliveryAttempt {
   id: string;
@@ -53,17 +68,23 @@ const typeLabels: Record<string, string> = {
   sistema: 'Sistema',
 };
 
-const channelLabels: Record<string, string> = {
-  in_app: 'En app',
-  email: 'Correo',
-  push: 'Push',
+const channelIcons: Record<string, React.ReactNode> = {
+  in_app: <DesktopOutlined style={{ color: '#722ed1' }} />,
+  email: <MailOutlined style={{ color: '#1867FF' }} />,
+  push: <MobileOutlined style={{ color: '#52c41a' }} />,
 };
 
-const statusColors: Record<string, string> = {
-  delivered: 'green',
-  sent: 'green',
-  failed: 'red',
-  queued: 'blue',
+const channelLabels: Record<string, string> = {
+  in_app: 'Notificación web',
+  email: 'Correo electrónico',
+  push: 'Notificación push',
+};
+
+const statusConfig: Record<string, { label: string; color: string }> = {
+  delivered: { label: 'Entregado', color: 'green' },
+  sent: { label: 'Enviado', color: 'green' },
+  failed: { label: 'Fallido', color: 'red' },
+  queued: { label: 'En cola', color: 'blue' },
 };
 
 const moduleRouteMap: Record<string, string> = {
@@ -72,10 +93,33 @@ const moduleRouteMap: Record<string, string> = {
   zonas: '/contenido/zonas',
 };
 
+const formatDate = (dateStr: string) => {
+  const d = new Date(dateStr);
+  const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+};
+
 function anonymizeValue(value: string): string {
   if (!value || value.length <= 3) return '***';
   return value.substring(0, 2) + '***' + value.substring(value.length - 1);
 }
+
+const metadataLabels: Record<string, string> = {
+  unitName: 'Unidad',
+  unitId: 'ID de unidad',
+  deviceName: 'Dispositivo',
+  deviceId: 'ID de dispositivo',
+  zoneName: 'Zona',
+  zoneId: 'ID de zona',
+  ruleName: 'Regla',
+  ruleId: 'ID de regla',
+  speed: 'Velocidad',
+  speedLimit: 'Límite de velocidad',
+  location: 'Ubicación',
+  driverName: 'Conductor',
+  eventType: 'Tipo de evento',
+  tags: 'Etiquetas',
+};
 
 const NotificationDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -87,7 +131,6 @@ const NotificationDetailPage: React.FC = () => {
 
   useEffect(() => {
     if (!id) return;
-
     const fetchNotification = async () => {
       setLoading(true);
       try {
@@ -102,7 +145,6 @@ const NotificationDetailPage: React.FC = () => {
         setLoading(false);
       }
     };
-
     fetchNotification();
     if (currentUser?.dbUserId) {
       markRead(id, currentUser.dbUserId);
@@ -147,12 +189,7 @@ const NotificationDetailPage: React.FC = () => {
       <div style={{ padding: 24 }}>
         <Text>Notificación no encontrada</Text>
         <br />
-        <Button
-          type="link"
-          icon={<ArrowLeftOutlined />}
-          onClick={() => navigate('/notificaciones')}
-          data-testid="button-back-not-found"
-        >
+        <Button type="link" icon={<ArrowLeftOutlined />} onClick={() => navigate('/notificaciones')} data-testid="button-back-not-found">
           Volver a Notificaciones
         </Button>
       </div>
@@ -160,52 +197,27 @@ const NotificationDetailPage: React.FC = () => {
   }
 
   const severity = severityConfig[notification.severity?.toLowerCase()] || severityConfig.informativo;
-  const metadataKeys = notification.metadata ? Object.keys(notification.metadata) : [];
   const contextTags: string[] = notification.context?.tags || [];
+  const hasRule = notification.metadata?.ruleName || notification.metadata?.ruleId;
+  const relevantMetaKeys = Object.keys(notification.metadata || {}).filter(k => !['tags', 'ruleName', 'ruleId'].includes(k));
 
   const renderMetadataValue = (key: string, value: any) => {
     if (!contextAccess && (key === 'unitName' || key === 'deviceName' || key === 'zoneName' || key === 'entityName')) {
       return <Text type="secondary" italic>{anonymizeValue(String(value))}</Text>;
     }
-    if (typeof value === 'object') return JSON.stringify(value);
-    return String(value);
+    if (Array.isArray(value)) return value.map((v, i) => <Tag key={i} style={{ marginBottom: 4 }}>{String(v)}</Tag>);
+    if (typeof value === 'object') return <Text style={{ fontSize: 13, color: '#3F3F3F' }}>{JSON.stringify(value)}</Text>;
+    return <Text style={{ fontSize: 14, color: '#1D2939' }}>{String(value)}</Text>;
   };
 
   return (
-    <div style={{ padding: 24, overflow: 'auto', height: '100%' }}>
-      <Breadcrumb
-        data-testid="breadcrumb-navigation"
-        items={[
-          { title: <a onClick={() => navigate('/notificaciones')}>Notificaciones</a> },
-          { title: notification.title },
-        ]}
-        style={{ marginBottom: 16 }}
-      />
-
-      <Button
-        type="text"
-        icon={<ArrowLeftOutlined />}
-        onClick={() => navigate('/notificaciones')}
-        data-testid="button-back"
-        style={{ marginBottom: 16 }}
-      >
-        Volver
-      </Button>
-
-      <Card data-testid="card-notification-detail">
-        <Space direction="vertical" size="large" style={{ width: '100%' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div>
-              <Space align="center" size="middle">
-                <BellOutlined style={{ fontSize: 24 }} />
-                <Title level={4} style={{ margin: 0 }} data-testid="text-notification-title">
-                  {notification.title}
-                </Title>
-                <Tag color={severity.color} data-testid="tag-severity">{severity.label}</Tag>
-              </Space>
-            </div>
-
-            {contextModule && contextEntityId && (
+    <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div style={{ padding: '24px 24px 0 24px' }}>
+        <ModulePageHeader
+          title={notification.title}
+          backAction={() => navigate('/notificaciones')}
+          extraAction={
+            contextModule && contextEntityId ? (
               <Tooltip title={contextAccess ? 'Ir al elemento en su contexto' : 'No tienes acceso al contexto de esta entidad'}>
                 <Button
                   type={contextAccess ? 'primary' : 'default'}
@@ -217,99 +229,143 @@ const NotificationDetailPage: React.FC = () => {
                   Ver en contexto
                 </Button>
               </Tooltip>
+            ) : undefined
+          }
+        />
+      </div>
+
+      <div style={{ flex: 1, overflow: 'auto', padding: '0 24px 24px 24px' }}>
+        <div style={{ width: '100%' }}>
+
+          <SectionCard title="Información General">
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 4 }}>
+              <FieldBlock label="Título">
+                <Text style={{ fontSize: 14, color: '#1D2939', fontWeight: 500 }}>{notification.title}</Text>
+              </FieldBlock>
+              <FieldBlock label="Severidad">
+                <Tag color={severity.color} data-testid="tag-severity">{severity.label}</Tag>
+              </FieldBlock>
+            </div>
+
+            <FieldBlock label="Descripción">
+              <Text style={{ fontSize: 14, color: '#3F3F3F', lineHeight: 1.6 }} data-testid="text-notification-body">{notification.body}</Text>
+            </FieldBlock>
+
+            <Divider style={{ margin: '4px 0 20px' }} />
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 24, marginBottom: 4 }}>
+              <FieldBlock label="Tipo">
+                <Tag style={{ borderRadius: 4 }} data-testid="tag-type">{typeLabels[notification.type] || notification.type}</Tag>
+              </FieldBlock>
+              <FieldBlock label="Subtipo">
+                <Tag style={{ borderRadius: 4 }} data-testid="tag-subtype">{notification.subtype}</Tag>
+              </FieldBlock>
+              <FieldBlock label="Ocurrencias">
+                <Text style={{ fontSize: 14, color: '#1D2939' }}>{notification.count} {notification.count === 1 ? 'vez' : 'veces'}</Text>
+              </FieldBlock>
+            </div>
+
+            <Divider style={{ margin: '4px 0 20px' }} />
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 24, marginBottom: 4 }}>
+              <FieldBlock label="Creado">
+                <Text style={{ fontSize: 13, color: '#1D2939' }}>{formatDate(notification.createdAt)}</Text>
+              </FieldBlock>
+              <FieldBlock label="Primera vez">
+                <Text style={{ fontSize: 13, color: '#1D2939' }}>{formatDate(notification.firstSeenAt)}</Text>
+              </FieldBlock>
+              <FieldBlock label="Última vez">
+                <Text style={{ fontSize: 13, color: '#1D2939' }}>{formatDate(notification.lastSeenAt)}</Text>
+              </FieldBlock>
+            </div>
+
+            {notification.fingerprint && (
+              <>
+                <Divider style={{ margin: '4px 0 20px' }} />
+                <FieldBlock label="Fingerprint">
+                  <Text style={{ fontSize: 13, color: '#667085', fontFamily: 'monospace' }}>{notification.fingerprint}</Text>
+                </FieldBlock>
+              </>
             )}
-          </div>
+          </SectionCard>
 
-          {!contextAccess && (
-            <Alert
-              type="warning"
-              showIcon
-              icon={<LockOutlined />}
-              message="Acceso restringido"
-              description="No tienes acceso al contexto de esta entidad. Los nombres de entidades han sido anonimizados."
-              data-testid="alert-no-access"
-            />
-          )}
-
-          <Space size="small">
-            <Tag data-testid="tag-type">{typeLabels[notification.type] || notification.type}</Tag>
-            <Tag data-testid="tag-subtype">{notification.subtype}</Tag>
-          </Space>
-
-          <Paragraph data-testid="text-notification-body">{notification.body}</Paragraph>
-
-          <Descriptions bordered column={1} size="small" data-testid="descriptions-detail">
-            <Descriptions.Item label="Fingerprint">{notification.fingerprint || '—'}</Descriptions.Item>
-            <Descriptions.Item label="Cantidad">{notification.count} {notification.count === 1 ? 'vez' : 'veces'}</Descriptions.Item>
-            <Descriptions.Item label="Primera vez">
-              <Space>
-                <ClockCircleOutlined />
-                {dayjs(notification.firstSeenAt).format('DD/MM/YYYY HH:mm:ss')}
-              </Space>
-            </Descriptions.Item>
-            <Descriptions.Item label="Última vez">
-              <Space>
-                <ClockCircleOutlined />
-                {dayjs(notification.lastSeenAt).format('DD/MM/YYYY HH:mm:ss')}
-              </Space>
-            </Descriptions.Item>
-            <Descriptions.Item label="Creado">
-              <Space>
-                <ClockCircleOutlined />
-                {dayjs(notification.createdAt).format('DD/MM/YYYY HH:mm:ss')}
-              </Space>
-            </Descriptions.Item>
-          </Descriptions>
-
-          {metadataKeys.length > 0 && (
-            <>
-              <Divider><Text strong>Metadatos</Text></Divider>
-              <Descriptions bordered column={1} size="small" data-testid="descriptions-metadata">
-                {metadataKeys.map((key) => (
-                  <Descriptions.Item key={key} label={key}>
+          {relevantMetaKeys.length > 0 && (
+            <SectionCard title="Información Relacionada">
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 4 }}>
+                {relevantMetaKeys.map(key => (
+                  <FieldBlock key={key} label={metadataLabels[key] || key}>
                     {renderMetadataValue(key, notification.metadata[key])}
-                  </Descriptions.Item>
+                  </FieldBlock>
                 ))}
-              </Descriptions>
-            </>
-          )}
+              </div>
 
-          {contextTags.length > 0 && (
-            <>
-              <Divider><Text strong>Contexto</Text></Divider>
-              <Space wrap data-testid="context-tags">
-                {contextTags.map((tag: string) => (
-                  <Tag key={tag} data-testid={`tag-context-${tag}`}>{tag}</Tag>
-                ))}
-              </Space>
-            </>
-          )}
-        </Space>
-      </Card>
+              {contextTags.length > 0 && (
+                <>
+                  <Divider style={{ margin: '4px 0 20px' }} />
+                  <FieldBlock label="Etiquetas de contexto">
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {contextTags.map((tag: string) => (
+                        <Tag key={tag} style={{ borderRadius: 4 }} data-testid={`tag-context-${tag}`}>{tag}</Tag>
+                      ))}
+                    </div>
+                  </FieldBlock>
+                </>
+              )}
 
-      {notification.deliveryAttempts && notification.deliveryAttempts.length > 0 && (
-        <Card title="Intentos de entrega" style={{ marginTop: 24 }} data-testid="card-delivery-attempts">
-          <Timeline
-            items={notification.deliveryAttempts.map((attempt) => ({
-              color: statusColors[attempt.status] || 'gray',
-              dot: attempt.status === 'delivered' || attempt.status === 'sent' ? <CheckOutlined /> : attempt.status === 'queued' ? <SendOutlined /> : undefined,
-              children: (
-                <div key={attempt.id} data-testid={`delivery-attempt-${attempt.id}`}>
-                  <Space>
-                    <Tag>{channelLabels[attempt.channel] || attempt.channel}</Tag>
-                    <Tag color={statusColors[attempt.status] || 'default'}>{attempt.status}</Tag>
-                  </Space>
-                  <br />
-                  <Text type="secondary" style={{ fontSize: 12 }}>
-                    {dayjs(attempt.createdAt).format('DD/MM/YYYY HH:mm:ss')}
-                    {attempt.attempts > 1 && ` · ${attempt.attempts} intentos`}
-                  </Text>
+              {!contextAccess && (
+                <div style={{ background: '#fffbe6', border: '1px solid #ffe58f', borderRadius: 8, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <LockOutlined style={{ color: '#faad14' }} />
+                  <Text style={{ fontSize: 13, color: '#8c6d1f' }}>Acceso restringido — los nombres de entidades han sido anonimizados.</Text>
                 </div>
-              ),
-            }))}
-          />
-        </Card>
-      )}
+              )}
+            </SectionCard>
+          )}
+
+          {hasRule && (
+            <SectionCard title="Regla de Evento">
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 4 }}>
+                {notification.metadata?.ruleName && (
+                  <FieldBlock label="Nombre de la regla">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <ThunderboltOutlined style={{ color: '#faad14' }} />
+                      <Text style={{ fontSize: 14, color: '#1D2939', fontWeight: 500 }}>{notification.metadata.ruleName}</Text>
+                    </div>
+                  </FieldBlock>
+                )}
+                {notification.metadata?.ruleId && (
+                  <FieldBlock label="ID de la regla">
+                    <Text style={{ fontSize: 13, color: '#667085', fontFamily: 'monospace' }}>{notification.metadata.ruleId}</Text>
+                  </FieldBlock>
+                )}
+              </div>
+            </SectionCard>
+          )}
+
+          {notification.deliveryAttempts && notification.deliveryAttempts.length > 0 && (
+            <SectionCard title="Canales de Entrega">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {notification.deliveryAttempts.map((attempt) => {
+                  const st = statusConfig[attempt.status] || { label: attempt.status, color: 'default' };
+                  return (
+                    <div key={attempt.id} style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '12px 16px', background: '#fafafa', borderRadius: 8 }} data-testid={`delivery-attempt-${attempt.id}`}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 160 }}>
+                        {channelIcons[attempt.channel] || <MailOutlined />}
+                        <Text style={{ fontSize: 13, fontWeight: 500 }}>{channelLabels[attempt.channel] || attempt.channel}</Text>
+                      </div>
+                      <Tag color={st.color} style={{ borderRadius: 4 }}>{st.label}</Tag>
+                      <Text style={{ fontSize: 12, color: '#667085' }}>{formatDate(attempt.createdAt)}</Text>
+                      {attempt.attempts > 1 && (
+                        <Text style={{ fontSize: 12, color: '#667085' }}>{attempt.attempts} intentos</Text>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </SectionCard>
+          )}
+
+        </div>
+      </div>
     </div>
   );
 };
