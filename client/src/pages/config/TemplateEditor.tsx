@@ -564,12 +564,6 @@ const TemplateEditor: React.FC = () => {
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
         {/* Left Panel - Configuration */}
         <div style={{ width: '30%', minWidth: 280, maxWidth: 420, borderRight: '1px solid #E4E7EC', overflow: 'auto', flexShrink: 0 }}>
-          <div style={{ padding: '16px 20px', borderBottom: '1px solid #E4E7EC' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <MailOutlined style={{ color: '#1867FF' }} />
-              <Text strong style={{ fontSize: 14, color: '#1D2939' }}>Configuración de Plantilla</Text>
-            </div>
-          </div>
           <div style={{ padding: 20 }}>
             <div style={{ marginBottom: 16 }}>
               <FieldLabel label="Nombre de la Plantilla" required />
