@@ -930,7 +930,7 @@ const TemplateEditor: React.FC = () => {
                 testId="input-from-emails"
               />
               <Text style={{ color: '#8c8c8c', fontSize: 11, display: 'block', marginTop: 6 }}>
-                Escribe correos (.com o .mx) separados por comas, o usa el selector.
+                Escribe correos (.com o .mx) separados por comas, o escribe la dirección y presiona enter.
               </Text>
             </div>
 
@@ -948,7 +948,7 @@ const TemplateEditor: React.FC = () => {
                 testId="input-recipients"
               />
               <Text style={{ color: '#8c8c8c', fontSize: 11, display: 'block', marginTop: 6 }}>
-                Escribe correos (.com o .mx) separados por comas, o usa el selector.
+                Escribe correos (.com o .mx) separados por comas, o escribe la dirección y presiona enter.
                 <br />Opcional. Si no se indica, se usará la configuración del sistema.
               </Text>
             </div>
