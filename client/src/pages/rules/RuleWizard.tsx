@@ -504,7 +504,6 @@ const RuleWizard: React.FC = () => {
         {([
           { key: 'telemetria' as RuleType, icon: <Gauge size={24} color={ruleType === 'telemetria' ? '#1867FF' : '#8c8c8c'} />, title: 'Telemetría', desc: 'Configura reglas y acciones basadas en información proporcionada por tu dispositivo (velocidad, temperatura...)' },
           { key: 'zona' as RuleType, icon: <MapPin size={24} color={ruleType === 'zona' ? '#1867FF' : '#8c8c8c'} />, title: 'Zona', desc: 'Define acciones automáticas al entrar o salir de una zona delimitada.' },
-          { key: 'entidades' as RuleType, icon: <Terminal size={24} color={ruleType === 'entidades' ? '#1867FF' : '#8c8c8c'} />, title: 'Entidades', desc: 'Genera una acción al crear, editar, modificar o eliminar cualquier registro del sistema (unidades, usuarios, comandos, sensores...)' },
         ]).map(card => (
           <div key={card.key} data-testid={`card-type-${card.key}`}
             style={{ flex: 1, border: ruleType === card.key ? '2px solid #1867FF' : '1px solid #E4E7EC', borderRadius: 16, padding: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', cursor: 'pointer', transition: 'border-color 0.2s' }}
