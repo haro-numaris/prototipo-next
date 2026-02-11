@@ -408,8 +408,9 @@ const SubjectInputWithVars: React.FC<{
         onChange={handleChange}
         onKeyDown={handleKeyDown}
         onClick={e => { cursorPosRef.current = (e.target as HTMLInputElement).selectionStart || 0; }}
-        placeholder="Escribe '#' para abrir el listado de variables disponibles"
+        placeholder="Ingresa el asunto del email"
         status={error ? 'error' : undefined}
+        suffix={<span style={{ color: '#8c8c8c', fontSize: 12, whiteSpace: 'nowrap' }}>{value.length}/60</span>}
         data-testid="input-subject"
       />
       {showVars && filtered.length > 0 && (
@@ -804,6 +805,9 @@ const TemplateEditor: React.FC = () => {
                 onChange={val => { setSubject(val); setTouched(p => ({ ...p, subject: true })); }}
                 error={errors.subject}
               />
+              <Text style={{ color: '#8c8c8c', fontSize: 11, display: 'block', marginTop: 4 }}>
+                Escribe '#' para abrir el listado de variables disponibles para agregar a tu asunto.
+              </Text>
               {errors.subject && <Text style={{ color: '#ff4d4f', fontSize: 12, display: 'block', marginTop: 4 }}>{errors.subject}</Text>}
             </div>
 
