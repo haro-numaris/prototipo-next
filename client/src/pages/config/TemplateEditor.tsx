@@ -569,7 +569,6 @@ const TemplateEditor: React.FC = () => {
           <Title level={5} style={{ margin: 0, fontWeight: 600 }}>{isEditing ? 'Editar Plantilla' : 'Crear Plantilla'}</Title>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Button icon={<EyeOutlined />} type="link" onClick={() => setPreviewOpen(true)} data-testid="button-preview">Vista Previa</Button>
           <Button onClick={() => navigate('/usuarios/plantillas-notificacion')} style={{ borderColor: '#d9d9d9' }} data-testid="button-cancel">Cancelar</Button>
           <Button type="primary" onClick={handleSave} loading={loading} disabled={!isFormValid} style={!isFormValid ? { opacity: 0.5, cursor: 'not-allowed' } : {}} data-testid="button-save">Guardar</Button>
         </div>
