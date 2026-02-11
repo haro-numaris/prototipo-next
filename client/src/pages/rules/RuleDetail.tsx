@@ -65,7 +65,7 @@ interface RuleData {
     channels: {
       web: boolean;
       mobile: boolean;
-      email: { enabled: boolean; recipients: string[]; subject: string };
+      email: { enabled: boolean; recipients: string[]; subject: string; template?: string };
     };
   };
   history: Array<{
@@ -427,10 +427,16 @@ const RuleDetail: React.FC = () => {
                     <Tag key={i} color="blue" data-testid={`tag-recipient-${i}`}>{r}</Tag>
                   ))}
                 </div>
-                <div>
+                <div style={{ marginBottom: 8 }}>
                   <Text style={{ color: '#8c8c8c' }}>Asunto: </Text>
                   <Text data-testid="text-email-subject">{actions.channels.email.subject}</Text>
                 </div>
+                {actions.channels.email.template && (
+                  <div>
+                    <Text style={{ color: '#8c8c8c' }}>Plantilla: </Text>
+                    <Text data-testid="text-email-template">{actions.channels.email.template}</Text>
+                  </div>
+                )}
               </div>
             )}
           </div>

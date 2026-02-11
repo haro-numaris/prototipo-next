@@ -429,7 +429,7 @@ const RULES_SEED = [
       channels: {
         web: true,
         mobile: false,
-        email: { enabled: true, recipients: ["supervisor@flota.com", "gerente@operaciones.com"], subject: "[ALERTA] Exceso de velocidad" },
+        email: { enabled: true, recipients: ["supervisor@flota.com", "gerente@operaciones.com"], subject: "[ALERTA] Exceso de velocidad", template: "Exceso de velocidad" },
         webhook: { enabled: true, url: "https://api.miwebhook.com/alerta" },
       },
     },
@@ -477,7 +477,7 @@ const RULES_SEED = [
       channels: {
         web: true,
         mobile: true,
-        email: { enabled: true, recipients: ["seguridad@flota.com"], subject: "[ALERTA] Ingreso a zona restringida" },
+        email: { enabled: true, recipients: ["seguridad@flota.com"], subject: "[ALERTA] Ingreso a zona restringida", template: "Entrada/Salida de zona" },
         webhook: { enabled: false, url: "" },
       },
     },
@@ -524,7 +524,7 @@ const RULES_SEED = [
       channels: {
         web: true,
         mobile: true,
-        email: { enabled: true, recipients: ["logistica@flota.com", "calidad@operaciones.com"], subject: "[ALERTA] Temperatura de carga fuera de rango" },
+        email: { enabled: true, recipients: ["logistica@flota.com", "calidad@operaciones.com"], subject: "[ALERTA] Temperatura de carga fuera de rango", template: "Desconexión de unidad" },
         webhook: { enabled: true, url: "https://api.miwebhook.com/cadena-frio" },
       },
     },
@@ -619,7 +619,7 @@ const RULES_SEED = [
       channels: {
         web: true,
         mobile: true,
-        email: { enabled: true, recipients: ["seguridad@numaris.com", "emergencias@flota.com"], subject: "[EMERGENCIA] Botón de pánico activado" },
+        email: { enabled: true, recipients: ["seguridad@numaris.com", "emergencias@flota.com"], subject: "[EMERGENCIA] Botón de pánico activado", template: "Exceso de velocidad" },
         webhook: { enabled: true, url: "https://api.miwebhook.com/emergencia" },
       },
     },
@@ -665,7 +665,7 @@ const RULES_SEED = [
       channels: {
         web: true,
         mobile: false,
-        email: { enabled: true, recipients: ["soporte@numaris.com"], subject: "[ALERTA] Desconexión prolongada de dispositivo" },
+        email: { enabled: true, recipients: ["soporte@numaris.com"], subject: "[ALERTA] Desconexión prolongada de dispositivo", template: "Desconexión de unidad" },
         webhook: { enabled: false, url: "" },
       },
     },
@@ -713,7 +713,7 @@ const RULES_SEED = [
       channels: {
         web: true,
         mobile: true,
-        email: { enabled: true, recipients: ["operaciones@flota.com"], subject: "[ALERTA] Salida de perímetro de operación" },
+        email: { enabled: true, recipients: ["operaciones@flota.com"], subject: "[ALERTA] Salida de perímetro de operación", template: "Entrada/Salida de zona" },
         webhook: { enabled: false, url: "" },
       },
     },
@@ -808,7 +808,7 @@ const RULES_SEED = [
       channels: {
         web: true,
         mobile: true,
-        email: { enabled: true, recipients: ["seguridad@numaris.com", "juan.perez@numaris.com"], subject: "[SEGURIDAD] Entrada no autorizada a base" },
+        email: { enabled: true, recipients: ["seguridad@numaris.com", "juan.perez@numaris.com"], subject: "[SEGURIDAD] Entrada no autorizada a base", template: "Entrada/Salida de zona" },
         webhook: { enabled: true, url: "https://api.miwebhook.com/seguridad" },
       },
     },
@@ -856,7 +856,7 @@ const RULES_SEED = [
       channels: {
         web: true,
         mobile: false,
-        email: { enabled: true, recipients: ["logistica@numaris.com", "mantenimiento@flota.com"], subject: "[ALERTA] Consumo de combustible anómalo" },
+        email: { enabled: true, recipients: ["logistica@numaris.com", "mantenimiento@flota.com"], subject: "[ALERTA] Consumo de combustible anómalo", template: "Alerta de kilometraje" },
         webhook: { enabled: false, url: "" },
       },
     },
