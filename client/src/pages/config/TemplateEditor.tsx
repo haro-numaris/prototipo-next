@@ -778,36 +778,6 @@ const TemplateEditor: React.FC = () => {
             </div>
           </CollapsibleSection>
 
-          {!isEditing && !duplicateId && (
-            <>
-              <Divider style={{ margin: '8px 0' }} />
-              <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 8, color: '#1D2939' }}>Plantillas Predefinidas</Text>
-              {predefinedTemplates.map(cat => (
-                <CollapsibleSection
-                  key={cat.category}
-                  title={cat.category}
-                  icon={cat.icon}
-                  expanded={!!expandedCategories[cat.category]}
-                  onToggle={() => setExpandedCategories(prev => ({ ...prev, [cat.category]: !prev[cat.category] }))}
-                >
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    {cat.templates.map(tpl => (
-                      <div
-                        key={tpl.name}
-                        onClick={() => loadPredefinedTemplate(tpl)}
-                        style={{ padding: '8px 10px', border: '1px solid #E4E7EC', borderRadius: 6, cursor: 'pointer', fontSize: 12 }}
-                        className="sidebar-item-hover"
-                        data-testid={`predefined-${tpl.name}`}
-                      >
-                        <Text strong style={{ fontSize: 12, color: '#344054', display: 'block' }}>{tpl.name}</Text>
-                        <Text style={{ fontSize: 11, color: '#8c8c8c' }}>{tpl.description}</Text>
-                      </div>
-                    ))}
-                  </div>
-                </CollapsibleSection>
-              ))}
-            </>
-          )}
         </div>
       </div>
 
