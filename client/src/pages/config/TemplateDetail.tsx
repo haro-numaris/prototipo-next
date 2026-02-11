@@ -266,22 +266,22 @@ const TemplateDetail: React.FC = () => {
 
             {/* Created / Modified */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 4 }}>
-              <FieldBlock label="Creado por">
-                <div>
+              <FieldBlock label="Creado por:">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <a style={{ color: '#1867FF', fontSize: 14 }}>{createdByEmail}</a>
                   {template.createdAt && (
-                    <Text style={{ color: '#667085', fontSize: 13, display: 'block', marginTop: 2 }}>
-                      {new Date(template.createdAt).toLocaleString('es-MX', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                    <Text style={{ color: '#667085', fontSize: 13 }}>
+                      {(() => { const d = new Date(template.createdAt); const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']; return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; })()}
                     </Text>
                   )}
                 </div>
               </FieldBlock>
-              <FieldBlock label="Modificado por">
-                <div>
+              <FieldBlock label="Modificado por:">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <a style={{ color: '#1867FF', fontSize: 14 }}>{updatedByEmail}</a>
                   {template.updatedAt && (
-                    <Text style={{ color: '#667085', fontSize: 13, display: 'block', marginTop: 2 }}>
-                      {new Date(template.updatedAt).toLocaleString('es-MX', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                    <Text style={{ color: '#667085', fontSize: 13 }}>
+                      {(() => { const d = new Date(template.updatedAt); const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']; return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; })()}
                     </Text>
                   )}
                 </div>
