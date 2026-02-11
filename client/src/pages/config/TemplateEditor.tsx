@@ -230,7 +230,7 @@ const RecipientsSelector: React.FC<{
         onChange={e => setInput(e.target.value)}
         onPressEnter={addEmail}
         status={error ? 'error' : undefined}
-        suffix={<Button type="text" size="small" icon={<PlusOutlined />} onClick={addEmail} />}
+        suffix={<Button type="text" size="small" icon={<PlusOutlined />} onClick={addEmail} style={{ marginRight: -4 }} />}
         data-testid={testId || 'input-recipient'}
       />
       {error && <Text style={{ color: '#ff4d4f', fontSize: 12, display: 'block', marginTop: 4 }}>{error}</Text>}
