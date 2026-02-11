@@ -288,18 +288,6 @@ const TemplateDetail: React.FC = () => {
               </FieldBlock>
             </div>
 
-            {/* Variables */}
-            {usedVars.length > 0 && (
-              <FieldBlock label="Variables disponibles">
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                  {usedVars.map(v => (
-                    <Tag key={v.key} style={{ background: '#f9f0ff', color: '#722ed1', border: '1px solid #d3adf7', borderRadius: 4, fontSize: 12, fontWeight: 500 }}>
-                      {v.label}
-                    </Tag>
-                  ))}
-                </div>
-              </FieldBlock>
-            )}
           </SectionCard>
 
           <SectionCard title="Mensaje del evento">
