@@ -114,21 +114,6 @@ const NotificationTemplatesPage: React.FC = () => {
         return <span style={{ color: '#667085', fontSize: 13 }}>{date ? new Date(date).toLocaleDateString('es-MX') : '-'}</span>;
       },
     },
-    {
-      key: 'actions',
-      title: '',
-      dataIndex: 'id',
-      width: 120,
-      render: (_: any, record: any) => (
-        <Space size={4}>
-          <Button type="text" icon={<EditOutlined />} onClick={(e) => { e.stopPropagation(); navigate(`/usuarios/plantillas/${record.id}/editar`); }} size="small" data-testid={`button-edit-template-${record.id}`} />
-          <Button type="text" icon={<CopyOutlined />} onClick={(e) => { e.stopPropagation(); navigate(`/usuarios/plantillas/nueva?duplicate=${record.id}`); }} size="small" data-testid={`button-duplicate-${record.id}`} />
-          <Popconfirm title="¿Eliminar esta plantilla?" onConfirm={() => handleDelete(record.id)} okText="Sí" cancelText="No">
-            <Button type="text" danger icon={<DeleteOutlined />} onClick={(e) => e.stopPropagation()} size="small" data-testid={`button-delete-template-${record.id}`} />
-          </Popconfirm>
-        </Space>
-      ),
-    },
   ];
 
   return (
