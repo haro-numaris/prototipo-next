@@ -661,7 +661,7 @@ const TemplateEditor: React.FC = () => {
         {/* Center Panel - Editor */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0 }}>
           {/* Toolbar */}
-          <div style={{ padding: '6px 16px', borderBottom: '1px solid #E4E7EC', display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center', justifyContent: 'center', background: '#fff' }}>
+          <div style={{ padding: '12px 16px', borderBottom: '1px solid #E4E7EC', display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center', justifyContent: 'center', background: '#fff' }}>
             <ToolbarBtn icon={<BoldOutlined />} onClick={() => execCommand('bold')} title="Negrita" testId="btn-bold" />
             <ToolbarBtn icon={<ItalicOutlined />} onClick={() => execCommand('italic')} title="Cursiva" testId="btn-italic" />
             <ToolbarBtn icon={<UnderlineOutlined />} onClick={() => execCommand('underline')} title="Subrayado" testId="btn-underline" />
