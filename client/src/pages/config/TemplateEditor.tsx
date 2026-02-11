@@ -328,6 +328,122 @@ const RecipientsSelector: React.FC<{
   );
 };
 
+const SubjectInputWithVars: React.FC<{
+  value: string;
+  onChange: (v: string) => void;
+  error?: string;
+}> = ({ value, onChange, error }) => {
+  const [showVars, setShowVars] = useState(false);
+  const [highlightIdx, setHighlightIdx] = useState(-1);
+  const [varSearch, setVarSearch] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const cursorPosRef = useRef(0);
+
+  const filtered = useMemo(() => {
+    if (!varSearch) return templateVariables;
+    const q = varSearch.toLowerCase();
+    return templateVariables.filter(v => v.label.toLowerCase().includes(q) || v.key.toLowerCase().includes(q));
+  }, [varSearch]);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) { setShowVars(false); setVarSearch(''); }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const insertVar = (v: typeof templateVariables[0]) => {
+    const before = value.substring(0, cursorPosRef.current);
+    const after = value.substring(cursorPosRef.current);
+    const hashIdx = before.lastIndexOf('#');
+    const newBefore = before.substring(0, hashIdx) + `{{${v.key}}}`;
+    onChange(newBefore + after);
+    setShowVars(false);
+    setVarSearch('');
+    setHighlightIdx(-1);
+    setTimeout(() => {
+      if (inputRef.current) {
+        const pos = newBefore.length;
+        inputRef.current.focus();
+        inputRef.current.setSelectionRange(pos, pos);
+      }
+    }, 0);
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    const pos = e.target.selectionStart || 0;
+    cursorPosRef.current = pos;
+    onChange(val);
+
+    const textBefore = val.substring(0, pos);
+    const hashIdx = textBefore.lastIndexOf('#');
+    if (hashIdx >= 0 && !textBefore.substring(hashIdx).includes(' ')) {
+      const searchTerm = textBefore.substring(hashIdx + 1);
+      setVarSearch(searchTerm);
+      setShowVars(true);
+      setHighlightIdx(-1);
+    } else {
+      setShowVars(false);
+      setVarSearch('');
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!showVars) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); setHighlightIdx(prev => Math.min(prev + 1, filtered.length - 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setHighlightIdx(prev => Math.max(prev - 1, 0)); }
+    else if ((e.key === 'Enter' || e.key === 'Tab') && highlightIdx >= 0 && highlightIdx < filtered.length) {
+      e.preventDefault(); insertVar(filtered[highlightIdx]);
+    } else if (e.key === 'Escape') { setShowVars(false); setVarSearch(''); }
+  };
+
+  return (
+    <div ref={wrapperRef} style={{ position: 'relative' }}>
+      <Input
+        ref={inputRef as any}
+        value={value}
+        onChange={handleChange}
+        onKeyDown={handleKeyDown}
+        onClick={e => { cursorPosRef.current = (e.target as HTMLInputElement).selectionStart || 0; }}
+        placeholder="Ingresa el asunto del email"
+        status={error ? 'error' : undefined}
+        data-testid="input-subject"
+      />
+      {showVars && filtered.length > 0 && (
+        <div style={{
+          position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 50,
+          background: '#fff', border: '1px solid #E4E7EC', borderRadius: 8,
+          boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginTop: 4, maxHeight: 240, overflow: 'auto',
+        }}>
+          <div style={{ padding: '6px 12px', borderBottom: '1px solid #f0f0f0' }}>
+            <Text style={{ fontSize: 11, color: '#8c8c8c' }}>Variables disponibles</Text>
+          </div>
+          {filtered.map((v, idx) => (
+            <div
+              key={v.key}
+              onClick={() => insertVar(v)}
+              onMouseEnter={() => setHighlightIdx(idx)}
+              style={{
+                display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                padding: '7px 12px', cursor: 'pointer', fontSize: 13,
+                background: highlightIdx === idx ? '#f0f5ff' : 'transparent',
+                transition: 'background 0.15s',
+              }}
+              data-testid={`subject-var-${v.key}`}
+            >
+              <span style={{ color: '#1D2939' }}>{v.label}</span>
+              <span style={{ color: '#8c8c8c', fontSize: 11, fontFamily: 'monospace' }}>{`{{${v.key}}}`}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 const TemplateEditor: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
@@ -683,12 +799,10 @@ const TemplateEditor: React.FC = () => {
 
             <div style={{ marginBottom: 16 }}>
               <FieldLabel label="Asunto del Email" required />
-              <Input
+              <SubjectInputWithVars
                 value={subject}
-                onChange={e => { setSubject(e.target.value); setTouched(p => ({ ...p, subject: true })); }}
-                placeholder="Ingresa el asunto del email"
-                status={errors.subject ? 'error' : undefined}
-                data-testid="input-subject"
+                onChange={val => { setSubject(val); setTouched(p => ({ ...p, subject: true })); }}
+                error={errors.subject}
               />
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
                 {subject.length > 60 && (
@@ -698,6 +812,9 @@ const TemplateEditor: React.FC = () => {
                 )}
                 <Text style={{ color: subject.length > 60 ? '#faad14' : '#8c8c8c', fontSize: 11, marginLeft: 'auto' }}>{subject.length}/60 caracteres</Text>
               </div>
+              <Text style={{ color: '#8c8c8c', fontSize: 11, display: 'block', marginTop: 2 }}>
+                Escribe '#' para abrir el listado de variables disponibles para agregar a tu asunto.
+              </Text>
               {errors.subject && <Text style={{ color: '#ff4d4f', fontSize: 12, display: 'block', marginTop: 4 }}>{errors.subject}</Text>}
             </div>
 
