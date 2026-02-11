@@ -617,7 +617,7 @@ const TemplateEditor: React.FC = () => {
               />
             </div>
 
-            <Divider style={{ margin: '12px -20px', width: 'calc(100% + 40px)' }} />
+            <Divider style={{ margin: '20px -20px 12px', width: 'calc(100% + 40px)' }} />
 
             <Text strong style={{ fontSize: 13, display: 'block', marginTop: 8, marginBottom: 16, color: '#1D2939' }}>Configuración del Destinatario</Text>
 
