@@ -121,7 +121,7 @@ const MainLayout: React.FC = () => {
       label: 'Notificaciones', 
       type: 'group',
       children: [
-        { key: '/config/notificaciones', label: 'Resumen' },
+        { key: '/config/notificaciones', label: 'Preferencias' },
         { key: '/config/plantillas-notificacion', label: 'Plantillas' },
         { key: '/config/reglas-evento', label: 'Reglas de evento' },
       ]
