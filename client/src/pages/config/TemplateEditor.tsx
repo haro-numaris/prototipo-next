@@ -910,40 +910,8 @@ const TemplateEditor: React.FC = () => {
               {errors.subject && <Text style={{ color: '#ff4d4f', fontSize: 12, display: 'block', marginTop: 4 }}>{errors.subject}</Text>}
             </div>
 
-            <Divider style={{ margin: '12px -20px 20px', width: 'calc(100% + 40px)' }} />
 
-            <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 16, color: '#1D2939' }}>Información del Remitente</Text>
 
-            <div style={{ marginBottom: 16 }}>
-              <FieldLabel label="Nombre del Remitente" />
-              <Input value={fromName} onChange={e => setFromName(e.target.value)} placeholder="Nombre de tu empresa" data-testid="input-from-name" />
-            </div>
-
-            <div style={{ marginBottom: 16 }}>
-              <FieldLabel label="Remitente" required />
-              <RecipientsSelector
-                value={fromEmails}
-                onChange={v => { setFromEmails(v); setTouched(p => ({ ...p, fromEmails: true })); }}
-                placeholder="Agregar emails del remitente"
-                error={errors.fromEmails}
-                testId="input-from-emails"
-              />
-            </div>
-
-            <Divider style={{ margin: '12px -20px 20px', width: 'calc(100% + 40px)' }} />
-
-            <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 16, color: '#1D2939' }}>Información del Destinatario</Text>
-
-            <div style={{ marginBottom: 16 }}>
-              <FieldLabel label="Destinatarios" />
-              <RecipientsSelector
-                value={recipients}
-                onChange={v => { setRecipients(v); setTouched(p => ({ ...p, recipients: true })); }}
-                placeholder="Agregar emails de destinatarios"
-                error={errors.recipients}
-                testId="input-recipients"
-              />
-            </div>
           </div>
         </div>
 
