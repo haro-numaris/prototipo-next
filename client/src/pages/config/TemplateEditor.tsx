@@ -530,14 +530,14 @@ const SubjectInputWithVars: React.FC<{
               onClick={() => insertVar(v)}
               onMouseEnter={() => setHighlightIdx(idx)}
               style={{
-                display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                display: 'flex', flexDirection: 'column', gap: 2,
                 padding: '7px 12px', cursor: 'pointer', fontSize: 13,
                 background: highlightIdx === idx ? '#f0f5ff' : 'transparent',
                 transition: 'background 0.15s',
               }}
               data-testid={`subject-var-${v.key}`}
             >
-              <span style={{ color: '#1D2939' }}>{v.label}</span>
+              <span style={{ color: '#1D2939', fontWeight: 500 }}>{v.label}</span>
               <span style={{ color: '#8c8c8c', fontSize: 11, fontFamily: 'monospace' }}>{`{{${v.key}}}`}</span>
             </div>
           ))}
