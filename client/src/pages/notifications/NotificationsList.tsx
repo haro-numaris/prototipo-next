@@ -147,11 +147,16 @@ const NotificationsList: React.FC = () => {
       dataIndex: 'notification',
       width: 120,
       sortable: true,
-      render: (_: any, record: any) => (
-        <span data-testid={`text-date-${record.id}`} style={{ color: '#8c8c8c', fontSize: 13 }}>
-          {new Date(record.notification.lastSeenAt).toLocaleDateString('es-MX')}
-        </span>
-      ),
+      render: (_: any, record: any) => {
+        const d = new Date(record.notification.lastSeenAt);
+        const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+        const formatted = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        return (
+          <span data-testid={`text-date-${record.id}`} style={{ color: '#8c8c8c', fontSize: 13 }}>
+            {formatted}
+          </span>
+        );
+      },
     },
   ];
 
