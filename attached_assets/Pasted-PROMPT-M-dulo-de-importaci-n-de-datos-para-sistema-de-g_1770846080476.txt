@@ -1,0 +1,226 @@
+PROMPT: Módulo de importación de datos para sistema de gestión de flotas
+Contexto general
+Construye un módulo de importación de datos ("Importar datos") para un sistema de gestión de flotas vehiculares. El módulo permite importar masivamente Unidades y Dispositivos (CSV) y Zonas/geocercas (KML/KMZ). Incluye soporte para A/B testing con dos versiones: Versión Marzo (flujo de 2 pasos) y Versión Final (flujo de 3 pasos).
+
+Stack: React + TypeScript, Ant Design (antd), Zustand para estado global.
+Librerías necesarias: papaparse (parseo CSV), jszip (descomprimir KMZ).
+
+1. A/B Test Context (abTestContext.tsx)
+Crear un contexto React con:
+
+Flow B = "Versión Marzo" → solo importa Unidades y Dispositivos (sin Zonas), flujo de 2 pasos (salta selección de tipo).
+Flow C = "Versión Final" → importa ambos tipos, flujo de 3 pasos.
+Estado: flow: 'B' | 'C', version: 'marzo' | 'final', versionLabel: string.
+Toggle visual flotante para alternar entre versiones durante prototipado.
+2. Store de migraciones (migrationStore.ts — Zustand)
+interface MigrationRecord {
+  id: string;
+  name: string;                    // Auto-generado: "Unidades y dispositivos-01", "Zonas-02", etc.
+  type: 'Zonas' | 'Unidades y dispositivos';
+  status: 'Terminado' | 'En proceso' | 'Cancelado' | 'En cola' | 'Finalizado' | 'Error';
+  createdBy: string;
+  createdAt: string;               // Formato: "21 Junio 2025, 16:30"
+  totalRecords: number;
+  importedRecords: number;
+  duplicateRecords: number;
+  duplicateDetails: { name: string; reason: string }[];
+}
+Funciones del store: addMigration, updateMigrationStatus, removeMigration, getMigration, resetMigrations.
+Nombres auto-incrementales: Contadores separados para zonas y unidades. Al crear: Zonas-{counter} o Unidades-{counter} con padding de 2 dígitos.
+
+Datos de muestra (9 registros con variedad de estados y tipos, fechas en formato "3 Febrero 2026, 09:15"). En versión Marzo, filtrar los registros de tipo "Zonas" del listado.
+
+3. Página principal: "Importar datos" (MigrationAssistant.tsx)
+Header
+Título: "Importar datos"
+Botón primario: "Importar" (icono UploadOutlined, fondo #2f54eb)
+Tabla de migraciones
+Columnas:
+
+Columna	Campo	Ancho	Notas
+Catálogo	name	200px	
+Tipo	type	250px	Oculta por defecto
+Estado	status	150px	Tag con colores por estado
+Registros importados	importedRecords/totalRecords	180px	Formato "28/45"
+Importado por	createdBy	250px	Oculta por defecto
+Fecha de importación	createdAt	250px	
+Colores de Tags de estado:
+
+Terminado: fondo #D1FAE5, texto #065F46
+En proceso: fondo #DBEAFE, texto #1D4ED8, con icono LoadingOutlined animado
+Cancelado: fondo #F3F4F6, texto #374151
+En cola: fondo #FEF9C3, texto #854D0E
+Error: fondo #FEE2E2, texto #991B1B
+Todos los tags con borderRadius: 999, sin borde.
+
+Acciones por fila (columna con "...")
+Si importedRecords === totalRecords && totalRecords > 0: botón deshabilitado (icono gris #d9d9d9)
+Si no: Dropdown con opción "Descargar errores de importación" que descarga un CSV dummy con 3 columnas:
+Unidad, Identificador de dispositivo, Error
+3 filas de ejemplo con errores simulados
+Nombre archivo: errores_importacion_{nombre_registro}.csv
+Paginación
+10 registros por página, componente de paginación debajo de la tabla.
+
+Flujo post-importación
+Al importar exitosamente:
+
+Toast: "Se ha iniciado la importación de las {tipo} seleccionadas."
+Estado inicial: "En cola"
+Después de 5 segundos: cambia a "En proceso"
+Después de 5 segundos más: cambia a "Terminado"
+Botones de test (flotantes, solo para prototipo)
+Posición fija en la parte inferior central, zIndex: 2000, fondo #1F1F1F, texto blanco, borderRadius: 8.
+
+Cuando el modal está abierto y tipo = units_devices (o versión Marzo):
+
+"CSV sin errores" → carga archivo_sin_errores.csv
+"CSV con errores" → carga archivo_con_errores.csv
+"CSV erróneo" → carga archivo_erroneo.csv
+Cuando el modal está abierto y tipo = zones (solo versión Final):
+
+"KML sin errores" → carga zonas_sin_errores.kml
+"KML con errores" → carga zonas_con_errores.kml
+"KML erróneo" → carga zonas_formato_erroneo.txt
+4. Modal de importación (ImportModal.tsx)
+Dimensiones: width: 720, centrado, destroyOnHidden.
+
+Stepper visual
+Header del modal con borde inferior #e8e8e8
+Stepper horizontal con steps numerados:
+Versión Marzo (2 pasos): 1-Cargar archivo, 2-Confirmar
+Versión Final (3 pasos): 1-Seleccionar tipo, 2-Cargar archivo, 3-Confirmar
+Indicadores circulares (28x28px):
+Completado: fondo rgba(24, 103, 255, 0.1), borde rgba(24, 103, 255, 0.3), icono CheckOutlined azul
+Actual: fondo #1867FF, texto blanco, barra azul inferior (3px)
+Pendiente: fondo #f5f5f5, borde #d9d9d9, texto #8c8c8c
+Footer del modal
+Borde superior #e8e8e8 con padding
+Izquierda: botón "Anterior" (solo si se puede retroceder, no durante importación)
+Derecha: "Cancelar" + botón primario dinámico:
+Paso 0: "Siguiente"
+Paso 1: "Validar archivo"
+Paso 2: "Importar ({N})" donde N = registros válidos
+Botón deshabilitado: fondo #f5f5f5, borde #f5f5f5, color #8c8c8c
+Sin footer en paso 0 de versión Final
+Paso 0: Seleccionar tipo (solo versión Final)
+Grid 2 columnas con tarjetas clickeables:
+
+Unidades y Dispositivos: ícono camión (SVG naranja, fondo #FED7AA), subtítulo "Importa registros desde un archivo CSV."
+Zonas: ícono pin de mapa (SVG azul, fondo #BAE6FD), subtítulo "Importa geocercas desde un archivo KML/KMZ."
+Tarjeta seleccionada: borde 2px solid #1867FF, fondo rgba(24, 103, 255, 0.04).
+Tarjeta normal: borde 1px solid #d9d9d9, fondo blanco.
+borderRadius: 12, padding: 24, transición 0.2s.
+
+Paso 1: Cargar archivo
+Para Unidades y Dispositivos (CSV):
+Banner de error estructural (si aplica): Fondo rojo semi-transparente, ícono CloseCircleOutlined, texto "Estructura de archivo no válida..."
+Banner de plantilla: Fondo amarillo semi-transparente (rgba(250, 173, 20, 0.1)), borde rgba(250, 173, 20, 0.3), ícono ExclamationCircleOutlined. Texto: "Usa la plantilla para evitar errores de captura". Link "Descargar plantilla" a la derecha (#1867FF).
+Zona de upload: Fondo #f5f5f5, borde #D9D9D9, borderRadius: 8. Dragger de Ant Design con ícono InboxOutlined (gris). Texto: "Haz click o arrastra el archivo CSV aquí." Hint: "Asegúrate que sea en formato CSV, máx. 5 MB..."
+Archivo cargado: Fondo blanco, borde #F0F0F0, muestra nombre con PaperClipOutlined + botón "Quitar" en rojo con DeleteOutlined.
+Para Zonas (KML/KMZ):
+Banner de error (si aplica): Igual que CSV.
+Banner de requisitos: Mismo estilo amarillo. Texto: "Asegúrate de cumplir con los requisitos mínimos..." Con botón toggle "Ver requisitos / Ocultar requisitos". Al expandir, muestra especificación KML detallada.
+Zona de upload: Acepta .kml,.kmz. Validaciones: extensión, tamaño vacío, máximo 5 MB.
+Sin botón "Descargar plantilla" para zonas.
+Estado de validación (loading)
+Centrado, padding: 80px 24px:
+
+Spin de Ant Design (large)
+"Validando datos..."
+"Verificando estructura y contenido del archivo"
+Validación mínima de 3 segundos (aunque termine antes).
+
+Paso 2: Resultados de validación
+Panel de estadísticas (3 columnas)
+Fondo #f5f5f5, borde #D9D9D9:
+
+Total filas/zonas (color #262626)
+Válidas (color #52c41a)
+Con errores (color #ff4d4f)
+Cada stat en card blanca con borde #F0F0F0, centrada.
+
+Si no hay errores
+Card con CheckCircleOutlined verde: "No se encontraron errores en el archivo analizado."
+Font: Source Sans 3, 600, 16px.
+
+Si hay errores
+Card con CloseCircleOutlined rojo: "Errores encontrados ({N})"
+Tabla de errores (Ant Design Table, size: small, bordered, scroll vertical 200px):
+
+Para CSV: Columnas: Fila (50px), Unidad (100px), Identificador (130px), Errores (300px, ellipsis).
+Para Zonas: Columnas: Zona, Nombre (180px), Errores.
+
+Botón debajo: "Descargar listado de errores" con ícono DownloadOutlined.
+
+CSV de errores descargado — 3 columnas únicamente:
+
+Unidad, Identificador de dispositivo, Error
+Solo incluye filas con errores (isValid === false).
+
+CSV de observaciones de zonas:
+
+Zona, Nombre, Estado, Errores
+Estado de importación (loading)
+Centrado, padding: 80px 24px:
+
+Spin + "Importando unidades y dispositivos..." o "Importando zonas..."
+"Guardando los registros en la base de datos"
+5. Validaciones del CSV
+Encabezados del CSV (con mapeo flexible español/inglés, con/sin asterisco):
+
+unit_name (obligatorio): "Nombre de unidad", "nombre de unidad*"
+unit_description: "Descripción de unidad"
+device_manufacturer (obligatorio): "Fabricante del dispositivo", "fabricante*"
+device_model (obligatorio): "Modelo del dispositivo", "modelo*"
+device_imei (obligatorio): "Identificador del dispositivo", "identificador*"
+device_phone: "Teléfono del dispositivo"
+device_password: "Contraseña del dispositivo"
+Validaciones por fila:
+
+Nombre de unidad es obligatorio
+Fabricante es obligatorio y debe estar en lista soportada: TELTONIKA, RUPTELA, SUNTECH
+Modelo es obligatorio:
+Teltonika: FMC125, FMC130 (normalización con/sin guión)
+Ruptela/Suntech: solo GENERICO/GENERIC
+Identificador (IMEI): obligatorio, exactamente 15 dígitos, no duplicado dentro del archivo
+Sanitización: campos que empiecen con =+\-@ se prefijan con '
+Error de estructura: Si faltan encabezados obligatorios (unit_name, device_manufacturer, device_imei), se muestra error de estructura y se limpia el archivo.
+
+6. Validaciones KML/KMZ
+Parseo: DOMParser para XML. Para KMZ: JSZip para extraer el .kml interno.
+
+Validaciones globales:
+
+Archivo debe tener estructura <kml>
+Debe contener al menos un <Placemark>
+Máximo 100 zonas por importación
+Tamaño máximo: 5 MB
+Validaciones por zona:
+
+Nombre obligatorio (no vacío, no sea nombre de ejemplo/plantilla)
+No duplicado dentro del archivo
+Debe tener <Polygon> o <MultiGeometry> con polígono
+Mínimo 3 puntos, máximo 500 puntos
+Coordenadas dentro de rango (-90/90 lat, -180/180 lng)
+Polígono cerrado (primer punto ≈ último punto, tolerancia 0.000001)
+7. Formato de fecha
+Todas las fechas en formato: {día} {Mes} {año}, {HH}:{mm}
+Ejemplo: 21 Junio 2025, 16:30
+Mes con primera letra mayúscula, sin preposiciones.
+
+8. Reset del modal
+Al abrir el modal (open = true), siempre resetear al paso inicial:
+
+Versión Marzo: paso 1
+Versión Final: paso 0
+Limpiar archivo, errores, resultados de validación, conteos.
+9. Archivos de test (en /public/test-files/)
+Crear archivos de prueba estáticos:
+
+archivo_sin_errores.csv: 10 registros válidos (Teltonika FMC125/FMC130)
+archivo_con_errores.csv: ~100 registros mezclados con errores variados (fabricante no soportado, IMEI inválido, campos vacíos, duplicados, modelo no reconocido)
+archivo_erroneo.csv: estructura incorrecta (encabezados incorrectos)
+zonas_sin_errores.kml: KML válido con zonas correctas
+zonas_con_errores.kml: KML con zonas que tienen errores
+zonas_formato_erroneo.txt: archivo que no es KML

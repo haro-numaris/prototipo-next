@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { Typography, Card, Switch, Select, TimePicker, Checkbox, Radio, Button, message } from 'antd';
+import React, { useState } from 'react';
+import { Typography, Switch, Select, TimePicker, Checkbox, Radio, Button, message } from 'antd';
 import {
   BellOutlined, MailOutlined, MobileOutlined, DesktopOutlined,
   ClockCircleOutlined, EyeOutlined, LockOutlined, FileTextOutlined,
 } from '@ant-design/icons';
-import { ModulePageHeader } from '../../components/common/ModuleComponents';
 import dayjs from 'dayjs';
 
 const { Title, Text } = Typography;
@@ -84,9 +83,37 @@ const cooldownOptions = [
 
 const dayLabels = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
-const sectionCard = { border: '1px solid #f0f0f0', borderRadius: 8, marginBottom: 16 };
-const helperStyle: React.CSSProperties = { color: '#8c8c8c', fontSize: 12, display: 'block', marginTop: 12, lineHeight: '18px' };
-const fieldRow: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0' };
+const cardStyle: React.CSSProperties = {
+  border: '1px solid #E8E8E8',
+  borderRadius: 10,
+  padding: '24px 28px',
+  marginBottom: 20,
+  background: '#fff',
+};
+
+const sectionHeaderStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'flex-start',
+  gap: 10,
+  marginBottom: 4,
+};
+
+const sectionDescStyle: React.CSSProperties = {
+  color: '#8c8c8c',
+  fontSize: 13,
+  lineHeight: '20px',
+  display: 'block',
+  marginBottom: 16,
+  paddingLeft: 28,
+};
+
+const fieldRow: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  padding: '10px 0',
+};
+
 const labelStyle: React.CSSProperties = { fontSize: 14, color: '#3F3F3F' };
 
 const NotificationsSettingsOverview: React.FC = () => {
@@ -109,17 +136,19 @@ const NotificationsSettingsOverview: React.FC = () => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <div style={{ padding: 24, overflow: 'auto', flex: 1 }}>
-        <ModulePageHeader title="Preferencias de notificaciones" />
-        <Text style={{ color: '#8c8c8c', fontSize: 14, display: 'block', marginBottom: 20, marginTop: -8 }}>
-          Configura cómo quieres recibir y visualizar notificaciones. Esto aplica solo para ti.
-        </Text>
+      <div style={{ padding: '28px 32px', overflow: 'auto', flex: 1 }}>
+        <Title level={4} style={{ marginBottom: 24, fontWeight: 600 }}>Preferencias de notificaciones</Title>
 
-        <Card style={sectionCard} data-testid="card-channels">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-            <BellOutlined style={{ color: '#1867FF', fontSize: 18 }} />
-            <Title level={5} style={{ margin: 0 }}>Canales</Title>
+        <div style={cardStyle} data-testid="card-channels">
+          <div style={sectionHeaderStyle}>
+            <BellOutlined style={{ color: '#1867FF', fontSize: 16, marginTop: 3 }} />
+            <div style={{ flex: 1 }}>
+              <Text strong style={{ fontSize: 14 }}>Canales de entrega</Text>
+            </div>
           </div>
+          <Text style={sectionDescStyle}>
+            Configura por qué canales quieres recibir notificaciones. Web (in-app) siempre está activo.
+          </Text>
 
           <div style={fieldRow}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -147,17 +176,18 @@ const NotificationsSettingsOverview: React.FC = () => {
             </div>
             <Switch checked={prefs.emailEnabled} onChange={v => update('emailEnabled', v)} data-testid="switch-email" />
           </div>
+        </div>
 
-          <Text style={helperStyle}>
-            Si una regla te incluye como destinatario, estas preferencias controlan si recibes push/email.
-          </Text>
-        </Card>
-
-        <Card style={sectionCard} data-testid="card-severity">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-            <BellOutlined style={{ color: '#faad14', fontSize: 18 }} />
-            <Title level={5} style={{ margin: 0 }}>Severidad mínima (por canal)</Title>
+        <div style={cardStyle} data-testid="card-severity">
+          <div style={sectionHeaderStyle}>
+            <BellOutlined style={{ color: '#faad14', fontSize: 16, marginTop: 3 }} />
+            <div style={{ flex: 1 }}>
+              <Text strong style={{ fontSize: 14 }}>Severidad mínima por canal</Text>
+            </div>
           </div>
+          <Text style={sectionDescStyle}>
+            Solo recibirás push/email para notificaciones con severidad igual o mayor a la seleccionada. In-app siempre registra todas.
+          </Text>
 
           <div style={fieldRow}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -186,21 +216,20 @@ const NotificationsSettingsOverview: React.FC = () => {
               data-testid="select-email-severity"
             />
           </div>
+        </div>
 
-          <Text style={helperStyle}>
-            In-app siempre registra todas; este filtro solo aplica a push/email.
-          </Text>
-        </Card>
-
-        <Card style={sectionCard} data-testid="card-dedupe">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-            <ClockCircleOutlined style={{ color: '#1867FF', fontSize: 18 }} />
-            <Title level={5} style={{ margin: 0 }}>Dedupe y cooldown</Title>
-          </div>
-
-          <div style={fieldRow}>
-            <Text style={labelStyle}>Agrupar notificaciones repetidas</Text>
-            <Switch checked={prefs.dedupeEnabled} onChange={v => update('dedupeEnabled', v)} data-testid="switch-dedupe" />
+        <div style={cardStyle} data-testid="card-dedupe">
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+            <div>
+              <div style={sectionHeaderStyle}>
+                <ClockCircleOutlined style={{ color: '#1867FF', fontSize: 16, marginTop: 3 }} />
+                <Text strong style={{ fontSize: 14 }}>Deduplicación y cooldown</Text>
+              </div>
+              <Text style={sectionDescStyle}>
+                Agrupa notificaciones repetidas con el mismo fingerprint dentro de una ventana de tiempo. No cambia cuándo se dispara una regla; solo cómo se te entrega.
+              </Text>
+            </div>
+            <Switch checked={prefs.dedupeEnabled} onChange={v => update('dedupeEnabled', v)} data-testid="switch-dedupe" style={{ marginTop: 2 }} />
           </div>
 
           <div style={fieldRow}>
@@ -216,37 +245,47 @@ const NotificationsSettingsOverview: React.FC = () => {
           </div>
 
           <div style={fieldRow}>
-            <Text style={labelStyle}>Mostrar contador de ocurrencias (xN) en el Centro</Text>
+            <Text style={labelStyle}>Mostrar contador de ocurrencias (xN)</Text>
             <Switch checked={prefs.showOccurrenceCounter} onChange={v => update('showOccurrenceCounter', v)} disabled={!prefs.dedupeEnabled} data-testid="switch-counter" />
           </div>
 
           <div style={{ padding: '10px 0' }}>
-            <Text style={{ ...labelStyle, display: 'block', marginBottom: 8 }}>Durante la ventana:</Text>
+            <Text style={{ ...labelStyle, display: 'block', marginBottom: 12 }}>Durante la ventana de cooldown:</Text>
             <Radio.Group
               value={prefs.dedupeMode}
               onChange={e => update('dedupeMode', e.target.value)}
               disabled={!prefs.dedupeEnabled}
               data-testid="radio-dedupe-mode"
+              style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
             >
-              <Radio value="first_only" style={{ display: 'block', marginBottom: 4 }}>Enviar solo la primera</Radio>
-              <Radio value="first_and_last">Enviar primera y última</Radio>
+              <Radio value="first_only">
+                <div>
+                  <Text style={{ fontSize: 14 }}>Enviar solo la primera</Text>
+                  <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block' }}>Las siguientes ocurrencias se agrupan sin generar nuevos envíos.</Text>
+                </div>
+              </Radio>
+              <Radio value="first_and_last">
+                <div>
+                  <Text style={{ fontSize: 14 }}>Enviar primera y última</Text>
+                  <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block' }}>Recibirás un resumen al final de la ventana si hubo más de una ocurrencia.</Text>
+                </div>
+              </Radio>
             </Radio.Group>
           </div>
+        </div>
 
-          <Text style={helperStyle}>
-            No cambia cuándo se dispara una regla; solo cómo se te entrega y se muestra.
-          </Text>
-        </Card>
-
-        <Card style={sectionCard} data-testid="card-quiet-hours">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-            <ClockCircleOutlined style={{ color: '#722ed1', fontSize: 18 }} />
-            <Title level={5} style={{ margin: 0 }}>Horario silencioso</Title>
-          </div>
-
-          <div style={fieldRow}>
-            <Text style={labelStyle}>Activar horario silencioso</Text>
-            <Switch checked={prefs.quietHoursEnabled} onChange={v => update('quietHoursEnabled', v)} data-testid="switch-quiet" />
+        <div style={cardStyle} data-testid="card-quiet-hours">
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+            <div>
+              <div style={sectionHeaderStyle}>
+                <ClockCircleOutlined style={{ color: '#722ed1', fontSize: 16, marginTop: 3 }} />
+                <Text strong style={{ fontSize: 14 }}>Horario silencioso</Text>
+              </div>
+              <Text style={sectionDescStyle}>
+                Durante este horario no se envía push/email, pero las notificaciones quedan registradas en el Centro de notificaciones.
+              </Text>
+            </div>
+            <Switch checked={prefs.quietHoursEnabled} onChange={v => update('quietHoursEnabled', v)} data-testid="switch-quiet" style={{ marginTop: 2 }} />
           </div>
 
           <div style={{ ...fieldRow, gap: 16 }}>
@@ -277,7 +316,7 @@ const NotificationsSettingsOverview: React.FC = () => {
           </div>
 
           <div style={{ padding: '10px 0' }}>
-            <Text style={{ ...labelStyle, display: 'block', marginBottom: 8 }}>Días:</Text>
+            <Text style={{ ...labelStyle, display: 'block', marginBottom: 10 }}>Días activos:</Text>
             <div style={{ display: 'flex', gap: 8 }}>
               {dayLabels.map(d => (
                 <Checkbox
@@ -299,7 +338,7 @@ const NotificationsSettingsOverview: React.FC = () => {
           </div>
 
           <div style={{ padding: '10px 0' }}>
-            <Text style={{ ...labelStyle, display: 'block', marginBottom: 8 }}>Aplica a:</Text>
+            <Text style={{ ...labelStyle, display: 'block', marginBottom: 10 }}>Aplica a canales:</Text>
             <div style={{ display: 'flex', gap: 16 }}>
               <Checkbox
                 checked={prefs.quietHoursChannels.includes('push')}
@@ -329,17 +368,18 @@ const NotificationsSettingsOverview: React.FC = () => {
               </Checkbox>
             </div>
           </div>
+        </div>
 
-          <Text style={helperStyle}>
-            Durante este horario no se envía push/email, pero las notificaciones quedan registradas en el Centro.
-          </Text>
-        </Card>
-
-        <Card style={sectionCard} data-testid="card-center">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-            <EyeOutlined style={{ color: '#1867FF', fontSize: 18 }} />
-            <Title level={5} style={{ margin: 0 }}>Centro de notificaciones</Title>
+        <div style={cardStyle} data-testid="card-center">
+          <div style={sectionHeaderStyle}>
+            <EyeOutlined style={{ color: '#1867FF', fontSize: 16, marginTop: 3 }} />
+            <div style={{ flex: 1 }}>
+              <Text strong style={{ fontSize: 14 }}>Centro de notificaciones</Text>
+            </div>
           </div>
+          <Text style={sectionDescStyle}>
+            Personaliza el comportamiento y visualización del centro de notificaciones.
+          </Text>
 
           <div style={fieldRow}>
             <Text style={labelStyle}>Abrir detalle marca como leído</Text>
@@ -357,36 +397,40 @@ const NotificationsSettingsOverview: React.FC = () => {
               value={prefs.defaultOrder}
               onChange={v => update('defaultOrder', v)}
               options={[
-                { value: 'recent', label: 'Más recientes' },
-                { value: 'severity', label: 'Severidad primero' },
+                { value: 'recent', label: 'Más recientes primero' },
+                { value: 'severity', label: 'Mayor severidad primero' },
               ]}
-              style={{ width: 180 }}
+              style={{ width: 200 }}
               data-testid="select-order"
             />
           </div>
-        </Card>
+        </div>
 
-        <Card style={sectionCard} data-testid="card-privacy">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-            <LockOutlined style={{ color: '#1867FF', fontSize: 18 }} />
-            <Title level={5} style={{ margin: 0 }}>Privacidad y acceso a contexto</Title>
+        <div style={cardStyle} data-testid="card-privacy">
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+            <div>
+              <div style={sectionHeaderStyle}>
+                <LockOutlined style={{ color: '#1867FF', fontSize: 16, marginTop: 3 }} />
+                <Text strong style={{ fontSize: 14 }}>Privacidad y acceso a contexto</Text>
+              </div>
+              <Text style={sectionDescStyle}>
+                Si recibes una notificación de una unidad o dispositivo al que no tienes acceso, se mostrará un mensaje de acceso restringido en lugar del detalle.
+              </Text>
+            </div>
+            <Switch checked={prefs.hideRestrictedDetails} onChange={v => update('hideRestrictedDetails', v)} data-testid="switch-hide-restricted" style={{ marginTop: 2 }} />
           </div>
+        </div>
 
-          <div style={fieldRow}>
-            <Text style={labelStyle}>Ocultar detalles si no tengo acceso al contexto</Text>
-            <Switch checked={prefs.hideRestrictedDetails} onChange={v => update('hideRestrictedDetails', v)} data-testid="switch-hide-restricted" />
+        <div style={cardStyle} data-testid="card-length-warnings">
+          <div style={sectionHeaderStyle}>
+            <FileTextOutlined style={{ color: '#faad14', fontSize: 16, marginTop: 3 }} />
+            <div style={{ flex: 1 }}>
+              <Text strong style={{ fontSize: 14 }}>Validaciones de longitud</Text>
+            </div>
           </div>
-
-          <Text style={helperStyle}>
-            Si recibes una notificación de una unidad/dispositivo que no puedes ver, se mostrará un mensaje de acceso restringido.
+          <Text style={sectionDescStyle}>
+            Activa advertencias cuando el contenido de una notificación supere los límites recomendados para cada canal.
           </Text>
-        </Card>
-
-        <Card style={sectionCard} data-testid="card-length-warnings">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-            <FileTextOutlined style={{ color: '#faad14', fontSize: 18 }} />
-            <Title level={5} style={{ margin: 0 }}>Validaciones de longitud</Title>
-          </div>
 
           <div style={fieldRow}>
             <Text style={labelStyle}>Advertir si Push excede 120 caracteres</Text>
@@ -397,11 +441,11 @@ const NotificationsSettingsOverview: React.FC = () => {
             <Text style={labelStyle}>Advertir si Asunto de Email excede 78 caracteres</Text>
             <Switch checked={prefs.warnEmailSubjectLength} onChange={v => update('warnEmailSubjectLength', v)} data-testid="switch-warn-email" />
           </div>
-        </Card>
+        </div>
       </div>
 
       <div style={{
-        padding: '16px 24px',
+        padding: '16px 32px',
         borderTop: '1px solid #f0f0f0',
         background: '#fff',
         display: 'flex',
