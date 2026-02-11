@@ -189,14 +189,6 @@ const TemplateDetail: React.FC = () => {
               </FieldBlock>
             </div>
 
-            {/* Tipo */}
-            <FieldBlock label="Tipo">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                {ch.icon}
-                <Text style={{ color: '#1D2939' }}>{ch.label}</Text>
-              </div>
-            </FieldBlock>
-
             <Divider style={{ margin: '8px 0 20px' }} />
 
             {/* Sender / Recipient config */}
