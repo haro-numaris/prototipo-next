@@ -329,6 +329,16 @@ const RecipientsSelector: React.FC<{ value: string[]; onChange: (v: string[]) =>
   );
 };
 
+const EMAIL_TEMPLATES = [
+  { value: 'exceso_velocidad', label: 'Exceso de velocidad', category: 'Alertas Operativas', subject: '[ALERTA] Exceso de velocidad - {{unidad}}', preview: '<p>Estimado supervisor,</p><p>Se ha detectado un exceso de velocidad en el vehículo <strong>{{unidad}}</strong>.</p><p>Detalles del evento:</p><ul><li>Vehículo: <strong>{{unidad}}</strong></li><li>Velocidad registrada: <strong>{{velocidad}}</strong></li><li>Ubicación: <strong>{{ubicacion}}</strong></li><li>Fecha y hora: <strong>{{fecha}}</strong> <strong>{{hora}}</strong></li><li>Conductor: <strong>{{conductor}}</strong></li></ul><p>Por favor, tome las medidas necesarias.</p>' },
+  { value: 'entrada_salida_zona', label: 'Entrada/Salida de zona', category: 'Alertas Operativas', subject: '[GEOCERCA] {{evento}} - {{unidad}}', preview: '<p>Se ha detectado un evento de geocerca:</p><ul><li>Unidad: <strong>{{unidad}}</strong></li><li>Evento: <strong>{{evento}}</strong></li><li>Ubicación: <strong>{{ubicacion}}</strong></li><li>Hora: <strong>{{hora}}</strong></li></ul>' },
+  { value: 'desconexion', label: 'Desconexión de unidad', category: 'Alertas Operativas', subject: '[ALERTA] Pérdida de señal - {{unidad}}', preview: '<p>Se ha perdido la señal GPS de la unidad <strong>{{unidad}}</strong>.</p><p>Última ubicación conocida: <strong>{{ubicacion}}</strong></p><p>Hora de desconexión: <strong>{{hora}}</strong></p>' },
+  { value: 'proximo_servicio', label: 'Próximo servicio', category: 'Eventos de Mantenimiento', subject: '[MANTENIMIENTO] Servicio programado - {{unidad}}', preview: '<p>Recordatorio: La unidad <strong>{{unidad}}</strong> tiene un servicio de mantenimiento programado.</p><p>Por favor, coordine con el taller para su atención.</p>' },
+  { value: 'alerta_kilometraje', label: 'Alerta de kilometraje', category: 'Eventos de Mantenimiento', subject: '[MANTENIMIENTO] Kilometraje alcanzado - {{unidad}}', preview: '<p>La unidad <strong>{{unidad}}</strong> ha alcanzado el umbral de kilometraje configurado.</p>' },
+  { value: 'resumen_diario', label: 'Resumen diario', category: 'Reportes Programados', subject: 'Resumen diario de flota - {{fecha}}', preview: '<h3>Resumen Diario de Flota</h3><p>Fecha: <strong>{{fecha}}</strong></p><p>A continuación se presentan las métricas del día para su revisión.</p>' },
+  { value: 'reporte_semanal', label: 'Reporte semanal', category: 'Reportes Programados', subject: 'Reporte semanal de flota', preview: '<h3>Reporte Semanal</h3><p>Estimado <strong>{{firstName}}</strong>,</p><p>Adjuntamos el reporte semanal de operaciones de flota.</p>' },
+];
+
 const SaveRuleModal: React.FC<{ open: boolean; onCancel: () => void; onSave: (name: string, desc: string) => void }> = ({ open, onCancel, onSave }) => {
   const [name, setName] = useState('');
   const [desc, setDesc] = useState('');
@@ -390,6 +400,7 @@ const RuleWizard: React.FC = () => {
   const [emailRecipients, setEmailRecipients] = useState<string[]>([]);
   const [emailSubject, setEmailSubject] = useState('');
   const [emailBody, setEmailBody] = useState('');
+  const [emailTemplate, setEmailTemplate] = useState<string | null>(null);
   const [pushNotification, setPushNotification] = useState(false);
   const [platformNotification, setPlatformNotification] = useState(true);
 
@@ -807,6 +818,52 @@ const RuleWizard: React.FC = () => {
           </div>
           {emailNotification && (
             <div style={{ paddingTop: 8, paddingLeft: 32 }}>
+              <div style={{ marginBottom: 12 }}>
+                <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Plantilla de correo</Text>
+                <Select
+                  style={{ width: '100%' }}
+                  value={emailTemplate || undefined}
+                  onChange={v => {
+                    setEmailTemplate(v);
+                    const tpl = EMAIL_TEMPLATES.find(t => t.value === v);
+                    if (tpl) setEmailSubject(tpl.subject);
+                  }}
+                  placeholder="Seleccionar plantilla"
+                  allowClear
+                  onClear={() => setEmailTemplate(null)}
+                  data-testid="select-email-template"
+                  options={(() => {
+                    const cats = [...new Set(EMAIL_TEMPLATES.map(t => t.category))];
+                    return cats.map(cat => ({
+                      label: cat,
+                      options: EMAIL_TEMPLATES.filter(t => t.category === cat).map(t => ({ value: t.value, label: t.label })),
+                    }));
+                  })()}
+                />
+              </div>
+              {emailTemplate && (() => {
+                const tpl = EMAIL_TEMPLATES.find(t => t.value === emailTemplate);
+                if (!tpl) return null;
+                return (
+                  <div style={{ marginBottom: 12, border: '1px solid #E4E7EC', borderRadius: 10, overflow: 'hidden' }}>
+                    <div style={{ background: '#F9FAFB', padding: '10px 16px', borderBottom: '1px solid #E4E7EC', display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <MailOutlined style={{ color: '#667085', fontSize: 14 }} />
+                      <Text style={{ fontSize: 13, color: '#667085' }}>Vista previa — {tpl.label}</Text>
+                    </div>
+                    <div style={{ padding: 16 }}>
+                      <div style={{ marginBottom: 8 }}>
+                        <Text style={{ color: '#8c8c8c', fontSize: 12 }}>Asunto: </Text>
+                        <Text style={{ fontSize: 13, fontWeight: 500 }}>{tpl.subject}</Text>
+                      </div>
+                      <div
+                        style={{ fontSize: 13, color: '#344054', lineHeight: 1.6 }}
+                        dangerouslySetInnerHTML={{ __html: tpl.preview }}
+                        data-testid="preview-email-template"
+                      />
+                    </div>
+                  </div>
+                );
+              })()}
               <div style={{ marginBottom: 12 }}>
                 <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Destinatarios</Text>
                 <RecipientsSelector value={emailRecipients} onChange={setEmailRecipients} />
