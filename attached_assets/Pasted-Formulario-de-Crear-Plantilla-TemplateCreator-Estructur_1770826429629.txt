@@ -1,0 +1,221 @@
+Formulario de Crear Plantilla (TemplateCreator)
+Estructura General
+El formulario ocupa toda la pantalla (se oculta el sidebar de navegación lateral). Se divide en 3 secciones principales dispuestas horizontalmente con paneles redimensionables (ResizablePanelGroup):
+
+Panel Izquierdo (30% por defecto, min 20%, max 50%): Configuración de la plantilla
+Panel Central (50% por defecto): Editor visual de contenido con barra de herramientas
+Panel Derecho (20% por defecto): Componentes arrastrables y variables disponibles
+Los paneles se pueden redimensionar arrastrando los manejadores (ResizableHandle) entre ellos.
+
+Encabezado (Header)
+Título dinámico: "Crear Plantilla" (modo creación) o "Editar Plantilla" (modo edición)
+Botón "Vista Previa" (icono de ojo, texto azul): Abre un modal con la previsualización del email
+Botón "Cancelar" (outlined, gris): Regresa a la vista anterior sin guardar
+Botón "Guardar" (azul sólido): Guarda la plantilla. Se deshabilita (opacity 50%, cursor not-allowed) si el formulario no es válido
+Panel Izquierdo — Configuración de Plantilla
+Card con título "Configuración de Plantilla" (icono de Mail). Contiene scroll vertical si el contenido excede la altura.
+
+1. Nombre de la Plantilla (obligatorio)
+
+Campo de texto (Input)
+Placeholder: "Ingresa el nombre de la plantilla"
+Marcado con asterisco rojo (*)
+Si está vacío al guardar: borde rojo + mensaje "El nombre de la plantilla es requerido"
+2. Asunto del Email (obligatorio)
+
+Campo de texto (Input)
+Placeholder: "Ingresa el asunto del email"
+Marcado con asterisco rojo (*)
+Contador de caracteres en tiempo real: "X/60 caracteres"
+Color gris si ≤60 caracteres
+Color naranja si >60 caracteres, con advertencia: "Asuntos de más de 60 caracteres pueden ser truncados"
+Si está vacío al guardar: borde rojo + mensaje "El asunto es requerido"
+3. Separador visual
+
+4. Configuración del Remitente
+
+Nombre del Remitente: Campo de texto, placeholder "Nombre de tu empresa", valor por defecto "Equipo Numaris"
+Remitente (obligatorio): Componente RecipientsSelector (selector de emails tipo tags)
+Permite agregar múltiples emails del remitente
+Placeholder: "Agregar emails del remitente"
+Valor por defecto: ['noreply@numaris.com']
+Validación: Se requiere al menos un email válido (formato regex: /^[^\s@]+@[^\s@]+.[^\s@]+$/)
+Error: "Se requiere al menos un email válido del remitente"
+5. Separador visual
+
+6. Configuración del Destinatario
+
+Destinatarios (opcional): Componente RecipientsSelector
+Permite agregar múltiples emails
+Placeholder: "Agregar emails de destinatarios"
+Nota informativa: "Opcional. Si no se especifica, se usará la configuración del sistema."
+Validación: Si se proporcionan, todos deben ser emails válidos
+Error: "Algunos emails de destinatarios no son válidos"
+Panel Central — Editor Visual de Contenido
+Barra de Herramientas de Formato (Toolbar)
+Barra centrada horizontalmente, fondo blanco, bordes redondeados. Cada botón tiene tooltip al hacer hover. Botones disponibles:
+
+Negrita (B): Envuelve el texto seleccionado en <strong>
+Cursiva (I): Envuelve en <em>
+Subrayado (U): Envuelve en <u>
+Enlace (🔗): Envuelve en <a href="https://ejemplo.com"> con color azul y subrayado
+Imagen (🖼): Inserta un slot de imagen [IMAGE_SLOT:uuid] que se renderiza como zona de arrastre con icono de cámara y texto "Haz clic para cargar una imagen"
+Código (</>): Envuelve en <code> con fondo gris y fuente monoespaciada
+Cita (❝): Envuelve en <blockquote> con barra lateral izquierda gris
+Separador vertical
+Alinear Izquierda: Envuelve en <div style="text-align: left">
+Alinear Centro: Envuelve en <div style="text-align: center">
+Alinear Derecha: Envuelve en <div style="text-align: right">
+Separador vertical
+Lista con viñetas (•): Crea <ul> con <li>. Si hay texto seleccionado, lo convierte en item. Si no, crea 2 items de ejemplo ("Elemento de lista", "Otro elemento")
+Lista numerada (1.): Crea <ol> con <li>. Misma lógica que lista con viñetas ("Primer elemento", "Segundo elemento")
+Separador vertical
+Color de texto (A con paleta): Dropdown con selector de colores predefinidos. Aplica <span style="color: X"> al texto seleccionado
+Separador vertical
+Deshacer (↩): Vuelve al estado anterior del contenido. Deshabilitado si no hay historial previo
+Rehacer (↪): Avanza al estado siguiente del contenido. Deshabilitado si no hay historial posterior
+Editor de Contenido (DroppableEditor)
+
+Elemento contentEditable con suppressContentEditableWarning
+Zona de drop para componentes y variables arrastrados (react-dnd con HTML5Backend)
+Estilo: fuente 14px, line-height 1.6, min-height 200px, white-space pre-wrap
+Placeholder (cuando está vacío): "Comienza a escribir tu plantilla de email aquí... ¡También puedes arrastrar componentes y variables desde el panel derecho! Escribe # para ver variables disponibles."
+Contenido por defecto (al crear nueva plantilla):
+¡Bienvenido a {{companyName}}!
+Hola {{firstName}},
+¡Nos complace tenerte a bordo! Tu cuenta ha sido creada exitosamente y estás listo para comenzar.
+¿Qué sigue?
+• Explora tu panel de control
+• Completa la configuración de tu perfil
+• Revisa nuestra guía de inicio
+Si tienes alguna pregunta, no dudes en contactar a nuestro equipo de soporte.
+Saludos cordiales,
+El equipo de {{companyName}}
+Funcionalidades del Editor:
+
+Resaltado de variables: Todas las variables tipo {{variable}} se resaltan automáticamente con fondo violeta claro (#f3e8ff), texto violeta (#7c3aed), padding 2px 6px, border-radius 4px, font-weight 500
+Autocompletado con "#": Al escribir "#" en el editor, aparece un dropdown flotante posicionado en el cursor con la lista de variables disponibles filtrable. Navegación con flechas arriba/abajo, selección con Enter o Tab, cierre con Escape o espacio
+Drag & Drop: Al arrastrar un componente o variable desde el panel derecho y soltarlo en el editor, se inserta en la posición exacta del drop (usa document.caretRangeFromPoint). Muestra borde azul y fondo azul claro al pasar sobre la zona de drop
+Pegado: Al pegar texto (Ctrl+V), se inserta solo texto plano (se previene HTML pegado)
+Historial Undo/Redo: Mantiene hasta 50 entradas de historial. Cada cambio en el contenido se agrega al historial. Soporta undo/redo con los botones de la toolbar
+Slots de imagen: Los slots [IMAGE_SLOT:id] se renderizan como zonas clicables con borde punteado. Al hacer clic, se abre un selector de archivos (accept="image/*"). La imagen cargada se muestra con max-width 100%, border-radius 8px y sombra
+Toast de confirmación: Al insertar un componente o variable por drag & drop, se muestra un toast con título "Componente agregado" / "Variable agregada" y descripción indicando qué se insertó
+Panel Derecho — Componentes y Variables
+Sección: Componentes (expandible/colapsable, expandida por defecto)
+
+6 bloques de componentes arrastrables. Cada uno tiene icono de grip vertical, icono del componente, y nombre. Al arrastrar se reduce opacity al 50% y escala al 95%.
+
+Encabezado: Inserta texto "Encabezado Principal" como título
+Bloque de Texto: Inserta párrafo de ejemplo
+Botón (CTA): Inserta "Texto del Botón" renderizado como enlace
+Imagen: Inserta un [IMAGE_SLOT:uuid] (zona de carga de imagen)
+Separador: Inserta "---" que se renderiza como línea horizontal
+Enlaces Sociales: Inserta bloque con enlaces a redes sociales (Facebook, Twitter, LinkedIn, Instagram)
+Sección: Variables Disponibles (expandible/colapsable, colapsada por defecto)
+
+Buscador de variables: Campo de búsqueda que filtra las variables en tiempo real
+Variables disponibles como tags morados arrastrables (con icono de grip). Al hacer clic o arrastrar al editor, se insertan en la posición del cursor:
+{{companyName}} — Nombre de la empresa
+{{firstName}} — Nombre del destinatario
+{{lastName}} — Apellido del destinatario
+{{event.url}} — URL del evento
+{{event.url_web}} — URL web del evento
+{{location.url_gmaps}} — Enlace de Google Maps
+{{event.time_local}} — Hora local del evento
+{{unit.name}} — Nombre de la unidad
+{{unidad}} — Unidad (alias)
+{{evento}} — Tipo de evento
+{{ubicacion}} — Ubicación
+{{hora}} — Hora
+{{fecha}} — Fecha
+{{velocidad}} — Velocidad
+{{conductor}} — Nombre del conductor
+Modal de Vista Previa
+Se abre al hacer clic en "Vista Previa". Modal grande (size="lg") con fondo oscuro que se cierra al hacer clic fuera (maskClosable).
+
+Encabezado del modal:
+
+Título: "Vista Previa del Email" (icono de ojo)
+Subtítulo: "Previsualiza cómo se verá tu plantilla para los destinatarios. Las variables se muestran con datos de ejemplo."
+Contenido del preview:
+
+Encabezado del email: icono azul de mail + nombre del remitente + fecha "15 de enero de 2025"
+Asunto del email con variables reemplazadas por datos de ejemplo
+Cuerpo del email con procesamiento de markdown básico:
+**texto** → negrita
+*texto* → cursiva
+<u>texto</u> → subrayado
+[texto](url) → enlace azul con fondo azul claro
+## título → h2 con borde inferior
+--- → línea horizontal
+> texto → blockquote con barra lateral azul y fondo gris claro
+`código` → código con fondo gris
+![alt](url) → imagen
+Variables reemplazadas con datos de ejemplo resaltados en morado:
+{{companyName}} → "Numaris Logistics"
+{{firstName}} → "Juan"
+{{lastName}} → "Pérez"
+{{event.url}} → "https://app.numaris.com/event/123"
+{{unidad}} → "Unidad ABC-123"
+{{evento}} → "Exceso de velocidad"
+{{ubicacion}} → "Av. Corrientes 1234, Buenos Aires"
+{{hora}} → "14:30"
+{{fecha}} → "15/01/2025"
+{{velocidad}} → "85 km/h"
+{{conductor}} → "Carlos Martínez"
+Pie del email: "De: [emails remitente]" y opcionalmente "Para: [emails destinatarios]"
+Footer del modal: Botón "Cancelar" para cerrar
+
+Plantillas Predefinidas por Categoría
+Al crear una plantilla, el panel derecho muestra categorías expandibles con plantillas predefinidas que se pueden seleccionar para precargar el editor:
+
+1. Alertas Operativas (icono AlertTriangle)
+
+Exceso de velocidad — Alerta con datos de unidad, velocidad, ubicación
+Entrada/Salida de zona — Notificación de geocerca con ubicación y hora
+Desconexión de unidad — Alerta de pérdida de señal GPS
+2. Eventos de Mantenimiento (icono Wrench)
+
+Próximo servicio — Recordatorio de mantenimiento programado
+Alerta de kilometraje — Aviso de umbral de kilometraje alcanzado
+Chequeo de sensores — Notificación de revisión de sensores
+3. Reportes Programados (icono Calendar)
+
+Resumen diario — Reporte con métricas del día
+Reporte semanal — Análisis con gráficas de la semana
+4. Comunicación Interna (icono Users)
+
+Actualización de políticas — Comunicado de cambios internos con secciones de capacitación
+Reconocimientos — Reconocimiento por buen desempeño con métricas
+5. Relación con Cliente Final (icono Package)
+
+Confirmación de entrega — Email al cliente con detalles de entrega y encuesta
+Incidente en ruta — Notificación de retraso con seguimiento en tiempo real
+Seguimiento de viaje — Actualización de ubicación con links a Google Maps
+6. Marketing y Branding (icono Megaphone)
+
+Newsletter de flota — Boletín semanal con métricas y logros
+Promoción de servicios — Presentación de nuevas funcionalidades con promociones
+Boletín de seguridad vial — Tips y estadísticas de seguridad
+Cada plantilla predefinida precarga: nombre, asunto, descripción y contenido completo con variables ya incluidas y formateadas.
+
+Validación al Guardar (handleSave)
+Nombre de plantilla: Obligatorio (no vacío tras trim)
+Asunto: Obligatorio (no vacío tras trim)
+Emails de remitente: Al menos uno, todos con formato válido
+Emails de destinatario: Si se proporcionan, todos deben ser válidos
+Si hay errores: Se muestran los mensajes de error en rojo bajo cada campo + toast "Error de Validación"
+Si es válido: Se crea/actualiza el objeto Template con:
+ID generado (template-email-{timestamp}_{random}) o ID existente en edición
+Status 'active' por defecto
+Tipo 'email'
+Fecha de creación (nueva o preservada) y fecha de actualización (ahora)
+createdBy: 'usuario@numaris.com'
+usageCount: 0 o preservado
+Toast de éxito: "Plantilla Guardada" / "Plantilla Actualizada"
+Funcionalidad de Validación en Tiempo Real
+Los campos de email validan en tiempo real al cambiar
+Los bordes de campos con error se vuelven rojos inmediatamente
+El error se limpia automáticamente cuando el campo se corrige
+La variable isFormValid se evalúa continuamente: name.trim() && subject.trim() && fromEmails.length > 0 && !hasValidationErrors
+El botón "Guardar" refleja el estado de validación en tiempo real (habilitado/deshabilitado)
