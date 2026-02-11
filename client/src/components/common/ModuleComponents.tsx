@@ -1,4 +1,4 @@
-import React, { ReactNode, useState } from 'react';
+import React, { ReactNode, useState, useEffect } from 'react';
 import { Layout, Typography, Button, Space, Input, Select } from 'antd';
 import { SearchOutlined, DownOutlined, RightOutlined, ArrowLeftOutlined, PlusOutlined, MinusOutlined } from '@ant-design/icons';
 import '../../styles/moduleTable.css'; // Import the CSS we just created
@@ -53,6 +53,13 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido
     const activeGroupKey = findActiveGroup(items, activeKey);
     return activeGroupKey ? { [activeGroupKey]: true } : {};
   });
+
+  useEffect(() => {
+    const activeGroupKey = findActiveGroup(items, activeKey);
+    if (activeGroupKey) {
+      setExpandedGroups(prev => prev[activeGroupKey] ? prev : { ...prev, [activeGroupKey]: true });
+    }
+  }, [activeKey, items]);
 
   const toggleGroup = (key: string) => {
     setExpandedGroups(prev => ({
