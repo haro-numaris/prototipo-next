@@ -158,7 +158,7 @@ const SensorSelectorWithSearch: React.FC<{ value: string; onChange: (v: string) 
     >
       <div
         data-testid={testId}
-        style={{ minWidth: 200, minHeight: 32, border: '1px solid #E4E7EC', borderRadius: 8, padding: '4px 11px', display: 'flex', alignItems: 'center', cursor: 'pointer', background: '#fff', fontSize: 13, color: value ? '#1D2939' : '#667085' }}
+        style={{ width: '100%', minHeight: 32, border: '1px solid #E4E7EC', borderRadius: 8, padding: '4px 11px', display: 'flex', alignItems: 'center', cursor: 'pointer', background: '#fff', fontSize: 13, color: value ? '#1D2939' : '#667085' }}
       >
         {sensorLabel || 'Seleccionar sensor'}
       </div>
@@ -522,17 +522,19 @@ const RuleWizard: React.FC = () => {
     const sensorConfig = getSensorConfig(condition.sensor);
     const operators = getOperatorsForSensor(condition.sensor);
     const renderValueInput = () => {
-      if (!condition.sensor || !condition.operator) return <Input disabled style={{ width: 160, borderRadius: 8 }} placeholder="Valor" data-testid={`input-value-${group.id}-${conditionIndex}`} />;
+      if (!condition.sensor || !condition.operator) return <Input disabled style={{ flex: 1, minWidth: 0, borderRadius: 8 }} placeholder="Valor" data-testid={`input-value-${group.id}-${conditionIndex}`} />;
       if (sensorConfig?.type === 'state' && (sensorConfig as any).stateOptions) {
-        return <Select style={{ width: 160 }} value={condition.value || undefined} onChange={v => updateCondition(group.id, condition.id, 'value', v)} placeholder="Seleccionar" options={(sensorConfig as any).stateOptions} data-testid={`select-value-${group.id}-${conditionIndex}`} />;
+        return <Select style={{ flex: 1, minWidth: 0 }} value={condition.value || undefined} onChange={v => updateCondition(group.id, condition.id, 'value', v)} placeholder="Seleccionar" options={(sensorConfig as any).stateOptions} data-testid={`select-value-${group.id}-${conditionIndex}`} />;
       }
-      return <InputNumber style={{ width: 160 }} value={condition.value ? Number(condition.value) : undefined} onChange={v => updateCondition(group.id, condition.id, 'value', String(v ?? ''))} placeholder="0" addonAfter={sensorConfig?.unit || undefined} data-testid={`input-value-${group.id}-${conditionIndex}`} />;
+      return <InputNumber style={{ flex: 1, minWidth: 0 }} value={condition.value ? Number(condition.value) : undefined} onChange={v => updateCondition(group.id, condition.id, 'value', String(v ?? ''))} placeholder="0" addonAfter={sensorConfig?.unit || undefined} data-testid={`input-value-${group.id}-${conditionIndex}`} />;
     };
     return (
       <div key={condition.id} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
         <GripVertical size={16} color="#bfbfbf" style={{ cursor: 'grab', flexShrink: 0 }} />
-        <SensorSelectorWithSearch value={condition.sensor} onChange={v => updateCondition(group.id, condition.id, 'sensor', v)} testId={`select-sensor-${group.id}-${conditionIndex}`} />
-        <Select style={{ width: 180 }} value={condition.operator || undefined} onChange={v => updateCondition(group.id, condition.id, 'operator', v)} placeholder="Operador" disabled={!condition.sensor} options={operators} data-testid={`select-operator-${group.id}-${conditionIndex}`} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <SensorSelectorWithSearch value={condition.sensor} onChange={v => updateCondition(group.id, condition.id, 'sensor', v)} testId={`select-sensor-${group.id}-${conditionIndex}`} />
+        </div>
+        <Select style={{ flex: 1, minWidth: 0 }} value={condition.operator || undefined} onChange={v => updateCondition(group.id, condition.id, 'operator', v)} placeholder="Operador" disabled={!condition.sensor} options={operators} data-testid={`select-operator-${group.id}-${conditionIndex}`} />
         {renderValueInput()}
         {group.conditions.length > 1 && (
           <Button type="text" icon={<X size={16} color="#667085" />} onClick={() => removeCondition(group.id, condition.id)} data-testid={`button-remove-condition-${group.id}-${conditionIndex}`} />
