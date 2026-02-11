@@ -408,7 +408,7 @@ const SubjectInputWithVars: React.FC<{
         onChange={handleChange}
         onKeyDown={handleKeyDown}
         onClick={e => { cursorPosRef.current = (e.target as HTMLInputElement).selectionStart || 0; }}
-        placeholder="Ingresa el asunto del email"
+        placeholder="Escribe '#' para abrir el listado de variables disponibles"
         status={error ? 'error' : undefined}
         data-testid="input-subject"
       />
@@ -804,17 +804,6 @@ const TemplateEditor: React.FC = () => {
                 onChange={val => { setSubject(val); setTouched(p => ({ ...p, subject: true })); }}
                 error={errors.subject}
               />
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                {subject.length > 60 && (
-                  <Text style={{ color: '#faad14', fontSize: 11 }}>
-                    <WarningOutlined style={{ marginRight: 4 }} />Asuntos de más de 60 caracteres pueden ser truncados
-                  </Text>
-                )}
-                <Text style={{ color: subject.length > 60 ? '#faad14' : '#8c8c8c', fontSize: 11, marginLeft: 'auto' }}>{subject.length}/60 caracteres</Text>
-              </div>
-              <Text style={{ color: '#8c8c8c', fontSize: 11, display: 'block', marginTop: 2 }}>
-                Escribe '#' para abrir el listado de variables disponibles para agregar a tu asunto.
-              </Text>
               {errors.subject && <Text style={{ color: '#ff4d4f', fontSize: 12, display: 'block', marginTop: 4 }}>{errors.subject}</Text>}
             </div>
 
