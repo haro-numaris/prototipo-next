@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Typography, Button, Dropdown, Tag, Switch, Spin, Modal, message, Divider } from 'antd';
+import { Typography, Button, Dropdown, Tag, Switch, Spin, Modal, message, Divider, Space } from 'antd';
 import {
-  ArrowLeftOutlined, EditOutlined, MoreOutlined, CopyOutlined,
+  EditOutlined, MoreOutlined, CopyOutlined,
   DeleteOutlined, MailOutlined, MobileOutlined, DesktopOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
+import { ModulePageHeader } from '../../components/common/ModuleComponents';
 
 const { Title, Text } = Typography;
 
@@ -144,18 +145,29 @@ const TemplateDetail: React.FC = () => {
 
   return (
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-      {/* Header */}
-      <div style={{ padding: '16px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }} onClick={() => navigate('/usuarios/plantillas-notificacion')} data-testid="button-back">
-          <ArrowLeftOutlined style={{ fontSize: 14, color: '#344054' }} />
-          <Title level={4} style={{ margin: 0, fontWeight: 600 }}>{template.name}</Title>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Button onClick={() => navigate(`/usuarios/plantillas/${template.id}/editar`)} data-testid="button-edit">Editar</Button>
-          <Dropdown menu={{ items: menuItems }} trigger={['click']}>
-            <Button icon={<MoreOutlined />} data-testid="button-actions" />
-          </Dropdown>
-        </div>
+      <div style={{ padding: '24px 24px 0 24px' }}>
+        <ModulePageHeader
+          title={template.name}
+          backAction={() => navigate('/usuarios/plantillas-notificacion')}
+          extraAction={
+            <Space>
+              <Button
+                onClick={() => navigate(`/usuarios/plantillas/${template.id}/editar`)}
+                style={{ borderRadius: 8, borderColor: '#d9d9d9', height: 32, padding: '0 12px' }}
+                data-testid="button-edit"
+              >
+                Editar
+              </Button>
+              <Dropdown menu={{ items: menuItems }} trigger={['click']}>
+                <Button
+                  icon={<MoreOutlined />}
+                  style={{ borderRadius: 8, borderColor: '#d9d9d9', height: 32, width: 32, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                  data-testid="button-actions"
+                />
+              </Dropdown>
+            </Space>
+          }
+        />
       </div>
 
       {/* Content */}
