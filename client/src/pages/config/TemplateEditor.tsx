@@ -515,14 +515,18 @@ const TemplateEditor: React.FC = () => {
   const renderPreviewHtml = (html: string) => {
     if (!html) return '';
     let result = html;
-    result = result.replace(/<span[^>]*data-var="([^"]+)"[^>]*>[^<]*<\/span>/g, (_, key) => {
+    result = result.replace(/<span[^>]*?data-var="([^"]+)"[^>]*?>[^<]*?<\/span>/gi, (_, key) => {
+      const value = previewSampleData[key] || `{{${key}}}`;
+      return `<span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;">${value}</span>`;
+    });
+    result = result.replace(/<span[^>]*?title="\{\{([^"]+)\}\}"[^>]*?>[^<]*?<\/span>/gi, (_, key) => {
       const value = previewSampleData[key] || `{{${key}}}`;
       return `<span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;">${value}</span>`;
     });
     for (const [key, value] of Object.entries(previewSampleData)) {
       result = result.replace(new RegExp(`\\{\\{${key.replace('.', '\\.')}\\}\\}`, 'g'), `<span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;">${value}</span>`);
     }
-    result = result.replace(/contenteditable="false"/g, '');
+    result = result.replace(/contenteditable="false"/gi, '');
     return result;
   };
 
