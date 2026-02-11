@@ -551,7 +551,6 @@ const TemplateEditor: React.FC = () => {
       {/* Header */}
       <div style={{ background: '#fff', padding: '10px 24px', borderBottom: '1px solid #E4E7EC', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <ArrowLeftOutlined style={{ fontSize: 14, cursor: 'pointer', color: '#344054' }} onClick={() => navigate('/usuarios/plantillas-notificacion')} data-testid="button-back" />
           <Title level={5} style={{ margin: 0, fontWeight: 600 }}>{isEditing ? 'Editar Plantilla' : 'Crear Plantilla'}</Title>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
