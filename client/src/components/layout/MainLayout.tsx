@@ -9,6 +9,7 @@ import {
   WarningOutlined,
   ReloadOutlined,
 } from '@ant-design/icons';
+import NotificationBell from './NotificationBell';
 import logoImage from '@assets/image_1767136106168.png';
 import { DevWrap } from '../dev/DevWrap';
 import { useABTest } from '../../lib/abTestContext';
@@ -218,7 +219,7 @@ const MainLayout: React.FC = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Button type="text" icon={<QuestionCircleOutlined style={{ fontSize: 18, color: '#595959' }} />} />
           <Button type="text" icon={<SettingOutlined style={{ fontSize: 18, color: '#595959' }} />} />
-          <Button type="text" icon={<BellOutlined style={{ fontSize: 18, color: '#595959' }} />} />
+          <NotificationBell />
           <div style={{ marginLeft: 8 }}>
             <Badge dot offset={[-6, 6]} color="#ff4d4f">
               <Avatar 
