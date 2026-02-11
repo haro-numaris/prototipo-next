@@ -792,7 +792,7 @@ const TemplateEditor: React.FC = () => {
 
           <CollapsibleSection title="Variables Disponibles" expanded={varsExpanded} onToggle={() => setVarsExpanded(!varsExpanded)}>
             <Input
-              size="small"
+              size="middle"
               placeholder="Buscar variable..."
               prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
               value={varSearch}
