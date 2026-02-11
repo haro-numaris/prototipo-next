@@ -244,7 +244,7 @@ const RecipientsSelector: React.FC<{
 
   return (
     <div ref={wrapperRef} style={{ position: 'relative' }}>
-      <style>{`.recipient-input-placeholder::placeholder { color: #bfbfbf; font-style: italic; font-size: 13px; }`}</style>
+      <style>{`.recipient-input-placeholder::placeholder { color: #bfbfbf; font-size: 13px; }`}</style>
       <div
         style={{
           display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4,
