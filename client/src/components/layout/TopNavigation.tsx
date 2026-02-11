@@ -191,7 +191,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
           <Button 
             type="text" 
             icon={<SettingOutlined style={{ fontSize: 18, color: currentPath.includes('/usuarios') ? '#1867FF' : '#595959' }} />} 
-            onClick={() => navigate('/usuarios')}
+            onClick={() => navigate('/config/notificaciones')}
             data-testid="button-settings"
           />
           <Popover

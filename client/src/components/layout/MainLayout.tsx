@@ -105,19 +105,28 @@ const MainLayout: React.FC = () => {
 
   // Sider Menu Items
   const siderMenuItems: any[] = [
-    { key: 'general', label: 'General', type: 'group', children: [] }, // Placeholder
+    { key: 'general', label: 'General', type: 'group', children: [] },
     { 
       key: 'users-group', 
-      label: 'Usuarios', 
+      label: 'Usuarios y permisos', 
       type: 'group',
       children: [
         { key: '/config/usuarios', label: 'Usuarios' },
         { key: '/config/perfiles', label: 'Perfiles' },
-        { key: '/config/roles', label: 'Roles', disabled: true },
+        { key: '/config/roles', label: 'Reglas de acceso', disabled: true },
       ]
     },
-    { key: 'modules', label: 'Módulos', type: 'group', children: [] }, // Placeholder
-    { key: 'advanced', label: 'Avanzado', type: 'group', children: [] }, // Placeholder
+    { 
+      key: 'notifications-group', 
+      label: 'Notificaciones', 
+      type: 'group',
+      children: [
+        { key: '/config/notificaciones', label: 'Resumen' },
+        { key: '/config/plantillas-notificacion', label: 'Plantillas' },
+        { key: '/config/reglas-evento', label: 'Reglas de evento' },
+      ]
+    },
+    { key: 'advanced', label: 'Avanzado', type: 'group', children: [] },
   ];
 
   // Determine selected keys
@@ -150,6 +159,12 @@ const MainLayout: React.FC = () => {
     ? '/config/perfiles' 
     : location.pathname.startsWith('/config/usuarios')
     ? '/config/usuarios'
+    : location.pathname.startsWith('/config/notificaciones')
+    ? '/config/notificaciones'
+    : location.pathname.startsWith('/config/plantillas')
+    ? '/config/plantillas-notificacion'
+    : location.pathname.startsWith('/config/reglas-evento')
+    ? '/config/reglas-evento'
     : '';
 
   const bannerHeight = isVersionFinal ? 36 : 0;
@@ -218,7 +233,7 @@ const MainLayout: React.FC = () => {
         {/* Far Right: Icons */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Button type="text" icon={<QuestionCircleOutlined style={{ fontSize: 18, color: '#595959' }} />} />
-          <Button type="text" icon={<SettingOutlined style={{ fontSize: 18, color: '#595959' }} />} onClick={() => navigate('/usuarios')} />
+          <Button type="text" icon={<SettingOutlined style={{ fontSize: 18, color: '#595959' }} />} onClick={() => navigate('/config/notificaciones')} />
           <NotificationBell />
           <div style={{ marginLeft: 8 }}>
             <Badge dot offset={[-6, 6]} color="#ff4d4f">
@@ -256,7 +271,7 @@ const MainLayout: React.FC = () => {
           <Menu
             mode="inline"
             selectedKeys={[selectedSiderKey]}
-            defaultOpenKeys={['users-group']}
+            defaultOpenKeys={['users-group', 'notifications-group']}
             style={{ borderRight: 0 }}
             items={siderMenuItems}
             onClick={({ key }) => navigate(key)}
