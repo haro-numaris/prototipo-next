@@ -1,153 +1,423 @@
-import React, { useState } from 'react';
-import { Typography, Card, Tag, Button, message, Collapse } from 'antd';
+import React, { useState, useEffect } from 'react';
+import { Typography, Card, Switch, Select, TimePicker, Checkbox, Radio, Button, message } from 'antd';
 import {
   BellOutlined, MailOutlined, MobileOutlined, DesktopOutlined,
-  CopyOutlined, WarningOutlined, ClockCircleOutlined, ThunderboltOutlined,
-  ArrowRightOutlined, InfoCircleOutlined,
+  ClockCircleOutlined, EyeOutlined, LockOutlined, FileTextOutlined,
 } from '@ant-design/icons';
-import { useNavigate } from 'react-router-dom';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
+import dayjs from 'dayjs';
 
-const { Title, Text, Paragraph } = Typography;
+const { Title, Text } = Typography;
 
-const variables = [
-  '{{event_message}}', '{{unit_name}}', '{{unit_id}}', '{{device_name}}', '{{device_id}}',
-  '{{zone_name}}', '{{zone_id}}', '{{rule_name}}', '{{rule_id}}',
-  '{{severity}}', '{{timestamp}}', '{{context_url}}', '{{count}}', '{{speed}}',
+interface NotificationPreferences {
+  pushEnabled: boolean;
+  emailEnabled: boolean;
+  pushMinSeverity: string;
+  emailMinSeverity: string;
+  dedupeEnabled: boolean;
+  cooldownMinutes: number;
+  showOccurrenceCounter: boolean;
+  dedupeMode: 'first_only' | 'first_and_last';
+  quietHoursEnabled: boolean;
+  quietHoursFrom: string;
+  quietHoursTo: string;
+  quietHoursDays: string[];
+  quietHoursChannels: string[];
+  openDetailMarksRead: boolean;
+  showUnreadOnly: boolean;
+  defaultOrder: string;
+  hideRestrictedDetails: boolean;
+  warnPushLength: boolean;
+  warnEmailSubjectLength: boolean;
+}
+
+const defaultPreferences: NotificationPreferences = {
+  pushEnabled: true,
+  emailEnabled: true,
+  pushMinSeverity: 'media',
+  emailMinSeverity: 'baja',
+  dedupeEnabled: true,
+  cooldownMinutes: 5,
+  showOccurrenceCounter: true,
+  dedupeMode: 'first_only',
+  quietHoursEnabled: false,
+  quietHoursFrom: '22:00',
+  quietHoursTo: '07:00',
+  quietHoursDays: ['L', 'M', 'X', 'J', 'V'],
+  quietHoursChannels: ['push', 'email'],
+  openDetailMarksRead: true,
+  showUnreadOnly: false,
+  defaultOrder: 'recent',
+  hideRestrictedDetails: true,
+  warnPushLength: true,
+  warnEmailSubjectLength: true,
+};
+
+const STORAGE_KEY = 'numaris_notification_preferences';
+
+const loadPreferences = (): NotificationPreferences => {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) return { ...defaultPreferences, ...JSON.parse(stored) };
+  } catch {}
+  return { ...defaultPreferences };
+};
+
+const savePreferences = (prefs: NotificationPreferences) => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+};
+
+const severityOptions = [
+  { value: 'informativo', label: 'Informativo' },
+  { value: 'baja', label: 'Baja' },
+  { value: 'media', label: 'Media' },
+  { value: 'alta', label: 'Alta' },
 ];
 
-const NotificationsSettingsOverview: React.FC = () => {
-  const navigate = useNavigate();
+const cooldownOptions = [
+  { value: 1, label: '1 min' },
+  { value: 5, label: '5 min' },
+  { value: 15, label: '15 min' },
+  { value: 30, label: '30 min' },
+  { value: 60, label: '60 min' },
+];
 
-  const copyVariable = (v: string) => {
-    navigator.clipboard.writeText(v);
-    message.success(`Variable ${v} copiada`);
+const dayLabels = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+const sectionCard = { border: '1px solid #f0f0f0', borderRadius: 8, marginBottom: 16 };
+const helperStyle: React.CSSProperties = { color: '#8c8c8c', fontSize: 12, display: 'block', marginTop: 12, lineHeight: '18px' };
+const fieldRow: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0' };
+const labelStyle: React.CSSProperties = { fontSize: 14, color: '#3F3F3F' };
+
+const NotificationsSettingsOverview: React.FC = () => {
+  const [prefs, setPrefs] = useState<NotificationPreferences>(loadPreferences);
+
+  const update = <K extends keyof NotificationPreferences>(key: K, value: NotificationPreferences[K]) => {
+    setPrefs(prev => ({ ...prev, [key]: value }));
   };
 
-  const sectionCard = { border: '1px solid #f0f0f0', borderRadius: 8, marginBottom: 16 };
+  const handleSave = () => {
+    savePreferences(prefs);
+    message.success('Preferencias guardadas');
+  };
+
+  const handleReset = () => {
+    setPrefs({ ...defaultPreferences });
+    savePreferences(defaultPreferences);
+    message.info('Valores restablecidos por defecto');
+  };
 
   return (
-    <div style={{ padding: 24, overflow: 'auto', height: '100%' }}>
-      <ModulePageHeader title="Preferencias" />
-
-      <Card style={sectionCard} data-testid="card-channels">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-          <BellOutlined style={{ color: '#1867FF', fontSize: 18 }} />
-          <Title level={5} style={{ margin: 0 }}>Canales soportados (V1)</Title>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
-          {[
-            { icon: <DesktopOutlined style={{ fontSize: 24, color: '#1867FF' }} />, title: 'Web (In-app)', desc: 'Centro de notificaciones en la plataforma. Siempre activo.' },
-            { icon: <MobileOutlined style={{ fontSize: 24, color: '#52c41a' }} />, title: 'Push Móvil', desc: 'Notificaciones push a dispositivos iOS y Android.' },
-            { icon: <MailOutlined style={{ fontSize: 24, color: '#faad14' }} />, title: 'Email', desc: 'Correo electrónico con plantillas personalizables.' },
-          ].map((ch) => (
-            <div key={ch.title} style={{ padding: 16, background: '#fafafa', borderRadius: 8, textAlign: 'center' }}>
-              {ch.icon}
-              <Text strong style={{ display: 'block', marginTop: 8 }}>{ch.title}</Text>
-              <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block', marginTop: 4 }}>{ch.desc}</Text>
-            </div>
-          ))}
-        </div>
-      </Card>
-
-      <Card style={sectionCard} data-testid="card-event-message">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-          <ThunderboltOutlined style={{ color: '#722ed1', fontSize: 18 }} />
-          <Title level={5} style={{ margin: 0 }}>Mensaje de evento (en reglas)</Title>
-        </div>
-        <Paragraph style={{ color: '#595959', marginBottom: 16 }}>
-          Al configurar una regla, el usuario escribe un único mensaje de evento y selecciona los canales por los que desea recibir la notificación. 
-          Este mensaje se reutiliza en todos los canales seleccionados.
-        </Paragraph>
-
-        <Collapse
-          ghost
-          style={{ marginBottom: 16 }}
-          items={[{
-            key: 'examples',
-            label: <Text strong style={{ color: '#722ed1' }}>Ver ejemplo sugerido</Text>,
-            children: (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <div style={{ padding: 12, background: '#f9f0ff', border: '1px solid #d3adf7', borderRadius: 8 }}>
-                  <Text strong style={{ display: 'block', marginBottom: 4 }}>Telemetría</Text>
-                  <Text style={{ color: '#595959', fontSize: 13 }}>
-                    Exceso de velocidad detectado en {'{{unit_name}}'}. Velocidad: {'{{speed}}'}. Regla: {'{{rule_name}}'}.
-                  </Text>
-                </div>
-                <div style={{ padding: 12, background: '#f9f0ff', border: '1px solid #d3adf7', borderRadius: 8 }}>
-                  <Text strong style={{ display: 'block', marginBottom: 4 }}>Zona</Text>
-                  <Text style={{ color: '#595959', fontSize: 13 }}>
-                    {'{{unit_name}}'} ha salido de la zona {'{{zone_name}}'}. Regla: {'{{rule_name}}'}.
-                  </Text>
-                </div>
-              </div>
-            ),
-          }]}
-        />
-
-        <Text strong style={{ display: 'block', marginBottom: 8 }}>Variables disponibles</Text>
-        <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block', marginBottom: 12 }}>
-          Haz clic en una variable para copiarla al portapapeles
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <div style={{ padding: 24, overflow: 'auto', flex: 1 }}>
+        <ModulePageHeader title="Preferencias de notificaciones" />
+        <Text style={{ color: '#8c8c8c', fontSize: 14, display: 'block', marginBottom: 20, marginTop: -8 }}>
+          Configura cómo quieres recibir y visualizar notificaciones. Esto aplica solo para ti.
         </Text>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          {variables.map((v) => (
-            <Tag
-              key={v}
-              style={{ cursor: 'pointer', borderColor: '#d3adf7', background: '#f9f0ff', borderRadius: 4, fontSize: 12 }}
-              onClick={() => copyVariable(v)}
-              data-testid={`tag-copy-${v.replace(/[{}]/g, '')}`}
-            >
-              <CopyOutlined style={{ color: '#722ed1', marginRight: 4, fontSize: 10 }} />
-              <span style={{ color: '#722ed1' }}>{v}</span>
-            </Tag>
-          ))}
-        </div>
-      </Card>
 
-      <Card style={sectionCard} data-testid="card-dedupe">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-          <ClockCircleOutlined style={{ color: '#1867FF', fontSize: 18 }} />
-          <Title level={5} style={{ margin: 0 }}>Deduplicación y Cooldown</Title>
-        </div>
-        <Paragraph style={{ color: '#595959' }}>
-          Cuando una misma regla genera eventos repetidos para la misma unidad en un período corto, 
-          el sistema agrupa las notificaciones automáticamente e incrementa un contador de ocurrencias.
-          Esto evita saturar a los usuarios con alertas duplicadas.
-        </Paragraph>
-        <div style={{ background: '#f6ffed', border: '1px solid #b7eb8f', borderRadius: 8, padding: 12 }}>
-          <Text style={{ color: '#389e0d', fontSize: 13 }}>
-            <InfoCircleOutlined style={{ marginRight: 6 }} />
-            Ejemplo: Si "Exceso de velocidad" se activa 5 veces en 10 minutos para la misma unidad, 
-            el usuario recibe una sola notificación con el indicador "×5".
+        <Card style={sectionCard} data-testid="card-channels">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+            <BellOutlined style={{ color: '#1867FF', fontSize: 18 }} />
+            <Title level={5} style={{ margin: 0 }}>Canales</Title>
+          </div>
+
+          <div style={fieldRow}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <DesktopOutlined style={{ color: '#1867FF' }} />
+              <Text style={labelStyle}>Web (In-app)</Text>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Switch checked disabled data-testid="switch-web" />
+              <span style={{ fontSize: 11, background: '#e6f7ff', color: '#1867FF', padding: '2px 8px', borderRadius: 10, fontWeight: 500 }}>Siempre activo</span>
+            </div>
+          </div>
+
+          <div style={fieldRow}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <MobileOutlined style={{ color: '#52c41a' }} />
+              <Text style={labelStyle}>Push móvil</Text>
+            </div>
+            <Switch checked={prefs.pushEnabled} onChange={v => update('pushEnabled', v)} data-testid="switch-push" />
+          </div>
+
+          <div style={fieldRow}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <MailOutlined style={{ color: '#faad14' }} />
+              <Text style={labelStyle}>Email</Text>
+            </div>
+            <Switch checked={prefs.emailEnabled} onChange={v => update('emailEnabled', v)} data-testid="switch-email" />
+          </div>
+
+          <Text style={helperStyle}>
+            Si una regla te incluye como destinatario, estas preferencias controlan si recibes push/email.
           </Text>
-        </div>
-      </Card>
+        </Card>
 
-      <Card style={sectionCard} data-testid="card-length">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-          <WarningOutlined style={{ color: '#faad14', fontSize: 18 }} />
-          <Title level={5} style={{ margin: 0 }}>Recomendaciones de longitud</Title>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-          <div style={{ padding: 16, background: '#fff7e6', border: '1px solid #ffe58f', borderRadius: 8 }}>
-            <MobileOutlined style={{ color: '#faad14', fontSize: 20 }} />
-            <Text strong style={{ display: 'block', marginTop: 8 }}>Push Móvil</Text>
-            <Text style={{ fontSize: 13 }}>Máximo recomendado: <strong>120 caracteres</strong></Text>
-            <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block', marginTop: 4 }}>
-              Los mensajes más largos se truncan en la notificación del dispositivo.
-            </Text>
+        <Card style={sectionCard} data-testid="card-severity">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+            <BellOutlined style={{ color: '#faad14', fontSize: 18 }} />
+            <Title level={5} style={{ margin: 0 }}>Severidad mínima (por canal)</Title>
           </div>
-          <div style={{ padding: 16, background: '#fff7e6', border: '1px solid #ffe58f', borderRadius: 8 }}>
-            <MailOutlined style={{ color: '#faad14', fontSize: 20 }} />
-            <Text strong style={{ display: 'block', marginTop: 8 }}>Asunto de Email</Text>
-            <Text style={{ fontSize: 13 }}>Recomendado: <strong>≤ 78 caracteres</strong></Text>
-            <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block', marginTop: 4 }}>
-              Asuntos más largos pueden cortarse en algunos clientes de correo.
-            </Text>
-          </div>
-        </div>
-      </Card>
 
+          <div style={fieldRow}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <MobileOutlined style={{ color: '#52c41a' }} />
+              <Text style={labelStyle}>Push</Text>
+            </div>
+            <Select
+              value={prefs.pushMinSeverity}
+              onChange={v => update('pushMinSeverity', v)}
+              options={severityOptions}
+              style={{ width: 160 }}
+              data-testid="select-push-severity"
+            />
+          </div>
+
+          <div style={fieldRow}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <MailOutlined style={{ color: '#faad14' }} />
+              <Text style={labelStyle}>Email</Text>
+            </div>
+            <Select
+              value={prefs.emailMinSeverity}
+              onChange={v => update('emailMinSeverity', v)}
+              options={severityOptions}
+              style={{ width: 160 }}
+              data-testid="select-email-severity"
+            />
+          </div>
+
+          <Text style={helperStyle}>
+            In-app siempre registra todas; este filtro solo aplica a push/email.
+          </Text>
+        </Card>
+
+        <Card style={sectionCard} data-testid="card-dedupe">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+            <ClockCircleOutlined style={{ color: '#1867FF', fontSize: 18 }} />
+            <Title level={5} style={{ margin: 0 }}>Dedupe y cooldown</Title>
+          </div>
+
+          <div style={fieldRow}>
+            <Text style={labelStyle}>Agrupar notificaciones repetidas</Text>
+            <Switch checked={prefs.dedupeEnabled} onChange={v => update('dedupeEnabled', v)} data-testid="switch-dedupe" />
+          </div>
+
+          <div style={fieldRow}>
+            <Text style={labelStyle}>Ventana de agrupación (cooldown)</Text>
+            <Select
+              value={prefs.cooldownMinutes}
+              onChange={v => update('cooldownMinutes', v)}
+              options={cooldownOptions}
+              style={{ width: 120 }}
+              disabled={!prefs.dedupeEnabled}
+              data-testid="select-cooldown"
+            />
+          </div>
+
+          <div style={fieldRow}>
+            <Text style={labelStyle}>Mostrar contador de ocurrencias (xN) en el Centro</Text>
+            <Switch checked={prefs.showOccurrenceCounter} onChange={v => update('showOccurrenceCounter', v)} disabled={!prefs.dedupeEnabled} data-testid="switch-counter" />
+          </div>
+
+          <div style={{ padding: '10px 0' }}>
+            <Text style={{ ...labelStyle, display: 'block', marginBottom: 8 }}>Durante la ventana:</Text>
+            <Radio.Group
+              value={prefs.dedupeMode}
+              onChange={e => update('dedupeMode', e.target.value)}
+              disabled={!prefs.dedupeEnabled}
+              data-testid="radio-dedupe-mode"
+            >
+              <Radio value="first_only" style={{ display: 'block', marginBottom: 4 }}>Enviar solo la primera</Radio>
+              <Radio value="first_and_last">Enviar primera y última</Radio>
+            </Radio.Group>
+          </div>
+
+          <Text style={helperStyle}>
+            No cambia cuándo se dispara una regla; solo cómo se te entrega y se muestra.
+          </Text>
+        </Card>
+
+        <Card style={sectionCard} data-testid="card-quiet-hours">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+            <ClockCircleOutlined style={{ color: '#722ed1', fontSize: 18 }} />
+            <Title level={5} style={{ margin: 0 }}>Horario silencioso</Title>
+          </div>
+
+          <div style={fieldRow}>
+            <Text style={labelStyle}>Activar horario silencioso</Text>
+            <Switch checked={prefs.quietHoursEnabled} onChange={v => update('quietHoursEnabled', v)} data-testid="switch-quiet" />
+          </div>
+
+          <div style={{ ...fieldRow, gap: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Text style={labelStyle}>Desde</Text>
+              <TimePicker
+                value={dayjs(prefs.quietHoursFrom, 'HH:mm')}
+                format="HH:mm"
+                onChange={(_, timeStr) => update('quietHoursFrom', timeStr as string)}
+                disabled={!prefs.quietHoursEnabled}
+                style={{ width: 100 }}
+                data-testid="time-from"
+                needConfirm={false}
+              />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Text style={labelStyle}>Hasta</Text>
+              <TimePicker
+                value={dayjs(prefs.quietHoursTo, 'HH:mm')}
+                format="HH:mm"
+                onChange={(_, timeStr) => update('quietHoursTo', timeStr as string)}
+                disabled={!prefs.quietHoursEnabled}
+                style={{ width: 100 }}
+                data-testid="time-to"
+                needConfirm={false}
+              />
+            </div>
+          </div>
+
+          <div style={{ padding: '10px 0' }}>
+            <Text style={{ ...labelStyle, display: 'block', marginBottom: 8 }}>Días:</Text>
+            <div style={{ display: 'flex', gap: 8 }}>
+              {dayLabels.map(d => (
+                <Checkbox
+                  key={d}
+                  checked={prefs.quietHoursDays.includes(d)}
+                  disabled={!prefs.quietHoursEnabled}
+                  onChange={e => {
+                    const days = e.target.checked
+                      ? [...prefs.quietHoursDays, d]
+                      : prefs.quietHoursDays.filter(x => x !== d);
+                    update('quietHoursDays', days);
+                  }}
+                  data-testid={`check-day-${d}`}
+                >
+                  {d}
+                </Checkbox>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ padding: '10px 0' }}>
+            <Text style={{ ...labelStyle, display: 'block', marginBottom: 8 }}>Aplica a:</Text>
+            <div style={{ display: 'flex', gap: 16 }}>
+              <Checkbox
+                checked={prefs.quietHoursChannels.includes('push')}
+                disabled={!prefs.quietHoursEnabled}
+                onChange={e => {
+                  const chs = e.target.checked
+                    ? [...prefs.quietHoursChannels, 'push']
+                    : prefs.quietHoursChannels.filter(x => x !== 'push');
+                  update('quietHoursChannels', chs);
+                }}
+                data-testid="check-quiet-push"
+              >
+                Push
+              </Checkbox>
+              <Checkbox
+                checked={prefs.quietHoursChannels.includes('email')}
+                disabled={!prefs.quietHoursEnabled}
+                onChange={e => {
+                  const chs = e.target.checked
+                    ? [...prefs.quietHoursChannels, 'email']
+                    : prefs.quietHoursChannels.filter(x => x !== 'email');
+                  update('quietHoursChannels', chs);
+                }}
+                data-testid="check-quiet-email"
+              >
+                Email
+              </Checkbox>
+            </div>
+          </div>
+
+          <Text style={helperStyle}>
+            Durante este horario no se envía push/email, pero las notificaciones quedan registradas en el Centro.
+          </Text>
+        </Card>
+
+        <Card style={sectionCard} data-testid="card-center">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+            <EyeOutlined style={{ color: '#1867FF', fontSize: 18 }} />
+            <Title level={5} style={{ margin: 0 }}>Centro de notificaciones</Title>
+          </div>
+
+          <div style={fieldRow}>
+            <Text style={labelStyle}>Abrir detalle marca como leído</Text>
+            <Switch checked={prefs.openDetailMarksRead} onChange={v => update('openDetailMarksRead', v)} data-testid="switch-mark-read" />
+          </div>
+
+          <div style={fieldRow}>
+            <Text style={labelStyle}>Mostrar solo no leídas por defecto</Text>
+            <Switch checked={prefs.showUnreadOnly} onChange={v => update('showUnreadOnly', v)} data-testid="switch-unread-only" />
+          </div>
+
+          <div style={fieldRow}>
+            <Text style={labelStyle}>Orden por defecto</Text>
+            <Select
+              value={prefs.defaultOrder}
+              onChange={v => update('defaultOrder', v)}
+              options={[
+                { value: 'recent', label: 'Más recientes' },
+                { value: 'severity', label: 'Severidad primero' },
+              ]}
+              style={{ width: 180 }}
+              data-testid="select-order"
+            />
+          </div>
+        </Card>
+
+        <Card style={sectionCard} data-testid="card-privacy">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+            <LockOutlined style={{ color: '#1867FF', fontSize: 18 }} />
+            <Title level={5} style={{ margin: 0 }}>Privacidad y acceso a contexto</Title>
+          </div>
+
+          <div style={fieldRow}>
+            <Text style={labelStyle}>Ocultar detalles si no tengo acceso al contexto</Text>
+            <Switch checked={prefs.hideRestrictedDetails} onChange={v => update('hideRestrictedDetails', v)} data-testid="switch-hide-restricted" />
+          </div>
+
+          <Text style={helperStyle}>
+            Si recibes una notificación de una unidad/dispositivo que no puedes ver, se mostrará un mensaje de acceso restringido.
+          </Text>
+        </Card>
+
+        <Card style={sectionCard} data-testid="card-length-warnings">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+            <FileTextOutlined style={{ color: '#faad14', fontSize: 18 }} />
+            <Title level={5} style={{ margin: 0 }}>Validaciones de longitud</Title>
+          </div>
+
+          <div style={fieldRow}>
+            <Text style={labelStyle}>Advertir si Push excede 120 caracteres</Text>
+            <Switch checked={prefs.warnPushLength} onChange={v => update('warnPushLength', v)} data-testid="switch-warn-push" />
+          </div>
+
+          <div style={fieldRow}>
+            <Text style={labelStyle}>Advertir si Asunto de Email excede 78 caracteres</Text>
+            <Switch checked={prefs.warnEmailSubjectLength} onChange={v => update('warnEmailSubjectLength', v)} data-testid="switch-warn-email" />
+          </div>
+        </Card>
+      </div>
+
+      <div style={{
+        padding: '16px 24px',
+        borderTop: '1px solid #f0f0f0',
+        background: '#fff',
+        display: 'flex',
+        justifyContent: 'flex-end',
+        gap: 12,
+        position: 'sticky',
+        bottom: 0,
+        zIndex: 10,
+      }}>
+        <Button onClick={handleReset} data-testid="button-reset-defaults">
+          Restablecer valores por defecto
+        </Button>
+        <Button type="primary" onClick={handleSave} data-testid="button-save-preferences">
+          Guardar cambios
+        </Button>
+      </div>
     </div>
   );
 };

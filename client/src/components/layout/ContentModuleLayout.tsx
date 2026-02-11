@@ -80,15 +80,22 @@ const ContentModuleLayout: React.FC = () => {
     { key: '/contenido/zonas-etiquetas', label: 'Etiquetas', onClick: () => navigate('/contenido/zonas-etiquetas') },
   ];
 
-  const isUnitsSection = location.pathname.includes('/contenido/unidades') || (location.pathname.includes('/contenido/etiquetas') && !location.pathname.includes('/contenido/zonas-etiquetas'));
-  const isDevicesSection = location.pathname.includes('/contenido/dispositivos');
-  const isZonesSection = location.pathname.includes('/contenido/zonas') || location.pathname.includes('/contenido/zonas-etiquetas');
+  const importSidebarItems: SidebarEntry[] = [
+    { key: '/contenido/importar', label: 'Importar datos', onClick: () => navigate('/contenido/importar') },
+  ];
 
-  const listSidebarItems = isZonesSection 
-    ? zonesSidebarItems 
-    : isDevicesSection 
-      ? devicesSidebarItems 
-      : unitsSidebarItems;
+  const isImportSection = location.pathname.includes('/contenido/importar');
+  const isUnitsSection = !isImportSection && (location.pathname.includes('/contenido/unidades') || (location.pathname.includes('/contenido/etiquetas') && !location.pathname.includes('/contenido/zonas-etiquetas')));
+  const isDevicesSection = !isImportSection && location.pathname.includes('/contenido/dispositivos');
+  const isZonesSection = !isImportSection && (location.pathname.includes('/contenido/zonas') || location.pathname.includes('/contenido/zonas-etiquetas'));
+
+  const listSidebarItems = isImportSection
+    ? importSidebarItems
+    : isZonesSection 
+      ? zonesSidebarItems 
+      : isDevicesSection 
+        ? devicesSidebarItems 
+        : unitsSidebarItems;
 
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);

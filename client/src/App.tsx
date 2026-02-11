@@ -23,6 +23,7 @@ import ZonesList from '@/pages/content/ZonesList';
 import ZoneDetail from '@/pages/content/ZoneDetail';
 import ZoneForm from '@/pages/content/ZoneForm';
 import ZoneTagsList from '@/pages/content/ZoneTagsList';
+import MigrationAssistant from '@/pages/content/MigrationAssistant';
 import ProfilesList from '@/pages/config/ProfilesList';
 import ProfileDetail from '@/pages/config/ProfileDetail';
 import ProfileFormPage from '@/pages/config/ProfileFormPage';
@@ -182,6 +183,7 @@ function App() {
                <Route path="zonas/:id" element={<ZoneDetail />} />
                <Route path="zonas/:id/editar" element={<ZoneForm />} />
                <Route path="zonas-etiquetas" element={<ZoneTagsList />} />
+               <Route path="importar" element={<MigrationAssistant />} />
             </Route>
 
             {/* Rules Module Layout */}

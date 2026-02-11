@@ -126,6 +126,8 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
     selectedTopKey = 'zones';
   } else if (currentPath.includes('/contenido/dispositivos')) {
     selectedTopKey = 'devices';
+  } else if (currentPath.includes('/contenido/importar')) {
+    selectedTopKey = 'import';
   } else if (currentPath.includes('/contenido/unidades') || currentPath.includes('/contenido/etiquetas') || currentPath.includes('/contenido')) {
     selectedTopKey = 'units';
   } else if (currentPath.includes('/reportes')) {

@@ -1,31 +1,31 @@
 import React, { useState } from 'react';
 import { Button, Typography, Popover } from 'antd';
 import { CheckOutlined } from '@ant-design/icons';
-import { useABTest, ABFlow } from '../lib/abTestContext';
+import { useABTest, ABVersion } from '../lib/abTestContext';
 
 const { Text } = Typography;
 
 export function ABTestToggle() {
-  const { flow, setFlow } = useABTest();
+  const { version, versionLabel, setVersion } = useABTest();
   const [open, setOpen] = useState(false);
 
-  const flows: { key: ABFlow; label: string }[] = [
-    { key: 'B', label: 'MVP fase 1' },
-    { key: 'C', label: 'MVP fase 2' },
+  const versions: { key: ABVersion; label: string }[] = [
+    { key: 'marzo', label: 'Versión Marzo' },
+    { key: 'final', label: 'Versión Final' },
   ];
 
-  const handleSelectFlow = (selectedFlow: ABFlow) => {
-    setFlow(selectedFlow);
+  const handleSelect = (v: ABVersion) => {
+    setVersion(v);
     setOpen(false);
   };
 
   const content = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      {flows.map((f) => (
+      {versions.map((v) => (
         <Button
-          key={f.key}
+          key={v.key}
           type="primary"
-          onClick={() => handleSelectFlow(f.key)}
+          onClick={() => handleSelect(v.key)}
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -38,10 +38,10 @@ export function ABTestToggle() {
             minWidth: 120,
             boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
           }}
-          data-testid={`flow-option-${f.key}`}
+          data-testid={`version-option-${v.key}`}
         >
-          <Text style={{ color: '#fff', fontWeight: 500, fontSize: 13 }}>{f.label}</Text>
-          {flow === f.key && <CheckOutlined style={{ color: '#fff', fontSize: 14, marginLeft: 8 }} />}
+          <Text style={{ color: '#fff', fontWeight: 500, fontSize: 13 }}>{v.label}</Text>
+          {version === v.key && <CheckOutlined style={{ color: '#fff', fontSize: 14, marginLeft: 8 }} />}
         </Button>
       ))}
     </div>
@@ -81,7 +81,7 @@ export function ABTestToggle() {
           }}
         >
           <Text style={{ color: '#fff', fontSize: 13, fontWeight: 500 }}>
-            {flows.find(f => f.key === flow)?.label || `Alternativa ${flow}`}
+            {versionLabel}
           </Text>
         </Button>
       </div>

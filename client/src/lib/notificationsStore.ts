@@ -157,11 +157,13 @@ export const useNotificationsStore = create<NotificationsStore>((set, get) => ({
   },
 
   markRead: async (notificationId: string, userId: string) => {
+    const current = get().notifications.find(n => n.notificationId === notificationId);
+    const wasUnread = current && current.readAt === null;
     set((state) => ({
       notifications: state.notifications.map((n) =>
         n.notificationId === notificationId ? { ...n, readAt: new Date().toISOString() } : n
       ),
-      unreadCount: Math.max(0, state.unreadCount - 1),
+      unreadCount: wasUnread ? Math.max(0, state.unreadCount - 1) : state.unreadCount,
     }));
     try {
       await fetch(`/api/notifications/${notificationId}/read`, {
