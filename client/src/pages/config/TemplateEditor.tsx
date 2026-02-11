@@ -16,6 +16,7 @@ import {
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
 import { useAuth } from '../../lib/authContext';
+import { useUsersStore } from '../../lib/usersStore';
 
 const { Title, Text } = Typography;
 
@@ -208,15 +209,41 @@ const RecipientsSelector: React.FC<{
   testId?: string;
 }> = ({ value, onChange, placeholder, error, testId }) => {
   const [input, setInput] = useState('');
-  const addEmail = () => {
-    const trimmed = input.trim();
-    if (trimmed && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) && !value.includes(trimmed)) {
-      onChange([...value, trimmed]);
-      setInput('');
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [highlightIdx, setHighlightIdx] = useState(-1);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const users = useUsersStore(s => s.users);
+
+  const suggestions = useMemo(() => {
+    if (!input.trim()) return [];
+    const q = input.toLowerCase();
+    return users
+      .filter(u => u.email && !value.includes(u.email) && (u.email.toLowerCase().includes(q) || u.name.toLowerCase().includes(q)))
+      .slice(0, 8);
+  }, [input, users, value]);
+
+  const addEmail = (email?: string) => {
+    const trimmed = (email || input).trim();
+    if (trimmed && !value.includes(trimmed)) {
+      if (email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+        onChange([...value, trimmed]);
+        setInput('');
+        setShowSuggestions(false);
+        setHighlightIdx(-1);
+      }
     }
   };
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) setShowSuggestions(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
   return (
-    <div>
+    <div ref={wrapperRef} style={{ position: 'relative' }}>
       <div
         style={{
           display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4,
@@ -237,13 +264,65 @@ const RecipientsSelector: React.FC<{
         <input
           placeholder={value.length === 0 ? (placeholder || 'email@ejemplo.com') : ''}
           value={input}
-          onChange={e => setInput(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addEmail(); } }}
+          onChange={e => { setInput(e.target.value); setShowSuggestions(true); setHighlightIdx(-1); }}
+          onFocus={() => { if (input.trim()) setShowSuggestions(true); }}
+          onKeyDown={e => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (highlightIdx >= 0 && highlightIdx < suggestions.length) {
+                addEmail(suggestions[highlightIdx].email);
+              } else {
+                addEmail();
+              }
+            } else if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              setHighlightIdx(prev => Math.min(prev + 1, suggestions.length - 1));
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              setHighlightIdx(prev => Math.max(prev - 1, 0));
+            } else if (e.key === 'Escape') {
+              setShowSuggestions(false);
+            }
+          }}
           data-testid={testId || 'input-recipient'}
           style={{ flex: 1, minWidth: 120, border: 'none', outline: 'none', fontSize: 14, padding: '2px 0', background: 'transparent' }}
         />
-        <Button type="text" size="small" icon={<PlusOutlined />} onClick={addEmail} style={{ marginLeft: 'auto', flexShrink: 0 }} />
+        <Button type="text" size="small" icon={<PlusOutlined />} onClick={() => addEmail()} style={{ marginLeft: 'auto', flexShrink: 0 }} />
       </div>
+      {showSuggestions && suggestions.length > 0 && (
+        <div style={{
+          position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 50,
+          background: '#fff', border: '1px solid #E4E7EC', borderRadius: 8,
+          boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginTop: 4, maxHeight: 220, overflow: 'auto',
+        }}>
+          {suggestions.map((user, idx) => (
+            <div
+              key={user.id || idx}
+              onClick={() => addEmail(user.email)}
+              onMouseEnter={() => setHighlightIdx(idx)}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 10,
+                padding: '8px 12px', cursor: 'pointer', fontSize: 13,
+                background: highlightIdx === idx ? '#f0f5ff' : 'transparent',
+                transition: 'background 0.15s',
+              }}
+              data-testid={`suggestion-${user.email}`}
+            >
+              <div style={{
+                width: 28, height: 28, borderRadius: '50%', background: '#e6f0ff',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: 11, fontWeight: 600, color: '#1677ff', flexShrink: 0,
+              }}>
+                {user.name?.substring(0, 2).toUpperCase() || '??'}
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 500, color: '#1D2939', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.name}</div>
+                <div style={{ color: '#667085', fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.email}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       {error && <Text style={{ color: '#ff4d4f', fontSize: 12, display: 'block', marginTop: 4 }}>{error}</Text>}
     </div>
   );
