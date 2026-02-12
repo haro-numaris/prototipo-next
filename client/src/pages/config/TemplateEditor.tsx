@@ -912,7 +912,7 @@ const TemplateEditor: React.FC = () => {
 
             <Divider style={{ margin: '12px -20px 20px', width: 'calc(100% + 40px)' }} />
 
-            <CollapsibleSection title="Componentes" expanded={componentsExpanded} onToggle={() => setComponentsExpanded(!componentsExpanded)}>
+            <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 12, color: '#1D2939' }}>Componentes</Text>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {draggableComponents.map(comp => (
                   <div
@@ -934,7 +934,6 @@ const TemplateEditor: React.FC = () => {
                   </div>
                 ))}
               </div>
-            </CollapsibleSection>
 
           </div>
         </div>
