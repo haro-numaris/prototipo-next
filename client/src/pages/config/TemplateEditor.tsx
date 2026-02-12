@@ -1005,7 +1005,7 @@ const TemplateEditor: React.FC = () => {
 
               {/* Email Footer */}
               <div style={{ padding: '12px 24px', borderTop: '1px solid #E4E7EC', background: '#F9FAFB', borderRadius: '0 0 8px 8px' }}>
-                <span style={{ fontSize: 12, color: '#98A2B3' }}>De: {fromEmails[0] || 'noreply@numaris.com'}</span>
+                <span style={{ fontSize: 12, color: '#98A2B3' }}>Escribe # para ver las variables disponibles para tu asunto.</span>
               </div>
             </div>
 
@@ -1077,10 +1077,8 @@ const TemplateEditor: React.FC = () => {
               style={{ padding: 24, fontSize: 14, lineHeight: 1.8, color: '#344054' }}
               dangerouslySetInnerHTML={{ __html: renderPreviewHtml(bodyContent) }}
             />
-            <div style={{ padding: '12px 24px', borderTop: '1px solid #f0f0f0', background: '#fafafa' }}>
-              <Text style={{ color: '#8c8c8c', fontSize: 11 }}>De: {fromEmails.join(', ') || 'noreply@numaris.com'}</Text>
-              {recipients.length > 0 && <Text style={{ color: '#8c8c8c', fontSize: 11, display: 'block' }}>Para: {recipients.join(', ')}</Text>}
-            </div>
+
+
           </div>
         </div>
       </Modal>
