@@ -320,8 +320,8 @@ const TemplateEditorModal: React.FC<TemplateEditorModalProps> = ({ open, onClose
   useEffect(() => {
     if (!open) return;
     const newErrors: Record<string, string> = {};
-    if (touched.name && !name.trim()) newErrors.name = 'El nombre de la plantilla es requerido';
-    if (touched.subject && !subject.trim()) newErrors.subject = 'El asunto es requerido';
+    if (touched.name && !name.trim()) newErrors.name = 'Este campo es requerido';
+    if (touched.subject && !subject.trim()) newErrors.subject = 'Este campo es requerido';
     setErrors(newErrors);
   }, [name, subject, touched, open]);
 
@@ -449,7 +449,7 @@ const TemplateEditorModal: React.FC<TemplateEditorModalProps> = ({ open, onClose
 
   const handleSave = async () => {
     setTouched({ name: true, subject: true });
-    if (!name.trim() || !subject.trim()) { message.error('Completa los campos requeridos'); return; }
+    if (!name.trim() || !subject.trim()) return;
     setLoading(true);
     try {
       const payload = {
@@ -499,7 +499,7 @@ const TemplateEditorModal: React.FC<TemplateEditorModalProps> = ({ open, onClose
       footer={
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
           <Button onClick={onClose} data-testid="button-cancel">Cancelar</Button>
-          <Button type="primary" onClick={handleSave} loading={loading} disabled={!isFormValid} style={!isFormValid ? { opacity: 0.5 } : {}} data-testid="button-save">Guardar</Button>
+          <Button type="primary" onClick={handleSave} loading={loading} data-testid="button-save">Guardar</Button>
         </div>
       }
     >
