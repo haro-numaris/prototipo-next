@@ -82,6 +82,7 @@ const NotificationTemplatesPage: React.FC = () => {
       title: 'Nombre',
       dataIndex: 'name',
       width: 220,
+      fixed: 'left',
       sortable: true,
       isLink: true,
       render: (name: string) => (
