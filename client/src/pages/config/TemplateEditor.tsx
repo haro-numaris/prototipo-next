@@ -933,24 +933,6 @@ const TemplateEditor: React.FC = () => {
                 <ToolbarBtn icon={<RedoOutlined />} onClick={handleRedo} title="Rehacer" disabled={historyIndex >= history.length - 1} testId="btn-redo" />
               </div>
 
-              {/* Email Header */}
-              <div style={{ padding: '16px 24px', borderBottom: '1px solid #E4E7EC', display: 'flex', gap: 10, alignItems: 'center' }}>
-                <div style={{ width: 32, height: 32, borderRadius: 6, background: '#e6f0ff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1867FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ fontWeight: 600, fontSize: 14, color: '#1D2939' }}>{fromName || 'Remitente'}</span>
-                    <span style={{ fontSize: 14, color: '#667085', marginLeft: 'auto' }}>Fecha de envío</span>
-                  </div>
-                  {subject ? (
-                    <div style={{ fontSize: 14, fontWeight: 500, color: '#1D2939', marginTop: 2 }} dangerouslySetInnerHTML={{ __html: subjectValueToHtml(subject) }} />
-                  ) : (
-                    <div style={{ fontSize: 14, fontWeight: 500, color: '#98A2B3', fontStyle: 'italic', marginTop: 2 }}>Sin asunto</div>
-                  )}
-                </div>
-              </div>
-
               <div
                 ref={editorRef}
                 contentEditable
