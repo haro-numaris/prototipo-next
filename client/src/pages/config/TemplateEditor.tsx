@@ -961,7 +961,7 @@ const TemplateEditor: React.FC = () => {
           </div>
 
           {/* Editor area */}
-          <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff', position: 'relative' }}>
+          <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#f9fafb', position: 'relative' }}>
             <div style={{
               maxWidth: 680, margin: '0 auto', background: '#fff',
               border: isDragOver ? '2px solid #1867FF' : '1px solid #E4E7EC',
@@ -1004,7 +1004,7 @@ const TemplateEditor: React.FC = () => {
               />
 
               {/* Email Footer */}
-              <div style={{ padding: '12px 24px', borderTop: '1px solid #E4E7EC', background: '#F9FAFB', borderRadius: '0 0 8px 8px' }}>
+              <div style={{ padding: '12px 24px', borderTop: '1px solid #E4E7EC', background: '#fff', borderRadius: '0 0 8px 8px' }}>
                 <span style={{ fontSize: 12, color: '#98A2B3' }}>Escribe # para ver las variables disponibles para tu asunto.</span>
               </div>
             </div>
