@@ -572,7 +572,7 @@ const TemplateEditorModal: React.FC<TemplateEditorModalProps> = ({ open, onClose
             <div style={{ padding: '10px 16px', borderTop: '1px solid #E4E7EC', background: '#fafafa' }}>
               <span style={{ fontSize: 12, color: '#8c8c8c', display: 'flex', alignItems: 'center', gap: 6 }}>
                 <InfoCircleOutlined style={{ fontSize: 12, color: '#8c8c8c' }} />
-                Escribe # para ver las variables disponibles para tu asunto.
+                Escribe # para ver las variables disponibles.
               </span>
             </div>
           </div>
