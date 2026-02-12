@@ -912,7 +912,7 @@ const TemplateEditor: React.FC = () => {
 
             <Divider style={{ margin: '12px -20px 20px', width: 'calc(100% + 40px)' }} />
 
-            <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 4, color: '#1D2939' }}>Componentes</Text>
+            <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 4, color: '#1D2939' }}>Componentes</Text>
             <Text style={{ fontSize: 14, display: 'block', marginBottom: 12, color: '#262626' }}>Arrastra los componentes al cuerpo del correo para agregarlos.</Text>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {draggableComponents.map(comp => (
