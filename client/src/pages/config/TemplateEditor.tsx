@@ -10,7 +10,6 @@ import {
   WarningOutlined, InfoCircleOutlined
 } from '@ant-design/icons';
 import {
-  Heading, Type, MousePointerClick, Image, Minus, Share2, GripVertical,
   AlertTriangle, Wrench, Calendar, Users, Package, Megaphone, ChevronDown, ChevronRight
 } from 'lucide-react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -51,14 +50,6 @@ const convertOldVarSpans = (html: string) => {
   });
 };
 
-const draggableComponents = [
-  { key: 'header', label: 'Encabezado', icon: <Heading size={16} />, html: '<h2 style="margin:0 0 8px;font-size:20px;color:#1D2939;">Encabezado Principal</h2>' },
-  { key: 'text', label: 'Bloque de Texto', icon: <Type size={16} />, html: `<p style="margin:8px 0;color:#344054;">Hola ${varSpan('firstName')}, te informamos que la ${varSpan('unidad')} ha registrado un ${varSpan('evento')} el ${varSpan('fecha')} a las ${varSpan('hora')} en ${varSpan('ubicacion')}. La velocidad registrada fue de ${varSpan('velocidad')}.</p>` },
-  { key: 'button', label: 'Botón (CTA)', icon: <MousePointerClick size={16} />, html: '<a href="#" style="display:inline-block;background:#1867FF;color:#fff;padding:10px 24px;border-radius:6px;text-decoration:none;font-weight:500;margin:8px 0;">Texto del Botón</a>' },
-  { key: 'image', label: 'Imagen', icon: <Image size={16} />, html: '<div style="border:2px dashed #d9d9d9;border-radius:8px;padding:24px;text-align:center;margin:8px 0;color:#8c8c8c;">📷 Haz clic para cargar una imagen</div>' },
-  { key: 'separator', label: 'Separador', icon: <Minus size={16} />, html: '<hr style="border:none;border-top:1px solid #e4e7ec;margin:16px 0;" />' },
-  { key: 'social', label: 'Enlaces Sociales', icon: <Share2 size={16} />, html: '<div style="text-align:center;padding:12px 0;"><a href="#" style="margin:0 8px;color:#667085;text-decoration:none;">Facebook</a> <a href="#" style="margin:0 8px;color:#667085;text-decoration:none;">Twitter</a> <a href="#" style="margin:0 8px;color:#667085;text-decoration:none;">LinkedIn</a> <a href="#" style="margin:0 8px;color:#667085;text-decoration:none;">Instagram</a></div>' },
-];
 
 const previewSampleData: Record<string, string> = {
   companyName: 'Numaris Logistics', firstName: 'Juan', lastName: 'Pérez',
@@ -763,10 +754,6 @@ const TemplateEditor: React.FC = () => {
   const handleDragOver = (e: React.DragEvent) => { e.preventDefault(); setIsDragOver(true); };
   const handleDragLeave = () => setIsDragOver(false);
 
-  const handleDragStart = (e: React.DragEvent, html: string) => {
-    e.dataTransfer.setData('text/html', html);
-    e.dataTransfer.setData('text/plain', html);
-  };
 
   const validateForm = (): boolean => {
     setTouched({ name: true, subject: true, fromEmails: true, recipients: true });
@@ -910,31 +897,6 @@ const TemplateEditor: React.FC = () => {
               {errors.subject && <Text style={{ color: '#ff4d4f', fontSize: 12, display: 'block', marginTop: 4 }}>{errors.subject}</Text>}
             </div>
 
-            <Divider style={{ margin: '12px -20px 20px', width: 'calc(100% + 40px)' }} />
-
-            <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 4, color: '#1D2939' }}>Componentes</Text>
-            <Text style={{ fontSize: 14, display: 'block', marginBottom: 12, color: '#262626' }}>Arrastra los componentes al cuerpo del correo para agregarlos.</Text>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {draggableComponents.map(comp => (
-                  <div
-                    key={comp.key}
-                    draggable
-                    onDragStart={(e) => { handleDragStart(e, comp.html); (e.currentTarget as HTMLElement).style.opacity = '0.5'; (e.currentTarget as HTMLElement).style.transform = 'scale(0.95)'; }}
-                    onDragEnd={(e) => { (e.currentTarget as HTMLElement).style.opacity = '1'; (e.currentTarget as HTMLElement).style.transform = 'scale(1)'; }}
-                    style={{
-                      display: 'flex', alignItems: 'center', gap: 10,
-                      padding: '10px 12px', border: '1px solid #E4E7EC', borderRadius: 8,
-                      cursor: 'grab', background: '#fff', fontSize: 14, color: '#344054',
-                      transition: 'all 0.2s',
-                    }}
-                    data-testid={`drag-component-${comp.key}`}
-                  >
-                    <GripVertical size={14} style={{ color: '#bfbfbf', flexShrink: 0 }} />
-                    <span style={{ color: '#667085' }}>{comp.icon}</span>
-                    {comp.label}
-                  </div>
-                ))}
-              </div>
 
           </div>
         </div>
