@@ -965,7 +965,7 @@ const TemplateEditor: React.FC = () => {
             <div style={{
               maxWidth: 680, margin: '0 auto', background: '#fff',
               border: isDragOver ? '2px solid #1867FF' : '1px solid #E4E7EC',
-              borderRadius: 8, minHeight: 400,
+              borderRadius: 16, minHeight: 400,
               transition: 'border-color 0.2s',
               ...(isDragOver ? { backgroundColor: '#f0f7ff' } : {}),
             }}>
@@ -1004,7 +1004,7 @@ const TemplateEditor: React.FC = () => {
               />
 
               {/* Email Footer */}
-              <div style={{ padding: '12px 24px', borderTop: '1px solid #E4E7EC', background: '#fff', borderRadius: '0 0 8px 8px' }}>
+              <div style={{ padding: '12px 24px', borderTop: '1px solid #E4E7EC', background: '#fff', borderRadius: '0 0 16px 16px' }}>
                 <span style={{ fontSize: 14, color: '#414141', display: 'flex', alignItems: 'center', gap: 6 }}><InfoCircleOutlined style={{ fontSize: 14, color: '#414141' }} />Escribe # para ver las variables disponibles para tu asunto.</span>
               </div>
             </div>
