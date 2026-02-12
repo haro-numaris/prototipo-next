@@ -903,26 +903,6 @@ const TemplateEditor: React.FC = () => {
 
         {/* Center Panel - Editor */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0 }}>
-          {/* Toolbar */}
-          <div style={{ padding: '12px 16px', borderBottom: '1px solid #E4E7EC', display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center', justifyContent: 'center', background: '#fff' }}>
-            <ToolbarBtn icon={<BoldOutlined />} onClick={() => execCommand('bold')} title="Negrita" testId="btn-bold" />
-            <ToolbarBtn icon={<ItalicOutlined />} onClick={() => execCommand('italic')} title="Cursiva" testId="btn-italic" />
-            <ToolbarBtn icon={<UnderlineOutlined />} onClick={() => execCommand('underline')} title="Subrayado" testId="btn-underline" />
-            <ToolbarBtn icon={<LinkOutlined />} onClick={() => { const url = prompt('URL:'); if (url) execCommand('createLink', url); }} title="Enlace" testId="btn-link" />
-            <ToolbarBtn icon={<PictureOutlined />} onClick={() => { const url = prompt('URL de imagen:'); if (url) execCommand('insertImage', url); }} title="Imagen" testId="btn-image" />
-            <ToolbarBtn icon={<CodeOutlined />} onClick={() => execCommand('formatBlock', 'pre')} title="Código" testId="btn-code" />
-            <Divider type="vertical" style={{ margin: '0 4px', height: 18 }} />
-            <ToolbarBtn icon={<AlignLeftOutlined />} onClick={() => execCommand('justifyLeft')} title="Alinear Izquierda" testId="btn-align-left" />
-            <ToolbarBtn icon={<AlignCenterOutlined />} onClick={() => execCommand('justifyCenter')} title="Alinear Centro" testId="btn-align-center" />
-            <ToolbarBtn icon={<AlignRightOutlined />} onClick={() => execCommand('justifyRight')} title="Alinear Derecha" testId="btn-align-right" />
-            <Divider type="vertical" style={{ margin: '0 4px', height: 18 }} />
-            <ToolbarBtn icon={<UnorderedListOutlined />} onClick={() => execCommand('insertUnorderedList')} title="Lista con viñetas" testId="btn-ul" />
-            <ToolbarBtn icon={<OrderedListOutlined />} onClick={() => execCommand('insertOrderedList')} title="Lista numerada" testId="btn-ol" />
-            <Divider type="vertical" style={{ margin: '0 4px', height: 18 }} />
-            <ToolbarBtn icon={<UndoOutlined />} onClick={handleUndo} title="Deshacer" disabled={historyIndex <= 0} testId="btn-undo" />
-            <ToolbarBtn icon={<RedoOutlined />} onClick={handleRedo} title="Rehacer" disabled={historyIndex >= history.length - 1} testId="btn-redo" />
-          </div>
-
           {/* Editor area */}
           <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#f9fafb', position: 'relative' }}>
             <div style={{
@@ -930,8 +910,29 @@ const TemplateEditor: React.FC = () => {
               border: isDragOver ? '2px solid #1867FF' : '1px solid #E4E7EC',
               borderRadius: 16, minHeight: 400,
               transition: 'border-color 0.2s',
+              overflow: 'hidden',
               ...(isDragOver ? { backgroundColor: '#f0f7ff' } : {}),
             }}>
+              {/* Toolbar */}
+              <div style={{ padding: '10px 16px', borderBottom: '1px solid #E4E7EC', display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center', justifyContent: 'center', background: '#fff' }}>
+                <ToolbarBtn icon={<BoldOutlined />} onClick={() => execCommand('bold')} title="Negrita" testId="btn-bold" />
+                <ToolbarBtn icon={<ItalicOutlined />} onClick={() => execCommand('italic')} title="Cursiva" testId="btn-italic" />
+                <ToolbarBtn icon={<UnderlineOutlined />} onClick={() => execCommand('underline')} title="Subrayado" testId="btn-underline" />
+                <ToolbarBtn icon={<LinkOutlined />} onClick={() => { const url = prompt('URL:'); if (url) execCommand('createLink', url); }} title="Enlace" testId="btn-link" />
+                <ToolbarBtn icon={<PictureOutlined />} onClick={() => { const url = prompt('URL de imagen:'); if (url) execCommand('insertImage', url); }} title="Imagen" testId="btn-image" />
+                <ToolbarBtn icon={<CodeOutlined />} onClick={() => execCommand('formatBlock', 'pre')} title="Código" testId="btn-code" />
+                <Divider type="vertical" style={{ margin: '0 4px', height: 18 }} />
+                <ToolbarBtn icon={<AlignLeftOutlined />} onClick={() => execCommand('justifyLeft')} title="Alinear Izquierda" testId="btn-align-left" />
+                <ToolbarBtn icon={<AlignCenterOutlined />} onClick={() => execCommand('justifyCenter')} title="Alinear Centro" testId="btn-align-center" />
+                <ToolbarBtn icon={<AlignRightOutlined />} onClick={() => execCommand('justifyRight')} title="Alinear Derecha" testId="btn-align-right" />
+                <Divider type="vertical" style={{ margin: '0 4px', height: 18 }} />
+                <ToolbarBtn icon={<UnorderedListOutlined />} onClick={() => execCommand('insertUnorderedList')} title="Lista con viñetas" testId="btn-ul" />
+                <ToolbarBtn icon={<OrderedListOutlined />} onClick={() => execCommand('insertOrderedList')} title="Lista numerada" testId="btn-ol" />
+                <Divider type="vertical" style={{ margin: '0 4px', height: 18 }} />
+                <ToolbarBtn icon={<UndoOutlined />} onClick={handleUndo} title="Deshacer" disabled={historyIndex <= 0} testId="btn-undo" />
+                <ToolbarBtn icon={<RedoOutlined />} onClick={handleRedo} title="Rehacer" disabled={historyIndex >= history.length - 1} testId="btn-redo" />
+              </div>
+
               {/* Email Header */}
               <div style={{ padding: '16px 24px', borderBottom: '1px solid #E4E7EC', display: 'flex', gap: 10, alignItems: 'center' }}>
                 <div style={{ width: 32, height: 32, borderRadius: 6, background: '#e6f0ff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
