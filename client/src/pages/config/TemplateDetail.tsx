@@ -7,6 +7,7 @@ import {
 import { useNavigate, useParams } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
+import TemplateEditorModal from './TemplateEditor';
 
 const { Title, Text } = Typography;
 
@@ -103,6 +104,9 @@ const TemplateDetail: React.FC = () => {
   const { templates, fetchTemplates, updateTemplate, deleteTemplate } = useNotificationsStore();
   const [template, setTemplate] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalEditId, setModalEditId] = useState<string | null>(null);
+  const [modalDuplicateId, setModalDuplicateId] = useState<string | null>(null);
 
   useEffect(() => {
     setLoading(true);
@@ -126,7 +130,9 @@ const TemplateDetail: React.FC = () => {
 
   const handleDuplicate = () => {
     if (!template) return;
-    navigate(`/usuarios/plantillas/nueva?duplicate=${template.id}`);
+    setModalEditId(null);
+    setModalDuplicateId(template.id);
+    setModalOpen(true);
   };
 
   const handleDelete = () => {
@@ -193,7 +199,7 @@ const TemplateDetail: React.FC = () => {
           extraAction={
             <Space>
               <Button
-                onClick={() => navigate(`/usuarios/plantillas/${template.id}/editar`)}
+                onClick={() => { setModalEditId(template.id); setModalDuplicateId(null); setModalOpen(true); }}
                 style={{ borderRadius: 8, borderColor: '#d9d9d9', height: 32, padding: '0 12px' }}
                 data-testid="button-edit"
               >
@@ -299,6 +305,13 @@ const TemplateDetail: React.FC = () => {
           </SectionCard>
         </div>
       </div>
+
+      <TemplateEditorModal
+        open={modalOpen}
+        onClose={() => { setModalOpen(false); setModalEditId(null); setModalDuplicateId(null); fetchTemplates(); }}
+        editId={modalEditId}
+        duplicateId={modalDuplicateId}
+      />
     </div>
   );
 };

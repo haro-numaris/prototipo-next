@@ -6,6 +6,7 @@ import { useNotificationsStore } from '../../lib/notificationsStore';
 import { useAuth } from '../../lib/authContext';
 import { DefaultTable, DefaultTableColumn, TablePagination } from '../../components/common/DefaultTable';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
+import TemplateEditorModal from './TemplateEditor';
 
 const { Text } = Typography;
 
@@ -52,6 +53,9 @@ const NotificationTemplatesPage: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [searchText, setSearchText] = useState('');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalEditId, setModalEditId] = useState<string | null>(null);
+  const [modalDuplicateId, setModalDuplicateId] = useState<string | null>(null);
   const pageSize = 10;
   const canManageTemplates = currentUser.permissions.notifications.manage_templates;
 
@@ -133,7 +137,7 @@ const NotificationTemplatesPage: React.FC = () => {
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader
           title="Plantillas de Email"
-          primaryAction={canManageTemplates ? { label: 'Nueva plantilla', onClick: () => navigate('/usuarios/plantillas/nueva'), icon: <PlusOutlined /> } : undefined}
+          primaryAction={canManageTemplates ? { label: 'Nueva plantilla', onClick: () => { setModalEditId(null); setModalDuplicateId(null); setModalOpen(true); }, icon: <PlusOutlined /> } : undefined}
         />
       </div>
 
@@ -177,6 +181,13 @@ const NotificationTemplatesPage: React.FC = () => {
           </>
         )}
       </div>
+
+      <TemplateEditorModal
+        open={modalOpen}
+        onClose={() => { setModalOpen(false); setModalEditId(null); setModalDuplicateId(null); fetchTemplates(); }}
+        editId={modalEditId}
+        duplicateId={modalDuplicateId}
+      />
     </div>
   );
 };
