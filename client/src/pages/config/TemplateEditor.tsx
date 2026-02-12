@@ -961,7 +961,7 @@ const TemplateEditor: React.FC = () => {
           </div>
 
           {/* Editor area */}
-          <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#f9fafb', position: 'relative' }}>
+          <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff', position: 'relative' }}>
             <div style={{
               maxWidth: 680, margin: '0 auto', background: '#fff',
               border: isDragOver ? '2px solid #1867FF' : '1px solid #E4E7EC',
