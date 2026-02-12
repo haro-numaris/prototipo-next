@@ -1005,7 +1005,7 @@ const TemplateEditor: React.FC = () => {
 
               {/* Email Footer */}
               <div style={{ padding: '12px 24px', borderTop: '1px solid #E4E7EC', background: '#fff', borderRadius: '0 0 8px 8px' }}>
-                <span style={{ fontSize: 12, color: '#98A2B3' }}>Escribe # para ver las variables disponibles para tu asunto.</span>
+                <span style={{ fontSize: 14, color: '#414141' }}>Escribe # para ver las variables disponibles para tu asunto.</span>
               </div>
             </div>
 
