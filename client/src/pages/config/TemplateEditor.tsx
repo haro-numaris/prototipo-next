@@ -910,7 +910,31 @@ const TemplateEditor: React.FC = () => {
               {errors.subject && <Text style={{ color: '#ff4d4f', fontSize: 12, display: 'block', marginTop: 4 }}>{errors.subject}</Text>}
             </div>
 
+            <Divider style={{ margin: '12px -20px 20px', width: 'calc(100% + 40px)' }} />
 
+            <CollapsibleSection title="Componentes" expanded={componentsExpanded} onToggle={() => setComponentsExpanded(!componentsExpanded)}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {draggableComponents.map(comp => (
+                  <div
+                    key={comp.key}
+                    draggable
+                    onDragStart={(e) => { handleDragStart(e, comp.html); (e.currentTarget as HTMLElement).style.opacity = '0.5'; (e.currentTarget as HTMLElement).style.transform = 'scale(0.95)'; }}
+                    onDragEnd={(e) => { (e.currentTarget as HTMLElement).style.opacity = '1'; (e.currentTarget as HTMLElement).style.transform = 'scale(1)'; }}
+                    style={{
+                      display: 'flex', alignItems: 'center', gap: 10,
+                      padding: '10px 12px', border: '1px solid #E4E7EC', borderRadius: 8,
+                      cursor: 'grab', background: '#fff', fontSize: 13, color: '#344054',
+                      transition: 'all 0.2s',
+                    }}
+                    data-testid={`drag-component-${comp.key}`}
+                  >
+                    <GripVertical size={14} style={{ color: '#bfbfbf', flexShrink: 0 }} />
+                    <span style={{ color: '#667085' }}>{comp.icon}</span>
+                    {comp.label}
+                  </div>
+                ))}
+              </div>
+            </CollapsibleSection>
 
           </div>
         </div>
@@ -1021,36 +1045,8 @@ const TemplateEditor: React.FC = () => {
           </div>
         </div>
 
-        {/* Right Panel - Components, Variables & Predefined Templates */}
-        <div style={{ width: '20%', minWidth: 240, maxWidth: 320, borderLeft: '1px solid #E4E7EC', overflow: 'auto', padding: 16, flexShrink: 0 }}>
-          <CollapsibleSection title="Componentes" expanded={componentsExpanded} onToggle={() => setComponentsExpanded(!componentsExpanded)}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {draggableComponents.map(comp => (
-                <div
-                  key={comp.key}
-                  draggable
-                  onDragStart={(e) => { handleDragStart(e, comp.html); (e.currentTarget as HTMLElement).style.opacity = '0.5'; (e.currentTarget as HTMLElement).style.transform = 'scale(0.95)'; }}
-                  onDragEnd={(e) => { (e.currentTarget as HTMLElement).style.opacity = '1'; (e.currentTarget as HTMLElement).style.transform = 'scale(1)'; }}
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: 10,
-                    padding: '10px 12px', border: '1px solid #E4E7EC', borderRadius: 8,
-                    cursor: 'grab', background: '#fff', fontSize: 13, color: '#344054',
-                    transition: 'all 0.2s',
-                  }}
-                  data-testid={`drag-component-${comp.key}`}
-                >
-                  <GripVertical size={14} style={{ color: '#bfbfbf', flexShrink: 0 }} />
-                  <span style={{ color: '#667085' }}>{comp.icon}</span>
-                  {comp.label}
-                </div>
-              ))}
-            </div>
-          </CollapsibleSection>
 
 
-
-
-        </div>
       </div>
 
       {/* Preview Modal */}
