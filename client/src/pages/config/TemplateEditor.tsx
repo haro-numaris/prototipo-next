@@ -196,7 +196,7 @@ const predefinedTemplates: { category: string; icon: React.ReactNode; templates:
 ];
 
 const FieldLabel: React.FC<{ label: string; required?: boolean }> = ({ label, required }) => (
-  <Text strong style={{ display: 'block', marginBottom: 6, fontSize: 13, color: '#344054' }}>
+  <Text strong style={{ display: 'block', marginBottom: 6, fontSize: 14, color: '#344054' }}>
     {label} {required && <span style={{ color: '#ff4d4f' }}>*</span>}
   </Text>
 );
@@ -303,7 +303,7 @@ const RecipientsSelector: React.FC<{
               onMouseEnter={() => setHighlightIdx(idx)}
               style={{
                 display: 'flex', alignItems: 'center', gap: 10,
-                padding: '8px 12px', cursor: 'pointer', fontSize: 13,
+                padding: '8px 12px', cursor: 'pointer', fontSize: 14,
                 background: highlightIdx === idx ? '#f0f5ff' : 'transparent',
                 transition: 'background 0.15s',
               }}
@@ -312,7 +312,7 @@ const RecipientsSelector: React.FC<{
               <div style={{
                 width: 28, height: 28, borderRadius: '50%', background: '#e6f0ff',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 11, fontWeight: 600, color: '#1677ff', flexShrink: 0,
+                fontSize: 12, fontWeight: 600, color: '#1677ff', flexShrink: 0,
               }}>
                 {user.name?.substring(0, 2).toUpperCase() || '??'}
               </div>
@@ -522,7 +522,7 @@ const SubjectInputWithVars: React.FC<{
           boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginTop: 4, maxHeight: 240, overflow: 'auto',
         }}>
           <div style={{ padding: '6px 12px', borderBottom: '1px solid #f0f0f0' }}>
-            <Text style={{ fontSize: 11, color: '#8c8c8c' }}>Variables disponibles</Text>
+            <Text style={{ fontSize: 12, color: '#8c8c8c' }}>Variables disponibles</Text>
           </div>
           {filtered.map((v, idx) => (
             <div
@@ -531,14 +531,14 @@ const SubjectInputWithVars: React.FC<{
               onMouseEnter={() => setHighlightIdx(idx)}
               style={{
                 display: 'flex', flexDirection: 'column', gap: 2,
-                padding: '7px 12px', cursor: 'pointer', fontSize: 13,
+                padding: '7px 12px', cursor: 'pointer', fontSize: 14,
                 background: highlightIdx === idx ? '#f0f5ff' : 'transparent',
                 transition: 'background 0.15s',
               }}
               data-testid={`subject-var-${v.key}`}
             >
               <span style={{ color: '#1D2939', fontWeight: 500 }}>{v.label}</span>
-              <span style={{ color: '#8c8c8c', fontSize: 11, fontFamily: 'monospace' }}>{`{{${v.key}}}`}</span>
+              <span style={{ color: '#8c8c8c', fontSize: 12, fontFamily: 'monospace' }}>{`{{${v.key}}}`}</span>
             </div>
           ))}
         </div>
@@ -859,7 +859,7 @@ const TemplateEditor: React.FC = () => {
       <div onClick={onToggle} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', padding: '8px 0', userSelect: 'none' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           {icon && <span style={{ color: '#667085', display: 'flex' }}>{icon}</span>}
-          <Text strong style={{ fontSize: 13, color: '#1D2939' }}>{title}</Text>
+          <Text strong style={{ fontSize: 14, color: '#1D2939' }}>{title}</Text>
         </div>
         {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
       </div>
@@ -884,7 +884,7 @@ const TemplateEditor: React.FC = () => {
         {/* Left Panel - Configuration */}
         <div style={{ width: '30%', minWidth: 280, maxWidth: 420, borderRight: '1px solid #E4E7EC', overflow: 'auto', flexShrink: 0 }}>
           <div style={{ padding: 20 }}>
-            <Text strong style={{ fontSize: 15, display: 'block', marginBottom: 16, color: '#1D2939' }}>Información General</Text>
+            <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 16, color: '#1D2939' }}>Información General</Text>
             <div style={{ marginBottom: 16 }}>
               <FieldLabel label="Nombre de la Plantilla" required />
               <Input
@@ -904,7 +904,7 @@ const TemplateEditor: React.FC = () => {
                 onChange={val => { setSubject(val); setTouched(p => ({ ...p, subject: true })); }}
                 error={errors.subject}
               />
-              <Text style={{ color: '#8c8c8c', fontSize: 11, display: 'block', marginTop: 4 }}>
+              <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block', marginTop: 4 }}>
                 Escribe # para ver las variables disponibles para tu asunto.
               </Text>
               {errors.subject && <Text style={{ color: '#ff4d4f', fontSize: 12, display: 'block', marginTop: 4 }}>{errors.subject}</Text>}
@@ -924,7 +924,7 @@ const TemplateEditor: React.FC = () => {
                     style={{
                       display: 'flex', alignItems: 'center', gap: 10,
                       padding: '10px 12px', border: '1px solid #E4E7EC', borderRadius: 8,
-                      cursor: 'grab', background: '#fff', fontSize: 13, color: '#344054',
+                      cursor: 'grab', background: '#fff', fontSize: 14, color: '#344054',
                       transition: 'all 0.2s',
                     }}
                     data-testid={`drag-component-${comp.key}`}
@@ -978,7 +978,7 @@ const TemplateEditor: React.FC = () => {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <span style={{ fontWeight: 600, fontSize: 14, color: '#1D2939' }}>{fromName || 'Remitente'}</span>
-                    <span style={{ fontSize: 13, color: '#667085', marginLeft: 'auto' }}>Fecha de envío</span>
+                    <span style={{ fontSize: 14, color: '#667085', marginLeft: 'auto' }}>Fecha de envío</span>
                   </div>
                   {subject ? (
                     <div style={{ fontSize: 14, fontWeight: 500, color: '#1D2939', marginTop: 2 }} dangerouslySetInnerHTML={{ __html: subjectValueToHtml(subject) }} />
@@ -1030,12 +1030,12 @@ const TemplateEditor: React.FC = () => {
                   ) : (
                     dropdownVars.map((v, i) => (
                       <div key={v.key} onClick={() => insertVariable(v.key)} style={{
-                        padding: '8px 12px', cursor: 'pointer', fontSize: 13,
+                        padding: '8px 12px', cursor: 'pointer', fontSize: 14,
                         display: 'flex', flexDirection: 'column', gap: 2,
                         background: i === dropdownIndex ? '#f3e8ff' : 'transparent',
                       }} className="sidebar-item-hover" data-testid={`var-option-${v.key}`}>
                         <span style={{ color: '#7c3aed', fontWeight: 500 }}>{v.label}</span>
-                        <span style={{ color: '#8c8c8c', fontSize: 11 }}>{`{{${v.key}}}`}</span>
+                        <span style={{ color: '#8c8c8c', fontSize: 12 }}>{`{{${v.key}}}`}</span>
                       </div>
                     ))
                   )}
@@ -1059,7 +1059,7 @@ const TemplateEditor: React.FC = () => {
         maskClosable
         data-testid="modal-preview"
       >
-        <Text style={{ color: '#667085', fontSize: 13, display: 'block', marginBottom: 16 }}>
+        <Text style={{ color: '#667085', fontSize: 14, display: 'block', marginBottom: 16 }}>
           Previsualiza cómo se verá tu plantilla para los destinatarios. Las variables se muestran con datos de ejemplo.
         </Text>
         <div style={{ background: '#f5f5f5', borderRadius: 8, padding: 24 }}>
@@ -1071,7 +1071,7 @@ const TemplateEditor: React.FC = () => {
                 <Text style={{ color: '#8c8c8c', fontSize: 12 }}>15 de enero de 2025</Text>
               </div>
               <div style={{ marginTop: 8 }}>
-                <Text strong style={{ fontSize: 15 }}>{renderPreviewText(subject) || 'Sin asunto'}</Text>
+                <Text strong style={{ fontSize: 16 }}>{renderPreviewText(subject) || 'Sin asunto'}</Text>
               </div>
             </div>
             <div
