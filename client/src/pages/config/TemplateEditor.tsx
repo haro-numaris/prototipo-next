@@ -7,7 +7,7 @@ import {
   AlignLeftOutlined, AlignCenterOutlined, AlignRightOutlined,
   OrderedListOutlined, UnorderedListOutlined, UndoOutlined, RedoOutlined,
   SearchOutlined, MailOutlined, CalendarOutlined, PlusOutlined,
-  WarningOutlined
+  WarningOutlined, InfoCircleOutlined
 } from '@ant-design/icons';
 import {
   Heading, Type, MousePointerClick, Image, Minus, Share2, GripVertical,
@@ -1005,7 +1005,7 @@ const TemplateEditor: React.FC = () => {
 
               {/* Email Footer */}
               <div style={{ padding: '12px 24px', borderTop: '1px solid #E4E7EC', background: '#fff', borderRadius: '0 0 8px 8px' }}>
-                <span style={{ fontSize: 14, color: '#414141' }}>Escribe # para ver las variables disponibles para tu asunto.</span>
+                <span style={{ fontSize: 14, color: '#414141', display: 'flex', alignItems: 'center', gap: 6 }}><InfoCircleOutlined style={{ fontSize: 14, color: '#414141' }} />Escribe # para ver las variables disponibles para tu asunto.</span>
               </div>
             </div>
 
