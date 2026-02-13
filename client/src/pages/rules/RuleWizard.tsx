@@ -780,20 +780,16 @@ const RuleWizard: React.FC = () => {
             </div>
           </div>
         )}
-        <div style={{ display: 'flex', alignItems: 'center', padding: '12px 0' }}>
-          <Text style={{ width: '50%', color: '#1D2939' }}>Requerir nota al cierre del evento</Text>
-          <div style={{ width: '50%' }}>
-            <Switch checked={requireNoteOnClose} onChange={setRequireNoteOnClose} data-testid="switch-require-note" />
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 0' }}>
+          <Text style={{ color: '#1D2939' }}>Requerir nota al cierre del evento</Text>
+          <Switch checked={requireNoteOnClose} onChange={setRequireNoteOnClose} data-testid="switch-require-note" />
         </div>
       </SectionCard>
 
       <SectionCard icon={<Terminal size={20} color="#1867FF" />} title="Enviar comando al dispositivo" description="Envía un comando automático al dispositivo cuando ocurra el evento">
-        <div style={{ display: 'flex', alignItems: 'center', padding: '12px 0' }}>
-          <Text style={{ width: '50%', color: '#1D2939', fontWeight: 500 }}>Habilitar envío de comando</Text>
-          <div style={{ width: '50%' }}>
-            <Switch checked={sendCommandEnabled} onChange={setSendCommandEnabled} data-testid="switch-send-command" />
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 0' }}>
+          <Text style={{ color: '#1D2939', fontWeight: 500 }}>Habilitar envío de comando</Text>
+          <Switch checked={sendCommandEnabled} onChange={setSendCommandEnabled} data-testid="switch-send-command" />
         </div>
         {sendCommandEnabled && (
           <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
