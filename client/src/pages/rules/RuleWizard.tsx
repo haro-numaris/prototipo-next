@@ -881,15 +881,6 @@ const RuleWizard: React.FC = () => {
                 <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Destinatarios</Text>
                 <RecipientsSelector value={emailRecipients} onChange={setEmailRecipients} />
               </div>
-              <div style={{ marginBottom: 12 }}>
-                <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Asunto</Text>
-                <Input value={emailSubject} onChange={e => setEmailSubject(e.target.value)} placeholder="Asunto del correo" style={{ borderRadius: 8 }} data-testid="input-email-subject" />
-              </div>
-              <div>
-                <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Descripción</Text>
-                <TextArea value={emailBody} onChange={e => { if (e.target.value.length <= 500) setEmailBody(e.target.value); }} placeholder="Contenido del correo" rows={3} style={{ borderRadius: 8 }} data-testid="input-email-body" />
-                <Text style={{ color: '#667085', fontSize: 12, textAlign: 'right', display: 'block', marginTop: 4 }}>{emailBody.length}/500</Text>
-              </div>
             </div>
           )}
         </div>
