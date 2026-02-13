@@ -528,22 +528,24 @@ const RuleWizard: React.FC = () => {
   };
 
   const removeHashAndSearchFromMsg = () => {
-    const sel = window.getSelection();
-    if (!sel || !sel.rangeCount || !eventMessageRef.current) return;
-    const range = sel.getRangeAt(0);
-    const textNode = range.startContainer;
-    if (textNode.nodeType === Node.TEXT_NODE) {
-      const text = textNode.textContent || '';
-      const cursorPos = range.startOffset;
-      const beforeCursor = text.substring(0, cursorPos);
-      const hashIdx = beforeCursor.lastIndexOf('#');
+    if (!eventMessageRef.current) return;
+    const walker = document.createTreeWalker(eventMessageRef.current, NodeFilter.SHOW_TEXT);
+    let node: Node | null;
+    while ((node = walker.nextNode())) {
+      const text = node.textContent || '';
+      const hashIdx = text.lastIndexOf('#');
       if (hashIdx >= 0) {
-        textNode.textContent = text.substring(0, hashIdx) + text.substring(cursorPos);
-        const newRange = document.createRange();
-        newRange.setStart(textNode, hashIdx);
-        newRange.collapse(true);
-        sel.removeAllRanges();
-        sel.addRange(newRange);
+        const before = text.substring(0, hashIdx);
+        node.textContent = before;
+        const sel = window.getSelection();
+        if (sel) {
+          const newRange = document.createRange();
+          newRange.setStart(node, before.length);
+          newRange.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(newRange);
+        }
+        return;
       }
     }
   };
