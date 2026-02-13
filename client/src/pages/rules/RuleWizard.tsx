@@ -415,6 +415,9 @@ const RuleWizard: React.FC = () => {
 
   const [eventMessage, setEventMessage] = useState('');
   const [showMoreVariables, setShowMoreVariables] = useState(false);
+  const [showVarDropdown, setShowVarDropdown] = useState(false);
+  const [varSearchTerm, setVarSearchTerm] = useState('');
+  const eventMessageRef = useRef<HTMLTextAreaElement>(null);
   const [emailNotification, setEmailNotification] = useState(false);
   const [emailRecipientType, setEmailRecipientType] = useState<'all' | 'specific'>('all');
   const [emailRecipients, setEmailRecipients] = useState<string[]>([]);
@@ -466,7 +469,51 @@ const RuleWizard: React.FC = () => {
   const removeGroup = (groupId: string) => { setGroups(prev => prev.filter(g => g.id !== groupId)); };
   const clearAll = () => { setGroups([{ id: genId(), logic: 'todas', conditions: [{ id: genId(), sensor: '', operator: '', value: '' }] }]); };
 
+  const ALL_VARIABLES = [...SUGGESTED_VARIABLES, ...MORE_VARIABLES];
+
   const insertVariable = (variable: string) => { setEventMessage(prev => prev + ' ' + variable); };
+
+  const insertVariableFromDropdown = (variable: string) => {
+    const textarea = eventMessageRef.current;
+    if (!textarea) { insertVariable(variable); setShowVarDropdown(false); setVarSearchTerm(''); return; }
+    const pos = textarea.selectionStart;
+    const text = eventMessage;
+    const hashIdx = text.lastIndexOf('#', pos - 1);
+    if (hashIdx !== -1) {
+      const before = text.slice(0, hashIdx);
+      const after = text.slice(pos);
+      const newMsg = before + variable + ' ' + after;
+      if (newMsg.length <= 120) setEventMessage(newMsg);
+    } else {
+      insertVariable(variable);
+    }
+    setShowVarDropdown(false);
+    setVarSearchTerm('');
+    setTimeout(() => textarea.focus(), 0);
+  };
+
+  const handleEventMessageChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const val = e.target.value;
+    if (val.length > 120) return;
+    setEventMessage(val);
+    const pos = e.target.selectionStart;
+    const hashIdx = val.lastIndexOf('#', pos - 1);
+    if (hashIdx !== -1 && pos > hashIdx) {
+      const searchAfterHash = val.slice(hashIdx + 1, pos);
+      if (!/\s/.test(searchAfterHash)) {
+        setVarSearchTerm(searchAfterHash.toLowerCase());
+        setShowVarDropdown(true);
+        return;
+      }
+    }
+    setShowVarDropdown(false);
+    setVarSearchTerm('');
+  };
+
+  const filteredDropdownVars = ALL_VARIABLES.filter(v => {
+    if (!varSearchTerm) return true;
+    return v.toLowerCase().includes(varSearchTerm);
+  });
 
   const ruleSummary = useMemo(() => {
     if (ruleType !== 'telemetria') return null;
@@ -835,8 +882,31 @@ const RuleWizard: React.FC = () => {
           </div>
         </div>
         <Text style={{ display: 'block', marginBottom: 8, fontWeight: 500, color: '#1D2939' }}><span style={{ color: '#ff4d4f' }}>*</span> Mensaje del evento</Text>
-        <TextArea rows={3} value={eventMessage} onChange={e => { if (e.target.value.length <= 120) setEventMessage(e.target.value); }} placeholder="Escribe el mensaje del evento (máx. 120 caracteres)" style={{ borderRadius: 8 }} data-testid="input-event-message" />
-        <Text style={{ color: '#667085', fontSize: 12, textAlign: 'right', display: 'block', marginTop: 4 }}>{eventMessage.length}/120</Text>
+        <div style={{ position: 'relative' }}>
+          <TextArea ref={eventMessageRef as any} rows={3} value={eventMessage} onChange={handleEventMessageChange} onBlur={() => setTimeout(() => setShowVarDropdown(false), 200)} placeholder="Escribe el mensaje del evento... Escribe # para insertar variables" style={{ borderRadius: 8 }} data-testid="input-event-message" />
+          {showVarDropdown && filteredDropdownVars.length > 0 && (
+            <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 50, background: '#fff', border: '1px solid #E4E7EC', borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginTop: 4, maxHeight: 200, overflowY: 'auto', padding: 4 }} data-testid="dropdown-variables">
+              <div style={{ padding: '6px 12px', fontSize: 12, color: '#667085', fontWeight: 500, borderBottom: '1px solid #F2F4F7', marginBottom: 4 }}>Variables disponibles</div>
+              {filteredDropdownVars.map(v => (
+                <div
+                  key={v}
+                  data-testid={`dropdown-var-${v.replace(/[{}]/g, '')}`}
+                  onClick={() => insertVariableFromDropdown(v)}
+                  style={{ padding: '8px 12px', cursor: 'pointer', borderRadius: 6, display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#344054' }}
+                  onMouseEnter={e => (e.currentTarget.style.background = '#F9FAFB')}
+                  onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                >
+                  <span style={{ color: '#722ed1', fontWeight: 600 }}>⊞</span>
+                  <span style={{ color: '#722ed1', fontWeight: 500 }}>{v}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
+          <Text style={{ color: '#667085', fontSize: 12 }}>Escribe # para ver variables disponibles</Text>
+          <Text style={{ color: '#667085', fontSize: 12 }}>{eventMessage.length}/120</Text>
+        </div>
       </SectionCard>
 
       <SectionCard icon={<Bell size={20} color="#1867FF" />} title="Canales de notificación" description="Selecciona por qué medios quieres enviar el mensaje cuando ocurra este evento">
