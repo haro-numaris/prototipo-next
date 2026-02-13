@@ -196,10 +196,27 @@ export async function autoSeed() {
       }
     }
 
+    // Seed rules first (so we can reference their IDs in notifications)
+    const createdRules: Record<string, string> = {};
+    for (const rule of RULES_SEED) {
+      try {
+        const created = await storage.createRule(rule);
+        createdRules[rule.name] = created.id;
+        console.log(`  ✓ Created rule: ${rule.name}`);
+      } catch (error) {
+        console.error(`  ✗ Error creating rule ${rule.name}:`, error);
+      }
+    }
+
+    // Seed notifications with real rule IDs
     const users = await storage.listUsers();
     if (users.length > 0) {
-      for (const notif of DEMO_NOTIFICATIONS) {
+      for (const notifTemplate of DEMO_NOTIFICATIONS) {
         try {
+          const notif = { ...notifTemplate, metadata: { ...notifTemplate.metadata } as Record<string, any> };
+          if (notif.metadata.ruleName && createdRules[notif.metadata.ruleName]) {
+            notif.metadata.ruleId = createdRules[notif.metadata.ruleName];
+          }
           const notification = await storage.createNotification(notif);
           for (const user of users) {
             await storage.createNotificationState({
@@ -211,16 +228,6 @@ export async function autoSeed() {
         } catch (error) {
           console.error(`  ✗ Error creating notification:`, error);
         }
-      }
-    }
-
-    // Seed rules
-    for (const rule of RULES_SEED) {
-      try {
-        await storage.createRule(rule);
-        console.log(`  ✓ Created rule: ${rule.name}`);
-      } catch (error) {
-        console.error(`  ✗ Error creating rule ${rule.name}:`, error);
       }
     }
 
@@ -342,9 +349,9 @@ const DEMO_NOTIFICATIONS = [
     subtype: "zona",
     severity: "Media",
     title: "Entrada a geocerca: Planta Norte",
-    body: "La unidad ha ingresado a la geocerca de Planta Norte.",
-    metadata: { unitId: "unit-1", unitName: "TRK-001", zoneId: "zone-1", zoneName: "Planta Norte", ruleName: "Entrada a zona restringida", ruleId: "rule-2", eventType: "zona" },
-    context: { module: "unidades", entityId: "unit-1", tags: ["Zona Norte"] },
+    body: "La unidad TRK-001 ha ingresado a la geocerca de Planta Norte a las 09:15.",
+    metadata: { unitName: "TRK-001", zoneName: "Planta Norte", ruleName: "Entrada a zona restringida", eventType: "zona", recordType: "unidad", recordLabel: "TRK-001" },
+    context: { module: "unidades", tags: ["Zona Norte"] },
     fingerprint: "geofence-trk001-planta-norte",
   },
   {
@@ -352,9 +359,9 @@ const DEMO_NOTIFICATIONS = [
     subtype: "telemetria",
     severity: "Baja",
     title: "Temperatura alta en contenedor",
-    body: "Temperatura del contenedor supera los 30°C.",
-    metadata: { unitId: "unit-2", unitName: "R-1-201", ruleName: "Temperatura de carga fuera de rango", ruleId: "rule-3", eventType: "telemetria", temperature: 32 },
-    context: { module: "unidades", entityId: "unit-2", tags: ["Cadena de frío"] },
+    body: "La unidad R-1-201 registra temperatura del contenedor a 32°C, superando el umbral de 30°C.",
+    metadata: { unitName: "R-1-201", ruleName: "Temperatura de carga fuera de rango", eventType: "telemetria", temperature: 32, recordType: "unidad", recordLabel: "R-1-201" },
+    context: { module: "unidades", tags: ["Cadena de frío"] },
     fingerprint: "temp-r1201-high",
   },
   {
@@ -362,59 +369,29 @@ const DEMO_NOTIFICATIONS = [
     subtype: "sistema",
     severity: "Informativo",
     title: "Actualización de firmware disponible",
-    body: "Hay una actualización de firmware disponible para los dispositivos GPS de la flota.",
-    metadata: { eventType: "sistema" },
+    body: "Hay una actualización de firmware v3.2.1 disponible para 12 dispositivos GPS de la flota. Se recomienda programar la actualización fuera de horario operativo.",
+    metadata: { eventType: "sistema", recordType: "sistema", recordLabel: "Firmware v3.2.1" },
     context: {},
     fingerprint: "firmware-update-2024",
   },
   {
     type: "comunicacion",
     subtype: "plantilla",
-    severity: "Alta",
+    severity: "Informativo",
     title: "Reporte semanal generado",
-    body: "El reporte semanal de operaciones ha sido generado.",
-    metadata: { eventType: "plantilla", reportId: "report-w04" },
+    body: "El reporte semanal de operaciones (Semana 4, Enero 2025) ha sido generado y está listo para descarga en la sección de reportes.",
+    metadata: { eventType: "reporte", recordType: "reporte", recordLabel: "Reporte Semana 4 - Enero 2025" },
     context: {},
     fingerprint: "report-weekly-w04",
   },
   {
     type: "operativa",
     subtype: "telemetria",
-    severity: "Media",
-    title: "Frenado brusco detectado",
-    body: "Se detectó frenado brusco en la unidad.",
-    metadata: { unitId: "unit-4", unitName: "CAR-007", ruleName: "Frenado brusco", ruleId: "rule-4", eventType: "telemetria" },
-    context: { module: "unidades", entityId: "unit-4", tags: ["Zona Sur"] },
-    fingerprint: "braking-car007",
-  },
-  {
-    type: "operativa",
-    subtype: "zona",
-    severity: "Baja",
-    title: "Salida de ruta programada",
-    body: "La unidad se ha desviado de la ruta programada.",
-    metadata: { unitId: "unit-3", unitName: "VAN-003", ruleName: "Desvío de ruta", ruleId: "rule-5", eventType: "zona" },
-    context: { module: "unidades", entityId: "unit-3", tags: ["Flota Premium"] },
-    fingerprint: "route-deviation-van003",
-  },
-  {
-    type: "operativa",
-    subtype: "telemetria",
-    severity: "Informativo",
-    title: "Batería baja en dispositivo GPS",
-    body: "El dispositivo GPS reporta batería baja.",
-    metadata: { unitId: "unit-5", unitName: "TRK-015", deviceId: "dev-1", deviceName: "GPS-2045", eventType: "telemetria", battery: 12 },
-    context: { module: "dispositivos", entityId: "dev-1", tags: ["Flota Premium"] },
-    fingerprint: "battery-gps2045",
-  },
-  {
-    type: "operativa",
-    subtype: "telemetria",
     severity: "Alta",
     title: "Exceso de velocidad detectado",
-    body: "Registró 135 km/h en Av. Insurgentes, superando el límite de 120 km/h.",
-    metadata: { unitId: "unit-1", unitName: "TRK-001", ruleName: "Exceso de velocidad", ruleId: "rule-1", eventType: "telemetria", speed: 135, limit: 120 },
-    context: { module: "unidades", entityId: "unit-1", tags: ["Zona Norte"] },
+    body: "La unidad TRK-001 registró 135 km/h en Av. Insurgentes, superando el límite de 120 km/h configurado.",
+    metadata: { unitName: "TRK-001", ruleName: "Exceso de velocidad", eventType: "telemetria", speed: 135, limit: 120, recordType: "unidad", recordLabel: "TRK-001" },
+    context: { module: "unidades", tags: ["Zona Norte"] },
     fingerprint: "speed-trk001-insurgentes",
   },
   {
@@ -422,20 +399,70 @@ const DEMO_NOTIFICATIONS = [
     subtype: "zona",
     severity: "Media",
     title: "Salida de geocerca: Centro de distribución",
-    body: "La unidad ha salido de la zona 'Centro de distribución Norte' a las 14:32.",
-    metadata: { unitId: "unit-3", unitName: "VAN-003", zoneId: "zone-1", zoneName: "Centro de distribución Norte", ruleName: "Entrada a zona restringida", ruleId: "rule-2", eventType: "zona" },
-    context: { module: "unidades", entityId: "unit-3", tags: ["Zona Norte", "Flota Premium"] },
+    body: "La unidad VAN-003 ha salido de la zona 'Centro de distribución Norte' a las 14:32 sin autorización previa.",
+    metadata: { unitName: "VAN-003", zoneName: "Centro de distribución Norte", ruleName: "Salida de perímetro de operación", eventType: "zona", recordType: "unidad", recordLabel: "VAN-003" },
+    context: { module: "unidades", tags: ["Zona Norte", "Flota Premium"] },
     fingerprint: "geofence-van003-cdnorte",
   },
   {
     type: "operativa",
     subtype: "telemetria",
     severity: "Baja",
+    title: "Batería baja en dispositivo GPS",
+    body: "El dispositivo GPS-2045 en la unidad TRK-015 reporta batería al 12%. Se recomienda carga inmediata.",
+    metadata: { unitName: "TRK-015", deviceName: "GPS-2045", eventType: "telemetria", battery: 12, recordType: "dispositivo", recordLabel: "GPS-2045" },
+    context: { module: "dispositivos", tags: ["Flota Premium"] },
+    fingerprint: "battery-gps2045",
+  },
+  {
+    type: "operativa",
+    subtype: "telemetria",
+    severity: "Baja",
     title: "Motor encendido sin movimiento",
-    body: "Motor encendido por más de 30 minutos sin movimiento detectado.",
-    metadata: { unitId: "unit-6", unitName: "CAR-022", ruleName: "Ralentí excesivo", ruleId: "rule-6", eventType: "telemetria" },
-    context: { module: "unidades", entityId: "unit-6", tags: ["Zona Centro"] },
+    body: "La unidad CAR-022 tiene el motor encendido por más de 30 minutos sin movimiento detectado en Zona Centro.",
+    metadata: { unitName: "CAR-022", ruleName: "Parada prolongada sin autorización", eventType: "telemetria", recordType: "unidad", recordLabel: "CAR-022" },
+    context: { module: "unidades", tags: ["Zona Centro"] },
     fingerprint: "idle-car022",
+  },
+  {
+    type: "operativa",
+    subtype: "telemetria",
+    severity: "Alta",
+    title: "Botón de pánico activado",
+    body: "El conductor de la unidad CAR-007 ha activado el botón de pánico. Requiere atención inmediata.",
+    metadata: { unitName: "CAR-007", ruleName: "Botón de pánico activado", eventType: "telemetria", recordType: "unidad", recordLabel: "CAR-007" },
+    context: { module: "unidades", tags: ["Zona Sur"] },
+    fingerprint: "panic-car007",
+  },
+  {
+    type: "operativa",
+    subtype: "telemetria",
+    severity: "Media",
+    title: "Desconexión prolongada de unidad",
+    body: "La unidad TRK-009 no ha reportado señal en las últimas 2 horas. Última ubicación: Autopista México-Querétaro km 45.",
+    metadata: { unitName: "TRK-009", ruleName: "Desconexión prolongada", eventType: "telemetria", recordType: "unidad", recordLabel: "TRK-009" },
+    context: { module: "unidades", tags: ["Zona Norte"] },
+    fingerprint: "disconnect-trk009",
+  },
+  {
+    type: "comunicacion",
+    subtype: "plantilla",
+    severity: "Informativo",
+    title: "Nuevo evento programado: Mantenimiento preventivo",
+    body: "Se programó mantenimiento preventivo para 5 unidades de la Flota Premium el próximo lunes 3 de febrero.",
+    metadata: { eventType: "evento", recordType: "evento", recordLabel: "Mantenimiento preventivo - Feb 2025" },
+    context: {},
+    fingerprint: "event-maintenance-feb2025",
+  },
+  {
+    type: "operativa",
+    subtype: "zona",
+    severity: "Alta",
+    title: "Acceso a zona de carga no autorizado",
+    body: "La unidad VAN-008 ingresó a la zona de carga del Centro Logístico Sur fuera del horario permitido (22:45).",
+    metadata: { unitName: "VAN-008", zoneName: "Centro Logístico Sur", ruleName: "Acceso a zona de carga", eventType: "zona", recordType: "unidad", recordLabel: "VAN-008" },
+    context: { module: "unidades", tags: ["Zona Sur"] },
+    fingerprint: "unauthorized-van008-carga",
   },
 ];
 
@@ -919,56 +946,67 @@ const RULES_SEED = [
 async function seedNotificationDataIfEmpty() {
   try {
     const existingTemplates = await storage.listNotificationTemplates();
-    if (existingTemplates.length > 0) {
-      console.log('  ✅ Notification data already exists');
-      return;
-    }
-
-    console.log('  🌱 Seeding notification data...');
-
-    for (const tpl of NOTIFICATION_TEMPLATES) {
-      try {
-        await storage.createNotificationTemplate(tpl);
-        console.log(`    ✓ Created template: ${tpl.name}`);
-      } catch (error) {
-        console.error(`    ✗ Error creating template ${tpl.name}:`, error);
-      }
-    }
-
-    for (const wh of WEBHOOK_ENDPOINTS) {
-      try {
-        await storage.createWebhookEndpoint(wh);
-        console.log(`    ✓ Created webhook: ${wh.name}`);
-      } catch (error) {
-        console.error(`    ✗ Error creating webhook ${wh.name}:`, error);
-      }
-    }
-
-    for (const rule of EVENT_RULES) {
-      try {
-        await storage.createEventRule(rule);
-        console.log(`    ✓ Created event rule: ${rule.name}`);
-      } catch (error) {
-        console.error(`    ✗ Error creating event rule ${rule.name}:`, error);
-      }
-    }
-
-    const users = await storage.listUsers();
-    if (users.length > 0) {
-      for (const notif of DEMO_NOTIFICATIONS) {
+    if (existingTemplates.length === 0) {
+      console.log('  🌱 Seeding notification templates/webhooks/event rules...');
+      for (const tpl of NOTIFICATION_TEMPLATES) {
         try {
-          const notification = await storage.createNotification(notif);
-          for (const user of users) {
-            await storage.createNotificationState({
-              notificationId: notification.id,
-              userId: user.id,
-            });
-          }
-          console.log(`    ✓ Created notification: ${notif.title}`);
+          await storage.createNotificationTemplate(tpl);
+          console.log(`    ✓ Created template: ${tpl.name}`);
         } catch (error) {
-          console.error(`    ✗ Error creating notification:`, error);
+          console.error(`    ✗ Error creating template ${tpl.name}:`, error);
         }
       }
+      for (const wh of WEBHOOK_ENDPOINTS) {
+        try {
+          await storage.createWebhookEndpoint(wh);
+          console.log(`    ✓ Created webhook: ${wh.name}`);
+        } catch (error) {
+          console.error(`    ✗ Error creating webhook ${wh.name}:`, error);
+        }
+      }
+      for (const rule of EVENT_RULES) {
+        try {
+          await storage.createEventRule(rule);
+          console.log(`    ✓ Created event rule: ${rule.name}`);
+        } catch (error) {
+          console.error(`    ✗ Error creating event rule ${rule.name}:`, error);
+        }
+      }
+    } else {
+      console.log('  ✅ Notification templates already exist');
+    }
+
+    const existingNotifs = await storage.listNotifications();
+    if (existingNotifs.length === 0) {
+      console.log('  🌱 Seeding demo notifications...');
+      const existingRules = await storage.listRules();
+      const ruleIdMap: Record<string, string> = {};
+      for (const r of existingRules) {
+        ruleIdMap[r.name] = r.id;
+      }
+      const users = await storage.listUsers();
+      if (users.length > 0) {
+        for (const notifTemplate of DEMO_NOTIFICATIONS) {
+          try {
+            const notif = { ...notifTemplate, metadata: { ...notifTemplate.metadata } as Record<string, any> };
+            if (notif.metadata.ruleName && ruleIdMap[notif.metadata.ruleName]) {
+              notif.metadata.ruleId = ruleIdMap[notif.metadata.ruleName];
+            }
+            const notification = await storage.createNotification(notif);
+            for (const user of users) {
+              await storage.createNotificationState({
+                notificationId: notification.id,
+                userId: user.id,
+              });
+            }
+            console.log(`    ✓ Created notification: ${notif.title}`);
+          } catch (error) {
+            console.error(`    ✗ Error creating notification:`, error);
+          }
+        }
+      }
+    } else {
+      console.log('  ✅ Notifications already exist');
     }
 
     console.log('  ✅ Notification seed completed!');

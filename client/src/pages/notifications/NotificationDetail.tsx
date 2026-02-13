@@ -4,6 +4,7 @@ import { Typography, Tag, Button, Spin, Tooltip, Divider } from 'antd';
 import {
   ArrowLeftOutlined, ClockCircleOutlined, LockOutlined, ExportOutlined,
   MailOutlined, MobileOutlined, DesktopOutlined, ThunderboltOutlined, WarningOutlined,
+  CarOutlined, ToolOutlined, GlobalOutlined, FileTextOutlined, CalendarOutlined, RightOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useNotificationsStore, hasAccessToContext } from '../../lib/notificationsStore';
@@ -93,6 +94,16 @@ const moduleRouteMap: Record<string, string> = {
   zonas: '/contenido/zonas',
 };
 
+const recordTypeConfig: Record<string, { icon: React.ReactNode; color: string; bg: string; label: string; route?: string }> = {
+  unidad: { icon: <CarOutlined />, color: '#1867FF', bg: '#e6f0ff', label: 'Unidad', route: '/contenido/unidades' },
+  dispositivo: { icon: <ToolOutlined />, color: '#722ed1', bg: '#f3e8ff', label: 'Dispositivo', route: '/contenido/dispositivos' },
+  zona: { icon: <GlobalOutlined />, color: '#13c2c2', bg: '#e6fffb', label: 'Zona', route: '/contenido/zonas' },
+  reporte: { icon: <FileTextOutlined />, color: '#52c41a', bg: '#f6ffed', label: 'Reporte', route: '/reportes' },
+  evento: { icon: <CalendarOutlined />, color: '#faad14', bg: '#fffbe6', label: 'Evento' },
+  sistema: { icon: <DesktopOutlined />, color: '#595959', bg: '#f5f5f5', label: 'Sistema' },
+  regla: { icon: <ThunderboltOutlined />, color: '#eb2f96', bg: '#fff0f6', label: 'Regla', route: '/reglas' },
+};
+
 const formatDate = (dateStr: string) => {
   const d = new Date(dateStr);
   const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
@@ -168,6 +179,21 @@ const NotificationDetailPage: React.FC = () => {
   const contextModule = notification?.context?.module;
   const contextEntityId = notification?.context?.entityId || notification?.metadata?.unitId || notification?.metadata?.deviceId || notification?.metadata?.zoneId;
 
+  const recordType = notification?.metadata?.recordType;
+  const recordLabel = notification?.metadata?.recordLabel;
+  const recordConfig = recordType ? recordTypeConfig[recordType] : null;
+
+  const navigateToRecord = () => {
+    if (!recordConfig?.route) return;
+    if (recordType === 'reporte') {
+      navigate('/reportes');
+    } else if (recordType === 'regla' && notification?.metadata?.ruleId) {
+      navigate(`/reglas/${notification.metadata.ruleId}`);
+    } else if (recordConfig.route) {
+      navigate(recordConfig.route);
+    }
+  };
+
   const navigateToContext = () => {
     if (!contextAccess || !contextModule || !contextEntityId) return;
     const baseRoute = moduleRouteMap[contextModule];
@@ -199,7 +225,7 @@ const NotificationDetailPage: React.FC = () => {
   const severity = severityConfig[notification.severity?.toLowerCase()] || severityConfig.informativo;
   const contextTags: string[] = notification.context?.tags || [];
   const hasRule = notification.metadata?.ruleName || notification.metadata?.ruleId;
-  const relevantMetaKeys = Object.keys(notification.metadata || {}).filter(k => !['tags', 'ruleName', 'ruleId'].includes(k));
+  const relevantMetaKeys = Object.keys(notification.metadata || {}).filter(k => !['tags', 'ruleName', 'ruleId', 'recordType', 'recordLabel'].includes(k));
 
   const renderMetadataValue = (key: string, value: any) => {
     if (!contextAccess && (key === 'unitName' || key === 'deviceName' || key === 'zoneName' || key === 'entityName')) {
@@ -300,6 +326,92 @@ const NotificationDetailPage: React.FC = () => {
             )}
           </SectionCard>
 
+          {recordConfig && recordLabel && (
+            <div
+              data-testid="section-associated-record"
+              style={{
+                border: `1px solid ${recordConfig.color}33`,
+                borderRadius: 12,
+                overflow: 'hidden',
+                marginBottom: 24,
+                background: recordConfig.bg,
+              }}
+            >
+              <div
+                style={{
+                  padding: '16px 24px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  cursor: recordConfig.route ? 'pointer' : 'default',
+                }}
+                onClick={recordConfig.route ? navigateToRecord : undefined}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                  <div
+                    style={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: 10,
+                      background: '#fff',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: 18,
+                      color: recordConfig.color,
+                      border: `1px solid ${recordConfig.color}33`,
+                    }}
+                  >
+                    {recordConfig.icon}
+                  </div>
+                  <div>
+                    <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 2 }}>Registro asociado</Text>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <Tag style={{ borderRadius: 4, margin: 0, color: recordConfig.color, borderColor: `${recordConfig.color}44`, background: '#fff', fontWeight: 500, fontSize: 12 }}>
+                        {recordConfig.label}
+                      </Tag>
+                      <Text style={{ fontSize: 15, fontWeight: 600, color: '#1D2939' }}>{recordLabel}</Text>
+                    </div>
+                  </div>
+                </div>
+                {recordConfig.route && (
+                  <Button
+                    type="primary"
+                    size="small"
+                    icon={<RightOutlined />}
+                    data-testid="button-go-to-record"
+                    style={{ background: recordConfig.color, borderColor: recordConfig.color }}
+                    onClick={(e) => { e.stopPropagation(); navigateToRecord(); }}
+                  >
+                    Ver detalle
+                  </Button>
+                )}
+              </div>
+              {notification?.metadata?.ruleName && notification?.metadata?.ruleId && recordType !== 'regla' && (
+                <div
+                  style={{
+                    padding: '10px 24px',
+                    borderTop: `1px solid ${recordConfig.color}22`,
+                    background: '#fff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                  }}
+                >
+                  <ThunderboltOutlined style={{ color: '#faad14', fontSize: 13 }} />
+                  <Text style={{ fontSize: 13, color: '#667085' }}>Disparada por regla:</Text>
+                  <Text
+                    data-testid="link-rule-from-record"
+                    style={{ fontSize: 13, fontWeight: 500, color: '#7c3aed', cursor: 'pointer' }}
+                    onClick={() => navigate(`/reglas/${notification.metadata.ruleId}`)}
+                  >
+                    {notification.metadata.ruleName}
+                  </Text>
+                </div>
+              )}
+            </div>
+          )}
+
           {relevantMetaKeys.length > 0 && (
             <SectionCard title="Información Relacionada">
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 4 }}>
@@ -332,7 +444,7 @@ const NotificationDetailPage: React.FC = () => {
             </SectionCard>
           )}
 
-          {hasRule && (
+          {hasRule && !recordConfig && (
             <SectionCard title="Regla de Evento">
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 4 }}>
                 {notification.metadata?.ruleName && (
