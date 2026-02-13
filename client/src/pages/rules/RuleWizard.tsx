@@ -1322,12 +1322,21 @@ const RuleWizard: React.FC = () => {
                   <Text style={{ fontWeight: 500, color: '#1D2939' }}>Título</Text>
                 </div>
                 <div style={{ width: '50%' }}>
-                  <input
-                    type="text"
-                    placeholder="Título de la notificación web"
-                    data-testid="input-platform-title"
-                    style={{ width: '100%', padding: '4px 11px', border: '1px solid #d9d9d9', borderRadius: 6, fontSize: 14, color: '#1D2939', outline: 'none', height: 32, boxSizing: 'border-box' }}
-                  />
+                  <div style={{ position: 'relative' }}>
+                    <input
+                      type="text"
+                      maxLength={50}
+                      placeholder="Título de la notificación web"
+                      data-testid="input-platform-title"
+                      id="platform-title-input"
+                      onChange={(e) => {
+                        const counter = document.getElementById('platform-title-counter');
+                        if (counter) counter.textContent = `${e.target.value.length}/50`;
+                      }}
+                      style={{ width: '100%', padding: '4px 40px 4px 11px', border: '1px solid #d9d9d9', borderRadius: 6, fontSize: 14, color: '#1D2939', outline: 'none', height: 32, boxSizing: 'border-box' }}
+                    />
+                    <span id="platform-title-counter" style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#98A2B3', fontSize: 12, pointerEvents: 'none' }}>0/50</span>
+                  </div>
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
@@ -1403,11 +1412,16 @@ const RuleWizard: React.FC = () => {
                           const text = platformMsgRef.current.textContent || '';
                           setPlatformMsgEmpty(!text.trim());
                           setPlatformCustomMessage(eventMsgHtmlToValue(platformMsgRef.current));
+                          const counter = document.getElementById('platform-msg-counter');
+                          if (counter) counter.textContent = `${text.length}/120`;
                         }}
                         onBlur={() => { setPlatformMsgEmpty(!platformMsgRef.current?.textContent?.trim()); }}
                         style={{ outline: 'none', fontSize: 14, color: '#1D2939', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
                         data-testid="input-platform-custom-message"
                       />
+                    </div>
+                    <div style={{ textAlign: 'right', marginTop: -2, marginBottom: -4 }}>
+                      <span id="platform-msg-counter" style={{ color: '#98A2B3', fontSize: 12 }}>0/120</span>
                     </div>
                   </div>
                 </div>
