@@ -1259,7 +1259,7 @@ const RuleWizard: React.FC = () => {
                     <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
                     <Text style={{ fontWeight: 500, color: '#1D2939' }}>Mensaje</Text>
                   </div>
-                  <div>
+                  <div style={{ marginLeft: 24 }}>
                     <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: '#fff', cursor: 'text' }}
                       onClick={() => pushMsgRef.current?.focus()}>
                       {pushMsgEmpty && (
@@ -1375,7 +1375,7 @@ const RuleWizard: React.FC = () => {
                     <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
                     <Text style={{ fontWeight: 500, color: '#1D2939' }}>Mensaje</Text>
                   </div>
-                  <div>
+                  <div style={{ marginLeft: 24 }}>
                     <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: '#fff', cursor: 'text' }}
                       onClick={() => platformMsgRef.current?.focus()}>
                       {platformMsgEmpty && (
