@@ -1077,11 +1077,10 @@ const RuleWizard: React.FC = () => {
             <div style={{ padding: '8px 20px 16px 20px', display: 'flex', flexDirection: 'column', gap: 0 }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
                 <div style={{ width: '50%', paddingTop: 4 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <Text style={{ color: '#F04438', fontSize: 16, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
                     <Text style={{ fontWeight: 600, color: '#1D2939', fontSize: 14 }}>¿Quién recibirá la notificación?</Text>
                   </div>
-                  <Text style={{ color: '#667085', fontSize: 13, paddingLeft: 24 }}>Notifica usuarios de tu plataforma o externos enviándoles email.</Text>
                 </div>
                 <div style={{ width: '50%' }}>
                   <Select
