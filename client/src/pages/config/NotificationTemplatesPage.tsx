@@ -106,17 +106,6 @@ const NotificationTemplatesPage: React.FC = () => {
       },
     },
     {
-      key: 'status',
-      title: 'Estado',
-      dataIndex: 'status',
-      width: 100,
-      render: (_: any, record: any) => {
-        const st = (record as any).status || 'active';
-        const cfg = statusConfig[st] || statusConfig.active;
-        return <Tag color={cfg.color} style={{ borderRadius: 4 }}>{cfg.label}</Tag>;
-      },
-    },
-    {
       key: 'createdAt',
       title: 'Fecha de creación',
       dataIndex: 'createdAt',
