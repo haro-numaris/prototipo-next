@@ -27,7 +27,7 @@ const templateVariables: { key: string; label: string }[] = [
   { key: 'fecha', label: 'Fecha' },
   { key: 'velocidad', label: 'Velocidad' },
   { key: 'conductor', label: 'Conductor' },
-  { key: 'event_message', label: 'Mensaje del evento' },
+  { key: 'event_message', label: 'Mensaje' },
   { key: 'unit_name', label: 'Nombre de unidad' },
   { key: 'unit_id', label: 'ID de unidad' },
   { key: 'device_name', label: 'Nombre del dispositivo' },
@@ -259,7 +259,7 @@ const TemplateDetail: React.FC = () => {
 
           </SectionCard>
 
-          <SectionCard title="Mensaje del evento">
+          <SectionCard title="Mensaje">
             <div
               style={{ lineHeight: 1.8, color: '#3F3F3F', fontSize: 14 }}
               data-testid="text-template-body"
