@@ -154,6 +154,7 @@ const NotificationsList: React.FC = () => {
                   <div
                     key={record.id}
                     data-testid={`notification-item-${record.id}`}
+                    onClick={() => navigate(`/notificaciones/${notif.id}`)}
                     style={{
                       display: 'flex',
                       alignItems: 'flex-start',
@@ -162,7 +163,7 @@ const NotificationsList: React.FC = () => {
                       borderBottom: idx < paginatedNotifications.length - 1 ? '1px solid #F2F4F7' : 'none',
                       background: isUnread ? '#F8FAFF' : '#fff',
                       transition: 'background 0.15s',
-                      cursor: 'default',
+                      cursor: 'pointer',
                     }}
                   >
                     <div style={{ paddingTop: 6, flexShrink: 0 }}>
@@ -236,7 +237,8 @@ const NotificationsList: React.FC = () => {
                               background: '#f0f5ff',
                               margin: 0,
                             }}
-                            onClick={() => {
+                            onClick={(e) => {
+                              e.stopPropagation();
                               const unitId = notif.metadata?.unitId;
                               if (unitId) navigate(`/contenido/unidades/${unitId}`);
                             }}
@@ -271,7 +273,8 @@ const NotificationsList: React.FC = () => {
                               margin: 0,
                               cursor: 'pointer',
                             }}
-                            onClick={() => {
+                            onClick={(e) => {
+                              e.stopPropagation();
                               const ruleId = notif.metadata?.ruleId;
                               if (ruleId) navigate(`/reglas/${ruleId}`);
                             }}
@@ -303,6 +306,7 @@ const NotificationsList: React.FC = () => {
                             icon={<EllipsisOutlined style={{ fontSize: 16 }} />}
                             data-testid={`button-actions-${record.id}`}
                             style={{ color: '#98A2B3' }}
+                            onClick={(e) => e.stopPropagation()}
                           />
                         </Dropdown>
                       )}
