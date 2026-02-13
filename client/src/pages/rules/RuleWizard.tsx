@@ -834,13 +834,7 @@ const RuleWizard: React.FC = () => {
                   allowClear
                   onClear={() => setEmailTemplate(null)}
                   data-testid="select-email-template"
-                  options={(() => {
-                    const cats = [...new Set(EMAIL_TEMPLATES.map(t => t.category))];
-                    return cats.map(cat => ({
-                      label: cat,
-                      options: EMAIL_TEMPLATES.filter(t => t.category === cat).map(t => ({ value: t.value, label: t.label })),
-                    }));
-                  })()}
+                  options={EMAIL_TEMPLATES.map(t => ({ value: t.value, label: t.label }))}
                   dropdownRender={menu => (
                     <>
                       {menu}
