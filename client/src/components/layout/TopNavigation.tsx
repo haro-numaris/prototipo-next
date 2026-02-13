@@ -261,6 +261,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
                               </span>
                             </div>
                             <Text style={{ color: '#667085', fontSize: 12, display: 'block', marginBottom: 4, lineHeight: 1.4 }}>
+                              {unitName && <span style={{ fontWeight: 600, color: '#344054' }}>{unitName}: </span>}
                               {notif.body && notif.body.length > 70 ? `${notif.body.substring(0, 70)}...` : notif.body}
                             </Text>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>

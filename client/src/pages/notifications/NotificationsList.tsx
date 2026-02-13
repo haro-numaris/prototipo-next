@@ -219,6 +219,7 @@ const NotificationsList: React.FC = () => {
                           lineHeight: 1.5,
                         }}
                       >
+                        {unitName && <span style={{ fontWeight: 600, color: '#344054' }}>{unitName}: </span>}
                         {notif.body}
                       </Text>
 
