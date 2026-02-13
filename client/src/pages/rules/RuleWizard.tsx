@@ -1124,7 +1124,7 @@ const RuleWizard: React.FC = () => {
               )}
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
                 <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                  <MailOutlined style={{ fontSize: 16, color: '#667085' }} />
+                  <span style={{ width: 16, flexShrink: 0 }} />
                   <Text style={{ fontWeight: 500, color: '#667085' }}>Enviar email CC (opcional)</Text>
                 </div>
                 <div style={{ width: '50%' }}>
