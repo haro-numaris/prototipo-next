@@ -839,10 +839,10 @@ const RuleWizard: React.FC = () => {
             <Switch checked={emailNotification} onChange={setEmailNotification} data-testid="switch-email-notification" />
           </div>
           {emailNotification && (
-            <div style={{ paddingTop: 8, paddingLeft: 32, display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-                <div>
-                  <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Destinatarios</Text>
+            <div style={{ paddingTop: 8, paddingLeft: 32, display: 'flex', flexDirection: 'column', gap: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0', borderBottom: '1px solid #F2F4F7' }}>
+                <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}>Destinatarios</Text>
+                <div style={{ width: '50%' }}>
                   <Select
                     style={{ width: '100%' }}
                     value={emailRecipientType}
@@ -854,9 +854,11 @@ const RuleWizard: React.FC = () => {
                     ]}
                   />
                 </div>
-                {emailRecipientType === 'specific' && (
-                  <div>
-                    <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Seleccionar usuarios</Text>
+              </div>
+              {emailRecipientType === 'specific' && (
+                <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0', borderBottom: '1px solid #F2F4F7' }}>
+                  <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}>Seleccionar usuarios</Text>
+                  <div style={{ width: '50%' }}>
                     <Select
                       mode="tags"
                       style={{ width: '100%' }}
@@ -875,11 +877,11 @@ const RuleWizard: React.FC = () => {
                       }))}
                     />
                   </div>
-                )}
-              </div>
-              <div style={{ width: '50%' }}>
-                <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Plantilla de correo</Text>
-                <div style={{ display: 'flex', gap: 8 }}>
+                </div>
+              )}
+              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
+                <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}>Plantilla de correo</Text>
+                <div style={{ width: '50%', display: 'flex', gap: 8 }}>
                   <Select
                     style={{ flex: 1 }}
                     value={emailTemplate || undefined}
