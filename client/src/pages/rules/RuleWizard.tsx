@@ -567,9 +567,10 @@ const RuleWizard: React.FC = () => {
               )}
               <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, padding: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1 }}>
                     <Text strong style={{ color: '#1D2939' }}>Grupo {gi + 1}</Text>
                     <Segmented size="small" value={group.logic} onChange={v => setGroups(prev => prev.map(g => g.id === group.id ? { ...g, logic: v as 'todas' | 'cualquiera' } : g))} options={[{ value: 'todas', label: 'Todas' }, { value: 'cualquiera', label: 'Cualquiera' }]} data-testid={`segmented-group-logic-${gi}`} />
+                    <div style={{ flex: 1 }} />
                     {group.conditions.length < 3 && (
                       <Button type="link" size="small" icon={<PlusOutlined />} onClick={() => addCondition(group.id)} data-testid={`button-add-condition-${gi}`}>Agregar condición ({group.conditions.length}/3)</Button>
                     )}
