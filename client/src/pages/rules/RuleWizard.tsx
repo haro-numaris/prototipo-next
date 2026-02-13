@@ -1260,40 +1260,6 @@ const RuleWizard: React.FC = () => {
                     <Text style={{ fontWeight: 500, color: '#1D2939' }}>Mensaje</Text>
                   </div>
                   <div style={{ width: '50%' }}>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 4 }}>
-                      <div style={{ position: 'relative' }}>
-                        <Button type="link" size="small" style={{ color: '#1867FF', padding: 0 }} onClick={() => setShowPushVarDropdown(!showPushVarDropdown)} data-testid="button-push-more-variables">
-                          Más variables {showPushVarDropdown ? '▲' : '▼'}
-                        </Button>
-                        {showPushVarDropdown && (
-                          <div style={{ position: 'absolute', top: '100%', right: 0, width: 280, maxHeight: 220, overflowY: 'auto', background: '#fff', border: '1px solid #E4E7EC', borderRadius: 10, boxShadow: '0 4px 16px rgba(0,0,0,0.10)', zIndex: 1060, marginTop: 4, padding: '6px 0' }}>
-                            <div style={{ padding: '4px 12px', fontSize: 12, color: '#8c8c8c', fontWeight: 500 }}>Variables disponibles</div>
-                            {ALL_VARIABLES.map(v => {
-                              const varName = v.replace(/\{\{|\}\}/g, '');
-                              return (
-                                <div key={v}
-                                  onMouseDown={e => {
-                                    e.preventDefault();
-                                    if (!pushMsgRef.current) return;
-                                    pushMsgRef.current.focus();
-                                    document.execCommand('insertHTML', false, `${eventMsgVarSpan(v)}\u00A0`);
-                                    setPushCustomMessage(eventMsgHtmlToValue(pushMsgRef.current));
-                                    setPushMsgEmpty(false);
-                                    setShowPushVarDropdown(false);
-                                  }}
-                                  style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '7px 12px', cursor: 'pointer', fontSize: 14, transition: 'background 0.15s' }}
-                                  onMouseEnter={e => (e.currentTarget.style.background = '#f0f5ff')}
-                                  onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-                                >
-                                  <span style={{ color: '#1D2939', fontWeight: 500 }}>{varName}</span>
-                                  <span style={{ color: '#8c8c8c', fontSize: 12, fontFamily: 'monospace' }}>{v}</span>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    </div>
                     <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: '#fff', cursor: 'text' }}
                       onClick={() => pushMsgRef.current?.focus()}>
                       {pushMsgEmpty && (
@@ -1410,40 +1376,6 @@ const RuleWizard: React.FC = () => {
                     <Text style={{ fontWeight: 500, color: '#1D2939' }}>Mensaje</Text>
                   </div>
                   <div style={{ width: '50%' }}>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 4 }}>
-                      <div style={{ position: 'relative' }}>
-                        <Button type="link" size="small" style={{ color: '#1867FF', padding: 0 }} onClick={() => setShowPlatformVarDropdown(!showPlatformVarDropdown)} data-testid="button-platform-more-variables">
-                          Más variables {showPlatformVarDropdown ? '▲' : '▼'}
-                        </Button>
-                        {showPlatformVarDropdown && (
-                          <div style={{ position: 'absolute', top: '100%', right: 0, width: 280, maxHeight: 220, overflowY: 'auto', background: '#fff', border: '1px solid #E4E7EC', borderRadius: 10, boxShadow: '0 4px 16px rgba(0,0,0,0.10)', zIndex: 1060, marginTop: 4, padding: '6px 0' }}>
-                            <div style={{ padding: '4px 12px', fontSize: 12, color: '#8c8c8c', fontWeight: 500 }}>Variables disponibles</div>
-                            {ALL_VARIABLES.map(v => {
-                              const varName = v.replace(/\{\{|\}\}/g, '');
-                              return (
-                                <div key={v}
-                                  onMouseDown={e => {
-                                    e.preventDefault();
-                                    if (!platformMsgRef.current) return;
-                                    platformMsgRef.current.focus();
-                                    document.execCommand('insertHTML', false, `${eventMsgVarSpan(v)}\u00A0`);
-                                    setPlatformCustomMessage(eventMsgHtmlToValue(platformMsgRef.current));
-                                    setPlatformMsgEmpty(false);
-                                    setShowPlatformVarDropdown(false);
-                                  }}
-                                  style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '7px 12px', cursor: 'pointer', fontSize: 14, transition: 'background 0.15s' }}
-                                  onMouseEnter={e => (e.currentTarget.style.background = '#f0f5ff')}
-                                  onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-                                >
-                                  <span style={{ color: '#1D2939', fontWeight: 500 }}>{varName}</span>
-                                  <span style={{ color: '#8c8c8c', fontSize: 12, fontFamily: 'monospace' }}>{v}</span>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    </div>
                     <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: '#fff', cursor: 'text' }}
                       onClick={() => platformMsgRef.current?.focus()}>
                       {platformMsgEmpty && (
