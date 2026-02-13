@@ -233,43 +233,6 @@ const TemplateDetail: React.FC = () => {
 
             <Divider style={{ margin: '8px 0 20px' }} />
 
-            {/* Sender / Recipient config */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
-              <div>
-                <Text strong style={{ color: '#1D2939', fontSize: 13, display: 'block', marginBottom: 16 }}>Configuración del Remitente</Text>
-                <FieldBlock label="Nombre">
-                  <Text style={{ color: '#1D2939' }}>{template.fromName || 'Sin configurar'}</Text>
-                </FieldBlock>
-                <FieldBlock label="Remitentes">
-                  {fromEmails.length > 0 ? (
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                      {fromEmails.map((email: string, i: number) => (
-                        <Tag key={i} color="blue" style={{ borderRadius: 4 }}>{email}</Tag>
-                      ))}
-                    </div>
-                  ) : (
-                    <Text style={{ color: '#8c8c8c' }}>Sin remitentes configurados</Text>
-                  )}
-                </FieldBlock>
-              </div>
-              <div>
-                <Text strong style={{ color: '#1D2939', fontSize: 13, display: 'block', marginBottom: 16 }}>Configuración del Destinatario</Text>
-                <FieldBlock label="Destinatarios">
-                  {recipients.length > 0 ? (
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                      {recipients.map((r: string, i: number) => (
-                        <Tag key={i} style={{ borderRadius: 4 }}>{r}</Tag>
-                      ))}
-                    </div>
-                  ) : (
-                    <Text style={{ color: '#8c8c8c' }}>Sin destinatarios configurados</Text>
-                  )}
-                </FieldBlock>
-              </div>
-            </div>
-
-            <Divider style={{ margin: '4px 0 20px' }} />
-
             {/* Created / Modified */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 4 }}>
               <FieldBlock label="Creado por:">
