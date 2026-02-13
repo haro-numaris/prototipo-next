@@ -926,12 +926,11 @@ const RuleWizard: React.FC = () => {
             <DesktopOutlined style={{ fontSize: 20, color: '#667085' }} />
             <div>
               <Text strong style={{ display: 'block', color: '#1D2939' }}>Notificación en la plataforma</Text>
-              <Text style={{ color: '#667085', fontSize: 13 }}>Notificación en la plataforma web (siempre activo)</Text>
+              <Text style={{ color: '#667085', fontSize: 13 }}>Notificación en la plataforma web</Text>
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Tag color="blue" style={{ margin: 0 }}>siempre activo</Tag>
-            <Switch checked={platformNotification} disabled data-testid="switch-platform-notification" />
+            <Switch checked={platformNotification} onChange={setPlatformNotification} data-testid="switch-platform-notification" />
           </div>
         </div>
       </SectionCard>
