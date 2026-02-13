@@ -123,9 +123,23 @@ const TemplateDetail: React.FC = () => {
   const handleToggleStatus = async () => {
     if (!template) return;
     const newStatus = template.status === 'active' ? 'inactive' : 'active';
-    await updateTemplate(template.id, { status: newStatus } as any);
-    message.success(newStatus === 'active' ? 'Plantilla activada' : 'Plantilla desactivada');
-    fetchTemplates();
+    if (newStatus === 'inactive') {
+      Modal.confirm({
+        title: '¿Desactivar plantilla?',
+        content: 'Al desactivar esta plantilla dejará de estar disponible en tu catálogo de plantillas de notificación para email.',
+        okText: 'Desactivar',
+        cancelText: 'Cancelar',
+        onOk: async () => {
+          await updateTemplate(template.id, { status: newStatus } as any);
+          message.success('Plantilla desactivada');
+          fetchTemplates();
+        },
+      });
+    } else {
+      await updateTemplate(template.id, { status: newStatus } as any);
+      message.success('Plantilla activada');
+      fetchTemplates();
+    }
   };
 
   const handleDuplicate = () => {
