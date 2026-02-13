@@ -1429,7 +1429,7 @@ const RuleWizard: React.FC = () => {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Button onClick={() => navigate('/reglas')} data-testid="button-cancel">Cancelar</Button>
-          <Button type="primary" onClick={() => setShowSaveModal(true)} data-testid="button-save-header">Guardar regla</Button>
+          <Button type="primary" onClick={() => { if (currentStep < 3) { message.warning('Es necesario completar el proceso para guardar la regla'); } else { setShowSaveModal(true); } }} data-testid="button-save-header">Guardar regla</Button>
         </div>
       </div>
 
@@ -1453,7 +1453,7 @@ const RuleWizard: React.FC = () => {
               {wizardStep < 2 ? (
                 <Button type="primary" onClick={() => setCurrentStep(s => Math.min(3, s + 1))} data-testid="button-next">Siguiente</Button>
               ) : (
-                <Button type="primary" onClick={() => setShowSaveModal(true)} data-testid="button-save-bottom">Guardar regla</Button>
+                <Button type="primary" onClick={() => { if (currentStep < 3) { message.warning('Es necesario completar el proceso para guardar la regla'); } else { setShowSaveModal(true); } }} data-testid="button-save-bottom">Guardar regla</Button>
               )}
             </div>
           </div>
