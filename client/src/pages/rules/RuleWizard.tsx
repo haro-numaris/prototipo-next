@@ -877,7 +877,7 @@ const RuleWizard: React.FC = () => {
                   </div>
                 )}
               </div>
-              <div>
+              <div style={{ width: '50%' }}>
                 <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Plantilla de correo</Text>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <Select
