@@ -1061,7 +1061,7 @@ const RuleWizard: React.FC = () => {
       </SectionCard>
 
       <SectionCard icon={<Bell size={20} color="#667085" />} title="Canales de notificación" description="Selecciona por qué medios quieres enviar el mensaje cuando ocurra este evento">
-        <div style={{ padding: '16px 0', borderBottom: '1px solid #E4E7EC' }}>
+        <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, padding: '16px 20px', marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: emailNotification ? 16 : 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <MailOutlined style={{ fontSize: 20, color: '#667085' }} />
@@ -1148,7 +1148,7 @@ const RuleWizard: React.FC = () => {
           )}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 0', borderBottom: '1px solid #E4E7EC' }}>
+        <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, padding: '16px 20px', marginBottom: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <BellOutlined style={{ fontSize: 20, color: '#667085' }} />
             <div>
@@ -1159,7 +1159,7 @@ const RuleWizard: React.FC = () => {
           <Switch checked={pushNotification} onChange={setPushNotification} data-testid="switch-push-notification" />
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 0' }}>
+        <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <DesktopOutlined style={{ fontSize: 20, color: '#667085' }} />
             <div>
@@ -1167,9 +1167,7 @@ const RuleWizard: React.FC = () => {
               <Text style={{ color: '#667085', fontSize: 13 }}>Notificación en la plataforma web</Text>
             </div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Switch checked={platformNotification} onChange={setPlatformNotification} data-testid="switch-platform-notification" />
-          </div>
+          <Switch checked={platformNotification} onChange={setPlatformNotification} data-testid="switch-platform-notification" />
         </div>
       </SectionCard>
     </div>
