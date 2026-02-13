@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { Button, Select, Input, InputNumber, Switch, Typography, Segmented, Collapse, Checkbox, message, Modal, Tag, Steps, Popover, Radio, Divider } from 'antd';
-import { ArrowLeftOutlined, PlusOutlined, CloseOutlined, DeleteOutlined, InfoCircleOutlined, DesktopOutlined, MobileOutlined, MailOutlined, BellOutlined, StarOutlined, ThunderboltOutlined, CheckOutlined } from '@ant-design/icons';
+import { Button, Select, Input, InputNumber, Switch, Typography, Segmented, Collapse, Checkbox, message, Modal, Tag, Steps, Popover, Radio, Divider, Tooltip } from 'antd';
+import { ArrowLeftOutlined, PlusOutlined, CloseOutlined, DeleteOutlined, InfoCircleOutlined, DesktopOutlined, MobileOutlined, MailOutlined, BellOutlined, StarOutlined, ThunderboltOutlined, CheckOutlined, TagsOutlined } from '@ant-design/icons';
 import { Gauge, Truck, MapPin, Tag as TagIcon, Clock, Calendar, AlertTriangle, XCircle, Terminal, MessageSquare, Bell, GripVertical, X, Plus, Search, Mail } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
@@ -397,6 +397,7 @@ const RuleWizard: React.FC = () => {
 
   const [selectedUnits, setSelectedUnits] = useState<string[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [unitApplyMode, setUnitApplyMode] = useState<'todas' | 'personalizado'>('personalizado');
 
   const [geoZone, setGeoZone] = useState('cualquier_lugar');
   const [geoZoneDirection, setGeoZoneDirection] = useState('dentro');
@@ -689,28 +690,53 @@ const RuleWizard: React.FC = () => {
       )}
 
       <SectionCard icon={<Truck size={20} color="#1867FF" />} title="Aplica esta regla a" description="Elige a cuáles unidades o etiquetas esta regla debe aplicar">
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-          <div>
-            <Text style={{ display: 'block', marginBottom: 8, color: '#1D2939', fontWeight: 500 }}>Unidades</Text>
-            <UnidadesSelectorInput value={selectedUnits} onChange={setSelectedUnits} />
+        <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
+          <div style={{ width: '50%', paddingTop: 6 }}>
+            <Text style={{ fontWeight: 500, color: '#1D2939' }}><span style={{ color: '#ff4d4f' }}>* </span>¿A qué unidades aplicará la regla?</Text>
+            <Text style={{ display: 'block', fontSize: 13, color: '#667085', marginTop: 2 }}>Selecciona al menos una unidad o etiqueta.</Text>
           </div>
-          <div>
-            <Text style={{ display: 'block', marginBottom: 8, color: '#1D2939', fontWeight: 500 }}>Etiquetas</Text>
-            <Select
-              mode="multiple"
-              style={{ width: '100%' }}
-              value={selectedTags}
-              onChange={setSelectedTags}
-              placeholder="Seleccionar etiquetas"
-              data-testid="select-tags"
-              tagRender={props => {
-                const tag = MOCK_TAGS.find(t => t.value === props.value);
-                return <Tag color={tag?.color || 'default'} closable onClose={props.onClose} style={{ marginRight: 4, borderRadius: 10 }}>{props.label}</Tag>;
-              }}
-              options={MOCK_TAGS.map(t => ({ value: t.value, label: t.label }))}
-            />
+          <div style={{ width: '50%' }}>
+            <Select style={{ width: '100%' }} value={unitApplyMode} onChange={setUnitApplyMode} options={[
+              { value: 'todas', label: 'Todas las unidades' },
+              { value: 'personalizado', label: 'Personalizado' },
+            ]} data-testid="select-unit-apply-mode" />
           </div>
         </div>
+        {unitApplyMode === 'personalizado' && (
+          <>
+            <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
+              <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
+                <Truck size={16} color="#667085" />
+                <Text style={{ fontWeight: 500, color: '#1D2939' }}>Unidades</Text>
+              </div>
+              <div style={{ width: '50%' }}>
+                <UnidadesSelectorInput value={selectedUnits} onChange={setSelectedUnits} />
+              </div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
+              <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
+                <TagsOutlined style={{ fontSize: 16, color: '#667085' }} />
+                <Text style={{ fontWeight: 500, color: '#1D2939' }}>Etiquetas</Text>
+                <Tooltip title="Las etiquetas permiten aplicar la regla a grupos de unidades"><InfoCircleOutlined style={{ color: '#667085', fontSize: 14 }} /></Tooltip>
+              </div>
+              <div style={{ width: '50%' }}>
+                <Select
+                  mode="multiple"
+                  style={{ width: '100%' }}
+                  value={selectedTags}
+                  onChange={setSelectedTags}
+                  placeholder="Seleccionar etiquetas"
+                  data-testid="select-tags"
+                  tagRender={props => {
+                    const tag = MOCK_TAGS.find(t => t.value === props.value);
+                    return <Tag color={tag?.color || 'default'} closable onClose={props.onClose} style={{ marginRight: 4, borderRadius: 10 }}>{props.label}</Tag>;
+                  }}
+                  options={MOCK_TAGS.map(t => ({ value: t.value, label: t.label }))}
+                />
+              </div>
+            </div>
+          </>
+        )}
       </SectionCard>
 
       <Collapse ghost items={[{
