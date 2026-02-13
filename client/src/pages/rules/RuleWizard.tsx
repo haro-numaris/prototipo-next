@@ -1061,8 +1061,8 @@ const RuleWizard: React.FC = () => {
       </SectionCard>
 
       <SectionCard icon={<Bell size={20} color="#667085" />} title="Canales de notificación" description="Selecciona por qué medios quieres enviar el mensaje cuando ocurra este evento">
-        <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, padding: '16px 20px', marginBottom: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: emailNotification ? 16 : 0 }}>
+        <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, overflow: 'hidden', marginBottom: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', background: '#F9FAFB', borderRadius: emailNotification ? '12px 12px 0 0' : 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <MailOutlined style={{ fontSize: 20, color: '#667085' }} />
               <div>
@@ -1073,7 +1073,7 @@ const RuleWizard: React.FC = () => {
             <Switch checked={emailNotification} onChange={setEmailNotification} data-testid="switch-email-notification" />
           </div>
           {emailNotification && (
-            <div style={{ paddingTop: 8, paddingLeft: 32, display: 'flex', flexDirection: 'column', gap: 0 }}>
+            <div style={{ padding: '8px 20px 16px 52px', display: 'flex', flexDirection: 'column', gap: 0 }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
                 <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}>Destinatarios</Text>
                 <div style={{ width: '50%' }}>
@@ -1148,7 +1148,7 @@ const RuleWizard: React.FC = () => {
           )}
         </div>
 
-        <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, padding: '16px 20px', marginBottom: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, marginBottom: 12, background: '#F9FAFB', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <BellOutlined style={{ fontSize: 20, color: '#667085' }} />
             <div>
@@ -1159,7 +1159,7 @@ const RuleWizard: React.FC = () => {
           <Switch checked={pushNotification} onChange={setPushNotification} data-testid="switch-push-notification" />
         </div>
 
-        <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, background: '#F9FAFB', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <DesktopOutlined style={{ fontSize: 20, color: '#667085' }} />
             <div>
