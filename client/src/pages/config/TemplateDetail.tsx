@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Typography, Button, Dropdown, Tag, Switch, Spin, Modal, message, Divider, Space } from 'antd';
+import { Typography, Button, Dropdown, Tag, Spin, Modal, message, Divider, Space } from 'antd';
 import {
   EditOutlined, MoreOutlined, CopyOutlined,
   DeleteOutlined, MailOutlined, MobileOutlined, DesktopOutlined
@@ -120,28 +120,6 @@ const TemplateDetail: React.FC = () => {
     }
   }, [templates, id]);
 
-  const handleToggleStatus = async () => {
-    if (!template) return;
-    const newStatus = template.status === 'active' ? 'inactive' : 'active';
-    if (newStatus === 'inactive') {
-      Modal.confirm({
-        title: '¿Desactivar plantilla?',
-        content: 'Al desactivar esta plantilla dejará de estar disponible en tu catálogo de plantillas de notificación para email.',
-        okText: 'Desactivar',
-        cancelText: 'Cancelar',
-        onOk: async () => {
-          await updateTemplate(template.id, { status: newStatus } as any);
-          message.success('Plantilla desactivada');
-          fetchTemplates();
-        },
-      });
-    } else {
-      await updateTemplate(template.id, { status: newStatus } as any);
-      message.success('Plantilla activada');
-      fetchTemplates();
-    }
-  };
-
   const handleDuplicate = () => {
     if (!template) return;
     setModalEditId(null);
@@ -167,15 +145,6 @@ const TemplateDetail: React.FC = () => {
 
   const menuItems = [
     { key: 'duplicate', label: 'Duplicar', icon: <CopyOutlined />, onClick: handleDuplicate },
-    {
-      key: 'toggle',
-      label: (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
-          <span>{template?.status === 'active' ? 'Desactivar' : 'Activar'}</span>
-          <Switch size="small" checked={template?.status === 'active'} onChange={handleToggleStatus} onClick={(_, e) => e.stopPropagation()} />
-        </div>
-      ),
-    },
     { type: 'divider' as const },
     { key: 'delete', label: 'Eliminar', icon: <DeleteOutlined />, danger: true, onClick: handleDelete },
   ];
