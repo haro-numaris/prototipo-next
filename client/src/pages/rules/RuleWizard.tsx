@@ -1,9 +1,10 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { Button, Select, Input, InputNumber, Switch, Typography, Segmented, Collapse, Checkbox, message, Modal, Tag, Steps, Popover, Radio } from 'antd';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { Button, Select, Input, InputNumber, Switch, Typography, Segmented, Collapse, Checkbox, message, Modal, Tag, Steps, Popover, Radio, Divider } from 'antd';
 import { ArrowLeftOutlined, PlusOutlined, CloseOutlined, DeleteOutlined, InfoCircleOutlined, DesktopOutlined, MobileOutlined, MailOutlined, BellOutlined, StarOutlined, ThunderboltOutlined, CheckOutlined } from '@ant-design/icons';
 import { Gauge, Truck, MapPin, Tag as TagIcon, Clock, Calendar, AlertTriangle, XCircle, Terminal, MessageSquare, Bell, GripVertical, X, Plus, Search, Mail } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
+import TemplateEditorModal from '../config/TemplateEditor';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -401,6 +402,7 @@ const RuleWizard: React.FC = () => {
   const [emailSubject, setEmailSubject] = useState('');
   const [emailBody, setEmailBody] = useState('');
   const [emailTemplate, setEmailTemplate] = useState<string | null>(null);
+  const [newTemplateModalOpen, setNewTemplateModalOpen] = useState(false);
   const [pushNotification, setPushNotification] = useState(false);
   const [platformNotification, setPlatformNotification] = useState(true);
 
@@ -839,6 +841,17 @@ const RuleWizard: React.FC = () => {
                       options: EMAIL_TEMPLATES.filter(t => t.category === cat).map(t => ({ value: t.value, label: t.label })),
                     }));
                   })()}
+                  dropdownRender={menu => (
+                    <>
+                      {menu}
+                      <Divider style={{ margin: '4px 0' }} />
+                      <div style={{ padding: '4px 8px' }}>
+                        <Button type="link" icon={<PlusOutlined />} onClick={() => setNewTemplateModalOpen(true)} style={{ width: '100%', textAlign: 'center', color: '#1867FF' }} data-testid="button-new-template-from-rule">
+                          Nueva plantilla
+                        </Button>
+                      </div>
+                    </>
+                  )}
                 />
               </div>
               {emailTemplate && (() => {
@@ -956,6 +969,12 @@ const RuleWizard: React.FC = () => {
       )}
 
       <SaveRuleModal open={showSaveModal} onCancel={() => setShowSaveModal(false)} onSave={(name, desc) => { setShowSaveModal(false); handleSave(name, desc); }} />
+      <TemplateEditorModal
+        open={newTemplateModalOpen}
+        onClose={() => setNewTemplateModalOpen(false)}
+        editId={null}
+        duplicateId={null}
+      />
     </div>
   );
 };
