@@ -1078,11 +1078,9 @@ const RuleWizard: React.FC = () => {
           {emailNotification && (
             <div style={{ padding: '8px 20px 16px 20px', display: 'flex', flexDirection: 'column', gap: 0 }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
-                <div style={{ width: '50%', paddingTop: 4 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Text style={{ color: '#F04438', fontSize: 16, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
-                    <Text style={{ fontWeight: 600, color: '#1D2939', fontSize: 14 }}>¿Quién recibirá la notificación?</Text>
-                  </div>
+                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
+                  <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
+                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Destinatarios</Text>
                 </div>
                 <div style={{ width: '50%' }}>
                   <Select
@@ -1127,7 +1125,7 @@ const RuleWizard: React.FC = () => {
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
                 <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
                   <MailOutlined style={{ fontSize: 16, color: '#667085' }} />
-                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Enviar email CC (Con copia)</Text>
+                  <Text style={{ fontWeight: 500, color: '#667085' }}>Enviar email CC (opcional)</Text>
                 </div>
                 <div style={{ width: '50%' }}>
                   <Select
@@ -1151,8 +1149,8 @@ const RuleWizard: React.FC = () => {
               </div>
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
                 <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                  <FileTextOutlined style={{ fontSize: 16, color: '#667085' }} />
-                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Plantilla de correo</Text>
+                  <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
+                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Seleccionar plantilla de email</Text>
                 </div>
                 <div style={{ width: '50%', display: 'flex', gap: 8 }}>
                   <Select
