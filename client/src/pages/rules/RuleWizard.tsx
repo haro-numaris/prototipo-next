@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Button, Select, Input, InputNumber, Switch, Typography, Segmented, Collapse, Checkbox, message, Modal, Tag, Steps, Popover, Radio, Divider, Tooltip } from 'antd';
-import { ArrowLeftOutlined, PlusOutlined, CloseOutlined, DeleteOutlined, InfoCircleOutlined, DesktopOutlined, MobileOutlined, MailOutlined, BellOutlined, StarOutlined, ThunderboltOutlined, CheckOutlined, TagsOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, PlusOutlined, CloseOutlined, DeleteOutlined, InfoCircleOutlined, DesktopOutlined, MobileOutlined, MailOutlined, BellOutlined, StarOutlined, ThunderboltOutlined, CheckOutlined, TagsOutlined, TeamOutlined, FileTextOutlined } from '@ant-design/icons';
 import { Gauge, Truck, MapPin, Tag as TagIcon, Clock, Calendar, AlertTriangle, XCircle, Terminal, MessageSquare, Bell, GripVertical, X, Plus, Search, Mail, Settings } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
@@ -1097,7 +1097,10 @@ const RuleWizard: React.FC = () => {
               </div>
               {emailRecipientType === 'specific' && (
                 <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
-                  <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}>Seleccionar usuarios</Text>
+                  <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
+                    <TeamOutlined style={{ fontSize: 16, color: '#667085' }} />
+                    <Text style={{ fontWeight: 500, color: '#1D2939' }}>Seleccionar usuarios</Text>
+                  </div>
                   <div style={{ width: '50%' }}>
                     <Select
                       mode="tags"
@@ -1120,7 +1123,10 @@ const RuleWizard: React.FC = () => {
                 </div>
               )}
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
-                <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}>Plantilla de correo</Text>
+                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
+                  <FileTextOutlined style={{ fontSize: 16, color: '#667085' }} />
+                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Plantilla de correo</Text>
+                </div>
                 <div style={{ width: '50%', display: 'flex', gap: 8 }}>
                   <Select
                     style={{ flex: 1 }}
