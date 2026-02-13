@@ -550,11 +550,14 @@ const RuleWizard: React.FC = () => {
   const insertVariable = (variable: string) => {
     if (!eventMessageRef.current) return;
     eventMessageRef.current.focus();
+    if (showVarDropdown) removeHashAndSearchFromMsg();
     document.execCommand('insertHTML', false, `${eventMsgVarSpan(variable)}\u00A0`);
     const newVal = eventMsgHtmlToValue(eventMessageRef.current);
     lastEventMsgRef.current = newVal;
     setEventMessage(newVal);
     setEventMsgEmpty(false);
+    setShowVarDropdown(false);
+    setVarSearchTerm('');
   };
 
   const insertVariableFromDropdown = (variable: string) => {
