@@ -1079,7 +1079,7 @@ const RuleWizard: React.FC = () => {
                   <Text style={{ color: '#F04438', fontSize: 14 }}>*</Text>
                   <Text style={{ fontWeight: 600, color: '#1D2939', fontSize: 14 }}>¿Quién recibirá la notificación?</Text>
                 </div>
-                <Text style={{ color: '#667085', fontSize: 13 }}>Puedes notificar a usuarios de tu plataforma o usuarios externos enviándoles email.</Text>
+                <Text style={{ color: '#667085', fontSize: 13 }}>Notifica usuarios de tu plataforma o externos enviándoles email.</Text>
               </div>
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
                 <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}>Destinatarios</Text>
