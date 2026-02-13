@@ -1105,6 +1105,7 @@ const RuleWizard: React.FC = () => {
                     <Select
                       mode="tags"
                       style={{ width: '100%' }}
+                      suffixIcon={null}
                       value={emailRecipients}
                       onChange={setEmailRecipients}
                       placeholder="Selecciona usuarios o escribe un correo y presiona enter..."
@@ -1131,6 +1132,7 @@ const RuleWizard: React.FC = () => {
                   <Select
                     mode="tags"
                     style={{ width: '100%' }}
+                    suffixIcon={null}
                     value={emailCC}
                     onChange={setEmailCC}
                     placeholder="Selecciona usuarios o escribe un correo y presiona enter..."
