@@ -1081,22 +1081,21 @@ const RuleWizard: React.FC = () => {
                 </div>
                 <Text style={{ color: '#667085', fontSize: 13, paddingLeft: 12 }}>Notifica usuarios de tu plataforma o externos enviándoles email.</Text>
               </div>
-              <div style={{ padding: '12px 0' }}>
-                <Select
-                  style={{ width: '100%' }}
-                  value={emailRecipientType}
-                  onChange={v => { setEmailRecipientType(v); if (v === 'all') setEmailRecipients([]); }}
-                  data-testid="select-recipient-type"
-                  options={[
-                    { value: 'all', label: 'Todos los usuarios con visibilidad de la unidad' },
-                    { value: 'specific', label: 'Usuarios específicos' },
-                  ]}
-                />
-              </div>
-              {emailRecipientType === 'specific' && (
-                <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
-                  <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}>Seleccionar usuarios</Text>
-                  <div style={{ width: '50%' }}>
+              <div style={{ display: 'flex', gap: 12, padding: '12px 0' }}>
+                <div style={{ flex: 1 }}>
+                  <Select
+                    style={{ width: '100%' }}
+                    value={emailRecipientType}
+                    onChange={v => { setEmailRecipientType(v); if (v === 'all') setEmailRecipients([]); }}
+                    data-testid="select-recipient-type"
+                    options={[
+                      { value: 'all', label: 'Todos los usuarios con visibilidad de la unidad' },
+                      { value: 'specific', label: 'Usuarios específicos' },
+                    ]}
+                  />
+                </div>
+                {emailRecipientType === 'specific' && (
+                  <div style={{ flex: 1 }}>
                     <Select
                       mode="tags"
                       style={{ width: '100%' }}
@@ -1115,8 +1114,8 @@ const RuleWizard: React.FC = () => {
                       }))}
                     />
                   </div>
-                </div>
-              )}
+                )}
+              </div>
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
                 <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}>Plantilla de correo</Text>
                 <div style={{ width: '50%', display: 'flex', gap: 8 }}>
