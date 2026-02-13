@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Button, Select, Input, InputNumber, Switch, Typography, Segmented, Collapse, Checkbox, message, Modal, Tag, Steps, Popover, Radio, Divider, Tooltip } from 'antd';
 import { ArrowLeftOutlined, PlusOutlined, CloseOutlined, DeleteOutlined, InfoCircleOutlined, DesktopOutlined, MobileOutlined, MailOutlined, BellOutlined, StarOutlined, ThunderboltOutlined, CheckOutlined, TagsOutlined } from '@ant-design/icons';
-import { Gauge, Truck, MapPin, Tag as TagIcon, Clock, Calendar, AlertTriangle, XCircle, Terminal, MessageSquare, Bell, GripVertical, X, Plus, Search, Mail } from 'lucide-react';
+import { Gauge, Truck, MapPin, Tag as TagIcon, Clock, Calendar, AlertTriangle, XCircle, Terminal, MessageSquare, Bell, GripVertical, X, Plus, Search, Mail, Settings } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
 import TemplateEditorModal from '../config/TemplateEditor';
@@ -739,53 +739,85 @@ const RuleWizard: React.FC = () => {
         )}
       </SectionCard>
 
-      <Collapse ghost items={[{
-        key: 'advanced',
-        label: <Text strong style={{ color: '#1D2939' }}>Configuración avanzada</Text>,
-        children: (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                <MapPin size={16} color="#1867FF" />
-                <Text style={{ fontWeight: 500, color: '#1D2939' }}>Zona geográfica</Text>
+      <Collapse
+        ghost
+        expandIconPosition="end"
+        items={[{
+          key: 'advanced',
+          label: (
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+              <div style={{ width: 36, height: 36, borderRadius: 10, background: '#F2F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <Settings size={18} color="#667085" />
               </div>
-              <Select style={{ width: '100%' }} value={geoZone} onChange={setGeoZone} options={[{ value: 'cualquier_lugar', label: 'En cualquier lugar' }, { value: 'personalizada', label: 'Zona personalizada' }]} data-testid="select-geo-zone" />
-              {geoZone === 'personalizada' && (
-                <div style={{ marginTop: 12 }}>
-                  <Radio.Group value={geoZoneDirection} onChange={e => setGeoZoneDirection(e.target.value)} style={{ marginBottom: 8 }} data-testid="radio-geo-direction">
-                    <Radio value="dentro">Dentro de zona</Radio>
-                    <Radio value="fuera">Fuera de zona</Radio>
-                  </Radio.Group>
-                  <ZonasSelectorInput value={selectedGeoZones} onChange={setSelectedGeoZones} />
-                </div>
-              )}
-            </div>
-            {geoZone === 'personalizada' && (
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                  <TagIcon size={16} color="#1867FF" />
-                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Etiquetas de zona</Text>
+                <Text strong style={{ color: '#1D2939', fontSize: 15, display: 'block' }}>Configuración avanzada</Text>
+                <Text style={{ color: '#667085', fontSize: 13 }}>Define las condiciones que debe evaluar tu regla, cuándo debe activarse y otras configuraciones avanzadas</Text>
+              </div>
+            </div>
+          ),
+          children: (
+            <div style={{ paddingTop: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
+                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
+                  <MapPin size={16} color="#667085" />
+                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Zona geográfica</Text>
                 </div>
-                <Select mode="multiple" style={{ width: '100%' }} value={zoneTags} onChange={setZoneTags} placeholder="Seleccionar etiquetas de zona" options={MOCK_TAGS.map(t => ({ value: t.value, label: t.label }))} data-testid="select-zone-tags" />
+                <div style={{ width: '50%' }}>
+                  <Select style={{ width: '100%' }} value={geoZone} onChange={setGeoZone} options={[{ value: 'cualquier_lugar', label: 'En cualquier lugar' }, { value: 'personalizada', label: 'Zona personalizada' }]} data-testid="select-geo-zone" />
+                </div>
               </div>
-            )}
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                <Clock size={16} color="#1867FF" />
-                <Text style={{ fontWeight: 500, color: '#1D2939' }}>Momento del evento</Text>
+              {geoZone === 'personalizada' && (
+                <>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
+                    <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}>Dirección</Text>
+                    <div style={{ width: '50%' }}>
+                      <Radio.Group value={geoZoneDirection} onChange={e => setGeoZoneDirection(e.target.value)} data-testid="radio-geo-direction">
+                        <Radio value="dentro">Dentro de zona</Radio>
+                        <Radio value="fuera">Fuera de zona</Radio>
+                      </Radio.Group>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
+                    <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}>Zonas</Text>
+                    <div style={{ width: '50%' }}>
+                      <ZonasSelectorInput value={selectedGeoZones} onChange={setSelectedGeoZones} />
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
+                    <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
+                      <TagIcon size={16} color="#667085" />
+                      <Text style={{ fontWeight: 500, color: '#1D2939' }}>Etiquetas de zona</Text>
+                    </div>
+                    <div style={{ width: '50%' }}>
+                      <Select mode="multiple" style={{ width: '100%' }} value={zoneTags} onChange={setZoneTags} placeholder="Seleccionar etiquetas de zona" options={MOCK_TAGS.map(t => ({ value: t.value, label: t.label }))} data-testid="select-zone-tags" />
+                    </div>
+                  </div>
+                </>
+              )}
+              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
+                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
+                  <Clock size={16} color="#667085" />
+                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Momento del evento</Text>
+                </div>
+                <div style={{ width: '50%' }}>
+                  <Select style={{ width: '100%' }} value={eventTiming} onChange={setEventTiming} options={[{ value: 'cuando_cumplan', label: 'Cuando se cumplan las condiciones' }, { value: 'inmediatamente', label: 'Inmediatamente' }, { value: 'despues_tiempo', label: 'Después de un tiempo' }]} data-testid="select-event-timing" />
+                </div>
               </div>
-              <Select style={{ width: '100%' }} value={eventTiming} onChange={setEventTiming} options={[{ value: 'cuando_cumplan', label: 'Cuando se cumplan las condiciones' }, { value: 'inmediatamente', label: 'Inmediatamente' }, { value: 'despues_tiempo', label: 'Después de un tiempo' }]} data-testid="select-event-timing" />
+              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
+                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
+                  <Calendar size={16} color="#667085" />
+                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Horario activo</Text>
+                </div>
+                <div style={{ width: '50%' }}>
+                  <Select style={{ width: '100%' }} value={activeSchedule} onChange={setActiveSchedule} options={[{ value: 'todo_momento', label: 'En todo momento' }, { value: 'horario', label: 'Horario personalizado' }]} data-testid="select-active-schedule" />
+                </div>
+              </div>
             </div>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                <Calendar size={16} color="#1867FF" />
-                <Text style={{ fontWeight: 500, color: '#1D2939' }}>Horario activo</Text>
-              </div>
-              <Select style={{ width: '100%' }} value={activeSchedule} onChange={setActiveSchedule} options={[{ value: 'todo_momento', label: 'En todo momento' }, { value: 'horario', label: 'Horario personalizado' }]} data-testid="select-active-schedule" />
-            </div>
-          </div>
-        ),
-      }]} data-testid="collapse-advanced" />
+          ),
+        }]}
+        style={{ background: '#fff', borderRadius: 12, border: '1px solid #E4E7EC', marginTop: 16 }}
+        data-testid="collapse-advanced"
+      />
     </div>
   );
 
