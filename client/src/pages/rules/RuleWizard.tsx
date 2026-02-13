@@ -349,6 +349,7 @@ const AUTOCOMPLETE_USERS = [
 ];
 
 const EMAIL_TEMPLATES = [
+  { value: 'default', label: 'Plantilla predeterminada', category: 'General', subject: '{{nombre_evento}}', preview: '<p>{{mensaje_evento}}</p><p style="color:#667085;font-style:italic">Si no hay mensaje de evento configurado, se mostrará: <em>Sin mensaje de evento</em></p>' },
   { value: 'exceso_velocidad', label: 'Exceso de velocidad', category: 'Alertas Operativas', subject: '[ALERTA] Exceso de velocidad - {{unidad}}', preview: '<p>Estimado supervisor,</p><p>Se ha detectado un exceso de velocidad en el vehículo <strong>{{unidad}}</strong>.</p><p>Detalles del evento:</p><ul><li>Vehículo: <strong>{{unidad}}</strong></li><li>Velocidad registrada: <strong>{{velocidad}}</strong></li><li>Ubicación: <strong>{{ubicacion}}</strong></li><li>Fecha y hora: <strong>{{fecha}}</strong> <strong>{{hora}}</strong></li><li>Conductor: <strong>{{conductor}}</strong></li></ul><p>Por favor, tome las medidas necesarias.</p>' },
   { value: 'entrada_salida_zona', label: 'Entrada/Salida de zona', category: 'Alertas Operativas', subject: '[GEOCERCA] {{evento}} - {{unidad}}', preview: '<p>Se ha detectado un evento de geocerca:</p><ul><li>Unidad: <strong>{{unidad}}</strong></li><li>Evento: <strong>{{evento}}</strong></li><li>Ubicación: <strong>{{ubicacion}}</strong></li><li>Hora: <strong>{{hora}}</strong></li></ul>' },
   { value: 'desconexion', label: 'Desconexión de unidad', category: 'Alertas Operativas', subject: '[ALERTA] Pérdida de señal - {{unidad}}', preview: '<p>Se ha perdido la señal GPS de la unidad <strong>{{unidad}}</strong>.</p><p>Última ubicación conocida: <strong>{{ubicacion}}</strong></p><p>Hora de desconexión: <strong>{{hora}}</strong></p>' },
@@ -427,7 +428,7 @@ const RuleWizard: React.FC = () => {
   const [emailCC, setEmailCC] = useState<string[]>([]);
   const [emailSubject, setEmailSubject] = useState('');
   const [emailBody, setEmailBody] = useState('');
-  const [emailTemplate, setEmailTemplate] = useState<string | null>(null);
+  const [emailTemplate, setEmailTemplate] = useState<string | null>('default');
   const [newTemplateModalOpen, setNewTemplateModalOpen] = useState(false);
   const [previewTemplateOpen, setPreviewTemplateOpen] = useState(false);
   const [pushNotification, setPushNotification] = useState(false);
