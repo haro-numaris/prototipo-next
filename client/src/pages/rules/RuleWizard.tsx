@@ -1272,9 +1272,37 @@ const RuleWizard: React.FC = () => {
                         ref={pushMsgRef}
                         contentEditable
                         suppressContentEditableWarning
-                        onInput={() => {
+                        onKeyDown={e => {
                           if (!pushMsgRef.current) return;
                           const text = pushMsgRef.current.textContent || '';
+                          if (text.length >= 120 && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+                            e.preventDefault();
+                          }
+                        }}
+                        onPaste={e => {
+                          if (!pushMsgRef.current) return;
+                          e.preventDefault();
+                          const paste = (e.clipboardData || (window as any).clipboardData).getData('text') || '';
+                          const current = pushMsgRef.current.textContent || '';
+                          const remaining = 120 - current.length;
+                          if (remaining <= 0) return;
+                          document.execCommand('insertText', false, paste.slice(0, remaining));
+                        }}
+                        onInput={() => {
+                          if (!pushMsgRef.current) return;
+                          let text = pushMsgRef.current.textContent || '';
+                          if (text.length > 120) {
+                            pushMsgRef.current.textContent = text.slice(0, 120);
+                            text = pushMsgRef.current.textContent || '';
+                            const sel = window.getSelection();
+                            if (sel && pushMsgRef.current.childNodes.length) {
+                              const range = document.createRange();
+                              range.selectNodeContents(pushMsgRef.current);
+                              range.collapse(false);
+                              sel.removeAllRanges();
+                              sel.addRange(range);
+                            }
+                          }
                           setPushMsgEmpty(!text.trim());
                           setPushCustomMessage(eventMsgHtmlToValue(pushMsgRef.current));
                           const counter = document.getElementById('push-msg-counter');
@@ -1388,9 +1416,37 @@ const RuleWizard: React.FC = () => {
                         ref={platformMsgRef}
                         contentEditable
                         suppressContentEditableWarning
-                        onInput={() => {
+                        onKeyDown={e => {
                           if (!platformMsgRef.current) return;
                           const text = platformMsgRef.current.textContent || '';
+                          if (text.length >= 120 && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+                            e.preventDefault();
+                          }
+                        }}
+                        onPaste={e => {
+                          if (!platformMsgRef.current) return;
+                          e.preventDefault();
+                          const paste = (e.clipboardData || (window as any).clipboardData).getData('text') || '';
+                          const current = platformMsgRef.current.textContent || '';
+                          const remaining = 120 - current.length;
+                          if (remaining <= 0) return;
+                          document.execCommand('insertText', false, paste.slice(0, remaining));
+                        }}
+                        onInput={() => {
+                          if (!platformMsgRef.current) return;
+                          let text = platformMsgRef.current.textContent || '';
+                          if (text.length > 120) {
+                            platformMsgRef.current.textContent = text.slice(0, 120);
+                            text = platformMsgRef.current.textContent || '';
+                            const sel = window.getSelection();
+                            if (sel && platformMsgRef.current.childNodes.length) {
+                              const range = document.createRange();
+                              range.selectNodeContents(platformMsgRef.current);
+                              range.collapse(false);
+                              sel.removeAllRanges();
+                              sel.addRange(range);
+                            }
+                          }
                           setPlatformMsgEmpty(!text.trim());
                           setPlatformCustomMessage(eventMsgHtmlToValue(platformMsgRef.current));
                           const counter = document.getElementById('platform-msg-counter');
