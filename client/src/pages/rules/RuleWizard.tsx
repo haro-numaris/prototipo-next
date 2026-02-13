@@ -795,7 +795,6 @@ const RuleWizard: React.FC = () => {
             </div>
             <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
               <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                <TagsOutlined style={{ fontSize: 16, color: '#667085' }} />
                 <Text style={{ fontWeight: 500, color: '#1D2939' }}>Etiquetas</Text>
                 <Tooltip title="Las etiquetas permiten aplicar la regla a grupos de unidades"><InfoCircleOutlined style={{ color: '#667085', fontSize: 14 }} /></Tooltip>
               </div>
@@ -1090,7 +1089,6 @@ const RuleWizard: React.FC = () => {
               {emailRecipientType === 'specific' && (
                 <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
                   <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                    <TeamOutlined style={{ fontSize: 16, color: '#667085' }} />
                     <Text style={{ fontWeight: 500, color: '#1D2939' }}>Seleccionar usuarios</Text>
                   </div>
                   <div style={{ width: '50%' }}>
