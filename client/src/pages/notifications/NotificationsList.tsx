@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Typography, Tag, Button, Space, Tabs, Badge, Tooltip, Spin } from 'antd';
-import { CheckOutlined, ReloadOutlined, WarningOutlined } from '@ant-design/icons';
+import { Typography, Tag, Button, Tabs, Badge, Tooltip, Spin, Dropdown } from 'antd';
+import { CheckOutlined, ReloadOutlined, WarningOutlined, InboxOutlined, EllipsisOutlined, EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
 import { useAuth } from '../../lib/authContext';
-import { DefaultTable, DefaultTableColumn, TablePagination } from '../../components/common/DefaultTable';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
+import { TablePagination } from '../../components/common/DefaultTable';
 
 const { Text } = Typography;
 
@@ -16,17 +16,27 @@ const severityConfig: Record<string, { label: string; color: string; bg: string;
   informativo: { label: 'Informativo', color: '#1890ff', bg: '#e6f7ff', icon: false },
 };
 
-const typeLabels: Record<string, string> = {
-  operativa: 'Operativa',
-  comunicacion: 'Comunicación',
-  sistema: 'Sistema',
+const formatDate = (dateStr: string) => {
+  const d = new Date(dateStr);
+  const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const now = new Date();
+  const diffMs = now.getTime() - d.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+
+  if (diffMins < 1) return 'Ahora';
+  if (diffMins < 60) return `Hace ${diffMins} min`;
+  if (diffHours < 24) return `Hace ${diffHours}h`;
+  if (diffDays < 7) return `Hace ${diffDays}d`;
+  return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
 };
 
 const NotificationsList: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { currentUser } = useAuth();
-  const { notifications, allNotifications, isLoading, fetchNotifications, fetchAllNotifications, markAllRead } = useNotificationsStore();
+  const { notifications, allNotifications, isLoading, fetchNotifications, fetchAllNotifications, markAllRead, markRead, markUnread, markArchived } = useNotificationsStore();
   const [activeTab, setActiveTab] = useState('todas');
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
@@ -45,141 +55,27 @@ const NotificationsList: React.FC = () => {
   }, [notifUserId, isAllView]);
 
   const filteredNotifications = dataSource.filter((item) => {
-    let tabMatch = false;
-    if (activeTab === 'todas') {
-      tabMatch = item.archivedAt === null;
-    } else if (activeTab === 'no_leidas') {
-      tabMatch = item.readAt === null && item.archivedAt === null;
-    } else if (activeTab === 'archivadas') {
-      tabMatch = item.archivedAt !== null;
-    }
-    return tabMatch;
+    if (activeTab === 'todas') return item.archivedAt === null;
+    if (activeTab === 'no_leidas') return item.readAt === null && item.archivedAt === null;
+    if (activeTab === 'archivadas') return item.archivedAt !== null;
+    return true;
   });
 
   const paginatedNotifications = filteredNotifications.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   const unreadCount = dataSource.filter((n) => n.readAt === null && n.archivedAt === null).length;
 
-  const columns: DefaultTableColumn<any>[] = [
-    ...(!isAllView ? [{
-      key: 'estado',
-      title: '',
-      dataIndex: 'readAt',
-      width: 20,
-      render: (_: any, record: any) => (
-        <div
-          data-testid={`status-dot-${record.id}`}
-          style={{
-            width: 8,
-            height: 8,
-            borderRadius: '50%',
-            backgroundColor: record.readAt === null ? '#1867FF' : '#d9d9d9',
-          }}
-        />
-      ),
-    }] : []),
-    {
-      key: 'titulo',
-      title: 'Título',
-      dataIndex: 'notification',
-      render: (_: any, record: any) => (
-        <span
-          data-testid={`text-title-${record.id}`}
-          style={{
-            fontWeight: record.readAt === null ? 600 : 400,
-            color: '#1867FF',
-            display: 'block',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-          title={record.notification.title}
-        >
-          {record.notification.title}
-        </span>
-      ),
-    },
-    {
-      key: 'descripcion',
-      title: 'Descripción',
-      dataIndex: 'notification',
-      render: (_: any, record: any) => (
-        <span
-          data-testid={`text-desc-${record.id}`}
-          style={{
-            color: '#8c8c8c',
-            fontSize: 13,
-            display: 'block',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-          title={record.notification.body}
-        >
-          {record.notification.body}
-        </span>
-      ),
-    },
-    {
-      key: 'severidad',
-      title: 'Severidad',
-      dataIndex: 'notification',
-      width: 140,
-      render: (_: any, record: any) => {
-        const sev = severityConfig[record.notification.severity?.toLowerCase()] || { label: record.notification.severity, color: '#8c8c8c', bg: '#fafafa', icon: false };
-        return (
-          <span
-            data-testid={`tag-severity-${record.id}`}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 4,
-              padding: '2px 10px',
-              borderRadius: 20,
-              background: sev.bg,
-              color: sev.color,
-              fontSize: 12,
-              fontWeight: 500,
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {sev.icon && <WarningOutlined style={{ fontSize: 10 }} />}
-            {sev.label}
-          </span>
-        );
-      },
-    },
-    {
-      key: 'tipo',
-      title: 'Tipo',
-      dataIndex: 'notification',
-      width: 120,
-      render: (_: any, record: any) => {
-        const label = typeLabels[record.notification.type?.toLowerCase()] || record.notification.type;
-        return (
-          <span data-testid={`tag-type-${record.id}`} style={{ color: '#3F3F3F', fontSize: 13 }}>
-            {label}
-          </span>
-        );
-      },
-    },
-    {
-      key: 'fecha',
-      title: 'Fecha de creación',
-      dataIndex: 'notification',
-      width: 200,
-      sortable: true,
-      render: (_: any, record: any) => {
-        const d = new Date(record.notification.lastSeenAt);
-        const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-        const formatted = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-        return (
-          <span data-testid={`text-date-${record.id}`} style={{ color: '#8c8c8c', fontSize: 13 }}>
-            {formatted}
-          </span>
-        );
-      },
-    },
-  ];
+  const handleToggleRead = (notifId: string, isCurrentlyUnread: boolean) => {
+    if (!notifUserId) return;
+    if (isCurrentlyUnread) {
+      markRead(notifId, notifUserId);
+    } else {
+      markUnread(notifId, notifUserId);
+    }
+  };
+
+  const handleArchive = (notifId: string) => {
+    if (notifUserId) markArchived(notifId, notifUserId);
+  };
 
   const tabItems = [
     { key: 'todas', label: 'Todas' },
@@ -216,7 +112,7 @@ const NotificationsList: React.FC = () => {
         />
       </div>
 
-      <div style={{ padding: '0 24px 24px 24px' }}>
+      <div style={{ padding: '0 24px 24px 24px', flex: 1, overflow: 'auto' }}>
         <Tabs
           data-testid="tabs-notifications"
           activeKey={activeTab}
@@ -230,15 +126,195 @@ const NotificationsList: React.FC = () => {
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 48 }}>
               <Spin size="large" />
             </div>
+          ) : paginatedNotifications.length === 0 ? (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 48, color: '#667085' }}>
+              <InboxOutlined style={{ fontSize: 40, marginBottom: 12 }} />
+              <Text style={{ fontSize: 15, fontWeight: 500, color: '#1D2939' }}>No hay notificaciones</Text>
+              <Text style={{ fontSize: 13, color: '#667085' }}>Las notificaciones aparecerán aquí cuando se generen eventos.</Text>
+            </div>
           ) : (
-            <DefaultTable
-              columns={columns}
-              data={paginatedNotifications}
-              rowKey="id"
-              onRowClick={(record) => navigate(`/notificaciones/${record.notification.id}`)}
-              emptyTitle="No hay notificaciones"
-              emptyDescription="Las notificaciones aparecerán aquí cuando se generen eventos."
-            />
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              {paginatedNotifications.map((record, idx) => {
+                const notif = record.notification;
+                const isUnread = record.readAt === null;
+                const sev = severityConfig[notif.severity?.toLowerCase()] || { label: notif.severity, color: '#8c8c8c', bg: '#fafafa', icon: false };
+                const unitName = notif.metadata?.unitName;
+                const ruleName = notif.metadata?.ruleName;
+                const eventType = notif.metadata?.eventType || notif.subtype;
+
+                const menuItems = [
+                  {
+                    key: 'read',
+                    label: isUnread ? 'Marcar como leída' : 'Marcar como no leída',
+                    icon: isUnread ? <EyeOutlined /> : <EyeInvisibleOutlined />,
+                  },
+                  ...(record.archivedAt === null ? [{
+                    key: 'archive',
+                    label: 'Archivar',
+                    icon: <InboxOutlined />,
+                  }] : []),
+                ];
+
+                return (
+                  <div
+                    key={record.id}
+                    data-testid={`notification-item-${record.id}`}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: 12,
+                      padding: '14px 20px',
+                      borderBottom: idx < paginatedNotifications.length - 1 ? '1px solid #F2F4F7' : 'none',
+                      background: isUnread ? '#F8FAFF' : '#fff',
+                      transition: 'background 0.15s',
+                      cursor: 'default',
+                    }}
+                  >
+                    <div style={{ paddingTop: 6, flexShrink: 0 }}>
+                      <div
+                        data-testid={`status-dot-${record.id}`}
+                        style={{
+                          width: 8,
+                          height: 8,
+                          borderRadius: '50%',
+                          backgroundColor: isUnread ? '#1867FF' : 'transparent',
+                        }}
+                      />
+                    </div>
+
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                        <Text
+                          data-testid={`text-title-${record.id}`}
+                          style={{
+                            fontWeight: isUnread ? 600 : 500,
+                            color: '#1D2939',
+                            fontSize: 14,
+                          }}
+                        >
+                          {notif.title}
+                        </Text>
+                        <span
+                          data-testid={`tag-severity-${record.id}`}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 3,
+                            padding: '1px 8px',
+                            borderRadius: 20,
+                            background: sev.bg,
+                            color: sev.color,
+                            fontSize: 11,
+                            fontWeight: 500,
+                            flexShrink: 0,
+                          }}
+                        >
+                          {sev.icon && <WarningOutlined style={{ fontSize: 9 }} />}
+                          {sev.label}
+                        </span>
+                      </div>
+
+                      <Text
+                        data-testid={`text-body-${record.id}`}
+                        style={{
+                          color: '#667085',
+                          fontSize: 13,
+                          display: 'block',
+                          marginBottom: 6,
+                          lineHeight: 1.5,
+                        }}
+                      >
+                        {notif.body}
+                      </Text>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        {unitName && (
+                          <Tag
+                            data-testid={`tag-unit-${record.id}`}
+                            style={{
+                              borderRadius: 4,
+                              fontSize: 12,
+                              cursor: 'pointer',
+                              color: '#1867FF',
+                              borderColor: '#bdd4ff',
+                              background: '#f0f5ff',
+                              margin: 0,
+                            }}
+                            onClick={() => {
+                              const unitId = notif.metadata?.unitId;
+                              if (unitId) navigate(`/contenido/unidades/${unitId}`);
+                            }}
+                          >
+                            Unidad: {unitName}
+                          </Tag>
+                        )}
+                        {eventType && (
+                          <Tag
+                            data-testid={`tag-event-${record.id}`}
+                            style={{
+                              borderRadius: 4,
+                              fontSize: 12,
+                              color: '#344054',
+                              borderColor: '#E4E7EC',
+                              background: '#F9FAFB',
+                              margin: 0,
+                            }}
+                          >
+                            Evento: {eventType}
+                          </Tag>
+                        )}
+                        {ruleName && (
+                          <Tag
+                            data-testid={`tag-rule-${record.id}`}
+                            style={{
+                              borderRadius: 4,
+                              fontSize: 12,
+                              color: '#7c3aed',
+                              borderColor: '#e9d5ff',
+                              background: '#f5f3ff',
+                              margin: 0,
+                              cursor: 'pointer',
+                            }}
+                            onClick={() => {
+                              const ruleId = notif.metadata?.ruleId;
+                              if (ruleId) navigate(`/reglas/${ruleId}`);
+                            }}
+                          >
+                            Regla: {ruleName}
+                          </Tag>
+                        )}
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0, paddingTop: 2 }}>
+                      <Text style={{ color: '#98A2B3', fontSize: 12, whiteSpace: 'nowrap' }} data-testid={`text-date-${record.id}`}>
+                        {formatDate(notif.lastSeenAt)}
+                      </Text>
+                      {!isAllView && (
+                        <Dropdown
+                          menu={{
+                            items: menuItems,
+                            onClick: ({ key }) => {
+                              if (key === 'read') handleToggleRead(notif.id, isUnread);
+                              if (key === 'archive') handleArchive(notif.id);
+                            },
+                          }}
+                          trigger={['click']}
+                        >
+                          <Button
+                            type="text"
+                            size="small"
+                            icon={<EllipsisOutlined style={{ fontSize: 16 }} />}
+                            data-testid={`button-actions-${record.id}`}
+                            style={{ color: '#98A2B3' }}
+                          />
+                        </Dropdown>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           )}
         </ModulePanel>
 

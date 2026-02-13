@@ -44,7 +44,6 @@ import TemplateDetail from '@/pages/config/TemplateDetail';
 import EventRulesPage from '@/pages/config/EventRulesPage';
 import NotificationsSettingsOverview from '@/pages/config/NotificationsSettingsOverview';
 import NotificationsList from '@/pages/notifications/NotificationsList';
-import NotificationDetail from '@/pages/notifications/NotificationDetail';
 import RulesList from '@/pages/rules/RulesList';
 import RuleDetail from '@/pages/rules/RuleDetail';
 import RuleWizard from '@/pages/rules/RuleWizard';
@@ -162,7 +161,6 @@ function App() {
             <Route element={<NotificationsModuleLayout />}>
                <Route path="/notificaciones" element={<NotificationsList />} />
                <Route path="/notificaciones/todas" element={<NotificationsList />} />
-               <Route path="/notificaciones/:id" element={<NotificationDetail />} />
             </Route>
             <Route path="/contenido" element={<ContentModuleLayout />}>
                <Route index element={<Navigate to="/contenido/unidades" replace />} />
