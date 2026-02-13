@@ -1534,19 +1534,35 @@ const RuleWizard: React.FC = () => {
         {(() => {
           const tpl = EMAIL_TEMPLATES.find(t => t.value === emailTemplate);
           if (!tpl) return null;
+          const FRIENDLY_NAMES: Record<string, string> = {
+            nombre_evento: 'Nombre del evento',
+            mensaje_evento: 'Mensaje del evento',
+            unidad: 'Unidad',
+            velocidad: 'Velocidad',
+            ubicacion: 'Ubicación',
+            fecha: 'Fecha',
+            hora: 'Hora',
+            conductor: 'Conductor',
+            evento: 'Evento',
+          };
+          const toFriendlyHtml = (text: string) =>
+            text.replace(/\{\{(\w+)\}\}/g, (_, key) => {
+              const label = FRIENDLY_NAMES[key] || key;
+              return `<span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;white-space:nowrap;">${label}</span>`;
+            });
           return (
             <div>
               <div style={{ marginBottom: 16 }}>
                 <Text style={{ color: '#667085', fontSize: 13 }}>Asunto</Text>
-                <div style={{ marginTop: 4, padding: '8px 12px', background: '#F9FAFB', borderRadius: 8, border: '1px solid #E4E7EC' }}>
-                  <Text style={{ fontSize: 14, color: '#1D2939' }}>{tpl.subject}</Text>
-                </div>
+                <div style={{ marginTop: 4, padding: '8px 12px', background: '#F9FAFB', borderRadius: 8, border: '1px solid #E4E7EC' }}
+                  dangerouslySetInnerHTML={{ __html: toFriendlyHtml(tpl.subject) }}
+                />
               </div>
               <div>
                 <Text style={{ color: '#667085', fontSize: 13 }}>Mensaje</Text>
                 <div
                   style={{ marginTop: 4, padding: '12px 16px', background: '#F9FAFB', borderRadius: 8, border: '1px solid #E4E7EC', fontSize: 14, color: '#344054', lineHeight: 1.6 }}
-                  dangerouslySetInnerHTML={{ __html: tpl.preview }}
+                  dangerouslySetInnerHTML={{ __html: toFriendlyHtml(tpl.preview) }}
                   data-testid="preview-template-body"
                 />
               </div>
