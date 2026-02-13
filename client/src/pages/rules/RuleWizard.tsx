@@ -1254,12 +1254,12 @@ const RuleWizard: React.FC = () => {
                 </div>
               </div>
               {pushMessageType === 'custom' && (
-                <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
-                  <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
+                <div style={{ padding: '6px 0' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                     <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
                     <Text style={{ fontWeight: 500, color: '#1D2939' }}>Mensaje</Text>
                   </div>
-                  <div style={{ width: '50%' }}>
+                  <div>
                     <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: '#fff', cursor: 'text' }}
                       onClick={() => pushMsgRef.current?.focus()}>
                       {pushMsgEmpty && (
@@ -1370,12 +1370,12 @@ const RuleWizard: React.FC = () => {
                 </div>
               </div>
               {platformMessageType === 'custom' && (
-                <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
-                  <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
+                <div style={{ padding: '6px 0' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                     <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
                     <Text style={{ fontWeight: 500, color: '#1D2939' }}>Mensaje</Text>
                   </div>
-                  <div style={{ width: '50%' }}>
+                  <div>
                     <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: '#fff', cursor: 'text' }}
                       onClick={() => platformMsgRef.current?.focus()}>
                       {platformMsgEmpty && (
