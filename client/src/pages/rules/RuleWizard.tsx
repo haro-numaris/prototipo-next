@@ -1068,7 +1068,7 @@ const RuleWizard: React.FC = () => {
               <MailOutlined style={{ fontSize: 20, color: '#667085' }} />
               <div>
                 <Text strong style={{ display: 'block', color: '#1D2939' }}>Correo electrónico</Text>
-                <Text style={{ color: '#667085', fontSize: 13 }}>Envío por email con asunto personalizable</Text>
+                <Text style={{ color: '#667085', fontSize: 13 }}>Notifica usuarios de tu plataforma o externos enviándoles email.</Text>
               </div>
             </div>
             <Switch checked={emailNotification} onChange={setEmailNotification} data-testid="switch-email-notification" />
