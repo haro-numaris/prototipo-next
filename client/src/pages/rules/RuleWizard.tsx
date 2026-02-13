@@ -418,7 +418,9 @@ const RuleWizard: React.FC = () => {
   const [showMoreVariables, setShowMoreVariables] = useState(false);
   const [showVarDropdown, setShowVarDropdown] = useState(false);
   const [varSearchTerm, setVarSearchTerm] = useState('');
-  const eventMessageRef = useRef<HTMLTextAreaElement>(null);
+  const eventMessageRef = useRef<HTMLDivElement>(null);
+  const lastEventMsgRef = useRef(eventMessage);
+  const [eventMsgEmpty, setEventMsgEmpty] = useState(true);
   const [emailNotification, setEmailNotification] = useState(false);
   const [emailRecipientType, setEmailRecipientType] = useState<'all' | 'specific'>('all');
   const [emailRecipients, setEmailRecipients] = useState<string[]>([]);
@@ -472,43 +474,100 @@ const RuleWizard: React.FC = () => {
 
   const ALL_VARIABLES = [...SUGGESTED_VARIABLES, ...MORE_VARIABLES];
 
-  const insertVariable = (variable: string) => { setEventMessage(prev => prev + ' ' + variable); };
-
-  const insertVariableFromDropdown = (variable: string) => {
-    const textarea = eventMessageRef.current;
-    if (!textarea) { insertVariable(variable); setShowVarDropdown(false); setVarSearchTerm(''); return; }
-    const pos = textarea.selectionStart;
-    const text = eventMessage;
-    const hashIdx = text.lastIndexOf('#', pos - 1);
-    if (hashIdx !== -1) {
-      const before = text.slice(0, hashIdx);
-      const after = text.slice(pos);
-      const newMsg = before + variable + ' ' + after;
-      if (newMsg.length <= 120) setEventMessage(newMsg);
-    } else {
-      insertVariable(variable);
-    }
-    setShowVarDropdown(false);
-    setVarSearchTerm('');
-    setTimeout(() => textarea.focus(), 0);
+  const eventMsgVarSpan = (varKey: string) => {
+    const label = varKey.replace(/\{\{|\}\}/g, '');
+    return `<span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;font-size:13px;white-space:nowrap;" contenteditable="false" data-var="${label}" title="${varKey}">${label}</span>`;
   };
 
-  const handleEventMessageChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const val = e.target.value;
-    if (val.length > 120) return;
-    setEventMessage(val);
-    const pos = e.target.selectionStart;
-    const hashIdx = val.lastIndexOf('#', pos - 1);
-    if (hashIdx !== -1 && pos > hashIdx) {
-      const searchAfterHash = val.slice(hashIdx + 1, pos);
-      if (!/\s/.test(searchAfterHash)) {
-        setVarSearchTerm(searchAfterHash.toLowerCase());
-        setShowVarDropdown(true);
-        return;
+  const eventMsgHtmlToValue = (el: HTMLDivElement): string => {
+    let result = '';
+    el.childNodes.forEach(node => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        result += node.textContent || '';
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        const element = node as HTMLElement;
+        const varKey = element.getAttribute('data-var');
+        if (varKey) {
+          result += `{{${varKey}}}`;
+        } else {
+          result += element.textContent || '';
+        }
+      }
+    });
+    return result;
+  };
+
+  const eventMsgValueToHtml = (val: string): string => {
+    return val.replace(/\{\{(\w+)\}\}/g, (_, key) => eventMsgVarSpan(`{{${key}}}`));
+  };
+
+  const syncEventMessage = () => {
+    if (!eventMessageRef.current) return;
+    const newVal = eventMsgHtmlToValue(eventMessageRef.current);
+    lastEventMsgRef.current = newVal;
+    setEventMessage(newVal);
+    setEventMsgEmpty(!eventMessageRef.current.textContent?.trim());
+
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount || !eventMessageRef.current) return;
+    const range = sel.getRangeAt(0).cloneRange();
+    range.setStart(eventMessageRef.current, 0);
+    const fragment = range.cloneContents();
+    const div = document.createElement('div');
+    div.appendChild(fragment);
+    const textBefore = div.textContent || '';
+    const hashIdx = textBefore.lastIndexOf('#');
+    if (hashIdx >= 0 && !textBefore.substring(hashIdx).includes(' ')) {
+      setVarSearchTerm(textBefore.substring(hashIdx + 1).toLowerCase());
+      setShowVarDropdown(true);
+    } else {
+      setShowVarDropdown(false);
+      setVarSearchTerm('');
+    }
+  };
+
+  const removeHashAndSearchFromMsg = () => {
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount || !eventMessageRef.current) return;
+    const range = sel.getRangeAt(0);
+    const textNode = range.startContainer;
+    if (textNode.nodeType === Node.TEXT_NODE) {
+      const text = textNode.textContent || '';
+      const cursorPos = range.startOffset;
+      const beforeCursor = text.substring(0, cursorPos);
+      const hashIdx = beforeCursor.lastIndexOf('#');
+      if (hashIdx >= 0) {
+        textNode.textContent = text.substring(0, hashIdx) + text.substring(cursorPos);
+        const newRange = document.createRange();
+        newRange.setStart(textNode, hashIdx);
+        newRange.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(newRange);
       }
     }
+  };
+
+  const insertVariable = (variable: string) => {
+    if (!eventMessageRef.current) return;
+    eventMessageRef.current.focus();
+    document.execCommand('insertHTML', false, `${eventMsgVarSpan(variable)}\u00A0`);
+    const newVal = eventMsgHtmlToValue(eventMessageRef.current);
+    lastEventMsgRef.current = newVal;
+    setEventMessage(newVal);
+    setEventMsgEmpty(false);
+  };
+
+  const insertVariableFromDropdown = (variable: string) => {
+    if (!eventMessageRef.current) return;
+    eventMessageRef.current.focus();
+    removeHashAndSearchFromMsg();
+    document.execCommand('insertHTML', false, `${eventMsgVarSpan(variable)}\u00A0`);
+    const newVal = eventMsgHtmlToValue(eventMessageRef.current);
+    lastEventMsgRef.current = newVal;
+    setEventMessage(newVal);
     setShowVarDropdown(false);
     setVarSearchTerm('');
+    setEventMsgEmpty(false);
   };
 
   const filteredDropdownVars = ALL_VARIABLES.filter(v => {
@@ -941,7 +1000,25 @@ const RuleWizard: React.FC = () => {
         </div>
         <Text style={{ display: 'block', marginBottom: 8, fontWeight: 500, color: '#1D2939' }}><span style={{ color: '#ff4d4f' }}>*</span> Mensaje del evento</Text>
         <div style={{ position: 'relative' }}>
-          <TextArea ref={eventMessageRef as any} rows={3} value={eventMessage} onChange={handleEventMessageChange} onBlur={() => setTimeout(() => setShowVarDropdown(false), 200)} placeholder="Escribe el mensaje del evento... Escribe # para insertar variables" style={{ borderRadius: 8 }} data-testid="input-event-message" />
+          <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: '#fff', transition: 'border-color 0.2s', cursor: 'text' }}
+            onClick={() => eventMessageRef.current?.focus()}>
+            {eventMsgEmpty && (
+              <div style={{ position: 'absolute', top: 8, left: 12, color: '#bfbfbf', fontSize: 14, pointerEvents: 'none' }}>
+                Escribe el mensaje del evento... Escribe # para insertar variables
+              </div>
+            )}
+            <div
+              ref={eventMessageRef}
+              contentEditable
+              suppressContentEditableWarning
+              onInput={syncEventMessage}
+              onBlur={() => { setEventMsgEmpty(!eventMessageRef.current?.textContent?.trim()); setTimeout(() => setShowVarDropdown(false), 200); }}
+              onFocus={() => setEventMsgEmpty(!eventMessageRef.current?.textContent?.trim())}
+              onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
+              data-testid="input-event-message"
+              style={{ outline: 'none', fontSize: 14, lineHeight: 1.8, color: '#344054', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
+            />
+          </div>
           {showVarDropdown && filteredDropdownVars.length > 0 && (
             <div style={{
               position: 'absolute', top: '100%', left: 0, width: 280, zIndex: 1060,
