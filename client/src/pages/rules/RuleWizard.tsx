@@ -1313,7 +1313,8 @@ const RuleWizard: React.FC = () => {
                         data-testid="input-push-custom-message"
                       />
                     </div>
-                    <div style={{ textAlign: 'right', marginTop: 4 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
+                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>Escribe # para ver variables disponibles</Text>
                       <span id="push-msg-counter" style={{ color: '#98A2B3', fontSize: 12 }}>0/120</span>
                     </div>
                   </div>
@@ -1457,7 +1458,8 @@ const RuleWizard: React.FC = () => {
                         data-testid="input-platform-custom-message"
                       />
                     </div>
-                    <div style={{ textAlign: 'right', marginTop: 4 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
+                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>Escribe # para ver variables disponibles</Text>
                       <span id="platform-msg-counter" style={{ color: '#98A2B3', fontSize: 12 }}>0/120</span>
                     </div>
                   </div>
