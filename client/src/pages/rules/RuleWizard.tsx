@@ -745,7 +745,7 @@ const RuleWizard: React.FC = () => {
         items={[{
           key: 'advanced',
           label: (
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, background: '#F9FAFB', margin: '-12px -24px -12px -16px', padding: '16px 24px 16px 16px', borderRadius: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, background: '#F9FAFB', margin: '-12px -40px -12px -16px', padding: '16px 40px 16px 16px', borderRadius: '12px' }}>
               <div style={{ width: 36, height: 36, borderRadius: 10, background: '#F2F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <Settings size={18} color="#667085" />
               </div>
