@@ -840,7 +840,7 @@ const RuleWizard: React.FC = () => {
           </div>
           {emailNotification && (
             <div style={{ paddingTop: 8, paddingLeft: 32, display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: emailRecipientType === 'specific' ? '1fr 1fr' : '1fr', gap: 16 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: emailRecipientType === 'specific' ? '1fr 1fr' : '1fr 1fr', gap: 16 }}>
                 <div>
                   <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Destinatarios</Text>
                   <Select
