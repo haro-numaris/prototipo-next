@@ -840,7 +840,7 @@ const RuleWizard: React.FC = () => {
           </div>
           {emailNotification && (
             <div style={{ paddingTop: 8, paddingLeft: 32, display: 'flex', flexDirection: 'column', gap: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0', borderBottom: '1px solid #F2F4F7' }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
                 <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}>Destinatarios</Text>
                 <div style={{ width: '50%' }}>
                   <Select
@@ -856,7 +856,7 @@ const RuleWizard: React.FC = () => {
                 </div>
               </div>
               {emailRecipientType === 'specific' && (
-                <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0', borderBottom: '1px solid #F2F4F7' }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
                   <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}>Seleccionar usuarios</Text>
                   <div style={{ width: '50%' }}>
                     <Select
