@@ -233,6 +233,16 @@ const TemplateDetail: React.FC = () => {
 
             <Divider style={{ margin: '8px 0 20px' }} />
 
+            <FieldBlock label="Mensaje">
+              <div
+                style={{ lineHeight: 1.8, color: '#3F3F3F', fontSize: 14 }}
+                data-testid="text-template-body"
+                dangerouslySetInnerHTML={{ __html: highlightVariablesHtml(template.bodyTemplate || template.body || '') }}
+              />
+            </FieldBlock>
+
+            <Divider style={{ margin: '8px 0 20px' }} />
+
             {/* Created / Modified */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 4 }}>
               <FieldBlock label="Creado por:">
@@ -257,14 +267,6 @@ const TemplateDetail: React.FC = () => {
               </FieldBlock>
             </div>
 
-          </SectionCard>
-
-          <SectionCard title="Mensaje">
-            <div
-              style={{ lineHeight: 1.8, color: '#3F3F3F', fontSize: 14 }}
-              data-testid="text-template-body"
-              dangerouslySetInnerHTML={{ __html: highlightVariablesHtml(template.bodyTemplate || template.body || '') }}
-            />
           </SectionCard>
         </div>
       </div>
