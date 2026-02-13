@@ -96,8 +96,8 @@ let conditionIdCounter = 0;
 const genId = () => `c_${++conditionIdCounter}_${Date.now()}`;
 
 const SectionCard: React.FC<{ icon: React.ReactNode; title: string; description: string; children: React.ReactNode }> = ({ icon, title, description, children }) => (
-  <div style={{ border: '1px solid #E4E7EC', borderRadius: 16, overflow: 'hidden', marginBottom: 24 }}>
-    <div style={{ background: '#F9FAFB', padding: '20px 24px', display: 'flex', alignItems: 'center', gap: 12 }}>
+  <div style={{ border: '1px solid #E4E7EC', borderRadius: 16, marginBottom: 24 }}>
+    <div style={{ background: '#F9FAFB', padding: '20px 24px', display: 'flex', alignItems: 'center', gap: 12, borderRadius: '16px 16px 0 0' }}>
       <div style={{ width: 40, height: 40, borderRadius: 10, background: '#F2F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {icon}
       </div>
