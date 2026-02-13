@@ -330,6 +330,24 @@ const RecipientsSelector: React.FC<{ value: string[]; onChange: (v: string[]) =>
   );
 };
 
+const AUTOCOMPLETE_USERS = [
+  { value: 'juan.perez@empresa.com', label: 'Juan Pérez' },
+  { value: 'maria.gonzalez@empresa.com', label: 'María González' },
+  { value: 'carlos.rodriguez@empresa.com', label: 'Carlos Rodríguez' },
+  { value: 'ana.lopez@empresa.com', label: 'Ana López' },
+  { value: 'luis.martinez@empresa.com', label: 'Luis Martínez' },
+  { value: 'elena.sanchez@empresa.com', label: 'Elena Sánchez' },
+  { value: 'miguel.ramirez@empresa.com', label: 'Miguel Ramírez' },
+  { value: 'isabel.torres@empresa.com', label: 'Isabel Torres' },
+  { value: 'francisco.flores@empresa.com', label: 'Francisco Flores' },
+  { value: 'carmen.rivera@empresa.com', label: 'Carmen Rivera' },
+  { value: 'david.gomez@empresa.com', label: 'David Gómez' },
+  { value: 'laura.diaz@empresa.com', label: 'Laura Díaz' },
+  { value: 'jose.reyes@empresa.com', label: 'José Reyes' },
+  { value: 'patricia.morales@empresa.com', label: 'Patricia Morales' },
+  { value: 'manuel.cruz@empresa.com', label: 'Manuel Cruz' },
+];
+
 const EMAIL_TEMPLATES = [
   { value: 'exceso_velocidad', label: 'Exceso de velocidad', category: 'Alertas Operativas', subject: '[ALERTA] Exceso de velocidad - {{unidad}}', preview: '<p>Estimado supervisor,</p><p>Se ha detectado un exceso de velocidad en el vehículo <strong>{{unidad}}</strong>.</p><p>Detalles del evento:</p><ul><li>Vehículo: <strong>{{unidad}}</strong></li><li>Velocidad registrada: <strong>{{velocidad}}</strong></li><li>Ubicación: <strong>{{ubicacion}}</strong></li><li>Fecha y hora: <strong>{{fecha}}</strong> <strong>{{hora}}</strong></li><li>Conductor: <strong>{{conductor}}</strong></li></ul><p>Por favor, tome las medidas necesarias.</p>' },
   { value: 'entrada_salida_zona', label: 'Entrada/Salida de zona', category: 'Alertas Operativas', subject: '[GEOCERCA] {{evento}} - {{unidad}}', preview: '<p>Se ha detectado un evento de geocerca:</p><ul><li>Unidad: <strong>{{unidad}}</strong></li><li>Evento: <strong>{{evento}}</strong></li><li>Ubicación: <strong>{{ubicacion}}</strong></li><li>Hora: <strong>{{hora}}</strong></li></ul>' },
@@ -398,6 +416,7 @@ const RuleWizard: React.FC = () => {
   const [eventMessage, setEventMessage] = useState('');
   const [showMoreVariables, setShowMoreVariables] = useState(false);
   const [emailNotification, setEmailNotification] = useState(false);
+  const [emailRecipientType, setEmailRecipientType] = useState<'all' | 'specific'>('all');
   const [emailRecipients, setEmailRecipients] = useState<string[]>([]);
   const [emailSubject, setEmailSubject] = useState('');
   const [emailBody, setEmailBody] = useState('');
@@ -819,42 +838,73 @@ const RuleWizard: React.FC = () => {
             <Switch checked={emailNotification} onChange={setEmailNotification} data-testid="switch-email-notification" />
           </div>
           {emailNotification && (
-            <div style={{ paddingTop: 8, paddingLeft: 32 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+            <div style={{ paddingTop: 8, paddingLeft: 32, display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: emailRecipientType === 'specific' ? '1fr 1fr' : '1fr', gap: 16 }}>
                 <div>
                   <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Destinatarios</Text>
-                  <RecipientsSelector value={emailRecipients} onChange={setEmailRecipients} />
+                  <Select
+                    style={{ width: '100%' }}
+                    value={emailRecipientType}
+                    onChange={v => { setEmailRecipientType(v); if (v === 'all') setEmailRecipients([]); }}
+                    data-testid="select-recipient-type"
+                    options={[
+                      { value: 'all', label: 'Todos los usuarios con visibilidad de la unidad' },
+                      { value: 'specific', label: 'Usuarios específicos' },
+                    ]}
+                  />
                 </div>
-                <div>
-                  <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Plantilla de correo</Text>
-                  <div style={{ display: 'flex', gap: 8 }}>
+                {emailRecipientType === 'specific' && (
+                  <div>
+                    <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Seleccionar usuarios</Text>
                     <Select
-                      style={{ flex: 1 }}
-                      value={emailTemplate || undefined}
-                      onChange={v => {
-                        setEmailTemplate(v);
-                        const tpl = EMAIL_TEMPLATES.find(t => t.value === v);
-                        if (tpl) setEmailSubject(tpl.subject);
-                      }}
-                      placeholder="Seleccionar plantilla"
-                      allowClear
-                      onClear={() => setEmailTemplate(null)}
-                      data-testid="select-email-template"
-                      options={EMAIL_TEMPLATES.map(t => ({ value: t.value, label: t.label }))}
-                      dropdownRender={menu => (
-                        <>
-                          {menu}
-                          <Divider style={{ margin: '4px 0' }} />
-                          <div style={{ padding: '4px 8px' }}>
-                            <Button type="link" icon={<PlusOutlined />} onClick={() => setNewTemplateModalOpen(true)} style={{ width: '100%', textAlign: 'center', color: '#1867FF' }} data-testid="button-new-template-from-rule">
-                              Nueva plantilla
-                            </Button>
-                          </div>
-                        </>
-                      )}
+                      mode="tags"
+                      style={{ width: '100%' }}
+                      value={emailRecipients}
+                      onChange={setEmailRecipients}
+                      placeholder="Buscar usuario o escribir correo..."
+                      tokenSeparators={[',']}
+                      filterOption={(input, option) =>
+                        (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase()) ||
+                        (option?.value ?? '').toString().toLowerCase().includes(input.toLowerCase())
+                      }
+                      data-testid="select-specific-users"
+                      options={AUTOCOMPLETE_USERS.filter(u => !emailRecipients.includes(u.value)).map(u => ({
+                        value: u.value,
+                        label: `${u.label} (${u.value})`,
+                      }))}
                     />
-                    <Button disabled={!emailTemplate} onClick={() => { if (emailTemplate) { const tpl = EMAIL_TEMPLATES.find(t => t.value === emailTemplate); if (tpl) navigate(`/usuarios/plantillas-email/${emailTemplate}`); } }} data-testid="button-view-template">Ver plantilla</Button>
                   </div>
+                )}
+              </div>
+              <div>
+                <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Plantilla de correo</Text>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <Select
+                    style={{ flex: 1 }}
+                    value={emailTemplate || undefined}
+                    onChange={v => {
+                      setEmailTemplate(v);
+                      const tpl = EMAIL_TEMPLATES.find(t => t.value === v);
+                      if (tpl) setEmailSubject(tpl.subject);
+                    }}
+                    placeholder="Seleccionar plantilla"
+                    allowClear
+                    onClear={() => setEmailTemplate(null)}
+                    data-testid="select-email-template"
+                    options={EMAIL_TEMPLATES.map(t => ({ value: t.value, label: t.label }))}
+                    dropdownRender={menu => (
+                      <>
+                        {menu}
+                        <Divider style={{ margin: '4px 0' }} />
+                        <div style={{ padding: '4px 8px' }}>
+                          <Button type="link" icon={<PlusOutlined />} onClick={() => setNewTemplateModalOpen(true)} style={{ width: '100%', textAlign: 'center', color: '#1867FF' }} data-testid="button-new-template-from-rule">
+                            Nueva plantilla
+                          </Button>
+                        </div>
+                      </>
+                    )}
+                  />
+                  <Button disabled={!emailTemplate} onClick={() => { if (emailTemplate) { navigate(`/usuarios/plantillas-email/${emailTemplate}`); } }} data-testid="button-view-template">Ver plantilla</Button>
                 </div>
               </div>
             </div>
