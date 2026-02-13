@@ -1107,7 +1107,7 @@ const RuleWizard: React.FC = () => {
                       style={{ width: '100%' }}
                       value={emailRecipients}
                       onChange={setEmailRecipients}
-                      placeholder="Buscar usuario o escribir correo..."
+                      placeholder="Selecciona usuarios o escribe un correo y presiona enter..."
                       tokenSeparators={[',']}
                       filterOption={(input, option) =>
                         (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase()) ||
@@ -1133,7 +1133,7 @@ const RuleWizard: React.FC = () => {
                     style={{ width: '100%' }}
                     value={emailCC}
                     onChange={setEmailCC}
-                    placeholder="Agregar correos en copia..."
+                    placeholder="Selecciona usuarios o escribe un correo y presiona enter..."
                     tokenSeparators={[',']}
                     filterOption={(input, option) =>
                       (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase()) ||
