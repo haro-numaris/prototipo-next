@@ -1074,27 +1074,24 @@ const RuleWizard: React.FC = () => {
           </div>
           {emailNotification && (
             <div style={{ padding: '8px 20px 16px 52px', display: 'flex', flexDirection: 'column', gap: 0 }}>
-              <div style={{ marginBottom: 12 }}>
+              <div style={{ paddingBottom: 16, borderBottom: '1px solid #E4E7EC', marginBottom: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, marginBottom: 4 }}>
                   <Text style={{ color: '#F04438', fontSize: 14 }}>*</Text>
                   <Text style={{ fontWeight: 600, color: '#1D2939', fontSize: 14 }}>¿Quién recibirá la notificación?</Text>
                 </div>
                 <Text style={{ color: '#667085', fontSize: 13, paddingLeft: 12 }}>Notifica usuarios de tu plataforma o externos enviándoles email.</Text>
               </div>
-              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
-                <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}>Destinatarios</Text>
-                <div style={{ width: '50%' }}>
-                  <Select
-                    style={{ width: '100%' }}
-                    value={emailRecipientType}
-                    onChange={v => { setEmailRecipientType(v); if (v === 'all') setEmailRecipients([]); }}
-                    data-testid="select-recipient-type"
-                    options={[
-                      { value: 'all', label: 'Todos los usuarios con visibilidad de la unidad' },
-                      { value: 'specific', label: 'Usuarios específicos' },
-                    ]}
-                  />
-                </div>
+              <div style={{ padding: '12px 0' }}>
+                <Select
+                  style={{ width: '100%' }}
+                  value={emailRecipientType}
+                  onChange={v => { setEmailRecipientType(v); if (v === 'all') setEmailRecipients([]); }}
+                  data-testid="select-recipient-type"
+                  options={[
+                    { value: 'all', label: 'Todos los usuarios con visibilidad de la unidad' },
+                    { value: 'specific', label: 'Usuarios específicos' },
+                  ]}
+                />
               </div>
               {emailRecipientType === 'specific' && (
                 <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
