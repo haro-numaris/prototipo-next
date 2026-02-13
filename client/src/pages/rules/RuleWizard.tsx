@@ -725,10 +725,10 @@ const RuleWizard: React.FC = () => {
 
   const renderStep2 = () => (
     <div>
-      <SectionCard icon={<AlertTriangle size={20} color="#1867FF" />} title="Clasificación del evento" description="Configura la severidad y etiquetas del evento">
-        <div style={{ marginBottom: 20 }}>
-          <Text style={{ display: 'block', marginBottom: 8, fontWeight: 500, color: '#1D2939' }}>Severidad del evento</Text>
-          <div style={{ display: 'flex', gap: 8 }}>
+      <SectionCard icon={<AlertTriangle size={20} color="#1867FF" />} title="Clasificación del evento" description="Configura la información básica del evento que genera la regla">
+        <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
+          <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}><span style={{ color: '#ff4d4f' }}>* </span>Severidad del evento</Text>
+          <div style={{ width: '50%', display: 'flex', gap: 8 }}>
             {severityOptions.map(opt => (
               <div
                 key={opt.key}
@@ -746,50 +746,67 @@ const RuleWizard: React.FC = () => {
             ))}
           </div>
         </div>
-        <div style={{ marginBottom: 20 }}>
-          <Text style={{ display: 'block', marginBottom: 8, fontWeight: 500, color: '#1D2939' }}>Ícono del evento</Text>
-          <Select style={{ width: 80 }} value="info" options={[{ value: 'info', label: <InfoCircleOutlined /> }]} data-testid="select-event-icon" />
+        <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
+          <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}><span style={{ color: '#ff4d4f' }}>* </span>Ícono del evento</Text>
+          <div style={{ width: '50%' }}>
+            <Select style={{ width: 80 }} value="info" options={[{ value: 'info', label: <InfoCircleOutlined /> }]} data-testid="select-event-icon" />
+          </div>
         </div>
-        <div>
-          <Text style={{ display: 'block', marginBottom: 8, fontWeight: 500, color: '#1D2939' }}>Etiquetas del evento</Text>
-          <Select mode="tags" style={{ width: '100%' }} value={eventTags} onChange={setEventTags} placeholder="Agregar etiquetas" data-testid="select-event-tags" />
+        <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
+          <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}>Asigna una etiqueta al evento generado</Text>
+          <div style={{ width: '50%' }}>
+            <Select mode="tags" style={{ width: '100%' }} value={eventTags} onChange={setEventTags} placeholder="Agregar etiquetas" data-testid="select-event-tags" />
+          </div>
         </div>
       </SectionCard>
 
-      <SectionCard icon={<XCircle size={20} color="#1867FF" />} title="Cierre del evento" description="Configura cómo se cierra el evento generado">
-        <div style={{ marginBottom: 16 }}>
-          <Text style={{ display: 'block', marginBottom: 8, fontWeight: 500, color: '#1D2939' }}>Política de cierre</Text>
-          <Select style={{ width: '100%', maxWidth: 400 }} value={closureType} onChange={setClosureType} options={[
-            { value: 'manual', label: 'Manualmente' },
-            { value: 'auto_condicion', label: 'Automáticamente al dejar de cumplirse' },
-            { value: 'auto_tiempo', label: 'Automáticamente después de un tiempo' },
-            { value: 'inmediato', label: 'Inmediato (no genera evento abierto)' },
-          ]} data-testid="select-closure" />
+      <SectionCard icon={<XCircle size={20} color="#1867FF" />} title="Cierre del evento" description="Configura la información básica del evento que genera la regla">
+        <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
+          <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}><span style={{ color: '#ff4d4f' }}>* </span>¿Cómo debe cerrarse el evento?</Text>
+          <div style={{ width: '50%' }}>
+            <Select style={{ width: '100%' }} value={closureType} onChange={setClosureType} options={[
+              { value: 'manual', label: 'Manualmente' },
+              { value: 'auto_condicion', label: 'Automáticamente al dejar de cumplirse' },
+              { value: 'auto_tiempo', label: 'Automáticamente después de un tiempo' },
+              { value: 'inmediato', label: 'Inmediato (no genera evento abierto)' },
+            ]} data-testid="select-closure" />
+          </div>
         </div>
         {closureType === 'auto_tiempo' && (
-          <div style={{ marginBottom: 16 }}>
-            <Text style={{ display: 'block', marginBottom: 8, fontWeight: 500, color: '#1D2939' }}>Duración (minutos)</Text>
-            <InputNumber min={1} value={closureDuration} onChange={v => setClosureDuration(v || 30)} style={{ width: 160 }} data-testid="input-closure-duration" />
+          <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
+            <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}>Duración (minutos)</Text>
+            <div style={{ width: '50%' }}>
+              <InputNumber min={1} value={closureDuration} onChange={v => setClosureDuration(v || 30)} style={{ width: 160 }} data-testid="input-closure-duration" />
+            </div>
           </div>
         )}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text style={{ color: '#1D2939' }}>Requerir nota obligatoria al cierre</Text>
-          <Switch checked={requireNoteOnClose} onChange={setRequireNoteOnClose} data-testid="switch-require-note" />
+        <div style={{ display: 'flex', alignItems: 'center', padding: '12px 0' }}>
+          <Text style={{ width: '50%', color: '#1D2939' }}>Requerir nota al cierre del evento</Text>
+          <div style={{ width: '50%' }}>
+            <Switch checked={requireNoteOnClose} onChange={setRequireNoteOnClose} data-testid="switch-require-note" />
+          </div>
         </div>
       </SectionCard>
 
       <SectionCard icon={<Terminal size={20} color="#1867FF" />} title="Enviar comando al dispositivo" description="Envía un comando automático al dispositivo cuando ocurra el evento">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: sendCommandEnabled ? 16 : 0 }}>
-          <Text style={{ color: '#1D2939', fontWeight: 500 }}>Habilitar envío de comando</Text>
-          <Switch checked={sendCommandEnabled} onChange={setSendCommandEnabled} data-testid="switch-send-command" />
+        <div style={{ display: 'flex', alignItems: 'center', padding: '12px 0' }}>
+          <Text style={{ width: '50%', color: '#1D2939', fontWeight: 500 }}>Habilitar envío de comando</Text>
+          <div style={{ width: '50%' }}>
+            <Switch checked={sendCommandEnabled} onChange={setSendCommandEnabled} data-testid="switch-send-command" />
+          </div>
         </div>
         {sendCommandEnabled && (
-          <Select style={{ width: '100%', maxWidth: 300 }} value={commandType || undefined} onChange={setCommandType} placeholder="Seleccionar comando" options={[
-            { value: 'apagar_motor', label: 'Apagar motor' },
-            { value: 'bloquear_puertas', label: 'Bloquear puertas' },
-            { value: 'activar_alarma', label: 'Activar alarma' },
-            { value: 'enviar_ubicacion', label: 'Enviar ubicación' },
-          ]} data-testid="select-command-type" />
+          <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
+            <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}>Comando</Text>
+            <div style={{ width: '50%' }}>
+              <Select style={{ width: '100%' }} value={commandType || undefined} onChange={setCommandType} placeholder="Seleccionar comando" options={[
+                { value: 'apagar_motor', label: 'Apagar motor' },
+                { value: 'bloquear_puertas', label: 'Bloquear puertas' },
+                { value: 'activar_alarma', label: 'Activar alarma' },
+                { value: 'enviar_ubicacion', label: 'Enviar ubicación' },
+              ]} data-testid="select-command-type" />
+            </div>
+          </div>
         )}
       </SectionCard>
     </div>
