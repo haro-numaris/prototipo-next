@@ -541,7 +541,6 @@ const RuleWizard: React.FC = () => {
     };
     return (
       <div key={condition.id} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-        <GripVertical size={16} color="#bfbfbf" style={{ cursor: 'grab', flexShrink: 0 }} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <SensorSelectorWithSearch value={condition.sensor} onChange={v => updateCondition(group.id, condition.id, 'sensor', v)} testId={`select-sensor-${group.id}-${conditionIndex}`} />
         </div>
