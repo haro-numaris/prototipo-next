@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Layout, Menu, Avatar, Button, Dropdown, theme, Badge, Modal, Space, Tag, Typography, Popover, List, Empty } from 'antd';
+import { Layout, Menu, Avatar, Button, Dropdown, theme, Badge, Modal, Space, Tag, Typography, Popover, List, Empty, Tooltip } from 'antd';
+import { WarningOutlined } from '@ant-design/icons';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { 
   UserOutlined, 
@@ -30,6 +31,13 @@ const SEVERITY_COLORS: Record<string, string> = {
   'Media': '#faad14',
   'Baja': '#1890ff',
   'Informativo': '#52c41a',
+};
+
+const severityConfig: Record<string, { label: string; color: string; bg: string; icon: boolean }> = {
+  alta: { label: 'Alta', color: '#ff4d4f', bg: '#fff1f0', icon: true },
+  media: { label: 'Media', color: '#faad14', bg: '#fff7e6', icon: true },
+  baja: { label: 'Baja', color: '#1890ff', bg: '#e6f7ff', icon: true },
+  informativo: { label: 'Informativo', color: '#1890ff', bg: '#e6f7ff', icon: false },
 };
 
 const formatRelativeTime = (dateStr: string): string => {
@@ -218,46 +226,72 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
                 {notifications.length === 0 ? (
                   <Empty description="Sin notificaciones" image={Empty.PRESENTED_IMAGE_SIMPLE} />
                 ) : (
-                  <List
-                    dataSource={notifications.slice(0, 5)}
-                    renderItem={(item) => (
-                      <List.Item
-                        style={{ cursor: 'pointer', padding: '8px 4px' }}
-                        onClick={() => handleNotificationClick(item)}
-                        data-testid={`notification-item-${item.notification.id}`}
-                      >
-                        <div style={{ display: 'flex', gap: 10, width: '100%', alignItems: 'flex-start' }}>
-                          <div
-                            style={{
-                              width: 8,
-                              height: 8,
-                              borderRadius: '50%',
-                              backgroundColor: SEVERITY_COLORS[item.notification.severity] || '#d9d9d9',
-                              marginTop: 6,
-                              flexShrink: 0,
-                            }}
-                          />
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    {notifications.slice(0, 5).map((item, idx) => {
+                      const notif = item.notification;
+                      const isUnread = item.readAt === null;
+                      const sev = severityConfig[notif.severity?.toLowerCase()] || { label: notif.severity, color: '#8c8c8c', bg: '#fafafa', icon: false };
+                      const unitName = notif.metadata?.unitName;
+                      const eventType = notif.metadata?.eventType || notif.subtype;
+                      const ruleName = notif.metadata?.ruleName;
+                      return (
+                        <div
+                          key={item.id}
+                          data-testid={`notification-item-${notif.id}`}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: 10,
+                            padding: '10px 4px',
+                            borderBottom: idx < 4 ? '1px solid #F2F4F7' : 'none',
+                            background: isUnread ? '#F8FAFF' : '#fff',
+                            cursor: 'pointer',
+                          }}
+                          onClick={() => handleNotificationClick(item)}
+                        >
+                          <div style={{ paddingTop: 6, flexShrink: 0 }}>
+                            <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: isUnread ? '#1867FF' : 'transparent' }} />
+                          </div>
                           <div style={{ flex: 1, minWidth: 0 }}>
-                            <Text
-                              strong={!item.readAt}
-                              style={{ display: 'block', fontSize: 13 }}
-                              ellipsis
-                            >
-                              {item.notification.title}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+                              <Text style={{ fontWeight: isUnread ? 600 : 500, color: '#1D2939', fontSize: 13 }}>{notif.title}</Text>
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, padding: '0px 6px', borderRadius: 20, background: sev.bg, color: sev.color, fontSize: 10, fontWeight: 500, flexShrink: 0 }}>
+                                {sev.icon && <WarningOutlined style={{ fontSize: 8 }} />}
+                                {sev.label}
+                              </span>
+                            </div>
+                            <Text style={{ color: '#667085', fontSize: 12, display: 'block', marginBottom: 4, lineHeight: 1.4 }}>
+                              {notif.body && notif.body.length > 70 ? `${notif.body.substring(0, 70)}...` : notif.body}
                             </Text>
-                            <Text type="secondary" style={{ display: 'block', fontSize: 12 }}>
-                              {item.notification.body && item.notification.body.length > 60
-                                ? `${item.notification.body.substring(0, 60)}...`
-                                : item.notification.body}
-                            </Text>
-                            <Text type="secondary" style={{ fontSize: 11 }}>
-                              {formatRelativeTime(item.notification.createdAt)}
-                            </Text>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                              {unitName && (
+                                <Tag
+                                  style={{ borderRadius: 4, fontSize: 11, cursor: 'pointer', color: '#1867FF', borderColor: '#bdd4ff', background: '#f0f5ff', margin: 0, padding: '0 4px', lineHeight: '18px' }}
+                                  onClick={e => { e.stopPropagation(); const unitId = notif.metadata?.unitId; if (unitId) { setNotifPopoverOpen(false); navigate(`/contenido/unidades/${unitId}`); } }}
+                                >
+                                  Unidad: {unitName}
+                                </Tag>
+                              )}
+                              {eventType && (
+                                <Tag style={{ borderRadius: 4, fontSize: 11, color: '#344054', borderColor: '#E4E7EC', background: '#F9FAFB', margin: 0, padding: '0 4px', lineHeight: '18px' }}>
+                                  Evento: {eventType}
+                                </Tag>
+                              )}
+                              {ruleName && (
+                                <Tag
+                                  style={{ borderRadius: 4, fontSize: 11, color: '#7c3aed', borderColor: '#e9d5ff', background: '#f5f3ff', margin: 0, padding: '0 4px', lineHeight: '18px', cursor: 'pointer' }}
+                                  onClick={e => { e.stopPropagation(); const ruleId = notif.metadata?.ruleId; if (ruleId) { setNotifPopoverOpen(false); navigate(`/reglas/${ruleId}`); } }}
+                                >
+                                  Regla: {ruleName}
+                                </Tag>
+                              )}
+                            </div>
+                            <Text style={{ color: '#98A2B3', fontSize: 11, marginTop: 2, display: 'block' }}>{formatRelativeTime(notif.createdAt)}</Text>
                           </div>
                         </div>
-                      </List.Item>
-                    )}
-                  />
+                      );
+                    })}
+                  </div>
                 )}
                 <div style={{ textAlign: 'center', borderTop: '1px solid #f0f0f0', paddingTop: 8, marginTop: 4 }}>
                   <Button
