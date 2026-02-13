@@ -97,8 +97,8 @@ const genId = () => `c_${++conditionIdCounter}_${Date.now()}`;
 
 const SectionCard: React.FC<{ icon: React.ReactNode; title: string; description: string; children: React.ReactNode }> = ({ icon, title, description, children }) => (
   <div style={{ border: '1px solid #E4E7EC', borderRadius: 16, overflow: 'hidden', marginBottom: 24 }}>
-    <div style={{ background: '#FAFAFA', padding: '20px 24px', display: 'flex', alignItems: 'center', gap: 12 }}>
-      <div style={{ width: 40, height: 40, borderRadius: 10, background: '#EFF4FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <div style={{ background: '#F9FAFB', padding: '20px 24px', display: 'flex', alignItems: 'center', gap: 12 }}>
+      <div style={{ width: 40, height: 40, borderRadius: 10, background: '#F2F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {icon}
       </div>
       <div>
@@ -626,7 +626,7 @@ const RuleWizard: React.FC = () => {
   const renderStep1 = () => (
     <div>
       {ruleType === 'telemetria' && (
-        <SectionCard icon={<Gauge size={20} color="#1867FF" />} title="Parámetros a evaluar" description="¿Qué condiciones evalúa esta regla?">
+        <SectionCard icon={<Gauge size={20} color="#667085" />} title="Parámetros a evaluar" description="¿Qué condiciones evalúa esta regla?">
           {groups.map((group, gi) => (
             <div key={group.id} style={{ marginBottom: 16 }}>
               {gi > 0 && groups.length > 1 && (
@@ -675,7 +675,7 @@ const RuleWizard: React.FC = () => {
       )}
 
       {ruleType === 'zona' && (
-        <SectionCard icon={<MapPin size={20} color="#1867FF" />} title="Parámetros de zona" description="Configura el evento de zona">
+        <SectionCard icon={<MapPin size={20} color="#667085" />} title="Parámetros de zona" description="Configura el evento de zona">
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
             <div>
               <Text style={{ display: 'block', marginBottom: 8, color: '#1D2939', fontWeight: 500 }}>Tipo de evento de zona:</Text>
@@ -689,7 +689,7 @@ const RuleWizard: React.FC = () => {
         </SectionCard>
       )}
 
-      <SectionCard icon={<Truck size={20} color="#1867FF" />} title="Aplica esta regla a" description="Elige a cuáles unidades o etiquetas esta regla debe aplicar">
+      <SectionCard icon={<Truck size={20} color="#667085" />} title="Aplica esta regla a" description="Elige a cuáles unidades o etiquetas esta regla debe aplicar">
         <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
           <div style={{ width: '50%', paddingTop: 6 }}>
             <Text style={{ fontWeight: 500, color: '#1D2939' }}><span style={{ color: '#ff4d4f' }}>* </span>¿A qué unidades aplicará la regla?</Text>
@@ -830,7 +830,7 @@ const RuleWizard: React.FC = () => {
 
   const renderStep2 = () => (
     <div>
-      <SectionCard icon={<AlertTriangle size={20} color="#1867FF" />} title="Clasificación del evento" description="Configura la información básica del evento que genera la regla">
+      <SectionCard icon={<AlertTriangle size={20} color="#667085" />} title="Clasificación del evento" description="Configura la información básica del evento que genera la regla">
         <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
           <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}><span style={{ color: '#ff4d4f' }}>* </span>Severidad del evento</Text>
           <div style={{ width: '50%', display: 'flex', gap: 8 }}>
@@ -865,7 +865,7 @@ const RuleWizard: React.FC = () => {
         </div>
       </SectionCard>
 
-      <SectionCard icon={<XCircle size={20} color="#1867FF" />} title="Cierre del evento" description="Configura la información básica del evento que genera la regla">
+      <SectionCard icon={<XCircle size={20} color="#667085" />} title="Cierre del evento" description="Configura la información básica del evento que genera la regla">
         <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
           <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}><span style={{ color: '#ff4d4f' }}>* </span>¿Cómo debe cerrarse el evento?</Text>
           <div style={{ width: '50%' }}>
@@ -891,7 +891,7 @@ const RuleWizard: React.FC = () => {
         </div>
       </SectionCard>
 
-      <SectionCard icon={<Terminal size={20} color="#1867FF" />} title="Enviar comando al dispositivo" description="Envía un comando automático al dispositivo cuando ocurra el evento">
+      <SectionCard icon={<Terminal size={20} color="#667085" />} title="Enviar comando al dispositivo" description="Envía un comando automático al dispositivo cuando ocurra el evento">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 0' }}>
           <Text style={{ color: '#1D2939', fontWeight: 500 }}>Habilitar envío de comando</Text>
           <Switch checked={sendCommandEnabled} onChange={setSendCommandEnabled} data-testid="switch-send-command" />
@@ -915,7 +915,7 @@ const RuleWizard: React.FC = () => {
 
   const renderStep3 = () => (
     <div>
-      <SectionCard icon={<MessageSquare size={20} color="#1867FF" />} title="Mensaje del evento" description="Redacta el mensaje que se enviará cuando ocurra este evento">
+      <SectionCard icon={<MessageSquare size={20} color="#667085" />} title="Mensaje del evento" description="Redacta el mensaje que se enviará cuando ocurra este evento">
         <div style={{ background: '#F8F4FF', border: '1px solid #E8DFFF', borderRadius: 12, padding: 16, marginBottom: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -980,7 +980,7 @@ const RuleWizard: React.FC = () => {
         </div>
       </SectionCard>
 
-      <SectionCard icon={<Bell size={20} color="#1867FF" />} title="Canales de notificación" description="Selecciona por qué medios quieres enviar el mensaje cuando ocurra este evento">
+      <SectionCard icon={<Bell size={20} color="#667085" />} title="Canales de notificación" description="Selecciona por qué medios quieres enviar el mensaje cuando ocurra este evento">
         <div style={{ padding: '16px 0', borderBottom: '1px solid #E4E7EC' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: emailNotification ? 16 : 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
