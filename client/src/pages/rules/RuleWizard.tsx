@@ -432,6 +432,18 @@ const RuleWizard: React.FC = () => {
   const [previewTemplateOpen, setPreviewTemplateOpen] = useState(false);
   const [pushNotification, setPushNotification] = useState(false);
   const [platformNotification, setPlatformNotification] = useState(true);
+  const [pushMessageType, setPushMessageType] = useState<'event' | 'custom'>('event');
+  const [pushCustomMessage, setPushCustomMessage] = useState('');
+  const pushMsgRef = useRef<HTMLDivElement>(null);
+  const [pushMsgEmpty, setPushMsgEmpty] = useState(true);
+  const [showPushVarDropdown, setShowPushVarDropdown] = useState(false);
+  const [pushVarSearchTerm, setPushVarSearchTerm] = useState('');
+  const [platformMessageType, setPlatformMessageType] = useState<'event' | 'custom'>('event');
+  const [platformCustomMessage, setPlatformCustomMessage] = useState('');
+  const platformMsgRef = useRef<HTMLDivElement>(null);
+  const [platformMsgEmpty, setPlatformMsgEmpty] = useState(true);
+  const [showPlatformVarDropdown, setShowPlatformVarDropdown] = useState(false);
+  const [platformVarSearchTerm, setPlatformVarSearchTerm] = useState('');
 
   const [zoneEventType, setZoneEventType] = useState('entrada');
   const [selectedZone, setSelectedZone] = useState('');
@@ -1187,26 +1199,234 @@ const RuleWizard: React.FC = () => {
           )}
         </div>
 
-        <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, marginBottom: 12, background: '#F9FAFB', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <BellOutlined style={{ fontSize: 20, color: '#667085' }} />
-            <div>
-              <Text strong style={{ display: 'block', color: '#1D2939' }}>Notificación Push</Text>
-              <Text style={{ color: '#667085', fontSize: 13 }}>Push notification en la app móvil</Text>
+        <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, overflow: 'hidden', marginBottom: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', background: '#F9FAFB', borderRadius: pushNotification ? '12px 12px 0 0' : 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <BellOutlined style={{ fontSize: 20, color: '#667085' }} />
+              <div>
+                <Text strong style={{ display: 'block', color: '#1D2939' }}>Notificación Push</Text>
+                <Text style={{ color: '#667085', fontSize: 13 }}>Push notification en la app móvil</Text>
+              </div>
             </div>
+            <Switch checked={pushNotification} onChange={setPushNotification} data-testid="switch-push-notification" />
           </div>
-          <Switch checked={pushNotification} onChange={setPushNotification} data-testid="switch-push-notification" />
+          {pushNotification && (
+            <div style={{ padding: '8px 20px 16px 20px', display: 'flex', flexDirection: 'column', gap: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
+                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
+                  <span style={{ width: 16, flexShrink: 0 }} />
+                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Mensaje</Text>
+                </div>
+                <div style={{ width: '50%' }}>
+                  <Select
+                    style={{ width: '100%' }}
+                    value={pushMessageType}
+                    onChange={setPushMessageType}
+                    data-testid="select-push-message-type"
+                    options={[
+                      { value: 'event', label: 'Incluir mensaje de evento' },
+                      { value: 'custom', label: 'Mensaje personalizado' },
+                    ]}
+                  />
+                </div>
+              </div>
+              {pushMessageType === 'custom' && (
+                <div style={{ padding: '6px 0 0 24px' }}>
+                  <div style={{ position: 'relative' }}>
+                    <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 60, background: '#fff', cursor: 'text' }}
+                      onClick={() => pushMsgRef.current?.focus()}>
+                      {pushMsgEmpty && (
+                        <div style={{ position: 'absolute', top: 8, left: 12, color: '#bfbfbf', fontSize: 14, pointerEvents: 'none' }}>
+                          Escribe el mensaje... Usa # para insertar variables
+                        </div>
+                      )}
+                      <div
+                        ref={pushMsgRef}
+                        contentEditable
+                        suppressContentEditableWarning
+                        onInput={() => {
+                          if (!pushMsgRef.current) return;
+                          const text = pushMsgRef.current.textContent || '';
+                          setPushMsgEmpty(!text.trim());
+                          setPushCustomMessage(eventMsgHtmlToValue(pushMsgRef.current));
+                          const sel = window.getSelection();
+                          if (sel && sel.rangeCount) {
+                            const range = sel.getRangeAt(0);
+                            const textNode = range.startContainer;
+                            if (textNode.nodeType === Node.TEXT_NODE) {
+                              const before = (textNode.textContent || '').substring(0, range.startOffset);
+                              const hashIdx = before.lastIndexOf('#');
+                              if (hashIdx >= 0) {
+                                setShowPushVarDropdown(true);
+                                setPushVarSearchTerm(before.substring(hashIdx + 1).toLowerCase());
+                              } else {
+                                setShowPushVarDropdown(false);
+                                setPushVarSearchTerm('');
+                              }
+                            }
+                          }
+                        }}
+                        onBlur={() => { setPushMsgEmpty(!pushMsgRef.current?.textContent?.trim()); setTimeout(() => setShowPushVarDropdown(false), 200); }}
+                        style={{ outline: 'none', fontSize: 14, color: '#1D2939', lineHeight: 1.6, minHeight: 40, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
+                        data-testid="input-push-custom-message"
+                      />
+                    </div>
+                    {showPushVarDropdown && (
+                      <div style={{ position: 'absolute', top: '100%', left: 0, width: 280, maxHeight: 220, overflowY: 'auto', background: '#fff', border: '1px solid #E4E7EC', borderRadius: 10, boxShadow: '0 4px 16px rgba(0,0,0,0.10)', zIndex: 1060, marginTop: 4, padding: '6px 0' }}>
+                        <div style={{ padding: '4px 12px', fontSize: 12, color: '#8c8c8c', fontWeight: 500 }}>Variables disponibles</div>
+                        {ALL_VARIABLES.filter(v => !pushVarSearchTerm || v.toLowerCase().includes(pushVarSearchTerm)).map(v => {
+                          const varName = v.replace(/\{\{|\}\}/g, '');
+                          return (
+                            <div key={v}
+                              onMouseDown={e => {
+                                e.preventDefault();
+                                if (!pushMsgRef.current) return;
+                                pushMsgRef.current.focus();
+                                const walker = document.createTreeWalker(pushMsgRef.current, NodeFilter.SHOW_TEXT);
+                                let node: Node | null;
+                                while ((node = walker.nextNode())) {
+                                  const txt = node.textContent || '';
+                                  const hi = txt.lastIndexOf('#');
+                                  if (hi >= 0) { node.textContent = txt.substring(0, hi); break; }
+                                }
+                                document.execCommand('insertHTML', false, `${eventMsgVarSpan(v)}\u00A0`);
+                                setPushCustomMessage(eventMsgHtmlToValue(pushMsgRef.current));
+                                setPushMsgEmpty(false);
+                                setShowPushVarDropdown(false);
+                                setPushVarSearchTerm('');
+                              }}
+                              style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '7px 12px', cursor: 'pointer', fontSize: 14, transition: 'background 0.15s' }}
+                              onMouseEnter={e => (e.currentTarget.style.background = '#f0f5ff')}
+                              onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                            >
+                              <span style={{ color: '#1D2939', fontWeight: 500 }}>{varName}</span>
+                              <span style={{ color: '#8c8c8c', fontSize: 12, fontFamily: 'monospace' }}>{v}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                  <Text style={{ color: '#667085', fontSize: 12, marginTop: 4 }}>Escribe # para ver variables disponibles</Text>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
-        <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, background: '#F9FAFB', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <DesktopOutlined style={{ fontSize: 20, color: '#667085' }} />
-            <div>
-              <Text strong style={{ display: 'block', color: '#1D2939' }}>Notificación en la plataforma</Text>
-              <Text style={{ color: '#667085', fontSize: 13 }}>Notificación en la plataforma web</Text>
+        <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, overflow: 'hidden' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', background: '#F9FAFB', borderRadius: platformNotification ? '12px 12px 0 0' : 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <DesktopOutlined style={{ fontSize: 20, color: '#667085' }} />
+              <div>
+                <Text strong style={{ display: 'block', color: '#1D2939' }}>Notificación en la plataforma</Text>
+                <Text style={{ color: '#667085', fontSize: 13 }}>Notificación en la plataforma web</Text>
+              </div>
             </div>
+            <Switch checked={platformNotification} onChange={setPlatformNotification} data-testid="switch-platform-notification" />
           </div>
-          <Switch checked={platformNotification} onChange={setPlatformNotification} data-testid="switch-platform-notification" />
+          {platformNotification && (
+            <div style={{ padding: '8px 20px 16px 20px', display: 'flex', flexDirection: 'column', gap: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
+                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
+                  <span style={{ width: 16, flexShrink: 0 }} />
+                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Mensaje</Text>
+                </div>
+                <div style={{ width: '50%' }}>
+                  <Select
+                    style={{ width: '100%' }}
+                    value={platformMessageType}
+                    onChange={setPlatformMessageType}
+                    data-testid="select-platform-message-type"
+                    options={[
+                      { value: 'event', label: 'Incluir mensaje de evento' },
+                      { value: 'custom', label: 'Mensaje personalizado' },
+                    ]}
+                  />
+                </div>
+              </div>
+              {platformMessageType === 'custom' && (
+                <div style={{ padding: '6px 0 0 24px' }}>
+                  <div style={{ position: 'relative' }}>
+                    <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 60, background: '#fff', cursor: 'text' }}
+                      onClick={() => platformMsgRef.current?.focus()}>
+                      {platformMsgEmpty && (
+                        <div style={{ position: 'absolute', top: 8, left: 12, color: '#bfbfbf', fontSize: 14, pointerEvents: 'none' }}>
+                          Escribe el mensaje... Usa # para insertar variables
+                        </div>
+                      )}
+                      <div
+                        ref={platformMsgRef}
+                        contentEditable
+                        suppressContentEditableWarning
+                        onInput={() => {
+                          if (!platformMsgRef.current) return;
+                          const text = platformMsgRef.current.textContent || '';
+                          setPlatformMsgEmpty(!text.trim());
+                          setPlatformCustomMessage(eventMsgHtmlToValue(platformMsgRef.current));
+                          const sel = window.getSelection();
+                          if (sel && sel.rangeCount) {
+                            const range = sel.getRangeAt(0);
+                            const textNode = range.startContainer;
+                            if (textNode.nodeType === Node.TEXT_NODE) {
+                              const before = (textNode.textContent || '').substring(0, range.startOffset);
+                              const hashIdx = before.lastIndexOf('#');
+                              if (hashIdx >= 0) {
+                                setShowPlatformVarDropdown(true);
+                                setPlatformVarSearchTerm(before.substring(hashIdx + 1).toLowerCase());
+                              } else {
+                                setShowPlatformVarDropdown(false);
+                                setPlatformVarSearchTerm('');
+                              }
+                            }
+                          }
+                        }}
+                        onBlur={() => { setPlatformMsgEmpty(!platformMsgRef.current?.textContent?.trim()); setTimeout(() => setShowPlatformVarDropdown(false), 200); }}
+                        style={{ outline: 'none', fontSize: 14, color: '#1D2939', lineHeight: 1.6, minHeight: 40, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
+                        data-testid="input-platform-custom-message"
+                      />
+                    </div>
+                    {showPlatformVarDropdown && (
+                      <div style={{ position: 'absolute', top: '100%', left: 0, width: 280, maxHeight: 220, overflowY: 'auto', background: '#fff', border: '1px solid #E4E7EC', borderRadius: 10, boxShadow: '0 4px 16px rgba(0,0,0,0.10)', zIndex: 1060, marginTop: 4, padding: '6px 0' }}>
+                        <div style={{ padding: '4px 12px', fontSize: 12, color: '#8c8c8c', fontWeight: 500 }}>Variables disponibles</div>
+                        {ALL_VARIABLES.filter(v => !platformVarSearchTerm || v.toLowerCase().includes(platformVarSearchTerm)).map(v => {
+                          const varName = v.replace(/\{\{|\}\}/g, '');
+                          return (
+                            <div key={v}
+                              onMouseDown={e => {
+                                e.preventDefault();
+                                if (!platformMsgRef.current) return;
+                                platformMsgRef.current.focus();
+                                const walker = document.createTreeWalker(platformMsgRef.current, NodeFilter.SHOW_TEXT);
+                                let node: Node | null;
+                                while ((node = walker.nextNode())) {
+                                  const txt = node.textContent || '';
+                                  const hi = txt.lastIndexOf('#');
+                                  if (hi >= 0) { node.textContent = txt.substring(0, hi); break; }
+                                }
+                                document.execCommand('insertHTML', false, `${eventMsgVarSpan(v)}\u00A0`);
+                                setPlatformCustomMessage(eventMsgHtmlToValue(platformMsgRef.current));
+                                setPlatformMsgEmpty(false);
+                                setShowPlatformVarDropdown(false);
+                                setPlatformVarSearchTerm('');
+                              }}
+                              style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '7px 12px', cursor: 'pointer', fontSize: 14, transition: 'background 0.15s' }}
+                              onMouseEnter={e => (e.currentTarget.style.background = '#f0f5ff')}
+                              onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                            >
+                              <span style={{ color: '#1D2939', fontWeight: 500 }}>{varName}</span>
+                              <span style={{ color: '#8c8c8c', fontSize: 12, fontFamily: 'monospace' }}>{v}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                  <Text style={{ color: '#667085', fontSize: 12, marginTop: 4 }}>Escribe # para ver variables disponibles</Text>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </SectionCard>
     </div>
