@@ -1195,12 +1195,21 @@ const RuleWizard: React.FC = () => {
                   <Text style={{ fontWeight: 500, color: '#1D2939' }}>Título</Text>
                 </div>
                 <div style={{ width: '50%' }}>
-                  <input
-                    type="text"
-                    placeholder="Título de la notificación push"
-                    data-testid="input-push-title"
-                    style={{ width: '100%', padding: '4px 11px', border: '1px solid #d9d9d9', borderRadius: 6, fontSize: 14, color: '#1D2939', outline: 'none', height: 32, boxSizing: 'border-box' }}
-                  />
+                  <div>
+                    <input
+                      type="text"
+                      maxLength={50}
+                      placeholder="Título de la notificación push"
+                      data-testid="input-push-title"
+                      id="push-title-input"
+                      onChange={(e) => {
+                        const counter = document.getElementById('push-title-counter');
+                        if (counter) counter.textContent = `${e.target.value.length}/50`;
+                      }}
+                      style={{ width: '100%', padding: '4px 11px', border: '1px solid #d9d9d9', borderRadius: 6, fontSize: 14, color: '#1D2939', outline: 'none', height: 32, boxSizing: 'border-box' }}
+                    />
+                    <Text id="push-title-counter" style={{ color: '#667085', fontSize: 12, display: 'block', textAlign: 'right', marginTop: 2 }}>0/50</Text>
+                  </div>
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
@@ -1276,6 +1285,8 @@ const RuleWizard: React.FC = () => {
                           const text = pushMsgRef.current.textContent || '';
                           setPushMsgEmpty(!text.trim());
                           setPushCustomMessage(eventMsgHtmlToValue(pushMsgRef.current));
+                          const counter = document.getElementById('push-msg-counter');
+                          if (counter) counter.textContent = `${text.length}/120`;
                         }}
                         onBlur={() => { setPushMsgEmpty(!pushMsgRef.current?.textContent?.trim()); }}
                         style={{ outline: 'none', fontSize: 14, color: '#1D2939', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
@@ -1283,6 +1294,7 @@ const RuleWizard: React.FC = () => {
                       />
                     </div>
                   </div>
+                  <Text id="push-msg-counter" style={{ color: '#667085', fontSize: 12, display: 'block', textAlign: 'right', marginTop: 4 }}>0/120</Text>
                 </div>
               )}
             </div>
