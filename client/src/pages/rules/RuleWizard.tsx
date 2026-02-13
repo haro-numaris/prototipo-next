@@ -432,12 +432,14 @@ const RuleWizard: React.FC = () => {
   const [previewTemplateOpen, setPreviewTemplateOpen] = useState(false);
   const [pushNotification, setPushNotification] = useState(false);
   const [platformNotification, setPlatformNotification] = useState(true);
+  const [pushTitleType, setPushTitleType] = useState<'rule' | 'custom'>('rule');
   const [pushMessageType, setPushMessageType] = useState<'event' | 'custom'>('event');
   const [pushCustomMessage, setPushCustomMessage] = useState('');
   const pushMsgRef = useRef<HTMLDivElement>(null);
   const [pushMsgEmpty, setPushMsgEmpty] = useState(true);
   const [showPushVarDropdown, setShowPushVarDropdown] = useState(false);
   const [pushVarSearchTerm, setPushVarSearchTerm] = useState('');
+  const [platformTitleType, setPlatformTitleType] = useState<'rule' | 'custom'>('rule');
   const [platformMessageType, setPlatformMessageType] = useState<'event' | 'custom'>('event');
   const [platformCustomMessage, setPlatformCustomMessage] = useState('');
   const platformMsgRef = useRef<HTMLDivElement>(null);
@@ -1195,23 +1197,43 @@ const RuleWizard: React.FC = () => {
                   <Text style={{ fontWeight: 500, color: '#1D2939' }}>Título</Text>
                 </div>
                 <div style={{ width: '50%' }}>
-                  <div style={{ position: 'relative' }}>
-                    <input
-                      type="text"
-                      maxLength={50}
-                      placeholder="Título de la notificación push"
-                      data-testid="input-push-title"
-                      id="push-title-input"
-                      onChange={(e) => {
-                        const counter = document.getElementById('push-title-counter');
-                        if (counter) counter.textContent = `${e.target.value.length}/50`;
-                      }}
-                      style={{ width: '100%', padding: '4px 40px 4px 11px', border: '1px solid #d9d9d9', borderRadius: 6, fontSize: 14, color: '#1D2939', outline: 'none', height: 32, boxSizing: 'border-box' }}
-                    />
-                    <span id="push-title-counter" style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#98A2B3', fontSize: 12, pointerEvents: 'none' }}>0/50</span>
-                  </div>
+                  <Select
+                    style={{ width: '100%' }}
+                    value={pushTitleType}
+                    onChange={setPushTitleType}
+                    data-testid="select-push-title-type"
+                    options={[
+                      { value: 'rule', label: 'Nombre de la regla' },
+                      { value: 'custom', label: 'Personalizado' },
+                    ]}
+                  />
                 </div>
               </div>
+              {pushTitleType === 'custom' && (
+                <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
+                  <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
+                    <span style={{ width: 16, flexShrink: 0 }} />
+                    <Text style={{ fontWeight: 500, color: '#667085', fontSize: 13 }}>Título personalizado</Text>
+                  </div>
+                  <div style={{ width: '50%' }}>
+                    <div style={{ position: 'relative' }}>
+                      <input
+                        type="text"
+                        maxLength={50}
+                        placeholder="Escribe el título"
+                        data-testid="input-push-title"
+                        id="push-title-input"
+                        onChange={(e) => {
+                          const counter = document.getElementById('push-title-counter');
+                          if (counter) counter.textContent = `${e.target.value.length}/50`;
+                        }}
+                        style={{ width: '100%', padding: '4px 40px 4px 11px', border: '1px solid #d9d9d9', borderRadius: 6, fontSize: 14, color: '#1D2939', outline: 'none', height: 32, boxSizing: 'border-box' }}
+                      />
+                      <span id="push-title-counter" style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#98A2B3', fontSize: 12, pointerEvents: 'none' }}>0/50</span>
+                    </div>
+                  </div>
+                </div>
+              )}
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
                 <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
                   <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
@@ -1322,23 +1344,43 @@ const RuleWizard: React.FC = () => {
                   <Text style={{ fontWeight: 500, color: '#1D2939' }}>Título</Text>
                 </div>
                 <div style={{ width: '50%' }}>
-                  <div style={{ position: 'relative' }}>
-                    <input
-                      type="text"
-                      maxLength={50}
-                      placeholder="Título de la notificación web"
-                      data-testid="input-platform-title"
-                      id="platform-title-input"
-                      onChange={(e) => {
-                        const counter = document.getElementById('platform-title-counter');
-                        if (counter) counter.textContent = `${e.target.value.length}/50`;
-                      }}
-                      style={{ width: '100%', padding: '4px 40px 4px 11px', border: '1px solid #d9d9d9', borderRadius: 6, fontSize: 14, color: '#1D2939', outline: 'none', height: 32, boxSizing: 'border-box' }}
-                    />
-                    <span id="platform-title-counter" style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#98A2B3', fontSize: 12, pointerEvents: 'none' }}>0/50</span>
-                  </div>
+                  <Select
+                    style={{ width: '100%' }}
+                    value={platformTitleType}
+                    onChange={setPlatformTitleType}
+                    data-testid="select-platform-title-type"
+                    options={[
+                      { value: 'rule', label: 'Nombre de la regla' },
+                      { value: 'custom', label: 'Personalizado' },
+                    ]}
+                  />
                 </div>
               </div>
+              {platformTitleType === 'custom' && (
+                <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
+                  <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
+                    <span style={{ width: 16, flexShrink: 0 }} />
+                    <Text style={{ fontWeight: 500, color: '#667085', fontSize: 13 }}>Título personalizado</Text>
+                  </div>
+                  <div style={{ width: '50%' }}>
+                    <div style={{ position: 'relative' }}>
+                      <input
+                        type="text"
+                        maxLength={50}
+                        placeholder="Escribe el título"
+                        data-testid="input-platform-title"
+                        id="platform-title-input"
+                        onChange={(e) => {
+                          const counter = document.getElementById('platform-title-counter');
+                          if (counter) counter.textContent = `${e.target.value.length}/50`;
+                        }}
+                        style={{ width: '100%', padding: '4px 40px 4px 11px', border: '1px solid #d9d9d9', borderRadius: 6, fontSize: 14, color: '#1D2939', outline: 'none', height: 32, boxSizing: 'border-box' }}
+                      />
+                      <span id="platform-title-counter" style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#98A2B3', fontSize: 12, pointerEvents: 'none' }}>0/50</span>
+                    </div>
+                  </div>
+                </div>
+              )}
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
                 <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
                   <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
