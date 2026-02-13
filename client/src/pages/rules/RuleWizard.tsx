@@ -1256,7 +1256,7 @@ const RuleWizard: React.FC = () => {
               <BellOutlined style={{ fontSize: 20, color: '#667085' }} />
               <div>
                 <Text strong style={{ display: 'block', color: '#1D2939' }}>Notificación Push</Text>
-                <Text style={{ color: '#667085', fontSize: 13 }}>Push notification en la app móvil</Text>
+                <Text style={{ color: '#667085', fontSize: 13 }}>Push notification en la app móvil a quién tenga visibilidad de la unidad</Text>
               </div>
             </div>
             <Switch checked={pushNotification} onChange={setPushNotification} data-testid="switch-push-notification" />
