@@ -424,6 +424,7 @@ const RuleWizard: React.FC = () => {
   const [emailNotification, setEmailNotification] = useState(false);
   const [emailRecipientType, setEmailRecipientType] = useState<'all' | 'specific'>('all');
   const [emailRecipients, setEmailRecipients] = useState<string[]>([]);
+  const [emailCC, setEmailCC] = useState<string[]>([]);
   const [emailSubject, setEmailSubject] = useState('');
   const [emailBody, setEmailBody] = useState('');
   const [emailTemplate, setEmailTemplate] = useState<string | null>(null);
@@ -1122,6 +1123,31 @@ const RuleWizard: React.FC = () => {
                   </div>
                 </div>
               )}
+              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
+                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
+                  <MailOutlined style={{ fontSize: 16, color: '#667085' }} />
+                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Enviar email CC (Con copia)</Text>
+                </div>
+                <div style={{ width: '50%' }}>
+                  <Select
+                    mode="tags"
+                    style={{ width: '100%' }}
+                    value={emailCC}
+                    onChange={setEmailCC}
+                    placeholder="Agregar correos en copia..."
+                    tokenSeparators={[',']}
+                    filterOption={(input, option) =>
+                      (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase()) ||
+                      (option?.value ?? '').toString().toLowerCase().includes(input.toLowerCase())
+                    }
+                    data-testid="select-email-cc"
+                    options={AUTOCOMPLETE_USERS.filter(u => !emailCC.includes(u.value)).map(u => ({
+                      value: u.value,
+                      label: `${u.label} (${u.value})`,
+                    }))}
+                  />
+                </div>
+              </div>
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
                 <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
                   <FileTextOutlined style={{ fontSize: 16, color: '#667085' }} />
