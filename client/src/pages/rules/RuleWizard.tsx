@@ -89,8 +89,8 @@ const MOCK_TAGS = [
   { value: 'tag_10', label: 'VIP', color: 'magenta' },
 ];
 
-const SUGGESTED_VARIABLES = ['{ignicion}', '{distancia}', '{unidad}', '{fecha_hora}', '{ubicacion_link}', '{chofer}'];
-const MORE_VARIABLES = ['{velocidad}', '{temperatura}', '{bateria}', '{sensor}', '{valor}', '{zona}', '{odometro}', '{rpm}'];
+const SUGGESTED_VARIABLES = ['{{ignicion}}', '{{distancia}}', '{{unidad}}', '{{fecha_hora}}', '{{ubicacion_link}}', '{{chofer}}'];
+const MORE_VARIABLES = ['{{velocidad}}', '{{temperatura}}', '{{bateria}}', '{{sensor}}', '{{valor}}', '{{zona}}', '{{odometro}}', '{{rpm}}'];
 
 let conditionIdCounter = 0;
 const genId = () => `c_${++conditionIdCounter}_${Date.now()}`;
