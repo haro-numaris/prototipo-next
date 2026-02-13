@@ -1251,73 +1251,79 @@ const RuleWizard: React.FC = () => {
                   />
                 </div>
               </div>
-              {pushMessageType === 'custom' && (
-                <div style={{ padding: '6px 0' }}>
+              <div style={{ padding: '6px 0' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                     <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
                     <Text style={{ fontWeight: 500, color: '#1D2939' }}>Mensaje</Text>
                   </div>
                   <div style={{ marginLeft: 24 }}>
-                    <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: '#fff', cursor: 'text' }}
-                      onClick={() => pushMsgRef.current?.focus()}>
-                      {pushMsgEmpty && (
-                        <div style={{ position: 'absolute', top: 8, left: 12, color: '#bfbfbf', fontSize: 14, pointerEvents: 'none', lineHeight: 1.6 }}>
-                          {'Escribe en el mensaje "{" para abrir el listado de variables o da clic a variables desde la barra superior.'}<br />
-                          {'Ejemplo: {unidad} ha superado {velocidad} km/h en {ubicacion_link}'}
+                    <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: pushMessageType === 'event' ? '#F9FAFB' : '#fff', cursor: pushMessageType === 'event' ? 'default' : 'text', opacity: pushMessageType === 'event' ? 0.7 : 1 }}
+                      onClick={() => { if (pushMessageType === 'custom') pushMsgRef.current?.focus(); }}>
+                      {pushMessageType === 'event' ? (
+                        <div style={{ fontSize: 14, color: '#667085', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                          {eventMessage || <span style={{ color: '#bfbfbf' }}>{'(Mensaje del evento no definido)'}</span>}
                         </div>
+                      ) : (
+                        <>
+                          {pushMsgEmpty && (
+                            <div style={{ position: 'absolute', top: 8, left: 12, color: '#bfbfbf', fontSize: 14, pointerEvents: 'none', lineHeight: 1.6 }}>
+                              {'Escribe en el mensaje "{" para abrir el listado de variables o da clic a variables desde la barra superior.'}<br />
+                              {'Ejemplo: {unidad} ha superado {velocidad} km/h en {ubicacion_link}'}
+                            </div>
+                          )}
+                          <div
+                            ref={pushMsgRef}
+                            contentEditable
+                            suppressContentEditableWarning
+                            onKeyDown={e => {
+                              if (!pushMsgRef.current) return;
+                              const text = pushMsgRef.current.textContent || '';
+                              if (text.length >= 120 && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+                                e.preventDefault();
+                              }
+                            }}
+                            onPaste={e => {
+                              if (!pushMsgRef.current) return;
+                              e.preventDefault();
+                              const paste = (e.clipboardData || (window as any).clipboardData).getData('text') || '';
+                              const current = pushMsgRef.current.textContent || '';
+                              const remaining = 120 - current.length;
+                              if (remaining <= 0) return;
+                              document.execCommand('insertText', false, paste.slice(0, remaining));
+                            }}
+                            onInput={() => {
+                              if (!pushMsgRef.current) return;
+                              let text = pushMsgRef.current.textContent || '';
+                              if (text.length > 120) {
+                                pushMsgRef.current.textContent = text.slice(0, 120);
+                                text = pushMsgRef.current.textContent || '';
+                                const sel = window.getSelection();
+                                if (sel && pushMsgRef.current.childNodes.length) {
+                                  const range = document.createRange();
+                                  range.selectNodeContents(pushMsgRef.current);
+                                  range.collapse(false);
+                                  sel.removeAllRanges();
+                                  sel.addRange(range);
+                                }
+                              }
+                              setPushMsgEmpty(!text.trim());
+                              setPushCustomMessage(eventMsgHtmlToValue(pushMsgRef.current));
+                              const counter = document.getElementById('push-msg-counter');
+                              if (counter) counter.textContent = `${text.length}/120`;
+                            }}
+                            onBlur={() => { setPushMsgEmpty(!pushMsgRef.current?.textContent?.trim()); }}
+                            style={{ outline: 'none', fontSize: 14, color: '#1D2939', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
+                            data-testid="input-push-custom-message"
+                          />
+                        </>
                       )}
-                      <div
-                        ref={pushMsgRef}
-                        contentEditable
-                        suppressContentEditableWarning
-                        onKeyDown={e => {
-                          if (!pushMsgRef.current) return;
-                          const text = pushMsgRef.current.textContent || '';
-                          if (text.length >= 120 && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
-                            e.preventDefault();
-                          }
-                        }}
-                        onPaste={e => {
-                          if (!pushMsgRef.current) return;
-                          e.preventDefault();
-                          const paste = (e.clipboardData || (window as any).clipboardData).getData('text') || '';
-                          const current = pushMsgRef.current.textContent || '';
-                          const remaining = 120 - current.length;
-                          if (remaining <= 0) return;
-                          document.execCommand('insertText', false, paste.slice(0, remaining));
-                        }}
-                        onInput={() => {
-                          if (!pushMsgRef.current) return;
-                          let text = pushMsgRef.current.textContent || '';
-                          if (text.length > 120) {
-                            pushMsgRef.current.textContent = text.slice(0, 120);
-                            text = pushMsgRef.current.textContent || '';
-                            const sel = window.getSelection();
-                            if (sel && pushMsgRef.current.childNodes.length) {
-                              const range = document.createRange();
-                              range.selectNodeContents(pushMsgRef.current);
-                              range.collapse(false);
-                              sel.removeAllRanges();
-                              sel.addRange(range);
-                            }
-                          }
-                          setPushMsgEmpty(!text.trim());
-                          setPushCustomMessage(eventMsgHtmlToValue(pushMsgRef.current));
-                          const counter = document.getElementById('push-msg-counter');
-                          if (counter) counter.textContent = `${text.length}/120`;
-                        }}
-                        onBlur={() => { setPushMsgEmpty(!pushMsgRef.current?.textContent?.trim()); }}
-                        style={{ outline: 'none', fontSize: 14, color: '#1D2939', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
-                        data-testid="input-push-custom-message"
-                      />
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>Escribe # para ver variables disponibles</Text>
-                      <span id="push-msg-counter" style={{ color: '#98A2B3', fontSize: 12 }}>0/120</span>
+                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>{pushMessageType === 'event' ? '' : 'Escribe # para ver variables disponibles'}</Text>
+                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>Recomendación 120 caracteres</Text>
                     </div>
                   </div>
                 </div>
-              )}
             </div>
           )}
         </div>
@@ -1396,73 +1402,79 @@ const RuleWizard: React.FC = () => {
                   />
                 </div>
               </div>
-              {platformMessageType === 'custom' && (
-                <div style={{ padding: '6px 0' }}>
+              <div style={{ padding: '6px 0' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                     <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
                     <Text style={{ fontWeight: 500, color: '#1D2939' }}>Mensaje</Text>
                   </div>
                   <div style={{ marginLeft: 24 }}>
-                    <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: '#fff', cursor: 'text' }}
-                      onClick={() => platformMsgRef.current?.focus()}>
-                      {platformMsgEmpty && (
-                        <div style={{ position: 'absolute', top: 8, left: 12, color: '#bfbfbf', fontSize: 14, pointerEvents: 'none', lineHeight: 1.6 }}>
-                          {'Escribe en el mensaje "{" para abrir el listado de variables o da clic a variables desde la barra superior.'}<br />
-                          {'Ejemplo: {unidad} ha superado {velocidad} km/h en {ubicacion_link}'}
+                    <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: platformMessageType === 'event' ? '#F9FAFB' : '#fff', cursor: platformMessageType === 'event' ? 'default' : 'text', opacity: platformMessageType === 'event' ? 0.7 : 1 }}
+                      onClick={() => { if (platformMessageType === 'custom') platformMsgRef.current?.focus(); }}>
+                      {platformMessageType === 'event' ? (
+                        <div style={{ fontSize: 14, color: '#667085', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                          {eventMessage || <span style={{ color: '#bfbfbf' }}>{'(Mensaje del evento no definido)'}</span>}
                         </div>
+                      ) : (
+                        <>
+                          {platformMsgEmpty && (
+                            <div style={{ position: 'absolute', top: 8, left: 12, color: '#bfbfbf', fontSize: 14, pointerEvents: 'none', lineHeight: 1.6 }}>
+                              {'Escribe en el mensaje "{" para abrir el listado de variables o da clic a variables desde la barra superior.'}<br />
+                              {'Ejemplo: {unidad} ha superado {velocidad} km/h en {ubicacion_link}'}
+                            </div>
+                          )}
+                          <div
+                            ref={platformMsgRef}
+                            contentEditable
+                            suppressContentEditableWarning
+                            onKeyDown={e => {
+                              if (!platformMsgRef.current) return;
+                              const text = platformMsgRef.current.textContent || '';
+                              if (text.length >= 120 && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+                                e.preventDefault();
+                              }
+                            }}
+                            onPaste={e => {
+                              if (!platformMsgRef.current) return;
+                              e.preventDefault();
+                              const paste = (e.clipboardData || (window as any).clipboardData).getData('text') || '';
+                              const current = platformMsgRef.current.textContent || '';
+                              const remaining = 120 - current.length;
+                              if (remaining <= 0) return;
+                              document.execCommand('insertText', false, paste.slice(0, remaining));
+                            }}
+                            onInput={() => {
+                              if (!platformMsgRef.current) return;
+                              let text = platformMsgRef.current.textContent || '';
+                              if (text.length > 120) {
+                                platformMsgRef.current.textContent = text.slice(0, 120);
+                                text = platformMsgRef.current.textContent || '';
+                                const sel = window.getSelection();
+                                if (sel && platformMsgRef.current.childNodes.length) {
+                                  const range = document.createRange();
+                                  range.selectNodeContents(platformMsgRef.current);
+                                  range.collapse(false);
+                                  sel.removeAllRanges();
+                                  sel.addRange(range);
+                                }
+                              }
+                              setPlatformMsgEmpty(!text.trim());
+                              setPlatformCustomMessage(eventMsgHtmlToValue(platformMsgRef.current));
+                              const counter = document.getElementById('platform-msg-counter');
+                              if (counter) counter.textContent = `${text.length}/120`;
+                            }}
+                            onBlur={() => { setPlatformMsgEmpty(!platformMsgRef.current?.textContent?.trim()); }}
+                            style={{ outline: 'none', fontSize: 14, color: '#1D2939', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
+                            data-testid="input-platform-custom-message"
+                          />
+                        </>
                       )}
-                      <div
-                        ref={platformMsgRef}
-                        contentEditable
-                        suppressContentEditableWarning
-                        onKeyDown={e => {
-                          if (!platformMsgRef.current) return;
-                          const text = platformMsgRef.current.textContent || '';
-                          if (text.length >= 120 && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
-                            e.preventDefault();
-                          }
-                        }}
-                        onPaste={e => {
-                          if (!platformMsgRef.current) return;
-                          e.preventDefault();
-                          const paste = (e.clipboardData || (window as any).clipboardData).getData('text') || '';
-                          const current = platformMsgRef.current.textContent || '';
-                          const remaining = 120 - current.length;
-                          if (remaining <= 0) return;
-                          document.execCommand('insertText', false, paste.slice(0, remaining));
-                        }}
-                        onInput={() => {
-                          if (!platformMsgRef.current) return;
-                          let text = platformMsgRef.current.textContent || '';
-                          if (text.length > 120) {
-                            platformMsgRef.current.textContent = text.slice(0, 120);
-                            text = platformMsgRef.current.textContent || '';
-                            const sel = window.getSelection();
-                            if (sel && platformMsgRef.current.childNodes.length) {
-                              const range = document.createRange();
-                              range.selectNodeContents(platformMsgRef.current);
-                              range.collapse(false);
-                              sel.removeAllRanges();
-                              sel.addRange(range);
-                            }
-                          }
-                          setPlatformMsgEmpty(!text.trim());
-                          setPlatformCustomMessage(eventMsgHtmlToValue(platformMsgRef.current));
-                          const counter = document.getElementById('platform-msg-counter');
-                          if (counter) counter.textContent = `${text.length}/120`;
-                        }}
-                        onBlur={() => { setPlatformMsgEmpty(!platformMsgRef.current?.textContent?.trim()); }}
-                        style={{ outline: 'none', fontSize: 14, color: '#1D2939', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
-                        data-testid="input-platform-custom-message"
-                      />
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>Escribe # para ver variables disponibles</Text>
-                      <span id="platform-msg-counter" style={{ color: '#98A2B3', fontSize: 12 }}>0/120</span>
+                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>{platformMessageType === 'event' ? '' : 'Escribe # para ver variables disponibles'}</Text>
+                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>Recomendación 120 caracteres</Text>
                     </div>
                   </div>
                 </div>
-              )}
             </div>
           )}
         </div>
