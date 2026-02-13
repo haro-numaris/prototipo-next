@@ -51,7 +51,6 @@ const UsersModuleLayout: React.FC = () => {
       label: 'Notificaciones',
       type: 'group',
       children: [
-        { key: '/usuarios/notificaciones', label: 'Preferencias', onClick: () => navigate('/usuarios/notificaciones') },
         { key: '/usuarios/plantillas-email', label: 'Plantillas de Email', onClick: () => navigate('/usuarios/plantillas-email') },
       ]
     },
