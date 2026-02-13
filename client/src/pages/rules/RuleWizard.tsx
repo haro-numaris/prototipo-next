@@ -1191,7 +1191,21 @@ const RuleWizard: React.FC = () => {
             <div style={{ padding: '8px 20px 16px 20px', display: 'flex', flexDirection: 'column', gap: 0 }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
                 <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                  <span style={{ width: 16, flexShrink: 0 }} />
+                  <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
+                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Título</Text>
+                </div>
+                <div style={{ width: '50%' }}>
+                  <input
+                    type="text"
+                    placeholder="Título de la notificación push"
+                    data-testid="input-push-title"
+                    style={{ width: '100%', padding: '4px 11px', border: '1px solid #d9d9d9', borderRadius: 6, fontSize: 14, color: '#1D2939', outline: 'none', height: 32, boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
+                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
+                  <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
                   <Text style={{ fontWeight: 500, color: '#1D2939' }}>Contenido</Text>
                 </div>
                 <div style={{ width: '50%' }}>
@@ -1290,7 +1304,21 @@ const RuleWizard: React.FC = () => {
             <div style={{ padding: '8px 20px 16px 20px', display: 'flex', flexDirection: 'column', gap: 0 }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
                 <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                  <span style={{ width: 16, flexShrink: 0 }} />
+                  <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
+                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Título</Text>
+                </div>
+                <div style={{ width: '50%' }}>
+                  <input
+                    type="text"
+                    placeholder="Título de la notificación web"
+                    data-testid="input-platform-title"
+                    style={{ width: '100%', padding: '4px 11px', border: '1px solid #d9d9d9', borderRadius: 6, fontSize: 14, color: '#1D2939', outline: 'none', height: 32, boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
+                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
+                  <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
                   <Text style={{ fontWeight: 500, color: '#1D2939' }}>Contenido</Text>
                 </div>
                 <div style={{ width: '50%' }}>
