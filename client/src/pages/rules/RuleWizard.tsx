@@ -822,6 +822,10 @@ const RuleWizard: React.FC = () => {
             <div style={{ paddingTop: 8, paddingLeft: 32 }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                 <div>
+                  <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Destinatarios</Text>
+                  <RecipientsSelector value={emailRecipients} onChange={setEmailRecipients} />
+                </div>
+                <div>
                   <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Plantilla de correo</Text>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <Select
@@ -851,10 +855,6 @@ const RuleWizard: React.FC = () => {
                     />
                     <Button disabled={!emailTemplate} onClick={() => { if (emailTemplate) { const tpl = EMAIL_TEMPLATES.find(t => t.value === emailTemplate); if (tpl) navigate(`/usuarios/plantillas-email/${emailTemplate}`); } }} data-testid="button-view-template">Ver plantilla</Button>
                   </div>
-                </div>
-                <div>
-                  <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Destinatarios</Text>
-                  <RecipientsSelector value={emailRecipients} onChange={setEmailRecipients} />
                 </div>
               </div>
             </div>
