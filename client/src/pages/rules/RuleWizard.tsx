@@ -422,6 +422,7 @@ const RuleWizard: React.FC = () => {
   const [emailBody, setEmailBody] = useState('');
   const [emailTemplate, setEmailTemplate] = useState<string | null>(null);
   const [newTemplateModalOpen, setNewTemplateModalOpen] = useState(false);
+  const [previewTemplateOpen, setPreviewTemplateOpen] = useState(false);
   const [pushNotification, setPushNotification] = useState(false);
   const [platformNotification, setPlatformNotification] = useState(true);
 
@@ -904,7 +905,7 @@ const RuleWizard: React.FC = () => {
                       </>
                     )}
                   />
-                  <Button disabled={!emailTemplate} onClick={() => { if (emailTemplate) { navigate(`/usuarios/plantillas-email/${emailTemplate}`); } }} data-testid="button-view-template">Ver plantilla</Button>
+                  <Button disabled={!emailTemplate} onClick={() => setPreviewTemplateOpen(true)} data-testid="button-view-template">Ver plantilla</Button>
                 </div>
               </div>
             </div>
@@ -992,6 +993,37 @@ const RuleWizard: React.FC = () => {
         editId={null}
         duplicateId={null}
       />
+      <Modal
+        open={previewTemplateOpen}
+        onCancel={() => setPreviewTemplateOpen(false)}
+        footer={<Button onClick={() => setPreviewTemplateOpen(false)}>Cerrar</Button>}
+        title={(() => { const tpl = EMAIL_TEMPLATES.find(t => t.value === emailTemplate); return tpl ? tpl.label : 'Vista previa'; })()}
+        width={600}
+        data-testid="modal-preview-template"
+      >
+        {(() => {
+          const tpl = EMAIL_TEMPLATES.find(t => t.value === emailTemplate);
+          if (!tpl) return null;
+          return (
+            <div>
+              <div style={{ marginBottom: 16 }}>
+                <Text style={{ color: '#667085', fontSize: 13 }}>Asunto</Text>
+                <div style={{ marginTop: 4, padding: '8px 12px', background: '#F9FAFB', borderRadius: 8, border: '1px solid #E4E7EC' }}>
+                  <Text style={{ fontSize: 14, color: '#1D2939' }}>{tpl.subject}</Text>
+                </div>
+              </div>
+              <div>
+                <Text style={{ color: '#667085', fontSize: 13 }}>Mensaje</Text>
+                <div
+                  style={{ marginTop: 4, padding: '12px 16px', background: '#F9FAFB', borderRadius: 8, border: '1px solid #E4E7EC', fontSize: 14, color: '#344054', lineHeight: 1.6 }}
+                  dangerouslySetInnerHTML={{ __html: tpl.preview }}
+                  data-testid="preview-template-body"
+                />
+              </div>
+            </div>
+          );
+        })()}
+      </Modal>
     </div>
   );
 };
