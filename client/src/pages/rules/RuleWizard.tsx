@@ -1134,7 +1134,7 @@ const RuleWizard: React.FC = () => {
               <MailOutlined style={{ fontSize: 20, color: '#667085' }} />
               <div>
                 <Text strong style={{ display: 'block', color: '#1D2939' }}>Correo electrónico</Text>
-                <Text style={{ color: '#667085', fontSize: 13 }}>Notifica usuarios de tu plataforma o externos enviándoles email.</Text>
+                <Text style={{ color: '#667085', fontSize: 13 }}>Envía notificaciones por email a usuarios de tu plataforma o a destinatarios externos.</Text>
               </div>
             </div>
             <Switch checked={emailNotification} onChange={setEmailNotification} data-testid="switch-email-notification" />
@@ -1255,8 +1255,8 @@ const RuleWizard: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <BellOutlined style={{ fontSize: 20, color: '#667085' }} />
               <div>
-                <Text strong style={{ display: 'block', color: '#1D2939' }}>Notificación Push</Text>
-                <Text style={{ color: '#667085', fontSize: 13 }}>Push notification en la app móvil a quién tenga visibilidad de la unidad</Text>
+                <Text strong style={{ display: 'block', color: '#1D2939' }}>Notificación push</Text>
+                <Text style={{ color: '#667085', fontSize: 13 }}>Envía una notificación push a la app móvil de los destinatarios seleccionados.</Text>
               </div>
             </div>
             <Switch checked={pushNotification} onChange={setPushNotification} data-testid="switch-push-notification" />
@@ -1407,7 +1407,7 @@ const RuleWizard: React.FC = () => {
               <DesktopOutlined style={{ fontSize: 20, color: '#667085' }} />
               <div>
                 <Text strong style={{ display: 'block', color: '#1D2939' }}>Notificación en la plataforma</Text>
-                <Text style={{ color: '#667085', fontSize: 13 }}>Notificación en la plataforma web</Text>
+                <Text style={{ color: '#667085', fontSize: 13 }}>Muestra una notificación dentro de la plataforma web (Centro de Notificaciones).</Text>
               </div>
             </div>
             <Switch checked={platformNotification} onChange={setPlatformNotification} data-testid="switch-platform-notification" />
