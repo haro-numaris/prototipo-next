@@ -911,21 +911,34 @@ const RuleWizard: React.FC = () => {
         <div style={{ position: 'relative' }}>
           <TextArea ref={eventMessageRef as any} rows={3} value={eventMessage} onChange={handleEventMessageChange} onBlur={() => setTimeout(() => setShowVarDropdown(false), 200)} placeholder="Escribe el mensaje del evento... Escribe # para insertar variables" style={{ borderRadius: 8 }} data-testid="input-event-message" />
           {showVarDropdown && filteredDropdownVars.length > 0 && (
-            <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 50, background: '#fff', border: '1px solid #E4E7EC', borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginTop: 4, maxHeight: 200, overflowY: 'auto', padding: 4 }} data-testid="dropdown-variables">
-              <div style={{ padding: '6px 12px', fontSize: 12, color: '#667085', fontWeight: 500, borderBottom: '1px solid #F2F4F7', marginBottom: 4 }}>Variables disponibles</div>
-              {filteredDropdownVars.map(v => (
-                <div
-                  key={v}
-                  data-testid={`dropdown-var-${v.replace(/[{}]/g, '')}`}
-                  onClick={() => insertVariableFromDropdown(v)}
-                  style={{ padding: '8px 12px', cursor: 'pointer', borderRadius: 6, display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#344054' }}
-                  onMouseEnter={e => (e.currentTarget.style.background = '#F9FAFB')}
-                  onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-                >
-                  <span style={{ color: '#722ed1', fontWeight: 600 }}>⊞</span>
-                  <span style={{ color: '#722ed1', fontWeight: 500 }}>{v}</span>
-                </div>
-              ))}
+            <div style={{
+              position: 'absolute', top: '100%', left: 0, width: 280, zIndex: 1060,
+              background: '#fff', border: '1px solid #E4E7EC', borderRadius: 8,
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginTop: 4, maxHeight: 240, overflow: 'auto',
+            }} data-testid="dropdown-variables">
+              <div style={{ padding: '6px 12px', borderBottom: '1px solid #f0f0f0' }}>
+                <Text style={{ fontSize: 12, color: '#8c8c8c' }}>Variables disponibles</Text>
+              </div>
+              {filteredDropdownVars.map((v, idx) => {
+                const varName = v.replace(/\{\{|\}\}/g, '');
+                return (
+                  <div
+                    key={v}
+                    data-testid={`dropdown-var-${varName}`}
+                    onClick={() => insertVariableFromDropdown(v)}
+                    style={{
+                      display: 'flex', flexDirection: 'column', gap: 2,
+                      padding: '7px 12px', cursor: 'pointer', fontSize: 14,
+                      transition: 'background 0.15s',
+                    }}
+                    onMouseEnter={e => (e.currentTarget.style.background = '#f0f5ff')}
+                    onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                  >
+                    <span style={{ color: '#1D2939', fontWeight: 500 }}>{varName}</span>
+                    <span style={{ color: '#8c8c8c', fontSize: 12, fontFamily: 'monospace' }}>{v}</span>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
