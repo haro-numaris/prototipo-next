@@ -1195,7 +1195,7 @@ const RuleWizard: React.FC = () => {
                   <Text style={{ fontWeight: 500, color: '#1D2939' }}>Título</Text>
                 </div>
                 <div style={{ width: '50%' }}>
-                  <div>
+                  <div style={{ position: 'relative' }}>
                     <input
                       type="text"
                       maxLength={50}
@@ -1206,9 +1206,9 @@ const RuleWizard: React.FC = () => {
                         const counter = document.getElementById('push-title-counter');
                         if (counter) counter.textContent = `${e.target.value.length}/50`;
                       }}
-                      style={{ width: '100%', padding: '4px 11px', border: '1px solid #d9d9d9', borderRadius: 6, fontSize: 14, color: '#1D2939', outline: 'none', height: 32, boxSizing: 'border-box' }}
+                      style={{ width: '100%', padding: '4px 40px 4px 11px', border: '1px solid #d9d9d9', borderRadius: 6, fontSize: 14, color: '#1D2939', outline: 'none', height: 32, boxSizing: 'border-box' }}
                     />
-                    <Text id="push-title-counter" style={{ color: '#667085', fontSize: 12, display: 'block', textAlign: 'right', marginTop: 2 }}>0/50</Text>
+                    <span id="push-title-counter" style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#98A2B3', fontSize: 12, pointerEvents: 'none' }}>0/50</span>
                   </div>
                 </div>
               </div>
@@ -1293,8 +1293,10 @@ const RuleWizard: React.FC = () => {
                         data-testid="input-push-custom-message"
                       />
                     </div>
+                    <div style={{ textAlign: 'right', marginTop: -2, marginBottom: -4 }}>
+                      <span id="push-msg-counter" style={{ color: '#98A2B3', fontSize: 12 }}>0/120</span>
+                    </div>
                   </div>
-                  <Text id="push-msg-counter" style={{ color: '#667085', fontSize: 12, display: 'block', textAlign: 'right', marginTop: 4 }}>0/120</Text>
                 </div>
               )}
             </div>
