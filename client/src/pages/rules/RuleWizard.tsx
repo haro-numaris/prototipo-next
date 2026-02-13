@@ -106,7 +106,7 @@ const SectionCard: React.FC<{ icon: React.ReactNode; title: string; description:
         <div style={{ fontSize: 13, color: '#667085' }}>{description}</div>
       </div>
     </div>
-    <div style={{ padding: 24 }}>{children}</div>
+    <div style={{ padding: '16px 24px' }}>{children}</div>
   </div>
 );
 
@@ -753,7 +753,7 @@ const RuleWizard: React.FC = () => {
       )}
 
       <SectionCard icon={<Truck size={20} color="#667085" />} title="Aplica esta regla a" description="Elige a cuáles unidades o etiquetas esta regla debe aplicar">
-        <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', padding: '4px 0' }}>
           <div style={{ width: '50%', paddingTop: 6 }}>
             <Text style={{ fontWeight: 500, color: '#1D2939' }}><span style={{ color: '#ff4d4f' }}>* </span>¿A qué unidades aplicará la regla?</Text>
             <Text style={{ display: 'block', fontSize: 13, color: '#667085', marginTop: 2 }}>Selecciona al menos una unidad o etiqueta.</Text>
