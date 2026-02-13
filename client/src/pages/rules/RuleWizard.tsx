@@ -397,7 +397,7 @@ const RuleWizard: React.FC = () => {
 
   const [selectedUnits, setSelectedUnits] = useState<string[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [unitApplyMode, setUnitApplyMode] = useState<'todas' | 'personalizado'>('personalizado');
+  const [unitApplyMode, setUnitApplyMode] = useState<'todas' | 'personalizado'>('todas');
 
   const [geoZone, setGeoZone] = useState('cualquier_lugar');
   const [geoZoneDirection, setGeoZoneDirection] = useState('dentro');
