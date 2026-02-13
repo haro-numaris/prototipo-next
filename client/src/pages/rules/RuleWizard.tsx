@@ -89,8 +89,30 @@ const MOCK_TAGS = [
   { value: 'tag_10', label: 'VIP', color: 'magenta' },
 ];
 
-const SUGGESTED_VARIABLES = ['{{ignicion}}', '{{distancia}}', '{{unidad}}', '{{fecha_hora}}', '{{ubicacion_link}}', '{{chofer}}'];
-const MORE_VARIABLES = ['{{velocidad}}', '{{temperatura}}', '{{bateria}}', '{{sensor}}', '{{valor}}', '{{zona}}', '{{odometro}}', '{{rpm}}'];
+const ALL_VARIABLE_DEFS: { name: string; friendlyName: string }[] = [
+  { name: 'ignicion', friendlyName: 'Ignición' },
+  { name: 'distancia', friendlyName: 'Distancia' },
+  { name: 'unidad', friendlyName: 'Unidad' },
+  { name: 'fecha_hora', friendlyName: 'Fecha y hora' },
+  { name: 'ubicacion_link', friendlyName: 'Enlace de ubicación' },
+  { name: 'chofer', friendlyName: 'Chofer' },
+  { name: 'velocidad', friendlyName: 'Velocidad' },
+  { name: 'temperatura', friendlyName: 'Temperatura' },
+  { name: 'bateria', friendlyName: 'Batería' },
+  { name: 'sensor', friendlyName: 'Sensor' },
+  { name: 'valor', friendlyName: 'Valor' },
+  { name: 'zona', friendlyName: 'Zona' },
+  { name: 'odometro', friendlyName: 'Odómetro' },
+  { name: 'rpm', friendlyName: 'RPM' },
+  { name: 'estado_movimiento', friendlyName: 'Estado de movimiento' },
+  { name: 'estado_conexion', friendlyName: 'Estado de conexión' },
+  { name: 'senal_gsm', friendlyName: 'Señal GSM' },
+  { name: 'num_satelites', friendlyName: 'Número de satélites' },
+  { name: 'ubicacion', friendlyName: 'Ubicación' },
+  { name: 'nivel_combustible', friendlyName: 'Nivel de combustible' },
+  { name: 'temp_motor', friendlyName: 'Temperatura motor' },
+  { name: 'temp_carga', friendlyName: 'Temperatura carga' },
+];
 
 let conditionIdCounter = 0;
 const genId = () => `c_${++conditionIdCounter}_${Date.now()}`;
@@ -488,30 +510,28 @@ const RuleWizard: React.FC = () => {
   const removeGroup = (groupId: string) => { setGroups(prev => prev.filter(g => g.id !== groupId)); };
   const clearAll = () => { setGroups([{ id: genId(), logic: 'todas', conditions: [{ id: genId(), sensor: '', operator: '', value: '' }] }]); };
 
-  const ALL_VARIABLES = [...SUGGESTED_VARIABLES, ...MORE_VARIABLES];
-
   const configuredVariables = useMemo(() => {
     const sensorVars = new Set<string>();
     if (ruleType === 'telemetria') {
       for (const g of groups) {
         for (const c of g.conditions) {
-          if (c.sensor) sensorVars.add(`{{${c.sensor}}}`);
+          if (c.sensor) sensorVars.add(c.sensor);
         }
       }
     }
     if (ruleType === 'zona') {
-      sensorVars.add('{{zona}}');
-      sensorVars.add('{{unidad}}');
+      sensorVars.add('zona');
+      sensorVars.add('unidad');
     }
-    sensorVars.add('{{unidad}}');
-    sensorVars.add('{{fecha_hora}}');
-    return ALL_VARIABLES.filter(v => sensorVars.has(v));
-  }, [groups, ruleType, ALL_VARIABLES]);
+    sensorVars.add('unidad');
+    sensorVars.add('fecha_hora');
+    return ALL_VARIABLE_DEFS.filter(v => sensorVars.has(v.name));
+  }, [groups, ruleType]);
 
   const otherVariables = useMemo(() => {
-    const configuredSet = new Set(configuredVariables);
-    return ALL_VARIABLES.filter(v => !configuredSet.has(v));
-  }, [ALL_VARIABLES, configuredVariables]);
+    const configuredSet = new Set(configuredVariables.map(v => v.name));
+    return ALL_VARIABLE_DEFS.filter(v => !configuredSet.has(v.name));
+  }, [configuredVariables]);
 
   const eventMsgVarSpan = (varKey: string) => {
     const label = varKey.replace(/\{\{|\}\}/g, '');
@@ -616,11 +636,11 @@ const RuleWizard: React.FC = () => {
 
   const filteredConfiguredVars = configuredVariables.filter(v => {
     if (!varSearchTerm) return true;
-    return v.toLowerCase().includes(varSearchTerm);
+    return v.name.toLowerCase().includes(varSearchTerm) || v.friendlyName.toLowerCase().includes(varSearchTerm);
   });
   const filteredOtherVars = otherVariables.filter(v => {
     if (!varSearchTerm) return true;
-    return v.toLowerCase().includes(varSearchTerm);
+    return v.name.toLowerCase().includes(varSearchTerm) || v.friendlyName.toLowerCase().includes(varSearchTerm);
   });
   const filteredDropdownVars = [...filteredConfiguredVars, ...filteredOtherVars];
 
@@ -1055,26 +1075,23 @@ const RuleWizard: React.FC = () => {
                   <div style={{ padding: '6px 12px', borderBottom: '1px solid #f0f0f0' }}>
                     <Text style={{ fontSize: 12, color: '#8c8c8c' }}>Variables configuradas</Text>
                   </div>
-                  {filteredConfiguredVars.map((v) => {
-                    const varName = v.replace(/\{\{|\}\}/g, '');
-                    return (
-                      <div
-                        key={v}
-                        data-testid={`dropdown-var-${varName}`}
-                        onClick={() => insertVariableFromDropdown(v)}
-                        style={{
-                          display: 'flex', flexDirection: 'column', gap: 2,
-                          padding: '7px 12px', cursor: 'pointer', fontSize: 14,
-                          transition: 'background 0.15s',
-                        }}
-                        onMouseEnter={e => (e.currentTarget.style.background = '#f0f5ff')}
-                        onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-                      >
-                        <span style={{ color: '#1D2939', fontWeight: 500 }}>{varName}</span>
-                        <span style={{ color: '#8c8c8c', fontSize: 12, fontFamily: 'monospace' }}>{v}</span>
-                      </div>
-                    );
-                  })}
+                  {filteredConfiguredVars.map((v) => (
+                    <div
+                      key={v.name}
+                      data-testid={`dropdown-var-${v.name}`}
+                      onClick={() => insertVariableFromDropdown(`{{${v.name}}}`)}
+                      style={{
+                        display: 'flex', flexDirection: 'column', gap: 2,
+                        padding: '7px 12px', cursor: 'pointer', fontSize: 14,
+                        transition: 'background 0.15s',
+                      }}
+                      onMouseEnter={e => (e.currentTarget.style.background = '#f0f5ff')}
+                      onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                    >
+                      <span style={{ color: '#1D2939', fontWeight: 500 }}>{v.friendlyName}</span>
+                      <span style={{ color: '#8c8c8c', fontSize: 12, fontFamily: 'monospace' }}>{`{{${v.name}}}`}</span>
+                    </div>
+                  ))}
                 </>
               )}
               {filteredOtherVars.length > 0 && (
@@ -1082,26 +1099,23 @@ const RuleWizard: React.FC = () => {
                   <div style={{ padding: '6px 12px', borderBottom: '1px solid #f0f0f0', borderTop: filteredConfiguredVars.length > 0 ? '1px solid #f0f0f0' : 'none' }}>
                     <Text style={{ fontSize: 12, color: '#8c8c8c' }}>Otras variables</Text>
                   </div>
-                  {filteredOtherVars.map((v) => {
-                    const varName = v.replace(/\{\{|\}\}/g, '');
-                    return (
-                      <div
-                        key={v}
-                        data-testid={`dropdown-var-${varName}`}
-                        onClick={() => insertVariableFromDropdown(v)}
-                        style={{
-                          display: 'flex', flexDirection: 'column', gap: 2,
-                          padding: '7px 12px', cursor: 'pointer', fontSize: 14,
-                          transition: 'background 0.15s',
-                        }}
-                        onMouseEnter={e => (e.currentTarget.style.background = '#f0f5ff')}
-                        onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-                      >
-                        <span style={{ color: '#1D2939', fontWeight: 500 }}>{varName}</span>
-                        <span style={{ color: '#8c8c8c', fontSize: 12, fontFamily: 'monospace' }}>{v}</span>
-                      </div>
-                    );
-                  })}
+                  {filteredOtherVars.map((v) => (
+                    <div
+                      key={v.name}
+                      data-testid={`dropdown-var-${v.name}`}
+                      onClick={() => insertVariableFromDropdown(`{{${v.name}}}`)}
+                      style={{
+                        display: 'flex', flexDirection: 'column', gap: 2,
+                        padding: '7px 12px', cursor: 'pointer', fontSize: 14,
+                        transition: 'background 0.15s',
+                      }}
+                      onMouseEnter={e => (e.currentTarget.style.background = '#f0f5ff')}
+                      onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                    >
+                      <span style={{ color: '#1D2939', fontWeight: 500 }}>{v.friendlyName}</span>
+                      <span style={{ color: '#8c8c8c', fontSize: 12, fontFamily: 'monospace' }}>{`{{${v.name}}}`}</span>
+                    </div>
+                  ))}
                 </>
               )}
             </div>
