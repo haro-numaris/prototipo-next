@@ -139,7 +139,10 @@ span, div, p {
 
 /* Steps active item: white text on blue circle */
 .ant-steps-item-active .ant-steps-item-icon .ant-steps-icon,
-.ant-steps-item-finish .ant-steps-item-icon .ant-steps-icon {
+.ant-steps-item-finish .ant-steps-item-icon .ant-steps-icon,
+.ant-steps-item-process .ant-steps-item-icon .ant-steps-icon,
+.ant-steps-item-active .ant-steps-item-icon span,
+.ant-steps-item-process .ant-steps-item-icon span {
   color: #ffffff !important;
 }
 
