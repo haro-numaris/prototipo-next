@@ -839,45 +839,43 @@ const RuleWizard: React.FC = () => {
             <Switch checked={emailNotification} onChange={setEmailNotification} data-testid="switch-email-notification" />
           </div>
           {emailNotification && (
-            <div style={{ paddingTop: 8, paddingLeft: 32, display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: emailRecipientType === 'specific' ? '1fr 1fr' : '1fr 1fr', gap: 16 }}>
+            <div style={{ paddingTop: 8, paddingLeft: 32, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+              <div>
+                <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Destinatarios</Text>
+                <Select
+                  style={{ width: '100%' }}
+                  value={emailRecipientType}
+                  onChange={v => { setEmailRecipientType(v); if (v === 'all') setEmailRecipients([]); }}
+                  data-testid="select-recipient-type"
+                  options={[
+                    { value: 'all', label: 'Todos los usuarios con visibilidad de la unidad' },
+                    { value: 'specific', label: 'Usuarios específicos' },
+                  ]}
+                />
+              </div>
+              {emailRecipientType === 'specific' && (
                 <div>
-                  <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Destinatarios</Text>
+                  <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Seleccionar usuarios</Text>
                   <Select
+                    mode="tags"
                     style={{ width: '100%' }}
-                    value={emailRecipientType}
-                    onChange={v => { setEmailRecipientType(v); if (v === 'all') setEmailRecipients([]); }}
-                    data-testid="select-recipient-type"
-                    options={[
-                      { value: 'all', label: 'Todos los usuarios con visibilidad de la unidad' },
-                      { value: 'specific', label: 'Usuarios específicos' },
-                    ]}
+                    value={emailRecipients}
+                    onChange={setEmailRecipients}
+                    placeholder="Buscar usuario o escribir correo..."
+                    tokenSeparators={[',']}
+                    filterOption={(input, option) =>
+                      (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase()) ||
+                      (option?.value ?? '').toString().toLowerCase().includes(input.toLowerCase())
+                    }
+                    data-testid="select-specific-users"
+                    options={AUTOCOMPLETE_USERS.filter(u => !emailRecipients.includes(u.value)).map(u => ({
+                      value: u.value,
+                      label: `${u.label} (${u.value})`,
+                    }))}
                   />
                 </div>
-                {emailRecipientType === 'specific' && (
-                  <div>
-                    <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Seleccionar usuarios</Text>
-                    <Select
-                      mode="tags"
-                      style={{ width: '100%' }}
-                      value={emailRecipients}
-                      onChange={setEmailRecipients}
-                      placeholder="Buscar usuario o escribir correo..."
-                      tokenSeparators={[',']}
-                      filterOption={(input, option) =>
-                        (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase()) ||
-                        (option?.value ?? '').toString().toLowerCase().includes(input.toLowerCase())
-                      }
-                      data-testid="select-specific-users"
-                      options={AUTOCOMPLETE_USERS.filter(u => !emailRecipients.includes(u.value)).map(u => ({
-                        value: u.value,
-                        label: `${u.label} (${u.value})`,
-                      }))}
-                    />
-                  </div>
-                )}
-              </div>
-              <div style={{ width: '50%' }}>
+              )}
+              <div>
                 <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Plantilla de correo</Text>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <Select
