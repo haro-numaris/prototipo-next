@@ -820,60 +820,42 @@ const RuleWizard: React.FC = () => {
           </div>
           {emailNotification && (
             <div style={{ paddingTop: 8, paddingLeft: 32 }}>
-              <div style={{ marginBottom: 12 }}>
-                <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Plantilla de correo</Text>
-                <Select
-                  style={{ width: '100%' }}
-                  value={emailTemplate || undefined}
-                  onChange={v => {
-                    setEmailTemplate(v);
-                    const tpl = EMAIL_TEMPLATES.find(t => t.value === v);
-                    if (tpl) setEmailSubject(tpl.subject);
-                  }}
-                  placeholder="Seleccionar plantilla"
-                  allowClear
-                  onClear={() => setEmailTemplate(null)}
-                  data-testid="select-email-template"
-                  options={EMAIL_TEMPLATES.map(t => ({ value: t.value, label: t.label }))}
-                  dropdownRender={menu => (
-                    <>
-                      {menu}
-                      <Divider style={{ margin: '4px 0' }} />
-                      <div style={{ padding: '4px 8px' }}>
-                        <Button type="link" icon={<PlusOutlined />} onClick={() => setNewTemplateModalOpen(true)} style={{ width: '100%', textAlign: 'center', color: '#1867FF' }} data-testid="button-new-template-from-rule">
-                          Nueva plantilla
-                        </Button>
-                      </div>
-                    </>
-                  )}
-                />
-              </div>
-              {emailTemplate && (() => {
-                const tpl = EMAIL_TEMPLATES.find(t => t.value === emailTemplate);
-                if (!tpl) return null;
-                return (
-                  <div style={{ marginBottom: 12, border: '1px solid #E4E7EC', borderRadius: 10, overflow: 'hidden' }}>
-                    <div style={{ background: '#F9FAFB', padding: '10px 16px', borderBottom: '1px solid #E4E7EC', display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <MailOutlined style={{ color: '#667085', fontSize: 14 }} />
-                      <Text style={{ fontSize: 13, color: '#667085' }}>Vista previa — {tpl.label}</Text>
-                    </div>
-                    <div style={{ padding: 16 }}>
-                      <div style={{ marginBottom: 8 }}>
-                        <Text style={{ color: '#8c8c8c', fontSize: 12 }}>Asunto: </Text>
-                        <Text style={{ fontSize: 13, fontWeight: 500 }}>{tpl.subject}</Text>
-                      </div>
-                      <div
-                        style={{ fontSize: 13, color: '#344054', lineHeight: 1.6 }}
-                        dangerouslySetInnerHTML={{ __html: tpl.preview }}
-                        data-testid="preview-email-template"
-                      />
-                    </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                <div>
+                  <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Plantilla de correo</Text>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <Select
+                      style={{ flex: 1 }}
+                      value={emailTemplate || undefined}
+                      onChange={v => {
+                        setEmailTemplate(v);
+                        const tpl = EMAIL_TEMPLATES.find(t => t.value === v);
+                        if (tpl) setEmailSubject(tpl.subject);
+                      }}
+                      placeholder="Seleccionar plantilla"
+                      allowClear
+                      onClear={() => setEmailTemplate(null)}
+                      data-testid="select-email-template"
+                      options={EMAIL_TEMPLATES.map(t => ({ value: t.value, label: t.label }))}
+                      dropdownRender={menu => (
+                        <>
+                          {menu}
+                          <Divider style={{ margin: '4px 0' }} />
+                          <div style={{ padding: '4px 8px' }}>
+                            <Button type="link" icon={<PlusOutlined />} onClick={() => setNewTemplateModalOpen(true)} style={{ width: '100%', textAlign: 'center', color: '#1867FF' }} data-testid="button-new-template-from-rule">
+                              Nueva plantilla
+                            </Button>
+                          </div>
+                        </>
+                      )}
+                    />
+                    <Button disabled={!emailTemplate} onClick={() => { if (emailTemplate) { const tpl = EMAIL_TEMPLATES.find(t => t.value === emailTemplate); if (tpl) navigate(`/usuarios/plantillas-email/${emailTemplate}`); } }} data-testid="button-view-template">Ver plantilla</Button>
                   </div>
-                );
-              })()}
-              <div style={{ marginBottom: 12 }}>
-                <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Destinatarios</Text>
-                <RecipientsSelector value={emailRecipients} onChange={setEmailRecipients} />
+                </div>
+                <div>
+                  <Text style={{ display: 'block', marginBottom: 6, fontWeight: 500, color: '#1D2939' }}>Destinatarios</Text>
+                  <RecipientsSelector value={emailRecipients} onChange={setEmailRecipients} />
+                </div>
               </div>
             </div>
           )}
