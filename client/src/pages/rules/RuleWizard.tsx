@@ -993,29 +993,6 @@ const RuleWizard: React.FC = () => {
   const renderStep3 = () => (
     <div>
       <SectionCard icon={<MessageSquare size={20} color="#667085" />} title="Mensaje del evento" description="Redacta el mensaje que se enviará cuando ocurra este evento">
-        <div style={{ background: '#F8F4FF', border: '1px solid #E8DFFF', borderRadius: 12, padding: 16, marginBottom: 16 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <ThunderboltOutlined style={{ color: '#722ed1' }} />
-              <Text strong style={{ color: '#722ed1' }}>Variables sugeridas</Text>
-            </div>
-            <Button type="link" size="small" style={{ color: '#722ed1' }} onClick={() => setShowMoreVariables(!showMoreVariables)} data-testid="button-more-variables">
-              Más variables {showMoreVariables ? '▲' : '▼'}
-            </Button>
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {SUGGESTED_VARIABLES.map(v => (
-              <Tag key={v} style={{ cursor: 'pointer', borderColor: '#d9d9d9', background: '#fff', borderRadius: 4 }} onClick={() => insertVariable(v)} data-testid={`tag-variable-${v.replace(/[{}]/g, '')}`}>
-                <span style={{ color: '#722ed1', marginRight: 4 }}>⊞</span> {v}
-              </Tag>
-            ))}
-            {showMoreVariables && MORE_VARIABLES.map(v => (
-              <Tag key={v} style={{ cursor: 'pointer', borderColor: '#d9d9d9', background: '#fff', borderRadius: 4 }} onClick={() => insertVariable(v)} data-testid={`tag-variable-${v.replace(/[{}]/g, '')}`}>
-                <span style={{ color: '#722ed1', marginRight: 4 }}>⊞</span> {v}
-              </Tag>
-            ))}
-          </div>
-        </div>
         <Text style={{ display: 'block', marginBottom: 8, fontWeight: 500, color: '#1D2939' }}><span style={{ color: '#ff4d4f' }}>*</span> Mensaje del evento</Text>
         <div style={{ position: 'relative' }}>
           <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: '#fff', transition: 'border-color 0.2s', cursor: 'text' }}
