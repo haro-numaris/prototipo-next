@@ -1074,15 +1074,15 @@ const RuleWizard: React.FC = () => {
           </div>
           {emailNotification && (
             <div style={{ padding: '8px 20px 16px 52px', display: 'flex', flexDirection: 'column', gap: 0 }}>
-              <div style={{ paddingBottom: 16, borderBottom: '1px solid #E4E7EC', marginBottom: 12 }}>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, marginBottom: 4 }}>
-                  <Text style={{ color: '#F04438', fontSize: 14 }}>*</Text>
-                  <Text style={{ fontWeight: 600, color: '#1D2939', fontSize: 14 }}>¿Quién recibirá la notificación?</Text>
+              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
+                <div style={{ width: '50%', paddingTop: 4 }}>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, marginBottom: 2 }}>
+                    <Text style={{ color: '#F04438', fontSize: 14 }}>*</Text>
+                    <Text style={{ fontWeight: 600, color: '#1D2939', fontSize: 14 }}>¿Quién recibirá la notificación?</Text>
+                  </div>
+                  <Text style={{ color: '#667085', fontSize: 13, paddingLeft: 12 }}>Notifica usuarios de tu plataforma o externos enviándoles email.</Text>
                 </div>
-                <Text style={{ color: '#667085', fontSize: 13, paddingLeft: 12 }}>Notifica usuarios de tu plataforma o externos enviándoles email.</Text>
-              </div>
-              <div style={{ display: 'flex', gap: 12, padding: '12px 0' }}>
-                <div style={{ flex: 1 }}>
+                <div style={{ width: '50%' }}>
                   <Select
                     style={{ width: '100%' }}
                     value={emailRecipientType}
@@ -1094,8 +1094,11 @@ const RuleWizard: React.FC = () => {
                     ]}
                   />
                 </div>
-                {emailRecipientType === 'specific' && (
-                  <div style={{ flex: 1 }}>
+              </div>
+              {emailRecipientType === 'specific' && (
+                <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
+                  <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}>Seleccionar usuarios</Text>
+                  <div style={{ width: '50%' }}>
                     <Select
                       mode="tags"
                       style={{ width: '100%' }}
@@ -1114,8 +1117,8 @@ const RuleWizard: React.FC = () => {
                       }))}
                     />
                   </div>
-                )}
-              </div>
+                </div>
+              )}
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '12px 0' }}>
                 <Text style={{ width: '50%', fontWeight: 500, color: '#1D2939', paddingTop: 6 }}>Plantilla de correo</Text>
                 <div style={{ width: '50%', display: 'flex', gap: 8 }}>
