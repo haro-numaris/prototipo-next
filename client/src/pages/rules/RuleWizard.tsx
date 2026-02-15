@@ -445,9 +445,8 @@ const RuleWizard: React.FC = () => {
   const lastEventMsgRef = useRef(eventMessage);
   const [eventMsgEmpty, setEventMsgEmpty] = useState(true);
   const [emailNotification, setEmailNotification] = useState(false);
-  const [emailRecipientType, setEmailRecipientType] = useState<'all' | 'specific'>('all');
+  const [notifyAllVisible, setNotifyAllVisible] = useState(true);
   const [emailRecipients, setEmailRecipients] = useState<string[]>([]);
-  const [emailCC, setEmailCC] = useState<string[]>([]);
   const [emailSubject, setEmailSubject] = useState('');
   const [emailBody, setEmailBody] = useState('');
   const [emailTemplate, setEmailTemplate] = useState<string | null>('default');
@@ -1141,71 +1140,31 @@ const RuleWizard: React.FC = () => {
           </div>
           {emailNotification && (
             <div style={{ padding: '8px 20px 16px 20px', display: 'flex', flexDirection: 'column', gap: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
-                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                  <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
-                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Agregar destinatarios</Text>
-                </div>
-                <div style={{ width: '50%' }}>
-                  <Select
-                    style={{ width: '100%' }}
-                    value={emailRecipientType}
-                    onChange={v => { setEmailRecipientType(v); if (v === 'all') setEmailRecipients([]); }}
-                    data-testid="select-recipient-type"
-                    options={[
-                      { value: 'all', label: 'Todos los usuarios con visibilidad de la unidad' },
-                      { value: 'specific', label: 'Usuarios específicos' },
-                    ]}
-                  />
-                </div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid #F2F4F7' }}>
+                <Text style={{ fontWeight: 500, color: '#1D2939' }}>Notificar a todos los usuarios con visibilidad de la unidad</Text>
+                <Switch checked={notifyAllVisible} onChange={v => { setNotifyAllVisible(v); if (v) setEmailRecipients([]); }} data-testid="switch-notify-all-visible" />
               </div>
-              {emailRecipientType === 'specific' && (
-                <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
-                  <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                    <Text style={{ fontWeight: 500, color: '#1D2939' }}>Seleccionar usuarios</Text>
-                  </div>
-                  <div style={{ width: '50%' }}>
-                    <Select
-                      mode="tags"
-                      style={{ width: '100%' }}
-                      suffixIcon={null}
-                      value={emailRecipients}
-                      onChange={setEmailRecipients}
-                      placeholder="Selecciona usuarios o escribe un correo y presiona enter..."
-                      tokenSeparators={[',']}
-                      filterOption={(input, option) =>
-                        (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase()) ||
-                        (option?.value ?? '').toString().toLowerCase().includes(input.toLowerCase())
-                      }
-                      data-testid="select-specific-users"
-                      options={AUTOCOMPLETE_USERS.filter(u => !emailRecipients.includes(u.value)).map(u => ({
-                        value: u.value,
-                        label: `${u.label} (${u.value})`,
-                      }))}
-                    />
-                  </div>
-                </div>
-              )}
-              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '10px 0' }}>
                 <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                  <span style={{ width: 16, flexShrink: 0 }} />
-                  <Text style={{ fontWeight: 500, color: '#667085' }}>Enviar email CC (opcional)</Text>
+                  {!notifyAllVisible && <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>}
+                  {notifyAllVisible && <span style={{ width: 16, flexShrink: 0 }} />}
+                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Agregar destinatarios específicos</Text>
                 </div>
                 <div style={{ width: '50%' }}>
                   <Select
                     mode="tags"
                     style={{ width: '100%' }}
                     suffixIcon={null}
-                    value={emailCC}
-                    onChange={setEmailCC}
+                    value={emailRecipients}
+                    onChange={setEmailRecipients}
                     placeholder="Selecciona usuarios o escribe un correo y presiona enter..."
                     tokenSeparators={[',']}
                     filterOption={(input, option) =>
                       (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase()) ||
                       (option?.value ?? '').toString().toLowerCase().includes(input.toLowerCase())
                     }
-                    data-testid="select-email-cc"
-                    options={AUTOCOMPLETE_USERS.filter(u => !emailCC.includes(u.value)).map(u => ({
+                    data-testid="select-specific-recipients"
+                    options={AUTOCOMPLETE_USERS.filter(u => !emailRecipients.includes(u.value)).map(u => ({
                       value: u.value,
                       label: `${u.label} (${u.value})`,
                     }))}
