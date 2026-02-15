@@ -107,7 +107,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
     { key: 'units', label: 'Unidades', onClick: () => navigate('/contenido/unidades') },
     { key: 'devices', label: 'Dispositivos', onClick: () => navigate('/contenido/dispositivos') },
     { key: 'zones', label: 'Zonas', onClick: () => navigate('/contenido/zonas') },
-    { key: 'events', label: 'Eventos' },
+    { key: 'events', label: 'Eventos', onClick: () => navigate('/eventos') },
     { key: 'routes', label: 'Rutas' },
     { key: 'rules', label: 'Reglas', onClick: () => navigate('/reglas') },
   ];
@@ -128,6 +128,8 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
   let selectedTopKey = '';
   if (currentPath.includes('/usuarios') || currentPath.includes('/config')) {
     selectedTopKey = '';
+  } else if (currentPath.startsWith('/eventos')) {
+    selectedTopKey = 'events';
   } else if (currentPath.startsWith('/reglas')) {
     selectedTopKey = 'rules';
   } else if (currentPath.includes('/contenido/zonas') || currentPath.includes('/contenido/zonas-etiquetas')) {

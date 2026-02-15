@@ -50,6 +50,9 @@ import RuleDetail from '@/pages/rules/RuleDetail';
 import RuleWizard from '@/pages/rules/RuleWizard';
 import RulesModuleLayout from '@/components/layout/RulesModuleLayout';
 import NotificationsModuleLayout from '@/components/layout/NotificationsModuleLayout';
+import EventsModuleLayout from '@/components/layout/EventsModuleLayout';
+import EventsList from '@/pages/events/EventsList';
+import EventDetail from '@/pages/events/EventDetail';
 import NotFound from "@/pages/not-found";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "./lib/authContext";
@@ -181,6 +184,12 @@ function App() {
                <Route path="zonas/:id/editar" element={<ZoneForm />} />
                <Route path="zonas-etiquetas" element={<ZoneTagsList />} />
                <Route path="importar" element={<MigrationAssistant />} />
+            </Route>
+
+            {/* Events Module Layout */}
+            <Route path="/eventos" element={<EventsModuleLayout />}>
+               <Route index element={<EventsList />} />
+               <Route path=":id" element={<EventDetail />} />
             </Route>
 
             {/* Rules Module Layout */}

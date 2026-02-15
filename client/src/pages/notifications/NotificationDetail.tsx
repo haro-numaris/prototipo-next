@@ -99,7 +99,7 @@ const recordTypeConfig: Record<string, { icon: React.ReactNode; color: string; b
   dispositivo: { icon: <ToolOutlined />, color: '#722ed1', bg: '#f3e8ff', label: 'Dispositivo', route: '/contenido/dispositivos' },
   zona: { icon: <GlobalOutlined />, color: '#13c2c2', bg: '#e6fffb', label: 'Zona', route: '/contenido/zonas' },
   reporte: { icon: <FileTextOutlined />, color: '#52c41a', bg: '#f6ffed', label: 'Reporte', route: '/reportes' },
-  evento: { icon: <CalendarOutlined />, color: '#faad14', bg: '#fffbe6', label: 'Evento' },
+  evento: { icon: <CalendarOutlined />, color: '#faad14', bg: '#fffbe6', label: 'Evento', route: '/eventos' },
   sistema: { icon: <DesktopOutlined />, color: '#595959', bg: '#f5f5f5', label: 'Sistema' },
   regla: { icon: <ThunderboltOutlined />, color: '#eb2f96', bg: '#fff0f6', label: 'Regla', route: '/reglas' },
 };
