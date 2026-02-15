@@ -447,6 +447,10 @@ const RuleWizard: React.FC = () => {
   const [emailNotification, setEmailNotification] = useState(false);
   const [notifyAllVisible, setNotifyAllVisible] = useState(true);
   const [emailRecipients, setEmailRecipients] = useState<string[]>([]);
+  const [externalRecipients, setExternalRecipients] = useState<{ name: string; email: string }[]>([]);
+  const [externalModalOpen, setExternalModalOpen] = useState(false);
+  const [externalName, setExternalName] = useState('');
+  const [externalEmail, setExternalEmail] = useState('');
   const [emailSubject, setEmailSubject] = useState('');
   const [emailBody, setEmailBody] = useState('');
   const [emailTemplate, setEmailTemplate] = useState<string | null>('default');
@@ -1167,10 +1171,55 @@ const RuleWizard: React.FC = () => {
                       (option?.value ?? '').toString().toLowerCase().includes(input.toLowerCase())
                     }
                     data-testid="select-specific-recipients"
-                    options={AUTOCOMPLETE_USERS.filter(u => !emailRecipients.includes(u.value)).map(u => ({
-                      value: u.value,
-                      label: `${u.label} (${u.value})`,
-                    }))}
+                    options={[
+                      ...AUTOCOMPLETE_USERS.filter(u => !emailRecipients.includes(u.value)).map(u => ({
+                        value: u.value,
+                        label: `${u.label} (${u.value})`,
+                      })),
+                      ...externalRecipients.filter(e => !emailRecipients.includes(e.email)).map(e => ({
+                        value: e.email,
+                        label: `${e.name} (${e.email})`,
+                      })),
+                    ]}
+                    dropdownRender={menu => (
+                      <div>
+                        <div style={{ padding: '8px 12px 4px', fontSize: 12, fontWeight: 600, color: '#667085', textTransform: 'uppercase' }}>Usuarios de plataforma</div>
+                        {menu}
+                        <Divider style={{ margin: '4px 0' }} />
+                        <div style={{ padding: '4px 12px 4px', fontSize: 12, fontWeight: 600, color: '#667085', textTransform: 'uppercase' }}>Destinatarios externos</div>
+                        {externalRecipients.length > 0 && (
+                          <div style={{ padding: '0 4px' }}>
+                            {externalRecipients.map(e => (
+                              <div
+                                key={e.email}
+                                style={{ padding: '5px 12px', cursor: 'pointer', borderRadius: 4, fontSize: 14, color: '#1D2939' }}
+                                onMouseEnter={ev => (ev.currentTarget.style.background = '#f5f5f5')}
+                                onMouseLeave={ev => (ev.currentTarget.style.background = 'transparent')}
+                                onClick={() => { if (!emailRecipients.includes(e.email)) setEmailRecipients([...emailRecipients, e.email]); }}
+                                data-testid={`option-external-${e.email}`}
+                              >
+                                {e.name} ({e.email})
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        {externalRecipients.length === 0 && (
+                          <div style={{ padding: '4px 12px', fontSize: 13, color: '#98A2B3' }}>No hay destinatarios externos</div>
+                        )}
+                        <Divider style={{ margin: '4px 0' }} />
+                        <div style={{ padding: '4px 8px 8px' }}>
+                          <Button
+                            type="link"
+                            icon={<PlusOutlined />}
+                            onClick={() => setExternalModalOpen(true)}
+                            style={{ width: '100%', textAlign: 'left', color: '#1867FF', fontWeight: 500 }}
+                            data-testid="button-add-external-recipient"
+                          >
+                            Agregar destinatario externo
+                          </Button>
+                        </div>
+                      </div>
+                    )}
                   />
                 </div>
               </div>
@@ -1563,6 +1612,46 @@ const RuleWizard: React.FC = () => {
         </>
       )}
 
+      <Modal
+        open={externalModalOpen}
+        onCancel={() => { setExternalModalOpen(false); setExternalName(''); setExternalEmail(''); }}
+        title="Agregar destinatario externo"
+        data-testid="modal-external-recipient"
+        okText="Agregar"
+        cancelText="Cancelar"
+        onOk={() => {
+          if (!externalEmail || !externalName) { message.warning('Completa todos los campos'); return; }
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailRegex.test(externalEmail)) { message.warning('Correo electrónico inválido'); return; }
+          if (externalRecipients.some(e => e.email === externalEmail)) { message.warning('Este correo ya fue agregado'); return; }
+          setExternalRecipients([...externalRecipients, { name: externalName, email: externalEmail }]);
+          setExternalName('');
+          setExternalEmail('');
+          setExternalModalOpen(false);
+          message.success('Destinatario externo agregado');
+        }}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 16 }}>
+          <div>
+            <Text style={{ fontWeight: 500, color: '#1D2939', display: 'block', marginBottom: 6 }}>Nombre</Text>
+            <Input
+              placeholder="Nombre del destinatario"
+              value={externalName}
+              onChange={e => setExternalName(e.target.value)}
+              data-testid="input-external-name"
+            />
+          </div>
+          <div>
+            <Text style={{ fontWeight: 500, color: '#1D2939', display: 'block', marginBottom: 6 }}>Correo electrónico</Text>
+            <Input
+              placeholder="correo@ejemplo.com"
+              value={externalEmail}
+              onChange={e => setExternalEmail(e.target.value)}
+              data-testid="input-external-email"
+            />
+          </div>
+        </div>
+      </Modal>
       <SaveRuleModal open={showSaveModal} onCancel={() => setShowSaveModal(false)} onSave={(name, desc) => { setShowSaveModal(false); handleSave(name, desc); }} />
       <TemplateEditorModal
         open={newTemplateModalOpen}
