@@ -17,6 +17,9 @@ export interface DefaultTableColumn<T> {
   linkColor?: string;
   align?: 'left' | 'center' | 'right';
   render?: (value: any, record: T, index: number) => ReactNode;
+  filters?: { text: string; value: string }[];
+  onFilter?: (value: any, record: T) => boolean;
+  filterMultiple?: boolean;
 }
 
 export interface DefaultTableProps<T> {
@@ -103,6 +106,9 @@ export function DefaultTable<T extends Record<string, any>>({
             return 0;
           }
         : undefined,
+      filters: col.filters,
+      onFilter: col.onFilter as any,
+      filterMultiple: col.filterMultiple ?? true,
       render: col.render || ((value: any) => defaultTextRender(String(value ?? '-'), col.isLink, col.linkColor)),
     }));
 
