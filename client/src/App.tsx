@@ -38,6 +38,10 @@ import SupportSessionsList from '@/pages/config/SupportSessionsList';
 import SupportSessionNew from '@/pages/config/SupportSessionNew';
 import SupportSessionDetail from '@/pages/config/SupportSessionDetail';
 import ReportsList from '@/pages/reports/ReportsList';
+import ReportDetail from '@/pages/reports/ReportDetail';
+import ReportTemplatesList from '@/pages/reports/ReportTemplatesList';
+import ReportTemplateDetail from '@/pages/reports/ReportTemplateDetail';
+import ReportsModuleLayout from '@/components/layout/ReportsModuleLayout';
 import OrganizationSettings from '@/pages/config/OrganizationSettings';
 import NotificationTemplatesPage from '@/pages/config/NotificationTemplatesPage';
 import TemplateDetail from '@/pages/config/TemplateDetail';
@@ -117,9 +121,12 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/" element={<Navigate to="/contenido/unidades" replace />} />
             
-            {/* Main Layout for Top Nav modules like Reports */}
-            <Route element={<MainLayout />}>
-              <Route path="/reportes" element={<ReportsList />} />
+            {/* Reports Module Layout */}
+            <Route path="/reportes" element={<ReportsModuleLayout />}>
+              <Route index element={<ReportsList />} />
+              <Route path=":id" element={<ReportDetail />} />
+              <Route path="plantillas" element={<ReportTemplatesList />} />
+              <Route path="plantillas/:id" element={<ReportTemplateDetail />} />
             </Route>
             
             {/* Header Only Layout for Full Screen Forms */}

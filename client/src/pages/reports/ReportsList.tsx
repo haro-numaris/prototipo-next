@@ -1,208 +1,170 @@
 import React, { useState } from 'react';
-import { 
-  Table, Input, Button, Badge, Space, Avatar, Select, DatePicker, Dropdown, MenuProps 
-} from 'antd';
-import { 
-  Search, Plus, Filter, Download, MoreHorizontal, FileText, Calendar 
-} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { Select, Button, Tag } from 'antd';
+import { PlusOutlined } from '@ant-design/icons';
+import { DefaultTable, DefaultTableColumn } from '../../components/common/DefaultTable';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 
-// --- MOCK DATA ---
-const REPORTS_DATA = [
-  {
-    id: '1',
-    name: 'Actividad Diaria - Flota Norte',
-    type: 'PDF',
-    date: '2023-10-24',
-    author: { name: 'Ana García', avatar: null },
-    status: 'completed',
-  },
-  {
-    id: '2',
-    name: 'Consumo de Combustible - Octubre',
-    type: 'Excel',
-    date: '2023-10-23',
-    author: { name: 'Carlos Ruiz', avatar: null },
-    status: 'completed',
-  },
-  {
-    id: '3',
-    name: 'Reporte de Infracciones - Q3',
-    type: 'PDF',
-    date: '2023-10-22',
-    author: { name: 'Ana García', avatar: null },
-    status: 'processing',
-  },
-  {
-    id: '4',
-    name: 'Mantenimiento Preventivo',
-    type: 'Excel',
-    date: '2023-10-20',
-    author: { name: 'Sistema', avatar: null },
-    status: 'error',
-  },
-  {
-    id: '5',
-    name: 'Resumen Mensual de Rutas',
-    type: 'PDF',
-    date: '2023-10-18',
-    author: { name: 'Carlos Ruiz', avatar: null },
-    status: 'completed',
-  },
+interface ReportItem {
+  id: string;
+  name: string;
+  status: string;
+  type: string;
+  requestDate: string;
+  user: string;
+  configuration: string;
+}
+
+const DEMO_REPORTS: ReportItem[] = [
+  { id: 'rpt-1', name: 'Análisis Diario Flota Completa', status: 'Generado', type: 'Resumen Diario', requestDate: '10/12/2024, 09:15:32 AM', user: 'usuario@email.com', configuration: '8 unidades, 09/12/2024' },
+  { id: 'rpt-2', name: 'Conectividad Flota Completa', status: 'En proceso', type: 'Conectividad', requestDate: '11/12/2024, 10:30:22 AM', user: 'usuario@email.com', configuration: '8 unidades, 10/12/2024 - 11/12/2024' },
+  { id: 'rpt-3', name: 'Movimientos Zona Norte', status: 'Generado', type: 'Traslados y Paradas', requestDate: '10/12/2024, 08:45:18 AM', user: 'usuario@email.com', configuration: '5 unidades, 08/12/2024 - 09/12/2024' },
+  { id: 'rpt-4', name: 'Posiciones Unidades Críticas', status: 'Generado', type: 'Última Ubicación', requestDate: '09/12/2024, 04:30:45 PM', user: 'usuario@email.com', configuration: '3 unidades, 02/12/2024 - 08/12/2024' },
+  { id: 'rpt-5', name: 'Historial Sensores Temperatura', status: 'Generado', type: 'Historial', requestDate: '12/12/2024, 11:20:15 AM', user: 'admin@empresa.com', configuration: '4 unidades, 05/12/2024 - 11/12/2024' },
+  { id: 'rpt-6', name: 'Condiciones Críticas Semanal', status: 'Error', type: 'Condiciones', requestDate: '11/12/2024, 02:45:30 PM', user: 'admin@empresa.com', configuration: '6 unidades, 04/12/2024 - 10/12/2024' },
+  { id: 'rpt-7', name: 'Traslados Zona Sur Mensual', status: 'En cola', type: 'Traslados y Paradas', requestDate: '12/12/2024, 01:30:12 PM', user: 'supervisor@empresa.c...', configuration: '5 unidades, 12/11/2024 - 12/12/2024' },
+  { id: 'rpt-8', name: 'Conectividad Nocturna', status: 'En cola', type: 'Conectividad', requestDate: '12/12/2024, 04:22:33 PM', user: 'analista@datos.com', configuration: '8 unidades, 11/12/2024 - 12/12/2024' },
+  { id: 'rpt-9', name: 'Reporte Mensual', status: 'Tiempo excedido', type: 'Resumen Mensual', requestDate: '13/12/2024, 10:00:00 AM', user: 'usuario@email.com', configuration: '1 unidad, 13/12/2024' },
 ];
+
+const statusConfig: Record<string, { color: string; bg: string; border: string }> = {
+  'Generado': { color: '#389e0d', bg: '#f6ffed', border: '#b7eb8f' },
+  'En proceso': { color: '#1867FF', bg: '#e6f0ff', border: '#91caff' },
+  'Error': { color: '#cf1322', bg: '#fff1f0', border: '#ffa39e' },
+  'En cola': { color: '#d4b106', bg: '#fffbe6', border: '#ffe58f' },
+  'Tiempo excedido': { color: '#cf1322', bg: '#fff1f0', border: '#ffa39e' },
+};
 
 const ReportsList: React.FC = () => {
   const navigate = useNavigate();
+  const [userFilter, setUserFilter] = useState<string>('all');
 
-  // --- RENDER HELPERS ---
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'completed':
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">
-            Completado
-          </span>
-        );
-      case 'processing':
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700">
-            Procesando
-          </span>
-        );
-      case 'error':
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">
-            Error
-          </span>
-        );
-      default:
-        return null;
-    }
-  };
+  const filteredData = userFilter === 'all'
+    ? DEMO_REPORTS
+    : DEMO_REPORTS.filter(r => r.user === userFilter);
 
-  const getTypeBadge = (type: string) => (
-    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
-      {type}
-    </span>
-  );
+  const uniqueUsers = Array.from(new Set(DEMO_REPORTS.map(r => r.user)));
 
-  const columns = [
+  const columns: DefaultTableColumn<ReportItem>[] = [
     {
-      title: 'NOMBRE DEL REPORTE',
-      dataIndex: 'name',
       key: 'name',
-      render: (text: string) => <span className="font-medium text-gray-900">{text}</span>,
+      title: 'Nombre',
+      dataIndex: 'name',
+      width: 240,
+      isLink: true,
+      sortable: true,
     },
     {
-      title: 'TIPO',
-      dataIndex: 'type',
-      key: 'type',
-      render: (type: string) => getTypeBadge(type),
-    },
-    {
-      title: 'FECHA DE CREACIÓN',
-      dataIndex: 'date',
-      key: 'date',
-      render: (date: string) => (
-        <div className="flex items-center text-gray-500">
-          <Calendar size={14} className="mr-2" />
-          {new Date(date).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })}
-        </div>
-      ),
-    },
-    {
-      title: 'GENERADO POR',
-      dataIndex: 'author',
-      key: 'author',
-      render: (author: any) => (
-        <div className="flex items-center">
-          <Avatar size="small" className="mr-2 bg-blue-100 text-blue-600">
-            {author.name.charAt(0)}
-          </Avatar>
-          <span className="text-gray-700">{author.name}</span>
-        </div>
-      ),
-    },
-    {
-      title: 'ESTADO',
-      dataIndex: 'status',
       key: 'status',
-      render: (status: string) => getStatusBadge(status),
+      title: 'Estado',
+      dataIndex: 'status',
+      width: 140,
+      render: (value: string) => {
+        const config = statusConfig[value] || statusConfig['En proceso'];
+        if (value === 'En proceso') {
+          return (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: config.color, animation: 'pulse 1.5s infinite' }} />
+              <span style={{ color: config.color, fontWeight: 500, fontSize: 13 }}>{value}</span>
+            </span>
+          );
+        }
+        return (
+          <Tag
+            style={{
+              color: config.color,
+              background: config.bg,
+              borderColor: config.border,
+              borderRadius: 4,
+              fontWeight: 500,
+              fontSize: 12,
+            }}
+            data-testid={`tag-status-${value}`}
+          >
+            {value}
+          </Tag>
+        );
+      },
+      filters: [
+        { text: 'Generado', value: 'Generado' },
+        { text: 'En proceso', value: 'En proceso' },
+        { text: 'Error', value: 'Error' },
+        { text: 'En cola', value: 'En cola' },
+        { text: 'Tiempo excedido', value: 'Tiempo excedido' },
+      ],
+      onFilter: (value: string, record: ReportItem) => record.status === value,
     },
     {
-      title: '',
-      key: 'actions',
-      align: 'right' as const,
-      render: () => (
-        <Space>
-          <Button 
-            type="text" 
-            icon={<Download size={16} className="text-gray-500 hover:text-gray-700" />} 
-          />
-          <Dropdown menu={{ items: [{ label: 'Renombrar', key: '1' }, { label: 'Eliminar', key: '2', danger: true }] }}>
-            <Button type="text" icon={<MoreHorizontal size={16} className="text-gray-500" />} />
-          </Dropdown>
-        </Space>
-      ),
+      key: 'type',
+      title: 'Tipo',
+      dataIndex: 'type',
+      width: 160,
+      sortable: true,
+    },
+    {
+      key: 'requestDate',
+      title: 'Fecha Solicitud',
+      dataIndex: 'requestDate',
+      width: 200,
+      sortable: true,
+    },
+    {
+      key: 'user',
+      title: 'Usuario',
+      dataIndex: 'user',
+      width: 200,
+    },
+    {
+      key: 'configuration',
+      title: 'Configuración',
+      dataIndex: 'configuration',
+      width: 260,
     },
   ];
 
   return (
-    <div className="module-page p-6">
-      <ModulePageHeader 
-        title="Reportes Generados" 
-        searchBar={
-          <Input 
-            prefix={<Search size={16} className="text-gray-400" />} 
-            placeholder="Buscar reporte..." 
-            className="w-64"
-          />
-        }
-        primaryAction={{
-          label: 'Nuevo Reporte',
-          onClick: () => {}, // Mock action
-          icon: <Plus size={16} />
-        }}
-      />
-      <ModulePanel>
-        {/* Filters Bar */}
-        <div className="flex flex-wrap gap-4 mb-4">
-          <Select 
-            placeholder="Tipo de Reporte" 
-            style={{ width: 160 }}
-            options={[{ label: 'PDF', value: 'pdf' }, { label: 'Excel', value: 'excel' }]}
-          />
-          <Select 
-            placeholder="Estado" 
-            style={{ width: 160 }}
-            options={[
-              { label: 'Completado', value: 'completed' }, 
-              { label: 'Procesando', value: 'processing' },
-              { label: 'Error', value: 'error' }
-            ]}
-          />
-          <DatePicker.RangePicker style={{ width: 240 }} />
-        </div>
-
-        <Table 
-          columns={columns} 
-          dataSource={REPORTS_DATA} 
-          rowKey="id"
-          pagination={{ 
-            total: 50, 
-            showTotal: (total, range) => `Mostrando ${range[0]}-${range[1]} de ${total}`,
-            pageSize: 10,
-            itemRender: (_, type, originalElement) => {
-              if (type === 'prev') return <Button type="text">Anterior</Button>;
-              if (type === 'next') return <Button type="text">Siguiente</Button>;
-              return originalElement;
-            },
-            position: ['bottomRight']
-          }}
-          className="module-table"
+    <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }} data-testid="reports-list-page">
+      <div style={{ padding: '24px 24px 0 24px' }}>
+        <ModulePageHeader
+          title="Reportes"
+          extraAction={
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <Select
+                value={userFilter}
+                onChange={setUserFilter}
+                style={{ width: 200 }}
+                data-testid="select-user-filter"
+              >
+                <Select.Option value="all">Todos los usuarios</Select.Option>
+                {uniqueUsers.map(u => (
+                  <Select.Option key={u} value={u}>{u}</Select.Option>
+                ))}
+              </Select>
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                data-testid="button-create-report"
+                disabled
+              >
+                Crear reporte
+              </Button>
+            </div>
+          }
         />
-      </ModulePanel>
+      </div>
+      <div style={{ flex: 1, overflow: 'auto', padding: '0 24px 24px 24px' }}>
+        <ModulePanel>
+          <DefaultTable
+            columns={columns}
+            data={filteredData}
+            rowKey="id"
+            onRowClick={(record) => navigate(`/reportes/${record.id}`)}
+            emptyTitle="No hay reportes"
+            emptyDescription="Aún no se han generado reportes."
+            paginationItemName="Reportes"
+          />
+        </ModulePanel>
+      </div>
     </div>
   );
 };
