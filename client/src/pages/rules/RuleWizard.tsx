@@ -1140,8 +1140,11 @@ const RuleWizard: React.FC = () => {
           </div>
           {emailNotification && (
             <div style={{ padding: '8px 20px 16px 20px', display: 'flex', flexDirection: 'column', gap: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid #F2F4F7' }}>
-                <Text style={{ fontWeight: 500, color: '#1D2939' }}>Notificar a todos los usuarios con visibilidad de la unidad</Text>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Bell size={16} color="#667085" />
+                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Notificar a todos los usuarios con visibilidad de la unidad</Text>
+                </div>
                 <Switch checked={notifyAllVisible} onChange={v => { setNotifyAllVisible(v); if (v) setEmailRecipients([]); }} data-testid="switch-notify-all-visible" />
               </div>
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '10px 0' }}>
