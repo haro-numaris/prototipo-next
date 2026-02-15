@@ -1,0 +1,119 @@
+Eres un ingeniero senior trabajando en un prototipo existente (Next.js + TS) que ya incluye módulos de Zonas, Unidades, Dispositivos, Settings con perfiles/permisos y un wizard de creación de Reglas de Evento. 
+
+OBJETIVO
+Ajustar el Paso 3 “Notificaciones” del wizard para que sea consistente con V1:
+- Mensaje único del evento (fuente principal).
+- Canales V1: In-app (plataforma), Push móvil, Email.
+- Sin “Preferencias” globales.
+- Push e In-app NO permiten seleccionar usuarios: audiencia interna se deriva por visibilidad de la unidad (regla de acceso).
+- Email permite: enviar a audiencia interna por visibilidad + agregar correos externos (chips).
+- Plantilla de email NO incluye remitente ni destinatarios. Solo define asunto + cuerpo. Debe poder usar variables, incluyendo {{event_message}}.
+- Si una notificación apunta a una unidad que el usuario no puede ver, al abrirla mostrar mensaje “No tienes permiso para ver esta unidad…” (en el panel/centro de notificaciones).
+
+RESTRICCIONES IMPORTANTES
+1) No agregues tareas de “setup del proyecto”, no cambies el stack, no reestructures todo el app.
+2) Respeta el modelo de acceso: “audiencia interna = usuarios con visibilidad de la unidad según regla de acceso”. No uses perfil para limitar notificaciones.
+3) El Paso 3 debe eliminar redundancias: no debe existir “Mensaje” editable por canal por default; solo preview + opción “Personalizar” colapsable.
+4) Unificar inserción de variables: usar solo “#” en todos los inputs (no “/”).
+
+ENTREGABLES
+A) UI/UX actualizada en el Paso 3 (Wizard) con:
+   1) Sección A: “Mensaje del evento” (único)
+      - Textarea obligatorio
+      - Hint: “Escribe # para insertar variables”
+      - Contador de caracteres (0/120 recomendado para push) y validación suave (warning si excede).
+      - Selector/Popover de variables al escribir “#” con lista (puedes usar un popover simple).
+      - Variables mínimas: {{event_message}}, {{unit_name}}, {{unit_id}}, {{device_name}}, {{device_id}}, {{zone_name}}, {{zone_id}}, {{rule_name}}, {{rule_id}}, {{severity}}, {{timestamp}}, {{context_url}}, {{count}}, {{speed}}.
+      - Nota: el mensaje único alimenta In-app + Push y puede inyectarse en Email con {{event_message}}.
+
+   2) Sección B: “Canales de notificación” con 3 tarjetas (cards) con toggle:
+      Card 1: In-app / “Notificación en la plataforma”
+        - Descripción: “Se muestra en el Centro de Notificaciones a usuarios con acceso a la unidad.”
+        - Destinatarios (read-only): “Usuarios con acceso a la unidad (según reglas de acceso).”
+        - Preview: Título default = “Nombre de la regla”; Mensaje = Mensaje del evento.
+        - Link/accordion: “Personalizar para este canal”
+            * Título personalizado (opcional, max 50)
+            * Mensaje personalizado (opcional, max recomendado 120)
+        - Si no personaliza, NO guardar override.
+
+      Card 2: Push móvil / “Notificación push”
+        - Descripción: “Envía una notificación push a la app móvil de usuarios con acceso a la unidad y app activa. No es posible seleccionar usuarios.”
+        - Destinatarios (read-only): “Automático por visibilidad de la unidad.”
+        - Preview: Título default = “Nombre de la regla”; Mensaje = Mensaje del evento.
+        - Link/accordion: “Personalizar para este canal”
+            * Título personalizado (opcional, max 50)
+            * Mensaje personalizado (opcional, recomendado 120; warning si excede 140)
+        - IMPORTANTE: eliminar cualquier input de “agregar destinatarios” en Push.
+
+      Card 3: Email / “Correo electrónico”
+        - Descripción: “Envía un correo con plantilla a usuarios internos (por visibilidad) y correos externos opcionales.”
+        - Controles:
+            * Checkbox “Enviar a usuarios con visibilidad de la unidad” (default ON).
+            * Campo chips “Correos externos (opcional)” (validar formato email básico).
+            * Select obligatorio “Plantilla de email” (solo si canal Email está ON).
+            * Botón “Ver plantilla” (abre modal/side panel read-only).
+        - Preview: Asunto (desde plantilla) + snippet del cuerpo (render simple).
+        - No pedir remitente/destinatarios en la plantilla.
+
+   3) Sección C: Resumen final (sticky o al final):
+      - Texto: “Se enviará por: [X canales]. Audiencia interna: usuarios con acceso a la unidad. Externos: N correos.”
+      - Actualiza en tiempo real según toggles.
+
+B) Modelo de estado (store) limpio para el Paso 3:
+   - eventMessage (string)
+   - channels:
+      inApp: { enabled, overrideEnabled?, titleMode: 'rule_name'|'custom', customTitle?, messageMode:'event_message'|'custom', customMessage? }
+      push:  { enabled, overrideEnabled?, ...igual que arriba }
+      email: { enabled, sendToUnitAudience:boolean, externalEmails:string[], templateId:string|null }
+   - Reglas:
+      * Si enabled=false, no validar campos de ese canal.
+      * Si enabled=true y email: templateId requerido.
+      * Si override no activo, no guardar custom fields.
+      * Mensaje del evento siempre requerido si al menos un canal está ON (y recomendado requerido siempre si el paso 3 existe).
+
+C) Limpieza de UI existente:
+   - Eliminar en In-app y Push: dropdown “Contenido”, textarea “Mensaje” siempre visible, y cualquier campo de destinatarios específicos.
+   - Dejar solo preview + acordeón de “Personalizar”.
+   - Eliminar secciones de ejemplos/estadísticas/recomendaciones fuera de lo necesario.
+
+D) Centro de notificaciones (panel / campanita):
+   - Al abrir una notificación que referencia una unidad que el usuario NO puede ver (según regla de acceso), mostrar pantalla/estado:
+     “No tienes permiso para ver esta unidad. Contacta a un administrador.”
+   - No mostrar mapa ni datos sensibles en ese caso.
+   - Mantener la notificación visible (no la ocultes), solo restringe el detalle.
+
+IMPLEMENTACIÓN (GUÍA)
+1) Encuentra el componente del Paso 3 del wizard (EventRuleWizardStepNotifications o similar) y refactoriza la UI.
+2) Reusa componentes existentes (Card, Switch, Accordion, Input, Textarea, Select, Badge, Tooltip) y estilos actuales.
+3) Crea un componente reutilizable <ChannelCard> con:
+   - icon, title, description, enabled toggle
+   - “Destinatarios” read-only (si aplica)
+   - preview
+   - accordion “Personalizar” (opcional)
+4) Para el “# variables”:
+   - Implementa un popover simple que se abre cuando el usuario teclea “#” en el textarea.
+   - Al seleccionar una variable, inserta el token {{variable}} en el cursor.
+   - No hace falta drag & drop.
+5) Mock data:
+   - Si no existe backend, simula plantillas en memoria:
+     templates = [{id, name, subject, body}]
+   - Renderiza preview simple (subject + first 120 chars del body).
+6) Validaciones:
+   - Emails externos: regex simple, marcar inválidos en rojo.
+   - Límites: push y eventMessage: warning si >120, hard limit opcional 500 (no bloquear V1).
+7) No cambies otras pantallas de settings: en V1 NO hay preferencias globales.
+
+CRITERIOS DE ACEPTACIÓN (DEMO)
+- El Paso 3 muestra “Mensaje del evento” y 3 canales.
+- Push y Plataforma no permiten seleccionar usuarios.
+- Email permite audiencia interna + correos externos + plantilla requerida.
+- “Personalizar” por canal está colapsado por default y solo guarda overrides si el usuario lo activa.
+- Resumen final se actualiza correctamente.
+- Si abro una notificación de una unidad sin acceso, veo el mensaje de permiso denegado.
+
+ANTES DE ENTREGAR
+- Revisa que no queden strings de UI viejos (ej. “Agregar destinatarios específicos” en Push).
+- Revisa que el icono de campana / centro de notificaciones no rompa con el nuevo estado.
+- Mantén el código legible y con nombres claros.
+
+Implementa todo esto directamente sobre el prototipo existente.

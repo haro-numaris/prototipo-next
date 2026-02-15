@@ -352,23 +352,6 @@ const RecipientsSelector: React.FC<{ value: string[]; onChange: (v: string[]) =>
   );
 };
 
-const AUTOCOMPLETE_USERS = [
-  { value: 'juan.perez@empresa.com', label: 'Juan Pérez' },
-  { value: 'maria.gonzalez@empresa.com', label: 'María González' },
-  { value: 'carlos.rodriguez@empresa.com', label: 'Carlos Rodríguez' },
-  { value: 'ana.lopez@empresa.com', label: 'Ana López' },
-  { value: 'luis.martinez@empresa.com', label: 'Luis Martínez' },
-  { value: 'elena.sanchez@empresa.com', label: 'Elena Sánchez' },
-  { value: 'miguel.ramirez@empresa.com', label: 'Miguel Ramírez' },
-  { value: 'isabel.torres@empresa.com', label: 'Isabel Torres' },
-  { value: 'francisco.flores@empresa.com', label: 'Francisco Flores' },
-  { value: 'carmen.rivera@empresa.com', label: 'Carmen Rivera' },
-  { value: 'david.gomez@empresa.com', label: 'David Gómez' },
-  { value: 'laura.diaz@empresa.com', label: 'Laura Díaz' },
-  { value: 'jose.reyes@empresa.com', label: 'José Reyes' },
-  { value: 'patricia.morales@empresa.com', label: 'Patricia Morales' },
-  { value: 'manuel.cruz@empresa.com', label: 'Manuel Cruz' },
-];
 
 const EMAIL_TEMPLATES = [
   { value: 'default', label: 'Plantilla predeterminada', category: 'General', subject: '{{nombre_evento}}', preview: '<p>{{mensaje_evento}}</p><p style="color:#667085;font-style:italic">Si no hay mensaje de evento configurado, se mostrará: <em>Sin mensaje de evento</em></p>' },
@@ -445,33 +428,19 @@ const RuleWizard: React.FC = () => {
   const lastEventMsgRef = useRef(eventMessage);
   const [eventMsgEmpty, setEventMsgEmpty] = useState(true);
   const [emailNotification, setEmailNotification] = useState(false);
-  const [notifyAllVisible, setNotifyAllVisible] = useState(true);
-  const [emailRecipients, setEmailRecipients] = useState<string[]>([]);
-  const [externalRecipients, setExternalRecipients] = useState<{ name: string; email: string }[]>([]);
-  const [externalModalOpen, setExternalModalOpen] = useState(false);
-  const [externalName, setExternalName] = useState('');
-  const [externalEmail, setExternalEmail] = useState('');
-  const [emailSubject, setEmailSubject] = useState('');
-  const [emailBody, setEmailBody] = useState('');
   const [emailTemplate, setEmailTemplate] = useState<string | null>('default');
   const [newTemplateModalOpen, setNewTemplateModalOpen] = useState(false);
   const [previewTemplateOpen, setPreviewTemplateOpen] = useState(false);
   const [pushNotification, setPushNotification] = useState(false);
   const [platformNotification, setPlatformNotification] = useState(true);
-  const [pushTitleType, setPushTitleType] = useState<'rule' | 'custom'>('rule');
-  const [pushMessageType, setPushMessageType] = useState<'event' | 'custom'>('event');
+  const [inAppOverrideOpen, setInAppOverrideOpen] = useState(false);
+  const [inAppCustomTitle, setInAppCustomTitle] = useState('');
+  const [inAppCustomMessage, setInAppCustomMessage] = useState('');
+  const [pushOverrideOpen, setPushOverrideOpen] = useState(false);
+  const [pushCustomTitle, setPushCustomTitle] = useState('');
   const [pushCustomMessage, setPushCustomMessage] = useState('');
-  const pushMsgRef = useRef<HTMLDivElement>(null);
-  const [pushMsgEmpty, setPushMsgEmpty] = useState(true);
-  const [showPushVarDropdown, setShowPushVarDropdown] = useState(false);
-  const [pushVarSearchTerm, setPushVarSearchTerm] = useState('');
-  const [platformTitleType, setPlatformTitleType] = useState<'rule' | 'custom'>('rule');
-  const [platformMessageType, setPlatformMessageType] = useState<'event' | 'custom'>('event');
-  const [platformCustomMessage, setPlatformCustomMessage] = useState('');
-  const platformMsgRef = useRef<HTMLDivElement>(null);
-  const [platformMsgEmpty, setPlatformMsgEmpty] = useState(true);
-  const [showPlatformVarDropdown, setShowPlatformVarDropdown] = useState(false);
-  const [platformVarSearchTerm, setPlatformVarSearchTerm] = useState('');
+  const [emailSendToUnitAudience, setEmailSendToUnitAudience] = useState(true);
+  const [externalEmails, setExternalEmails] = useState<string[]>([]);
 
   const [zoneEventType, setZoneEventType] = useState('entrada');
   const [selectedZone, setSelectedZone] = useState('');
@@ -690,11 +659,24 @@ const RuleWizard: React.FC = () => {
         sendCommandEnabled,
         commandType: sendCommandEnabled ? commandType : undefined,
         eventMessage,
-        emailNotification,
-        emailRecipients: emailNotification ? emailRecipients : undefined,
-        emailSubject: emailNotification ? emailSubject : undefined,
-        pushNotification,
-        platformNotification,
+        inApp: {
+          enabled: platformNotification,
+          overrideEnabled: inAppOverrideOpen,
+          customTitle: inAppOverrideOpen ? inAppCustomTitle : undefined,
+          customMessage: inAppOverrideOpen ? inAppCustomMessage : undefined,
+        },
+        push: {
+          enabled: pushNotification,
+          overrideEnabled: pushOverrideOpen,
+          customTitle: pushOverrideOpen ? pushCustomTitle : undefined,
+          customMessage: pushOverrideOpen ? pushCustomMessage : undefined,
+        },
+        email: {
+          enabled: emailNotification,
+          sendToUnitAudience: emailSendToUnitAudience,
+          externalEmails,
+          templateId: emailTemplate,
+        },
       };
       const res = await fetch('/api/rules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       if (!res.ok) throw new Error('Error al guardar');
@@ -1043,7 +1025,15 @@ const RuleWizard: React.FC = () => {
     </div>
   );
 
-  const renderStep3 = () => (
+  const renderStep3 = () => {
+    const enabledChannels: string[] = [];
+    if (platformNotification) enabledChannels.push('Plataforma');
+    if (pushNotification) enabledChannels.push('Push');
+    if (emailNotification) enabledChannels.push('Email');
+    const hasInternalAudience = platformNotification || pushNotification || (emailNotification && emailSendToUnitAudience);
+    const selectedTemplate = EMAIL_TEMPLATES.find(t => t.value === emailTemplate);
+
+    return (
     <div>
       <SectionCard icon={<MessageSquare size={20} color="#667085" />} title="Mensaje del evento" description="Redacta el mensaje que se enviará cuando ocurra este evento">
         <Text style={{ display: 'block', marginBottom: 8, fontWeight: 500, color: '#1D2939' }}><span style={{ color: '#ff4d4f' }}>*</span> Mensaje del evento</Text>
@@ -1126,12 +1116,13 @@ const RuleWizard: React.FC = () => {
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
           <Text style={{ color: '#667085', fontSize: 12 }}>Escribe # para ver variables disponibles</Text>
-          <Text style={{ color: '#667085', fontSize: 12 }}>{eventMessage.length}/120</Text>
+          <Text style={{ color: eventMessage.length > 120 ? '#F97316' : '#667085', fontSize: 12, fontWeight: eventMessage.length > 120 ? 500 : 400 }}>{eventMessage.length}/120</Text>
         </div>
       </SectionCard>
 
       <SectionCard icon={<Bell size={20} color="#667085" />} title="Canales de notificación" description="Selecciona por qué medios quieres enviar el mensaje cuando ocurra este evento">
-        <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, overflow: 'hidden', marginBottom: 12 }}>
+        {/* Card 1: In-app / Platform */}
+        <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', background: '#F9FAFB', borderRadius: platformNotification ? '12px 12px 0 0' : 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <DesktopOutlined style={{ fontSize: 20, color: '#667085' }} />
@@ -1143,402 +1134,170 @@ const RuleWizard: React.FC = () => {
             <Switch checked={platformNotification} onChange={setPlatformNotification} data-testid="switch-platform-notification" />
           </div>
           {platformNotification && (
-            <div style={{ padding: '8px 20px 16px 20px', display: 'flex', flexDirection: 'column', gap: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
-                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                  <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
-                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Título</Text>
-                </div>
-                <div style={{ width: '50%' }}>
-                  <Select
-                    style={{ width: '100%' }}
-                    value={platformTitleType}
-                    onChange={setPlatformTitleType}
-                    data-testid="select-platform-title-type"
-                    options={[
-                      { value: 'rule', label: 'Nombre de la regla' },
-                      { value: 'custom', label: 'Personalizado' },
-                    ]}
-                  />
-                </div>
+            <div style={{ padding: '12px 20px 16px 20px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 0' }}>
+                <TeamOutlined style={{ color: '#667085' }} />
+                <Text style={{ fontWeight: 500, color: '#1D2939', fontSize: 13 }}>Destinatarios:</Text>
+                <Text style={{ color: '#667085', fontSize: 13 }}>Usuarios con acceso a la unidad (según reglas de acceso)</Text>
               </div>
-              {platformTitleType === 'custom' && (
-                <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
-                  <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                    <span style={{ width: 16, flexShrink: 0 }} />
-                    <Text style={{ fontWeight: 500, color: '#667085', fontSize: 13 }}>Título personalizado</Text>
-                  </div>
-                  <div style={{ width: '50%' }}>
-                    <div style={{ position: 'relative' }}>
-                      <input
-                        type="text"
+              <div style={{ background: '#F9FAFB', borderRadius: 8, padding: 12, marginTop: 8 }} data-testid="preview-platform">
+                <Text style={{ fontSize: 12, color: '#667085', fontWeight: 500, display: 'block', marginBottom: 6 }}>Vista previa</Text>
+                <Text style={{ fontSize: 13, color: '#667085', fontStyle: 'italic', display: 'block' }}>Nombre de la regla</Text>
+                <Text style={{ fontSize: 13, color: '#344054', display: 'block', marginTop: 4 }}>
+                  {eventMessage || <span style={{ color: '#bfbfbf' }}>(Sin mensaje del evento)</span>}
+                </Text>
+              </div>
+              <div style={{ marginTop: 12 }}>
+                <span
+                  onClick={() => setInAppOverrideOpen(!inAppOverrideOpen)}
+                  style={{ color: '#1867FF', cursor: 'pointer', fontSize: 13, fontWeight: 500, userSelect: 'none' }}
+                  data-testid="toggle-inapp-override"
+                >
+                  {inAppOverrideOpen ? '▾ Personalizar para este canal' : '▸ Personalizar para este canal'}
+                </span>
+                {inAppOverrideOpen && (
+                  <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <div>
+                      <Text style={{ fontSize: 13, fontWeight: 500, color: '#1D2939', display: 'block', marginBottom: 4 }}>Título personalizado</Text>
+                      <Input
+                        value={inAppCustomTitle}
+                        onChange={e => setInAppCustomTitle(e.target.value)}
                         maxLength={50}
-                        placeholder="Escribe el título"
-                        data-testid="input-platform-title"
-                        id="platform-title-input"
-                        onChange={(e) => {
-                          const counter = document.getElementById('platform-title-counter');
-                          if (counter) counter.textContent = `${e.target.value.length}/50`;
-                        }}
-                        style={{ width: '100%', padding: '4px 40px 4px 11px', border: '1px solid #d9d9d9', borderRadius: 6, fontSize: 14, color: '#1D2939', outline: 'none', height: 32, boxSizing: 'border-box' }}
+                        placeholder="Título personalizado (opcional)"
+                        style={{ borderRadius: 8 }}
+                        suffix={<span style={{ color: '#98A2B3', fontSize: 12 }}>{inAppCustomTitle.length}/50</span>}
+                        data-testid="input-inapp-custom-title"
                       />
-                      <span id="platform-title-counter" style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#98A2B3', fontSize: 12, pointerEvents: 'none' }}>0/50</span>
                     </div>
+                    <div>
+                      <Text style={{ fontSize: 13, fontWeight: 500, color: '#1D2939', display: 'block', marginBottom: 4 }}>Mensaje personalizado</Text>
+                      <TextArea
+                        value={inAppCustomMessage}
+                        onChange={e => setInAppCustomMessage(e.target.value)}
+                        placeholder="Mensaje personalizado (opcional)"
+                        rows={3}
+                        style={{ borderRadius: 8 }}
+                        data-testid="input-inapp-custom-message"
+                      />
+                      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}>
+                        <Text style={{ color: inAppCustomMessage.length > 120 ? '#F97316' : '#98A2B3', fontSize: 12 }}>{inAppCustomMessage.length}/120 recomendados</Text>
+                      </div>
+                    </div>
+                    <Text style={{ fontSize: 12, color: '#667085', fontStyle: 'italic' }}>Si no personalizas, se usará el nombre de la regla como título y el mensaje del evento como contenido.</Text>
                   </div>
-                </div>
-              )}
-              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
-                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                  <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
-                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Contenido</Text>
-                </div>
-                <div style={{ width: '50%' }}>
-                  <Select
-                    style={{ width: '100%' }}
-                    value={platformMessageType}
-                    onChange={setPlatformMessageType}
-                    data-testid="select-platform-message-type"
-                    options={[
-                      { value: 'event', label: 'Incluir mensaje de evento' },
-                      { value: 'custom', label: 'Mensaje personalizado' },
-                    ]}
-                  />
-                </div>
+                )}
               </div>
-              <div style={{ padding: '6px 0' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                    <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
-                    <Text style={{ fontWeight: 500, color: '#1D2939' }}>Mensaje</Text>
-                  </div>
-                  <div style={{ marginLeft: 24 }}>
-                    <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: platformMessageType === 'event' ? '#F9FAFB' : '#fff', cursor: platformMessageType === 'event' ? 'default' : 'text', opacity: platformMessageType === 'event' ? 0.7 : 1 }}
-                      onClick={() => { if (platformMessageType === 'custom') platformMsgRef.current?.focus(); }}>
-                      {platformMessageType === 'event' ? (
-                        <div style={{ fontSize: 14, color: '#667085', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                          {eventMessage || <span style={{ color: '#bfbfbf' }}>{'(Mensaje del evento no definido)'}</span>}
-                        </div>
-                      ) : (
-                        <>
-                          {platformMsgEmpty && (
-                            <div style={{ position: 'absolute', top: 8, left: 12, color: '#bfbfbf', fontSize: 14, pointerEvents: 'none', lineHeight: 1.6 }}>
-                              {'Escribe en el mensaje "{" para abrir el listado de variables o da clic a variables desde la barra superior.'}<br />
-                              {'Ejemplo: {unidad} ha superado {velocidad} km/h en {ubicacion_link}'}
-                            </div>
-                          )}
-                          <div
-                            ref={platformMsgRef}
-                            contentEditable
-                            suppressContentEditableWarning
-                            onKeyDown={e => {
-                              if (!platformMsgRef.current) return;
-                              const text = platformMsgRef.current.textContent || '';
-                              if (text.length >= 120 && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
-                                e.preventDefault();
-                              }
-                            }}
-                            onPaste={e => {
-                              if (!platformMsgRef.current) return;
-                              e.preventDefault();
-                              const paste = (e.clipboardData || (window as any).clipboardData).getData('text') || '';
-                              const current = platformMsgRef.current.textContent || '';
-                              const remaining = 120 - current.length;
-                              if (remaining <= 0) return;
-                              document.execCommand('insertText', false, paste.slice(0, remaining));
-                            }}
-                            onInput={() => {
-                              if (!platformMsgRef.current) return;
-                              let text = platformMsgRef.current.textContent || '';
-                              if (text.length > 120) {
-                                platformMsgRef.current.textContent = text.slice(0, 120);
-                                text = platformMsgRef.current.textContent || '';
-                                const sel = window.getSelection();
-                                if (sel && platformMsgRef.current.childNodes.length) {
-                                  const range = document.createRange();
-                                  range.selectNodeContents(platformMsgRef.current);
-                                  range.collapse(false);
-                                  sel.removeAllRanges();
-                                  sel.addRange(range);
-                                }
-                              }
-                              setPlatformMsgEmpty(!text.trim());
-                              setPlatformCustomMessage(eventMsgHtmlToValue(platformMsgRef.current));
-                              const counter = document.getElementById('platform-msg-counter');
-                              if (counter) counter.textContent = `${text.length}/120`;
-                            }}
-                            onBlur={() => { setPlatformMsgEmpty(!platformMsgRef.current?.textContent?.trim()); }}
-                            style={{ outline: 'none', fontSize: 14, color: '#1D2939', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
-                            data-testid="input-platform-custom-message"
-                          />
-                        </>
-                      )}
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>{platformMessageType === 'event' ? '' : 'Escribe # para ver variables disponibles'}</Text>
-                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>Recomendación 120 caracteres</Text>
-                    </div>
-                  </div>
-                </div>
             </div>
           )}
         </div>
 
-        <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, overflow: 'hidden', marginBottom: 12 }}>
+        {/* Card 2: Push */}
+        <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', background: '#F9FAFB', borderRadius: pushNotification ? '12px 12px 0 0' : 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <BellOutlined style={{ fontSize: 20, color: '#667085' }} />
               <div>
                 <Text strong style={{ display: 'block', color: '#1D2939' }}>Notificación push</Text>
-                <Text style={{ color: '#667085', fontSize: 13 }}>Se envía a la app móvil de los usuarios con acceso a la unidad que tengan la app instalada.</Text>
+                <Text style={{ color: '#667085', fontSize: 13 }}>Envía una notificación push a la app móvil de usuarios con acceso a la unidad y app activa. No es posible seleccionar usuarios.</Text>
               </div>
             </div>
             <Switch checked={pushNotification} onChange={setPushNotification} data-testid="switch-push-notification" />
           </div>
           {pushNotification && (
-            <div style={{ padding: '8px 20px 16px 20px', display: 'flex', flexDirection: 'column', gap: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
-                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                  <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
-                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Título</Text>
-                </div>
-                <div style={{ width: '50%' }}>
-                  <Select
-                    style={{ width: '100%' }}
-                    value={pushTitleType}
-                    onChange={setPushTitleType}
-                    data-testid="select-push-title-type"
-                    options={[
-                      { value: 'rule', label: 'Nombre de la regla' },
-                      { value: 'custom', label: 'Personalizado' },
-                    ]}
-                  />
-                </div>
+            <div style={{ padding: '12px 20px 16px 20px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 0' }}>
+                <TeamOutlined style={{ color: '#667085' }} />
+                <Text style={{ fontWeight: 500, color: '#1D2939', fontSize: 13 }}>Destinatarios:</Text>
+                <Text style={{ color: '#667085', fontSize: 13 }}>Automático por visibilidad de la unidad.</Text>
               </div>
-              {pushTitleType === 'custom' && (
-                <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
-                  <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                    <span style={{ width: 16, flexShrink: 0 }} />
-                    <Text style={{ fontWeight: 500, color: '#667085', fontSize: 13 }}>Título personalizado</Text>
-                  </div>
-                  <div style={{ width: '50%' }}>
-                    <div style={{ position: 'relative' }}>
-                      <input
-                        type="text"
+              <div style={{ background: '#F9FAFB', borderRadius: 8, padding: 12, marginTop: 8 }} data-testid="preview-push">
+                <Text style={{ fontSize: 12, color: '#667085', fontWeight: 500, display: 'block', marginBottom: 6 }}>Vista previa</Text>
+                <Text style={{ fontSize: 13, color: '#667085', fontStyle: 'italic', display: 'block' }}>Nombre de la regla</Text>
+                <Text style={{ fontSize: 13, color: '#344054', display: 'block', marginTop: 4 }}>
+                  {eventMessage || <span style={{ color: '#bfbfbf' }}>(Sin mensaje del evento)</span>}
+                </Text>
+              </div>
+              <div style={{ marginTop: 12 }}>
+                <span
+                  onClick={() => setPushOverrideOpen(!pushOverrideOpen)}
+                  style={{ color: '#1867FF', cursor: 'pointer', fontSize: 13, fontWeight: 500, userSelect: 'none' }}
+                  data-testid="toggle-push-override"
+                >
+                  {pushOverrideOpen ? '▾ Personalizar para este canal' : '▸ Personalizar para este canal'}
+                </span>
+                {pushOverrideOpen && (
+                  <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <div>
+                      <Text style={{ fontSize: 13, fontWeight: 500, color: '#1D2939', display: 'block', marginBottom: 4 }}>Título personalizado</Text>
+                      <Input
+                        value={pushCustomTitle}
+                        onChange={e => setPushCustomTitle(e.target.value)}
                         maxLength={50}
-                        placeholder="Escribe el título"
-                        data-testid="input-push-title"
-                        id="push-title-input"
-                        onChange={(e) => {
-                          const counter = document.getElementById('push-title-counter');
-                          if (counter) counter.textContent = `${e.target.value.length}/50`;
-                        }}
-                        style={{ width: '100%', padding: '4px 40px 4px 11px', border: '1px solid #d9d9d9', borderRadius: 6, fontSize: 14, color: '#1D2939', outline: 'none', height: 32, boxSizing: 'border-box' }}
+                        placeholder="Título personalizado (opcional)"
+                        style={{ borderRadius: 8 }}
+                        suffix={<span style={{ color: '#98A2B3', fontSize: 12 }}>{pushCustomTitle.length}/50</span>}
+                        data-testid="input-push-custom-title"
                       />
-                      <span id="push-title-counter" style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#98A2B3', fontSize: 12, pointerEvents: 'none' }}>0/50</span>
                     </div>
-                  </div>
-                </div>
-              )}
-              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
-                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                  <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
-                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Contenido</Text>
-                </div>
-                <div style={{ width: '50%' }}>
-                  <Select
-                    style={{ width: '100%' }}
-                    value={pushMessageType}
-                    onChange={setPushMessageType}
-                    data-testid="select-push-message-type"
-                    options={[
-                      { value: 'event', label: 'Incluir mensaje de evento' },
-                      { value: 'custom', label: 'Mensaje personalizado' },
-                    ]}
-                  />
-                </div>
-              </div>
-              <div style={{ padding: '6px 0' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                    <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
-                    <Text style={{ fontWeight: 500, color: '#1D2939' }}>Mensaje</Text>
-                  </div>
-                  <div style={{ marginLeft: 24 }}>
-                    <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: pushMessageType === 'event' ? '#F9FAFB' : '#fff', cursor: pushMessageType === 'event' ? 'default' : 'text', opacity: pushMessageType === 'event' ? 0.7 : 1 }}
-                      onClick={() => { if (pushMessageType === 'custom') pushMsgRef.current?.focus(); }}>
-                      {pushMessageType === 'event' ? (
-                        <div style={{ fontSize: 14, color: '#667085', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                          {eventMessage || <span style={{ color: '#bfbfbf' }}>{'(Mensaje del evento no definido)'}</span>}
-                        </div>
-                      ) : (
-                        <>
-                          {pushMsgEmpty && (
-                            <div style={{ position: 'absolute', top: 8, left: 12, color: '#bfbfbf', fontSize: 14, pointerEvents: 'none', lineHeight: 1.6 }}>
-                              {'Escribe en el mensaje "{" para abrir el listado de variables o da clic a variables desde la barra superior.'}<br />
-                              {'Ejemplo: {unidad} ha superado {velocidad} km/h en {ubicacion_link}'}
-                            </div>
+                    <div>
+                      <Text style={{ fontSize: 13, fontWeight: 500, color: '#1D2939', display: 'block', marginBottom: 4 }}>Mensaje personalizado</Text>
+                      <TextArea
+                        value={pushCustomMessage}
+                        onChange={e => setPushCustomMessage(e.target.value)}
+                        placeholder="Mensaje personalizado (opcional)"
+                        rows={3}
+                        style={{ borderRadius: 8 }}
+                        data-testid="input-push-custom-message"
+                      />
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
+                        <div>
+                          {pushCustomMessage.length > 140 && (
+                            <Text style={{ color: '#F97316', fontSize: 12 }}>El mensaje excede los 140 caracteres recomendados para notificaciones push</Text>
                           )}
-                          <div
-                            ref={pushMsgRef}
-                            contentEditable
-                            suppressContentEditableWarning
-                            onKeyDown={e => {
-                              if (!pushMsgRef.current) return;
-                              const text = pushMsgRef.current.textContent || '';
-                              if (text.length >= 120 && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
-                                e.preventDefault();
-                              }
-                            }}
-                            onPaste={e => {
-                              if (!pushMsgRef.current) return;
-                              e.preventDefault();
-                              const paste = (e.clipboardData || (window as any).clipboardData).getData('text') || '';
-                              const current = pushMsgRef.current.textContent || '';
-                              const remaining = 120 - current.length;
-                              if (remaining <= 0) return;
-                              document.execCommand('insertText', false, paste.slice(0, remaining));
-                            }}
-                            onInput={() => {
-                              if (!pushMsgRef.current) return;
-                              let text = pushMsgRef.current.textContent || '';
-                              if (text.length > 120) {
-                                pushMsgRef.current.textContent = text.slice(0, 120);
-                                text = pushMsgRef.current.textContent || '';
-                                const sel = window.getSelection();
-                                if (sel && pushMsgRef.current.childNodes.length) {
-                                  const range = document.createRange();
-                                  range.selectNodeContents(pushMsgRef.current);
-                                  range.collapse(false);
-                                  sel.removeAllRanges();
-                                  sel.addRange(range);
-                                }
-                              }
-                              setPushMsgEmpty(!text.trim());
-                              setPushCustomMessage(eventMsgHtmlToValue(pushMsgRef.current));
-                              const counter = document.getElementById('push-msg-counter');
-                              if (counter) counter.textContent = `${text.length}/120`;
-                            }}
-                            onBlur={() => { setPushMsgEmpty(!pushMsgRef.current?.textContent?.trim()); }}
-                            style={{ outline: 'none', fontSize: 14, color: '#1D2939', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
-                            data-testid="input-push-custom-message"
-                          />
-                        </>
-                      )}
+                        </div>
+                        <Text style={{ color: pushCustomMessage.length > 140 ? '#F97316' : '#98A2B3', fontSize: 12 }}>{pushCustomMessage.length}/120 recomendados</Text>
+                      </div>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>{pushMessageType === 'event' ? '' : 'Escribe # para ver variables disponibles'}</Text>
-                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>Recomendación 120 caracteres</Text>
-                    </div>
+                    <Text style={{ fontSize: 12, color: '#667085', fontStyle: 'italic' }}>Si no personalizas, se usará el nombre de la regla como título y el mensaje del evento como contenido.</Text>
                   </div>
-                </div>
+                )}
+              </div>
             </div>
           )}
         </div>
 
-        <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, overflow: 'hidden' }}>
+        {/* Card 3: Email */}
+        <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', background: '#F9FAFB', borderRadius: emailNotification ? '12px 12px 0 0' : 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <MailOutlined style={{ fontSize: 20, color: '#667085' }} />
               <div>
                 <Text strong style={{ display: 'block', color: '#1D2939' }}>Correo electrónico</Text>
-                <Text style={{ color: '#667085', fontSize: 13 }}>Envía un email a usuarios de la plataforma y/o correos externos.</Text>
+                <Text style={{ color: '#667085', fontSize: 13 }}>Envía un correo con plantilla a usuarios internos (por visibilidad) y correos externos opcionales.</Text>
               </div>
             </div>
             <Switch checked={emailNotification} onChange={setEmailNotification} data-testid="switch-email-notification" />
           </div>
           {emailNotification && (
-            <div style={{ padding: '8px 20px 16px 20px', display: 'flex', flexDirection: 'column', gap: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Bell size={16} color="#667085" />
-                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Notificar a todos los usuarios con visibilidad de la unidad</Text>
-                </div>
-                <Switch checked={notifyAllVisible} onChange={v => { setNotifyAllVisible(v); if (v) setEmailRecipients([]); }} data-testid="switch-notify-all-visible" />
+            <div style={{ padding: '12px 20px 16px 20px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <Checkbox
+                checked={emailSendToUnitAudience}
+                onChange={e => setEmailSendToUnitAudience(e.target.checked)}
+                data-testid="checkbox-email-unit-audience"
+              >
+                <Text style={{ fontWeight: 500, color: '#1D2939', fontSize: 13 }}>Enviar a usuarios con visibilidad de la unidad</Text>
+              </Checkbox>
+              <div>
+                <Text style={{ fontSize: 13, fontWeight: 500, color: '#1D2939', display: 'block', marginBottom: 6 }}>Correos externos (opcional)</Text>
+                <RecipientsSelector value={externalEmails} onChange={setExternalEmails} />
               </div>
-              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '10px 0' }}>
-                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                  {!notifyAllVisible && <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>}
-                  {notifyAllVisible && <span style={{ width: 16, flexShrink: 0 }} />}
-                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Agregar destinatarios específicos</Text>
-                </div>
-                <div style={{ width: '50%' }}>
-                  <Select
-                    mode="tags"
-                    style={{ width: '100%' }}
-                    suffixIcon={null}
-                    value={emailRecipients}
-                    onChange={setEmailRecipients}
-                    placeholder="Selecciona usuarios o escribe un correo y presiona enter..."
-                    tokenSeparators={[',']}
-                    filterOption={(input, option) =>
-                      (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase()) ||
-                      (option?.value ?? '').toString().toLowerCase().includes(input.toLowerCase())
-                    }
-                    data-testid="select-specific-recipients"
-                    options={[
-                      ...AUTOCOMPLETE_USERS.filter(u => !emailRecipients.includes(u.value)).map(u => ({
-                        value: u.value,
-                        label: `${u.label} (${u.value})`,
-                      })),
-                      ...externalRecipients.filter(e => !emailRecipients.includes(e.email)).map(e => ({
-                        value: e.email,
-                        label: `${e.name} (${e.email})`,
-                      })),
-                    ]}
-                    dropdownRender={menu => (
-                      <div>
-                        <div style={{ padding: '8px 12px 4px', fontSize: 12, fontWeight: 600, color: '#667085' }}>Usuarios de plataforma</div>
-                        {menu}
-                        <Divider style={{ margin: '4px 0' }} />
-                        <div style={{ padding: '4px 12px 4px', fontSize: 12, fontWeight: 600, color: '#667085' }}>Destinatarios externos</div>
-                        {externalRecipients.length > 0 && (
-                          <div style={{ padding: '0 4px' }}>
-                            {externalRecipients.map(e => (
-                              <div
-                                key={e.email}
-                                style={{ padding: '5px 12px', cursor: 'pointer', borderRadius: 4, fontSize: 14, color: '#1D2939' }}
-                                onMouseEnter={ev => (ev.currentTarget.style.background = '#f5f5f5')}
-                                onMouseLeave={ev => (ev.currentTarget.style.background = 'transparent')}
-                                onClick={() => { if (!emailRecipients.includes(e.email)) setEmailRecipients([...emailRecipients, e.email]); }}
-                                data-testid={`option-external-${e.email}`}
-                              >
-                                {e.name} ({e.email})
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                        {externalRecipients.length === 0 && (
-                          <div style={{ padding: '4px 12px', fontSize: 13, color: '#98A2B3' }}>No hay destinatarios externos</div>
-                        )}
-                        <Divider style={{ margin: '4px 0' }} />
-                        <div style={{ padding: '4px 8px 8px' }}>
-                          <Button
-                            type="link"
-                            icon={<PlusOutlined />}
-                            onClick={() => setExternalModalOpen(true)}
-                            style={{ width: '100%', textAlign: 'left', color: '#1867FF', fontWeight: 500 }}
-                            data-testid="button-add-external-recipient"
-                          >
-                            Agregar destinatario externo
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-                  />
-                </div>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
-                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                  <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
-                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Seleccionar plantilla de email</Text>
-                </div>
-                <div style={{ width: '50%', display: 'flex', gap: 8 }}>
+              <div>
+                <Text style={{ fontSize: 13, fontWeight: 500, color: '#1D2939', display: 'block', marginBottom: 6 }}><span style={{ color: '#ff4d4f' }}>*</span> Plantilla de email</Text>
+                <div style={{ display: 'flex', gap: 8 }}>
                   <Select
                     style={{ flex: 1 }}
                     value={emailTemplate || undefined}
-                    onChange={v => {
-                      setEmailTemplate(v);
-                      const tpl = EMAIL_TEMPLATES.find(t => t.value === v);
-                      if (tpl) setEmailSubject(tpl.subject);
-                    }}
+                    onChange={v => setEmailTemplate(v)}
                     placeholder="Seleccionar plantilla"
                     allowClear
                     onClear={() => setEmailTemplate(null)}
@@ -1559,12 +1318,47 @@ const RuleWizard: React.FC = () => {
                   <Button disabled={!emailTemplate} onClick={() => setPreviewTemplateOpen(true)} data-testid="button-view-template">Ver plantilla</Button>
                 </div>
               </div>
+              {selectedTemplate && (
+                <div style={{ background: '#F9FAFB', borderRadius: 8, padding: 12 }} data-testid="preview-email-template">
+                  <Text style={{ fontSize: 12, color: '#667085', display: 'block' }}>
+                    <strong>Asunto:</strong> {selectedTemplate.subject.substring(0, 80)}{selectedTemplate.subject.length > 80 ? '...' : ''}
+                  </Text>
+                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginTop: 4, fontStyle: 'italic' }}>
+                    {'El cuerpo del email se define en la plantilla. Usa {{event_message}} para incluir el mensaje del evento.'}
+                  </Text>
+                </div>
+              )}
             </div>
           )}
         </div>
       </SectionCard>
+
+      {/* Section C: Summary */}
+      <div style={{ background: '#F0F5FF', border: '1px solid #D6E4FF', borderRadius: 12, padding: 16 }} data-testid="section-notification-summary">
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+          <InfoCircleOutlined style={{ color: '#1867FF', marginTop: 3 }} />
+          <div>
+            {enabledChannels.length === 0 ? (
+              <Text style={{ color: '#667085', fontSize: 13 }}>No se ha seleccionado ningún canal de notificación.</Text>
+            ) : (
+              <>
+                <Text style={{ color: '#1D2939', fontSize: 13, fontWeight: 500, display: 'block' }}>
+                  {enabledChannels.length} canal{enabledChannels.length > 1 ? 'es' : ''} habilitado{enabledChannels.length > 1 ? 's' : ''}: {enabledChannels.join(', ')}.
+                </Text>
+                {hasInternalAudience && (
+                  <Text style={{ color: '#667085', fontSize: 13, display: 'block', marginTop: 4 }}>Audiencia interna: usuarios con acceso a la unidad.</Text>
+                )}
+                {externalEmails.length > 0 && (
+                  <Text style={{ color: '#667085', fontSize: 13, display: 'block', marginTop: 4 }}>Externos: {externalEmails.length} correo{externalEmails.length > 1 ? 's' : ''}.</Text>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
+  };
 
   const stepItems = [{ title: 'Parámetros' }, { title: 'Acciones a realizar' }, { title: 'Notificaciones' }];
   const wizardStep = currentStep - 1;
@@ -1612,46 +1406,6 @@ const RuleWizard: React.FC = () => {
         </>
       )}
 
-      <Modal
-        open={externalModalOpen}
-        onCancel={() => { setExternalModalOpen(false); setExternalName(''); setExternalEmail(''); }}
-        title="Agregar destinatario externo"
-        data-testid="modal-external-recipient"
-        okText="Agregar"
-        cancelText="Cancelar"
-        onOk={() => {
-          if (!externalEmail || !externalName) { message.warning('Completa todos los campos'); return; }
-          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-          if (!emailRegex.test(externalEmail)) { message.warning('Correo electrónico inválido'); return; }
-          if (externalRecipients.some(e => e.email === externalEmail)) { message.warning('Este correo ya fue agregado'); return; }
-          setExternalRecipients([...externalRecipients, { name: externalName, email: externalEmail }]);
-          setExternalName('');
-          setExternalEmail('');
-          setExternalModalOpen(false);
-          message.success('Destinatario externo agregado');
-        }}
-      >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 16 }}>
-          <div>
-            <Text style={{ fontWeight: 500, color: '#1D2939', display: 'block', marginBottom: 6 }}>Nombre</Text>
-            <Input
-              placeholder="Nombre del destinatario"
-              value={externalName}
-              onChange={e => setExternalName(e.target.value)}
-              data-testid="input-external-name"
-            />
-          </div>
-          <div>
-            <Text style={{ fontWeight: 500, color: '#1D2939', display: 'block', marginBottom: 6 }}>Correo electrónico</Text>
-            <Input
-              placeholder="correo@ejemplo.com"
-              value={externalEmail}
-              onChange={e => setExternalEmail(e.target.value)}
-              data-testid="input-external-email"
-            />
-          </div>
-        </div>
-      </Modal>
       <SaveRuleModal open={showSaveModal} onCancel={() => setShowSaveModal(false)} onSave={(name, desc) => { setShowSaveModal(false); handleSave(name, desc); }} />
       <TemplateEditorModal
         open={newTemplateModalOpen}

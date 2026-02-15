@@ -271,6 +271,22 @@ const NotificationDetailPage: React.FC = () => {
       <div style={{ flex: 1, overflow: 'auto', padding: '0 24px 24px 24px' }}>
         <div style={{ width: '100%' }}>
 
+          {!contextAccess && (
+            <div
+              data-testid="banner-no-access"
+              style={{
+                display: 'flex', alignItems: 'center', gap: 12,
+                padding: '12px 16px', marginBottom: 16,
+                background: '#FFF7E6', border: '1px solid #FFD591', borderRadius: 8,
+              }}
+            >
+              <LockOutlined style={{ color: '#FA8C16', fontSize: 16 }} />
+              <Text style={{ color: '#AD6800', fontSize: 13 }}>
+                No tienes acceso a la unidad asociada a esta notificación. Algunos datos pueden estar ocultos o restringidos.
+              </Text>
+            </div>
+          )}
+
           <SectionCard title="Información General">
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 4 }}>
               <FieldBlock label="Título">
