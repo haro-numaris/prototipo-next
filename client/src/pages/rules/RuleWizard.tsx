@@ -1183,10 +1183,10 @@ const RuleWizard: React.FC = () => {
                     ]}
                     dropdownRender={menu => (
                       <div>
-                        <div style={{ padding: '8px 12px 4px', fontSize: 12, fontWeight: 600, color: '#667085', textTransform: 'uppercase' }}>Usuarios de plataforma</div>
+                        <div style={{ padding: '8px 12px 4px', fontSize: 12, fontWeight: 600, color: '#667085' }}>Usuarios de plataforma</div>
                         {menu}
                         <Divider style={{ margin: '4px 0' }} />
-                        <div style={{ padding: '4px 12px 4px', fontSize: 12, fontWeight: 600, color: '#667085', textTransform: 'uppercase' }}>Destinatarios externos</div>
+                        <div style={{ padding: '4px 12px 4px', fontSize: 12, fontWeight: 600, color: '#667085' }}>Destinatarios externos</div>
                         {externalRecipients.length > 0 && (
                           <div style={{ padding: '0 4px' }}>
                             {externalRecipients.map(e => (
