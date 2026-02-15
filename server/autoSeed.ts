@@ -77,9 +77,9 @@ export async function autoSeed() {
     
     if (existingProfiles.length > 0) {
       console.log('✅ Profiles already exist, checking notification and rules data...');
-      await seedNotificationDataIfEmpty();
       await seedRulesIfEmpty();
       await seedUnitsDevicesZonesIfEmpty();
+      await seedNotificationDataIfEmpty();
       return;
     }
 
@@ -209,33 +209,47 @@ export async function autoSeed() {
       }
     }
 
-    // Seed units, devices, and zones
+    // Seed units, devices, and zones - track DB IDs by name
+    const createdDevices: Record<string, string> = {};
     for (const device of DEVICES_SEED) {
       try {
-        await storage.createDevice(device);
+        const created = await storage.createDevice(device);
+        createdDevices[device.identifier] = created.id;
         console.log(`  ✓ Created device: ${device.identifier}`);
       } catch (error) {
         console.error(`  ✗ Error creating device ${device.identifier}:`, error);
       }
     }
+    const createdUnits: Record<string, string> = {};
     for (const unit of UNITS_SEED) {
       try {
-        await storage.createUnit(unit);
+        const created = await storage.createUnit(unit);
+        createdUnits[unit.name] = created.id;
         console.log(`  ✓ Created unit: ${unit.name}`);
       } catch (error) {
         console.error(`  ✗ Error creating unit ${unit.name}:`, error);
       }
     }
+    const createdZones: Record<string, string> = {};
     for (const zone of ZONES_SEED) {
       try {
-        await storage.createZone(zone);
+        const created = await storage.createZone(zone);
+        createdZones[zone.name] = created.id;
         console.log(`  ✓ Created zone: ${zone.name}`);
       } catch (error) {
         console.error(`  ✗ Error creating zone ${zone.name}:`, error);
       }
     }
 
-    // Seed notifications with real rule IDs
+    // Map unit names to their device identifiers for lookup
+    const unitToDevice: Record<string, string> = {};
+    for (const unit of UNITS_SEED) {
+      if (unit.deviceId) {
+        unitToDevice[unit.name] = unit.deviceId;
+      }
+    }
+
+    // Seed notifications with real rule, unit, device, and zone IDs
     const users = await storage.listUsers();
     if (users.length > 0) {
       for (const notifTemplate of DEMO_NOTIFICATIONS) {
@@ -243,6 +257,36 @@ export async function autoSeed() {
           const notif = { ...notifTemplate, metadata: { ...notifTemplate.metadata } as Record<string, any> };
           if (notif.metadata.ruleName && createdRules[notif.metadata.ruleName]) {
             notif.metadata.ruleId = createdRules[notif.metadata.ruleName];
+          }
+          if (notif.metadata.unitName && createdUnits[notif.metadata.unitName]) {
+            notif.metadata.unitId = createdUnits[notif.metadata.unitName];
+          }
+          if (notif.metadata.deviceName && createdDevices[notif.metadata.deviceName]) {
+            notif.metadata.deviceId = createdDevices[notif.metadata.deviceName];
+          }
+          if (notif.metadata.zoneName && createdZones[notif.metadata.zoneName]) {
+            notif.metadata.zoneId = createdZones[notif.metadata.zoneName];
+          }
+          // If notification references a unit, also add device info from the unit-device map
+          if (notif.metadata.unitName && !notif.metadata.deviceName) {
+            const deviceIdentifier = unitToDevice[notif.metadata.unitName];
+            if (deviceIdentifier) {
+              notif.metadata.deviceName = deviceIdentifier;
+              if (createdDevices[deviceIdentifier]) {
+                notif.metadata.deviceId = createdDevices[deviceIdentifier];
+              }
+            }
+          }
+          // Set context entityId for proper navigation
+          if (notif.context && (notif.context as any).module) {
+            const ctx = notif.context as any;
+            if (ctx.module === 'unidades' && notif.metadata.unitName && createdUnits[notif.metadata.unitName]) {
+              ctx.entityId = createdUnits[notif.metadata.unitName];
+            } else if (ctx.module === 'dispositivos' && notif.metadata.deviceName && createdDevices[notif.metadata.deviceName]) {
+              ctx.entityId = createdDevices[notif.metadata.deviceName];
+            } else if (ctx.module === 'zonas' && notif.metadata.zoneName && createdZones[notif.metadata.zoneName]) {
+              ctx.entityId = createdZones[notif.metadata.zoneName];
+            }
           }
           const notification = await storage.createNotification(notif);
           for (const user of users) {
@@ -436,8 +480,8 @@ const DEMO_NOTIFICATIONS = [
     subtype: "telemetria",
     severity: "Baja",
     title: "Batería baja en dispositivo GPS",
-    body: "El dispositivo GPS-2045 en la unidad TRK-015 reporta batería al 12%. Se recomienda carga inmediata.",
-    metadata: { unitName: "TRK-015", deviceName: "GPS-2045", eventType: "telemetria", battery: 12, recordType: "dispositivo", recordLabel: "GPS-2045" },
+    body: "El dispositivo GPS-2051 en la unidad TRK-015 reporta batería al 12%. Se recomienda carga inmediata.",
+    metadata: { unitName: "TRK-015", deviceName: "GPS-2051", eventType: "telemetria", battery: 12, recordType: "dispositivo", recordLabel: "GPS-2051" },
     context: { module: "dispositivos", tags: ["Flota Premium"] },
     fingerprint: "battery-gps2045",
   },
@@ -1011,6 +1055,32 @@ async function seedNotificationDataIfEmpty() {
       for (const r of existingRules) {
         ruleIdMap[r.name] = r.id;
       }
+
+      const existingUnits = await storage.listUnits();
+      const unitIdMap: Record<string, string> = {};
+      for (const u of existingUnits) {
+        unitIdMap[u.name] = u.id;
+      }
+
+      const existingDevices = await storage.listDevices();
+      const deviceIdMap: Record<string, string> = {};
+      for (const d of existingDevices) {
+        deviceIdMap[d.identifier] = d.id;
+      }
+
+      const existingZones = await storage.listZones();
+      const zoneIdMap: Record<string, string> = {};
+      for (const z of existingZones) {
+        zoneIdMap[z.name] = z.id;
+      }
+
+      const unitToDevice: Record<string, string> = {};
+      for (const unit of UNITS_SEED) {
+        if (unit.deviceId) {
+          unitToDevice[unit.name] = unit.deviceId;
+        }
+      }
+
       const users = await storage.listUsers();
       if (users.length > 0) {
         for (const notifTemplate of DEMO_NOTIFICATIONS) {
@@ -1018,6 +1088,34 @@ async function seedNotificationDataIfEmpty() {
             const notif = { ...notifTemplate, metadata: { ...notifTemplate.metadata } as Record<string, any> };
             if (notif.metadata.ruleName && ruleIdMap[notif.metadata.ruleName]) {
               notif.metadata.ruleId = ruleIdMap[notif.metadata.ruleName];
+            }
+            if (notif.metadata.unitName && unitIdMap[notif.metadata.unitName]) {
+              notif.metadata.unitId = unitIdMap[notif.metadata.unitName];
+            }
+            if (notif.metadata.deviceName && deviceIdMap[notif.metadata.deviceName]) {
+              notif.metadata.deviceId = deviceIdMap[notif.metadata.deviceName];
+            }
+            if (notif.metadata.zoneName && zoneIdMap[notif.metadata.zoneName]) {
+              notif.metadata.zoneId = zoneIdMap[notif.metadata.zoneName];
+            }
+            if (notif.metadata.unitName && !notif.metadata.deviceName) {
+              const deviceIdentifier = unitToDevice[notif.metadata.unitName];
+              if (deviceIdentifier) {
+                notif.metadata.deviceName = deviceIdentifier;
+                if (deviceIdMap[deviceIdentifier]) {
+                  notif.metadata.deviceId = deviceIdMap[deviceIdentifier];
+                }
+              }
+            }
+            if (notif.context && (notif.context as any).module) {
+              const ctx = notif.context as any;
+              if (ctx.module === 'unidades' && notif.metadata.unitName && unitIdMap[notif.metadata.unitName]) {
+                ctx.entityId = unitIdMap[notif.metadata.unitName];
+              } else if (ctx.module === 'dispositivos' && notif.metadata.deviceName && deviceIdMap[notif.metadata.deviceName]) {
+                ctx.entityId = deviceIdMap[notif.metadata.deviceName];
+              } else if (ctx.module === 'zonas' && notif.metadata.zoneName && zoneIdMap[notif.metadata.zoneName]) {
+                ctx.entityId = zoneIdMap[notif.metadata.zoneName];
+              }
             }
             const notification = await storage.createNotification(notif);
             for (const user of users) {

@@ -189,6 +189,14 @@ const NotificationDetailPage: React.FC = () => {
       navigate('/reportes');
     } else if (recordType === 'regla' && notification?.metadata?.ruleId) {
       navigate(`/reglas/${notification.metadata.ruleId}`);
+    } else if (recordType === 'evento') {
+      navigate('/eventos');
+    } else if (recordType === 'unidad' && notification?.metadata?.unitId) {
+      navigate(`/contenido/unidades/${notification.metadata.unitId}`);
+    } else if (recordType === 'dispositivo' && notification?.metadata?.deviceId) {
+      navigate(`/contenido/dispositivos/${notification.metadata.deviceId}`);
+    } else if (recordType === 'zona' && notification?.metadata?.zoneId) {
+      navigate(`/contenido/zonas/${notification.metadata.zoneId}`);
     } else if (recordConfig.route) {
       navigate(recordConfig.route);
     }
