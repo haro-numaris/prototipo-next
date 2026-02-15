@@ -79,6 +79,7 @@ export async function autoSeed() {
       console.log('✅ Profiles already exist, checking notification and rules data...');
       await seedNotificationDataIfEmpty();
       await seedRulesIfEmpty();
+      await seedUnitsDevicesZonesIfEmpty();
       return;
     }
 
@@ -205,6 +206,32 @@ export async function autoSeed() {
         console.log(`  ✓ Created rule: ${rule.name}`);
       } catch (error) {
         console.error(`  ✗ Error creating rule ${rule.name}:`, error);
+      }
+    }
+
+    // Seed units, devices, and zones
+    for (const device of DEVICES_SEED) {
+      try {
+        await storage.createDevice(device);
+        console.log(`  ✓ Created device: ${device.identifier}`);
+      } catch (error) {
+        console.error(`  ✗ Error creating device ${device.identifier}:`, error);
+      }
+    }
+    for (const unit of UNITS_SEED) {
+      try {
+        await storage.createUnit(unit);
+        console.log(`  ✓ Created unit: ${unit.name}`);
+      } catch (error) {
+        console.error(`  ✗ Error creating unit ${unit.name}:`, error);
+      }
+    }
+    for (const zone of ZONES_SEED) {
+      try {
+        await storage.createZone(zone);
+        console.log(`  ✓ Created zone: ${zone.name}`);
+      } catch (error) {
+        console.error(`  ✗ Error creating zone ${zone.name}:`, error);
       }
     }
 
@@ -1012,6 +1039,94 @@ async function seedNotificationDataIfEmpty() {
     console.log('  ✅ Notification seed completed!');
   } catch (error) {
     console.error('  ❌ Notification seed error:', error);
+  }
+}
+
+const UNITS_SEED = [
+  { name: 'T-1-124', description: 'Tractocamión Kenworth T680', type: 'vehicle', plates: 'ABC-123', vin: '1XKYD49X0EJ394567', deviceId: 'GPS-2041', tags: ['Zona Norte', 'Flota Premium'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'ana.lopez@empresa.com' },
+  { name: 'T-2-125', description: 'Tractocamión Freightliner Cascadia', type: 'vehicle', plates: 'DEF-456', vin: '3AKJHHDR5FSGX1234', deviceId: 'GPS-2042', tags: ['Zona Norte'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'juan.perez@empresa.com' },
+  { name: 'R-1-201', description: 'Camión refrigerado Hino 500', type: 'vehicle', plates: 'GHI-789', vin: 'JHDGH1J35EXX12345', deviceId: 'GPS-2043', tags: ['Cadena de frío', 'Refrigerado'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'ana.lopez@empresa.com' },
+  { name: 'VAN-003', description: 'Van de reparto Mercedes Sprinter', type: 'vehicle', plates: 'JKL-012', vin: 'WDB9066331S789012', deviceId: 'GPS-2044', tags: ['Zona Norte', 'Flota Premium'], createdBy: 'juan.perez@empresa.com', modifiedBy: 'juan.perez@empresa.com' },
+  { name: 'CAR-007', description: 'Vehículo utilitario Toyota Hilux', type: 'vehicle', plates: 'MNO-345', vin: 'JTFDE4B18C1234567', deviceId: 'GPS-2045', tags: ['Zona Sur'], createdBy: 'carlos.rodriguez@empresa.com', modifiedBy: 'carlos.rodriguez@empresa.com' },
+  { name: 'TRK-009', description: 'Camión de carga International ProStar', type: 'vehicle', plates: 'PQR-678', vin: '2HSCUAPR78C123456', deviceId: 'GPS-2046', tags: ['Zona Norte'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'ana.lopez@empresa.com' },
+  { name: 'R-2-202', description: 'Camión refrigerado Isuzu FVR', type: 'vehicle', plates: 'STU-901', vin: 'JALFVR34EX7654321', deviceId: 'GPS-2047', tags: ['Cadena de frío', 'Refrigerado'], createdBy: 'juan.perez@empresa.com', modifiedBy: 'juan.perez@empresa.com' },
+  { name: 'VAN-008', description: 'Van de carga Ford Transit', type: 'vehicle', plates: 'VWX-234', vin: '1FTBW2CM5HKA12345', deviceId: 'GPS-2048', tags: ['Zona Sur', 'Carga'], createdBy: 'carlos.rodriguez@empresa.com', modifiedBy: 'carlos.rodriguez@empresa.com' },
+  { name: 'T-3-126', description: 'Tractocamión Volvo VNL 760', type: 'vehicle', plates: 'YZA-567', vin: '4V4NC9EH5EN123456', deviceId: 'GPS-2049', tags: ['Zona Norte'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'ana.lopez@empresa.com' },
+  { name: 'CAR-022', description: 'Sedan corporativo Nissan Sentra', type: 'vehicle', plates: 'BCD-890', vin: '3N1AB7AP5GL654321', deviceId: 'GPS-2050', tags: ['Zona Centro'], createdBy: 'carlos.rodriguez@empresa.com', modifiedBy: 'carlos.rodriguez@empresa.com' },
+  { name: 'TRK-015', description: 'Camión de carga Kenworth T370', type: 'vehicle', plates: 'EFG-123', vin: '2NKHHN6X89M123456', deviceId: 'GPS-2051', tags: ['Flota Premium'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'ana.lopez@empresa.com' },
+  { name: 'R-3-203', description: 'Camión refrigerado Mitsubishi Canter', type: 'vehicle', plates: 'HIJ-456', vin: 'FE84DC6SLEP987654', deviceId: 'GPS-2052', tags: ['Cadena de frío', 'Refrigerado'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'ana.lopez@empresa.com' },
+  { name: 'TRK-001', description: 'Camión de carga Freightliner M2 106', type: 'vehicle', plates: 'KLM-789', vin: '1FVACWDT3HHAB1234', deviceId: 'GPS-2053', tags: ['Zona Norte'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'ana.lopez@empresa.com' },
+  { name: 'T-4-127', description: 'Tractocamión Peterbilt 579', type: 'vehicle', plates: 'NOP-012', vin: '2NP2HN0X0FM123456', deviceId: 'GPS-2054', tags: ['Zona Norte'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'ana.lopez@empresa.com' },
+  { name: 'T-5-128', description: 'Tractocamión International LT625', type: 'vehicle', plates: 'QRS-345', vin: '3HSDJAPR4CN123456', deviceId: 'GPS-2055', tags: ['Zona Norte'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'ana.lopez@empresa.com' },
+];
+
+const DEVICES_SEED = [
+  { identifier: 'GPS-2041', name: 'GPS Tracker Pro T-1-124', description: 'Dispositivo GPS principal de T-1-124', manufacturer: 'Queclink', model: 'GV300', phone: '+52 81 1234 5001', status: 'active', tags: ['Zona Norte'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'ana.lopez@empresa.com' },
+  { identifier: 'GPS-2042', name: 'GPS Tracker Pro T-2-125', description: 'Dispositivo GPS principal de T-2-125', manufacturer: 'Queclink', model: 'GV300', phone: '+52 81 1234 5002', status: 'active', tags: ['Zona Norte'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'juan.perez@empresa.com' },
+  { identifier: 'GPS-2043', name: 'GPS Tracker Cold R-1-201', description: 'Dispositivo GPS con sensor de temperatura', manufacturer: 'CalAmp', model: 'LMU-3640', phone: '+52 81 1234 5003', status: 'active', tags: ['Cadena de frío'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'ana.lopez@empresa.com' },
+  { identifier: 'GPS-2044', name: 'GPS Tracker VAN-003', description: 'Dispositivo GPS para van de reparto', manufacturer: 'Teltonika', model: 'FMB920', phone: '+52 81 1234 5004', status: 'active', tags: ['Zona Norte'], createdBy: 'juan.perez@empresa.com', modifiedBy: 'juan.perez@empresa.com' },
+  { identifier: 'GPS-2045', name: 'GPS Tracker CAR-007', description: 'Dispositivo GPS para vehículo utilitario', manufacturer: 'Teltonika', model: 'FMB120', phone: '+52 81 1234 5005', status: 'active', tags: ['Zona Sur'], createdBy: 'carlos.rodriguez@empresa.com', modifiedBy: 'carlos.rodriguez@empresa.com' },
+  { identifier: 'GPS-2046', name: 'GPS Tracker TRK-009', description: 'Dispositivo GPS para camión de carga', manufacturer: 'Queclink', model: 'GV500', phone: '+52 81 1234 5006', status: 'active', tags: ['Zona Norte'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'ana.lopez@empresa.com' },
+  { identifier: 'GPS-2047', name: 'GPS Tracker Cold R-2-202', description: 'Dispositivo GPS con sensor de temperatura', manufacturer: 'CalAmp', model: 'LMU-3640', phone: '+52 81 1234 5007', status: 'active', tags: ['Cadena de frío'], createdBy: 'juan.perez@empresa.com', modifiedBy: 'juan.perez@empresa.com' },
+  { identifier: 'GPS-2048', name: 'GPS Tracker VAN-008', description: 'Dispositivo GPS para van de carga', manufacturer: 'Teltonika', model: 'FMB920', phone: '+52 81 1234 5008', status: 'active', tags: ['Zona Sur'], createdBy: 'carlos.rodriguez@empresa.com', modifiedBy: 'carlos.rodriguez@empresa.com' },
+  { identifier: 'GPS-2049', name: 'GPS Tracker T-3-126', description: 'Dispositivo GPS principal de T-3-126', manufacturer: 'Queclink', model: 'GV300', phone: '+52 81 1234 5009', status: 'active', tags: ['Zona Norte'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'ana.lopez@empresa.com' },
+  { identifier: 'GPS-2050', name: 'GPS Tracker CAR-022', description: 'Dispositivo GPS para sedan corporativo', manufacturer: 'Teltonika', model: 'FMB120', phone: '+52 81 1234 5010', status: 'active', tags: ['Zona Centro'], createdBy: 'carlos.rodriguez@empresa.com', modifiedBy: 'carlos.rodriguez@empresa.com' },
+  { identifier: 'GPS-2051', name: 'GPS Tracker TRK-015', description: 'Dispositivo GPS para camión de carga', manufacturer: 'Queclink', model: 'GV500', phone: '+52 81 1234 5011', status: 'active', tags: ['Flota Premium'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'ana.lopez@empresa.com' },
+  { identifier: 'GPS-2052', name: 'GPS Tracker Cold R-3-203', description: 'Dispositivo GPS con sensor de temperatura', manufacturer: 'CalAmp', model: 'LMU-3640', phone: '+52 81 1234 5012', status: 'active', tags: ['Cadena de frío'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'ana.lopez@empresa.com' },
+  { identifier: 'GPS-2053', name: 'GPS Tracker TRK-001', description: 'Dispositivo GPS para camión de carga', manufacturer: 'Queclink', model: 'GV500', phone: '+52 81 1234 5013', status: 'active', tags: ['Zona Norte'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'ana.lopez@empresa.com' },
+  { identifier: 'GPS-2054', name: 'GPS Tracker T-4-127', description: 'Dispositivo GPS principal de T-4-127', manufacturer: 'Queclink', model: 'GV300', phone: '+52 81 1234 5014', status: 'active', tags: ['Zona Norte'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'ana.lopez@empresa.com' },
+  { identifier: 'GPS-2055', name: 'GPS Tracker T-5-128', description: 'Dispositivo GPS principal de T-5-128', manufacturer: 'Queclink', model: 'GV300', phone: '+52 81 1234 5015', status: 'active', tags: ['Zona Norte'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'ana.lopez@empresa.com' },
+];
+
+const ZONES_SEED = [
+  { name: 'Planta Norte', description: 'Planta de producción zona norte, Monterrey', coordinates: [{ lat: 25.7506, lng: -100.3204 }, { lat: 25.7520, lng: -100.3204 }, { lat: 25.7520, lng: -100.3180 }, { lat: 25.7506, lng: -100.3180 }], zoneType: 'polygon', tags: ['Zona Norte', 'Producción'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'ana.lopez@empresa.com' },
+  { name: 'Centro de distribución Norte', description: 'Centro logístico de distribución, zona norte industrial', coordinates: [{ lat: 25.7800, lng: -100.3500 }, { lat: 25.7820, lng: -100.3500 }, { lat: 25.7820, lng: -100.3470 }, { lat: 25.7800, lng: -100.3470 }], zoneType: 'polygon', tags: ['Zona Norte', 'Distribución'], createdBy: 'juan.perez@empresa.com', modifiedBy: 'juan.perez@empresa.com' },
+  { name: 'Centro Logístico Sur', description: 'Centro de carga y descarga zona sur, CDMX', coordinates: [{ lat: 19.3600, lng: -99.1700 }, { lat: 19.3620, lng: -99.1700 }, { lat: 19.3620, lng: -99.1680 }, { lat: 19.3600, lng: -99.1680 }], zoneType: 'polygon', tags: ['Zona Sur', 'Carga'], createdBy: 'carlos.rodriguez@empresa.com', modifiedBy: 'carlos.rodriguez@empresa.com' },
+  { name: 'Zona Restringida Norte Industrial', description: 'Área restringida zona industrial norte, acceso controlado', coordinates: [{ lat: 25.7600, lng: -100.3100 }, { lat: 25.7630, lng: -100.3100 }, { lat: 25.7630, lng: -100.3060 }, { lat: 25.7600, lng: -100.3060 }], zoneType: 'polygon', tags: ['Zona Norte', 'Seguridad', 'Restringida'], createdBy: 'juan.perez@empresa.com', modifiedBy: 'juan.perez@empresa.com' },
+  { name: 'Base de Operaciones Central', description: 'Base principal de operaciones y estacionamiento de flota', coordinates: { lat: 25.6866, lng: -100.3161 }, zoneType: 'circle', radius: 500, tags: ['Base', 'Operaciones'], createdBy: 'ana.lopez@empresa.com', modifiedBy: 'ana.lopez@empresa.com' },
+  { name: 'Zona de Carga Principal', description: 'Área designada para carga y descarga de mercancía', coordinates: [{ lat: 25.6900, lng: -100.3200 }, { lat: 25.6920, lng: -100.3200 }, { lat: 25.6920, lng: -100.3170 }, { lat: 25.6900, lng: -100.3170 }], zoneType: 'polygon', tags: ['Carga', 'Logística'], createdBy: 'carlos.rodriguez@empresa.com', modifiedBy: 'carlos.rodriguez@empresa.com' },
+];
+
+async function seedUnitsDevicesZonesIfEmpty() {
+  try {
+    const existingUnits = await storage.listUnits();
+    if (existingUnits.length > 0) {
+      console.log('  ✅ Units/Devices/Zones data already exists');
+      return;
+    }
+
+    console.log('  🌱 Seeding units, devices, and zones...');
+
+    for (const device of DEVICES_SEED) {
+      try {
+        await storage.createDevice(device);
+        console.log(`    ✓ Created device: ${device.identifier}`);
+      } catch (error) {
+        console.error(`    ✗ Error creating device ${device.identifier}:`, error);
+      }
+    }
+
+    for (const unit of UNITS_SEED) {
+      try {
+        await storage.createUnit(unit);
+        console.log(`    ✓ Created unit: ${unit.name}`);
+      } catch (error) {
+        console.error(`    ✗ Error creating unit ${unit.name}:`, error);
+      }
+    }
+
+    for (const zone of ZONES_SEED) {
+      try {
+        await storage.createZone(zone);
+        console.log(`    ✓ Created zone: ${zone.name}`);
+      } catch (error) {
+        console.error(`    ✗ Error creating zone ${zone.name}:`, error);
+      }
+    }
+
+    console.log('  ✅ Units/Devices/Zones seed completed!');
+  } catch (error) {
+    console.error('  ❌ Units/Devices/Zones seed error:', error);
   }
 }
 

@@ -21,15 +21,26 @@ interface EventItem {
 }
 
 const DEMO_EVENTS: EventItem[] = [
-  { id: 'evt-1', name: 'Exceso de velocidad', startDate: '22/01/24, 14:30', unitId: 'unit-1', unitLabel: 'Unidad 001', location: 'Anillo Perif. Nte. Manu...', status: 'Abierto', severity: 'Alta' },
-  { id: 'evt-2', name: 'Entrada a zona restringida', startDate: '22/01/24, 13:15', unitId: 'unit-2', unitLabel: 'Unidad 002', location: '42 Wallaby Way, Sydney', status: 'Abierto', severity: 'Alta' },
-  { id: 'evt-3', name: 'Temperatura de carga crítica', startDate: '21/01/24, 09:20', unitId: 'unit-3', unitLabel: 'Unidad 003', location: 'Bodega central - Ruta ...', status: 'Cerrado', severity: 'Media' },
-  { id: 'evt-4', name: 'Exceso de velocidad', startDate: '23/01/24, 10:45', unitId: 'unit-4', unitLabel: 'Unidad 004', location: '90210 Sunset Bouleva...', status: 'Abierto', severity: 'Alta' },
-  { id: 'evt-5', name: 'Parada prolongada sin autorización', startDate: '23/01/24, 16:20', unitId: 'unit-5', unitLabel: 'Unidad 005', location: 'Powell Street, San Fra...', status: 'Abierto', severity: 'Informativo' },
-  { id: 'evt-6', name: 'Exceso de velocidad', startDate: '24/01/24, 08:15', unitId: 'unit-6', unitLabel: 'Unidad 006', location: 'Wisteria Lane, Fairview', status: 'Abierto', severity: 'Alta' },
-  { id: 'evt-7', name: 'Temperatura de carga crítica', startDate: '24/01/24, 12:45', unitId: 'unit-7', unitLabel: 'Unidad 007', location: '1 Hacker Way, Menlo ...', status: 'Abierto', severity: 'Media' },
-  { id: 'evt-8', name: 'Exceso de velocidad', startDate: '20/01/24, 15:30', unitId: 'unit-8', unitLabel: 'Unidad 008', location: '1600 Amphitheatre Pk...', status: 'Cerrado', severity: 'Alta' },
+  { id: 'evt-1', name: 'Exceso de velocidad', startDate: '22/01/25, 14:30', unitId: 'T-1-124', unitLabel: 'T-1-124', location: 'Anillo Perif. Nte. Manuel Gómez Morín 767, Monterrey', status: 'Abierto', severity: 'Alta' },
+  { id: 'evt-2', name: 'Entrada a zona restringida', startDate: '22/01/25, 13:15', unitId: 'VAN-003', unitLabel: 'VAN-003', location: 'Zona Restringida Norte Industrial, Monterrey', status: 'Abierto', severity: 'Alta' },
+  { id: 'evt-3', name: 'Temperatura de carga crítica', startDate: '21/01/25, 09:20', unitId: 'R-1-201', unitLabel: 'R-1-201', location: 'Bodega central - Ruta 85, Guadalupe', status: 'Cerrado', severity: 'Media' },
+  { id: 'evt-4', name: 'Exceso de velocidad', startDate: '23/01/25, 10:45', unitId: 'T-2-125', unitLabel: 'T-2-125', location: 'Autopista México-Querétaro km 45', status: 'Abierto', severity: 'Alta' },
+  { id: 'evt-5', name: 'Parada prolongada sin autorización', startDate: '23/01/25, 16:20', unitId: 'CAR-022', unitLabel: 'CAR-022', location: 'Av. Insurgentes Sur 1234, CDMX', status: 'Abierto', severity: 'Informativo' },
+  { id: 'evt-6', name: 'Exceso de velocidad', startDate: '24/01/25, 08:15', unitId: 'T-3-126', unitLabel: 'T-3-126', location: 'Carretera Saltillo-Monterrey km 22', status: 'Abierto', severity: 'Alta' },
+  { id: 'evt-7', name: 'Temperatura de carga crítica', startDate: '24/01/25, 12:45', unitId: 'R-2-202', unitLabel: 'R-2-202', location: 'Centro de distribución Norte, Monterrey', status: 'Abierto', severity: 'Media' },
+  { id: 'evt-8', name: 'Exceso de velocidad', startDate: '20/01/25, 15:30', unitId: 'TRK-009', unitLabel: 'TRK-009', location: 'Autopista México-Querétaro km 78', status: 'Cerrado', severity: 'Alta' },
 ];
+
+const unitDeviceMap: Record<string, string> = {
+  'T-1-124': 'GPS-2041',
+  'VAN-003': 'GPS-2044',
+  'R-1-201': 'GPS-2043',
+  'T-2-125': 'GPS-2042',
+  'CAR-022': 'GPS-2050',
+  'T-3-126': 'GPS-2049',
+  'R-2-202': 'GPS-2047',
+  'TRK-009': 'GPS-2046',
+};
 
 const severityConfig: Record<string, { color: string; bg: string; tagColor: string }> = {
   'Alta': { color: '#ff4d4f', bg: '#fff1f0', tagColor: 'red' },
@@ -80,13 +91,13 @@ const EventDetail: React.FC = () => {
 
   const shortMessage = (
     <span>
-      La unidad <span style={{ color: '#1867FF', textDecoration: 'underline' }}>Unidad 001</span> excedió el límite de velocidad alcanzando <span style={{ color: '#1867FF', textDecoration: 'underline' }}>135 Km/h</span> en <span style={{ color: '#1867FF', textDecoration: 'underline' }}>Anillo Perif.</span>
+      La unidad <span style={{ color: '#1867FF', textDecoration: 'underline' }}>{event.unitLabel}</span> excedió el límite de velocidad alcanzando <span style={{ color: '#1867FF', textDecoration: 'underline' }}>135 Km/h</span> en <span style={{ color: '#1867FF', textDecoration: 'underline' }}>{event.location.split(',')[0]}</span>
     </span>
   );
 
   const fullMessage = (
     <span>
-      La unidad <span style={{ color: '#1867FF', textDecoration: 'underline' }}>Unidad 001</span> excedió el límite de velocidad alcanzando <span style={{ color: '#1867FF', textDecoration: 'underline' }}>135 Km/h</span> en <span style={{ color: '#1867FF', textDecoration: 'underline' }}>Anillo Perif. Nte. Manuel Gómez Morín 767</span> el día 24/12/2025 a las 12:00:02 pm. El conductor asignado es <span style={{ color: '#1867FF', textDecoration: 'underline' }}>Juan Pérez</span>. Además, se detectaron alertas similares en <span style={{ color: '#1867FF', textDecoration: 'underline' }}>Parque Industrial Monterrey</span> durante las últimas 2 semanas, por lo que se recomienda monitoreo continuo y una revisión del sistema de frenos en el próximo servicio programado.
+      La unidad <span style={{ color: '#1867FF', textDecoration: 'underline' }}>{event.unitLabel}</span> excedió el límite de velocidad alcanzando <span style={{ color: '#1867FF', textDecoration: 'underline' }}>135 Km/h</span> en <span style={{ color: '#1867FF', textDecoration: 'underline' }}>{event.location}</span> el día {event.startDate}. El dispositivo asignado es <span style={{ color: '#1867FF', textDecoration: 'underline' }}>{unitDeviceMap[event.unitId] || 'N/A'}</span>. Además, se detectaron alertas similares en <span style={{ color: '#1867FF', textDecoration: 'underline' }}>Parque Industrial Monterrey</span> durante las últimas 2 semanas, por lo que se recomienda monitoreo continuo y una revisión del sistema de frenos en el próximo servicio programado.
     </span>
   );
 
@@ -278,7 +289,7 @@ const EventDetail: React.FC = () => {
                   <div>
                     <span style={fieldLabelStyle}>Inicio del evento</span>
                     <div>
-                      <span style={fieldValueStyle} data-testid="text-event-start">22/01/2024 02:30:00 p. m.</span>
+                      <span style={fieldValueStyle} data-testid="text-event-start">{event.startDate}</span>
                       <a style={{ color: '#1867FF', fontSize: 13, marginLeft: 8 }} data-testid="link-view-history">Ver en historial</a>
                     </div>
                   </div>
@@ -288,7 +299,7 @@ const EventDetail: React.FC = () => {
                   </div>
                   <div>
                     <span style={fieldLabelStyle}>Ubicación inicial</span>
-                    <span style={fieldValueStyle} data-testid="text-event-location-start">Anillo Perif. Nte. Manuel Gómez Morín 767, Santa María, Monterrey</span>
+                    <span style={fieldValueStyle} data-testid="text-event-location-start">{event.location}</span>
                   </div>
                   <div>
                     <span style={fieldLabelStyle}>Ubicación final</span>

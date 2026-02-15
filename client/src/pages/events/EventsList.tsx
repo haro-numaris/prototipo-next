@@ -16,14 +16,14 @@ interface EventItem {
 }
 
 const DEMO_EVENTS: EventItem[] = [
-  { id: 'evt-1', name: 'Exceso de velocidad', startDate: '22/01/24, 14:30', unitId: 'unit-1', unitLabel: 'Unidad 001', location: 'Anillo Perif. Nte. Manu...', status: 'Abierto', severity: 'Alta' },
-  { id: 'evt-2', name: 'Entrada a zona restringida', startDate: '22/01/24, 13:15', unitId: 'unit-2', unitLabel: 'Unidad 002', location: '42 Wallaby Way, Sydney', status: 'Abierto', severity: 'Alta' },
-  { id: 'evt-3', name: 'Temperatura de carga crítica', startDate: '21/01/24, 09:20', unitId: 'unit-3', unitLabel: 'Unidad 003', location: 'Bodega central - Ruta ...', status: 'Cerrado', severity: 'Media' },
-  { id: 'evt-4', name: 'Exceso de velocidad', startDate: '23/01/24, 10:45', unitId: 'unit-4', unitLabel: 'Unidad 004', location: '90210 Sunset Bouleva...', status: 'Abierto', severity: 'Alta' },
-  { id: 'evt-5', name: 'Parada prolongada sin autorización', startDate: '23/01/24, 16:20', unitId: 'unit-5', unitLabel: 'Unidad 005', location: 'Powell Street, San Fra...', status: 'Abierto', severity: 'Informativo' },
-  { id: 'evt-6', name: 'Exceso de velocidad', startDate: '24/01/24, 08:15', unitId: 'unit-6', unitLabel: 'Unidad 006', location: 'Wisteria Lane, Fairview', status: 'Abierto', severity: 'Alta' },
-  { id: 'evt-7', name: 'Temperatura de carga crítica', startDate: '24/01/24, 12:45', unitId: 'unit-7', unitLabel: 'Unidad 007', location: '1 Hacker Way, Menlo ...', status: 'Abierto', severity: 'Media' },
-  { id: 'evt-8', name: 'Exceso de velocidad', startDate: '20/01/24, 15:30', unitId: 'unit-8', unitLabel: 'Unidad 008', location: '1600 Amphitheatre Pk...', status: 'Cerrado', severity: 'Alta' },
+  { id: 'evt-1', name: 'Exceso de velocidad', startDate: '22/01/25, 14:30', unitId: 'T-1-124', unitLabel: 'T-1-124', location: 'Anillo Perif. Nte. Manuel Gómez Morín 767, Monterrey', status: 'Abierto', severity: 'Alta' },
+  { id: 'evt-2', name: 'Entrada a zona restringida', startDate: '22/01/25, 13:15', unitId: 'VAN-003', unitLabel: 'VAN-003', location: 'Zona Restringida Norte Industrial, Monterrey', status: 'Abierto', severity: 'Alta' },
+  { id: 'evt-3', name: 'Temperatura de carga crítica', startDate: '21/01/25, 09:20', unitId: 'R-1-201', unitLabel: 'R-1-201', location: 'Bodega central - Ruta 85, Guadalupe', status: 'Cerrado', severity: 'Media' },
+  { id: 'evt-4', name: 'Exceso de velocidad', startDate: '23/01/25, 10:45', unitId: 'T-2-125', unitLabel: 'T-2-125', location: 'Autopista México-Querétaro km 45', status: 'Abierto', severity: 'Alta' },
+  { id: 'evt-5', name: 'Parada prolongada sin autorización', startDate: '23/01/25, 16:20', unitId: 'CAR-022', unitLabel: 'CAR-022', location: 'Av. Insurgentes Sur 1234, CDMX', status: 'Abierto', severity: 'Informativo' },
+  { id: 'evt-6', name: 'Exceso de velocidad', startDate: '24/01/25, 08:15', unitId: 'T-3-126', unitLabel: 'T-3-126', location: 'Carretera Saltillo-Monterrey km 22', status: 'Abierto', severity: 'Alta' },
+  { id: 'evt-7', name: 'Temperatura de carga crítica', startDate: '24/01/25, 12:45', unitId: 'R-2-202', unitLabel: 'R-2-202', location: 'Centro de distribución Norte, Monterrey', status: 'Abierto', severity: 'Media' },
+  { id: 'evt-8', name: 'Exceso de velocidad', startDate: '20/01/25, 15:30', unitId: 'TRK-009', unitLabel: 'TRK-009', location: 'Autopista México-Querétaro km 78', status: 'Cerrado', severity: 'Alta' },
 ];
 
 const severityConfig: Record<string, { color: string; bg: string; label: string }> = {
