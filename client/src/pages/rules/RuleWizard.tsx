@@ -1459,6 +1459,11 @@ const RuleWizard: React.FC = () => {
                         label: 'Todos los usuarios con visibilidad de la unidad',
                       },
                       {
+                        value: '__divider__',
+                        label: (<div style={{ borderTop: '1px solid #E4E7EC', margin: '4px 0' }} />),
+                        disabled: true,
+                      },
+                      {
                         label: 'Usuarios de plataforma',
                         options: AUTOCOMPLETE_USERS.filter(u => !emailRecipients.includes(u.value)).map(u => ({
                           value: u.value,
