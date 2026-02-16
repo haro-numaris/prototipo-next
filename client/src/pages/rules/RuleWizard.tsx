@@ -1126,7 +1126,7 @@ const RuleWizard: React.FC = () => {
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
           <Text style={{ color: '#667085', fontSize: 12 }}>Escribe # para ver variables disponibles</Text>
-          <Text style={{ color: '#667085', fontSize: 12 }}>{eventMessage.length}/120</Text>
+          <Text style={{ color: '#667085', fontSize: 12 }}>Recomendación 120 caracteres</Text>
         </div>
       </SectionCard>
 
