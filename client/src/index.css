@@ -431,3 +431,7 @@ a:hover {
   border-radius: 9px;
   font-size: 11px;
 }
+
+.notif-list-row:hover {
+  background: #F0F4FF !important;
+}

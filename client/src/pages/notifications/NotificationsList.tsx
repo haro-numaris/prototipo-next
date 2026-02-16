@@ -157,6 +157,7 @@ const NotificationsList: React.FC = () => {
                 return (
                   <div
                     key={record.id}
+                    className="notif-list-row"
                     data-testid={`notification-item-${record.id}`}
                     onClick={() => navigate(getNotificationTargetRoute(notif))}
                     style={{
@@ -168,6 +169,7 @@ const NotificationsList: React.FC = () => {
                       background: isUnread ? '#F8FAFF' : '#fff',
                       transition: 'background 0.15s',
                       cursor: 'pointer',
+                      borderRadius: 8,
                     }}
                   >
                     <div style={{ paddingTop: 6, flexShrink: 0 }}>
