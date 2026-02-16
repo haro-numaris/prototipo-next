@@ -458,14 +458,14 @@ const RuleWizard: React.FC = () => {
   const [previewTemplateOpen, setPreviewTemplateOpen] = useState(false);
   const [pushNotification, setPushNotification] = useState(false);
   const [platformNotification, setPlatformNotification] = useState(false);
-  const [pushTitleType, setPushTitleType] = useState<'rule' | 'unit' | 'custom'>('rule');
+  const [pushTitleType, setPushTitleType] = useState<'rule' | 'custom'>('rule');
   const [pushMessageType, setPushMessageType] = useState<'event' | 'custom'>('event');
   const [pushCustomMessage, setPushCustomMessage] = useState('');
   const pushMsgRef = useRef<HTMLDivElement>(null);
   const [pushMsgEmpty, setPushMsgEmpty] = useState(true);
   const [showPushVarDropdown, setShowPushVarDropdown] = useState(false);
   const [pushVarSearchTerm, setPushVarSearchTerm] = useState('');
-  const [platformTitleType, setPlatformTitleType] = useState<'rule' | 'unit' | 'custom'>('rule');
+  const [platformTitleType, setPlatformTitleType] = useState<'rule' | 'custom'>('rule');
   const [platformMessageType, setPlatformMessageType] = useState<'event' | 'custom'>('event');
   const [platformCustomMessage, setPlatformCustomMessage] = useState('');
   const platformMsgRef = useRef<HTMLDivElement>(null);
@@ -1161,7 +1161,6 @@ const RuleWizard: React.FC = () => {
                     data-testid="select-platform-title-type"
                     options={[
                       { value: 'rule', label: 'Nombre de la regla' },
-                      { value: 'unit', label: 'Nombre de la unidad' },
                       { value: 'custom', label: 'Personalizado' },
                     ]}
                   />
@@ -1201,7 +1200,23 @@ const RuleWizard: React.FC = () => {
                   <Select
                     style={{ width: '100%' }}
                     value={platformMessageType}
-                    onChange={setPlatformMessageType}
+                    onChange={(v: 'event' | 'custom') => {
+                      setPlatformMessageType(v);
+                      if (v === 'custom' && !platformCustomMessage && eventMessage) {
+                        setTimeout(() => {
+                          if (platformMsgRef.current) {
+                            platformMsgRef.current.textContent = eventMessage;
+                            setPlatformMsgEmpty(false);
+                            setPlatformCustomMessage(eventMessage);
+                            const counter = document.getElementById('platform-msg-counter');
+                            if (counter) {
+                              counter.textContent = `${eventMessage.length}/120`;
+                              counter.style.color = eventMessage.length > 120 ? '#F04438' : '#98A2B3';
+                            }
+                          }
+                        }, 0);
+                      }
+                    }}
                     data-testid="select-platform-message-type"
                     options={[
                       { value: 'event', label: 'Incluir mensaje del evento' },
@@ -1226,49 +1241,23 @@ const RuleWizard: React.FC = () => {
                         <>
                           {platformMsgEmpty && (
                             <div style={{ position: 'absolute', top: 8, left: 12, color: '#bfbfbf', fontSize: 14, pointerEvents: 'none', lineHeight: 1.6 }}>
-                              {'Escribe en el mensaje "{" para abrir el listado de variables o da clic a variables desde la barra superior.'}<br />
-                              {'Ejemplo: {unidad} ha superado {velocidad} km/h en {ubicacion_link}'}
+                              Escribe el mensaje o usa # para insertar variables
                             </div>
                           )}
                           <div
                             ref={platformMsgRef}
                             contentEditable
                             suppressContentEditableWarning
-                            onKeyDown={e => {
-                              if (!platformMsgRef.current) return;
-                              const text = platformMsgRef.current.textContent || '';
-                              if (text.length >= 120 && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
-                                e.preventDefault();
-                              }
-                            }}
-                            onPaste={e => {
-                              if (!platformMsgRef.current) return;
-                              e.preventDefault();
-                              const paste = (e.clipboardData || (window as any).clipboardData).getData('text') || '';
-                              const current = platformMsgRef.current.textContent || '';
-                              const remaining = 120 - current.length;
-                              if (remaining <= 0) return;
-                              document.execCommand('insertText', false, paste.slice(0, remaining));
-                            }}
                             onInput={() => {
                               if (!platformMsgRef.current) return;
-                              let text = platformMsgRef.current.textContent || '';
-                              if (text.length > 120) {
-                                platformMsgRef.current.textContent = text.slice(0, 120);
-                                text = platformMsgRef.current.textContent || '';
-                                const sel = window.getSelection();
-                                if (sel && platformMsgRef.current.childNodes.length) {
-                                  const range = document.createRange();
-                                  range.selectNodeContents(platformMsgRef.current);
-                                  range.collapse(false);
-                                  sel.removeAllRanges();
-                                  sel.addRange(range);
-                                }
-                              }
+                              const text = platformMsgRef.current.textContent || '';
                               setPlatformMsgEmpty(!text.trim());
                               setPlatformCustomMessage(eventMsgHtmlToValue(platformMsgRef.current));
                               const counter = document.getElementById('platform-msg-counter');
-                              if (counter) counter.textContent = `${text.length}/120`;
+                              if (counter) {
+                                counter.textContent = `${text.length}/120`;
+                                counter.style.color = text.length > 120 ? '#F04438' : '#98A2B3';
+                              }
                             }}
                             onBlur={() => { setPlatformMsgEmpty(!platformMsgRef.current?.textContent?.trim()); }}
                             style={{ outline: 'none', fontSize: 14, color: '#1D2939', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
@@ -1278,8 +1267,12 @@ const RuleWizard: React.FC = () => {
                       )}
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>{platformMessageType === 'event' ? '' : 'Escribe # para ver variables disponibles'}</Text>
-                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>Recomendación 120 caracteres</Text>
+                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>{platformMessageType === 'event' ? '' : 'Escribe # para insertar variables'}</Text>
+                      {platformMessageType === 'custom' ? (
+                        <span id="platform-msg-counter" style={{ color: '#98A2B3', fontSize: 12 }}>0/120</span>
+                      ) : (
+                        <Text style={{ color: '#98A2B3', fontSize: 12 }}>Recomendación 120 caracteres</Text>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1317,7 +1310,6 @@ const RuleWizard: React.FC = () => {
                     data-testid="select-push-title-type"
                     options={[
                       { value: 'rule', label: 'Nombre de la regla' },
-                      { value: 'unit', label: 'Nombre de la unidad' },
                       { value: 'custom', label: 'Personalizado' },
                     ]}
                   />
@@ -1357,7 +1349,23 @@ const RuleWizard: React.FC = () => {
                   <Select
                     style={{ width: '100%' }}
                     value={pushMessageType}
-                    onChange={setPushMessageType}
+                    onChange={(v: 'event' | 'custom') => {
+                      setPushMessageType(v);
+                      if (v === 'custom' && !pushCustomMessage && eventMessage) {
+                        setTimeout(() => {
+                          if (pushMsgRef.current) {
+                            pushMsgRef.current.textContent = eventMessage;
+                            setPushMsgEmpty(false);
+                            setPushCustomMessage(eventMessage);
+                            const counter = document.getElementById('push-msg-counter');
+                            if (counter) {
+                              counter.textContent = `${eventMessage.length}/120`;
+                              counter.style.color = eventMessage.length > 120 ? '#F04438' : '#98A2B3';
+                            }
+                          }
+                        }, 0);
+                      }
+                    }}
                     data-testid="select-push-message-type"
                     options={[
                       { value: 'event', label: 'Incluir mensaje del evento' },
@@ -1382,49 +1390,23 @@ const RuleWizard: React.FC = () => {
                         <>
                           {pushMsgEmpty && (
                             <div style={{ position: 'absolute', top: 8, left: 12, color: '#bfbfbf', fontSize: 14, pointerEvents: 'none', lineHeight: 1.6 }}>
-                              {'Escribe en el mensaje "{" para abrir el listado de variables o da clic a variables desde la barra superior.'}<br />
-                              {'Ejemplo: {unidad} ha superado {velocidad} km/h en {ubicacion_link}'}
+                              Escribe el mensaje o usa # para insertar variables
                             </div>
                           )}
                           <div
                             ref={pushMsgRef}
                             contentEditable
                             suppressContentEditableWarning
-                            onKeyDown={e => {
-                              if (!pushMsgRef.current) return;
-                              const text = pushMsgRef.current.textContent || '';
-                              if (text.length >= 120 && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
-                                e.preventDefault();
-                              }
-                            }}
-                            onPaste={e => {
-                              if (!pushMsgRef.current) return;
-                              e.preventDefault();
-                              const paste = (e.clipboardData || (window as any).clipboardData).getData('text') || '';
-                              const current = pushMsgRef.current.textContent || '';
-                              const remaining = 120 - current.length;
-                              if (remaining <= 0) return;
-                              document.execCommand('insertText', false, paste.slice(0, remaining));
-                            }}
                             onInput={() => {
                               if (!pushMsgRef.current) return;
-                              let text = pushMsgRef.current.textContent || '';
-                              if (text.length > 120) {
-                                pushMsgRef.current.textContent = text.slice(0, 120);
-                                text = pushMsgRef.current.textContent || '';
-                                const sel = window.getSelection();
-                                if (sel && pushMsgRef.current.childNodes.length) {
-                                  const range = document.createRange();
-                                  range.selectNodeContents(pushMsgRef.current);
-                                  range.collapse(false);
-                                  sel.removeAllRanges();
-                                  sel.addRange(range);
-                                }
-                              }
+                              const text = pushMsgRef.current.textContent || '';
                               setPushMsgEmpty(!text.trim());
                               setPushCustomMessage(eventMsgHtmlToValue(pushMsgRef.current));
                               const counter = document.getElementById('push-msg-counter');
-                              if (counter) counter.textContent = `${text.length}/120`;
+                              if (counter) {
+                                counter.textContent = `${text.length}/120`;
+                                counter.style.color = text.length > 120 ? '#F04438' : '#98A2B3';
+                              }
                             }}
                             onBlur={() => { setPushMsgEmpty(!pushMsgRef.current?.textContent?.trim()); }}
                             style={{ outline: 'none', fontSize: 14, color: '#1D2939', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
@@ -1434,8 +1416,12 @@ const RuleWizard: React.FC = () => {
                       )}
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>{pushMessageType === 'event' ? '' : 'Escribe # para ver variables disponibles'}</Text>
-                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>Recomendación 120 caracteres</Text>
+                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>{pushMessageType === 'event' ? '' : 'Escribe # para insertar variables'}</Text>
+                      {pushMessageType === 'custom' ? (
+                        <span id="push-msg-counter" style={{ color: '#98A2B3', fontSize: 12 }}>0/120</span>
+                      ) : (
+                        <Text style={{ color: '#98A2B3', fontSize: 12 }}>Recomendación 120 caracteres</Text>
+                      )}
                     </div>
                   </div>
                 </div>

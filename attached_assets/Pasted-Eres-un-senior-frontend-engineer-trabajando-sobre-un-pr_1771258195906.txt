@@ -1,0 +1,98 @@
+Eres un senior frontend engineer trabajando sobre un prototipo en Next.js + TypeScript (App Router) con UI ya armada para crear Reglas de Evento. 
+Necesito AJUSTAR el PASO 3 “Notificaciones” (wizard de creación de regla). 
+
+⚠️ MUY IMPORTANTE (alcance):
+- NO MODIFIQUES el canal de “Correo electrónico” (mail). Déjalo exactamente como está.
+- SOLO aplica cambios en:
+  1) “Notificación en la plataforma” (Web / In-app)
+  2) “Notificación push”
+
+Objetivo UX:
+- Mantener el layout “labels a la izquierda / inputs a la derecha” para campos tipo select/input.
+- EXCEPCIÓN: el campo “Mensaje” debe ir con label ARRIBA y textarea ABAJO (full width dentro de la tarjeta).
+- El “Mensaje del evento” definido arriba (sección 1 del paso 3) es la fuente principal. 
+- Por canal, el usuario puede elegir si reutiliza ese mensaje o lo personaliza.
+
+--------------------------------------------------------------------
+1) Encuentra el componente correcto
+Busca el archivo del Paso 3 que renderiza el bloque:
+- “Mensaje del evento”
+- “Canales de notificación”
+- Cards: “Notificación en la plataforma”, “Notificación push”, “Correo electrónico”
+Puedes ubicarlo buscando strings como: "Notificación push", "Notificación en la plataforma", "Canales de notificación".
+Asegúrate de editar el componente que realmente se usa en runtime (no un mock viejo).
+
+--------------------------------------------------------------------
+2) Cambios en “Notificación en la plataforma” (Web / In-app)
+Dentro de su card, cuando el toggle esté ON:
+
+A) Mantén el texto informativo (sin selector de usuarios):
+- Mostrar un info line (icono info + texto):
+  “Se enviará a usuarios con visibilidad de la unidad.”
+No debe haber selección de usuarios para Web/In-app.
+
+B) Campos (layout label izquierda / input derecha):
+1) Título (Select)  *requerido
+   Opciones:
+   - “Nombre de la regla” (default)
+   - “Personalizado”
+   Si eligen “Personalizado”, mostrar debajo un input:
+   - Label: “Título personalizado”
+   - Placeholder: “Escribe el título”
+   - Contador 0/50 (hard limit 50 chars)
+
+2) Contenido (Select)  *requerido
+   Opciones:
+   - “Incluir mensaje del evento” (default)
+   - “Mensaje personalizado”
+
+C) Mensaje (label arriba / textarea abajo):
+- Label: “Mensaje” (requerido)
+- Si “Contenido” = “Incluir mensaje del evento”:
+  - Mostrar textarea READ-ONLY (disabled o readonly visual) que refleje el “Mensaje del evento” del paso.
+  - Placeholder si no existe mensaje: “(Mensaje del evento no definido)”
+- Si “Contenido” = “Mensaje personalizado”:
+  - Textarea editable, precargado con el mensaje del evento si existe (para facilitar).
+  - Helper: “Escribe # para insertar variables”
+  - Mantener soporte actual de variables.
+- Mostrar “Recomendación 120 caracteres” alineado a la derecha bajo el textarea.
+- Ideal: contador de caracteres (no bloqueo) con warning si pasa 120.
+
+D) Cuando toggle esté OFF:
+- Colapsa/oculta el body de configuración o deshabilítalo visualmente (sin perder valores).
+
+--------------------------------------------------------------------
+3) Cambios en “Notificación push”
+Repite EXACTAMENTE el mismo patrón UX y comportamiento que Web/In-app:
+
+- Info line: “Se enviará a usuarios con visibilidad de la unidad.”
+- NO hay selector de usuarios (push se manda a quienes tengan la app + visibilidad de la unidad).
+- Campos con layout label izquierda / input derecha:
+  - Título: select (Nombre de la regla | Personalizado + input con contador 0/50)
+  - Contenido: select (Incluir mensaje del evento | Mensaje personalizado)
+- Mensaje: label arriba + textarea abajo (full width)
+- Recomendación: 120 caracteres (warning si excede)
+
+--------------------------------------------------------------------
+4) Modelo de datos / estado (sin romper lo existente)
+- NO toques la estructura del canal de mail.
+- Para push y web/in-app guarda estado por canal, por ejemplo:
+  notifications.inApp = { enabled, titleMode, titleText, bodyMode, bodyText }
+  notifications.push  = { enabled, titleMode, titleText, bodyMode, bodyText }
+- “bodyText” solo se usa si bodyMode = personalizado; si bodyMode = mensaje_del_evento, deriva del mensaje principal.
+- Asegura que al cambiar de modo no se pierdan datos (si vuelven a “Personalizado”, recuperar lo que escribieron).
+
+Validaciones mínimas:
+- Si canal enabled:
+  - titleMode requerido; si titleMode=personalizado => titleText requerido y <= 50
+  - bodyMode requerido; si bodyMode=personalizado => bodyText requerido (puede estar vacío solo si deciden permitirlo, pero en V1 trátalo como requerido)
+
+--------------------------------------------------------------------
+5) Criterios de aceptación (para verificar que sí cambió)
+1) En Web/In-app y Push, el campo “Mensaje” aparece con label arriba y textarea abajo (no a la izquierda).
+2) El select “Título” incluye opción “Personalizado” y al elegirla aparece “Título personalizado” con contador 0/50.
+3) El select “Contenido” incluye “Mensaje personalizado” y al elegirlo se habilita edición del textarea.
+4) Si “Contenido” = “Incluir mensaje del evento”, el textarea es readonly y refleja el mensaje principal.
+5) El canal de “Correo electrónico” queda intacto (sin cambios de layout ni lógica).
+
+Implementa los cambios, actualiza/crea componentes auxiliares si hace falta para no duplicar código entre Push y Web/In-app, y asegúrate de que compila.
