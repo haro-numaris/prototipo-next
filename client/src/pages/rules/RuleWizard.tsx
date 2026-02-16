@@ -1198,13 +1198,14 @@ const RuleWizard: React.FC = () => {
                       if (v === 'custom' && !platformCustomMessage && eventMessage) {
                         setTimeout(() => {
                           if (platformMsgRef.current) {
-                            platformMsgRef.current.textContent = eventMessage;
+                            platformMsgRef.current.innerHTML = eventMsgValueToHtml(eventMessage);
                             setPlatformMsgEmpty(false);
                             setPlatformCustomMessage(eventMessage);
+                            const plainText = platformMsgRef.current.textContent || '';
                             const counter = document.getElementById('platform-msg-counter');
                             if (counter) {
-                              counter.textContent = `${eventMessage.length}/120`;
-                              counter.style.color = eventMessage.length > 120 ? '#F04438' : '#98A2B3';
+                              counter.textContent = `${plainText.length}/120`;
+                              counter.style.color = plainText.length > 120 ? '#F04438' : '#98A2B3';
                             }
                           }
                         }, 0);
@@ -1227,9 +1228,13 @@ const RuleWizard: React.FC = () => {
                     <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: platformMessageType === 'event' ? '#F9FAFB' : '#fff', cursor: platformMessageType === 'event' ? 'default' : 'text', opacity: platformMessageType === 'event' ? 0.7 : 1 }}
                       onClick={() => { if (platformMessageType === 'custom') platformMsgRef.current?.focus(); }}>
                       {platformMessageType === 'event' ? (
-                        <div style={{ fontSize: 14, color: '#667085', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                          {eventMessage || <span style={{ color: '#bfbfbf' }}>{'(Mensaje del evento no definido)'}</span>}
-                        </div>
+                        eventMessage ? (
+                          <div style={{ fontSize: 14, color: '#667085', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }} dangerouslySetInnerHTML={{ __html: eventMsgValueToHtml(eventMessage) }} />
+                        ) : (
+                          <div style={{ fontSize: 14, color: '#667085', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                            <span style={{ color: '#bfbfbf' }}>{'(Mensaje del evento no definido)'}</span>
+                          </div>
+                        )
                       ) : (
                         <>
                           {platformMsgEmpty && (
@@ -1342,13 +1347,14 @@ const RuleWizard: React.FC = () => {
                       if (v === 'custom' && !pushCustomMessage && eventMessage) {
                         setTimeout(() => {
                           if (pushMsgRef.current) {
-                            pushMsgRef.current.textContent = eventMessage;
+                            pushMsgRef.current.innerHTML = eventMsgValueToHtml(eventMessage);
                             setPushMsgEmpty(false);
                             setPushCustomMessage(eventMessage);
+                            const plainText = pushMsgRef.current.textContent || '';
                             const counter = document.getElementById('push-msg-counter');
                             if (counter) {
-                              counter.textContent = `${eventMessage.length}/120`;
-                              counter.style.color = eventMessage.length > 120 ? '#F04438' : '#98A2B3';
+                              counter.textContent = `${plainText.length}/120`;
+                              counter.style.color = plainText.length > 120 ? '#F04438' : '#98A2B3';
                             }
                           }
                         }, 0);
@@ -1371,9 +1377,13 @@ const RuleWizard: React.FC = () => {
                     <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: pushMessageType === 'event' ? '#F9FAFB' : '#fff', cursor: pushMessageType === 'event' ? 'default' : 'text', opacity: pushMessageType === 'event' ? 0.7 : 1 }}
                       onClick={() => { if (pushMessageType === 'custom') pushMsgRef.current?.focus(); }}>
                       {pushMessageType === 'event' ? (
-                        <div style={{ fontSize: 14, color: '#667085', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                          {eventMessage || <span style={{ color: '#bfbfbf' }}>{'(Mensaje del evento no definido)'}</span>}
-                        </div>
+                        eventMessage ? (
+                          <div style={{ fontSize: 14, color: '#667085', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }} dangerouslySetInnerHTML={{ __html: eventMsgValueToHtml(eventMessage) }} />
+                        ) : (
+                          <div style={{ fontSize: 14, color: '#667085', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                            <span style={{ color: '#bfbfbf' }}>{'(Mensaje del evento no definido)'}</span>
+                          </div>
+                        )
                       ) : (
                         <>
                           {pushMsgEmpty && (
