@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Typography, Button, Dropdown, Tag, Switch, Avatar, Spin, Collapse,
+  Typography, Button, Dropdown, Tag, Avatar, Spin, Collapse,
   Timeline, Modal, message, Input, Select, Table, Pagination
 } from 'antd';
 import {
@@ -452,29 +452,24 @@ const RuleDetail: React.FC = () => {
           <Text strong>Canales de notificación</Text>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid #f5f5f5' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {actions.channels?.web && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 0', borderBottom: (actions.channels?.mobile || actions.channels?.email?.enabled) ? '1px solid #f5f5f5' : 'none' }}>
               <DesktopOutlined style={{ color: '#595959' }} />
-              <Text>Notificación Web</Text>
+              <Text data-testid="channel-web">Notificación Web</Text>
             </div>
-            <Switch checked={actions.channels?.web || false} disabled data-testid="switch-web" />
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid #f5f5f5' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          )}
+          {actions.channels?.mobile && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 0', borderBottom: actions.channels?.email?.enabled ? '1px solid #f5f5f5' : 'none' }}>
               <MobileOutlined style={{ color: '#595959' }} />
-              <Text>Notificación móvil</Text>
+              <Text data-testid="channel-mobile">Notificación móvil</Text>
             </div>
-            <Switch checked={actions.channels?.mobile || false} disabled data-testid="switch-mobile" />
-          </div>
-          <div style={{ padding: '12px 0' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: actions.channels?.email?.enabled ? 12 : 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          )}
+          {actions.channels?.email?.enabled && (
+            <div style={{ padding: '12px 0' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
                 <MailOutlined style={{ color: '#595959' }} />
-                <Text>Correo electrónico</Text>
+                <Text data-testid="channel-email">Correo electrónico</Text>
               </div>
-              <Switch checked={actions.channels?.email?.enabled || false} disabled data-testid="switch-email" />
-            </div>
-            {actions.channels?.email?.enabled && (
               <div style={{ paddingLeft: 28 }}>
                 <div style={{ marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                   <Text style={{ color: '#8c8c8c' }}>Destinatario:</Text>
@@ -499,8 +494,8 @@ const RuleDetail: React.FC = () => {
                   </div>
                 )}
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
