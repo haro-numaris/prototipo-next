@@ -8,7 +8,7 @@ import {
   GlobalOutlined, FileTextOutlined, UserOutlined, WarningOutlined,
   ClockCircleOutlined, TagOutlined, BellOutlined, MailOutlined,
   DeleteOutlined, PauseCircleOutlined, PlusOutlined, InfoCircleOutlined,
-  CheckCircleOutlined, SyncOutlined
+  CheckCircleOutlined, SyncOutlined, DesktopOutlined, MobileOutlined
 } from '@ant-design/icons';
 import { ChevronDown, ChevronUp, Paperclip } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -424,14 +424,14 @@ const RuleDetail: React.FC = () => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid #f5f5f5' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <BellOutlined style={{ color: '#595959' }} />
+              <DesktopOutlined style={{ color: '#595959' }} />
               <Text>Notificación Web</Text>
             </div>
             <Switch checked={actions.channels?.web || false} disabled data-testid="switch-web" />
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid #f5f5f5' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <BellOutlined style={{ color: '#595959' }} />
+              <MobileOutlined style={{ color: '#595959' }} />
               <Text>Notificación móvil</Text>
             </div>
             <Switch checked={actions.channels?.mobile || false} disabled data-testid="switch-mobile" />

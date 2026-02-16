@@ -1299,7 +1299,7 @@ const RuleWizard: React.FC = () => {
         <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, overflow: 'hidden', marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', background: '#F9FAFB', borderRadius: pushNotification ? '12px 12px 0 0' : 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <BellOutlined style={{ fontSize: 20, color: '#667085' }} />
+              <MobileOutlined style={{ fontSize: 20, color: '#667085' }} />
               <div>
                 <Text strong style={{ display: 'block', color: '#1D2939' }}>Notificación push</Text>
                 <Text style={{ color: '#667085', fontSize: 13 }}>Envía una notificación push a la app móvil de usuarios con visibilidad de la unidad.</Text>
