@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Typography, Button, Tabs, Badge, Spin, Dropdown } from 'antd';
+import { Typography, Button, Tabs, Badge, Spin, Dropdown, Select } from 'antd';
 import { CheckOutlined, WarningOutlined, InboxOutlined, EllipsisOutlined, EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
@@ -39,6 +39,7 @@ const NotificationsList: React.FC = () => {
   const { notifications, isLoading, fetchNotifications, markAllRead, markRead, markUnread, markArchived } = useNotificationsStore();
   const [activeTab, setActiveTab] = useState('todas');
   const [currentPage, setCurrentPage] = useState(1);
+  const [period, setPeriod] = useState(7);
   const pageSize = 10;
   const notifUserId = currentUser?.dbUserId;
 
@@ -49,10 +50,10 @@ const NotificationsList: React.FC = () => {
   }, [notifUserId]);
 
   const now = new Date();
-  const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+  const periodCutoff = new Date(now.getTime() - period * 24 * 60 * 60 * 1000);
   const recentNotifications = notifications.filter((item) => {
     const createdDate = new Date(item.notification.createdAt);
-    return createdDate >= thirtyDaysAgo;
+    return createdDate >= periodCutoff;
   });
 
   const filteredNotifications = recentNotifications.filter((item) => {
@@ -110,6 +111,18 @@ const NotificationsList: React.FC = () => {
               >
                 Marcar todo leído
               </Button>
+              <Select
+                data-testid="select-period"
+                value={period}
+                onChange={(val) => { setPeriod(val); setCurrentPage(1); }}
+                style={{ width: 180 }}
+                options={[
+                  { value: 1, label: 'Últimas 24 horas' },
+                  { value: 7, label: 'Últimos 7 días' },
+                  { value: 30, label: 'Últimos 30 días' },
+                  { value: 90, label: 'Últimos 90 días' },
+                ]}
+              />
             </div>
           }
         />
