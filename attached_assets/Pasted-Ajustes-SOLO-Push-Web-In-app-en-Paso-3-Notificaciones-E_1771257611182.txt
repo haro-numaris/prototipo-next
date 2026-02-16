@@ -1,0 +1,135 @@
+Ajustes SOLO Push + Web (In-app) en Paso 3 “Notificaciones”
+
+Estás trabajando sobre un prototipo existente (Next.js + TypeScript + UI tipo shadcn). Necesito ajustar el Paso 3: Notificaciones del wizard de creación/edición de Reglas de Evento.
+
+REGLA CRÍTICA
+
+NO hagas cambios al canal Email: no UI, no lógica, no modelo, no validaciones, no copy, no componentes. Déjalo exactamente como está.
+
+1) Objetivo UX (solo Push + Plataforma)
+
+El usuario define un Mensaje del evento (global) y luego habilita canales.
+Para Push y Notificación en la plataforma (Web/In-app):
+
+NO se pueden seleccionar usuarios
+
+Se envía a usuarios con visibilidad de la unidad (según reglas de acceso)
+
+Mostrar texto informativo claro: “Se enviará a usuarios con visibilidad de la unidad.”
+
+2) Layout requerido dentro de Push y Web/In-app
+
+Cuando el canal esté activo, el formulario debe usar:
+
+Columna izquierda: labels
+
+Columna derecha: inputs
+
+Excepción: el campo Mensaje va con label arriba + textarea debajo (full width)
+
+Mantén el toggle del canal en la esquina superior derecha de cada card.
+
+3) Web/In-app (Notificación en la plataforma) — Ajustes
+
+Dentro de la card “Notificación en la plataforma” (cuando ON):
+
+Texto fijo (debajo del título del canal)
+
+“Se muestra en el Centro de Notificaciones a usuarios con visibilidad de la unidad.”
+
+Campos (labels izquierda / inputs derecha)
+
+Título (select):
+
+“Nombre de la regla”
+
+“Nombre de la unidad”
+
+“Personalizado”
+Si elige “Personalizado”, mostrar input: Título personalizado (max 50).
+
+Contenido (select):
+
+“Incluir mensaje del evento”
+
+“Mensaje personalizado”
+Si “Mensaje personalizado”, habilitar textarea en el campo Mensaje.
+
+Mensaje (full width):
+
+Si Contenido = “Incluir mensaje del evento”: mostrar el textarea en modo solo lectura (o disabled) mostrando el valor del mensaje global.
+
+Si Contenido = “Mensaje personalizado”: textarea editable con hint “Escribe # para insertar variables”.
+
+Mostrar hint pequeño “Recomendación 120 caracteres” (sin cards grandes, sin ejemplos).
+
+4) Push — Ajustes
+
+Dentro de la card “Notificación push” (cuando ON):
+
+Texto fijo
+
+“Envía una notificación push a la app móvil de usuarios con visibilidad de la unidad.”
+
+Campos (idénticos a Web/In-app)
+
+Título (select + custom si aplica)
+
+Contenido (select)
+
+Mensaje (full width con la misma lógica de habilitado/disabled)
+
+Hint pequeño “Recomendación 120 caracteres”.
+
+5) Mensaje global del evento (arriba del paso)
+
+No lo rediseñes completo: solo asegúrate de que:
+
+siga existiendo el textarea “Mensaje del evento”
+
+siga soportando variables con #
+
+mantenga contador (si ya existía)
+
+y que Push/In-app puedan “Incluir mensaje del evento” leyendo de este valor.
+
+6) Datos / Store (solo agregar lo mínimo si no existe)
+
+Sin tocar Email. Solo asegurar que el modelo de regla tenga para push e inApp:
+
+notifications: {
+  inApp: {
+    enabled: boolean,
+    titleMode: 'RULE' | 'UNIT' | 'CUSTOM',
+    titleCustom?: string,
+    contentMode: 'EVENT_MESSAGE' | 'CUSTOM',
+    messageCustom?: string,
+  },
+  push: {
+    enabled: boolean,
+    titleMode: 'RULE' | 'UNIT' | 'CUSTOM',
+    titleCustom?: string,
+    contentMode: 'EVENT_MESSAGE' | 'CUSTOM',
+    messageCustom?: string,
+  },
+  // email: NO TOCAR
+}
+
+
+Si ya existe algo similar, reúsalo y solo adapta los nombres mínimos.
+
+No cambies validaciones globales de paso.
+
+7) Criterios de aceptación
+
+✅ Email permanece idéntico (UI y lógica).
+
+✅ Push e In-app ya no muestran selección de usuarios.
+
+✅ Layout consistente: labels izquierda / inputs derecha; Mensaje full width.
+
+✅ “Incluir mensaje del evento” reutiliza el textarea global.
+
+✅ “Mensaje personalizado” habilita edición independiente.
+
+✅ Copy claro sobre visibilidad de unidad.

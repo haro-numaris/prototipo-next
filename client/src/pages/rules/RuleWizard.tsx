@@ -458,14 +458,14 @@ const RuleWizard: React.FC = () => {
   const [previewTemplateOpen, setPreviewTemplateOpen] = useState(false);
   const [pushNotification, setPushNotification] = useState(false);
   const [platformNotification, setPlatformNotification] = useState(false);
-  const [pushTitleType, setPushTitleType] = useState<'rule' | 'custom'>('rule');
+  const [pushTitleType, setPushTitleType] = useState<'rule' | 'unit' | 'custom'>('rule');
   const [pushMessageType, setPushMessageType] = useState<'event' | 'custom'>('event');
   const [pushCustomMessage, setPushCustomMessage] = useState('');
   const pushMsgRef = useRef<HTMLDivElement>(null);
   const [pushMsgEmpty, setPushMsgEmpty] = useState(true);
   const [showPushVarDropdown, setShowPushVarDropdown] = useState(false);
   const [pushVarSearchTerm, setPushVarSearchTerm] = useState('');
-  const [platformTitleType, setPlatformTitleType] = useState<'rule' | 'custom'>('rule');
+  const [platformTitleType, setPlatformTitleType] = useState<'rule' | 'unit' | 'custom'>('rule');
   const [platformMessageType, setPlatformMessageType] = useState<'event' | 'custom'>('event');
   const [platformCustomMessage, setPlatformCustomMessage] = useState('');
   const platformMsgRef = useRef<HTMLDivElement>(null);
