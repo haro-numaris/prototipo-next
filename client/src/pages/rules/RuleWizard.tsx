@@ -1428,9 +1428,14 @@ const RuleWizard: React.FC = () => {
           {emailNotification && (
             <div style={{ padding: '8px 20px 16px 20px', display: 'flex', flexDirection: 'column', gap: 0 }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '10px 0' }}>
-                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
+                <div style={{ width: '50%', display: 'flex', alignItems: 'flex-start', gap: 8, paddingTop: 6 }}>
                   <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
-                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Destinatarios</Text>
+                  <div>
+                    <Text style={{ fontWeight: 500, color: '#1D2939' }}>Destinatarios</Text>
+                    <Text style={{ color: '#98A2B3', fontSize: 12, display: 'block', marginTop: 2 }}>
+                      Escribe un correo externo y presiona Enter para agregarlo.
+                    </Text>
+                  </div>
                 </div>
                 <div style={{ width: '50%' }}>
                   <Select
@@ -1457,9 +1462,6 @@ const RuleWizard: React.FC = () => {
                       })),
                     ]}
                   />
-                  <Text style={{ color: '#98A2B3', fontSize: 12, marginTop: 4, display: 'block' }}>
-                    Escribe un correo externo y presiona Enter para agregarlo.
-                  </Text>
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
