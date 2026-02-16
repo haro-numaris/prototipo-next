@@ -57,7 +57,6 @@ const NotificationsList: React.FC = () => {
   const filteredNotifications = recentNotifications.filter((item) => {
     if (activeTab === 'todas') return item.archivedAt === null;
     if (activeTab === 'no_leidas') return item.readAt === null && item.archivedAt === null;
-    if (activeTab === 'archivadas') return item.archivedAt !== null;
     return true;
   });
 
@@ -91,7 +90,6 @@ const NotificationsList: React.FC = () => {
         </span>
       ),
     },
-    { key: 'archivadas', label: 'Archivadas' },
   ];
 
   return (
