@@ -1,6 +1,6 @@
 import React from 'react';
 import { Layout } from 'antd';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router-dom';
 import TopNavigation from './TopNavigation';
 import { ModuleSidebar, SidebarEntry } from '../common/ModuleComponents';
 
@@ -8,23 +8,10 @@ const { Content } = Layout;
 
 const NotificationsModuleLayout: React.FC = () => {
   const navigate = useNavigate();
-  const location = useLocation();
 
   const sidebarItems: SidebarEntry[] = [
     { key: '/notificaciones', label: 'Mis notificaciones', onClick: () => navigate('/notificaciones') },
-    { key: '/notificaciones/todas', label: 'Todas las notificaciones', onClick: () => navigate('/notificaciones/todas') },
   ];
-
-  const pathParts = location.pathname.split('/').filter(Boolean);
-  const isDetail = pathParts.length === 2 &&
-    pathParts[0] === 'notificaciones' &&
-    pathParts[1] !== 'todas';
-
-  const activeKey = isDetail
-    ? '/notificaciones'
-    : location.pathname.startsWith('/notificaciones/todas')
-      ? '/notificaciones/todas'
-      : '/notificaciones';
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -34,7 +21,7 @@ const NotificationsModuleLayout: React.FC = () => {
         <ModuleSidebar
           title="Notificaciones"
           items={sidebarItems}
-          activeKey={activeKey}
+          activeKey="/notificaciones"
           bannerHeight={0}
         />
 

@@ -171,7 +171,6 @@ function App() {
             {/* Notifications Module Layout */}
             <Route element={<NotificationsModuleLayout />}>
                <Route path="/notificaciones" element={<NotificationsList />} />
-               <Route path="/notificaciones/todas" element={<NotificationsList />} />
                <Route path="/notificaciones/:id" element={<NotificationDetailPage />} />
             </Route>
             <Route path="/contenido" element={<ContentModuleLayout />}>

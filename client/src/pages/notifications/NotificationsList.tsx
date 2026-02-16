@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Typography, Tag, Button, Tabs, Badge, Tooltip, Spin, Dropdown } from 'antd';
+import { Typography, Button, Tabs, Badge, Tooltip, Spin, Dropdown } from 'antd';
 import { CheckOutlined, ReloadOutlined, WarningOutlined, InboxOutlined, EllipsisOutlined, EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
 import { useAuth } from '../../lib/authContext';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
@@ -34,27 +34,27 @@ const formatDate = (dateStr: string) => {
 
 const NotificationsList: React.FC = () => {
   const navigate = useNavigate();
-  const location = useLocation();
   const { currentUser } = useAuth();
-  const { notifications, allNotifications, isLoading, fetchNotifications, fetchAllNotifications, markAllRead, markRead, markUnread, markArchived } = useNotificationsStore();
+  const { notifications, isLoading, fetchNotifications, markAllRead, markRead, markUnread, markArchived } = useNotificationsStore();
   const [activeTab, setActiveTab] = useState('todas');
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
   const notifUserId = currentUser?.dbUserId;
 
-  const isAllView = location.pathname === '/notificaciones/todas';
-  const pageTitle = isAllView ? 'Todas las notificaciones' : 'Mis notificaciones';
-  const dataSource = isAllView ? allNotifications : notifications;
-
   useEffect(() => {
-    if (isAllView) {
-      fetchAllNotifications();
-    } else if (notifUserId) {
+    if (notifUserId) {
       fetchNotifications(notifUserId);
     }
-  }, [notifUserId, isAllView]);
+  }, [notifUserId]);
 
-  const filteredNotifications = dataSource.filter((item) => {
+  const now = new Date();
+  const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+  const recentNotifications = notifications.filter((item) => {
+    const createdDate = new Date(item.notification.createdAt);
+    return createdDate >= thirtyDaysAgo;
+  });
+
+  const filteredNotifications = recentNotifications.filter((item) => {
     if (activeTab === 'todas') return item.archivedAt === null;
     if (activeTab === 'no_leidas') return item.readAt === null && item.archivedAt === null;
     if (activeTab === 'archivadas') return item.archivedAt !== null;
@@ -62,7 +62,7 @@ const NotificationsList: React.FC = () => {
   });
 
   const paginatedNotifications = filteredNotifications.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-  const unreadCount = dataSource.filter((n) => n.readAt === null && n.archivedAt === null).length;
+  const unreadCount = recentNotifications.filter((n) => n.readAt === null && n.archivedAt === null).length;
 
   const handleToggleRead = (notifId: string, isCurrentlyUnread: boolean) => {
     if (!notifUserId) return;
@@ -75,6 +75,10 @@ const NotificationsList: React.FC = () => {
 
   const handleArchive = (notifId: string) => {
     if (notifUserId) markArchived(notifId, notifUserId);
+  };
+
+  const handleMarkAllRead = () => {
+    if (notifUserId) markAllRead(notifUserId);
   };
 
   const tabItems = [
@@ -94,17 +98,33 @@ const NotificationsList: React.FC = () => {
     <div className="module-page" data-testid="page-notifications" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader
-          title={pageTitle}
+          title="Mis notificaciones"
           extraAction={
-            <Tooltip title="Actualizar">
-              <Button
-                data-testid="button-refresh"
-                icon={<ReloadOutlined />}
-                onClick={() => isAllView ? fetchAllNotifications() : (notifUserId && fetchNotifications(notifUserId))}
-              />
-            </Tooltip>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              {unreadCount > 0 && (
+                <Button
+                  type="link"
+                  icon={<CheckOutlined />}
+                  onClick={handleMarkAllRead}
+                  data-testid="button-mark-all-read"
+                  style={{ color: '#1867FF', fontWeight: 500, padding: 0 }}
+                >
+                  Marcar todo leído
+                </Button>
+              )}
+              <Tooltip title="Actualizar">
+                <Button
+                  data-testid="button-refresh"
+                  icon={<ReloadOutlined />}
+                  onClick={() => notifUserId && fetchNotifications(notifUserId)}
+                />
+              </Tooltip>
+            </div>
           }
         />
+        <Text style={{ color: '#98A2B3', fontSize: 12, display: 'block', marginTop: -8, marginBottom: 8 }}>
+          Mostrando últimos 30 días. Las notificaciones se eliminan automáticamente después de 90 días.
+        </Text>
       </div>
 
       <div style={{ padding: '0 24px 24px 24px', flex: 1, overflow: 'auto' }}>
@@ -134,8 +154,6 @@ const NotificationsList: React.FC = () => {
                 const isUnread = record.readAt === null;
                 const sev = severityConfig[notif.severity?.toLowerCase()] || { label: notif.severity, color: '#8c8c8c', bg: '#fafafa', icon: false };
                 const unitName = notif.metadata?.unitName;
-                const ruleName = notif.metadata?.ruleName;
-                const eventType = notif.metadata?.eventType || notif.subtype;
 
                 const menuItems = [
                   {
@@ -216,100 +234,37 @@ const NotificationsList: React.FC = () => {
                           color: '#667085',
                           fontSize: 13,
                           display: 'block',
-                          marginBottom: 6,
                           lineHeight: 1.5,
                         }}
                       >
                         {unitName && <span style={{ fontWeight: 600, color: '#344054' }}>{unitName}: </span>}
                         {notif.body}
                       </Text>
-
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                        {unitName && (
-                          <Tag
-                            data-testid={`tag-unit-${record.id}`}
-                            style={{
-                              borderRadius: 4,
-                              fontSize: 12,
-                              cursor: 'pointer',
-                              color: '#1867FF',
-                              borderColor: '#bdd4ff',
-                              background: '#f0f5ff',
-                              margin: 0,
-                            }}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              const unitId = notif.metadata?.unitId;
-                              if (unitId) navigate(`/contenido/unidades/${unitId}`);
-                            }}
-                          >
-                            Unidad: {unitName}
-                          </Tag>
-                        )}
-                        {eventType && (
-                          <Tag
-                            data-testid={`tag-event-${record.id}`}
-                            style={{
-                              borderRadius: 4,
-                              fontSize: 12,
-                              color: '#344054',
-                              borderColor: '#E4E7EC',
-                              background: '#F9FAFB',
-                              margin: 0,
-                            }}
-                          >
-                            Evento: {eventType}
-                          </Tag>
-                        )}
-                        {ruleName && (
-                          <Tag
-                            data-testid={`tag-rule-${record.id}`}
-                            style={{
-                              borderRadius: 4,
-                              fontSize: 12,
-                              color: '#7c3aed',
-                              borderColor: '#e9d5ff',
-                              background: '#f5f3ff',
-                              margin: 0,
-                              cursor: 'pointer',
-                            }}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              const ruleId = notif.metadata?.ruleId;
-                              if (ruleId) navigate(`/reglas/${ruleId}`);
-                            }}
-                          >
-                            Regla: {ruleName}
-                          </Tag>
-                        )}
-                      </div>
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0, paddingTop: 2 }}>
                       <Text style={{ color: '#98A2B3', fontSize: 12, whiteSpace: 'nowrap' }} data-testid={`text-date-${record.id}`}>
                         {formatDate(notif.lastSeenAt)}
                       </Text>
-                      {!isAllView && (
-                        <Dropdown
-                          menu={{
-                            items: menuItems,
-                            onClick: ({ key }) => {
-                              if (key === 'read') handleToggleRead(notif.id, isUnread);
-                              if (key === 'archive') handleArchive(notif.id);
-                            },
-                          }}
-                          trigger={['click']}
-                        >
-                          <Button
-                            type="text"
-                            size="small"
-                            icon={<EllipsisOutlined style={{ fontSize: 16 }} />}
-                            data-testid={`button-actions-${record.id}`}
-                            style={{ color: '#98A2B3' }}
-                            onClick={(e) => e.stopPropagation()}
-                          />
-                        </Dropdown>
-                      )}
+                      <Dropdown
+                        menu={{
+                          items: menuItems,
+                          onClick: ({ key }) => {
+                            if (key === 'read') handleToggleRead(notif.id, isUnread);
+                            if (key === 'archive') handleArchive(notif.id);
+                          },
+                        }}
+                        trigger={['click']}
+                      >
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<EllipsisOutlined style={{ fontSize: 16 }} />}
+                          data-testid={`button-actions-${record.id}`}
+                          style={{ color: '#98A2B3' }}
+                          onClick={(e) => e.stopPropagation()}
+                        />
+                      </Dropdown>
                     </div>
                   </div>
                 );

@@ -235,8 +235,6 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
                       const isUnread = item.readAt === null;
                       const sev = severityConfig[notif.severity?.toLowerCase()] || { label: notif.severity, color: '#8c8c8c', bg: '#fafafa', icon: false };
                       const unitName = notif.metadata?.unitName;
-                      const eventType = notif.metadata?.eventType || notif.subtype;
-                      const ruleName = notif.metadata?.ruleName;
                       return (
                         <div
                           key={item.id}
@@ -267,29 +265,6 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
                               {unitName && <span style={{ fontWeight: 600, color: '#344054' }}>{unitName}: </span>}
                               {notif.body && notif.body.length > 70 ? `${notif.body.substring(0, 70)}...` : notif.body}
                             </Text>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                              {unitName && (
-                                <Tag
-                                  style={{ borderRadius: 4, fontSize: 11, cursor: 'pointer', color: '#1867FF', borderColor: '#bdd4ff', background: '#f0f5ff', margin: 0, padding: '0 4px', lineHeight: '18px' }}
-                                  onClick={e => { e.stopPropagation(); const unitId = notif.metadata?.unitId; if (unitId) { setNotifPopoverOpen(false); navigate(`/contenido/unidades/${unitId}`); } }}
-                                >
-                                  Unidad: {unitName}
-                                </Tag>
-                              )}
-                              {eventType && (
-                                <Tag style={{ borderRadius: 4, fontSize: 11, color: '#344054', borderColor: '#E4E7EC', background: '#F9FAFB', margin: 0, padding: '0 4px', lineHeight: '18px' }}>
-                                  Evento: {eventType}
-                                </Tag>
-                              )}
-                              {ruleName && (
-                                <Tag
-                                  style={{ borderRadius: 4, fontSize: 11, color: '#7c3aed', borderColor: '#e9d5ff', background: '#f5f3ff', margin: 0, padding: '0 4px', lineHeight: '18px', cursor: 'pointer' }}
-                                  onClick={e => { e.stopPropagation(); const ruleId = notif.metadata?.ruleId; if (ruleId) { setNotifPopoverOpen(false); navigate(`/reglas/${ruleId}`); } }}
-                                >
-                                  Regla: {ruleName}
-                                </Tag>
-                              )}
-                            </div>
                             <Text style={{ color: '#98A2B3', fontSize: 11, marginTop: 2, display: 'block' }}>{formatRelativeTime(notif.createdAt)}</Text>
                           </div>
                         </div>
