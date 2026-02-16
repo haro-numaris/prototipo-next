@@ -1064,7 +1064,7 @@ const RuleWizard: React.FC = () => {
       <SectionCard icon={<MessageSquare size={20} color="#667085" />} title="Mensaje del evento" description="Redacta el mensaje que se enviará cuando ocurra este evento">
         <Text style={{ display: 'block', marginBottom: 8, fontWeight: 500, color: '#1D2939' }}><span style={{ color: '#ff4d4f' }}>*</span> Mensaje del evento</Text>
         <div style={{ position: 'relative' }}>
-          <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: '#fff', transition: 'border-color 0.2s', cursor: 'text' }}
+          <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px 20px 12px', minHeight: 80, background: '#fff', transition: 'border-color 0.2s', cursor: 'text' }}
             onClick={() => eventMessageRef.current?.focus()}>
             {eventMsgEmpty && (
               <div style={{ position: 'absolute', top: 8, left: 12, color: '#bfbfbf', fontSize: 14, pointerEvents: 'none' }}>
@@ -1082,11 +1082,9 @@ const RuleWizard: React.FC = () => {
               data-testid="input-event-message"
               style={{ outline: 'none', fontSize: 14, lineHeight: 1.8, color: '#344054', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
             />
-            <div style={{ display: 'flex', justifyContent: 'flex-end', padding: 0, marginBottom: -2 }}>
-              <span style={{ fontSize: 12, color: eventMessage.length > 120 ? '#ff4d4f' : '#98A2B3', lineHeight: 1 }} data-testid="text-event-msg-counter">
-                {eventMessage.length}
-              </span>
-            </div>
+            <span style={{ position: 'absolute', bottom: 4, right: 12, fontSize: 12, color: eventMessage.length > 120 ? '#ff4d4f' : '#98A2B3', lineHeight: 1 }} data-testid="text-event-msg-counter">
+              {eventMessage.length}
+            </span>
           </div>
           {showVarDropdown && filteredDropdownVars.length > 0 && (
             <div style={{
