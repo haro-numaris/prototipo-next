@@ -256,8 +256,8 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
                             <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: isUnread ? '#1867FF' : 'transparent' }} />
                           </div>
                           <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
-                              <Text strong style={{ color: '#1D2939', fontSize: 13 }}>{notif.title}</Text>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 2 }}>
+                              <Text strong style={{ color: '#1D2939', fontSize: 13, flex: 1, minWidth: 0 }}>{notif.title}</Text>
                               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, padding: '0px 6px', borderRadius: 20, background: sev.bg, color: sev.color, fontSize: 10, fontWeight: 500, flexShrink: 0 }}>
                                 {sev.icon && <WarningOutlined style={{ fontSize: 8 }} />}
                                 {sev.label}
