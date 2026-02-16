@@ -369,7 +369,7 @@ const ReportsList: React.FC = () => {
             <Tag
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: 6,
-                color: config.color, background: config.bg, borderColor: config.border,
+                color: config.color, background: config.bg, border: 'none',
                 borderRadius: 20, fontWeight: 500, fontSize: 12, padding: '2px 10px',
               }}
               data-testid={`tag-status-${value}`}
@@ -384,7 +384,7 @@ const ReportsList: React.FC = () => {
             style={{
               color: config.color,
               background: config.bg,
-              borderColor: config.border,
+              border: 'none',
               borderRadius: 20,
               fontWeight: 500,
               fontSize: 12,
