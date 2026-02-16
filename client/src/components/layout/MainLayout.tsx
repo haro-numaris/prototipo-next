@@ -86,8 +86,9 @@ const MainLayout: React.FC = () => {
     { key: 'units', label: 'Unidades', onClick: () => navigate('/contenido/unidades') },
     { key: 'devices', label: 'Dispositivos', onClick: () => navigate('/contenido/dispositivos') },
     { key: 'zones', label: 'Zonas', onClick: () => navigate('/contenido/zonas') },
-    { key: 'events', label: 'Eventos' },
+    { key: 'events', label: 'Eventos', onClick: () => navigate('/eventos') },
     { key: 'routes', label: 'Rutas' },
+    { key: 'reports', label: 'Reportes', onClick: () => navigate('/reportes') },
     { key: 'rules', label: 'Reglas', onClick: () => navigate('/reglas') },
   ];
 
@@ -141,6 +142,8 @@ const MainLayout: React.FC = () => {
   let selectedTopKey = '';
   if (currentPath.includes('/usuarios') || currentPath.includes('/config')) {
     selectedTopKey = '';
+  } else if (currentPath.startsWith('/eventos')) {
+    selectedTopKey = 'events';
   } else if (currentPath.startsWith('/reglas')) {
     selectedTopKey = 'rules';
   } else if (currentPath.includes('/contenido/zonas') || currentPath.includes('/contenido/zonas-etiquetas')) {
