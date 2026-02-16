@@ -167,7 +167,7 @@ const NotificationsList: React.FC = () => {
                         background: isUnread ? '#F8FAFF' : '#fff',
                         transition: 'background 0.15s',
                         cursor: 'pointer',
-                        borderRadius: 8,
+                        borderRadius: 0,
                       }}
                     >
                       <div style={{ paddingTop: 6, flexShrink: 0 }}>
