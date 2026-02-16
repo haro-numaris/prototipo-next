@@ -99,17 +99,16 @@ const NotificationsList: React.FC = () => {
           title="Mis notificaciones"
           extraAction={
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              {unreadCount > 0 && (
-                <Button
-                  type="link"
-                  icon={<CheckOutlined />}
-                  onClick={handleMarkAllRead}
-                  data-testid="button-mark-all-read"
-                  style={{ color: '#1867FF', fontWeight: 500, padding: 0 }}
-                >
-                  Marcar todo leído
-                </Button>
-              )}
+              <Button
+                type="link"
+                icon={<CheckOutlined />}
+                onClick={handleMarkAllRead}
+                data-testid="button-mark-all-read"
+                disabled={unreadCount === 0}
+                style={{ color: unreadCount > 0 ? '#1867FF' : '#D0D5DD', fontWeight: 500, padding: 0 }}
+              >
+                Marcar todo leído
+              </Button>
             </div>
           }
         />
