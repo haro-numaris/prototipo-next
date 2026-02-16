@@ -75,7 +75,7 @@ const StepIndicator: React.FC<{ current: number }> = ({ current }) => (
                 {idx + 1}
               </div>
             )}
-            <span style={{ fontSize: 13, fontWeight: active ? 600 : 400, color: active ? '#1D2939' : completed ? '#1867FF' : '#667085' }}>
+            <span style={{ fontSize: 13, fontWeight: active ? 600 : 400, color: active ? '#1D2939' : completed ? '#1867FF' : '#667085', whiteSpace: 'nowrap' }}>
               {label}
             </span>
           </div>
@@ -142,7 +142,7 @@ const CreateReportModal: React.FC<{ open: boolean; onClose: () => void }> = ({ o
       footer={null}
       title={null}
       closable={false}
-      width={560}
+      width={720}
       centered
       destroyOnClose
       data-testid="modal-create-report"
