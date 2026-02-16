@@ -215,7 +215,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
             trigger="click"
             placement="bottomRight"
             content={
-              <div style={{ width: 360 }}>
+              <div style={{ width: 360, padding: '0 12px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0 12px' }}>
                   <Text strong style={{ fontSize: 16 }}>Notificaciones</Text>
                   <Button
