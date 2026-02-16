@@ -75,8 +75,8 @@ const NotificationBell: React.FC = () => {
       trigger="click"
       placement="bottomRight"
       content={
-        <div style={{ width: 360 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 12px 12px' }}>
+        <div style={{ width: 360, padding: '0 12px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0 12px' }}>
             <Text strong style={{ fontSize: 16 }}>Notificaciones</Text>
             <Button
               type="link"
