@@ -501,7 +501,7 @@ const ReportsList: React.FC = () => {
           }
         />
       </div>
-      <div style={{ flex: 1, overflow: 'auto', padding: '0 24px 24px 24px' }}>
+      <div style={{ flex: 1, overflow: 'auto', padding: 0 }}>
         <ModulePanel>
           <DefaultTable
             columns={columns}
