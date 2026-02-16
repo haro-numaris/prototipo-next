@@ -1,17 +1,18 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Button, Badge, Popover, List, Empty, Typography } from 'antd';
-import { BellOutlined, CheckOutlined } from '@ant-design/icons';
+import { Button, Badge, Popover, Empty, Typography } from 'antd';
+import { BellOutlined, CheckOutlined, WarningOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
 import { useAuth } from '../../lib/authContext';
+import { getNotificationTargetRoute } from '../../lib/notificationRouting';
 
 const { Text } = Typography;
 
-const SEVERITY_COLORS: Record<string, string> = {
-  'Alta': '#ff4d4f',
-  'Media': '#faad14',
-  'Baja': '#1890ff',
-  'Informativo': '#52c41a',
+const severityConfig: Record<string, { label: string; color: string; bg: string; icon: boolean }> = {
+  alta: { label: 'Alta', color: '#ff4d4f', bg: '#fff1f0', icon: true },
+  media: { label: 'Media', color: '#faad14', bg: '#fff7e6', icon: true },
+  baja: { label: 'Baja', color: '#1890ff', bg: '#e6f7ff', icon: true },
+  informativo: { label: 'Informativo', color: '#1890ff', bg: '#e6f7ff', icon: false },
 };
 
 const formatRelativeTime = (dateStr: string): string => {
@@ -63,7 +64,8 @@ const NotificationBell: React.FC = () => {
       await fetchUnreadCount(notifUserId);
     }
     setPopoverOpen(false);
-    navigate(`/notificaciones/${item.notification.id}`);
+    const targetRoute = getNotificationTargetRoute(item.notification);
+    navigate(targetRoute);
   }, [notifUserId, markRead, fetchUnreadCount, navigate]);
 
   return (
@@ -89,46 +91,49 @@ const NotificationBell: React.FC = () => {
           {notifications.length === 0 ? (
             <Empty description="Sin notificaciones" image={Empty.PRESENTED_IMAGE_SIMPLE} />
           ) : (
-            <List
-              dataSource={notifications.slice(0, 5)}
-              renderItem={(item) => (
-                <List.Item
-                  style={{ cursor: 'pointer', padding: '8px 4px' }}
-                  onClick={() => handleNotificationClick(item)}
-                  data-testid={`notification-item-${item.notification.id}`}
-                >
-                  <div style={{ display: 'flex', gap: 10, width: '100%', alignItems: 'flex-start' }}>
-                    <div
-                      style={{
-                        width: 8,
-                        height: 8,
-                        borderRadius: '50%',
-                        backgroundColor: SEVERITY_COLORS[item.notification.severity] || '#d9d9d9',
-                        marginTop: 6,
-                        flexShrink: 0,
-                      }}
-                    />
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              {notifications.slice(0, 5).map((item, idx) => {
+                const notif = item.notification;
+                const isUnread = item.readAt === null;
+                const sev = severityConfig[notif.severity?.toLowerCase()] || { label: notif.severity, color: '#8c8c8c', bg: '#fafafa', icon: false };
+                const unitName = notif.metadata?.unitName;
+                return (
+                  <div
+                    key={item.id}
+                    data-testid={`notification-item-${notif.id}`}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: 10,
+                      padding: '10px 8px',
+                      borderBottom: idx < 4 ? '1px solid #F2F4F7' : 'none',
+                      background: isUnread ? '#F8FAFF' : '#fff',
+                      borderRadius: 8,
+                      cursor: 'pointer',
+                    }}
+                    onClick={() => handleNotificationClick(item)}
+                  >
+                    <div style={{ paddingTop: 6, flexShrink: 0 }}>
+                      <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: isUnread ? '#1867FF' : 'transparent' }} />
+                    </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <Text
-                        strong={!item.readAt}
-                        style={{ display: 'block', fontSize: 13 }}
-                        ellipsis
-                      >
-                        {item.notification.title}
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 2 }}>
+                        <Text strong style={{ color: '#1D2939', fontSize: 13, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{notif.title}</Text>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, padding: '0px 6px', borderRadius: 20, background: sev.bg, color: sev.color, fontSize: 10, fontWeight: 500, flexShrink: 0 }}>
+                          {sev.icon && <WarningOutlined style={{ fontSize: 8 }} />}
+                          {sev.label}
+                        </span>
+                      </div>
+                      <Text style={{ color: '#667085', fontSize: 12, display: 'block', marginBottom: 4, lineHeight: 1.4 }}>
+                        {unitName && <span style={{ fontWeight: 600, color: '#344054' }}>{unitName}: </span>}
+                        {notif.body && notif.body.length > 70 ? `${notif.body.substring(0, 70)}...` : notif.body}
                       </Text>
-                      <Text type="secondary" style={{ display: 'block', fontSize: 12 }}>
-                        {item.notification.body && item.notification.body.length > 60
-                          ? `${item.notification.body.substring(0, 60)}...`
-                          : item.notification.body}
-                      </Text>
-                      <Text type="secondary" style={{ fontSize: 11 }}>
-                        {formatRelativeTime(item.notification.createdAt)}
-                      </Text>
+                      <Text style={{ color: '#98A2B3', fontSize: 11, marginTop: 2, display: 'block' }}>{formatRelativeTime(notif.createdAt)}</Text>
                     </div>
                   </div>
-                </List.Item>
-              )}
-            />
+                );
+              })}
+            </div>
           )}
           <div style={{ textAlign: 'center', borderTop: '1px solid #f0f0f0', paddingTop: 8, marginTop: 4 }}>
             <Button
