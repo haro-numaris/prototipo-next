@@ -1,9 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Select, Button, Tag } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import { Select, Button, Tag, Modal, Input, Collapse, message } from 'antd';
+import { PlusOutlined, CheckCircleFilled, CalendarOutlined, CarOutlined, LeftOutlined, RightOutlined, CloseOutlined } from '@ant-design/icons';
+import { Wifi, AlertTriangle, Camera, MapPin, ArrowLeftRight } from 'lucide-react';
 import { DefaultTable, DefaultTableColumn } from '../../components/common/DefaultTable';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
+import { Typography } from 'antd';
+
+const { Text } = Typography;
 
 interface ReportItem {
   id: string;
@@ -35,9 +39,308 @@ const statusConfig: Record<string, { color: string; bg: string; border: string }
   'Tiempo excedido': { color: '#cf1322', bg: '#fff1f0', border: '#ffa39e' },
 };
 
+const REPORT_TYPES = [
+  { key: 'resumen_diario', label: 'Resumen Diario', description: 'Resumen completo de actividades de la flota por día', icon: CalendarOutlined, isAntd: true },
+  { key: 'traslados_paradas', label: 'Traslados y Paradas', description: 'Análisis detallado de movimientos y tiempos de parada', icon: ArrowLeftRight, isAntd: false },
+  { key: 'ultima_ubicacion', label: 'Última Ubicación', description: 'Posición actual y estado de todas las unidades', icon: MapPin, isAntd: false },
+  { key: 'conectividad', label: 'Conectividad', description: 'Estado de comunicación y conectividad de la flota', icon: Wifi, isAntd: false },
+  { key: 'condiciones', label: 'Condiciones', description: 'Monitoreo de condiciones y alertas de sensores', icon: AlertTriangle, isAntd: false },
+  { key: 'snapshot', label: 'Snapshot', description: 'Instantánea del estado actual con datos de sensores', icon: Camera, isAntd: false },
+];
+
+const STEP_LABELS = ['Tipo de reporte', 'Resumen de configuración', 'Confirmación'];
+
+const StepIndicator: React.FC<{ current: number }> = ({ current }) => (
+  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0, marginBottom: 24 }}>
+    {STEP_LABELS.map((label, idx) => {
+      const completed = idx < current;
+      const active = idx === current;
+      return (
+        <React.Fragment key={idx}>
+          {idx > 0 && (
+            <div style={{ width: 60, height: 2, background: completed ? '#1867FF' : '#E4E7EC', margin: '0 4px' }} />
+          )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {completed ? (
+              <CheckCircleFilled style={{ fontSize: 22, color: '#1867FF' }} />
+            ) : (
+              <div style={{
+                width: 22, height: 22, borderRadius: '50%',
+                background: active ? '#1867FF' : '#fff',
+                border: active ? 'none' : '2px solid #D0D5DD',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: 12, fontWeight: 600,
+                color: active ? '#fff' : '#667085',
+              }}>
+                {idx + 1}
+              </div>
+            )}
+            <span style={{ fontSize: 13, fontWeight: active ? 600 : 400, color: active ? '#1D2939' : completed ? '#1867FF' : '#667085' }}>
+              {label}
+            </span>
+          </div>
+        </React.Fragment>
+      );
+    })}
+  </div>
+);
+
+const CreateReportModal: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClose }) => {
+  const [step, setStep] = useState(0);
+  const [selectedType, setSelectedType] = useState<string | null>(null);
+  const [dateFilter, setDateFilter] = useState('today');
+  const [unitsFilter, setUnitsFilter] = useState('all');
+  const [reportName, setReportName] = useState('');
+
+  const selectedTypeObj = REPORT_TYPES.find(t => t.key === selectedType);
+
+  const generatedName = useMemo(() => {
+    if (!selectedTypeObj) return '';
+    const now = new Date();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const hh = String(now.getHours()).padStart(2, '0');
+    const min = String(now.getMinutes()).padStart(2, '0');
+    return `${selectedTypeObj.label.replace(/\s+/g, '_')}_${mm}${dd}_${hh}${min}`;
+  }, [selectedTypeObj]);
+
+  const handleNext = () => {
+    if (step === 0 && !selectedType) return;
+    if (step === 1) {
+      setReportName(generatedName);
+    }
+    setStep(s => s + 1);
+  };
+
+  const handleBack = () => setStep(s => s - 1);
+
+  const handleGenerate = () => {
+    message.success('Reporte solicitado exitosamente');
+    onClose();
+    setStep(0);
+    setSelectedType(null);
+    setDateFilter('today');
+    setUnitsFilter('all');
+    setReportName('');
+  };
+
+  const handleCancel = () => {
+    onClose();
+    setStep(0);
+    setSelectedType(null);
+    setDateFilter('today');
+    setUnitsFilter('all');
+    setReportName('');
+  };
+
+  const dateLabel = dateFilter === 'today' ? 'Hoy' : dateFilter === 'yesterday' ? 'Ayer' : dateFilter === 'last7' ? 'Últimos 7 días' : 'Últimos 30 días';
+
+  return (
+    <Modal
+      open={open}
+      onCancel={handleCancel}
+      footer={null}
+      title={null}
+      closable={false}
+      width={560}
+      centered
+      destroyOnClose
+      data-testid="modal-create-report"
+    >
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+        <span style={{ fontSize: 18, fontWeight: 600, color: '#1D2939' }}>Crear reporte</span>
+        <CloseOutlined onClick={handleCancel} style={{ fontSize: 16, color: '#98A2B3', cursor: 'pointer' }} data-testid="button-close-modal" />
+      </div>
+
+      <StepIndicator current={step} />
+
+      {step === 0 && (
+        <div>
+          <div style={{ textAlign: 'center', marginBottom: 20, color: '#667085', fontSize: 14 }}>
+            Elige el tipo de reporte que deseas generar
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+            {REPORT_TYPES.map(rt => {
+              const isSelected = selectedType === rt.key;
+              const IconComp = rt.icon;
+              return (
+                <div
+                  key={rt.key}
+                  data-testid={`card-type-${rt.key}`}
+                  onClick={() => setSelectedType(rt.key)}
+                  style={{
+                    border: isSelected ? '2px solid #1867FF' : '1px solid #E4E7EC',
+                    borderRadius: 12,
+                    padding: 16,
+                    cursor: 'pointer',
+                    textAlign: 'center',
+                    background: isSelected ? '#F0F5FF' : '#fff',
+                    transition: 'all 0.15s',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 8,
+                  }}
+                >
+                  <div style={{ fontSize: 24, color: isSelected ? '#1867FF' : '#667085' }}>
+                    {rt.isAntd ? <IconComp style={{ fontSize: 24 }} /> : <IconComp size={24} />}
+                  </div>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: '#1D2939' }}>{rt.label}</div>
+                  <div style={{ fontSize: 12, color: '#667085', lineHeight: 1.4 }}>{rt.description}</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {step === 1 && selectedTypeObj && (
+        <div>
+          <div style={{ marginBottom: 20, fontSize: 14, color: '#667085' }}>
+            Configura los filtros requeridos para: <strong style={{ color: '#1D2939' }}>{selectedTypeObj.label}</strong>
+          </div>
+
+          <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, padding: 20, marginBottom: 16 }}>
+            <div style={{ fontSize: 13, color: '#667085', marginBottom: 12 }}>
+              Define el rango de fechas para el reporte.
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+              <CalendarOutlined style={{ color: '#667085' }} />
+              <span style={{ fontWeight: 600, color: '#1D2939', fontSize: 14 }}>Fecha</span>
+            </div>
+            <Select
+              value={dateFilter}
+              onChange={setDateFilter}
+              style={{ width: '100%' }}
+              data-testid="select-date-filter"
+              options={[
+                { value: 'today', label: 'Hoy (Día de generación del reporte)' },
+                { value: 'yesterday', label: 'Ayer' },
+                { value: 'last7', label: 'Últimos 7 días' },
+                { value: 'last30', label: 'Últimos 30 días' },
+              ]}
+            />
+          </div>
+
+          <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, padding: 20, marginBottom: 16 }}>
+            <div style={{ fontSize: 13, color: '#667085', marginBottom: 12 }}>
+              <span style={{ color: '#ff4d4f' }}>*</span> Selecciona las unidades o etiquetas para las que se generará el reporte.
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+              <CarOutlined style={{ color: '#667085' }} />
+              <span style={{ fontWeight: 600, color: '#1D2939', fontSize: 14 }}>Unidades</span>
+            </div>
+            <Select
+              value={unitsFilter}
+              onChange={setUnitsFilter}
+              style={{ width: '100%' }}
+              data-testid="select-units-filter"
+              options={[
+                { value: 'all', label: 'Todas las unidades' },
+                { value: 'tagged', label: 'Por etiqueta' },
+                { value: 'manual', label: 'Selección manual' },
+              ]}
+            />
+          </div>
+
+          <Collapse
+            ghost
+            items={[{
+              key: 'advanced',
+              label: <span style={{ fontWeight: 600, color: '#1D2939', fontSize: 14 }}>Configuración avanzada</span>,
+              children: (
+                <div style={{ padding: '8px 0', color: '#667085', fontSize: 13 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+                    <span>Geocoding</span>
+                    <span style={{ color: '#1D2939' }}>Configuración actual</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>Formato de exportación</span>
+                    <span style={{ color: '#1D2939' }}>PDF</span>
+                  </div>
+                </div>
+              ),
+            }]}
+            style={{ border: '1px solid #E4E7EC', borderRadius: 12 }}
+          />
+        </div>
+      )}
+
+      {step === 2 && selectedTypeObj && (
+        <div>
+          <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, padding: 20 }}>
+            <div style={{ fontSize: 16, fontWeight: 600, color: '#1D2939', marginBottom: 16 }}>Confirmación</div>
+
+            <div style={{ marginBottom: 16 }}>
+              <div style={{ fontSize: 13, color: '#667085', marginBottom: 6 }}>Nombre del reporte</div>
+              <Input
+                value={reportName}
+                onChange={e => setReportName(e.target.value)}
+                data-testid="input-report-name"
+                style={{ borderRadius: 8 }}
+              />
+            </div>
+
+            <div style={{ fontSize: 14, fontWeight: 600, color: '#1D2939', marginBottom: 12 }}>Resumen de configuración</div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
+              <div style={{ background: '#F9FAFB', borderRadius: 8, padding: 12 }}>
+                <div style={{ fontSize: 13, color: '#667085' }}>
+                  <span style={{ fontWeight: 600 }}>Fecha:</span> {dateLabel}
+                </div>
+              </div>
+              <div style={{ background: '#F9FAFB', borderRadius: 8, padding: 12 }}>
+                <div style={{ fontSize: 13, color: '#667085', marginBottom: 2 }}>
+                  <span style={{ fontWeight: 600 }}>Unidades:</span> {unitsFilter === 'all' ? '0' : '—'}
+                </div>
+                <div style={{ fontSize: 13, color: '#667085' }}>
+                  <span style={{ fontWeight: 600 }}>Etiquetas:</span> 0
+                </div>
+              </div>
+            </div>
+
+            <div style={{ background: '#F9FAFB', borderRadius: 8, padding: 12 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: '#1D2939', marginBottom: 4 }}>Configuración avanzada</div>
+              <div style={{ fontSize: 13, color: '#667085' }}>Geocoding: Configuración actual</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 24, paddingTop: 16, borderTop: '1px solid #F2F4F7' }}>
+        <div>
+          {step > 0 && (
+            <Button icon={<LeftOutlined />} onClick={handleBack} data-testid="button-back">
+              Anterior
+            </Button>
+          )}
+        </div>
+        <div style={{ display: 'flex', gap: 12 }}>
+          <Button onClick={handleCancel} data-testid="button-cancel">Cancelar</Button>
+          {step < 2 ? (
+            <Button
+              type="primary"
+              onClick={handleNext}
+              disabled={step === 0 && !selectedType}
+              data-testid="button-next"
+            >
+              Siguiente <RightOutlined />
+            </Button>
+          ) : (
+            <Button type="primary" onClick={handleGenerate} data-testid="button-generate">
+              Generar reporte
+            </Button>
+          )}
+        </div>
+      </div>
+    </Modal>
+  );
+};
+
 const ReportsList: React.FC = () => {
   const navigate = useNavigate();
   const [userFilter, setUserFilter] = useState<string>('all');
+  const [createModalOpen, setCreateModalOpen] = useState(false);
 
   const filteredData = userFilter === 'all'
     ? DEMO_REPORTS
@@ -144,6 +447,7 @@ const ReportsList: React.FC = () => {
                 type="primary"
                 icon={<PlusOutlined />}
                 data-testid="button-create-report"
+                onClick={() => setCreateModalOpen(true)}
               >
                 Crear reporte
               </Button>
@@ -164,6 +468,8 @@ const ReportsList: React.FC = () => {
           />
         </ModulePanel>
       </div>
+
+      <CreateReportModal open={createModalOpen} onClose={() => setCreateModalOpen(false)} />
     </div>
   );
 };
