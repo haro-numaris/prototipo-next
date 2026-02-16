@@ -457,7 +457,7 @@ const RuleWizard: React.FC = () => {
   const [newTemplateModalOpen, setNewTemplateModalOpen] = useState(false);
   const [previewTemplateOpen, setPreviewTemplateOpen] = useState(false);
   const [pushNotification, setPushNotification] = useState(false);
-  const [platformNotification, setPlatformNotification] = useState(true);
+  const [platformNotification, setPlatformNotification] = useState(false);
   const [pushTitleType, setPushTitleType] = useState<'rule' | 'custom'>('rule');
   const [pushMessageType, setPushMessageType] = useState<'event' | 'custom'>('event');
   const [pushCustomMessage, setPushCustomMessage] = useState('');
