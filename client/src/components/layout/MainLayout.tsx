@@ -98,7 +98,7 @@ const MainLayout: React.FC = () => {
     ...visibleItems,
     ...(overflowItems.length > 0 ? [{
       key: 'more-menu',
-      label: 'Menú',
+      label: 'Más',
       children: overflowItems
     }] : [])
   ];

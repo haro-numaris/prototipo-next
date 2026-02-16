@@ -120,7 +120,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
     ...visibleItems,
     ...(overflowItems.length > 0 ? [{
       key: 'more-menu',
-      label: 'Menú',
+      label: 'Más',
       children: overflowItems
     }] : [])
   ];
