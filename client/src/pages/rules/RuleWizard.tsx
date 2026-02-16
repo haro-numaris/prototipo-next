@@ -533,7 +533,9 @@ const RuleWizard: React.FC = () => {
 
   const eventMsgVarSpan = (varKey: string) => {
     const label = varKey.replace(/\{\{|\}\}/g, '');
-    return `<span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;font-size:13px;white-space:nowrap;" contenteditable="false" data-var="${label}" title="${varKey}">${label}</span>`;
+    const def = ALL_VARIABLE_DEFS.find(v => v.name === label);
+    const displayName = def ? def.friendlyName : label;
+    return `<span style="background:#f3e8ff;color:#7c3aed;padding:2px 6px;border-radius:4px;font-weight:500;font-size:13px;white-space:nowrap;" contenteditable="false" data-var="${label}" title="{{${label}}}">{{${displayName}}}</span>`;
   };
 
   const eventMsgHtmlToValue = (el: HTMLDivElement): string => {
