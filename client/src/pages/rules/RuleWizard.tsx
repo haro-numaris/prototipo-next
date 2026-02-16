@@ -1247,7 +1247,7 @@ const RuleWizard: React.FC = () => {
                     <Text style={{ fontWeight: 500, color: '#1D2939' }}>Mensaje</Text>
                   </div>
                   <div>
-                    <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: platformMessageType === 'event' ? '#F9FAFB' : '#fff', cursor: platformMessageType === 'event' ? 'default' : 'text', opacity: platformMessageType === 'event' ? 0.7 : 1 }}
+                    <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: platformMessageType === 'custom' ? '8px 12px 20px 12px' : '8px 12px', minHeight: 80, background: platformMessageType === 'event' ? '#F9FAFB' : '#fff', cursor: platformMessageType === 'event' ? 'default' : 'text', opacity: platformMessageType === 'event' ? 0.7 : 1 }}
                       onClick={() => { if (platformMessageType === 'custom') platformMsgRef.current?.focus(); }}>
                       {platformMessageType === 'event' ? (
                         eventMessage ? (
@@ -1275,7 +1275,7 @@ const RuleWizard: React.FC = () => {
                               setPlatformCustomMessage(eventMsgHtmlToValue(platformMsgRef.current));
                               const counter = document.getElementById('platform-msg-counter');
                               if (counter) {
-                                counter.textContent = `${text.length}/120`;
+                                counter.textContent = `${text.length}`;
                                 counter.style.color = text.length > 120 ? '#F04438' : '#98A2B3';
                               }
                             }}
@@ -1283,15 +1283,13 @@ const RuleWizard: React.FC = () => {
                             style={{ outline: 'none', fontSize: 14, color: '#1D2939', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
                             data-testid="input-platform-custom-message"
                           />
+                          <span id="platform-msg-counter" style={{ position: 'absolute', bottom: 4, right: 12, fontSize: 12, color: '#98A2B3', lineHeight: 1 }}>0</span>
                         </>
                       )}
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}>
-                      {platformMessageType === 'custom' ? (
-                        <span id="platform-msg-counter" style={{ color: '#98A2B3', fontSize: 12 }}>0/120</span>
-                      ) : (
-                        <Text style={{ color: '#98A2B3', fontSize: 12 }}>Recomendación 120 caracteres</Text>
-                      )}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
+                      <Text style={{ color: '#667085', fontSize: 12 }}>Escribe # para ver variables disponibles</Text>
+                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>Recomendación 120 caracteres</Text>
                     </div>
                   </div>
                 </div>
@@ -1396,7 +1394,7 @@ const RuleWizard: React.FC = () => {
                     <Text style={{ fontWeight: 500, color: '#1D2939' }}>Mensaje</Text>
                   </div>
                   <div>
-                    <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: pushMessageType === 'event' ? '#F9FAFB' : '#fff', cursor: pushMessageType === 'event' ? 'default' : 'text', opacity: pushMessageType === 'event' ? 0.7 : 1 }}
+                    <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: pushMessageType === 'custom' ? '8px 12px 20px 12px' : '8px 12px', minHeight: 80, background: pushMessageType === 'event' ? '#F9FAFB' : '#fff', cursor: pushMessageType === 'event' ? 'default' : 'text', opacity: pushMessageType === 'event' ? 0.7 : 1 }}
                       onClick={() => { if (pushMessageType === 'custom') pushMsgRef.current?.focus(); }}>
                       {pushMessageType === 'event' ? (
                         eventMessage ? (
@@ -1424,7 +1422,7 @@ const RuleWizard: React.FC = () => {
                               setPushCustomMessage(eventMsgHtmlToValue(pushMsgRef.current));
                               const counter = document.getElementById('push-msg-counter');
                               if (counter) {
-                                counter.textContent = `${text.length}/120`;
+                                counter.textContent = `${text.length}`;
                                 counter.style.color = text.length > 120 ? '#F04438' : '#98A2B3';
                               }
                             }}
@@ -1432,15 +1430,13 @@ const RuleWizard: React.FC = () => {
                             style={{ outline: 'none', fontSize: 14, color: '#1D2939', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
                             data-testid="input-push-custom-message"
                           />
+                          <span id="push-msg-counter" style={{ position: 'absolute', bottom: 4, right: 12, fontSize: 12, color: '#98A2B3', lineHeight: 1 }}>0</span>
                         </>
                       )}
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}>
-                      {pushMessageType === 'custom' ? (
-                        <span id="push-msg-counter" style={{ color: '#98A2B3', fontSize: 12 }}>0/120</span>
-                      ) : (
-                        <Text style={{ color: '#98A2B3', fontSize: 12 }}>Recomendación 120 caracteres</Text>
-                      )}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
+                      <Text style={{ color: '#667085', fontSize: 12 }}>Escribe # para ver variables disponibles</Text>
+                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>Recomendación 120 caracteres</Text>
                     </div>
                   </div>
                 </div>
