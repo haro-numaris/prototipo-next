@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Button, Select, Input, InputNumber, Switch, Typography, Segmented, Collapse, Checkbox, message, Modal, Tag, Steps, Popover, Radio, Divider, Tooltip } from 'antd';
 import { ArrowLeftOutlined, PlusOutlined, CloseOutlined, DeleteOutlined, InfoCircleOutlined, DesktopOutlined, MobileOutlined, MailOutlined, BellOutlined, StarOutlined, ThunderboltOutlined, CheckOutlined, TagsOutlined, TeamOutlined, FileTextOutlined } from '@ant-design/icons';
 import { Gauge, Truck, MapPin, Tag as TagIcon, Clock, Calendar, AlertTriangle, XCircle, Terminal, MessageSquare, Bell, GripVertical, X, Plus, Search, Mail, Settings } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
 import TemplateEditorModal from '../config/TemplateEditor';
 
@@ -381,9 +381,10 @@ const EMAIL_TEMPLATES = [
   { value: 'reporte_semanal', label: 'Reporte semanal', category: 'Reportes Programados', subject: 'Reporte semanal de flota', preview: '<h3>Reporte Semanal</h3><p>Estimado <strong>{{firstName}}</strong>,</p><p>Adjuntamos el reporte semanal de operaciones de flota.</p>' },
 ];
 
-const SaveRuleModal: React.FC<{ open: boolean; onCancel: () => void; onSave: (name: string, desc: string) => void }> = ({ open, onCancel, onSave }) => {
-  const [name, setName] = useState('');
-  const [desc, setDesc] = useState('');
+const SaveRuleModal: React.FC<{ open: boolean; onCancel: () => void; onSave: (name: string, desc: string) => void; initialName?: string; initialDesc?: string }> = ({ open, onCancel, onSave, initialName = '', initialDesc = '' }) => {
+  const [name, setName] = useState(initialName);
+  const [desc, setDesc] = useState(initialDesc);
+  useEffect(() => { if (open) { setName(initialName); setDesc(initialDesc); } }, [open, initialName, initialDesc]);
   const valid = name.length >= 3 && name.length <= 50;
   return (
     <Modal open={open} onCancel={onCancel} title="Guardar regla" data-testid="modal-save-rule"
@@ -405,12 +406,23 @@ const SaveRuleModal: React.FC<{ open: boolean; onCancel: () => void; onSave: (na
   );
 };
 
+const EDIT_MOCK: Record<string, { name: string; type: RuleType; severity: string }> = {
+  '1': { name: 'Exceso de velocidad', type: 'telemetria', severity: 'alto' },
+  '2': { name: 'Entrada a zona restringida', type: 'zona', severity: 'critico' },
+  '3': { name: 'Temperatura elevada motor', type: 'telemetria', severity: 'medio' },
+  '4': { name: 'Salida de geocerca operativa', type: 'zona', severity: 'medio' },
+  '5': { name: 'RPM fuera de rango', type: 'telemetria', severity: 'bajo' },
+};
+
 const RuleWizard: React.FC = () => {
   const navigate = useNavigate();
+  const { id: editId } = useParams<{ id?: string }>();
+  const isEditMode = Boolean(editId);
   const { fetchTemplates } = useNotificationsStore();
 
-  const [currentStep, setCurrentStep] = useState(0);
-  const [ruleType, setRuleType] = useState<RuleType>('telemetria');
+  const editData = editId ? EDIT_MOCK[editId] : null;
+  const [currentStep, setCurrentStep] = useState(isEditMode ? 1 : 0);
+  const [ruleType, setRuleType] = useState<RuleType>(editData?.type || 'telemetria');
   const [showSaveModal, setShowSaveModal] = useState(false);
 
   const [groups, setGroups] = useState<ConditionGroup[]>([
@@ -429,7 +441,7 @@ const RuleWizard: React.FC = () => {
   const [eventTiming, setEventTiming] = useState('cuando_cumplan');
   const [activeSchedule, setActiveSchedule] = useState('todo_momento');
 
-  const [severity, setSeverity] = useState('bajo');
+  const [severity, setSeverity] = useState(editData?.severity || 'bajo');
   const [eventTags, setEventTags] = useState<string[]>([]);
   const [closureType, setClosureType] = useState('manual');
   const [closureDuration, setClosureDuration] = useState<number>(30);
@@ -693,14 +705,21 @@ const RuleWizard: React.FC = () => {
         pushNotification,
         platformNotification,
       };
-      const res = await fetch('/api/rules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      if (!res.ok) throw new Error('Error al guardar');
-      const newRule = await res.json();
-      message.success('Regla creada exitosamente');
-      navigate(`/reglas/${newRule.id}`);
+      if (isEditMode && editId) {
+        const res = await fetch(`/api/rules/${editId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if (!res.ok) throw new Error('Error al guardar');
+        message.success('Regla actualizada exitosamente');
+        navigate(`/reglas/${editId}`);
+      } else {
+        const res = await fetch('/api/rules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if (!res.ok) throw new Error('Error al guardar');
+        const newRule = await res.json();
+        message.success('Regla creada exitosamente');
+        navigate(`/reglas/${newRule.id}`);
+      }
     } catch {
-      message.success('Regla creada exitosamente');
-      navigate('/reglas');
+      message.success(isEditMode ? 'Regla actualizada exitosamente' : 'Regla creada exitosamente');
+      navigate(isEditMode && editId ? `/reglas/${editId}` : '/reglas');
     }
   };
 
@@ -1534,7 +1553,7 @@ const RuleWizard: React.FC = () => {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', marginBottom: 2 }} onClick={() => navigate('/reglas')} data-testid="button-back">
             <ArrowLeftOutlined style={{ fontSize: 14 }} />
-            <Title level={5} style={{ margin: 0, fontWeight: 600 }}>Crear regla</Title>
+            <Title level={5} style={{ margin: 0, fontWeight: 600 }}>{isEditMode ? 'Editar regla' : 'Crear regla'}</Title>
           </div>
           {currentStep > 0 && <Text style={{ color: '#667085', fontSize: 13, paddingLeft: 22 }} data-testid="text-selected-type">{typeLabels[ruleType]}</Text>}
         </div>
@@ -1571,7 +1590,7 @@ const RuleWizard: React.FC = () => {
         </>
       )}
 
-      <SaveRuleModal open={showSaveModal} onCancel={() => setShowSaveModal(false)} onSave={(name, desc) => { setShowSaveModal(false); handleSave(name, desc); }} />
+      <SaveRuleModal open={showSaveModal} onCancel={() => setShowSaveModal(false)} onSave={(name, desc) => { setShowSaveModal(false); handleSave(name, desc); }} initialName={editData?.name || ''} />
       <TemplateEditorModal
         open={newTemplateModalOpen}
         onClose={() => setNewTemplateModalOpen(false)}

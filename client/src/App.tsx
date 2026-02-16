@@ -134,6 +134,7 @@ function App() {
               <Route path="/usuarios/alcance/new" element={<ScopeFormPage />} />
               <Route path="/usuarios/alcance/:id/editar" element={<ScopeFormPage />} />
               <Route path="/reglas/nueva" element={<RuleWizard />} />
+              <Route path="/reglas/:id/editar" element={<RuleWizard />} />
             </Route>
 
             {/* Users Module Layout */}
