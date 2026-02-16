@@ -210,16 +210,14 @@ const MainLayout: React.FC = () => {
           <Button type="text" icon={<SettingOutlined style={{ fontSize: 18, color: '#595959' }} />} onClick={() => navigate('/config/notificaciones')} />
           <NotificationBell />
           <div style={{ marginLeft: 8 }}>
-            <Badge dot offset={[-6, 6]} color="#ff4d4f">
-              <Avatar 
+            <Avatar 
                 icon={<UserOutlined />} 
                 style={{ 
                   cursor: 'pointer', 
-                  backgroundColor: '#d9d9d9', // Light grey bg as per image
+                  backgroundColor: '#d9d9d9',
                   color: '#fff' 
                 }} 
               />
-            </Badge>
           </div>
         </div>
       </Header>

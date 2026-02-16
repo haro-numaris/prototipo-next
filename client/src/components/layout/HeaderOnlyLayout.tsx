@@ -1,5 +1,5 @@
 import React from 'react';
-import { Layout, Menu, Avatar, Button, Badge } from 'antd';
+import { Layout, Menu, Avatar, Button } from 'antd';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { 
   UserOutlined, 
@@ -78,8 +78,7 @@ const HeaderOnlyLayout: React.FC = () => {
           <Button type="text" icon={<SettingOutlined style={{ fontSize: 18, color: '#595959' }} />} onClick={() => navigate('/config/notificaciones')} />
           <NotificationBell />
           <div style={{ marginLeft: 8 }}>
-            <Badge dot offset={[-6, 6]} color="#ff4d4f">
-              <Avatar 
+            <Avatar 
                 icon={<UserOutlined />} 
                 style={{ 
                   cursor: 'pointer', 
@@ -87,7 +86,6 @@ const HeaderOnlyLayout: React.FC = () => {
                   color: '#fff' 
                 }} 
               />
-            </Badge>
           </div>
         </div>
       </Header>
