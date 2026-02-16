@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Typography, Button, Tabs, Badge, Spin, Dropdown, Select } from 'antd';
+import { Typography, Button, Switch, Spin, Dropdown, Select } from 'antd';
 import { CheckOutlined, WarningOutlined, InboxOutlined, EllipsisOutlined, EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
@@ -37,7 +37,7 @@ const NotificationsList: React.FC = () => {
   const navigate = useNavigate();
   const { currentUser } = useAuth();
   const { notifications, isLoading, fetchNotifications, markAllRead, markRead, markUnread, markArchived } = useNotificationsStore();
-  const [activeTab, setActiveTab] = useState('todas');
+  const [showUnreadOnly, setShowUnreadOnly] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [period, setPeriod] = useState(7);
   const pageSize = 10;
@@ -57,8 +57,8 @@ const NotificationsList: React.FC = () => {
   });
 
   const filteredNotifications = recentNotifications.filter((item) => {
-    if (activeTab === 'todas') return item.archivedAt === null;
-    if (activeTab === 'no_leidas') return item.readAt === null && item.archivedAt === null;
+    if (item.archivedAt !== null) return false;
+    if (showUnreadOnly) return item.readAt === null;
     return true;
   });
 
@@ -82,35 +82,30 @@ const NotificationsList: React.FC = () => {
     if (notifUserId) markAllRead(notifUserId);
   };
 
-  const tabItems = [
-    { key: 'todas', label: 'Todas' },
-    {
-      key: 'no_leidas',
-      label: (
-        <span>
-          No leídas <Badge count={unreadCount} overflowCount={9} size="small" style={{ marginLeft: 4 }} styles={{ indicator: { color: '#fff' } }} />
-        </span>
-      ),
-    },
-  ];
-
   return (
     <div className="module-page" data-testid="page-notifications" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader
           title="Mis notificaciones"
           extraAction={
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
               <Button
-                type="link"
                 icon={<CheckOutlined />}
                 onClick={handleMarkAllRead}
                 data-testid="button-mark-all-read"
                 disabled={unreadCount === 0}
-                style={{ color: unreadCount > 0 ? '#1867FF' : '#D0D5DD', fontWeight: 500, padding: 0 }}
               >
                 Marcar todo leído
               </Button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <Switch
+                  size="small"
+                  checked={showUnreadOnly}
+                  onChange={(checked) => { setShowUnreadOnly(checked); setCurrentPage(1); }}
+                  data-testid="switch-unread-only"
+                />
+                <Text style={{ fontSize: 13, color: '#344054', whiteSpace: 'nowrap' }}>No leídas</Text>
+              </div>
               <Select
                 data-testid="select-period"
                 value={period}
@@ -129,14 +124,6 @@ const NotificationsList: React.FC = () => {
       </div>
 
       <div style={{ padding: '0 24px 24px 24px', flex: 1, overflow: 'auto' }}>
-        <Tabs
-          data-testid="tabs-notifications"
-          activeKey={activeTab}
-          onChange={(key) => { setActiveTab(key); setCurrentPage(1); }}
-          items={tabItems}
-          style={{ marginBottom: 0, marginTop: -8 }}
-        />
-
         <ModulePanel padding={0}>
           {isLoading ? (
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 48 }}>
