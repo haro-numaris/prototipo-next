@@ -245,9 +245,10 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
                             display: 'flex',
                             alignItems: 'flex-start',
                             gap: 10,
-                            padding: '10px 4px',
+                            padding: '10px 8px',
                             borderBottom: idx < 4 ? '1px solid #F2F4F7' : 'none',
                             background: isUnread ? '#F8FAFF' : '#fff',
+                            borderRadius: 8,
                             cursor: 'pointer',
                           }}
                           onClick={() => handleNotificationClick(item)}
