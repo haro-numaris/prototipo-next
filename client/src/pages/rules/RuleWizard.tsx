@@ -1137,13 +1137,17 @@ const RuleWizard: React.FC = () => {
               <DesktopOutlined style={{ fontSize: 20, color: '#667085' }} />
               <div>
                 <Text strong style={{ display: 'block', color: '#1D2939' }}>Notificación en la plataforma</Text>
-                <Text style={{ color: '#667085', fontSize: 13 }}>Se muestra en el Centro de Notificaciones a usuarios con acceso a la unidad.</Text>
+                <Text style={{ color: '#667085', fontSize: 13 }}>Se muestra en el Centro de Notificaciones a usuarios con visibilidad de la unidad.</Text>
               </div>
             </div>
             <Switch checked={platformNotification} onChange={setPlatformNotification} data-testid="switch-platform-notification" />
           </div>
           {platformNotification && (
             <div style={{ padding: '8px 20px 16px 20px', display: 'flex', flexDirection: 'column', gap: 0 }}>
+              <div style={{ padding: '8px 0 12px', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <InfoCircleOutlined style={{ color: '#1867FF', fontSize: 14 }} />
+                <Text style={{ color: '#667085', fontSize: 13 }}>Se enviará a usuarios con visibilidad de la unidad.</Text>
+              </div>
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
                 <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
                   <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
@@ -1157,6 +1161,7 @@ const RuleWizard: React.FC = () => {
                     data-testid="select-platform-title-type"
                     options={[
                       { value: 'rule', label: 'Nombre de la regla' },
+                      { value: 'unit', label: 'Nombre de la unidad' },
                       { value: 'custom', label: 'Personalizado' },
                     ]}
                   />
@@ -1199,7 +1204,7 @@ const RuleWizard: React.FC = () => {
                     onChange={setPlatformMessageType}
                     data-testid="select-platform-message-type"
                     options={[
-                      { value: 'event', label: 'Incluir mensaje de evento' },
+                      { value: 'event', label: 'Incluir mensaje del evento' },
                       { value: 'custom', label: 'Mensaje personalizado' },
                     ]}
                   />
@@ -1288,13 +1293,17 @@ const RuleWizard: React.FC = () => {
               <BellOutlined style={{ fontSize: 20, color: '#667085' }} />
               <div>
                 <Text strong style={{ display: 'block', color: '#1D2939' }}>Notificación push</Text>
-                <Text style={{ color: '#667085', fontSize: 13 }}>Se envía a la app móvil de los usuarios con acceso a la unidad que tengan la app instalada.</Text>
+                <Text style={{ color: '#667085', fontSize: 13 }}>Envía una notificación push a la app móvil de usuarios con visibilidad de la unidad.</Text>
               </div>
             </div>
             <Switch checked={pushNotification} onChange={setPushNotification} data-testid="switch-push-notification" />
           </div>
           {pushNotification && (
             <div style={{ padding: '8px 20px 16px 20px', display: 'flex', flexDirection: 'column', gap: 0 }}>
+              <div style={{ padding: '8px 0 12px', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <InfoCircleOutlined style={{ color: '#1867FF', fontSize: 14 }} />
+                <Text style={{ color: '#667085', fontSize: 13 }}>Se enviará a usuarios con visibilidad de la unidad.</Text>
+              </div>
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
                 <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
                   <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
@@ -1308,6 +1317,7 @@ const RuleWizard: React.FC = () => {
                     data-testid="select-push-title-type"
                     options={[
                       { value: 'rule', label: 'Nombre de la regla' },
+                      { value: 'unit', label: 'Nombre de la unidad' },
                       { value: 'custom', label: 'Personalizado' },
                     ]}
                   />
@@ -1350,7 +1360,7 @@ const RuleWizard: React.FC = () => {
                     onChange={setPushMessageType}
                     data-testid="select-push-message-type"
                     options={[
-                      { value: 'event', label: 'Incluir mensaje de evento' },
+                      { value: 'event', label: 'Incluir mensaje del evento' },
                       { value: 'custom', label: 'Mensaje personalizado' },
                     ]}
                   />
