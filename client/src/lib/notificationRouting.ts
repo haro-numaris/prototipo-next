@@ -9,6 +9,10 @@ const EVENT_NAME_TO_ID: Record<string, string> = {
   'Salida de perímetro': 'evt-2',
   'Temperatura alta en contenedor': 'evt-3',
   'Acceso a zona de carga': 'evt-2',
+  'Mantenimiento preventivo programado': 'evt-9',
+  'Motor encendido sin movimiento': 'evt-5',
+  'Batería baja en dispositivo GPS': 'evt-8',
+  'Desconexión prolongada de unidad': 'evt-8',
 };
 
 const RULE_NAME_TO_EVENT_ID: Record<string, string> = {
@@ -28,11 +32,12 @@ export function getNotificationTargetRoute(notification: {
   metadata?: any;
 }): string {
   const eventType = notification.metadata?.eventType;
+  const recordType = notification.metadata?.recordType;
+
+  const titleMatch = EVENT_NAME_TO_ID[notification.title];
+  if (titleMatch) return `/eventos/${titleMatch}`;
 
   if (eventType === 'telemetria' || eventType === 'zona') {
-    const titleMatch = EVENT_NAME_TO_ID[notification.title];
-    if (titleMatch) return `/eventos/${titleMatch}`;
-
     const ruleName = notification.metadata?.ruleName;
     if (ruleName) {
       const ruleMatch = RULE_NAME_TO_EVENT_ID[ruleName];
@@ -46,6 +51,10 @@ export function getNotificationTargetRoute(notification: {
     }
 
     return `/eventos/evt-1`;
+  }
+
+  if (recordType === 'unidad' && eventType === 'sistema') {
+    return `/eventos/evt-9`;
   }
 
   if (eventType === 'reporte') {

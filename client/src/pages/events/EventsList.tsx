@@ -24,6 +24,7 @@ const DEMO_EVENTS: EventItem[] = [
   { id: 'evt-6', name: 'Exceso de velocidad', startDate: '24/01/25, 08:15', unitId: 'T-3-126', unitLabel: 'T-3-126', location: 'Carretera Saltillo-Monterrey km 22', status: 'Abierto', severity: 'Alta' },
   { id: 'evt-7', name: 'Temperatura de carga crítica', startDate: '24/01/25, 12:45', unitId: 'R-2-202', unitLabel: 'R-2-202', location: 'Centro de distribución Norte, Monterrey', status: 'Abierto', severity: 'Media' },
   { id: 'evt-8', name: 'Exceso de velocidad', startDate: '20/01/25, 15:30', unitId: 'TRK-009', unitLabel: 'TRK-009', location: 'Autopista México-Querétaro km 78', status: 'Cerrado', severity: 'Alta' },
+  { id: 'evt-9', name: 'Mantenimiento preventivo programado', startDate: '25/01/25, 09:00', unitId: 'TRK-001', unitLabel: 'TRK-001', location: 'Taller central - Av. Industrial 456, Monterrey', status: 'Abierto', severity: 'Informativo' },
 ];
 
 const severityConfig: Record<string, { color: string; bg: string; label: string }> = {
