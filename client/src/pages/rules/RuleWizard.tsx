@@ -1429,8 +1429,8 @@ const RuleWizard: React.FC = () => {
           </div>
           {emailNotification && (
             <div style={{ padding: '8px 20px 16px 20px', display: 'flex', flexDirection: 'column', gap: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '10px 0' }}>
-                <div style={{ width: '50%', display: 'flex', alignItems: 'flex-start', gap: 8, paddingTop: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', padding: '10px 0' }}>
+                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
                   <div>
                     <Text style={{ fontWeight: 500, color: '#1D2939' }}>Destinatarios</Text>
