@@ -1225,12 +1225,12 @@ const RuleWizard: React.FC = () => {
                   />
                 </div>
               </div>
-              <div style={{ padding: '6px 0' }}>
+              <div style={{ padding: '6px 0' }} data-testid="inapp-message-stacked">
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                     <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
                     <Text style={{ fontWeight: 500, color: '#1D2939' }}>Mensaje</Text>
                   </div>
-                  <div style={{ marginLeft: 24 }}>
+                  <div>
                     <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: platformMessageType === 'event' ? '#F9FAFB' : '#fff', cursor: platformMessageType === 'event' ? 'default' : 'text', opacity: platformMessageType === 'event' ? 0.7 : 1 }}
                       onClick={() => { if (platformMessageType === 'custom') platformMsgRef.current?.focus(); }}>
                       {platformMessageType === 'event' ? (
@@ -1266,8 +1266,7 @@ const RuleWizard: React.FC = () => {
                         </>
                       )}
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>{platformMessageType === 'event' ? '' : 'Escribe # para insertar variables'}</Text>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}>
                       {platformMessageType === 'custom' ? (
                         <span id="platform-msg-counter" style={{ color: '#98A2B3', fontSize: 12 }}>0/120</span>
                       ) : (
@@ -1374,12 +1373,12 @@ const RuleWizard: React.FC = () => {
                   />
                 </div>
               </div>
-              <div style={{ padding: '6px 0' }}>
+              <div style={{ padding: '6px 0' }} data-testid="push-message-stacked">
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                     <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
                     <Text style={{ fontWeight: 500, color: '#1D2939' }}>Mensaje</Text>
                   </div>
-                  <div style={{ marginLeft: 24 }}>
+                  <div>
                     <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', minHeight: 80, background: pushMessageType === 'event' ? '#F9FAFB' : '#fff', cursor: pushMessageType === 'event' ? 'default' : 'text', opacity: pushMessageType === 'event' ? 0.7 : 1 }}
                       onClick={() => { if (pushMessageType === 'custom') pushMsgRef.current?.focus(); }}>
                       {pushMessageType === 'event' ? (
@@ -1415,8 +1414,7 @@ const RuleWizard: React.FC = () => {
                         </>
                       )}
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>{pushMessageType === 'event' ? '' : 'Escribe # para insertar variables'}</Text>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}>
                       {pushMessageType === 'custom' ? (
                         <span id="push-msg-counter" style={{ color: '#98A2B3', fontSize: 12 }}>0/120</span>
                       ) : (

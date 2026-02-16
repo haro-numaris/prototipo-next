@@ -1,0 +1,87 @@
+Actúa como senior frontend engineer. Estoy trabajando en un prototipo Next.js + TypeScript (App Router).
+Necesito corregir el layout del PASO 3 “Notificaciones” del wizard de creación de reglas de evento.
+
+⚠️ ALCANCE ESTRICTO
+- NO MODIFIQUES el canal de “Correo electrónico” (mail). No toques su layout ni su lógica.
+- SOLO cambia:
+  1) “Notificación en la plataforma” (Web / In-app)
+  2) “Notificación push”
+
+OBJETIVO UX
+- Para Push y Web/In-app: mantener layout de formulario “labels izquierda / inputs derecha” SOLO para selects/inputs.
+- EXCEPCIÓN: el campo “Mensaje” debe ser STACKED:
+  - Label ARRIBA
+  - Textarea ABAJO (full width)
+- Se debe seguir mostrando “Recomendación 120 caracteres” abajo a la derecha del textarea.
+
+--------------------------------------------------------------------
+PASO 1 — ENCONTRAR EL COMPONENTE REAL (OBLIGATORIO)
+En la terminal, usa ripgrep para encontrar el render exacto del textarea:
+
+1) Buscar el texto que está junto al textarea:
+   rg -n "Recomendación 120 caracteres" -S src app components
+
+2) Si no aparece, buscar el placeholder:
+   rg -n "Mensaje del evento no definido" -S src app components
+
+3) Si todavía no, buscar el título del canal:
+   rg -n "Notificación en la plataforma|Notificación push" -S src app components
+
+Abre el archivo que coincida y confirma que es el que se ve en UI.
+NOTA: si encuentras más de 1, el correcto es el que incluye el bloque de “Canales de notificación”
+y renderiza los 3 canales (incluye mail, aunque no lo tocarás).
+
+--------------------------------------------------------------------
+PASO 2 — NO TOCAR MAIL: AISLAR CAMBIOS POR CANAL
+Identifica el componente reutilizable que arma las filas tipo:
+(Label izquierda) + (Input derecha).
+Suele ser algo como: FormRow, FieldRow, TwoColRow, SettingRow, etc.
+
+Necesito que SOLO para Push y Web/In-app el campo “Mensaje” no use ese Row 2 columnas.
+Opciones válidas:
+A) Implementar un override por campo: <FieldRow layout="stacked"> para Mensaje
+B) Renderizar Mensaje como un bloque independiente debajo de las filas 2-col
+C) Usar CSS grid col-span-2 SOLO para Mensaje dentro de la misma grid
+
+PERO: No cambies el componente genérico de mail si lo comparte. 
+Si el Row es compartido con mail, crea una variante SOLO usada por push/inapp.
+
+--------------------------------------------------------------------
+PASO 3 — IMPLEMENTACIÓN DEL LAYOUT (Push + Web/In-app)
+Dentro del body de cada canal (cuando enabled=true):
+
+1) Mantén el info line:
+   “Se enviará a usuarios con visibilidad de la unidad.”
+
+2) Mantén filas 2-col para:
+   - Título (select)
+   - Contenido (select)
+   (Label izquierda / input derecha)
+
+3) Mensaje (STACKED full width):
+   - Label: “Mensaje” (arriba)
+   - Textarea: debajo, full width
+   - Abajo a la derecha: “Recomendación 120 caracteres”
+   - Si “Contenido” = incluir mensaje del evento -> textarea readonly
+   - Si “Contenido” = personalizado -> textarea editable
+
+IMPORTANTE: Solo cambia layout. No cambies textos/logic ya aprobados para push y web/in-app.
+
+--------------------------------------------------------------------
+PASO 4 — CRITERIOS DE ACEPTACIÓN (VISUALES)
+Al final, verifica en UI (Paso 3):
+- En “Notificación en la plataforma” el label “Mensaje” está ARRIBA y el textarea ABAJO (ya no a la izquierda).
+- En “Notificación push” igual.
+- “Correo electrónico” se ve EXACTAMENTE igual que antes (sin modificaciones).
+- “Recomendación 120 caracteres” sigue apareciendo debajo del textarea.
+
+--------------------------------------------------------------------
+PASO 5 — PROTECCIÓN ANTI “NO HUBO CAMBIOS”
+Para evitar que edites un archivo no usado:
+- agrega temporalmente un data-testid SOLO en push e inapp:
+  data-testid="inapp-message-stacked"
+  data-testid="push-message-stacked"
+y confirma en el inspector del navegador que existen.
+No agregues testid en mail.
+
+Implementa, corre la app y verifica.
