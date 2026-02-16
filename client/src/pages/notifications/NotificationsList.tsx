@@ -89,14 +89,6 @@ const NotificationsList: React.FC = () => {
           title="Mis notificaciones"
           extraAction={
             <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-              <Button
-                icon={<CheckOutlined />}
-                onClick={handleMarkAllRead}
-                data-testid="button-mark-all-read"
-                disabled={unreadCount === 0}
-              >
-                Marcar todo leído
-              </Button>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <Switch
                   size="small"
@@ -106,6 +98,14 @@ const NotificationsList: React.FC = () => {
                 />
                 <Text style={{ fontSize: 13, color: '#344054', whiteSpace: 'nowrap' }}>No leídas</Text>
               </div>
+              <Button
+                icon={<CheckOutlined />}
+                onClick={handleMarkAllRead}
+                data-testid="button-mark-all-read"
+                disabled={unreadCount === 0}
+              >
+                Marcar todo leído
+              </Button>
               <Select
                 data-testid="select-period"
                 value={period}
