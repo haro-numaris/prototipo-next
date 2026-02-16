@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Select, Button, Tag, Modal, Input, Collapse, Dropdown, message } from 'antd';
-import { PlusOutlined, CheckCircleFilled, CalendarOutlined, CarOutlined, LeftOutlined, RightOutlined, CloseOutlined, MoreOutlined, DownloadOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
+import { PlusOutlined, CheckCircleFilled, CalendarOutlined, CarOutlined, LeftOutlined, RightOutlined, CloseOutlined, MoreOutlined, DownloadOutlined, EditOutlined, DeleteOutlined, BellOutlined } from '@ant-design/icons';
 import { Wifi, AlertTriangle, Camera, MapPin, ArrowLeftRight } from 'lucide-react';
 import { DefaultTable, DefaultTableColumn } from '../../components/common/DefaultTable';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
@@ -303,6 +303,13 @@ const CreateReportModal: React.FC<{ open: boolean; onClose: () => void }> = ({ o
               <div style={{ fontSize: 13, fontWeight: 600, color: '#1D2939', marginBottom: 4 }}>Configuración avanzada</div>
               <div style={{ fontSize: 13, color: '#667085' }}>Geocoding: Configuración actual</div>
             </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginTop: 16, padding: 12, background: '#F0F5FF', borderRadius: 8 }}>
+            <BellOutlined style={{ fontSize: 16, color: '#1867FF', marginTop: 2, flexShrink: 0 }} />
+            <span style={{ fontSize: 13, color: '#475467', lineHeight: 1.5 }}>
+              Al finalizar el reporte, recibirás una notificación por correo electrónico y en el Centro de notificaciones de la plataforma.
+            </span>
           </div>
         </div>
       )}
