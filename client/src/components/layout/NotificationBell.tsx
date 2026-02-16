@@ -127,7 +127,15 @@ const NotificationBell: React.FC = () => {
                       </div>
                       <Text style={{ color: '#667085', fontSize: 12, display: 'block', marginBottom: 4, lineHeight: 1.4 }}>
                         {unitName && <span style={{ fontWeight: 600, color: '#344054' }}>{unitName}: </span>}
-                        {notif.body && notif.body.length > 70 ? `${notif.body.substring(0, 70)}...` : notif.body}
+                        {(() => {
+                          const reportName = notif.metadata?.recordLabel;
+                          const bodyText = notif.body && notif.body.length > 70 ? `${notif.body.substring(0, 70)}...` : notif.body;
+                          if (reportName && bodyText?.includes(reportName)) {
+                            const parts = bodyText.split(reportName);
+                            return <>{parts[0]}<span style={{ fontWeight: 600, color: '#344054' }}>{reportName}</span>{parts.slice(1).join(reportName)}</>;
+                          }
+                          return bodyText;
+                        })()}
                       </Text>
                       <Text style={{ color: '#98A2B3', fontSize: 11, marginTop: 2, display: 'block' }}>{formatRelativeTime(notif.createdAt)}</Text>
                     </div>

@@ -223,7 +223,14 @@ const NotificationsList: React.FC = () => {
                         }}
                       >
                         {unitName && <span style={{ fontWeight: 600, color: '#344054' }}>{unitName}: </span>}
-                        {notif.body}
+                        {(() => {
+                          const reportName = notif.metadata?.recordLabel;
+                          if (reportName && notif.body?.includes(reportName)) {
+                            const parts = notif.body.split(reportName);
+                            return <>{parts[0]}<span style={{ fontWeight: 600, color: '#344054' }}>{reportName}</span>{parts.slice(1).join(reportName)}</>;
+                          }
+                          return notif.body;
+                        })()}
                       </Text>
                     </div>
 
