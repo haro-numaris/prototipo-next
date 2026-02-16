@@ -308,7 +308,7 @@ const CreateReportModal: React.FC<{ open: boolean; onClose: () => void }> = ({ o
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginTop: 16, padding: 12, background: '#F0F5FF', borderRadius: 8 }}>
             <BellOutlined style={{ fontSize: 16, color: '#1867FF', marginTop: 2, flexShrink: 0 }} />
             <span style={{ fontSize: 13, color: '#475467', lineHeight: 1.5 }}>
-              Al finalizar, recibirás una notificación por correo electrónico y en el Centro de notificaciones de la plataforma.
+              Al finalizar el reporte, recibirás una notificación por correo electrónico y en el Centro de notificaciones.
             </span>
           </div>
         </div>
