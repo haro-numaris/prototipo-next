@@ -144,7 +144,6 @@ const ReportsList: React.FC = () => {
                 type="primary"
                 icon={<PlusOutlined />}
                 data-testid="button-create-report"
-                disabled
               >
                 Crear reporte
               </Button>
