@@ -1456,10 +1456,13 @@ const RuleWizard: React.FC = () => {
                         value: '__all_visible__',
                         label: 'Todos los usuarios con visibilidad de la unidad',
                       },
-                      ...AUTOCOMPLETE_USERS.filter(u => !emailRecipients.includes(u.value)).map(u => ({
-                        value: u.value,
-                        label: `${u.label} (${u.value})`,
-                      })),
+                      {
+                        label: 'Usuarios de plataforma',
+                        options: AUTOCOMPLETE_USERS.filter(u => !emailRecipients.includes(u.value)).map(u => ({
+                          value: u.value,
+                          label: `${u.label} (${u.value})`,
+                        })),
+                      },
                     ]}
                   />
                 </div>
