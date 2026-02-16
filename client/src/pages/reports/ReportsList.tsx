@@ -366,10 +366,17 @@ const ReportsList: React.FC = () => {
         const config = statusConfig[value] || statusConfig['En proceso'];
         if (value === 'En proceso') {
           return (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: config.color, animation: 'pulse 1.5s infinite' }} />
-              <span style={{ color: config.color, fontWeight: 500, fontSize: 13 }}>{value}</span>
-            </span>
+            <Tag
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                color: config.color, background: config.bg, borderColor: config.border,
+                borderRadius: 20, fontWeight: 500, fontSize: 12, padding: '2px 10px',
+              }}
+              data-testid={`tag-status-${value}`}
+            >
+              <span style={{ display: 'inline-block', width: 10, height: 10, border: '2px solid #1867FF', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
+              {value}
+            </Tag>
           );
         }
         return (
@@ -378,9 +385,10 @@ const ReportsList: React.FC = () => {
               color: config.color,
               background: config.bg,
               borderColor: config.border,
-              borderRadius: 4,
+              borderRadius: 20,
               fontWeight: 500,
               fontSize: 12,
+              padding: '2px 10px',
             }}
             data-testid={`tag-status-${value}`}
           >

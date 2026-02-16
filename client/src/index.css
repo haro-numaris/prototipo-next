@@ -68,6 +68,11 @@
   }
 }
 
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 /* Light Mode (Default) - Minimalist/Clean */
 :root {
   --background: 0 0% 100%;
