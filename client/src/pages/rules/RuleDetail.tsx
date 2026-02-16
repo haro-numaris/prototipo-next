@@ -446,10 +446,10 @@ const RuleDetail: React.FC = () => {
             </div>
             {actions.channels?.email?.enabled && (
               <div style={{ paddingLeft: 28 }}>
-                <div style={{ marginBottom: 8 }}>
-                  <Text style={{ color: '#8c8c8c' }}>Destinatario: </Text>
+                <div style={{ marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <Text style={{ color: '#8c8c8c' }}>Destinatario:</Text>
                   {(actions.channels.email.recipients || []).map((r, i) => (
-                    <Tag key={i} color="blue" data-testid={`tag-recipient-${i}`}>{r}</Tag>
+                    <Tag key={i} color="blue" style={{ margin: 0 }} data-testid={`tag-recipient-${i}`}>{r}</Tag>
                   ))}
                 </div>
                 <div style={{ marginBottom: 8 }}>
