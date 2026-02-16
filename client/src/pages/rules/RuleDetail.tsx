@@ -16,6 +16,36 @@ import { useNavigate, useParams } from 'react-router-dom';
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 
+const VARIABLE_FRIENDLY_NAMES: Record<string, string> = {
+  nombre_regla: 'Nombre de la regla', unidad: 'Unidad', fecha: 'Fecha', hora: 'Hora',
+  velocidad: 'Velocidad', ubicacion: 'Ubicación', conductor: 'Conductor', evento: 'Evento',
+  zona: 'Zona', temperatura: 'Temperatura', odometro: 'Odómetro', rpm: 'RPM',
+  chofer: 'Chofer', sensor: 'Sensor', valor: 'Valor', bateria: 'Batería',
+  nivel_combustible: 'Nivel de combustible', fecha_hora: 'Fecha y hora',
+  ubicacion_link: 'Enlace de ubicación', firstName: 'Nombre',
+};
+
+const renderSubjectWithVars = (subject: string) => {
+  const parts = subject.split(/(\{\{[^}]+\}\})/g);
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+      {parts.map((part, i) => {
+        const match = part.match(/^\{\{(.+)\}\}$/);
+        if (match) {
+          const varName = match[1];
+          const friendly = VARIABLE_FRIENDLY_NAMES[varName] || varName;
+          return (
+            <span key={i} style={{ display: 'inline-flex', alignItems: 'center', background: '#EFF4FF', border: '1px solid #D6E4FF', borderRadius: 6, padding: '1px 8px', fontSize: 12, color: '#1867FF', fontWeight: 500, whiteSpace: 'nowrap' }}>
+              {friendly}
+            </span>
+          );
+        }
+        return <span key={i}>{part}</span>;
+      })}
+    </span>
+  );
+};
+
 interface ConditionItem {
   sensor: string;
   sensorKey: string;
@@ -454,7 +484,7 @@ const RuleDetail: React.FC = () => {
                 </div>
                 <div style={{ marginBottom: 8 }}>
                   <Text style={{ color: '#8c8c8c' }}>Asunto: </Text>
-                  <Text data-testid="text-email-subject">{actions.channels.email.subject}</Text>
+                  <span data-testid="text-email-subject">{renderSubjectWithVars(actions.channels.email.subject)}</span>
                 </div>
                 {actions.channels.email.template && (
                   <div>
