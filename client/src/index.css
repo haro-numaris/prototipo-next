@@ -432,6 +432,7 @@ a:hover {
   font-size: 11px;
 }
 
-.notif-list-row:hover {
+.notif-list-row:hover,
+.notif-popover-row:hover {
   background: #F0F4FF !important;
 }

@@ -100,6 +100,7 @@ const NotificationBell: React.FC = () => {
                 return (
                   <div
                     key={item.id}
+                    className="notif-popover-row"
                     data-testid={`notification-item-${notif.id}`}
                     style={{
                       display: 'flex',

@@ -240,6 +240,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
                       return (
                         <div
                           key={item.id}
+                          className="notif-popover-row"
                           data-testid={`notification-item-${notif.id}`}
                           style={{
                             display: 'flex',
