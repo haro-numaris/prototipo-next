@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Typography, Button, Tabs, Badge, Tooltip, Spin, Dropdown } from 'antd';
-import { CheckOutlined, ReloadOutlined, WarningOutlined, InboxOutlined, EllipsisOutlined, EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons';
+import { Typography, Button, Tabs, Badge, Spin, Dropdown } from 'antd';
+import { CheckOutlined, WarningOutlined, InboxOutlined, EllipsisOutlined, EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
 import { useAuth } from '../../lib/authContext';
@@ -110,13 +110,6 @@ const NotificationsList: React.FC = () => {
                   Marcar todo leído
                 </Button>
               )}
-              <Tooltip title="Actualizar">
-                <Button
-                  data-testid="button-refresh"
-                  icon={<ReloadOutlined />}
-                  onClick={() => notifUserId && fetchNotifications(notifUserId)}
-                />
-              </Tooltip>
             </div>
           }
         />
