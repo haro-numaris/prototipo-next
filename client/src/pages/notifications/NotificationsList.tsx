@@ -152,11 +152,6 @@ const NotificationsList: React.FC = () => {
                     label: isUnread ? 'Marcar como leída' : 'Marcar como no leída',
                     icon: isUnread ? <EyeOutlined /> : <EyeInvisibleOutlined />,
                   },
-                  ...(record.archivedAt === null ? [{
-                    key: 'archive',
-                    label: 'Archivar',
-                    icon: <InboxOutlined />,
-                  }] : []),
                 ];
 
                 return (
