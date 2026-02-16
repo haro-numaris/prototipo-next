@@ -1465,13 +1465,13 @@ const RuleWizard: React.FC = () => {
                     data-testid="select-specific-recipients"
                     options={[
                       {
-                        value: '__all_visible__',
-                        label: 'Todos los usuarios con visibilidad de la unidad',
-                      },
-                      {
-                        value: '__divider__',
-                        label: (<div style={{ borderTop: '1px solid #E4E7EC', margin: '4px 0' }} />),
-                        disabled: true,
+                        label: 'Recomendado',
+                        options: [
+                          {
+                            value: '__all_visible__',
+                            label: 'Todos los usuarios con visibilidad de la unidad',
+                          },
+                        ],
                       },
                       {
                         label: 'Usuarios de plataforma',
