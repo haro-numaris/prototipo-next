@@ -1082,8 +1082,10 @@ const RuleWizard: React.FC = () => {
               data-testid="input-event-message"
               style={{ outline: 'none', fontSize: 14, lineHeight: 1.8, color: '#344054', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
             />
-            <div style={{ textAlign: 'right', fontSize: 12, color: eventMessage.length > 120 ? '#ff4d4f' : '#98A2B3', marginTop: 4 }} data-testid="text-event-msg-counter">
-              {eventMessage.length}/120
+            <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '2px 0 0' }}>
+              <span style={{ fontSize: 12, color: eventMessage.length > 120 ? '#ff4d4f' : '#98A2B3' }} data-testid="text-event-msg-counter">
+                {eventMessage.length}
+              </span>
             </div>
           </div>
           {showVarDropdown && filteredDropdownVars.length > 0 && (
