@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Select, Button, Tag, Modal, Input, Collapse, message } from 'antd';
-import { PlusOutlined, CheckCircleFilled, CalendarOutlined, CarOutlined, LeftOutlined, RightOutlined, CloseOutlined } from '@ant-design/icons';
+import { Select, Button, Tag, Modal, Input, Collapse, Dropdown, message } from 'antd';
+import { PlusOutlined, CheckCircleFilled, CalendarOutlined, CarOutlined, LeftOutlined, RightOutlined, CloseOutlined, MoreOutlined, DownloadOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { Wifi, AlertTriangle, Camera, MapPin, ArrowLeftRight } from 'lucide-react';
 import { DefaultTable, DefaultTableColumn } from '../../components/common/DefaultTable';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
@@ -430,6 +430,44 @@ const ReportsList: React.FC = () => {
       title: 'Configuración',
       dataIndex: 'configuration',
       width: 260,
+    },
+    {
+      key: 'row_actions',
+      title: '',
+      dataIndex: 'id',
+      width: 48,
+      render: (_: string, record: ReportItem) => {
+        const isProcessing = record.status === 'En proceso';
+        const menuItems = [
+          { key: 'download', label: 'Descargar CSV', icon: <DownloadOutlined /> },
+          { key: 'rename', label: 'Renombrar', icon: <EditOutlined /> },
+          { key: 'delete', label: <span style={{ color: '#cf1322' }}>Eliminar reporte</span>, icon: <DeleteOutlined style={{ color: '#cf1322' }} /> },
+        ];
+        return (
+          <Dropdown
+            menu={{
+              items: menuItems,
+              onClick: ({ key }) => {
+                if (key === 'delete') message.info('Eliminar reporte (demo)');
+                if (key === 'download') message.info('Descargando CSV (demo)');
+                if (key === 'rename') message.info('Renombrar reporte (demo)');
+              },
+            }}
+            trigger={['click']}
+            disabled={isProcessing}
+          >
+            <Button
+              type="text"
+              size="small"
+              icon={<MoreOutlined style={{ fontSize: 16 }} />}
+              data-testid={`button-row-actions-${record.id}`}
+              style={{ color: isProcessing ? '#d9d9d9' : '#98A2B3' }}
+              disabled={isProcessing}
+              onClick={(e) => e.stopPropagation()}
+            />
+          </Dropdown>
+        );
+      },
     },
   ];
 
