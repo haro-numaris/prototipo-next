@@ -113,9 +113,6 @@ const NotificationsList: React.FC = () => {
             </div>
           }
         />
-        <Text style={{ color: '#98A2B3', fontSize: 12, display: 'block', marginTop: -8, marginBottom: 8 }}>
-          Mostrando últimos 30 días. Las notificaciones se eliminan automáticamente después de 90 días.
-        </Text>
       </div>
 
       <div style={{ padding: '0 24px 24px 24px', flex: 1, overflow: 'auto' }}>
