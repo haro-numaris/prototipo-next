@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Layout, Button, Modal, message } from 'antd';
+import { Layout, Button, message } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ReloadOutlined, BellOutlined } from '@ant-design/icons';
+import { BellOutlined } from '@ant-design/icons';
 import TopNavigation from './TopNavigation';
 import { ModuleSidebar, SidebarEntry, SidebarGroup, SidebarItem } from '../common/ModuleComponents';
 import { useAuth } from '../../lib/authContext';
@@ -12,7 +12,6 @@ const { Content } = Layout;
 const ContentModuleLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [resetLoading, setResetLoading] = useState(false);
   const [demoLoading, setDemoLoading] = useState(false);
   const { currentUser } = useAuth();
   const { fetchNotifications, fetchUnreadCount } = useNotificationsStore();
@@ -37,33 +36,6 @@ const ContentModuleLayout: React.FC = () => {
       }
     } catch { message.error('Error al crear notificación'); }
     finally { setDemoLoading(false); }
-  };
-
-  const handleResetPrototype = () => {
-    Modal.confirm({
-      title: 'Resetear datos del prototipo',
-      content: '¿Estás seguro de que quieres eliminar todos los datos del prototipo? Esta acción no se puede deshacer.',
-      okText: 'Sí, resetear',
-      cancelText: 'Cancelar',
-      okButtonProps: { danger: true },
-      className: 'prototype-reset-modal-light',
-      onOk: async () => {
-        setResetLoading(true);
-        try {
-          const response = await fetch('/api/prototype/reset', { method: 'POST' });
-          if (response.ok) {
-            message.success('Datos del prototipo reseteados exitosamente');
-            window.location.reload();
-          } else {
-            message.error('Error al resetear los datos');
-          }
-        } catch (error) {
-          message.error('Error al resetear los datos');
-        } finally {
-          setResetLoading(false);
-        }
-      },
-    });
   };
 
   const unitsSidebarItems: SidebarEntry[] = [
@@ -212,21 +184,6 @@ const ContentModuleLayout: React.FC = () => {
         </Layout>
       </Layout>
       <div style={{ position: 'fixed', left: 16, bottom: 16, zIndex: 1000, display: 'flex', gap: 8 }}>
-        <Button
-          type="primary"
-          icon={<ReloadOutlined />}
-          loading={resetLoading}
-          onClick={handleResetPrototype}
-          data-testid="button-reset-prototype"
-          style={{
-            backgroundColor: '#1F1F1F',
-            borderColor: '#1F1F1F',
-            borderRadius: 8,
-            boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-          }}
-        >
-          Resetear prototipo
-        </Button>
         <Button
           type="primary"
           icon={<BellOutlined />}
