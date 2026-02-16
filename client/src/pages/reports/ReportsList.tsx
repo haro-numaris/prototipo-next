@@ -167,7 +167,7 @@ const CreateReportModal: React.FC<{ open: boolean; onClose: () => void }> = ({ o
                 <div
                   key={rt.key}
                   data-testid={`card-type-${rt.key}`}
-                  onClick={() => setSelectedType(rt.key)}
+                  onClick={() => { setSelectedType(rt.key); setStep(1); }}
                   style={{
                     border: isSelected ? '2px solid #1867FF' : '1px solid #E4E7EC',
                     borderRadius: 12,
@@ -307,32 +307,31 @@ const CreateReportModal: React.FC<{ open: boolean; onClose: () => void }> = ({ o
         </div>
       )}
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 24, paddingTop: 16, borderTop: '1px solid #F2F4F7' }}>
-        <div>
-          {step > 0 && (
+      {step > 0 && (
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 24, paddingTop: 16, borderTop: '1px solid #F2F4F7' }}>
+          <div>
             <Button icon={<LeftOutlined />} onClick={handleBack} data-testid="button-back">
               Anterior
             </Button>
-          )}
+          </div>
+          <div style={{ display: 'flex', gap: 12 }}>
+            <Button onClick={handleCancel} data-testid="button-cancel">Cancelar</Button>
+            {step < 2 ? (
+              <Button
+                type="primary"
+                onClick={handleNext}
+                data-testid="button-next"
+              >
+                Siguiente <RightOutlined />
+              </Button>
+            ) : (
+              <Button type="primary" onClick={handleGenerate} data-testid="button-generate">
+                Generar reporte
+              </Button>
+            )}
+          </div>
         </div>
-        <div style={{ display: 'flex', gap: 12 }}>
-          <Button onClick={handleCancel} data-testid="button-cancel">Cancelar</Button>
-          {step < 2 ? (
-            <Button
-              type="primary"
-              onClick={handleNext}
-              disabled={step === 0 && !selectedType}
-              data-testid="button-next"
-            >
-              Siguiente <RightOutlined />
-            </Button>
-          ) : (
-            <Button type="primary" onClick={handleGenerate} data-testid="button-generate">
-              Generar reporte
-            </Button>
-          )}
-        </div>
-      </div>
+      )}
     </Modal>
   );
 };
