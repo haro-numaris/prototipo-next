@@ -18,6 +18,7 @@ import logoImage from '@assets/image_1767136106168.png';
 import { useSupportSessionsStore } from '../../lib/supportSessionsStore';
 import { useNotificationsStore } from '../../lib/notificationsStore';
 import { useAuth } from '../../lib/authContext';
+import { getNotificationTargetRoute } from '../../lib/notificationRouting';
 
 const { Header } = Layout;
 const { Text } = Typography;
@@ -99,7 +100,8 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
       await fetchUnreadCount(notifUserId);
     }
     setNotifPopoverOpen(false);
-    navigate(`/notificaciones/${item.notification.id}`);
+    const targetRoute = getNotificationTargetRoute(item.notification);
+    navigate(targetRoute);
   }, [notifUserId, markRead, fetchUnreadCount, navigate]);
 
   const allTopMenuItems = [

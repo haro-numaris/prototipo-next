@@ -4,6 +4,7 @@ import { CheckOutlined, WarningOutlined, InboxOutlined, EllipsisOutlined, EyeOut
 import { useNavigate } from 'react-router-dom';
 import { useNotificationsStore } from '../../lib/notificationsStore';
 import { useAuth } from '../../lib/authContext';
+import { getNotificationTargetRoute } from '../../lib/notificationRouting';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { TablePagination } from '../../components/common/DefaultTable';
 
@@ -162,7 +163,7 @@ const NotificationsList: React.FC = () => {
                   <div
                     key={record.id}
                     data-testid={`notification-item-${record.id}`}
-                    onClick={() => navigate(`/notificaciones/${notif.id}`)}
+                    onClick={() => navigate(getNotificationTargetRoute(notif))}
                     style={{
                       display: 'flex',
                       alignItems: 'flex-start',
