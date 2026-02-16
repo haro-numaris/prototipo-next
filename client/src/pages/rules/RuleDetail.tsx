@@ -35,7 +35,7 @@ const renderSubjectWithVars = (subject: string) => {
           const varName = match[1];
           const friendly = VARIABLE_FRIENDLY_NAMES[varName] || varName;
           return (
-            <span key={i} style={{ display: 'inline-flex', alignItems: 'center', background: '#F3EEFF', border: '1px solid #D9CAFF', borderRadius: 6, padding: '1px 8px', fontSize: 12, color: '#722ED1', fontWeight: 500, whiteSpace: 'nowrap' }}>
+            <span key={i} style={{ display: 'inline-flex', alignItems: 'center', background: '#F3E8FF', borderRadius: 4, padding: '2px 6px', fontSize: 13, color: '#7C3AED', fontWeight: 400, whiteSpace: 'nowrap' }}>
               {friendly}
             </span>
           );
