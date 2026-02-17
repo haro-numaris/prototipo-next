@@ -1,0 +1,191 @@
+OBJETIVO
+Agregar el feature “Módulos personalizados” a la plataforma Next ya prototipada (ya existen: Dispositivos, Unidades, Zonas, Reportes, Reglas de evento, Eventos, Settings, Perfiles, Usuarios, Reglas de acceso, Notificaciones, etc.).
+La idea: el usuario (admin) puede crear módulos propios y definir sus “plantillas” (formularios) dentro de cada módulo, con campos y etiquetas del módulo, para evitar mezclar información entre módulos.
+
+REGLAS DE AUTORIZACIÓN (NO CAMBIAR)
+- Permisos: acciones atómicas por módulo (Leer/Crear/Editar/Eliminar + avanzados).
+- Perfiles: conjuntos de permisos, definen qué módulos ve el usuario y qué puede hacer.
+- Reglas de acceso: definen qué registros ve el usuario por módulo (visibilidad, NO acciones).
+- Acceso efectivo: Perfil ∩ Regla de acceso.
+- Para ver un módulo: debe estar habilitado en el perfil y tener permiso Leer.
+- Para ver registros: aplica la regla de acceso del usuario sobre los registros del módulo (por etiquetas y/o registros específicos).
+- NO existe owner/política base para módulos personalizados.
+
+DECISIÓN CLAVE (EVITAR ROLE EXPLOSION)
+NO agregar permisos por plantilla en el Perfil (ej. “Plantilla A sí/Plantilla B no”), porque explota combinaciones.
+En su lugar:
+- El Perfil controla: (a) ver el módulo, (b) CRUD de registros, (c) administrar plantillas.
+- La Regla de acceso (por módulo) controla: qué registros ve el usuario.
+- La disponibilidad de plantillas para crear se DERIVA de la regla de acceso mediante etiquetas obligatorias que aplica cada plantilla a los registros creados.
+
+ARQUITECTURA / DATOS (AGREGAR)
+Crear estas entidades (usa el mismo storage del prototipo: backend si existe, o store local/DB mock si es prototipo):
+1) CustomModule
+   - id, nombreSingular, nombrePlural, icono (opcional), descripcion (opcional)
+   - active (global)
+   - createdAt, createdBy
+   - tags: lista de TagDefinition (namespaced por módulo)
+   - defaults: defaultProfilePolicy (ver más abajo)
+2) TagDefinition (por módulo)
+   - id, moduleId, name, color(opcional), isActive
+3) Template (Plantilla/Formulario) (por módulo)
+   - id, moduleId, nombre, isActive
+   - requiredTags: [tagId]  (ETIQUETAS OBLIGATORIAS que SIEMPRE se aplican a registros creados con esta plantilla)
+   - defaultTags: [tagId]   (opcionales, se aplican al crear pero el usuario puede quitar si tiene permitido)
+   - fields: [FieldDefinition]
+   - createdAt/by, updatedAt/by
+4) FieldDefinition
+   - id, templateId, label, key, type, required, options (si aplica), validations (si aplica)
+   - types mínimos v1: text, textarea, number, date, datetime, checkbox, select, multiselect, url, email, phone
+     (si ya tienes componentes para lookup/user/location/file, puedes incluirlos opcionalmente)
+5) Record (registros del módulo)
+   - id, moduleId, templateId
+   - values: objeto key->value
+   - tags: [tagId]
+   - createdAt/by, updatedAt/by
+
+6) ProfileModulePermission (extender perfiles para módulos personalizados)
+   - profileId, moduleId
+   - enabled (si el módulo aparece o no)
+   - read/create/edit/delete booleans
+   - advanced: manageTemplates boolean (solo admin/roles permitidos)
+
+7) AccessRuleModuleConfig (ya existe para otros módulos; extender para módulos personalizados)
+   - accessRuleId, moduleId
+   - mode: VIEW_ALL | VIEW_ONLY | HIDE
+   - tagIds: [tagId] (para VIEW_ONLY o HIDE)
+   - recordIds: [recordId] (para VIEW_ONLY o HIDE)
+
+CAMBIOS EN NAVEGACIÓN / MENÚ
+- Agregar a la navegación principal (top o sidebar) los módulos personalizados a los que el usuario tenga acceso:
+  - Un módulo personalizado se muestra si: profile.module.enabled == true AND profile.module.read == true.
+- Orden: mantener módulos core primero, y luego un grupo “Personalizados” o insertarlos después de “Reglas” (elige un lugar consistente).
+- Cada módulo personalizado abre una vista tipo “List/Tabla de registros” con botón “Nuevo registro” (si tiene Create).
+
+CONFIGURACIÓN → MÓDULOS (NUEVA SECCIÓN)
+Dentro de Configuración agregar sección “Módulos personalizados”.
+Pantallas:
+A) Listado de módulos personalizados
+   - Tabla: Nombre, Plantillas (#), Registros (#), Creado por, Fecha creación, Acciones (Editar/Administrar).
+   - Botón: “Nuevo módulo”
+B) Crear/Editar módulo personalizado
+   - Campos: Nombre singular, Nombre plural, (opcional) descripción e icono
+   - Gestión de etiquetas del módulo (TagDefinition):
+     - CRUD de etiquetas (crear/renombrar/desactivar)
+     - IMPORTANTE: etiquetas son SOLO de ese módulo, no globales.
+   - Control de disponibilidad en perfiles:
+     - Por default: el módulo es “visible para todos” => enabled=true en todos los perfiles existentes.
+     - Pero para evitar permisos peligrosos por default:
+       - default recomendado: para todos los perfiles: enabled=true, read=true, create/edit/delete=false.
+       - El admin puede ajustar permisos por perfil desde Perfiles.
+C) Detalle del módulo → Plantillas (como tu screenshot “Diseños de unidades”)
+   - Tabla: Nombre, Creado por, Fecha creación, Modificado por, Fecha modificación, Acciones.
+   - Botón “Nueva plantilla”
+D) Crear/Editar plantilla
+   - Nombre plantilla
+   - Toggle Activa/Inactiva
+   - “Etiquetas obligatorias del registro” (requiredTags) (selector multi)
+   - “Etiquetas por default” (defaultTags) (selector multi)
+   - Builder de campos:
+     - agregar / editar / reordenar campos
+     - marcar required
+     - select/multiselect con opciones
+   - Guardar cambios
+
+PERMISOS / PERFIL (ACTUALIZAR UI COMO TU PANTALLA)
+En la sección de “Permisos por módulo”:
+- Agregar dinámicamente una fila por cada módulo personalizado existente:
+  - Toggle de módulo (enabled)
+  - Permisos generales: Leer, Crear, Editar, Eliminar
+  - Permisos avanzados: “Administrar plantillas” (manageTemplates)
+- Reglas:
+  - Si enabled=false => no se muestra el módulo en navegación y no aplica regla de acceso para ese usuario (porque no existe para él).
+  - Si Leer=false => módulo no visible aunque enabled=true.
+  - “Administrar plantillas” controla acceso a Configuración → Módulos personalizados → Plantillas (CRUD).
+
+REGLAS DE ACCESO (ACTUALIZAR)
+En la UI de reglas de acceso:
+- Incluir módulos personalizados en el listado de módulos que soportan visibilidad por registros.
+- Default para nuevos módulos: “Ver todos los registros”.
+- Por cada módulo personalizado permitir los 3 modos exclusivos:
+  1) Ver todos
+  2) Ver solo registros con etiquetas y/o registros específicos
+  3) Ocultar registros con etiquetas y/o registros específicos
+- Para selección de etiquetas: usar SOLO las etiquetas definidas en ese módulo.
+- Para “registros específicos”: permitir buscar/seleccionar registros del módulo.
+
+EVALUACIÓN DE VISIBILIDAD DE REGISTROS (OBLIGATORIO)
+Al listar registros de un módulo personalizado:
+- Si el usuario NO tiene (enabled && read) en perfil -> 403/empty + ocultar módulo.
+- Si regla mode=VIEW_ALL: mostrar todos los registros del módulo.
+- Si mode=VIEW_ONLY:
+  - Si tiene tagIds: mostrar registros donde record.tags intersecta tagIds
+  - Y además incluir recordIds seleccionados explícitamente.
+- Si mode=HIDE:
+  - ocultar registros donde record.tags intersecta tagIds
+  - y ocultar recordIds explícitos.
+
+CREACIÓN DE REGISTROS (PLANTILLAS + REGLAS DE ACCESO SIN ROLE EXPLOSION)
+Pantalla del módulo personalizado:
+- Tabla de registros + botón “Nuevo registro” si profile.create==true.
+Al crear:
+1) Si profile.create==false -> no permitir.
+2) Selector “Tipo” (plantilla):
+   - Solo mostrar plantillas activas que el usuario pueda usar.
+   - Cómo decidir si puede usar una plantilla:
+     - Si regla mode=VIEW_ALL: puede usar cualquier plantilla activa.
+     - Si regla mode=VIEW_ONLY con tagIds:
+         la plantilla es elegible si template.requiredTags es SUBCONJUNTO de tagIds
+         (es decir, todas las etiquetas obligatorias de la plantilla están permitidas por la regla).
+     - Si regla mode=HIDE con tagIds:
+         la plantilla es elegible si template.requiredTags NO intersecta los tagIds ocultos.
+     - Si regla VIEW_ONLY pero SOLO por recordIds (sin tagIds):
+         deshabilitar creación (porque no hay forma coherente de asegurar visibilidad del nuevo registro).
+         Mostrar mensaje: “Tu regla de acceso solo permite ver registros específicos; no puedes crear nuevos registros en este módulo.”
+3) Al guardar:
+   - Aplicar automáticamente template.requiredTags al registro.
+   - Aplicar template.defaultTags al registro (si no existen ya).
+   - Permitir que el usuario agregue/quite etiquetas adicionales SOLO del módulo (nunca de otros módulos).
+   - Guardar record.templateId, values, tags, createdBy/At.
+
+EDICIÓN / ELIMINACIÓN DE REGISTROS
+- Editar requiere profile.edit==true.
+- Eliminar requiere profile.delete==true.
+- Siempre respetar visibilidad: si un registro no es visible por la regla, no debe poder abrirse/editarse por URL.
+
+UI / UX CONSISTENTE CON TU PROTOTIPO
+- Mantener mismo layout visual.
+- En formularios: labels a la izquierda e inputs a la derecha (como en tu sistema), excepto inputs largos si ya tienes un patrón.
+- En tablas: paginación consistente con el resto del prototipo.
+- Estados vacíos claros: “Aún no tienes plantillas”, “Aún no hay registros”, etc.
+
+MIGRACIÓN / DEFAULTS (IMPORTANTE)
+- Al crear un nuevo módulo:
+  - Crear módulo + un set vacío de etiquetas.
+  - Crear 1 plantilla inicial “Estándar” (activa) con requiredTags vacío y fields mínimos.
+  - En perfiles existentes:
+    - enabled=true, read=true, create/edit/delete=false (default seguro).
+  - En reglas de acceso existentes:
+    - agregar config del módulo con mode=VIEW_ALL.
+- Si el admin desactiva una plantilla:
+  - ya no aparece para crear.
+  - registros existentes siguen existiendo y siguen visibles según regla.
+
+FUERA DE ALCANCE (SI NO EXISTE YA)
+- Reportería/BI sobre módulos personalizados (no implementarlo a menos que ya exista infraestructura).
+- Importación/exportación CSV para módulos personalizados (solo si ya tienes un sistema genérico).
+- Relaciones lookup complejas entre módulos (opcional).
+
+ENTREGABLES
+- Sección Configuración → Módulos personalizados (CRUD módulo + tags + plantillas).
+- Integración en navegación (mostrar módulos permitidos).
+- CRUD de registros por módulo (con selector de plantilla).
+- Integración en Perfiles (permisos por módulo personalizado + manageTemplates).
+- Integración en Reglas de acceso (visibilidad por tags/recordIds).
+- Enforcement en UI y en lógica de datos (no solo UI).
+
+VALIDACIÓN (CHECKLIST)
+- Un mismo perfil asignado a 100 usuarios puede ver registros diferentes por reglas de acceso.
+- No es necesario crear perfiles nuevos para controlar plantillas.
+- Si el usuario no puede ver las etiquetas de un módulo, no puede usarlas.
+- Los registros creados con una plantilla siempre quedan dentro del “scope” de acceso de ese usuario (por requiredTags + regla).
