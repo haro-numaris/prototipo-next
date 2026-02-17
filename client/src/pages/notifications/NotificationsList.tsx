@@ -40,7 +40,7 @@ const NotificationsList: React.FC = () => {
   const [showUnreadOnly, setShowUnreadOnly] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [period, setPeriod] = useState(7);
-  const pageSize = 10;
+  const pageSize = 50;
   const notifUserId = currentUser?.dbUserId;
 
   useEffect(() => {
