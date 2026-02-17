@@ -22,13 +22,49 @@ export interface TagDefinitionData {
   createdAt: string;
 }
 
+export type FieldType =
+  | 'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'checkbox'
+  | 'select' | 'radio' | 'multiselect'
+  | 'email' | 'phone' | 'url'
+  | 'currency' | 'measure' | 'distance' | 'percentage';
+
+export interface FieldSettings {
+  placeholder?: string;
+  helpText?: string;
+  defaultValue?: any;
+  minLength?: number;
+  maxLength?: number;
+  regex?: string;
+  min?: number;
+  max?: number;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+  unit?: string;
+  distanceUnit?: string;
+  maxSelections?: number;
+  minDate?: string;
+  maxDate?: string;
+}
+
 export interface FieldDefinition {
   id: string;
   label: string;
   key: string;
-  type: 'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'checkbox' | 'select' | 'multiselect' | 'url' | 'email' | 'phone';
+  type: FieldType;
   required: boolean;
   options?: string[];
+  settings?: FieldSettings;
+  locked?: boolean;
+  colSpan?: 1 | 2;
+}
+
+export interface SectionDefinition {
+  id: string;
+  name: string;
+  locked?: boolean;
+  order: number;
+  fields: FieldDefinition[];
 }
 
 export interface ModuleTemplateData {
@@ -39,6 +75,7 @@ export interface ModuleTemplateData {
   requiredTags: string[];
   defaultTags: string[];
   fields: FieldDefinition[];
+  sections?: SectionDefinition[];
   createdBy?: string | null;
   createdAt: string;
   updatedBy?: string | null;

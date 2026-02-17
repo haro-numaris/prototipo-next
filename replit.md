@@ -68,7 +68,14 @@ attached_assets/  # Design specifications and prompts
 - **Settings Pages**: CustomModulesList, CustomModuleDetail, CustomModuleForm, CustomModuleTemplateEditor (under /usuarios/modulos-personalizados)
 - **Record Pages**: ModuleRecordsList, ModuleRecordForm, ModuleRecordDetail (under /modulos/:moduleId/registros)
 - **Integrations**: TopNavigation (dynamic menu items), ProfilePermissions (dynamic section), AccessControlForm + ScopeDetail (module selectors)
-- **Template System**: 11 field types (text, textarea, number, date, datetime, checkbox, select, multiselect, url, email, phone)
+- **Template Builder**: Drag-and-drop 3-panel form builder (TemplateBuilder.tsx) with:
+  - Left panel: Field catalog in 5 categories (Básicos, Selección, Contacto, Métricas, Telemetría) + composite telemetry block
+  - Center: Canvas with sortable sections, 2-column grid layout, locked system section
+  - Right: Field settings panel with type-specific configuration
+  - Uses @dnd-kit for reordering, HTML5 drag API for catalog-to-canvas
+- **Field Types**: 16 types (text, textarea, number, date, datetime, checkbox, select, radio, multiselect, email, phone, url, currency, measure, distance, percentage)
+- **Section-based Templates**: Templates store sections (SectionDefinition[]) with ordered fields, plus backward-compatible flat fields array
+- **Two-step Module Creation**: Step 1 (module info) → Step 2 (template builder for base template)
 - **Tag System**: Three-tier tags (required/default/additional) for record categorization
 
 ## External Dependencies

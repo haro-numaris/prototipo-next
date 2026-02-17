@@ -57,8 +57,8 @@ const CustomModuleForm: React.FC = () => {
           active: values.active ?? true,
           createdBy: 'Ana López',
         });
-        message.success('Módulo creado correctamente');
-        navigate(`/usuarios/modulos-personalizados/${newModule.id}`);
+        message.success('Módulo creado — ahora define la plantilla base');
+        navigate(`/usuarios/modulos-personalizados/${newModule.id}/plantillas/new`);
       }
     } catch (err: any) {
       if (err?.errorFields) return;
@@ -71,7 +71,7 @@ const CustomModuleForm: React.FC = () => {
       title={isEditing ? 'Editar módulo' : 'Crear módulo'}
       onCancel={() => navigate(isEditing ? `/usuarios/modulos-personalizados/${id}` : '/usuarios/modulos-personalizados')}
       onSave={handleSubmit}
-      saveLabel={isEditing ? 'Guardar cambios' : 'Crear módulo'}
+      saveLabel={isEditing ? 'Guardar cambios' : 'Guardar y continuar'}
       noContainer
     >
       <Form form={form} layout="vertical" initialValues={{ active: true }}>

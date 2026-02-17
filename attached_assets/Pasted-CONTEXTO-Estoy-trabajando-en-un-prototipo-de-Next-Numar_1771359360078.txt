@@ -1,0 +1,180 @@
+CONTEXTO
+Estoy trabajando en un prototipo de Next/Numaris que ya tiene: Dispositivos, Unidades, Zonas, Reportes, Reglas de evento, Eventos, Settings, Perfiles, Usuarios, Reglas de acceso, Notificaciones, etc.
+
+OBJETIVO
+Al crear un nuevo “Módulo personalizado”, el usuario debe definir inmediatamente el primer formulario/plantilla base (la plantilla inicial del módulo) usando un constructor tipo “Diseños de unidades” (drag & drop):
+- Panel izquierdo: “Campos personalizados” (elementos arrastrables)
+- Centro: Canvas del formulario con secciones
+- Panel derecho: “Ajustes” del elemento seleccionado
+- Botón “Guardar” arriba
+- Mantener consistencia visual con el resto del prototipo (mismos componentes, estilos, tablas, etc.)
+
+FLUJO NUEVO: CREAR MÓDULO PERSONALIZADO
+1) Paso 1 — Datos del módulo
+   - Nombre del módulo (singular) [obligatorio]
+   - Nombre del módulo (plural) [obligatorio]
+   - Descripción [opcional]
+   - (Opcional) icono
+   - Guardar y continuar -> lleva al builder del formulario base
+
+2) Paso 2 — Formulario base (plantilla inicial)
+   - Nombre de la plantilla base [obligatorio] (por default: “Estándar” o “Base”)
+   - Descripción de la plantilla [opcional]
+   - Constructor drag & drop como el ejemplo proporcionado:
+     a) Panel izquierdo: catálogo de elementos arrastrables
+     b) Canvas: secciones, campos, reordenamiento
+     c) Panel derecho “Ajustes”: propiedades según tipo de campo
+
+3) Al finalizar, al guardar:
+   - Crear el CustomModule
+   - Crear la Template inicial ligada a ese módulo (templateId)
+   - Persistir estructura (secciones + orden + fields + settings)
+   - Dejar listo para crear registros con esa plantilla
+
+CONSTRUCTOR (UI/UX)
+- Panel izquierdo: título “Campos personalizados” + texto: “Arrastra los elementos para crear tu vista/formulario”
+- Agrupar el catálogo en acordeones/categorías:
+  1) Básicos
+  2) Selección
+  3) Contacto
+  4) Métricas
+  5) Telemetría
+  6) Sistema (bloqueado)
+
+- Canvas central:
+  - Permitir “Sección” como contenedor con “Título de la sección”
+  - Permitir arrastrar campos a secciones y reordenar
+  - Permitir reordenar secciones
+  - Layout en grid (2 columnas por default en desktop; responsive a 1 columna)
+  - Un bloque “Información de sistema” siempre presente y bloqueado (no removible)
+  - Campos dentro de “Información de sistema” bloqueados (no se pueden eliminar ni editar su tipo)
+
+- Panel derecho “Ajustes”:
+  - Muestra el tipo del campo arriba (ej. “Moneda”)
+  - Controles generales (para todos los tipos):
+    - Título del campo (label) [obligatorio]
+    - Key/Identificador interno (autogenerado desde label; editable solo si no hay registros aún)
+    - Requerido (toggle)
+    - Valor predefinido (si aplica)
+    - Mensaje de ayuda
+    - Placeholder (si aplica)
+    - “Configuración avanzada” colapsable
+  - Acciones:
+    - Duplicar campo
+    - Eliminar campo (si NO es sistema/bloqueado)
+  - Guardar: persiste cambios sin salir
+
+CATÁLOGO DE ELEMENTOS (ARRASTRABLES)
+A) Básicos
+- Campo de texto (text)
+- Texto multilinea / Text area (textarea)
+- Número (number)
+- Fecha (date)
+- Fecha y hora (datetime)
+- Checkbox (boolean)
+
+B) Selección
+- Lista de selección (select) (opciones)
+- Opción múltiple (radio / single choice)
+- Selección múltiple (multiselect) (opciones)
+- (Opcional si ya existe) Autocomplete/búsqueda
+
+C) Contacto
+- Email
+- Teléfono / Contacto (phone) (máscara opcional)
+- URL
+
+D) Métricas
+- Moneda (currency)
+- Medida (measure) -> número + unidad (configurable)
+- Distancia (distance) -> número + unidad (km/mi/m) (configurable)
+- Porcentaje (percentage)
+
+E) Telemetría (lo necesario para un registro de telemetría)
+Incluir campos listos para arrastrar, con nombres entendibles y unidades por default:
+- Fecha/hora de telemetría (datetime) [recomendado requerido]
+- Latitud (number, 6 decimales)
+- Longitud (number, 6 decimales)
+- Altitud (measure, unidad: m)
+- Velocidad (measure, unidad: km/h)
+- Rumbo / Heading (measure, unidad: °)
+- Odómetro (distance, unidad: km)
+- Horas de motor (measure, unidad: h)
+- Ignición (checkbox)
+- RPM motor (number)
+- Nivel de combustible (percentage)
+- Voltaje batería (measure, unidad: V)
+- Temperatura (measure, unidad: °C)
+- Señal GSM (number o measure, según tu modelo)
+- Satélites (number)
+- HDOP (number)
+- (Opcional) Evento/Alerta asociado (text o select)
+- (Opcional) Estado/Calidad de GPS (select)
+
+Además, incluir un “elemento compuesto” arrastrable:
+- “Bloque de telemetría (completo)” -> al soltarlo crea automáticamente una sección “Telemetría” con los campos anteriores ya agregados y ordenados.
+
+F) Sistema (bloqueado, siempre presente)
+Sección: “Información de sistema”
+Campos bloqueados:
+- Creado por (user)
+- Modificado por (user)
+- Fecha de creación (datetime)
+- Fecha de modificación (datetime)
+- (Si aplica en tu prototipo) Dispositivo asignado / relacionado
+- (Si aplica) Unidad relacionada
+
+AJUSTES POR TIPO (LÓGICA)
+- Text:
+  - min/max caracteres
+  - regex (en configuración avanzada) + botón “probar expresión”
+- Textarea:
+  - min/max caracteres
+- Number:
+  - min, max
+  - decimales (0 por default)
+- Currency:
+  - min/max
+  - decimales
+  - prefijo (default $) y sufijo (default MXN) configurables
+- Measure:
+  - min/max
+  - decimales
+  - unidad (dropdown, configurable por campo)
+- Distance:
+  - min/max
+  - decimales
+  - unidad (km/mi/m)
+- Select / Radio:
+  - lista de opciones (CRUD opciones)
+  - opción por default
+- Multiselect:
+  - lista de opciones
+  - límite máximo de selecciones (opcional)
+- Email/Phone/URL:
+  - validación de formato
+- Date/Datetime:
+  - min/max fecha (opcional)
+  - zona horaria si aplica (o usar la global)
+
+RESTRICCIONES IMPORTANTES
+- La plantilla base debe poder guardarse aunque tenga 0 campos personalizados (pero sistema siempre existe).
+- No permitir eliminar la sección “Información de sistema” ni sus campos.
+- El builder debe ser reutilizable para editar plantillas futuras del mismo módulo.
+
+INTEGRACIÓN CON EL RESTO DEL PROTOTIPO
+- En Configuración → Módulos personalizados:
+  - Al entrar a un módulo -> listado de plantillas (como “Diseños de unidades”)
+  - Botón “Nueva plantilla” abre este mismo builder
+- En el módulo (operativo) -> al crear un registro:
+  - Se selecciona la plantilla (tipo de formulario) y se renderiza el formulario basado en su definición.
+
+ENTREGABLE
+Implementa el flujo de “Nuevo módulo” con el paso 2 (builder) + componentes necesarios, persistencia en el store/DB mock que ya use el prototipo y navegación coherente.
+
+CRITERIOS DE ACEPTACIÓN
+- Puedo crear un módulo con su primera plantilla base usando drag & drop.
+- Puedo agregar una sección, arrastrar campos, reordenar y configurar ajustes.
+- Puedo arrastrar “Bloque de telemetría (completo)” y se crea la sección con campos de telemetría.
+- Al guardar, el módulo y su plantilla se ven en Configuración → Módulos personalizados.
+- La sección “Información de sistema” existe siempre y no se puede eliminar.

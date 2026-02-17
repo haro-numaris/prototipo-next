@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Input, Select, DatePicker, Checkbox, InputNumber, Tag, message, Typography } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useCustomModulesStore, FieldDefinition, ModuleTemplateData } from '../../lib/customModulesStore';
+import { useCustomModulesStore, FieldDefinition, ModuleTemplateData, SectionDefinition } from '../../lib/customModulesStore';
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
 import { ConfigCard, FormLabel } from '../../components/common/ConfigComponents';
 
@@ -62,15 +62,22 @@ const ModuleRecordForm: React.FC = () => {
     setValues(prev => ({ ...prev, [fieldKey]: value }));
   };
 
+  const getAllFields = (template: ModuleTemplateData): FieldDefinition[] => {
+    if (template.sections && template.sections.length > 0) {
+      return template.sections.flatMap(s => s.fields.filter(f => !f.locked));
+    }
+    return template.fields || [];
+  };
+
   const handleSave = async () => {
     if (!selectedTemplateId) {
       message.error('Debes seleccionar una plantilla');
       return;
     }
-
     if (!selectedTemplate) return;
 
-    for (const field of selectedTemplate.fields) {
+    const allFields = getAllFields(selectedTemplate);
+    for (const field of allFields) {
       if (field.required && (values[field.key] === undefined || values[field.key] === '' || values[field.key] === null)) {
         message.error(`El campo "${field.label}" es requerido`);
         return;
@@ -79,7 +86,8 @@ const ModuleRecordForm: React.FC = () => {
 
     const requiredTagIds = selectedTemplate.requiredTags || [];
     const defaultTagIds = (selectedTemplate.defaultTags || []).filter(t => !removedDefaultTags.includes(t));
-    const allTags = [...new Set([...requiredTagIds, ...defaultTagIds, ...selectedTags])];
+    const allTagsSet = new Set([...requiredTagIds, ...defaultTagIds, ...selectedTags]);
+    const allTags = Array.from(allTagsSet);
 
     try {
       if (isEdit && recordId) {
@@ -110,6 +118,7 @@ const ModuleRecordForm: React.FC = () => {
 
   const renderField = (field: FieldDefinition) => {
     const value = values[field.key];
+    const settings = field.settings || {};
 
     switch (field.type) {
       case 'text':
@@ -117,6 +126,7 @@ const ModuleRecordForm: React.FC = () => {
           <Input
             value={value || ''}
             onChange={e => handleFieldChange(field.key, e.target.value)}
+            placeholder={settings.placeholder}
             data-testid={`input-field-${field.key}`}
           />
         );
@@ -126,6 +136,7 @@ const ModuleRecordForm: React.FC = () => {
             value={value || ''}
             onChange={e => handleFieldChange(field.key, e.target.value)}
             rows={3}
+            placeholder={settings.placeholder}
             data-testid={`input-field-${field.key}`}
           />
         );
@@ -135,6 +146,62 @@ const ModuleRecordForm: React.FC = () => {
             value={value}
             onChange={v => handleFieldChange(field.key, v)}
             style={{ width: '100%' }}
+            min={settings.min}
+            max={settings.max}
+            precision={settings.decimals}
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+      case 'currency':
+        return (
+          <InputNumber
+            value={value}
+            onChange={v => handleFieldChange(field.key, v)}
+            style={{ width: '100%' }}
+            min={settings.min}
+            max={settings.max}
+            precision={settings.decimals ?? 2}
+            prefix={settings.prefix || '$'}
+            suffix={settings.suffix || 'MXN'}
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+      case 'measure':
+        return (
+          <InputNumber
+            value={value}
+            onChange={v => handleFieldChange(field.key, v)}
+            style={{ width: '100%' }}
+            min={settings.min}
+            max={settings.max}
+            precision={settings.decimals ?? 2}
+            suffix={settings.unit || ''}
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+      case 'distance':
+        return (
+          <InputNumber
+            value={value}
+            onChange={v => handleFieldChange(field.key, v)}
+            style={{ width: '100%' }}
+            min={settings.min}
+            max={settings.max}
+            precision={settings.decimals ?? 2}
+            suffix={settings.distanceUnit || 'km'}
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+      case 'percentage':
+        return (
+          <InputNumber
+            value={value}
+            onChange={v => handleFieldChange(field.key, v)}
+            style={{ width: '100%' }}
+            min={settings.min ?? 0}
+            max={settings.max ?? 100}
+            precision={settings.decimals ?? 1}
+            suffix="%"
             data-testid={`input-field-${field.key}`}
           />
         );
@@ -164,6 +231,7 @@ const ModuleRecordForm: React.FC = () => {
           />
         );
       case 'select':
+      case 'radio':
         return (
           <Select
             value={value || undefined}
@@ -192,6 +260,7 @@ const ModuleRecordForm: React.FC = () => {
             addonBefore="https://"
             value={value || ''}
             onChange={e => handleFieldChange(field.key, e.target.value)}
+            placeholder={settings.placeholder}
             data-testid={`input-field-${field.key}`}
           />
         );
@@ -201,6 +270,7 @@ const ModuleRecordForm: React.FC = () => {
             type="email"
             value={value || ''}
             onChange={e => handleFieldChange(field.key, e.target.value)}
+            placeholder={settings.placeholder || 'correo@ejemplo.com'}
             data-testid={`input-field-${field.key}`}
           />
         );
@@ -209,7 +279,7 @@ const ModuleRecordForm: React.FC = () => {
           <Input
             value={value || ''}
             onChange={e => handleFieldChange(field.key, e.target.value)}
-            placeholder="Teléfono"
+            placeholder={settings.placeholder || 'Teléfono'}
             data-testid={`input-field-${field.key}`}
           />
         );
@@ -222,6 +292,51 @@ const ModuleRecordForm: React.FC = () => {
           />
         );
     }
+  };
+
+  const renderSections = (template: ModuleTemplateData) => {
+    if (template.sections && template.sections.length > 0) {
+      return template.sections
+        .filter(s => !s.locked)
+        .map(section => {
+          const visibleFields = section.fields.filter(f => !f.locked);
+          if (visibleFields.length === 0) return null;
+          return (
+            <ConfigCard key={section.id}>
+              <Title level={5} style={{ margin: '0 0 16px 0', fontWeight: 600 }}>{section.name}</Title>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+                {visibleFields.map(field => (
+                  <div key={field.id} style={{ gridColumn: (field.colSpan === 2 || field.type === 'textarea') ? '1 / -1' : undefined }}>
+                    <FormLabel label={field.label} required={field.required} />
+                    {field.settings?.helpText && (
+                      <Text style={{ fontSize: 12, color: '#999', display: 'block', marginBottom: 4 }}>{field.settings.helpText}</Text>
+                    )}
+                    {renderField(field)}
+                  </div>
+                ))}
+              </div>
+            </ConfigCard>
+          );
+        });
+    }
+
+    if (template.fields && template.fields.length > 0) {
+      return (
+        <ConfigCard>
+          <Title level={5} style={{ margin: '0 0 16px 0', fontWeight: 600 }}>Campos del formulario</Title>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+            {template.fields.map(field => (
+              <div key={field.id} style={{ gridColumn: (field.colSpan === 2 || field.type === 'textarea') ? '1 / -1' : undefined }}>
+                <FormLabel label={field.label} required={field.required} />
+                {renderField(field)}
+              </div>
+            ))}
+          </div>
+        </ConfigCard>
+      );
+    }
+
+    return null;
   };
 
   const requiredTagIds = selectedTemplate?.requiredTags || [];
@@ -256,19 +371,7 @@ const ModuleRecordForm: React.FC = () => {
           />
         </ConfigCard>
 
-        {selectedTemplate && selectedTemplate.fields.length > 0 && (
-          <ConfigCard>
-            <Title level={5} style={{ margin: '0 0 16px 0', fontWeight: 600 }}>Campos del formulario</Title>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
-              {selectedTemplate.fields.map(field => (
-                <div key={field.id} style={{ gridColumn: field.type === 'textarea' ? '1 / -1' : undefined }}>
-                  <FormLabel label={field.label} required={field.required} />
-                  {renderField(field)}
-                </div>
-              ))}
-            </div>
-          </ConfigCard>
-        )}
+        {selectedTemplate && renderSections(selectedTemplate)}
 
         {selectedTemplate && (
           <ConfigCard>
