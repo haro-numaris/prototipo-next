@@ -465,20 +465,6 @@ const RuleWizard: React.FC = () => {
   const [previewTemplateOpen, setPreviewTemplateOpen] = useState(false);
   const [pushNotification, setPushNotification] = useState(false);
   const [platformNotification, setPlatformNotification] = useState(false);
-  const [pushTitleType, setPushTitleType] = useState<'rule' | 'custom'>('rule');
-  const [pushMessageType, setPushMessageType] = useState<'event' | 'custom'>('event');
-  const [pushCustomMessage, setPushCustomMessage] = useState('');
-  const pushMsgRef = useRef<HTMLDivElement>(null);
-  const [pushMsgEmpty, setPushMsgEmpty] = useState(true);
-  const [showPushVarDropdown, setShowPushVarDropdown] = useState(false);
-  const [pushVarSearchTerm, setPushVarSearchTerm] = useState('');
-  const [platformTitleType, setPlatformTitleType] = useState<'rule' | 'custom'>('rule');
-  const [platformMessageType, setPlatformMessageType] = useState<'event' | 'custom'>('event');
-  const [platformCustomMessage, setPlatformCustomMessage] = useState('');
-  const platformMsgRef = useRef<HTMLDivElement>(null);
-  const [platformMsgEmpty, setPlatformMsgEmpty] = useState(true);
-  const [showPlatformVarDropdown, setShowPlatformVarDropdown] = useState(false);
-  const [platformVarSearchTerm, setPlatformVarSearchTerm] = useState('');
 
   const [zoneEventType, setZoneEventType] = useState('entrada');
   const [selectedZone, setSelectedZone] = useState('');
@@ -1151,7 +1137,7 @@ const RuleWizard: React.FC = () => {
 
       <SectionCard icon={<Bell size={20} color="#667085" />} title="Canales de notificación" description="Selecciona por qué medios quieres enviar el mensaje cuando ocurra este evento">
         <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, overflow: 'hidden', marginBottom: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', background: '#F9FAFB', borderRadius: platformNotification ? '12px 12px 0 0' : 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', background: '#F9FAFB', borderRadius: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <DesktopOutlined style={{ fontSize: 20, color: '#667085' }} />
               <div>
@@ -1161,144 +1147,10 @@ const RuleWizard: React.FC = () => {
             </div>
             <Switch checked={platformNotification} onChange={setPlatformNotification} data-testid="switch-platform-notification" />
           </div>
-          {platformNotification && (
-            <div style={{ padding: '8px 20px 16px 20px', display: 'flex', flexDirection: 'column', gap: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
-                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                  <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
-                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Título</Text>
-                </div>
-                <div style={{ width: '50%' }}>
-                  <Select
-                    style={{ width: '100%' }}
-                    value={platformTitleType}
-                    onChange={setPlatformTitleType}
-                    data-testid="select-platform-title-type"
-                    options={[
-                      { value: 'rule', label: 'Nombre de la regla' },
-                      { value: 'custom', label: 'Personalizado' },
-                    ]}
-                  />
-                </div>
-              </div>
-              {platformTitleType === 'custom' && (
-                <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
-                  <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                    <span style={{ width: 16, flexShrink: 0 }} />
-                    <Text style={{ fontWeight: 500, color: '#667085', fontSize: 13 }}>Título personalizado</Text>
-                  </div>
-                  <div style={{ width: '50%' }}>
-                    <div style={{ position: 'relative' }}>
-                      <input
-                        type="text"
-                        maxLength={50}
-                        placeholder="Escribe el título"
-                        data-testid="input-platform-title"
-                        id="platform-title-input"
-                        onChange={(e) => {
-                          const counter = document.getElementById('platform-title-counter');
-                          if (counter) counter.textContent = `${e.target.value.length}/50`;
-                        }}
-                        style={{ width: '100%', padding: '4px 40px 4px 11px', border: '1px solid #d9d9d9', borderRadius: 6, fontSize: 14, color: '#1D2939', outline: 'none', height: 32, boxSizing: 'border-box' }}
-                      />
-                      <span id="platform-title-counter" style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#98A2B3', fontSize: 12, pointerEvents: 'none' }}>0/50</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
-                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                  <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
-                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Contenido</Text>
-                </div>
-                <div style={{ width: '50%' }}>
-                  <Select
-                    style={{ width: '100%' }}
-                    value={platformMessageType}
-                    onChange={(v: 'event' | 'custom') => {
-                      setPlatformMessageType(v);
-                      if (v === 'custom' && !platformCustomMessage && eventMessage) {
-                        setTimeout(() => {
-                          if (platformMsgRef.current) {
-                            platformMsgRef.current.innerHTML = eventMsgValueToHtml(eventMessage);
-                            setPlatformMsgEmpty(false);
-                            setPlatformCustomMessage(eventMessage);
-                            const plainText = platformMsgRef.current.textContent || '';
-                            const counter = document.getElementById('platform-msg-counter');
-                            if (counter) {
-                              counter.textContent = `${plainText.length}/120`;
-                              counter.style.color = plainText.length > 120 ? '#F04438' : '#98A2B3';
-                            }
-                          }
-                        }, 0);
-                      }
-                    }}
-                    data-testid="select-platform-message-type"
-                    options={[
-                      { value: 'event', label: 'Incluir mensaje del evento' },
-                      { value: 'custom', label: 'Mensaje personalizado' },
-                    ]}
-                  />
-                </div>
-              </div>
-              <div style={{ padding: '6px 0' }} data-testid="inapp-message-stacked">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                    <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
-                    <Text style={{ fontWeight: 500, color: '#1D2939' }}>Mensaje</Text>
-                  </div>
-                  <div>
-                    <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: platformMessageType === 'custom' ? '8px 12px 20px 12px' : '8px 12px', minHeight: 80, background: platformMessageType === 'event' ? '#F9FAFB' : '#fff', cursor: platformMessageType === 'event' ? 'default' : 'text', opacity: platformMessageType === 'event' ? 0.7 : 1 }}
-                      onClick={() => { if (platformMessageType === 'custom') platformMsgRef.current?.focus(); }}>
-                      {platformMessageType === 'event' ? (
-                        eventMessage ? (
-                          <div style={{ fontSize: 14, color: '#667085', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }} dangerouslySetInnerHTML={{ __html: eventMsgValueToHtml(eventMessage) }} />
-                        ) : (
-                          <div style={{ fontSize: 14, color: '#667085', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                            <span style={{ color: '#bfbfbf' }}>{'(Mensaje del evento no definido)'}</span>
-                          </div>
-                        )
-                      ) : (
-                        <>
-                          {platformMsgEmpty && (
-                            <div style={{ position: 'absolute', top: 8, left: 12, color: '#bfbfbf', fontSize: 14, pointerEvents: 'none', lineHeight: 1.6 }}>
-                              Escribe el mensaje o usa # para insertar variables
-                            </div>
-                          )}
-                          <div
-                            ref={platformMsgRef}
-                            contentEditable
-                            suppressContentEditableWarning
-                            onInput={() => {
-                              if (!platformMsgRef.current) return;
-                              const text = platformMsgRef.current.textContent || '';
-                              setPlatformMsgEmpty(!text.trim());
-                              setPlatformCustomMessage(eventMsgHtmlToValue(platformMsgRef.current));
-                              const counter = document.getElementById('platform-msg-counter');
-                              if (counter) {
-                                counter.textContent = `${text.length}`;
-                                counter.style.color = text.length > 120 ? '#F04438' : '#98A2B3';
-                              }
-                            }}
-                            onBlur={() => { setPlatformMsgEmpty(!platformMsgRef.current?.textContent?.trim()); }}
-                            style={{ outline: 'none', fontSize: 14, color: '#1D2939', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
-                            data-testid="input-platform-custom-message"
-                          />
-                          <span id="platform-msg-counter" style={{ position: 'absolute', bottom: 4, right: 12, fontSize: 12, color: '#98A2B3', lineHeight: 1 }}>0</span>
-                        </>
-                      )}
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                      <Text style={{ color: '#667085', fontSize: 12 }}>Escribe # para ver variables disponibles</Text>
-                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>Recomendación 120 caracteres</Text>
-                    </div>
-                  </div>
-                </div>
-            </div>
-          )}
         </div>
 
         <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, overflow: 'hidden', marginBottom: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', background: '#F9FAFB', borderRadius: pushNotification ? '12px 12px 0 0' : 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', background: '#F9FAFB', borderRadius: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <MobileOutlined style={{ fontSize: 20, color: '#667085' }} />
               <div>
@@ -1308,140 +1160,6 @@ const RuleWizard: React.FC = () => {
             </div>
             <Switch checked={pushNotification} onChange={setPushNotification} data-testid="switch-push-notification" />
           </div>
-          {pushNotification && (
-            <div style={{ padding: '8px 20px 16px 20px', display: 'flex', flexDirection: 'column', gap: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
-                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                  <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
-                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Título</Text>
-                </div>
-                <div style={{ width: '50%' }}>
-                  <Select
-                    style={{ width: '100%' }}
-                    value={pushTitleType}
-                    onChange={setPushTitleType}
-                    data-testid="select-push-title-type"
-                    options={[
-                      { value: 'rule', label: 'Nombre de la regla' },
-                      { value: 'custom', label: 'Personalizado' },
-                    ]}
-                  />
-                </div>
-              </div>
-              {pushTitleType === 'custom' && (
-                <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
-                  <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                    <span style={{ width: 16, flexShrink: 0 }} />
-                    <Text style={{ fontWeight: 500, color: '#667085', fontSize: 13 }}>Título personalizado</Text>
-                  </div>
-                  <div style={{ width: '50%' }}>
-                    <div style={{ position: 'relative' }}>
-                      <input
-                        type="text"
-                        maxLength={50}
-                        placeholder="Escribe el título"
-                        data-testid="input-push-title"
-                        id="push-title-input"
-                        onChange={(e) => {
-                          const counter = document.getElementById('push-title-counter');
-                          if (counter) counter.textContent = `${e.target.value.length}/50`;
-                        }}
-                        style={{ width: '100%', padding: '4px 40px 4px 11px', border: '1px solid #d9d9d9', borderRadius: 6, fontSize: 14, color: '#1D2939', outline: 'none', height: 32, boxSizing: 'border-box' }}
-                      />
-                      <span id="push-title-counter" style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#98A2B3', fontSize: 12, pointerEvents: 'none' }}>0/50</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '6px 0' }}>
-                <div style={{ width: '50%', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 6 }}>
-                  <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
-                  <Text style={{ fontWeight: 500, color: '#1D2939' }}>Contenido</Text>
-                </div>
-                <div style={{ width: '50%' }}>
-                  <Select
-                    style={{ width: '100%' }}
-                    value={pushMessageType}
-                    onChange={(v: 'event' | 'custom') => {
-                      setPushMessageType(v);
-                      if (v === 'custom' && !pushCustomMessage && eventMessage) {
-                        setTimeout(() => {
-                          if (pushMsgRef.current) {
-                            pushMsgRef.current.innerHTML = eventMsgValueToHtml(eventMessage);
-                            setPushMsgEmpty(false);
-                            setPushCustomMessage(eventMessage);
-                            const plainText = pushMsgRef.current.textContent || '';
-                            const counter = document.getElementById('push-msg-counter');
-                            if (counter) {
-                              counter.textContent = `${plainText.length}/120`;
-                              counter.style.color = plainText.length > 120 ? '#F04438' : '#98A2B3';
-                            }
-                          }
-                        }, 0);
-                      }
-                    }}
-                    data-testid="select-push-message-type"
-                    options={[
-                      { value: 'event', label: 'Incluir mensaje del evento' },
-                      { value: 'custom', label: 'Mensaje personalizado' },
-                    ]}
-                  />
-                </div>
-              </div>
-              <div style={{ padding: '6px 0' }} data-testid="push-message-stacked">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                    <Text style={{ color: '#F04438', fontSize: 14, width: 16, textAlign: 'center', flexShrink: 0 }}>*</Text>
-                    <Text style={{ fontWeight: 500, color: '#1D2939' }}>Mensaje</Text>
-                  </div>
-                  <div>
-                    <div style={{ position: 'relative', border: '1px solid #d9d9d9', borderRadius: 8, padding: pushMessageType === 'custom' ? '8px 12px 20px 12px' : '8px 12px', minHeight: 80, background: pushMessageType === 'event' ? '#F9FAFB' : '#fff', cursor: pushMessageType === 'event' ? 'default' : 'text', opacity: pushMessageType === 'event' ? 0.7 : 1 }}
-                      onClick={() => { if (pushMessageType === 'custom') pushMsgRef.current?.focus(); }}>
-                      {pushMessageType === 'event' ? (
-                        eventMessage ? (
-                          <div style={{ fontSize: 14, color: '#667085', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }} dangerouslySetInnerHTML={{ __html: eventMsgValueToHtml(eventMessage) }} />
-                        ) : (
-                          <div style={{ fontSize: 14, color: '#667085', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                            <span style={{ color: '#bfbfbf' }}>{'(Mensaje del evento no definido)'}</span>
-                          </div>
-                        )
-                      ) : (
-                        <>
-                          {pushMsgEmpty && (
-                            <div style={{ position: 'absolute', top: 8, left: 12, color: '#bfbfbf', fontSize: 14, pointerEvents: 'none', lineHeight: 1.6 }}>
-                              Escribe el mensaje o usa # para insertar variables
-                            </div>
-                          )}
-                          <div
-                            ref={pushMsgRef}
-                            contentEditable
-                            suppressContentEditableWarning
-                            onInput={() => {
-                              if (!pushMsgRef.current) return;
-                              const text = pushMsgRef.current.textContent || '';
-                              setPushMsgEmpty(!text.trim());
-                              setPushCustomMessage(eventMsgHtmlToValue(pushMsgRef.current));
-                              const counter = document.getElementById('push-msg-counter');
-                              if (counter) {
-                                counter.textContent = `${text.length}`;
-                                counter.style.color = text.length > 120 ? '#F04438' : '#98A2B3';
-                              }
-                            }}
-                            onBlur={() => { setPushMsgEmpty(!pushMsgRef.current?.textContent?.trim()); }}
-                            style={{ outline: 'none', fontSize: 14, color: '#1D2939', lineHeight: 1.8, minHeight: 60, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
-                            data-testid="input-push-custom-message"
-                          />
-                          <span id="push-msg-counter" style={{ position: 'absolute', bottom: 4, right: 12, fontSize: 12, color: '#98A2B3', lineHeight: 1 }}>0</span>
-                        </>
-                      )}
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                      <Text style={{ color: '#667085', fontSize: 12 }}>Escribe # para ver variables disponibles</Text>
-                      <Text style={{ color: '#98A2B3', fontSize: 12 }}>Recomendación 120 caracteres</Text>
-                    </div>
-                  </div>
-                </div>
-            </div>
-          )}
         </div>
 
         <div style={{ border: '1px solid #E4E7EC', borderRadius: 12, overflow: 'hidden' }}>
