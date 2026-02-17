@@ -115,7 +115,6 @@ const NotificationsList: React.FC = () => {
                   { value: 1, label: 'Últimas 24 horas' },
                   { value: 7, label: 'Últimos 7 días' },
                   { value: 30, label: 'Últimos 30 días' },
-                  { value: 90, label: 'Últimos 90 días' },
                 ]}
               />
             </div>
