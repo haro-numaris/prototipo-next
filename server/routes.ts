@@ -1190,8 +1190,6 @@ export async function registerRoutes(
         { type: "operativa", subtype: "zona", severity: "Media", title: "Salida de geocerca", body: "La unidad VAN-{N} salió de la zona asignada a las {T}." },
         { type: "operativa", subtype: "telemetria", severity: "Baja", title: "Batería baja en dispositivo", body: "El dispositivo GPS-{N} reporta batería al {B}%." },
         { type: "operativa", subtype: "telemetria", severity: "Alta", title: "Motor sobrecalentado", body: "El sensor de temperatura de la unidad TRK-{N} registró {S}°C." },
-        { type: "sistema", subtype: "sistema", severity: "Informativo", title: "Mantenimiento programado", body: "Se realizará mantenimiento el próximo domingo de 02:00 a 04:00 hrs." },
-        { type: "comunicacion", subtype: "plantilla", severity: "Informativo", title: "Nuevo reporte disponible", body: "El reporte de operaciones de este mes ya está disponible para descarga." },
         { type: "operativa", subtype: "telemetria", severity: "Media", title: "Frenado brusco detectado", body: "Se detectó un evento de frenado brusco en la unidad CAR-{N}." },
         { type: "operativa", subtype: "zona", severity: "Media", title: "Ingreso a zona restringida", body: "La unidad VAN-{N} ingresó a una zona restringida sin autorización." },
         { type: "sistema", subtype: "sistema", severity: "Media", title: "Conexión intermitente", body: "El dispositivo GPS-{N} ha perdido conexión {B} veces en las últimas 2 horas." },
