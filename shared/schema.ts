@@ -396,3 +396,122 @@ export const insertDeliveryAttemptSchema = createInsertSchema(deliveryAttempts).
 
 export type InsertDeliveryAttempt = z.infer<typeof insertDeliveryAttemptSchema>;
 export type DeliveryAttempt = typeof deliveryAttempts.$inferSelect;
+
+// ============ CUSTOM MODULES ============
+
+export const customModules = pgTable("custom_modules", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  singularName: text("singular_name").notNull(),
+  pluralName: text("plural_name").notNull(),
+  icon: text("icon"),
+  description: text("description"),
+  active: boolean("active").notNull().default(true),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertCustomModuleSchema = createInsertSchema(customModules).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertCustomModule = z.infer<typeof insertCustomModuleSchema>;
+export type CustomModule = typeof customModules.$inferSelect;
+
+export const tagDefinitions = pgTable("tag_definitions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  moduleId: varchar("module_id").notNull(),
+  name: text("name").notNull(),
+  color: varchar("color"),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertTagDefinitionSchema = createInsertSchema(tagDefinitions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertTagDefinition = z.infer<typeof insertTagDefinitionSchema>;
+export type TagDefinition = typeof tagDefinitions.$inferSelect;
+
+export const moduleTemplates = pgTable("module_templates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  moduleId: varchar("module_id").notNull(),
+  name: text("name").notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+  requiredTags: jsonb("required_tags").default(sql`'[]'::jsonb`),
+  defaultTags: jsonb("default_tags").default(sql`'[]'::jsonb`),
+  fields: jsonb("fields").default(sql`'[]'::jsonb`),
+  createdBy: text("created_by"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedBy: text("updated_by"),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertModuleTemplateSchema = createInsertSchema(moduleTemplates).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertModuleTemplate = z.infer<typeof insertModuleTemplateSchema>;
+export type ModuleTemplate = typeof moduleTemplates.$inferSelect;
+
+export const moduleRecords = pgTable("module_records", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  moduleId: varchar("module_id").notNull(),
+  templateId: varchar("template_id").notNull(),
+  values: jsonb("values").default(sql`'{}'::jsonb`),
+  tags: jsonb("tags").default(sql`'[]'::jsonb`),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedBy: text("updated_by"),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertModuleRecordSchema = createInsertSchema(moduleRecords).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertModuleRecord = z.infer<typeof insertModuleRecordSchema>;
+export type ModuleRecord = typeof moduleRecords.$inferSelect;
+
+export const profileModulePermissions = pgTable("profile_module_permissions", {
+  id: serial("id").primaryKey(),
+  profileId: varchar("profile_id").notNull(),
+  moduleId: varchar("module_id").notNull(),
+  enabled: boolean("enabled").notNull().default(true),
+  read: boolean("read").notNull().default(true),
+  create: boolean("create").notNull().default(false),
+  edit: boolean("edit").notNull().default(false),
+  delete: boolean("delete").notNull().default(false),
+  manageTemplates: boolean("manage_templates").notNull().default(false),
+});
+
+export const insertProfileModulePermissionSchema = createInsertSchema(profileModulePermissions).omit({
+  id: true,
+});
+
+export type InsertProfileModulePermission = z.infer<typeof insertProfileModulePermissionSchema>;
+export type ProfileModulePermission = typeof profileModulePermissions.$inferSelect;
+
+export const accessRuleModuleConfigs = pgTable("access_rule_module_configs", {
+  id: serial("id").primaryKey(),
+  accessRuleId: varchar("access_rule_id").notNull(),
+  moduleId: varchar("module_id").notNull(),
+  mode: varchar("mode").notNull().default("VIEW_ALL"),
+  tagIds: jsonb("tag_ids").default(sql`'[]'::jsonb`),
+  recordIds: jsonb("record_ids").default(sql`'[]'::jsonb`),
+});
+
+export const insertAccessRuleModuleConfigSchema = createInsertSchema(accessRuleModuleConfigs).omit({
+  id: true,
+});
+
+export type InsertAccessRuleModuleConfig = z.infer<typeof insertAccessRuleModuleConfigSchema>;
+export type AccessRuleModuleConfig = typeof accessRuleModuleConfigs.$inferSelect;

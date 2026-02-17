@@ -13,6 +13,7 @@ import { INITIAL_DATA, MODULES } from '../../lib/mockData';
 import type { TransferDirection } from 'antd/es/transfer';
 import { useABTest } from '../../lib/abTestContext';
 import { useScopesStore } from '../../lib/scopesStore';
+import { useCustomModulesStore } from '../../lib/customModulesStore';
 
 const { Text, Title, Paragraph } = Typography;
 const { Option } = Select;
@@ -303,7 +304,18 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
 }) => {
   const { flow } = useABTest();
   const { scopes: accessRules } = useScopesStore();
-  
+  const { modules: customModules, fetchModules: fetchCustomModules } = useCustomModulesStore();
+
+  useEffect(() => {
+    fetchCustomModules();
+  }, [fetchCustomModules]);
+
+  const activeCustomModules = customModules.filter(m => m.active);
+  const allModules = [
+    ...MODULES,
+    ...activeCustomModules.map(m => ({ key: `custom_${m.id}`, label: m.pluralName })),
+  ];
+
   // Determine visibility based on props, defaulting to true if not specified
   // If hideControls is explicitly true, it overrides showMainControl to false (legacy support)
   const shouldShowMainControl = showMainControl !== undefined ? showMainControl : !hideControls;
@@ -616,7 +628,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
                 </div>
                 <Divider style={{ margin: 0 }} />
                 
-                {MODULES.map((moduleDef, index) => {
+                {allModules.map((moduleDef, index) => {
                     const modConfig = getModuleConfig(moduleDef.key);
                     const accessText = getModuleAccessText(moduleDef.key, modConfig.tags.length, modConfig.records.length);
                     const isLimited = accessText === 'Limitado';
@@ -792,7 +804,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
             
             {/* Body */}
             <div style={{ background: '#fff' }}>
-                {MODULES.map((moduleDef, index) => {
+                {allModules.map((moduleDef, index) => {
                     // Check profile access based on actual profile permissions
                     const profileAccess = PROFILE_MODULE_ACCESS[profileId] || PROFILE_MODULE_ACCESS['sys-operator'];
                     const isAllowed = profileAccess[moduleDef.key] !== false;

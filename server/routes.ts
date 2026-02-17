@@ -17,6 +17,12 @@ import {
   insertNotificationStateSchema,
   insertDeliveryAttemptSchema,
   insertRuleSchema,
+  insertCustomModuleSchema,
+  insertTagDefinitionSchema,
+  insertModuleTemplateSchema,
+  insertModuleRecordSchema,
+  insertProfileModulePermissionSchema,
+  insertAccessRuleModuleConfigSchema,
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -1276,6 +1282,275 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Rule not found" });
       }
       res.json({ message: "Rule deleted successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // ============ CUSTOM MODULES ROUTES ============
+
+  app.get("/api/custom-modules", requireAuth, async (req, res) => {
+    try {
+      const modules = await storage.listCustomModules();
+      res.json(modules);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/custom-modules/:id", requireAuth, async (req, res) => {
+    try {
+      const module = await storage.getCustomModule(req.params.id);
+      if (!module) return res.status(404).json({ message: "Module not found" });
+      res.json(module);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/custom-modules", requireAuth, async (req, res) => {
+    try {
+      const data = insertCustomModuleSchema.parse(req.body);
+      const module = await storage.createCustomModule(data);
+
+      const defaultTemplate = await storage.createModuleTemplate({
+        moduleId: module.id,
+        name: "Estándar",
+        isActive: true,
+        requiredTags: [],
+        defaultTags: [],
+        fields: [],
+        createdBy: data.createdBy,
+      });
+
+      const profiles = await storage.listProfiles();
+      for (const profile of profiles) {
+        await storage.upsertProfileModulePermission({
+          profileId: profile.id,
+          moduleId: module.id,
+          enabled: true,
+          read: true,
+          create: false,
+          edit: false,
+          delete: false,
+          manageTemplates: false,
+        });
+      }
+
+      const scopes = await storage.listAccessScopes();
+      for (const scope of scopes) {
+        await storage.upsertAccessRuleModuleConfig({
+          accessRuleId: scope.id,
+          moduleId: module.id,
+          mode: "VIEW_ALL",
+          tagIds: [],
+          recordIds: [],
+        });
+      }
+
+      res.json(module);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/custom-modules/:id", requireAuth, async (req, res) => {
+    try {
+      const module = await storage.updateCustomModule(req.params.id, req.body);
+      if (!module) return res.status(404).json({ message: "Module not found" });
+      res.json(module);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/custom-modules/:id", requireAuth, async (req, res) => {
+    try {
+      await storage.deleteProfileModulePermissions(req.params.id);
+      await storage.deleteAccessRuleModuleConfigs(req.params.id);
+      const deleted = await storage.deleteCustomModule(req.params.id);
+      if (!deleted) return res.status(404).json({ message: "Module not found" });
+      res.json({ message: "Module deleted successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Tag Definitions
+  app.get("/api/custom-modules/:moduleId/tags", requireAuth, async (req, res) => {
+    try {
+      const tags = await storage.listTagDefinitions(req.params.moduleId);
+      res.json(tags);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/custom-modules/:moduleId/tags", requireAuth, async (req, res) => {
+    try {
+      const data = insertTagDefinitionSchema.parse({ ...req.body, moduleId: req.params.moduleId });
+      const tag = await storage.createTagDefinition(data);
+      res.json(tag);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/tags/:id", requireAuth, async (req, res) => {
+    try {
+      const tag = await storage.updateTagDefinition(req.params.id, req.body);
+      if (!tag) return res.status(404).json({ message: "Tag not found" });
+      res.json(tag);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/tags/:id", requireAuth, async (req, res) => {
+    try {
+      const deleted = await storage.deleteTagDefinition(req.params.id);
+      if (!deleted) return res.status(404).json({ message: "Tag not found" });
+      res.json({ message: "Tag deleted successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Module Templates
+  app.get("/api/custom-modules/:moduleId/templates", requireAuth, async (req, res) => {
+    try {
+      const templates = await storage.listModuleTemplates(req.params.moduleId);
+      res.json(templates);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/templates/:id", requireAuth, async (req, res) => {
+    try {
+      const template = await storage.getModuleTemplate(req.params.id);
+      if (!template) return res.status(404).json({ message: "Template not found" });
+      res.json(template);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/custom-modules/:moduleId/templates", requireAuth, async (req, res) => {
+    try {
+      const data = insertModuleTemplateSchema.parse({ ...req.body, moduleId: req.params.moduleId });
+      const template = await storage.createModuleTemplate(data);
+      res.json(template);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/templates/:id", requireAuth, async (req, res) => {
+    try {
+      const template = await storage.updateModuleTemplate(req.params.id, req.body);
+      if (!template) return res.status(404).json({ message: "Template not found" });
+      res.json(template);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/templates/:id", requireAuth, async (req, res) => {
+    try {
+      const deleted = await storage.deleteModuleTemplate(req.params.id);
+      if (!deleted) return res.status(404).json({ message: "Template not found" });
+      res.json({ message: "Template deleted successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Module Records
+  app.get("/api/custom-modules/:moduleId/records", requireAuth, async (req, res) => {
+    try {
+      const records = await storage.listModuleRecords(req.params.moduleId);
+      res.json(records);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/records/:id", requireAuth, async (req, res) => {
+    try {
+      const record = await storage.getModuleRecord(req.params.id);
+      if (!record) return res.status(404).json({ message: "Record not found" });
+      res.json(record);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/custom-modules/:moduleId/records", requireAuth, async (req, res) => {
+    try {
+      const data = insertModuleRecordSchema.parse({ ...req.body, moduleId: req.params.moduleId });
+      const record = await storage.createModuleRecord(data);
+      res.json(record);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/records/:id", requireAuth, async (req, res) => {
+    try {
+      const record = await storage.updateModuleRecord(req.params.id, req.body);
+      if (!record) return res.status(404).json({ message: "Record not found" });
+      res.json(record);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/records/:id", requireAuth, async (req, res) => {
+    try {
+      const deleted = await storage.deleteModuleRecord(req.params.id);
+      if (!deleted) return res.status(404).json({ message: "Record not found" });
+      res.json({ message: "Record deleted successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Profile Module Permissions
+  app.get("/api/profile-module-permissions/:profileId", requireAuth, async (req, res) => {
+    try {
+      const perms = await storage.getProfileModulePermissions(req.params.profileId);
+      res.json(perms);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/profile-module-permissions", requireAuth, async (req, res) => {
+    try {
+      const data = insertProfileModulePermissionSchema.parse(req.body);
+      const perm = await storage.upsertProfileModulePermission(data);
+      res.json(perm);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Access Rule Module Configs
+  app.get("/api/access-rule-module-configs/:accessRuleId", requireAuth, async (req, res) => {
+    try {
+      const configs = await storage.getAccessRuleModuleConfigs(req.params.accessRuleId);
+      res.json(configs);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/access-rule-module-configs", requireAuth, async (req, res) => {
+    try {
+      const data = insertAccessRuleModuleConfigSchema.parse(req.body);
+      const config = await storage.upsertAccessRuleModuleConfig(data);
+      res.json(config);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }

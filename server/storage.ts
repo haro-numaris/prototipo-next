@@ -36,6 +36,18 @@ import type {
   InsertDeliveryAttempt,
   Rule,
   InsertRule,
+  CustomModule,
+  InsertCustomModule,
+  TagDefinition,
+  InsertTagDefinition,
+  ModuleTemplate,
+  InsertModuleTemplate,
+  ModuleRecord,
+  InsertModuleRecord,
+  ProfileModulePermission,
+  InsertProfileModulePermission,
+  AccessRuleModuleConfig,
+  InsertAccessRuleModuleConfig,
 } from "@shared/schema";
 
 const pool = new Pool({
@@ -158,6 +170,46 @@ export interface IStorage {
   // Delivery Attempts
   createDeliveryAttempt(attempt: InsertDeliveryAttempt): Promise<DeliveryAttempt>;
   getDeliveryAttempts(notificationId: string): Promise<DeliveryAttempt[]>;
+
+  // Custom Modules
+  getCustomModule(id: string): Promise<CustomModule | undefined>;
+  listCustomModules(): Promise<CustomModule[]>;
+  createCustomModule(module: InsertCustomModule): Promise<CustomModule>;
+  updateCustomModule(id: string, updates: Partial<InsertCustomModule>): Promise<CustomModule | undefined>;
+  deleteCustomModule(id: string): Promise<boolean>;
+
+  // Tag Definitions
+  getTagDefinition(id: string): Promise<TagDefinition | undefined>;
+  listTagDefinitions(moduleId: string): Promise<TagDefinition[]>;
+  createTagDefinition(tag: InsertTagDefinition): Promise<TagDefinition>;
+  updateTagDefinition(id: string, updates: Partial<InsertTagDefinition>): Promise<TagDefinition | undefined>;
+  deleteTagDefinition(id: string): Promise<boolean>;
+
+  // Module Templates
+  getModuleTemplate(id: string): Promise<ModuleTemplate | undefined>;
+  listModuleTemplates(moduleId: string): Promise<ModuleTemplate[]>;
+  createModuleTemplate(template: InsertModuleTemplate): Promise<ModuleTemplate>;
+  updateModuleTemplate(id: string, updates: Partial<InsertModuleTemplate>): Promise<ModuleTemplate | undefined>;
+  deleteModuleTemplate(id: string): Promise<boolean>;
+
+  // Module Records
+  getModuleRecord(id: string): Promise<ModuleRecord | undefined>;
+  listModuleRecords(moduleId: string): Promise<ModuleRecord[]>;
+  createModuleRecord(record: InsertModuleRecord): Promise<ModuleRecord>;
+  updateModuleRecord(id: string, updates: Partial<InsertModuleRecord>): Promise<ModuleRecord | undefined>;
+  deleteModuleRecord(id: string): Promise<boolean>;
+
+  // Profile Module Permissions
+  getProfileModulePermissions(profileId: string): Promise<ProfileModulePermission[]>;
+  getProfileModulePermission(profileId: string, moduleId: string): Promise<ProfileModulePermission | undefined>;
+  upsertProfileModulePermission(data: InsertProfileModulePermission): Promise<ProfileModulePermission>;
+  deleteProfileModulePermissions(moduleId: string): Promise<boolean>;
+
+  // Access Rule Module Configs
+  getAccessRuleModuleConfigs(accessRuleId: string): Promise<AccessRuleModuleConfig[]>;
+  getAccessRuleModuleConfig(accessRuleId: string, moduleId: string): Promise<AccessRuleModuleConfig | undefined>;
+  upsertAccessRuleModuleConfig(data: InsertAccessRuleModuleConfig): Promise<AccessRuleModuleConfig>;
+  deleteAccessRuleModuleConfigs(moduleId: string): Promise<boolean>;
 
   // Prototype Reset
   resetPrototypeData(): Promise<void>;
@@ -701,8 +753,174 @@ export class DBStorage implements IStorage {
       .orderBy(desc(schema.deliveryAttempts.createdAt));
   }
 
+  // Custom Modules
+  async getCustomModule(id: string): Promise<CustomModule | undefined> {
+    const result = await db.select().from(schema.customModules).where(eq(schema.customModules.id, id)).limit(1);
+    return result[0];
+  }
+
+  async listCustomModules(): Promise<CustomModule[]> {
+    return await db.select().from(schema.customModules).orderBy(desc(schema.customModules.createdAt));
+  }
+
+  async createCustomModule(module: InsertCustomModule): Promise<CustomModule> {
+    const result = await db.insert(schema.customModules).values(module).returning();
+    return result[0];
+  }
+
+  async updateCustomModule(id: string, updates: Partial<InsertCustomModule>): Promise<CustomModule | undefined> {
+    const result = await db.update(schema.customModules).set({ ...updates, updatedAt: new Date() }).where(eq(schema.customModules.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteCustomModule(id: string): Promise<boolean> {
+    const result = await db.delete(schema.customModules).where(eq(schema.customModules.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Tag Definitions
+  async getTagDefinition(id: string): Promise<TagDefinition | undefined> {
+    const result = await db.select().from(schema.tagDefinitions).where(eq(schema.tagDefinitions.id, id)).limit(1);
+    return result[0];
+  }
+
+  async listTagDefinitions(moduleId: string): Promise<TagDefinition[]> {
+    return await db.select().from(schema.tagDefinitions).where(eq(schema.tagDefinitions.moduleId, moduleId)).orderBy(schema.tagDefinitions.name);
+  }
+
+  async createTagDefinition(tag: InsertTagDefinition): Promise<TagDefinition> {
+    const result = await db.insert(schema.tagDefinitions).values(tag).returning();
+    return result[0];
+  }
+
+  async updateTagDefinition(id: string, updates: Partial<InsertTagDefinition>): Promise<TagDefinition | undefined> {
+    const result = await db.update(schema.tagDefinitions).set(updates).where(eq(schema.tagDefinitions.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteTagDefinition(id: string): Promise<boolean> {
+    const result = await db.delete(schema.tagDefinitions).where(eq(schema.tagDefinitions.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Module Templates
+  async getModuleTemplate(id: string): Promise<ModuleTemplate | undefined> {
+    const result = await db.select().from(schema.moduleTemplates).where(eq(schema.moduleTemplates.id, id)).limit(1);
+    return result[0];
+  }
+
+  async listModuleTemplates(moduleId: string): Promise<ModuleTemplate[]> {
+    return await db.select().from(schema.moduleTemplates).where(eq(schema.moduleTemplates.moduleId, moduleId)).orderBy(desc(schema.moduleTemplates.createdAt));
+  }
+
+  async createModuleTemplate(template: InsertModuleTemplate): Promise<ModuleTemplate> {
+    const result = await db.insert(schema.moduleTemplates).values(template).returning();
+    return result[0];
+  }
+
+  async updateModuleTemplate(id: string, updates: Partial<InsertModuleTemplate>): Promise<ModuleTemplate | undefined> {
+    const result = await db.update(schema.moduleTemplates).set({ ...updates, updatedAt: new Date() }).where(eq(schema.moduleTemplates.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteModuleTemplate(id: string): Promise<boolean> {
+    const result = await db.delete(schema.moduleTemplates).where(eq(schema.moduleTemplates.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Module Records
+  async getModuleRecord(id: string): Promise<ModuleRecord | undefined> {
+    const result = await db.select().from(schema.moduleRecords).where(eq(schema.moduleRecords.id, id)).limit(1);
+    return result[0];
+  }
+
+  async listModuleRecords(moduleId: string): Promise<ModuleRecord[]> {
+    return await db.select().from(schema.moduleRecords).where(eq(schema.moduleRecords.moduleId, moduleId)).orderBy(desc(schema.moduleRecords.createdAt));
+  }
+
+  async createModuleRecord(record: InsertModuleRecord): Promise<ModuleRecord> {
+    const result = await db.insert(schema.moduleRecords).values(record).returning();
+    return result[0];
+  }
+
+  async updateModuleRecord(id: string, updates: Partial<InsertModuleRecord>): Promise<ModuleRecord | undefined> {
+    const result = await db.update(schema.moduleRecords).set({ ...updates, updatedAt: new Date() }).where(eq(schema.moduleRecords.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteModuleRecord(id: string): Promise<boolean> {
+    const result = await db.delete(schema.moduleRecords).where(eq(schema.moduleRecords.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Profile Module Permissions
+  async getProfileModulePermissions(profileId: string): Promise<ProfileModulePermission[]> {
+    return await db.select().from(schema.profileModulePermissions).where(eq(schema.profileModulePermissions.profileId, profileId));
+  }
+
+  async getProfileModulePermission(profileId: string, moduleId: string): Promise<ProfileModulePermission | undefined> {
+    const result = await db.select().from(schema.profileModulePermissions)
+      .where(and(eq(schema.profileModulePermissions.profileId, profileId), eq(schema.profileModulePermissions.moduleId, moduleId)))
+      .limit(1);
+    return result[0];
+  }
+
+  async upsertProfileModulePermission(data: InsertProfileModulePermission): Promise<ProfileModulePermission> {
+    const existing = await this.getProfileModulePermission(data.profileId, data.moduleId);
+    if (existing) {
+      const result = await db.update(schema.profileModulePermissions)
+        .set(data)
+        .where(eq(schema.profileModulePermissions.id, existing.id))
+        .returning();
+      return result[0];
+    }
+    const result = await db.insert(schema.profileModulePermissions).values(data).returning();
+    return result[0];
+  }
+
+  async deleteProfileModulePermissions(moduleId: string): Promise<boolean> {
+    const result = await db.delete(schema.profileModulePermissions).where(eq(schema.profileModulePermissions.moduleId, moduleId)).returning();
+    return result.length > 0;
+  }
+
+  // Access Rule Module Configs
+  async getAccessRuleModuleConfigs(accessRuleId: string): Promise<AccessRuleModuleConfig[]> {
+    return await db.select().from(schema.accessRuleModuleConfigs).where(eq(schema.accessRuleModuleConfigs.accessRuleId, accessRuleId));
+  }
+
+  async getAccessRuleModuleConfig(accessRuleId: string, moduleId: string): Promise<AccessRuleModuleConfig | undefined> {
+    const result = await db.select().from(schema.accessRuleModuleConfigs)
+      .where(and(eq(schema.accessRuleModuleConfigs.accessRuleId, accessRuleId), eq(schema.accessRuleModuleConfigs.moduleId, moduleId)))
+      .limit(1);
+    return result[0];
+  }
+
+  async upsertAccessRuleModuleConfig(data: InsertAccessRuleModuleConfig): Promise<AccessRuleModuleConfig> {
+    const existing = await this.getAccessRuleModuleConfig(data.accessRuleId, data.moduleId);
+    if (existing) {
+      const result = await db.update(schema.accessRuleModuleConfigs)
+        .set(data)
+        .where(eq(schema.accessRuleModuleConfigs.id, existing.id))
+        .returning();
+      return result[0];
+    }
+    const result = await db.insert(schema.accessRuleModuleConfigs).values(data).returning();
+    return result[0];
+  }
+
+  async deleteAccessRuleModuleConfigs(moduleId: string): Promise<boolean> {
+    const result = await db.delete(schema.accessRuleModuleConfigs).where(eq(schema.accessRuleModuleConfigs.moduleId, moduleId)).returning();
+    return result.length > 0;
+  }
+
   // Prototype Reset
   async resetPrototypeData(): Promise<void> {
+    await db.delete(schema.accessRuleModuleConfigs);
+    await db.delete(schema.profileModulePermissions);
+    await db.delete(schema.moduleRecords);
+    await db.delete(schema.moduleTemplates);
+    await db.delete(schema.tagDefinitions);
+    await db.delete(schema.customModules);
     await db.delete(schema.deliveryAttempts);
     await db.delete(schema.notificationState);
     await db.delete(schema.notifications);

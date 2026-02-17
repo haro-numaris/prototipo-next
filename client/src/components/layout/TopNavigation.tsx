@@ -19,6 +19,7 @@ import { useSupportSessionsStore } from '../../lib/supportSessionsStore';
 import { useNotificationsStore } from '../../lib/notificationsStore';
 import { useAuth } from '../../lib/authContext';
 import { getNotificationTargetRoute } from '../../lib/notificationRouting';
+import { useCustomModulesStore } from '../../lib/customModulesStore';
 
 const { Header } = Layout;
 const { Text } = Typography;
@@ -70,8 +71,13 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
   const { currentUser } = useAuth();
   const { notifications, unreadCount, fetchNotifications, fetchUnreadCount, markRead, markAllRead } = useNotificationsStore();
   const [notifPopoverOpen, setNotifPopoverOpen] = useState(false);
+  const { modules, fetchModules } = useCustomModulesStore();
 
   const notifUserId = currentUser?.dbUserId;
+
+  useEffect(() => {
+    fetchModules();
+  }, []);
 
   useEffect(() => {
     if (notifUserId) {
@@ -104,6 +110,13 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
     navigate(targetRoute);
   }, [notifUserId, markRead, fetchUnreadCount, navigate]);
 
+  const activeModules = modules.filter(m => m.active);
+  const customModuleMenuItems = activeModules.map(m => ({
+    key: `custom-module-${m.id}`,
+    label: m.pluralName,
+    onClick: () => navigate(`/modulos/${m.id}/registros`),
+  }));
+
   const allTopMenuItems = [
     { key: 'monitoring', label: 'Monitoreo' },
     { key: 'units', label: 'Unidades', onClick: () => navigate('/contenido/unidades') },
@@ -113,6 +126,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
     { key: 'routes', label: 'Rutas' },
     { key: 'reports', label: 'Reportes', onClick: () => navigate('/reportes') },
     { key: 'rules', label: 'Reglas', onClick: () => navigate('/reglas') },
+    ...customModuleMenuItems,
   ];
 
   const visibleItems = allTopMenuItems.slice(0, 7);
@@ -145,6 +159,11 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
     selectedTopKey = 'units';
   } else if (currentPath.includes('/reportes')) {
     selectedTopKey = 'reports';
+  } else if (currentPath.startsWith('/modulos/')) {
+    const moduleIdMatch = currentPath.match(/^\/modulos\/([^/]+)/);
+    if (moduleIdMatch) {
+      selectedTopKey = `custom-module-${moduleIdMatch[1]}`;
+    }
   }
 
   return (

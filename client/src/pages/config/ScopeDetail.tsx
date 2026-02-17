@@ -16,6 +16,8 @@ import { CustomPagination } from '../../components/common/CustomPagination';
 import { ConfigCard, ConfigSection, ConfigRow, ConfigCol, FormLabel } from '../../components/common/ConfigComponents';
 import { useABTest } from '../../lib/abTestContext';
 import { useScopesStore } from '../../lib/scopesStore';
+import { useCustomModulesStore } from '../../lib/customModulesStore';
+import { AppstoreOutlined } from '@ant-design/icons';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -24,10 +26,12 @@ const ScopeDetail: React.FC = () => {
   const { id } = useParams();
   const { flow } = useABTest();
   const { scopes, fetchScopes, deleteScope } = useScopesStore();
+  const { modules: customModules, fetchModules: fetchCustomModules } = useCustomModulesStore();
   
   useEffect(() => {
     fetchScopes();
-  }, [fetchScopes]);
+    fetchCustomModules();
+  }, [fetchScopes, fetchCustomModules]);
   
   // Find scope from store
   const scope = scopes.find(s => s.id === id);
@@ -163,6 +167,12 @@ const ScopeDetail: React.FC = () => {
                                { key: 'Reportes', label: 'Reportes', icon: <BarChartOutlined style={{ color: '#000' }} />, defaultAccess: 'Todos los reportes' },
                                { key: 'Dispositivos', label: 'Dispositivos', icon: <AlertOutlined style={{ color: '#000' }} />, defaultAccess: 'Todos los dispositivos' },
                                { key: 'Comandos', label: 'Comandos', icon: <SettingOutlined style={{ color: '#000' }} />, defaultAccess: 'Todos los comandos' },
+                               ...customModules.filter(m => m.active).map(m => ({
+                                 key: `custom_${m.id}`,
+                                 label: m.pluralName,
+                                 icon: <AppstoreOutlined style={{ color: '#000' }} />,
+                                 defaultAccess: `Todos los ${m.pluralName.toLowerCase()}`
+                               })),
                              ];
                              
                              const tagsByModuleMap = scope.tagsByModule?.reduce((acc: { [key: string]: string[] }, tag) => {

@@ -37,6 +37,10 @@ import ScopeDetail from '@/pages/config/ScopeDetail';
 import SupportSessionsList from '@/pages/config/SupportSessionsList';
 import SupportSessionNew from '@/pages/config/SupportSessionNew';
 import SupportSessionDetail from '@/pages/config/SupportSessionDetail';
+import CustomModulesList from '@/pages/config/CustomModulesList';
+import CustomModuleDetail from '@/pages/config/CustomModuleDetail';
+import CustomModuleForm from '@/pages/config/CustomModuleForm';
+import CustomModuleTemplateEditor from '@/pages/config/CustomModuleTemplateEditor';
 import ReportsList from '@/pages/reports/ReportsList';
 import ReportDetail from '@/pages/reports/ReportDetail';
 import ReportTemplatesList from '@/pages/reports/ReportTemplatesList';
@@ -57,6 +61,9 @@ import NotificationsModuleLayout from '@/components/layout/NotificationsModuleLa
 import EventsModuleLayout from '@/components/layout/EventsModuleLayout';
 import EventsList from '@/pages/events/EventsList';
 import EventDetail from '@/pages/events/EventDetail';
+import ModuleRecordsList from '@/pages/custom-modules/ModuleRecordsList';
+import ModuleRecordForm from '@/pages/custom-modules/ModuleRecordForm';
+import ModuleRecordDetail from '@/pages/custom-modules/ModuleRecordDetail';
 import NotFound from "@/pages/not-found";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "./lib/authContext";
@@ -158,6 +165,13 @@ function App() {
                <Route path="soporte/nueva" element={<SupportSessionNew />} />
                <Route path="soporte/:id" element={<SupportSessionDetail />} />
                
+               {/* Custom Modules Sub-routes */}
+               <Route path="modulos-personalizados" element={<CustomModulesList />} />
+               <Route path="modulos-personalizados/new" element={<CustomModuleForm />} />
+               <Route path="modulos-personalizados/:id" element={<CustomModuleDetail />} />
+               <Route path="modulos-personalizados/:id/edit" element={<CustomModuleForm />} />
+               <Route path="modulos-personalizados/:id/plantillas/:templateId" element={<CustomModuleTemplateEditor />} />
+               
                {/* Organization Settings */}
                <Route path="organizacion" element={<OrganizationSettings />} />
                
@@ -203,6 +217,14 @@ function App() {
             <Route path="/reglas" element={<RulesModuleLayout />}>
                <Route index element={<RulesList />} />
                <Route path=":id" element={<RuleDetail />} />
+            </Route>
+
+            {/* Custom Module Records */}
+            <Route path="/modulos/:moduleId/registros" element={<ContentModuleLayout />}>
+              <Route index element={<ModuleRecordsList />} />
+              <Route path="nuevo" element={<ModuleRecordForm />} />
+              <Route path=":recordId" element={<ModuleRecordDetail />} />
+              <Route path=":recordId/editar" element={<ModuleRecordForm />} />
             </Route>
 
             {/* Legacy/Config routes */}

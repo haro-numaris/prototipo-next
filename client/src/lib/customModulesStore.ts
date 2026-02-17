@@ -1,0 +1,273 @@
+import { create } from 'zustand';
+import { customModulesAPI } from './api';
+
+export interface CustomModuleData {
+  id: string;
+  singularName: string;
+  pluralName: string;
+  icon?: string | null;
+  description?: string | null;
+  active: boolean;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TagDefinitionData {
+  id: string;
+  moduleId: string;
+  name: string;
+  color?: string | null;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface FieldDefinition {
+  id: string;
+  label: string;
+  key: string;
+  type: 'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'checkbox' | 'select' | 'multiselect' | 'url' | 'email' | 'phone';
+  required: boolean;
+  options?: string[];
+}
+
+export interface ModuleTemplateData {
+  id: string;
+  moduleId: string;
+  name: string;
+  isActive: boolean;
+  requiredTags: string[];
+  defaultTags: string[];
+  fields: FieldDefinition[];
+  createdBy?: string | null;
+  createdAt: string;
+  updatedBy?: string | null;
+  updatedAt: string;
+}
+
+export interface ModuleRecordData {
+  id: string;
+  moduleId: string;
+  templateId: string;
+  values: Record<string, any>;
+  tags: string[];
+  createdBy: string;
+  createdAt: string;
+  updatedBy?: string | null;
+  updatedAt: string;
+}
+
+export interface ProfileModulePermissionData {
+  id: number;
+  profileId: string;
+  moduleId: string;
+  enabled: boolean;
+  read: boolean;
+  create: boolean;
+  edit: boolean;
+  delete: boolean;
+  manageTemplates: boolean;
+}
+
+export interface AccessRuleModuleConfigData {
+  id: number;
+  accessRuleId: string;
+  moduleId: string;
+  mode: 'VIEW_ALL' | 'VIEW_ONLY' | 'HIDE';
+  tagIds: string[];
+  recordIds: string[];
+}
+
+interface CustomModulesStore {
+  modules: CustomModuleData[];
+  isLoading: boolean;
+  fetchModules: () => Promise<void>;
+  createModule: (data: Omit<CustomModuleData, 'id' | 'createdAt' | 'updatedAt'>) => Promise<CustomModuleData>;
+  updateModule: (id: string, updates: Partial<CustomModuleData>) => Promise<void>;
+  deleteModule: (id: string) => Promise<void>;
+  getModule: (id: string) => CustomModuleData | undefined;
+
+  tags: Record<string, TagDefinitionData[]>;
+  fetchTags: (moduleId: string) => Promise<void>;
+  createTag: (moduleId: string, data: { name: string; color?: string }) => Promise<TagDefinitionData>;
+  updateTag: (id: string, updates: Partial<TagDefinitionData>) => Promise<void>;
+  deleteTag: (id: string, moduleId: string) => Promise<void>;
+
+  templates: Record<string, ModuleTemplateData[]>;
+  fetchTemplates: (moduleId: string) => Promise<void>;
+  createTemplate: (moduleId: string, data: any) => Promise<ModuleTemplateData>;
+  updateTemplate: (id: string, updates: any) => Promise<void>;
+  deleteTemplate: (id: string, moduleId: string) => Promise<void>;
+  getTemplate: (id: string) => Promise<ModuleTemplateData | null>;
+
+  records: Record<string, ModuleRecordData[]>;
+  fetchRecords: (moduleId: string) => Promise<void>;
+  createRecord: (moduleId: string, data: any) => Promise<ModuleRecordData>;
+  updateRecord: (id: string, updates: any) => Promise<void>;
+  deleteRecord: (id: string, moduleId: string) => Promise<void>;
+
+  profilePermissions: Record<string, ProfileModulePermissionData[]>;
+  fetchProfilePermissions: (profileId: string) => Promise<void>;
+  upsertProfilePermission: (data: Omit<ProfileModulePermissionData, 'id'>) => Promise<void>;
+
+  accessRuleConfigs: Record<string, AccessRuleModuleConfigData[]>;
+  fetchAccessRuleConfigs: (accessRuleId: string) => Promise<void>;
+  upsertAccessRuleConfig: (data: Omit<AccessRuleModuleConfigData, 'id'>) => Promise<void>;
+}
+
+export const useCustomModulesStore = create<CustomModulesStore>((set, get) => ({
+  modules: [],
+  isLoading: false,
+
+  fetchModules: async () => {
+    set({ isLoading: true });
+    try {
+      const modules = await customModulesAPI.list();
+      set({ modules, isLoading: false });
+    } catch {
+      set({ isLoading: false });
+    }
+  },
+
+  createModule: async (data) => {
+    const module = await customModulesAPI.create(data);
+    set(s => ({ modules: [module, ...s.modules] }));
+    return module;
+  },
+
+  updateModule: async (id, updates) => {
+    const module = await customModulesAPI.update(id, updates);
+    set(s => ({ modules: s.modules.map(m => m.id === id ? { ...m, ...module } : m) }));
+  },
+
+  deleteModule: async (id) => {
+    await customModulesAPI.delete(id);
+    set(s => ({ modules: s.modules.filter(m => m.id !== id) }));
+  },
+
+  getModule: (id) => get().modules.find(m => m.id === id),
+
+  tags: {},
+  fetchTags: async (moduleId) => {
+    const tags = await customModulesAPI.listTags(moduleId);
+    set(s => ({ tags: { ...s.tags, [moduleId]: tags } }));
+  },
+
+  createTag: async (moduleId, data) => {
+    const tag = await customModulesAPI.createTag(moduleId, data);
+    set(s => ({ tags: { ...s.tags, [moduleId]: [...(s.tags[moduleId] || []), tag] } }));
+    return tag;
+  },
+
+  updateTag: async (id, updates) => {
+    const tag = await customModulesAPI.updateTag(id, updates);
+    set(s => {
+      const newTags = { ...s.tags };
+      for (const modId of Object.keys(newTags)) {
+        newTags[modId] = newTags[modId].map(t => t.id === id ? { ...t, ...tag } : t);
+      }
+      return { tags: newTags };
+    });
+  },
+
+  deleteTag: async (id, moduleId) => {
+    await customModulesAPI.deleteTag(id);
+    set(s => ({ tags: { ...s.tags, [moduleId]: (s.tags[moduleId] || []).filter(t => t.id !== id) } }));
+  },
+
+  templates: {},
+  fetchTemplates: async (moduleId) => {
+    const templates = await customModulesAPI.listTemplates(moduleId);
+    set(s => ({ templates: { ...s.templates, [moduleId]: templates } }));
+  },
+
+  createTemplate: async (moduleId, data) => {
+    const template = await customModulesAPI.createTemplate(moduleId, data);
+    set(s => ({ templates: { ...s.templates, [moduleId]: [template, ...(s.templates[moduleId] || [])] } }));
+    return template;
+  },
+
+  updateTemplate: async (id, updates) => {
+    const template = await customModulesAPI.updateTemplate(id, updates);
+    set(s => {
+      const newTemplates = { ...s.templates };
+      for (const modId of Object.keys(newTemplates)) {
+        newTemplates[modId] = newTemplates[modId].map(t => t.id === id ? { ...t, ...template } : t);
+      }
+      return { templates: newTemplates };
+    });
+  },
+
+  deleteTemplate: async (id, moduleId) => {
+    await customModulesAPI.deleteTemplate(id);
+    set(s => ({ templates: { ...s.templates, [moduleId]: (s.templates[moduleId] || []).filter(t => t.id !== id) } }));
+  },
+
+  getTemplate: async (id) => {
+    try {
+      return await customModulesAPI.getTemplate(id);
+    } catch {
+      return null;
+    }
+  },
+
+  records: {},
+  fetchRecords: async (moduleId) => {
+    const records = await customModulesAPI.listRecords(moduleId);
+    set(s => ({ records: { ...s.records, [moduleId]: records } }));
+  },
+
+  createRecord: async (moduleId, data) => {
+    const record = await customModulesAPI.createRecord(moduleId, data);
+    set(s => ({ records: { ...s.records, [moduleId]: [record, ...(s.records[moduleId] || [])] } }));
+    return record;
+  },
+
+  updateRecord: async (id, updates) => {
+    const record = await customModulesAPI.updateRecord(id, updates);
+    set(s => {
+      const newRecords = { ...s.records };
+      for (const modId of Object.keys(newRecords)) {
+        newRecords[modId] = newRecords[modId].map(r => r.id === id ? { ...r, ...record } : r);
+      }
+      return { records: newRecords };
+    });
+  },
+
+  deleteRecord: async (id, moduleId) => {
+    await customModulesAPI.deleteRecord(id);
+    set(s => ({ records: { ...s.records, [moduleId]: (s.records[moduleId] || []).filter(r => r.id !== id) } }));
+  },
+
+  profilePermissions: {},
+  fetchProfilePermissions: async (profileId) => {
+    const perms = await customModulesAPI.getProfileModulePermissions(profileId);
+    set(s => ({ profilePermissions: { ...s.profilePermissions, [profileId]: perms } }));
+  },
+
+  upsertProfilePermission: async (data) => {
+    const perm = await customModulesAPI.upsertProfileModulePermission(data);
+    set(s => {
+      const existing = s.profilePermissions[data.profileId] || [];
+      const idx = existing.findIndex(p => p.moduleId === data.moduleId);
+      const updated = idx >= 0 ? existing.map((p, i) => i === idx ? perm : p) : [...existing, perm];
+      return { profilePermissions: { ...s.profilePermissions, [data.profileId]: updated } };
+    });
+  },
+
+  accessRuleConfigs: {},
+  fetchAccessRuleConfigs: async (accessRuleId) => {
+    const configs = await customModulesAPI.getAccessRuleModuleConfigs(accessRuleId);
+    set(s => ({ accessRuleConfigs: { ...s.accessRuleConfigs, [accessRuleId]: configs } }));
+  },
+
+  upsertAccessRuleConfig: async (data) => {
+    const config = await customModulesAPI.upsertAccessRuleModuleConfig(data);
+    set(s => {
+      const existing = s.accessRuleConfigs[data.accessRuleId] || [];
+      const idx = existing.findIndex(c => c.moduleId === data.moduleId);
+      const updated = idx >= 0 ? existing.map((c, i) => i === idx ? config : c) : [...existing, config];
+      return { accessRuleConfigs: { ...s.accessRuleConfigs, [data.accessRuleId]: updated } };
+    });
+  },
+}));

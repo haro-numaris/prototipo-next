@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Switch, Select, Typography, Tag, Space, Popover, Divider, Tooltip
 } from 'antd';
@@ -13,6 +13,7 @@ import { ConfigSection, FormHelperText } from '../common/ConfigComponents';
 import { useAuth } from '../../lib/authContext';
 import { INITIAL_DATA } from '../../lib/mockData';
 import { useABTest } from '../../lib/abTestContext';
+import { useCustomModulesStore } from '../../lib/customModulesStore';
 
 const HIDDEN_MODULES_MARZO = ['logs', 'support'];
 
@@ -747,7 +748,31 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
   readOnly = false
 }) => {
   const { flow } = useABTest();
-  
+  const { modules: customModules, fetchModules } = useCustomModulesStore();
+
+  useEffect(() => {
+    fetchModules();
+  }, [fetchModules]);
+
+  const activeCustomModules = customModules.filter(m => m.active);
+
+  const customModulesSection: PermissionSection | null = activeCustomModules.length > 0 ? {
+    key: 'custom_modules',
+    title: 'Módulos personalizados',
+    subtitle: 'Permisos para módulos creados por tu organización',
+    modules: activeCustomModules.map(m => ({
+      key: `custom_${m.id}`,
+      label: m.pluralName,
+      actions: [
+        { label: 'Leer', value: 'read' },
+        { label: 'Crear', value: 'create' },
+        { label: 'Editar', value: 'update' },
+        { label: 'Eliminar', value: 'delete' },
+        { label: 'Gestionar plantillas', value: 'manage_templates' },
+      ],
+    })),
+  } : null;
+
   // Filter modules for marzo version (flow B)
   const filteredSections = PERMISSION_SECTIONS.map(section => ({
     ...section,
@@ -755,6 +780,10 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
       flow !== 'B' || !HIDDEN_MODULES_MARZO.includes(mod.key)
     )
   })).filter(section => section.modules.length > 0);
+
+  const allSections = customModulesSection 
+    ? [...filteredSections, customModulesSection] 
+    : filteredSections;
 
   const handlePermissionChange = (moduleKey: string, permission: ModulePermission) => {
     if (!onChange) return;
@@ -916,7 +945,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
   if (readOnly) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
-        {filteredSections.map(section => {
+        {allSections.map(section => {
           const enabledModules = getEnabledModulesForSection(section);
           if (enabledModules.length === 0) return null;
           
@@ -954,7 +983,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
-      {filteredSections.map((section, index) => (
+      {allSections.map((section, index) => (
         <div key={section.key} style={{ marginBottom: 0 }}>
           <div style={{ marginBottom: 16 }}>
             <Title level={5} style={{ margin: 0, marginBottom: 0 }}>{section.title}</Title>
@@ -1060,7 +1089,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
               );
             })}
           </div>
-          {index < PERMISSION_SECTIONS.length - 1 && <Divider style={{ margin: '32px 0' }} />}
+          {index < allSections.length - 1 && <Divider style={{ margin: '32px 0' }} />}
         </div>
       ))}
     </div>

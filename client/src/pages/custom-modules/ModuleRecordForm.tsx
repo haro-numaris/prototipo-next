@@ -1,0 +1,340 @@
+import React, { useState, useEffect } from 'react';
+import { Input, Select, DatePicker, Checkbox, InputNumber, Tag, message, Typography } from 'antd';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useCustomModulesStore, FieldDefinition, ModuleTemplateData } from '../../lib/customModulesStore';
+import { ModuleFormPage } from '../../components/common/ModuleComponents';
+import { ConfigCard, FormLabel } from '../../components/common/ConfigComponents';
+
+const { Text, Title } = Typography;
+const { TextArea } = Input;
+
+const ModuleRecordForm: React.FC = () => {
+  const navigate = useNavigate();
+  const { moduleId, recordId } = useParams<{ moduleId: string; recordId: string }>();
+  const isEdit = !!recordId && recordId !== 'nuevo';
+
+  const {
+    modules, fetchModules,
+    templates, fetchTemplates,
+    tags, fetchTags,
+    records, fetchRecords,
+    createRecord, updateRecord,
+  } = useCustomModulesStore();
+
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
+  const [values, setValues] = useState<Record<string, any>>({});
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [removedDefaultTags, setRemovedDefaultTags] = useState<string[]>([]);
+
+  const module = modules.find(m => m.id === moduleId);
+  const moduleTemplates = moduleId ? (templates[moduleId] || []) : [];
+  const moduleTags = moduleId ? (tags[moduleId] || []) : [];
+  const moduleRecords = moduleId ? (records[moduleId] || []) : [];
+  const activeTemplates = moduleTemplates.filter(t => t.isActive);
+  const selectedTemplate = moduleTemplates.find(t => t.id === selectedTemplateId);
+
+  useEffect(() => {
+    if (!modules.length) fetchModules();
+    if (moduleId) {
+      fetchTemplates(moduleId);
+      fetchTags(moduleId);
+      fetchRecords(moduleId);
+    }
+  }, [moduleId]);
+
+  useEffect(() => {
+    if (isEdit && moduleRecords.length > 0 && recordId) {
+      const existing = moduleRecords.find(r => r.id === recordId);
+      if (existing) {
+        setSelectedTemplateId(existing.templateId);
+        setValues(existing.values || {});
+        const tpl = moduleTemplates.find(t => t.id === existing.templateId);
+        const requiredTagIds = tpl?.requiredTags || [];
+        const defaultTagIds = tpl?.defaultTags || [];
+        const autoTags = [...requiredTagIds, ...defaultTagIds];
+        const additional = (existing.tags || []).filter(t => !autoTags.includes(t));
+        setSelectedTags(additional);
+      }
+    }
+  }, [isEdit, moduleRecords.length, moduleTemplates.length, recordId]);
+
+  const handleFieldChange = (fieldKey: string, value: any) => {
+    setValues(prev => ({ ...prev, [fieldKey]: value }));
+  };
+
+  const handleSave = async () => {
+    if (!selectedTemplateId) {
+      message.error('Debes seleccionar una plantilla');
+      return;
+    }
+
+    if (!selectedTemplate) return;
+
+    for (const field of selectedTemplate.fields) {
+      if (field.required && (values[field.key] === undefined || values[field.key] === '' || values[field.key] === null)) {
+        message.error(`El campo "${field.label}" es requerido`);
+        return;
+      }
+    }
+
+    const requiredTagIds = selectedTemplate.requiredTags || [];
+    const defaultTagIds = (selectedTemplate.defaultTags || []).filter(t => !removedDefaultTags.includes(t));
+    const allTags = [...new Set([...requiredTagIds, ...defaultTagIds, ...selectedTags])];
+
+    try {
+      if (isEdit && recordId) {
+        await updateRecord(recordId, { templateId: selectedTemplateId, values, tags: allTags });
+        message.success('Registro actualizado correctamente');
+      } else if (moduleId) {
+        await createRecord(moduleId, {
+          templateId: selectedTemplateId,
+          values,
+          tags: allTags,
+          createdBy: 'admin@sistema.com',
+        });
+        message.success('Registro creado correctamente');
+      }
+      navigate(`/modulos/${moduleId}/registros`);
+    } catch {
+      message.error('Error al guardar el registro');
+    }
+  };
+
+  const handleCancel = () => {
+    if (isEdit) {
+      navigate(`/modulos/${moduleId}/registros/${recordId}`);
+    } else {
+      navigate(`/modulos/${moduleId}/registros`);
+    }
+  };
+
+  const renderField = (field: FieldDefinition) => {
+    const value = values[field.key];
+
+    switch (field.type) {
+      case 'text':
+        return (
+          <Input
+            value={value || ''}
+            onChange={e => handleFieldChange(field.key, e.target.value)}
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+      case 'textarea':
+        return (
+          <TextArea
+            value={value || ''}
+            onChange={e => handleFieldChange(field.key, e.target.value)}
+            rows={3}
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+      case 'number':
+        return (
+          <InputNumber
+            value={value}
+            onChange={v => handleFieldChange(field.key, v)}
+            style={{ width: '100%' }}
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+      case 'date':
+        return (
+          <DatePicker
+            style={{ width: '100%' }}
+            onChange={(_, dateStr) => handleFieldChange(field.key, dateStr)}
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+      case 'datetime':
+        return (
+          <DatePicker
+            showTime
+            style={{ width: '100%' }}
+            onChange={(_, dateStr) => handleFieldChange(field.key, dateStr)}
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+      case 'checkbox':
+        return (
+          <Checkbox
+            checked={!!value}
+            onChange={e => handleFieldChange(field.key, e.target.checked)}
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+      case 'select':
+        return (
+          <Select
+            value={value || undefined}
+            onChange={v => handleFieldChange(field.key, v)}
+            style={{ width: '100%' }}
+            placeholder="Seleccionar..."
+            options={(field.options || []).map(opt => ({ label: opt, value: opt }))}
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+      case 'multiselect':
+        return (
+          <Select
+            mode="multiple"
+            value={value || []}
+            onChange={v => handleFieldChange(field.key, v)}
+            style={{ width: '100%' }}
+            placeholder="Seleccionar..."
+            options={(field.options || []).map(opt => ({ label: opt, value: opt }))}
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+      case 'url':
+        return (
+          <Input
+            addonBefore="https://"
+            value={value || ''}
+            onChange={e => handleFieldChange(field.key, e.target.value)}
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+      case 'email':
+        return (
+          <Input
+            type="email"
+            value={value || ''}
+            onChange={e => handleFieldChange(field.key, e.target.value)}
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+      case 'phone':
+        return (
+          <Input
+            value={value || ''}
+            onChange={e => handleFieldChange(field.key, e.target.value)}
+            placeholder="Teléfono"
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+      default:
+        return (
+          <Input
+            value={value || ''}
+            onChange={e => handleFieldChange(field.key, e.target.value)}
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+    }
+  };
+
+  const requiredTagIds = selectedTemplate?.requiredTags || [];
+  const defaultTagIds = selectedTemplate?.defaultTags || [];
+  const autoTagIds = [...requiredTagIds, ...defaultTagIds.filter(t => !removedDefaultTags.includes(t))];
+  const availableTags = moduleTags.filter(t => !autoTagIds.includes(t.id) && !selectedTags.includes(t.id) && t.isActive);
+
+  return (
+    <ModuleFormPage
+      title={isEdit ? 'Editar registro' : 'Nuevo registro'}
+      secondaryTitle={module ? <Text style={{ color: '#8c8c8c' }}>{module.singularName}</Text> : undefined}
+      onCancel={handleCancel}
+      onSave={handleSave}
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <ConfigCard>
+          <Title level={5} style={{ margin: '0 0 16px 0', fontWeight: 600 }}>Plantilla</Title>
+          <FormLabel label="Seleccionar plantilla" required />
+          <Select
+            value={selectedTemplateId || undefined}
+            onChange={v => {
+              setSelectedTemplateId(v);
+              setValues({});
+              setSelectedTags([]);
+              setRemovedDefaultTags([]);
+            }}
+            style={{ width: '100%', maxWidth: 400 }}
+            placeholder="Seleccionar plantilla..."
+            disabled={isEdit}
+            options={activeTemplates.map(t => ({ label: t.name, value: t.id }))}
+            data-testid="select-template"
+          />
+        </ConfigCard>
+
+        {selectedTemplate && selectedTemplate.fields.length > 0 && (
+          <ConfigCard>
+            <Title level={5} style={{ margin: '0 0 16px 0', fontWeight: 600 }}>Campos del formulario</Title>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+              {selectedTemplate.fields.map(field => (
+                <div key={field.id} style={{ gridColumn: field.type === 'textarea' ? '1 / -1' : undefined }}>
+                  <FormLabel label={field.label} required={field.required} />
+                  {renderField(field)}
+                </div>
+              ))}
+            </div>
+          </ConfigCard>
+        )}
+
+        {selectedTemplate && (
+          <ConfigCard>
+            <Title level={5} style={{ margin: '0 0 16px 0', fontWeight: 600 }}>Etiquetas</Title>
+
+            {requiredTagIds.length > 0 && (
+              <div style={{ marginBottom: 16 }}>
+                <Text style={{ display: 'block', marginBottom: 8, color: '#8c8c8c', fontSize: 13 }}>
+                  Etiquetas requeridas (no se pueden remover)
+                </Text>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {requiredTagIds.map(tagId => {
+                    const tagData = moduleTags.find(t => t.id === tagId);
+                    return tagData ? (
+                      <Tag key={tagId} color={tagData.color || '#1890ff'} style={{ borderRadius: 4 }}>
+                        {tagData.name}
+                      </Tag>
+                    ) : null;
+                  })}
+                </div>
+              </div>
+            )}
+
+            {defaultTagIds.length > 0 && (
+              <div style={{ marginBottom: 16 }}>
+                <Text style={{ display: 'block', marginBottom: 8, color: '#8c8c8c', fontSize: 13 }}>
+                  Etiquetas predeterminadas
+                </Text>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {defaultTagIds.filter(t => !removedDefaultTags.includes(t)).map(tagId => {
+                    const tagData = moduleTags.find(t => t.id === tagId);
+                    return tagData ? (
+                      <Tag
+                        key={tagId}
+                        color={tagData.color || '#1890ff'}
+                        closable
+                        onClose={() => setRemovedDefaultTags(prev => [...prev, tagId])}
+                        style={{ borderRadius: 4 }}
+                      >
+                        {tagData.name}
+                      </Tag>
+                    ) : null;
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div>
+              <Text style={{ display: 'block', marginBottom: 8, color: '#8c8c8c', fontSize: 13 }}>
+                Etiquetas adicionales
+              </Text>
+              <Select
+                mode="multiple"
+                value={selectedTags}
+                onChange={setSelectedTags}
+                style={{ width: '100%', maxWidth: 400 }}
+                placeholder="Seleccionar etiquetas adicionales..."
+                options={availableTags.map(t => ({ label: t.name, value: t.id }))}
+                data-testid="select-additional-tags"
+              />
+            </div>
+          </ConfigCard>
+        )}
+      </div>
+    </ModuleFormPage>
+  );
+};
+
+export default ModuleRecordForm;

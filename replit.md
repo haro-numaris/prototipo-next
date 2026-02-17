@@ -60,6 +60,17 @@ attached_assets/  # Design specifications and prompts
 - Access levels: None, Read-only, Read+Edit, Full Access, Custom
 - ReBAC with "Open by Default" - users see everything unless explicitly restricted
 
+### Custom Modules Feature (Feb 2026)
+- **Database Tables**: customModules, tagDefinitions, moduleTemplates, moduleRecords, profileModulePermissions, accessRuleModuleConfigs
+- **Storage**: Full CRUD in server/storage.ts for all 6 entities
+- **API**: REST routes in server/routes.ts under /api/custom-modules/*
+- **Frontend Store**: Zustand store in client/src/lib/customModulesStore.ts
+- **Settings Pages**: CustomModulesList, CustomModuleDetail, CustomModuleForm, CustomModuleTemplateEditor (under /usuarios/modulos-personalizados)
+- **Record Pages**: ModuleRecordsList, ModuleRecordForm, ModuleRecordDetail (under /modulos/:moduleId/registros)
+- **Integrations**: TopNavigation (dynamic menu items), ProfilePermissions (dynamic section), AccessControlForm + ScopeDetail (module selectors)
+- **Template System**: 11 field types (text, textarea, number, date, datetime, checkbox, select, multiselect, url, email, phone)
+- **Tag System**: Three-tier tags (required/default/additional) for record categorization
+
 ## External Dependencies
 
 ### Database

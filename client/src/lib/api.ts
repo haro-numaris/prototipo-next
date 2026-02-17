@@ -188,6 +188,79 @@ export const ticketsAPI = {
   },
 };
 
+// Custom Modules API
+export const customModulesAPI = {
+  async list() {
+    return fetchAPI('/custom-modules');
+  },
+  async get(id: string) {
+    return fetchAPI(`/custom-modules/${id}`);
+  },
+  async create(data: any) {
+    return fetchAPI('/custom-modules', { method: 'POST', body: JSON.stringify(data) });
+  },
+  async update(id: string, updates: any) {
+    return fetchAPI(`/custom-modules/${id}`, { method: 'PATCH', body: JSON.stringify(updates) });
+  },
+  async delete(id: string) {
+    return fetchAPI(`/custom-modules/${id}`, { method: 'DELETE' });
+  },
+  async listTags(moduleId: string) {
+    return fetchAPI(`/custom-modules/${moduleId}/tags`);
+  },
+  async createTag(moduleId: string, data: any) {
+    return fetchAPI(`/custom-modules/${moduleId}/tags`, { method: 'POST', body: JSON.stringify(data) });
+  },
+  async updateTag(id: string, updates: any) {
+    return fetchAPI(`/tags/${id}`, { method: 'PATCH', body: JSON.stringify(updates) });
+  },
+  async deleteTag(id: string) {
+    return fetchAPI(`/tags/${id}`, { method: 'DELETE' });
+  },
+  async listTemplates(moduleId: string) {
+    return fetchAPI(`/custom-modules/${moduleId}/templates`);
+  },
+  async getTemplate(id: string) {
+    return fetchAPI(`/templates/${id}`);
+  },
+  async createTemplate(moduleId: string, data: any) {
+    return fetchAPI(`/custom-modules/${moduleId}/templates`, { method: 'POST', body: JSON.stringify(data) });
+  },
+  async updateTemplate(id: string, updates: any) {
+    return fetchAPI(`/templates/${id}`, { method: 'PATCH', body: JSON.stringify(updates) });
+  },
+  async deleteTemplate(id: string) {
+    return fetchAPI(`/templates/${id}`, { method: 'DELETE' });
+  },
+  async listRecords(moduleId: string) {
+    return fetchAPI(`/custom-modules/${moduleId}/records`);
+  },
+  async getRecord(id: string) {
+    return fetchAPI(`/records/${id}`);
+  },
+  async createRecord(moduleId: string, data: any) {
+    return fetchAPI(`/custom-modules/${moduleId}/records`, { method: 'POST', body: JSON.stringify(data) });
+  },
+  async updateRecord(id: string, updates: any) {
+    return fetchAPI(`/records/${id}`, { method: 'PATCH', body: JSON.stringify(updates) });
+  },
+  async deleteRecord(id: string) {
+    return fetchAPI(`/records/${id}`, { method: 'DELETE' });
+  },
+  async getProfileModulePermissions(profileId: string) {
+    return fetchAPI(`/profile-module-permissions/${profileId}`);
+  },
+  async upsertProfileModulePermission(data: any) {
+    return fetchAPI('/profile-module-permissions', { method: 'PUT', body: JSON.stringify(data) });
+  },
+  async getAccessRuleModuleConfigs(accessRuleId: string) {
+    return fetchAPI(`/access-rule-module-configs/${accessRuleId}`);
+  },
+  async upsertAccessRuleModuleConfig(data: any) {
+    return fetchAPI('/access-rule-module-configs', { method: 'PUT', body: JSON.stringify(data) });
+  },
+};
+
 // Activity Log API
 export const activityLogAPI = {
   async list(filters?: { userId?: string; entity?: string; entityId?: string }) {
