@@ -110,7 +110,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
     navigate(targetRoute);
   }, [notifUserId, markRead, fetchUnreadCount, navigate]);
 
-  const activeModules = modules.filter(m => m.active);
+  const activeModules = modules.filter(m => m.status === 'ACTIVE');
   const customModuleMenuItems = activeModules.map(m => ({
     key: `custom-module-${m.id}`,
     label: m.moduleName,

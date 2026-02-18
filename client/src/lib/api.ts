@@ -205,11 +205,11 @@ export const customModulesAPI = {
   async delete(id: string) {
     return fetchAPI(`/custom-modules/${id}`, { method: 'DELETE' });
   },
-  async archive(id: string) {
-    return fetchAPI(`/custom-modules/${id}/archive`, { method: 'POST' });
+  async deactivate(id: string) {
+    return fetchAPI(`/custom-modules/${id}/deactivate`, { method: 'POST' });
   },
-  async restore(id: string) {
-    return fetchAPI(`/custom-modules/${id}/restore`, { method: 'POST' });
+  async activate(id: string) {
+    return fetchAPI(`/custom-modules/${id}/activate`, { method: 'POST' });
   },
   async permanentDelete(id: string) {
     return fetchAPI(`/custom-modules/${id}/permanent`, { method: 'DELETE' });

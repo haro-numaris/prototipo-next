@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { 
   Table, Input, Dropdown, message, Modal, Badge, Empty, Tabs, Checkbox
 } from 'antd';
-import { SearchOutlined, PlusOutlined, MoreOutlined, EditOutlined, DeleteOutlined, ExclamationCircleOutlined, InboxOutlined, UndoOutlined } from '@ant-design/icons';
+import { SearchOutlined, PlusOutlined, MoreOutlined, EditOutlined, DeleteOutlined, ExclamationCircleOutlined, StopOutlined, CheckCircleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useCustomModulesStore, CustomModuleData } from '../../lib/customModulesStore';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
@@ -14,7 +14,7 @@ interface ModuleRow {
   recordName: string | null;
   type: 'sistema' | 'personalizado';
   active: boolean;
-  status: 'ACTIVE' | 'ARCHIVED';
+  status: 'ACTIVE' | 'INACTIVE';
   createdBy: string;
   createdAt: string;
   isSystem: boolean;
@@ -26,11 +26,11 @@ const SYSTEM_MODULES: ModuleRow[] = [
   { id: 'sys_zones', moduleName: 'Zonas', recordName: 'Zona', type: 'sistema', active: true, status: 'ACTIVE', createdBy: 'Sistema', createdAt: '', isSystem: true },
 ];
 
-type FilterTab = 'active' | 'archived';
+type FilterTab = 'active' | 'inactive';
 
 const CustomModulesList: React.FC = () => {
   const navigate = useNavigate();
-  const { modules, isLoading, fetchModules, archiveModule, restoreModule, permanentDeleteModule } = useCustomModulesStore();
+  const { modules, isLoading, fetchModules, deactivateModule, activateModule, permanentDeleteModule } = useCustomModulesStore();
 
   const [searchText, setSearchText] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -38,8 +38,8 @@ const CustomModulesList: React.FC = () => {
   const [filterTab, setFilterTab] = useState<FilterTab>('active');
   const [stats, setStats] = useState<Record<string, { templates: number; records: number }>>({});
 
-  const [archiveModal, setArchiveModal] = useState<{ open: boolean; module: ModuleRow | null }>({ open: false, module: null });
-  const [restoreModal, setRestoreModal] = useState<{ open: boolean; module: ModuleRow | null }>({ open: false, module: null });
+  const [deactivateModal, setDeactivateModal] = useState<{ open: boolean; module: ModuleRow | null }>({ open: false, module: null });
+  const [activateModal, setActivateModal] = useState<{ open: boolean; module: ModuleRow | null }>({ open: false, module: null });
   const [deleteModal, setDeleteModal] = useState<{ open: boolean; module: ModuleRow | null }>({ open: false, module: null });
   const [deleteConfirmName, setDeleteConfirmName] = useState('');
   const [deleteConfirmCheck, setDeleteConfirmCheck] = useState(false);
@@ -53,30 +53,30 @@ const CustomModulesList: React.FC = () => {
       .catch(() => {});
   }, [fetchModules]);
 
-  const handleArchive = async () => {
-    if (!archiveModal.module) return;
+  const handleDeactivate = async () => {
+    if (!deactivateModal.module) return;
     setActionLoading(true);
     try {
-      await archiveModule(archiveModal.module.id);
-      message.success('Módulo archivado correctamente');
+      await deactivateModule(deactivateModal.module.id);
+      message.success('Módulo desactivado correctamente');
     } catch {
-      message.error('Error al archivar el módulo');
+      message.error('Error al desactivar el módulo');
     }
     setActionLoading(false);
-    setArchiveModal({ open: false, module: null });
+    setDeactivateModal({ open: false, module: null });
   };
 
-  const handleRestore = async () => {
-    if (!restoreModal.module) return;
+  const handleActivate = async () => {
+    if (!activateModal.module) return;
     setActionLoading(true);
     try {
-      await restoreModule(restoreModal.module.id);
-      message.success('Módulo restaurado correctamente');
+      await activateModule(activateModal.module.id);
+      message.success('Módulo activado correctamente');
     } catch {
-      message.error('Error al restaurar el módulo');
+      message.error('Error al activar el módulo');
     }
     setActionLoading(false);
-    setRestoreModal({ open: false, module: null });
+    setActivateModal({ open: false, module: null });
   };
 
   const handlePermanentDelete = async () => {
@@ -100,18 +100,18 @@ const CustomModulesList: React.FC = () => {
     recordName: m.recordName ?? null,
     type: 'personalizado' as const,
     active: m.active,
-    status: (m.status || 'ACTIVE') as 'ACTIVE' | 'ARCHIVED',
+    status: (m.status || 'ACTIVE') as 'ACTIVE' | 'INACTIVE',
     createdBy: m.createdBy || '',
     createdAt: m.createdAt,
     isSystem: false,
   }));
 
   const activeCustom = customRows.filter(m => m.status === 'ACTIVE');
-  const archivedCustom = customRows.filter(m => m.status === 'ARCHIVED');
+  const inactiveCustom = customRows.filter(m => m.status === 'INACTIVE');
 
   const allRows: ModuleRow[] = filterTab === 'active'
     ? [...SYSTEM_MODULES, ...activeCustom]
-    : archivedCustom;
+    : inactiveCustom;
 
   const filteredModules = allRows.filter(m =>
     m.moduleName.toLowerCase().includes(searchText.toLowerCase()) ||
@@ -124,14 +124,14 @@ const CustomModulesList: React.FC = () => {
   const getRowActions = (record: ModuleRow) => {
     if (record.isSystem) return { items: [] };
 
-    if (record.status === 'ARCHIVED') {
+    if (record.status === 'INACTIVE') {
       return {
         items: [
           {
-            key: 'restore',
-            label: 'Restaurar',
-            icon: <UndoOutlined />,
-            onClick: () => setRestoreModal({ open: true, module: record })
+            key: 'activate',
+            label: 'Activar',
+            icon: <CheckCircleOutlined />,
+            onClick: () => setActivateModal({ open: true, module: record })
           },
           { type: 'divider' as const },
           {
@@ -159,10 +159,10 @@ const CustomModulesList: React.FC = () => {
         },
         { type: 'divider' as const },
         {
-          key: 'archive',
-          label: 'Archivar',
-          icon: <InboxOutlined />,
-          onClick: () => setArchiveModal({ open: true, module: record })
+          key: 'deactivate',
+          label: 'Desactivar',
+          icon: <StopOutlined />,
+          onClick: () => setDeactivateModal({ open: true, module: record })
         },
       ]
     };
@@ -180,14 +180,14 @@ const CustomModulesList: React.FC = () => {
           data-testid={`link-module-${record.id}`}
           onClick={(e) => {
             e.stopPropagation();
-            if (!record.isSystem && record.status !== 'ARCHIVED') {
+            if (!record.isSystem && record.status !== 'INACTIVE') {
               navigate(`/usuarios/modulos-personalizados/${record.id}`);
             }
           }}
           style={{
-            color: record.isSystem ? '#344054' : record.status === 'ARCHIVED' ? '#8c8c8c' : '#1867FF',
+            color: record.isSystem ? '#344054' : record.status === 'INACTIVE' ? '#8c8c8c' : '#1867FF',
             fontWeight: 500,
-            cursor: record.isSystem || record.status === 'ARCHIVED' ? 'default' : 'pointer'
+            cursor: record.isSystem || record.status === 'INACTIVE' ? 'default' : 'pointer'
           }}
         >
           {text}
@@ -233,9 +233,9 @@ const CustomModulesList: React.FC = () => {
       render: (_: any, record: ModuleRow) => (
         <Badge
           data-testid="badge-status"
-          status={record.status === 'ARCHIVED' ? 'warning' : 'success'}
-          text={record.status === 'ARCHIVED' ? 'Archivado' : 'Activo'}
-          style={{ color: record.status === 'ARCHIVED' ? '#d48806' : '#3F3F3F' }}
+          status={record.status === 'INACTIVE' ? 'default' : 'success'}
+          text={record.status === 'INACTIVE' ? 'Inactivo' : 'Activo'}
+          style={{ color: record.status === 'INACTIVE' ? '#8c8c8c' : '#3F3F3F' }}
         />
       ),
     },
@@ -300,7 +300,7 @@ const CustomModulesList: React.FC = () => {
           data-testid="filter-module-status"
           items={[
             { key: 'active', label: `Activos (${SYSTEM_MODULES.length + activeCustom.length})` },
-            { key: 'archived', label: `Archivados (${archivedCustom.length})` },
+            { key: 'inactive', label: `Inactivos (${inactiveCustom.length})` },
           ]}
           style={{ marginTop: 8 }}
         />
@@ -318,18 +318,18 @@ const CustomModulesList: React.FC = () => {
             locale={{
               emptyText: (
                 <Empty
-                  description={filterTab === 'archived' ? 'No hay módulos archivados' : 'Aún no hay módulos'}
+                  description={filterTab === 'inactive' ? 'No hay módulos inactivos' : 'Aún no hay módulos'}
                   data-testid="text-empty-modules"
                 />
               )
             }}
             onRow={(record) => ({
               onClick: () => {
-                if (!record.isSystem && record.status !== 'ARCHIVED') {
+                if (!record.isSystem && record.status !== 'INACTIVE') {
                   navigate(`/usuarios/modulos-personalizados/${record.id}`);
                 }
               },
-              style: { cursor: record.isSystem || record.status === 'ARCHIVED' ? 'default' : 'pointer' }
+              style: { cursor: record.isSystem || record.status === 'INACTIVE' ? 'default' : 'pointer' }
             })}
           />
         </ModulePanel>
@@ -347,28 +347,28 @@ const CustomModulesList: React.FC = () => {
       <Modal
         title={
           <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <InboxOutlined style={{ color: '#faad14' }} />
-            Archivar módulo
+            <StopOutlined style={{ color: '#faad14' }} />
+            Desactivar módulo
           </span>
         }
-        open={archiveModal.open}
-        onOk={handleArchive}
-        onCancel={() => setArchiveModal({ open: false, module: null })}
-        okText="Archivar"
+        open={deactivateModal.open}
+        onOk={handleDeactivate}
+        onCancel={() => setDeactivateModal({ open: false, module: null })}
+        okText="Desactivar"
         okButtonProps={{ loading: actionLoading }}
         cancelText="Cancelar"
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <p style={{ margin: 0 }}>
-            El módulo <strong>{archiveModal.module?.moduleName}</strong> dejará de estar disponible en la plataforma.
+            El módulo <strong>{deactivateModal.module?.moduleName}</strong> dejará de estar disponible en la plataforma.
           </p>
           <ul style={{ margin: 0, paddingLeft: 20, color: '#667085' }}>
             <li>Los registros y plantillas se conservarán.</li>
             <li>El módulo no aparecerá en la navegación.</li>
-            <li>Las listas relacionadas dejarán de mostrar registros mientras esté archivado.</li>
+            <li>Las listas relacionadas dejarán de mostrar registros mientras esté inactivo.</li>
           </ul>
           <p style={{ margin: 0, color: '#667085', fontSize: 13 }}>
-            Podrás restaurar el módulo en cualquier momento desde la pestaña "Archivados".
+            Podrás reactivar el módulo en cualquier momento desde la pestaña "Inactivos".
           </p>
         </div>
       </Modal>
@@ -376,20 +376,20 @@ const CustomModulesList: React.FC = () => {
       <Modal
         title={
           <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <UndoOutlined style={{ color: '#1867FF' }} />
-            Restaurar módulo
+            <CheckCircleOutlined style={{ color: '#52c41a' }} />
+            Activar módulo
           </span>
         }
-        open={restoreModal.open}
-        onOk={handleRestore}
-        onCancel={() => setRestoreModal({ open: false, module: null })}
-        okText="Restaurar"
+        open={activateModal.open}
+        onOk={handleActivate}
+        onCancel={() => setActivateModal({ open: false, module: null })}
+        okText="Activar"
         okButtonProps={{ loading: actionLoading }}
         cancelText="Cancelar"
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <p style={{ margin: 0 }}>
-            El módulo <strong>{restoreModal.module?.moduleName}</strong> volverá a estar disponible en la plataforma.
+            El módulo <strong>{activateModal.module?.moduleName}</strong> volverá a estar disponible en la plataforma.
           </p>
           <ul style={{ margin: 0, paddingLeft: 20, color: '#667085' }}>
             <li>Los registros y plantillas serán accesibles nuevamente.</li>

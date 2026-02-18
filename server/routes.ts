@@ -1395,25 +1395,25 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/custom-modules/:id/archive", requireAuth, async (req, res) => {
+  app.post("/api/custom-modules/:id/deactivate", requireAuth, async (req, res) => {
     try {
       const module = await storage.getCustomModule(req.params.id);
       if (!module) return res.status(404).json({ message: "Module not found" });
-      if (module.status === 'ARCHIVED') return res.status(400).json({ message: "Module is already archived" });
-      const archivedBy = (req as any).user?.name || 'Sistema';
-      const updated = await storage.archiveCustomModule(req.params.id, archivedBy);
+      if (module.status === 'INACTIVE') return res.status(400).json({ message: "Module is already inactive" });
+      const inactivatedBy = (req as any).user?.name || 'Sistema';
+      const updated = await storage.deactivateCustomModule(req.params.id, inactivatedBy);
       res.json(updated);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }
   });
 
-  app.post("/api/custom-modules/:id/restore", requireAuth, async (req, res) => {
+  app.post("/api/custom-modules/:id/activate", requireAuth, async (req, res) => {
     try {
       const module = await storage.getCustomModule(req.params.id);
       if (!module) return res.status(404).json({ message: "Module not found" });
-      if (module.status !== 'ARCHIVED') return res.status(400).json({ message: "Module is not archived" });
-      const updated = await storage.restoreCustomModule(req.params.id);
+      if (module.status !== 'INACTIVE') return res.status(400).json({ message: "Module is not inactive" });
+      const updated = await storage.activateCustomModule(req.params.id);
       res.json(updated);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
@@ -1424,6 +1424,7 @@ export async function registerRoutes(
     try {
       const module = await storage.getCustomModule(req.params.id);
       if (!module) return res.status(404).json({ message: "Module not found" });
+      if (module.status !== 'INACTIVE') return res.status(400).json({ message: "Module must be inactive before it can be deleted" });
       const result = await storage.permanentDeleteCustomModule(req.params.id);
       if (!result.deleted) return res.status(404).json({ message: "Module not found" });
       res.json({ message: "Module permanently deleted", counts: result.counts });

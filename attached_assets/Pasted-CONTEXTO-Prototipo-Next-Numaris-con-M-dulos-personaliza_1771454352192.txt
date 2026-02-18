@@ -1,0 +1,119 @@
+CONTEXTO
+Prototipo Next/Numaris con Módulos personalizados (módulo + plantillas + etiquetas + registros) y relaciones (listas relacionadas / lookups).
+Seguridad: Acceso efectivo = Perfil ∩ Regla de acceso. Reglas de acceso solo filtran visibilidad de REGISTROS por módulo (etiquetas/IDs), no acciones.
+
+CAMBIO DE ESTRATEGIA
+- Los módulos solo pueden estar: ACTIVO o INACTIVO.
+- INACTIVO = “desactivado/archivado” (misma semántica: no operable, no disponible).
+- Sí existe opción de ELIMINAR (irreversible).
+
+OBJETIVO
+1) Agregar estado Activo/Inactivo a módulos personalizados.
+2) Implementar Desactivar/Activar módulo.
+3) Implementar Eliminar módulo (hard delete con cascada).
+4) Definir comportamiento en:
+   - Navegación
+   - CRUD del módulo y sus registros
+   - Lookups (campos relación)
+   - Listas relacionadas (related lists)
+
+MODELO DE DATOS (AGREGAR/ACTUALIZAR)
+1) CustomModule
+  - status: ACTIVE | INACTIVE
+  - inactivatedAt, inactivatedBy (opcional)
+
+2) Referencias (lookups) entre módulos
+  - En cualquier campo lookup, guardar snapshot informativo para cuando el destino no esté disponible:
+    lookup = { id, moduleId, displayLabelSnapshot, moduleNameSnapshot }
+  - displayLabelSnapshot: texto del registro destino al momento de guardar (ej. “Multa #123”)
+  - moduleNameSnapshot: nombre del módulo destino al momento de guardar (ej. “Multas de tránsito”)
+
+3) RelatedListDefinition
+  - sourceModuleId, targetModuleId, title, sourceFieldKey, columns, isActive, etc.
+
+PERMISOS (UI/SEGURIDAD)
+- Agregar o reutilizar un permiso administrativo:
+  - “Administrar módulos personalizados”
+  - (o si ya existe uno similar, úsalo)
+- Solo usuarios con ese permiso pueden:
+  - Activar/Desactivar módulos
+  - Eliminar módulos
+
+COMPORTAMIENTO: MÓDULO INACTIVO
+A) Navegación / visibilidad de módulo
+- Si module.status == INACTIVE:
+  - El módulo NO aparece en navegación para nadie (aunque el perfil lo tenga habilitado).
+  - En Configuración sí aparece en pestaña/segmento “Inactivos”.
+
+B) Operación (CRUD)
+- Cualquier pantalla/endpoint de listar/crear/editar/eliminar registros del módulo INACTIVO:
+  - debe responder “no disponible” (403/404/410 según convención del prototipo).
+- No se permiten nuevas capturas ni ediciones.
+
+C) Lookups hacia registros de un módulo INACTIVO
+- Mantener la referencia guardada (id), pero NO permitir navegar al detalle.
+- UI:
+  - Mostrar displayLabelSnapshot (y moduleNameSnapshot opcional)
+  - Texto/estado: “No disponible (módulo inactivo)”
+  - Link deshabilitado
+
+D) Listas relacionadas cuando el módulo ORIGEN está INACTIVO
+Ej: En detalle de un registro de “Vehículos” se ve lista relacionada “Cargas de combustible”, pero ese módulo está INACTIVO:
+- Mostrar la sección para no romper el layout:
+  - Título + badge “Inactivo”
+  - Mensaje: “Este módulo está inactivo. Los registros relacionados no están disponibles.”
+- NO renderizar filas, NO mostrar conteos (o mostrar “—”)
+- (Opcional) CTA “Ir a configuración” si el usuario tiene permiso admin.
+
+COMPORTAMIENTO: REACTIVAR MÓDULO
+- module.status = ACTIVE
+- Vuelve a mostrarse en navegación SOLO si:
+  - Perfil del usuario tiene enabled && read para ese módulo
+- CRUD vuelve a operar normalmente y related lists vuelven a listar (filtradas por Perfil ∩ Regla ∩ Relación)
+
+COMPORTAMIENTO: ELIMINAR MÓDULO (HARD DELETE, IRREVERSIBLE)
+RECOMENDACIÓN DE SEGURIDAD:
+- Requerir que el módulo esté INACTIVO para poder eliminar (reduce borrados accidentales).
+
+A) Borrado en cascada (obligatorio)
+Al eliminar un módulo:
+- borrar CustomModule
+- borrar Templates/Plantillas
+- borrar TagDefinitions del módulo
+- borrar Records del módulo
+- borrar RelatedListDefinition donde sourceModuleId == deleted OR targetModuleId == deleted
+- borrar configs de permisos por perfil para ese módulo
+- borrar configs de reglas de acceso para ese módulo
+
+B) Lookups que apuntaban a registros eliminados
+- Quedan referencias rotas en otros registros (si guardan solo ID).
+- UI robusta:
+  - Si lookup no resuelve:
+    - Mostrar displayLabelSnapshot (si existe)
+    - Estado: “Registro eliminado”
+    - Link deshabilitado
+
+C) Related lists hacia módulo ELIMINADO
+- Como se elimina RelatedListDefinition, la sección ya no se renderiza.
+- Si por alguna razón un bloque de UI quedó “huérfano”, renderizar fallback seguro:
+  - “Lista relacionada no disponible (módulo eliminado)”
+
+UI: CONFIGURACIÓN → MÓDULOS PERSONALIZADOS
+1) Listado con filtros/segmentos:
+  - “Activos” / “Inactivos”
+2) Acciones por módulo:
+  - Si ACTIVE: “Desactivar”
+  - Si INACTIVE: “Activar”, “Eliminar”
+3) Modales:
+  - Desactivar: confirmación simple (reversible)
+  - Eliminar: confirmación fuerte
+    - Mostrar conteos (#registros, #plantillas, #listas relacionadas)
+    - Checkbox irreversible
+    - Input: escribir el nombre del módulo para habilitar “Eliminar”
+
+CHECK DE SEGURIDAD EN TODAS LAS QUERIES DE RELATED LISTS
+Cuando se calcule una related list:
+- Validar sourceModule.status == ACTIVE
+- Validar Perfil: enabled && read del sourceModule
+- Aplicar Regla de acceso del usuario del sourceModule
+- Aplicar filtro relacional (l

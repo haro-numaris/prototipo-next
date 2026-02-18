@@ -177,8 +177,8 @@ export interface IStorage {
   createCustomModule(module: InsertCustomModule): Promise<CustomModule>;
   updateCustomModule(id: string, updates: Partial<InsertCustomModule>): Promise<CustomModule | undefined>;
   deleteCustomModule(id: string): Promise<boolean>;
-  archiveCustomModule(id: string, archivedBy: string): Promise<CustomModule | undefined>;
-  restoreCustomModule(id: string): Promise<CustomModule | undefined>;
+  deactivateCustomModule(id: string, inactivatedBy: string): Promise<CustomModule | undefined>;
+  activateCustomModule(id: string): Promise<CustomModule | undefined>;
   permanentDeleteCustomModule(id: string): Promise<{ deleted: boolean; counts: { templates: number; records: number; tags: number; permissions: number; accessRules: number } }>;
 
   // Tag Definitions
@@ -781,17 +781,17 @@ export class DBStorage implements IStorage {
     return result.length > 0;
   }
 
-  async archiveCustomModule(id: string, archivedBy: string): Promise<CustomModule | undefined> {
+  async deactivateCustomModule(id: string, inactivatedBy: string): Promise<CustomModule | undefined> {
     const result = await db.update(schema.customModules)
-      .set({ status: 'ARCHIVED', archivedAt: new Date(), archivedBy, updatedAt: new Date() })
+      .set({ status: 'INACTIVE', active: false, inactivatedAt: new Date(), inactivatedBy, updatedAt: new Date() })
       .where(eq(schema.customModules.id, id))
       .returning();
     return result[0];
   }
 
-  async restoreCustomModule(id: string): Promise<CustomModule | undefined> {
+  async activateCustomModule(id: string): Promise<CustomModule | undefined> {
     const result = await db.update(schema.customModules)
-      .set({ status: 'ACTIVE', archivedAt: null, archivedBy: null, updatedAt: new Date() })
+      .set({ status: 'ACTIVE', active: true, inactivatedAt: null, inactivatedBy: null, updatedAt: new Date() })
       .where(eq(schema.customModules.id, id))
       .returning();
     return result[0];

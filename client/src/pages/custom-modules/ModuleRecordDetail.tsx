@@ -71,15 +71,21 @@ function RelatedListSection({ rl, currentRecordId }: { rl: RelatedListDefinition
     };
   });
 
+  const isSourceInactive = srcModule?.status === 'INACTIVE';
+
   return (
     <ConfigCard>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontSize: 16 }}>🔗</span>
           <Title level={5} style={{ margin: 0, fontWeight: 600 }}>{rl.title}</Title>
-          <Tag style={{ borderRadius: 4 }}>{filteredRecords.length}</Tag>
+          {isSourceInactive ? (
+            <Tag color="default" style={{ borderRadius: 4 }}>Inactivo</Tag>
+          ) : (
+            <Tag style={{ borderRadius: 4 }}>{filteredRecords.length}</Tag>
+          )}
         </div>
-        {srcModule && (
+        {srcModule && !isSourceInactive && (
           <Button
             size="small"
             type="link"
@@ -90,7 +96,16 @@ function RelatedListSection({ rl, currentRecordId }: { rl: RelatedListDefinition
           </Button>
         )}
       </div>
-      {filteredRecords.length === 0 ? (
+      {isSourceInactive ? (
+        <Empty
+          image={Empty.PRESENTED_IMAGE_SIMPLE}
+          description={
+            <Text style={{ color: '#98A2B3' }}>
+              El módulo origen está inactivo. Actívalo para ver los registros relacionados.
+            </Text>
+          }
+        />
+      ) : filteredRecords.length === 0 ? (
         <Empty
           image={Empty.PRESENTED_IMAGE_SIMPLE}
           description={<Text style={{ color: '#98A2B3' }}>Sin registros relacionados</Text>}
