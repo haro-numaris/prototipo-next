@@ -358,24 +358,26 @@ const ModuleRecordForm: React.FC = () => {
       onSave={handleSave}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        <ConfigCard>
-          <Title level={5} style={{ margin: '0 0 16px 0', fontWeight: 600 }}>Plantilla</Title>
-          <FormLabel label="Seleccionar plantilla" required />
-          <Select
-            value={selectedTemplateId || undefined}
-            onChange={v => {
-              setSelectedTemplateId(v);
-              setValues({});
-              setSelectedTags([]);
-              setRemovedDefaultTags([]);
-            }}
-            style={{ width: '100%', maxWidth: 400 }}
-            placeholder="Seleccionar plantilla..."
-            disabled={isEdit}
-            options={activeTemplates.map(t => ({ label: t.name, value: t.id }))}
-            data-testid="select-template"
-          />
-        </ConfigCard>
+        {activeTemplates.length > 1 && (
+          <ConfigCard>
+            <Title level={5} style={{ margin: '0 0 16px 0', fontWeight: 600 }}>Plantilla</Title>
+            <FormLabel label="Seleccionar plantilla" required />
+            <Select
+              value={selectedTemplateId || undefined}
+              onChange={v => {
+                setSelectedTemplateId(v);
+                setValues({});
+                setSelectedTags([]);
+                setRemovedDefaultTags([]);
+              }}
+              style={{ width: '100%', maxWidth: 400 }}
+              placeholder="Seleccionar plantilla..."
+              disabled={isEdit}
+              options={activeTemplates.map(t => ({ label: t.name, value: t.id }))}
+              data-testid="select-template"
+            />
+          </ConfigCard>
+        )}
 
         {selectedTemplate && renderSections(selectedTemplate)}
 
