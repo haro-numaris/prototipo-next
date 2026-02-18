@@ -32,6 +32,9 @@ const CustomModuleForm: React.FC = () => {
     if (!modules.length) fetchModules();
   }, [modules.length, fetchModules]);
 
+  const moduleName = Form.useWatch('moduleName', form) || '';
+  const recordName = Form.useWatch('recordName', form) || '';
+
   useEffect(() => {
     if (existingModule) {
       form.setFieldsValue({
@@ -109,9 +112,6 @@ const CustomModuleForm: React.FC = () => {
       />
     );
   }
-
-  const moduleName = Form.useWatch('moduleName', form) || '';
-  const recordName = Form.useWatch('recordName', form) || '';
 
   const previewModuleName = moduleName || 'Mi módulo';
   const previewRecordName = recordName || 'registro';
