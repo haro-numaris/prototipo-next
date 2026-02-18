@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Layout } from 'antd';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import TopNavigation from './TopNavigation';
 import { ModuleSidebar, SidebarEntry, SidebarGroup, SidebarItem } from '../common/ModuleComponents';
+import { useCustomModulesStore } from '../../lib/customModulesStore';
 
 const { Content } = Layout;
 
@@ -76,14 +77,29 @@ const ContentModuleLayout: React.FC = () => {
 
   const isNotificationsSection = location.pathname.startsWith('/notificaciones');
 
-  const isCustomModuleRecords = /^\/modulos\/[^/]+\/registros/.test(location.pathname);
+  const customModuleMatch = location.pathname.match(/^\/modulos\/([^/]+)\/registros/);
+  const customModuleId = customModuleMatch ? customModuleMatch[1] : null;
+  const isCustomModuleRecordsList = customModuleId && /^\/modulos\/[^/]+\/registros\/?$/.test(location.pathname);
+  const isCustomModuleRecordDetail = customModuleId && /^\/modulos\/[^/]+\/registros\/[^/]+$/.test(location.pathname) && !location.pathname.endsWith('/editar') && !location.pathname.endsWith('/nuevo');
+
+  const { modules, fetchModules, tags: moduleTags, fetchTags } = useCustomModulesStore();
+  const customModule = customModuleId ? modules.find(m => m.id === customModuleId) : null;
+
+  useEffect(() => {
+    if (customModuleId && !modules.length) fetchModules();
+    if (customModuleId) fetchTags(customModuleId);
+  }, [customModuleId]);
+
+  const customModuleSidebarItems: SidebarEntry[] = customModuleId ? [
+    { key: `/modulos/${customModuleId}/registros`, label: customModule?.moduleName || 'Registros', onClick: () => navigate(`/modulos/${customModuleId}/registros`) },
+  ] : [];
+
   const isFullWidthPage = location.pathname.includes('/new') || 
                           location.pathname.includes('/nueva') ||
                           location.pathname.includes('/nuevo') ||
                           location.pathname.endsWith('/edit') ||
                           location.pathname.endsWith('/editar') ||
-                          isNotificationsSection ||
-                          isCustomModuleRecords;
+                          isNotificationsSection;
 
   const deviceDetailSidebarItems: SidebarEntry[] = [
     { key: 'info', label: 'Información general', onClick: () => scrollToSection('section-info') },
@@ -96,14 +112,20 @@ const ContentModuleLayout: React.FC = () => {
     { key: 'info', label: 'Información general', onClick: () => scrollToSection('section-info') },
   ];
 
-  const currentSidebarItems = isZoneDetail
-    ? zoneDetailSidebarItems
-    : isDeviceDetail 
-      ? deviceDetailSidebarItems 
-      : isUnitDetail 
-        ? detailSidebarItems 
-        : listSidebarItems;
-  const sidebarTitle = 'Contenido';
+  const customModuleDetailSidebarItems: SidebarEntry[] = [
+    { key: 'info', label: 'Información general', onClick: () => scrollToSection('section-info') },
+  ];
+
+  const currentSidebarItems = customModuleId
+    ? (isCustomModuleRecordDetail ? customModuleDetailSidebarItems : customModuleSidebarItems)
+    : isZoneDetail
+      ? zoneDetailSidebarItems
+      : isDeviceDetail 
+        ? deviceDetailSidebarItems 
+        : isUnitDetail 
+          ? detailSidebarItems 
+          : listSidebarItems;
+  const sidebarTitle = customModuleId ? 'Contenido' : 'Contenido';
 
   const getAllItems = (entries: SidebarEntry[]): SidebarItem[] => {
     return entries.reduce((acc: SidebarItem[], entry) => {
@@ -114,19 +136,23 @@ const ContentModuleLayout: React.FC = () => {
     }, []);
   };
 
-  const allItems = getAllItems(listSidebarItems);
+  const allItems = getAllItems(customModuleId ? customModuleSidebarItems : listSidebarItems);
 
-  const defaultKey = isZonesSection 
-    ? '/contenido/zonas' 
-    : isDevicesSection 
-      ? '/contenido/dispositivos' 
-      : '/contenido/unidades';
+  const defaultKey = customModuleId
+    ? `/modulos/${customModuleId}/registros`
+    : isZonesSection 
+      ? '/contenido/zonas' 
+      : isDevicesSection 
+        ? '/contenido/dispositivos' 
+        : '/contenido/unidades';
   const activeKey = (isDeviceDetail || isUnitDetail || isZoneDetail)
     ? 'info' 
-    : (allItems.find(item => 
-        location.pathname === item.key || 
-        location.pathname.startsWith(item.key + '/')
-      )?.key || defaultKey);
+    : isCustomModuleRecordDetail
+      ? 'info'
+      : (allItems.find(item => 
+          location.pathname === item.key || 
+          location.pathname.startsWith(item.key + '/')
+        )?.key || defaultKey);
 
   return (
     <Layout style={{ minHeight: '100vh' }}>

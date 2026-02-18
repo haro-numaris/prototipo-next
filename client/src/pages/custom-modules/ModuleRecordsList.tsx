@@ -1,11 +1,34 @@
-import React, { useState, useEffect } from 'react';
-import { Table, Input, Tag, Dropdown, Modal, message, Typography, Empty } from 'antd';
-import { SearchOutlined, PlusOutlined, MoreOutlined, EyeOutlined, EditOutlined, DeleteOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Tag, Dropdown, Modal, message, Typography, Spin } from 'antd';
+import { PlusOutlined, MoreOutlined, EyeOutlined, EditOutlined, DeleteOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCustomModulesStore, ModuleRecordData } from '../../lib/customModulesStore';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
+import { DefaultTable, DefaultTableColumn, TablePagination } from '../../components/common/DefaultTable';
 
 const { Text } = Typography;
+
+const formatDate = (dateString: string | null): string => {
+  if (!dateString) return '-';
+  const date = new Date(dateString);
+  const day = date.getDate();
+  const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const month = months[date.getMonth()];
+  const year = date.getFullYear();
+  const hours = date.getHours().toString().padStart(2, '0');
+  const minutes = date.getMinutes().toString().padStart(2, '0');
+  return `${day} ${month} ${year}, ${hours}:${minutes}`;
+};
+
+interface DisplayRecord {
+  id: string;
+  shortId: string;
+  templateName: string;
+  tags: string[];
+  createdBy: string;
+  createdAt: string;
+  [key: string]: any;
+}
 
 const ModuleRecordsList: React.FC = () => {
   const navigate = useNavigate();
@@ -18,8 +41,10 @@ const ModuleRecordsList: React.FC = () => {
     deleteRecord,
   } = useCustomModulesStore();
 
-  const [searchText, setSearchText] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
   const [deleteModal, setDeleteModal] = useState<{ open: boolean; record: ModuleRecordData | null }>({ open: false, record: null });
+  const [loading, setLoading] = useState(true);
+  const pageSize = 100;
 
   const module = modules.find(m => m.id === moduleId);
   const moduleRecords = moduleId ? (records[moduleId] || []) : [];
@@ -29,11 +54,23 @@ const ModuleRecordsList: React.FC = () => {
   useEffect(() => {
     if (!modules.length) fetchModules();
     if (moduleId) {
-      fetchRecords(moduleId);
-      fetchTemplates(moduleId);
-      fetchTags(moduleId);
+      setLoading(true);
+      Promise.all([
+        fetchRecords(moduleId),
+        fetchTemplates(moduleId),
+        fetchTags(moduleId),
+      ]).finally(() => setLoading(false));
     }
   }, [moduleId]);
+
+  const templateFields = useMemo(() => {
+    if (moduleTemplates.length === 0) return [];
+    const tmpl = moduleTemplates.find(t => t.isActive) || moduleTemplates[0];
+    if (tmpl?.sections && tmpl.sections.length > 0) {
+      return tmpl.sections.flatMap(s => s.fields.filter(f => !f.locked));
+    }
+    return (tmpl?.fields || []).filter(f => !f.locked);
+  }, [moduleTemplates]);
 
   const getTemplateName = (templateId: string) => {
     const tpl = moduleTemplates.find(t => t.id === templateId);
@@ -55,42 +92,97 @@ const ModuleRecordsList: React.FC = () => {
     setDeleteModal({ open: false, record: null });
   };
 
-  const filteredRecords = moduleRecords.filter(record => {
-    if (!searchText) return true;
-    const search = searchText.toLowerCase();
-    const templateName = getTemplateName(record.templateId).toLowerCase();
-    const valuesStr = Object.values(record.values || {}).join(' ').toLowerCase();
-    const idStr = record.id.substring(0, 8).toLowerCase();
-    const createdBy = (record.createdBy || '').toLowerCase();
-    return templateName.includes(search) || valuesStr.includes(search) || idStr.includes(search) || createdBy.includes(search);
+  const displayData: DisplayRecord[] = moduleRecords.map(record => {
+    const base: DisplayRecord = {
+      id: record.id,
+      shortId: record.id.substring(0, 8),
+      templateName: getTemplateName(record.templateId),
+      tags: record.tags || [],
+      createdBy: record.createdBy || '-',
+      createdAt: formatDate(record.createdAt),
+    };
+    templateFields.forEach(field => {
+      const val = record.values?.[field.key];
+      if (val === null || val === undefined || val === '') {
+        base[`field_${field.key}`] = '-';
+      } else if (typeof val === 'boolean') {
+        base[`field_${field.key}`] = val ? 'Sí' : 'No';
+      } else if (Array.isArray(val)) {
+        base[`field_${field.key}`] = val.join(', ');
+      } else {
+        base[`field_${field.key}`] = String(val);
+      }
+    });
+    return base;
   });
 
-  const columns = [
-    {
+  const dynamicFieldColumns: DefaultTableColumn<DisplayRecord>[] = templateFields.slice(0, 4).map(field => ({
+    key: `field_${field.key}`,
+    title: field.label,
+    dataIndex: `field_${field.key}`,
+    width: 180,
+    sortable: true,
+  }));
+
+  const firstFieldKey = templateFields.length > 0 ? `field_${templateFields[0].key}` : null;
+
+  const columns: DefaultTableColumn<DisplayRecord>[] = [
+    ...(firstFieldKey ? [{
+      key: firstFieldKey,
+      title: templateFields[0].label,
+      dataIndex: firstFieldKey,
+      width: 200,
+      fixed: 'left' as const,
+      sortable: true,
+      render: (value: any, record: DisplayRecord) => (
+        <a
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(`/modulos/${moduleId}/registros/${record.id}`);
+          }}
+          style={{
+            color: '#1867FF',
+            fontWeight: 500,
+            display: 'block',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+          title={String(value)}
+          data-testid={`link-record-${record.id}`}
+        >
+          {value}
+        </a>
+      ),
+    }] : [{
+      key: 'shortId',
       title: 'ID',
-      dataIndex: 'id',
-      key: 'id',
+      dataIndex: 'shortId',
       width: 120,
-      render: (id: string) => (
-        <Text style={{ fontFamily: 'monospace', fontSize: 13 }} data-testid={`text-record-id-${id}`}>
-          {id.substring(0, 8)}
-        </Text>
+      fixed: 'left' as const,
+      render: (id: string, record: DisplayRecord) => (
+        <a
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(`/modulos/${moduleId}/registros/${record.id}`);
+          }}
+          style={{
+            color: '#1867FF',
+            fontWeight: 500,
+            fontFamily: 'monospace',
+          }}
+          data-testid={`link-record-${record.id}`}
+        >
+          {id}
+        </a>
       ),
-    },
+    }]),
+    ...dynamicFieldColumns.slice(firstFieldKey ? 1 : 0),
     {
-      title: 'Plantilla',
-      dataIndex: 'templateId',
-      key: 'templateId',
-      width: 180,
-      render: (templateId: string) => (
-        <Text>{getTemplateName(templateId)}</Text>
-      ),
-    },
-    {
+      key: 'tags',
       title: 'Etiquetas',
       dataIndex: 'tags',
-      key: 'tags',
-      width: 250,
+      width: 220,
       render: (recordTags: string[]) => (
         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
           {(recordTags || []).map(tagId => {
@@ -101,35 +193,29 @@ const ModuleRecordsList: React.FC = () => {
               </Tag>
             ) : null;
           })}
+          {(!recordTags || recordTags.length === 0) && <span style={{ color: '#98A2B3' }}>-</span>}
         </div>
       ),
     },
     {
+      key: 'createdBy',
       title: 'Creado por',
       dataIndex: 'createdBy',
-      key: 'createdBy',
-      width: 180,
-      render: (text: string) => (
-        <Text style={{ color: '#3F3F3F', fontSize: 13 }}>{text}</Text>
-      ),
+      width: 200,
     },
     {
+      key: 'createdAt',
       title: 'Fecha de creación',
       dataIndex: 'createdAt',
-      key: 'createdAt',
       width: 180,
-      sorter: (a: ModuleRecordData, b: ModuleRecordData) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-      render: (date: string) => (
-        <Text style={{ color: '#8c8c8c', fontSize: 13 }}>
-          {new Date(date).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })}
-        </Text>
-      ),
+      sortable: true,
     },
     {
-      title: 'Acciones',
       key: 'actions',
-      width: 80,
-      render: (_: any, record: ModuleRecordData) => (
+      title: '',
+      dataIndex: 'id',
+      width: 48,
+      render: (_: any, record: DisplayRecord) => (
         <Dropdown
           menu={{
             items: [
@@ -151,7 +237,10 @@ const ModuleRecordsList: React.FC = () => {
                 label: 'Eliminar',
                 icon: <DeleteOutlined />,
                 danger: true,
-                onClick: () => setDeleteModal({ open: true, record }),
+                onClick: () => {
+                  const original = moduleRecords.find(r => r.id === record.id);
+                  if (original) setDeleteModal({ open: true, record: original });
+                },
               },
             ],
           }}
@@ -172,15 +261,6 @@ const ModuleRecordsList: React.FC = () => {
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader
           title={module?.moduleName || 'Registros'}
-          searchBar={
-            <Input
-              placeholder="Buscar registros"
-              prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
-              style={{ width: 250 }}
-              onChange={e => setSearchText(e.target.value)}
-              data-testid="input-search-records"
-            />
-          }
           primaryAction={{
             label: `Crear ${module?.recordName || 'registro'}`,
             onClick: () => navigate(`/modulos/${moduleId}/registros/nuevo`),
@@ -189,34 +269,32 @@ const ModuleRecordsList: React.FC = () => {
         />
       </div>
 
-      <div style={{ padding: '0 24px 24px 24px' }}>
+      <div style={{ padding: '0 24px 24px 24px', display: 'flex', flexDirection: 'column' }}>
         <ModulePanel padding={0}>
-          {filteredRecords.length === 0 ? (
-            <div style={{ padding: 48, textAlign: 'center' }}>
-              <Empty
-                description={
-                  <Text style={{ color: '#8c8c8c' }}>
-                    Aún no hay registros en este módulo
-                  </Text>
-                }
-                data-testid="empty-records"
-              />
+          {loading ? (
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 48 }}>
+              <Spin size="large" />
             </div>
           ) : (
-            <Table
-              className="module-table"
+            <DefaultTable
               columns={columns}
-              dataSource={filteredRecords}
+              data={displayData.slice((currentPage - 1) * pageSize, currentPage * pageSize)}
               rowKey="id"
-              pagination={false}
-              onRow={(record) => ({
-                onClick: () => navigate(`/modulos/${moduleId}/registros/${record.id}`),
-                style: { cursor: 'pointer' },
-              })}
-              data-testid="table-records"
+              onRowClick={(record) => navigate(`/modulos/${moduleId}/registros/${record.id}`)}
+              emptyTitle={`No hay ${module?.recordName?.toLowerCase() || 'registros'}`}
+              emptyDescription="Aún no hay registros en este módulo."
+              showColumnCustomizer={true}
             />
           )}
         </ModulePanel>
+
+        <TablePagination
+          current={currentPage}
+          pageSize={pageSize}
+          total={displayData.length}
+          onChange={(page: number) => setCurrentPage(page)}
+          itemName={module?.moduleName || 'Registros'}
+        />
       </div>
 
       <Modal
