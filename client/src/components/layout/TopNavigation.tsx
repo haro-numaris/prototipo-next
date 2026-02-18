@@ -123,12 +123,14 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
     { key: 'devices', label: 'Dispositivos', onClick: () => navigate('/contenido/dispositivos') },
     { key: 'zones', label: 'Zonas', onClick: () => navigate('/contenido/zonas') },
     { key: 'events', label: 'Eventos', onClick: () => navigate('/eventos') },
+    ...customModuleMenuItems,
     { key: 'reports', label: 'Reportes', onClick: () => navigate('/reportes') },
     { key: 'rules', label: 'Reglas', onClick: () => navigate('/reglas') },
   ];
 
-  const visibleItems = allTopMenuItems.slice(0, 7);
-  const overflowItems = allTopMenuItems.slice(7);
+  const MAX_VISIBLE = 7;
+  const visibleItems = allTopMenuItems.slice(0, MAX_VISIBLE);
+  const overflowItems = allTopMenuItems.slice(MAX_VISIBLE);
 
   const topMenuItems = [
     ...visibleItems,
