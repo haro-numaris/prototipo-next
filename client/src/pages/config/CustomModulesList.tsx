@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Table, Input, Dropdown, message, Modal, Badge, Empty, Segmented, Checkbox
+  Table, Input, Dropdown, message, Modal, Badge, Empty, Tabs, Checkbox
 } from 'antd';
 import { SearchOutlined, PlusOutlined, MoreOutlined, EditOutlined, DeleteOutlined, ExclamationCircleOutlined, InboxOutlined, UndoOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
@@ -294,17 +294,16 @@ const CustomModulesList: React.FC = () => {
           } : undefined}
         />
 
-        <div style={{ marginTop: 16 }}>
-          <Segmented
-            data-testid="filter-module-status"
-            value={filterTab}
-            onChange={(val) => { setFilterTab(val as FilterTab); setCurrentPage(1); }}
-            options={[
-              { label: `Activos (${SYSTEM_MODULES.length + activeCustom.length})`, value: 'active' },
-              { label: `Archivados (${archivedCustom.length})`, value: 'archived' },
-            ]}
-          />
-        </div>
+        <Tabs
+          activeKey={filterTab}
+          onChange={(val) => { setFilterTab(val as FilterTab); setCurrentPage(1); }}
+          data-testid="filter-module-status"
+          items={[
+            { key: 'active', label: `Activos (${SYSTEM_MODULES.length + activeCustom.length})` },
+            { key: 'archived', label: `Archivados (${archivedCustom.length})` },
+          ]}
+          style={{ marginTop: 8 }}
+        />
       </div>
 
       <div style={{ padding: '16px 24px 24px 24px' }}>
