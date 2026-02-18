@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Table, Input, Dropdown, message, Modal, Badge, Empty, Tag
+  Table, Input, Dropdown, message, Modal, Badge, Empty
 } from 'antd';
 import { SearchOutlined, PlusOutlined, MoreOutlined, EditOutlined, DeleteOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
@@ -122,13 +122,9 @@ const CustomModulesList: React.FC = () => {
       ],
       onFilter: (value: any, record: ModuleRow) => record.type === value,
       render: (type: string) => (
-        <Tag
-          data-testid="tag-module-type"
-          color={type === 'sistema' ? 'blue' : 'purple'}
-          style={{ borderRadius: 4, fontWeight: 500, fontSize: 12 }}
-        >
+        <span data-testid="tag-module-type" style={{ color: '#667085', fontSize: 13 }}>
           {type === 'sistema' ? 'Sistema' : 'Personalizado'}
-        </Tag>
+        </span>
       ),
     },
     {
