@@ -201,7 +201,7 @@ const CustomModuleDetail: React.FC = () => {
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader
-          title={module.pluralName}
+          title={module.moduleName}
           backAction={() => navigate('/usuarios/modulos-personalizados')}
           primaryAction={{
             label: 'Editar módulo',
@@ -216,12 +216,12 @@ const CustomModuleDetail: React.FC = () => {
           <Title level={5} style={{ marginBottom: 16 }}>Información del módulo</Title>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 24px' }}>
             <div>
-              <Text type="secondary" style={{ fontSize: 12 }}>Nombre singular</Text>
-              <div data-testid="text-singular-name" style={{ fontWeight: 500 }}>{module.singularName}</div>
+              <Text type="secondary" style={{ fontSize: 12 }}>Nombre del módulo</Text>
+              <div data-testid="text-module-name" style={{ fontWeight: 500 }}>{module.moduleName}</div>
             </div>
             <div>
-              <Text type="secondary" style={{ fontSize: 12 }}>Nombre plural</Text>
-              <div data-testid="text-plural-name" style={{ fontWeight: 500 }}>{module.pluralName}</div>
+              <Text type="secondary" style={{ fontSize: 12 }}>Nombre del registro</Text>
+              <div data-testid="text-record-name" style={{ fontWeight: 500 }}>{module.recordName || 'Registro'}</div>
             </div>
             <div>
               <Text type="secondary" style={{ fontSize: 12 }}>Descripción</Text>

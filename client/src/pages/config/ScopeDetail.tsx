@@ -169,9 +169,9 @@ const ScopeDetail: React.FC = () => {
                                { key: 'Comandos', label: 'Comandos', icon: <SettingOutlined style={{ color: '#000' }} />, defaultAccess: 'Todos los comandos' },
                                ...customModules.filter(m => m.active).map(m => ({
                                  key: `custom_${m.id}`,
-                                 label: m.pluralName,
+                                 label: m.moduleName,
                                  icon: <AppstoreOutlined style={{ color: '#000' }} />,
-                                 defaultAccess: `Todos los ${m.pluralName.toLowerCase()}`
+                                 defaultAccess: `Todos los ${m.moduleName.toLowerCase()}`
                                })),
                              ];
                              

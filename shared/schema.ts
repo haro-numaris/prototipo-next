@@ -401,8 +401,8 @@ export type DeliveryAttempt = typeof deliveryAttempts.$inferSelect;
 
 export const customModules = pgTable("custom_modules", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  singularName: text("singular_name").notNull(),
-  pluralName: text("plural_name").notNull(),
+  moduleName: text("module_name").notNull(),
+  recordName: text("record_name"),
   icon: text("icon"),
   description: text("description"),
   active: boolean("active").notNull().default(true),

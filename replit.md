@@ -75,7 +75,7 @@ attached_assets/  # Design specifications and prompts
   - Uses @dnd-kit for reordering, HTML5 drag API for catalog-to-canvas
 - **Field Types**: 16 types (text, textarea, number, date, datetime, checkbox, select, radio, multiselect, email, phone, url, currency, measure, distance, percentage)
 - **Section-based Templates**: Templates store sections (SectionDefinition[]) with ordered fields, plus backward-compatible flat fields array
-- **Two-step Module Creation**: Step 1 (module info) → Step 2 (template builder for base template)
+- **Two-step Module Creation**: Step 1 (template builder for base form) → Step 2 (module identity: moduleName, recordName, icon, description with live preview)
 - **Tag System**: Three-tier tags (required/default/additional) for record categorization
 
 ## External Dependencies

@@ -313,7 +313,7 @@ export const AccessControlForm: React.FC<AccessControlFormProps> = ({
   const activeCustomModules = customModules.filter(m => m.active);
   const allModules = [
     ...MODULES,
-    ...activeCustomModules.map(m => ({ key: `custom_${m.id}`, label: m.pluralName })),
+    ...activeCustomModules.map(m => ({ key: `custom_${m.id}`, label: m.moduleName })),
   ];
 
   // Determine visibility based on props, defaulting to true if not specified

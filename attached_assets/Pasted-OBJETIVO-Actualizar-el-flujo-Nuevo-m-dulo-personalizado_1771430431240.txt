@@ -1,0 +1,78 @@
+OBJETIVO
+Actualizar el flujo “Nuevo módulo personalizado” para que:
+- Paso 1: Crear el formulario base (plantilla inicial) con builder drag & drop.
+- Paso 2: Definir identidad: nombre del módulo, nombre del registro e ícono (y descripción opcional).
+NO usar la palabra “Etiqueta” para estos nombres.
+
+FLUJO NUEVO: CREAR MÓDULO PERSONALIZADO (WIZARD 2 PASOS)
+
+PASO 1 — Formulario base (Plantilla inicial)
+Pantalla tipo builder (como “Diseños de unidades”):
+- Header:
+  - Título: “Formulario base”
+  - Sub: “Define los campos que tendrá tu primer registro.”
+  - Botón primario: “Continuar”
+  - Botón secundario: “Cancelar”
+- Campos mínimos arriba del canvas:
+  - “Nombre del formulario” (obligatorio) (default: “Base”)
+  - “Descripción del formulario” (opcional)
+- Builder:
+  - Panel izquierdo: catálogo de elementos arrastrables (incluye telemetría)
+  - Canvas: secciones + reordenamiento
+  - Panel derecho: Ajustes del campo seleccionado
+  - Sección “Información de sistema” siempre presente y bloqueada
+Reglas:
+- Se puede continuar aunque haya 0 campos personalizados (pero “Información de sistema” siempre existe).
+- Guardar el estado del formulario base en borrador local (wizard state) hasta finalizar paso 2.
+
+PASO 2 — Identidad del módulo
+Pantalla simple de identidad (sin “singular/plural” para evitar confusión):
+- Campo: “Nombre del módulo” (obligatorio)
+  - Ayuda: “Así aparecerá en el menú y en listados. Ej: Conductores, Multas de tránsito”
+- Campo: “Nombre del registro” (recomendado)
+  - Ayuda: “Se usa en acciones y mensajes. Ej: Conductor, Multa de tránsito”
+  - Si lo dejan vacío, usar textos neutros: “Registro / Registros”, “Crear registro”
+- Campo: “Ícono” (opcional)
+- Campo: “Descripción” (opcional)
+- Preview (en vivo):
+  - Menú: [Nombre del módulo]
+  - Botón: “Crear [Nombre del registro]” (o “Crear registro” si está vacío)
+  - Empty state: “Aún no hay [registros]” (o “Aún no hay registros”)
+
+Botón primario: “Crear módulo”
+Botón secundario: “Volver al formulario base”
+
+AL CREAR MÓDULO (SUBMIT FINAL)
+1) Crear CustomModule con:
+   - moduleName = “Nombre del módulo”
+   - recordName = “Nombre del registro” (o fallback “Registro”)
+   - icon, description
+2) Crear la Template inicial del módulo con el builder del Paso 1:
+   - templateName, templateDescription, sections, fields, settings
+3) Inicializar defaults:
+   - En perfiles existentes: enabled=true, read=true, create/edit/delete=false, manageTemplates=false (default seguro)
+   - En reglas de acceso existentes: mode=VIEW_ALL para este módulo
+
+IMPORTANTE: ETIQUETAS DEL MÓDULO (NO EN ESTE WIZARD)
+- NO pedir/crear “etiquetas del módulo” durante el wizard (para no mezclar conceptos).
+- Se administran después en Configuración → Módulos personalizados → [Módulo] → “Etiquetas”
+- Las etiquetas siguen siendo namespaced por módulo.
+
+CAMBIOS EN UI EXISTENTE
+- En Configuración → Módulos personalizados:
+  - Botón “Nuevo módulo” abre este wizard de 2 pasos (Paso 1 builder, Paso 2 identidad).
+- En el módulo operativo:
+  - Títulos/CTAs usan:
+    - Nombre del módulo para navegación/listados
+    - Nombre del registro para “Crear/Editar/Detalle” (si está vacío: copy neutro “registro”).
+
+MICROCOPY (CLAVE)
+- “Nombre del módulo” (NO decir singular/plural)
+- “Nombre del registro”
+- Evitar “Etiqueta” en esta pantalla.
+- Reservar “Etiquetas” exclusivamente para tags dentro del módulo.
+
+CRITERIOS DE ACEPTACIÓN
+- Puedo crear un módulo empezando por el builder del formulario base.
+- Al final defino nombre del módulo, nombre del registro e ícono.
+- Si dejo vacío “Nombre del registro”, la UI usa copy neutro sin romper textos.

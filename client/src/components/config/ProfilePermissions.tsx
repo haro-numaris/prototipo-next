@@ -762,7 +762,7 @@ export const ProfilePermissionsLayout: React.FC<ProfilePermissionsLayoutProps> =
     subtitle: 'Permisos para módulos creados por tu organización',
     modules: activeCustomModules.map(m => ({
       key: `custom_${m.id}`,
-      label: m.pluralName,
+      label: m.moduleName,
       actions: [
         { label: 'Leer', value: 'read' },
         { label: 'Crear', value: 'create' },

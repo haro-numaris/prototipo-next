@@ -112,7 +112,7 @@ const ModuleRecordDetail: React.FC = () => {
             data-testid="button-back"
           />
           <Title level={4} style={{ margin: 0, fontWeight: 600, fontSize: 18 }}>
-            {module?.singularName || 'Registro'} — {record.id.substring(0, 8)}
+            {module?.recordName || 'Registro'} — {record.id.substring(0, 8)}
           </Title>
         </div>
 

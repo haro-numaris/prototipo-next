@@ -3,8 +3,8 @@ import { customModulesAPI } from './api';
 
 export interface CustomModuleData {
   id: string;
-  singularName: string;
-  pluralName: string;
+  moduleName: string;
+  recordName?: string | null;
   icon?: string | null;
   description?: string | null;
   active: boolean;

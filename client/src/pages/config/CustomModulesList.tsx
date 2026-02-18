@@ -33,8 +33,8 @@ const CustomModulesList: React.FC = () => {
   };
 
   const filteredModules = modules.filter(m =>
-    m.pluralName.toLowerCase().includes(searchText.toLowerCase()) ||
-    m.singularName.toLowerCase().includes(searchText.toLowerCase())
+    m.moduleName.toLowerCase().includes(searchText.toLowerCase()) ||
+    (m.recordName || '').toLowerCase().includes(searchText.toLowerCase())
   );
 
   const paginatedModules = filteredModules.slice((currentPage - 1) * pageSize, currentPage * pageSize);
@@ -61,10 +61,10 @@ const CustomModulesList: React.FC = () => {
   const columns = [
     {
       title: 'Nombre',
-      dataIndex: 'pluralName',
+      dataIndex: 'moduleName',
       key: 'name',
       width: '25%',
-      sorter: (a: CustomModuleData, b: CustomModuleData) => a.pluralName.localeCompare(b.pluralName),
+      sorter: (a: CustomModuleData, b: CustomModuleData) => a.moduleName.localeCompare(b.moduleName),
       render: (text: string, record: CustomModuleData) => (
         <a
           data-testid={`link-module-${record.id}`}
@@ -208,7 +208,7 @@ const CustomModulesList: React.FC = () => {
         cancelText="Cancelar"
       >
         <p>
-          ¿Estás seguro que deseas eliminar el módulo <strong>{deleteModal.module?.pluralName}</strong>?
+          ¿Estás seguro que deseas eliminar el módulo <strong>{deleteModal.module?.moduleName}</strong>?
           Esta acción no se puede deshacer.
         </p>
       </Modal>

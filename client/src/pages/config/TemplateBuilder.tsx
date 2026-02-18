@@ -682,6 +682,8 @@ export interface TemplateBuilderProps {
   onSave: (sections: SectionDefinition[], name: string, description: string) => void;
   onCancel: () => void;
   saveLabel?: string;
+  headerTitle?: string;
+  headerSubtitle?: string;
 }
 
 const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
@@ -691,6 +693,8 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   onSave,
   onCancel,
   saveLabel = 'Guardar',
+  headerTitle,
+  headerSubtitle,
 }) => {
   const [sections, setSections] = useState<SectionDefinition[]>(() => {
     const initial = initialSections && initialSections.length > 0
@@ -895,19 +899,29 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <Button type="text" icon={<ArrowLeftOutlined />} onClick={onCancel} data-testid="button-builder-back"
             style={{ color: '#344054' }} />
-          <Input
-            value={name}
-            onChange={e => setName(e.target.value)}
-            variant="borderless"
-            style={{ fontWeight: 600, fontSize: 16, padding: 0, color: '#1D2939' }}
-            placeholder="Nombre de la plantilla"
-            data-testid="input-template-name"
-          />
+          {headerTitle ? (
+            <div>
+              <Text strong style={{ fontSize: 16, color: '#1D2939', display: 'block', lineHeight: 1.2 }}>{headerTitle}</Text>
+              {headerSubtitle && <Text style={{ fontSize: 12, color: '#667085' }}>{headerSubtitle}</Text>}
+            </div>
+          ) : (
+            <Input
+              value={name}
+              onChange={e => setName(e.target.value)}
+              variant="borderless"
+              style={{ fontWeight: 600, fontSize: 16, padding: 0, color: '#1D2939' }}
+              placeholder="Nombre de la plantilla"
+              data-testid="input-template-name"
+            />
+          )}
         </div>
-        <Button type="primary" icon={<SaveOutlined />} onClick={handleSave}
-          style={{ background: '#1867FF', borderRadius: 8, height: 36, fontWeight: 500 }} data-testid="button-save-template">
-          {saveLabel}
-        </Button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {headerTitle && <Button onClick={onCancel} style={{ borderRadius: 8 }}>Cancelar</Button>}
+          <Button type="primary" icon={<SaveOutlined />} onClick={handleSave}
+            style={{ background: '#1867FF', borderRadius: 8, height: 36, fontWeight: 500 }} data-testid="button-save-template">
+            {saveLabel}
+          </Button>
+        </div>
       </div>
 
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
@@ -992,6 +1006,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           flex: 1, overflowY: 'auto', padding: 24,
         }}
           onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; }}
+          data-testid="builder-canvas"
           onDrop={(e) => {
             e.preventDefault();
             const json = e.dataTransfer.getData('application/json');
@@ -1024,6 +1039,33 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             }
           }}
         >
+          {headerTitle && (
+            <div style={{ marginBottom: 16, display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+              <div style={{ flex: 1 }}>
+                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Nombre del formulario *</Text>
+                <Input
+                  value={name}
+                  onChange={e => setName(e.target.value)}
+                  placeholder="Ej. Base"
+                  size="small"
+                  style={{ borderRadius: 8 }}
+                  data-testid="input-template-name-canvas"
+                />
+              </div>
+              <div style={{ flex: 1 }}>
+                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Descripción del formulario</Text>
+                <Input
+                  value={description}
+                  onChange={e => setDescription(e.target.value)}
+                  placeholder="Descripción (opcional)"
+                  size="small"
+                  style={{ borderRadius: 8 }}
+                  data-testid="input-template-description"
+                />
+              </div>
+            </div>
+          )}
+
           <DndContext
             sensors={sensors}
             collisionDetection={closestCenter}

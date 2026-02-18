@@ -113,7 +113,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
   const activeModules = modules.filter(m => m.active);
   const customModuleMenuItems = activeModules.map(m => ({
     key: `custom-module-${m.id}`,
-    label: m.pluralName,
+    label: m.moduleName,
     onClick: () => navigate(`/modulos/${m.id}/registros`),
   }));
 

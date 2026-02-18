@@ -347,7 +347,7 @@ const ModuleRecordForm: React.FC = () => {
   return (
     <ModuleFormPage
       title={isEdit ? 'Editar registro' : 'Nuevo registro'}
-      secondaryTitle={module ? <Text style={{ color: '#8c8c8c' }}>{module.singularName}</Text> : undefined}
+      secondaryTitle={module ? <Text style={{ color: '#8c8c8c' }}>{module.recordName || module.moduleName}</Text> : undefined}
       onCancel={handleCancel}
       onSave={handleSave}
     >
