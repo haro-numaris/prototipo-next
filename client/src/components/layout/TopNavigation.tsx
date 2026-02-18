@@ -125,7 +125,6 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
     { key: 'events', label: 'Eventos', onClick: () => navigate('/eventos') },
     { key: 'reports', label: 'Reportes', onClick: () => navigate('/reportes') },
     { key: 'rules', label: 'Reglas', onClick: () => navigate('/reglas') },
-    ...customModuleMenuItems,
   ];
 
   const visibleItems = allTopMenuItems.slice(0, 7);
