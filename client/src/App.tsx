@@ -41,6 +41,9 @@ import CustomModulesList from '@/pages/config/CustomModulesList';
 import CustomModuleDetail from '@/pages/config/CustomModuleDetail';
 import CustomModuleForm from '@/pages/config/CustomModuleForm';
 import CustomModuleTemplateEditor from '@/pages/config/CustomModuleTemplateEditor';
+import ComandosPage from '@/pages/config/ComandosPage';
+import SensoresPage from '@/pages/config/SensoresPage';
+import GeocodingPage from '@/pages/config/GeocodingPage';
 import ReportsList from '@/pages/reports/ReportsList';
 import ReportDetail from '@/pages/reports/ReportDetail';
 import ReportTemplatesList from '@/pages/reports/ReportTemplatesList';
@@ -174,6 +177,11 @@ function App() {
                <Route path="modulos-personalizados/:id" element={<CustomModuleDetail />} />
                <Route path="modulos-personalizados/:id/edit" element={<CustomModuleForm />} />
                
+               
+               {/* Advanced */}
+               <Route path="comandos" element={<ComandosPage />} />
+               <Route path="sensores" element={<SensoresPage />} />
+               <Route path="geocoding" element={<GeocodingPage />} />
                
                {/* Organization Settings */}
                <Route path="organizacion" element={<OrganizationSettings />} />
