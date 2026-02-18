@@ -368,22 +368,13 @@ const CustomModuleDetail: React.FC = () => {
             {module.moduleName}
           </Title>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Button
-            onClick={() => navigate(`/modulos/${moduleId}/registros`)}
-            icon={<UnorderedListOutlined />}
-            data-testid="button-view-records"
-          >
-            Ver registros
-          </Button>
-          <Button
-            onClick={() => navigate(`/usuarios/modulos-personalizados/${moduleId}/edit`)}
-            icon={<EditOutlined />}
-            data-testid="button-edit"
-          >
-            Editar
-          </Button>
-        </div>
+        <Button
+          onClick={() => navigate(`/usuarios/modulos-personalizados/${moduleId}/edit`)}
+          icon={<EditOutlined />}
+          data-testid="button-edit"
+        >
+          Editar
+        </Button>
       </div>
 
       <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
