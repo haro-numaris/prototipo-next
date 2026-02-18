@@ -34,9 +34,6 @@ import UserInvite from '@/pages/config/UserInvite';
 import VisibilityScope from '@/pages/config/VisibilityScope';
 import ScopeFormPage from '@/pages/config/ScopeFormPage';
 import ScopeDetail from '@/pages/config/ScopeDetail';
-import SupportSessionsList from '@/pages/config/SupportSessionsList';
-import SupportSessionNew from '@/pages/config/SupportSessionNew';
-import SupportSessionDetail from '@/pages/config/SupportSessionDetail';
 import CustomModulesList from '@/pages/config/CustomModulesList';
 import CustomModuleDetail from '@/pages/config/CustomModuleDetail';
 import CustomModuleForm from '@/pages/config/CustomModuleForm';
@@ -166,10 +163,7 @@ function App() {
                <Route path="alcance" element={<VisibilityScope />} />
                <Route path="alcance/:id" element={<ScopeDetail />} />
                
-               {/* Support Sessions */}
-               <Route path="soporte" element={<SupportSessionsList />} />
-               <Route path="soporte/nueva" element={<SupportSessionNew />} />
-               <Route path="soporte/:id" element={<SupportSessionDetail />} />
+               
                
                {/* Custom Modules Sub-routes */}
                <Route path="modulos-personalizados" element={<CustomModulesList />} />

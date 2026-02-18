@@ -63,7 +63,6 @@ const UsersModuleLayout: React.FC = () => {
         { key: '/usuarios/comandos', label: 'Comandos', onClick: () => navigate('/usuarios/comandos') },
         { key: '/usuarios/sensores', label: 'Sensores', onClick: () => navigate('/usuarios/sensores') },
         { key: '/usuarios/geocoding', label: 'Geocoding', onClick: () => navigate('/usuarios/geocoding') },
-        { key: '/usuarios/soporte', label: 'Tickets de soporte', onClick: () => navigate('/usuarios/soporte') },
       ]
     }
   ];
