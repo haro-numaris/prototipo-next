@@ -175,14 +175,17 @@ const CustomModulesList: React.FC = () => {
           data-testid={`link-module-${record.id}`}
           onClick={(e) => {
             e.stopPropagation();
-            if (!record.isSystem && record.status !== 'INACTIVE') {
+            if (record.status === 'INACTIVE') return;
+            if (record.isSystem) {
+              navigate(`/usuarios/modulos-personalizados/sistema/${record.id}`);
+            } else {
               navigate(`/usuarios/modulos-personalizados/${record.id}`);
             }
           }}
           style={{
-            color: record.isSystem ? '#344054' : record.status === 'INACTIVE' ? '#8c8c8c' : '#1867FF',
+            color: record.status === 'INACTIVE' ? '#8c8c8c' : '#1867FF',
             fontWeight: 500,
-            cursor: record.isSystem || record.status === 'INACTIVE' ? 'default' : 'pointer'
+            cursor: record.status === 'INACTIVE' ? 'default' : 'pointer'
           }}
         >
           {text}
@@ -309,11 +312,14 @@ const CustomModulesList: React.FC = () => {
             }}
             onRow={(record) => ({
               onClick: () => {
-                if (!record.isSystem && record.status !== 'INACTIVE') {
+                if (record.status === 'INACTIVE') return;
+                if (record.isSystem) {
+                  navigate(`/usuarios/modulos-personalizados/sistema/${record.id}`);
+                } else {
                   navigate(`/usuarios/modulos-personalizados/${record.id}`);
                 }
               },
-              style: { cursor: record.isSystem || record.status === 'INACTIVE' ? 'default' : 'pointer' }
+              style: { cursor: record.status === 'INACTIVE' ? 'default' : 'pointer' }
             })}
           />
         </ModulePanel>
