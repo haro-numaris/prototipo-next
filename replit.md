@@ -77,6 +77,13 @@ attached_assets/  # Design specifications and prompts
 - **Section-based Templates**: Templates store sections (SectionDefinition[]) with ordered fields, plus backward-compatible flat fields array
 - **Two-step Module Creation**: Step 1 (template builder for base form) → Step 2 (module identity: moduleName, recordName, icon, description with live preview)
 - **Tag System**: Three-tier tags (required/default/additional) for record categorization
+- **Module Status Management**: ACTIVE/INACTIVE status (not ARCHIVED)
+  - Deactivate: sets status=INACTIVE, hides from navigation and related lists
+  - Activate: restores to ACTIVE, re-enables all features
+  - Hard delete: requires INACTIVE status, cascades through templates, records, tags, permissions, access rules
+  - CustomModulesList: Tabs "Activos"/"Inactivos" with deactivate/activate/delete actions
+  - RelatedListSection: shows "Inactivo" badge and message when source module is inactive
+  - Schema fields: status, inactivatedAt, inactivatedBy (migration 0004)
 - **Related Lists V1 (LOOKUP)**: Define related lists in templates (stored as `relatedLists` jsonb array in moduleTemplates)
   - `RelatedListDefinition` interface: id, title, sourceModuleId, sourceFieldKey, displayColumns, sortBy, sortDir, pageSize, isActive, order
   - TemplateBuilder: "Relaciones" catalog section with "Lista relacionada" button, canvas blocks, RelatedListSettingsPanel (module selector, lookup field, display columns, sorting, pagination)
