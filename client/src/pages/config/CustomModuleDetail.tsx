@@ -42,7 +42,8 @@ const CustomModuleDetail: React.FC = () => {
   const { id: moduleId } = useParams<{ id: string }>();
   const {
     modules, fetchModules, tags, fetchTags, createTag, updateTag, deleteTag,
-    templates, fetchTemplates, deleteTemplate
+    templates, fetchTemplates, deleteTemplate,
+    updateModule, deactivateModule, activateModule, deleteModule,
   } = useCustomModulesStore();
 
   const module = modules.find(m => m.id === moduleId);
@@ -50,6 +51,11 @@ const CustomModuleDetail: React.FC = () => {
   const moduleTemplates = moduleId ? templates[moduleId] || [] : [];
 
   const [expandedPanels, setExpandedPanels] = useState<string[]>([]);
+  const [renameModal, setRenameModal] = useState(false);
+  const [renameIcon, setRenameIcon] = useState('');
+  const [renameModuleName, setRenameModuleName] = useState('');
+  const [renameRecordName, setRenameRecordName] = useState('');
+  const [deleteModuleModal, setDeleteModuleModal] = useState(false);
   const [tagModal, setTagModal] = useState(false);
   const [editingTag, setEditingTag] = useState<TagDefinitionData | null>(null);
   const [tagName, setTagName] = useState('');
@@ -118,6 +124,56 @@ const CustomModuleDetail: React.FC = () => {
     setEditingTag(null);
     setTagName('');
     setTagColor(PREDEFINED_COLORS[0]);
+  };
+
+  const openRenameModal = () => {
+    if (!module) return;
+    setRenameIcon(module.icon || '');
+    setRenameModuleName(module.moduleName);
+    setRenameRecordName(module.recordName || '');
+    setRenameModal(true);
+  };
+
+  const handleRename = async () => {
+    if (!moduleId || !renameModuleName.trim()) return;
+    try {
+      await updateModule(moduleId, {
+        icon: renameIcon,
+        moduleName: renameModuleName,
+        recordName: renameRecordName,
+      });
+      message.success('Módulo actualizado');
+      setRenameModal(false);
+    } catch {
+      message.error('Error al actualizar el módulo');
+    }
+  };
+
+  const handleToggleModule = async () => {
+    if (!moduleId || !module) return;
+    try {
+      if (module.status === 'INACTIVE') {
+        await activateModule(moduleId);
+        message.success('Módulo activado');
+      } else {
+        await deactivateModule(moduleId);
+        message.success('Módulo desactivado');
+      }
+    } catch {
+      message.error('Error al cambiar el estado del módulo');
+    }
+  };
+
+  const handleDeleteModule = async () => {
+    if (!moduleId) return;
+    try {
+      await deleteModule(moduleId);
+      message.success('Módulo eliminado');
+      navigate('/usuarios/modulos-personalizados');
+    } catch {
+      message.error('Error al eliminar el módulo');
+    }
+    setDeleteModuleModal(false);
   };
 
   const openEditTag = (tag: TagDefinitionData) => {
@@ -368,13 +424,52 @@ const CustomModuleDetail: React.FC = () => {
             {module.moduleName}
           </Title>
         </div>
-        <Button
-          onClick={() => navigate(`/usuarios/modulos-personalizados/${moduleId}/edit`)}
-          icon={<EditOutlined />}
-          data-testid="button-edit"
-        >
-          Editar
-        </Button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Button
+            onClick={() => navigate(`/usuarios/modulos-personalizados/${moduleId}/edit`)}
+            icon={<EditOutlined />}
+            data-testid="button-edit"
+          >
+            Editar
+          </Button>
+          <Dropdown
+            menu={{
+              items: [
+                {
+                  key: 'rename',
+                  label: 'Renombrar',
+                  icon: <EditOutlined />,
+                  onClick: openRenameModal,
+                },
+                {
+                  key: 'toggle',
+                  label: (
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minWidth: 160 }}>
+                      <span>{module.status === 'INACTIVE' ? 'Activar módulo' : 'Desactivar módulo'}</span>
+                      <Switch
+                        size="small"
+                        checked={module.status !== 'INACTIVE'}
+                        onChange={(e) => { e; handleToggleModule(); }}
+                      />
+                    </div>
+                  ),
+                },
+                { type: 'divider' as const },
+                {
+                  key: 'delete',
+                  label: 'Eliminar módulo',
+                  icon: <DeleteOutlined />,
+                  danger: true,
+                  disabled: module.status !== 'INACTIVE',
+                  onClick: () => setDeleteModuleModal(true),
+                },
+              ],
+            }}
+            trigger={['click']}
+          >
+            <Button icon={<MoreOutlined />} data-testid="button-more-options" />
+          </Dropdown>
+        </div>
       </div>
 
       <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
@@ -528,6 +623,61 @@ const CustomModuleDetail: React.FC = () => {
         cancelText="Cancelar"
       >
         <p>¿Estás seguro que deseas eliminar la plantilla <strong>{deleteTemplateModal.template?.name}</strong>?</p>
+      </Modal>
+
+      <Modal
+        title="Renombrar módulo"
+        open={renameModal}
+        onOk={handleRename}
+        onCancel={() => setRenameModal(false)}
+        okText="Guardar"
+        cancelText="Cancelar"
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div>
+            <Text strong style={{ display: 'block', marginBottom: 4 }}>Icono</Text>
+            <Input
+              data-testid="input-rename-icon"
+              value={renameIcon}
+              onChange={e => setRenameIcon(e.target.value)}
+              placeholder="Emoji del módulo"
+              style={{ width: 80 }}
+            />
+          </div>
+          <div>
+            <Text strong style={{ display: 'block', marginBottom: 4 }}>Nombre del módulo</Text>
+            <Input
+              data-testid="input-rename-module"
+              value={renameModuleName}
+              onChange={e => setRenameModuleName(e.target.value)}
+              placeholder="Nombre del módulo"
+            />
+          </div>
+          <div>
+            <Text strong style={{ display: 'block', marginBottom: 4 }}>Nombre del registro</Text>
+            <Input
+              data-testid="input-rename-record"
+              value={renameRecordName}
+              onChange={e => setRenameRecordName(e.target.value)}
+              placeholder="Nombre del registro"
+            />
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
+        title={<span><ExclamationCircleOutlined style={{ color: '#ff4d4f', marginRight: 8 }} />Eliminar módulo</span>}
+        open={deleteModuleModal}
+        onOk={handleDeleteModule}
+        onCancel={() => setDeleteModuleModal(false)}
+        okText="Eliminar"
+        okButtonProps={{ danger: true }}
+        cancelText="Cancelar"
+      >
+        <p>¿Estás seguro que deseas eliminar el módulo <strong>{module?.moduleName}</strong>? Se eliminarán todas las plantillas, registros, etiquetas y permisos asociados. Esta acción no se puede deshacer.</p>
+        {module?.status !== 'INACTIVE' && (
+          <p style={{ color: '#faad14' }}>El módulo debe estar inactivo para poder eliminarlo. Desactívalo primero.</p>
+        )}
       </Modal>
     </div>
   );
