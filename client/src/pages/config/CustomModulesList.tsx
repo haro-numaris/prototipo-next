@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Table, Input, Dropdown, message, Modal, Badge, Empty, Tabs, Checkbox
+  Table, Input, Dropdown, message, Modal, Badge, Empty, Checkbox
 } from 'antd';
 import { SearchOutlined, PlusOutlined, MoreOutlined, EditOutlined, DeleteOutlined, ExclamationCircleOutlined, StopOutlined, CheckCircleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
@@ -26,8 +26,6 @@ const SYSTEM_MODULES: ModuleRow[] = [
   { id: 'sys_zones', moduleName: 'Zonas', recordName: 'Zona', type: 'sistema', active: true, status: 'ACTIVE', createdBy: 'Sistema', createdAt: '', isSystem: true },
 ];
 
-type FilterTab = 'active' | 'inactive';
-
 const CustomModulesList: React.FC = () => {
   const navigate = useNavigate();
   const { modules, isLoading, fetchModules, deactivateModule, activateModule, permanentDeleteModule } = useCustomModulesStore();
@@ -35,7 +33,6 @@ const CustomModulesList: React.FC = () => {
   const [searchText, setSearchText] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize] = useState(10);
-  const [filterTab, setFilterTab] = useState<FilterTab>('active');
   const [stats, setStats] = useState<Record<string, { templates: number; records: number }>>({});
 
   const [deactivateModal, setDeactivateModal] = useState<{ open: boolean; module: ModuleRow | null }>({ open: false, module: null });
@@ -109,9 +106,7 @@ const CustomModulesList: React.FC = () => {
   const activeCustom = customRows.filter(m => m.status === 'ACTIVE');
   const inactiveCustom = customRows.filter(m => m.status === 'INACTIVE');
 
-  const allRows: ModuleRow[] = filterTab === 'active'
-    ? [...SYSTEM_MODULES, ...activeCustom]
-    : inactiveCustom;
+  const allRows: ModuleRow[] = [...SYSTEM_MODULES, ...activeCustom, ...inactiveCustom];
 
   const filteredModules = allRows.filter(m =>
     m.moduleName.toLowerCase().includes(searchText.toLowerCase()) ||
@@ -199,10 +194,10 @@ const CustomModulesList: React.FC = () => {
       dataIndex: 'type',
       key: 'type',
       width: 140,
-      filters: filterTab === 'active' ? [
+      filters: [
         { text: 'Sistema', value: 'sistema' },
         { text: 'Personalizado', value: 'personalizado' },
-      ] : undefined,
+      ],
       onFilter: (value: any, record: ModuleRow) => record.type === value,
       render: (type: string) => (
         <span data-testid="tag-module-type" style={{ color: '#667085', fontSize: 13 }}>
@@ -287,26 +282,15 @@ const CustomModulesList: React.FC = () => {
               onChange={e => { setSearchText(e.target.value); setCurrentPage(1); }}
             />
           }
-          primaryAction={filterTab === 'active' ? {
+          primaryAction={{
             label: 'Nuevo módulo',
             onClick: () => navigate('/usuarios/modulos-personalizados/new'),
             icon: <PlusOutlined />
-          } : undefined}
-        />
-
-        <Tabs
-          activeKey={filterTab}
-          onChange={(val) => { setFilterTab(val as FilterTab); setCurrentPage(1); }}
-          data-testid="filter-module-status"
-          items={[
-            { key: 'active', label: `Activos (${SYSTEM_MODULES.length + activeCustom.length})` },
-            { key: 'inactive', label: `Inactivos (${inactiveCustom.length})` },
-          ]}
-          style={{ marginTop: 8 }}
+          }}
         />
       </div>
 
-      <div style={{ padding: '16px 24px 24px 24px' }}>
+      <div style={{ padding: '0 24px 24px 24px' }}>
         <ModulePanel padding={0}>
           <Table
             className="module-table"
@@ -318,7 +302,7 @@ const CustomModulesList: React.FC = () => {
             locale={{
               emptyText: (
                 <Empty
-                  description={filterTab === 'inactive' ? 'No hay módulos inactivos' : 'Aún no hay módulos'}
+                  description="Aún no hay módulos"
                   data-testid="text-empty-modules"
                 />
               )
