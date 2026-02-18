@@ -15,6 +15,8 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import type { FieldDefinition, FieldType, SectionDefinition, FieldSettings } from '../../lib/customModulesStore';
+import type { RelatedListDefinition, CustomModuleData } from '../../lib/customModulesStore';
+import { useCustomModulesStore } from '../../lib/customModulesStore';
 
 const { Text, Title } = Typography;
 
@@ -675,19 +677,167 @@ function SettingRow({ label, required, children }: { label: string; required?: b
   );
 }
 
+interface RelatedListSettingsPanelProps {
+  relatedList: RelatedListDefinition;
+  availableModules: CustomModuleData[];
+  onUpdate: (updates: Partial<RelatedListDefinition>) => void;
+  onDelete: () => void;
+  onClose: () => void;
+}
+
+function RelatedListSettingsPanel({ relatedList, availableModules, onUpdate, onDelete, onClose }: RelatedListSettingsPanelProps) {
+  const { templates, fetchTemplates } = useCustomModulesStore();
+
+  const sourceModuleTemplates = relatedList.sourceModuleId
+    ? (templates[relatedList.sourceModuleId] || [])
+    : [];
+
+  React.useEffect(() => {
+    if (relatedList.sourceModuleId && !templates[relatedList.sourceModuleId]) {
+      fetchTemplates(relatedList.sourceModuleId);
+    }
+  }, [relatedList.sourceModuleId]);
+
+  const sourceFields = useMemo(() => {
+    if (sourceModuleTemplates.length === 0) return [];
+    const tmpl = sourceModuleTemplates.find(t => t.isActive) || sourceModuleTemplates[0];
+    if (tmpl.sections && tmpl.sections.length > 0) {
+      return tmpl.sections.flatMap(s => s.fields.filter(f => !f.locked));
+    }
+    return (tmpl.fields || []).filter(f => !f.locked);
+  }, [sourceModuleTemplates]);
+
+  const lookupFields = sourceFields;
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+      <div style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        marginBottom: 20,
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Button type="text" size="small" icon={<CloseOutlined />} onClick={onClose}
+            style={{ color: '#667085' }} />
+          <Text strong style={{ fontSize: 14, color: '#344054' }}>Lista relacionada</Text>
+        </div>
+        <div style={{
+          width: 24, height: 24, borderRadius: 6, background: '#F5F3FF',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14,
+        }}>🔗</div>
+      </div>
+
+      <SettingRow label="Título" required>
+        <Input size="small" value={relatedList.title}
+          onChange={e => onUpdate({ title: e.target.value })}
+          data-testid="input-related-list-title"
+          style={{ borderRadius: 8 }} />
+      </SettingRow>
+
+      <SettingRow label="Módulo origen" required>
+        <Select
+          size="small"
+          style={{ width: '100%' }}
+          value={relatedList.sourceModuleId || undefined}
+          onChange={v => onUpdate({ sourceModuleId: v, sourceFieldKey: '', displayColumns: [], sortBy: undefined, sortDir: undefined })}
+          placeholder="Seleccionar módulo..."
+          data-testid="select-related-list-module"
+          options={availableModules.map(m => ({ label: m.moduleName, value: m.id }))}
+        />
+      </SettingRow>
+
+      {relatedList.sourceModuleId && (
+        <>
+          <SettingRow label="Campo de búsqueda (lookup)" required>
+            <Select
+              size="small"
+              style={{ width: '100%' }}
+              value={relatedList.sourceFieldKey || undefined}
+              onChange={v => onUpdate({ sourceFieldKey: v })}
+              placeholder="Campo que referencia este registro..."
+              data-testid="select-related-list-field"
+              options={lookupFields.map(f => ({ label: f.label || f.key, value: f.key }))}
+              notFoundContent={<Text style={{ fontSize: 12, color: '#98A2B3' }}>Sin campos disponibles</Text>}
+            />
+          </SettingRow>
+
+          <SettingRow label="Columnas a mostrar">
+            <Select
+              size="small"
+              mode="multiple"
+              style={{ width: '100%' }}
+              value={relatedList.displayColumns}
+              onChange={v => onUpdate({ displayColumns: v })}
+              placeholder="Seleccionar columnas..."
+              data-testid="select-related-list-columns"
+              options={sourceFields.map(f => ({ label: f.label || f.key, value: f.key }))}
+            />
+          </SettingRow>
+
+          <SettingRow label="Ordenar por">
+            <Select
+              size="small"
+              allowClear
+              style={{ width: '100%' }}
+              value={relatedList.sortBy || undefined}
+              onChange={v => onUpdate({ sortBy: v || undefined })}
+              placeholder="Campo de ordenamiento..."
+              options={sourceFields.map(f => ({ label: f.label || f.key, value: f.key }))}
+            />
+          </SettingRow>
+
+          {relatedList.sortBy && (
+            <SettingRow label="Dirección">
+              <Select
+                size="small"
+                style={{ width: '100%' }}
+                value={relatedList.sortDir || 'asc'}
+                onChange={v => onUpdate({ sortDir: v })}
+                options={[{ label: 'Ascendente', value: 'asc' }, { label: 'Descendente', value: 'desc' }]}
+              />
+            </SettingRow>
+          )}
+
+          <SettingRow label="Registros por página">
+            <InputNumber
+              size="small"
+              min={5}
+              max={50}
+              value={relatedList.pageSize}
+              onChange={v => onUpdate({ pageSize: v ?? 10 })}
+              style={{ width: '100%', borderRadius: 8 }}
+            />
+          </SettingRow>
+        </>
+      )}
+
+      <Divider style={{ margin: '8px 0 12px' }} />
+
+      <Button size="small" danger icon={<DeleteOutlined />} block onClick={onDelete} style={{ borderRadius: 8 }}>
+        Eliminar lista relacionada
+      </Button>
+    </div>
+  );
+}
+
 export interface TemplateBuilderProps {
   initialSections?: SectionDefinition[];
+  initialRelatedLists?: RelatedListDefinition[];
   templateName: string;
   templateDescription?: string;
-  onSave: (sections: SectionDefinition[], name: string, description: string) => void;
+  onSave: (sections: SectionDefinition[], name: string, description: string, relatedLists: RelatedListDefinition[]) => void;
   onCancel: () => void;
   saveLabel?: string;
   headerTitle?: string;
   headerSubtitle?: string;
+  currentModuleId?: string;
+  availableModules?: CustomModuleData[];
 }
+
+const rluid = () => `rl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
 const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   initialSections,
+  initialRelatedLists,
   templateName: initialName,
   templateDescription: initialDescription,
   onSave,
@@ -695,7 +845,21 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   saveLabel = 'Guardar',
   headerTitle,
   headerSubtitle,
+  currentModuleId,
+  availableModules: availableModulesProp,
 }) => {
+  const { modules: storeModules, fetchModules } = useCustomModulesStore();
+  const [relatedLists, setRelatedLists] = useState<RelatedListDefinition[]>(initialRelatedLists || []);
+  const [selectedRelatedListId, setSelectedRelatedListId] = useState<string | null>(null);
+
+  const availableModules = (availableModulesProp || storeModules).filter(
+    m => m.status === 'ACTIVE' && m.id !== currentModuleId
+  );
+
+  React.useEffect(() => {
+    if (storeModules.length === 0) fetchModules();
+  }, []);
+
   const [sections, setSections] = useState<SectionDefinition[]>(() => {
     const initial = initialSections && initialSections.length > 0
       ? initialSections.filter(s => s.id !== 'section_system')
@@ -874,18 +1038,50 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     }
   };
 
+  const addRelatedList = useCallback(() => {
+    const rl: RelatedListDefinition = {
+      id: rluid(),
+      title: 'Lista relacionada',
+      sourceModuleId: '',
+      sourceFieldKey: '',
+      displayColumns: [],
+      pageSize: 10,
+      isActive: true,
+      order: relatedLists.length,
+    };
+    setRelatedLists(prev => [...prev, rl]);
+    setSelectedRelatedListId(rl.id);
+    setSelectedFieldId(null);
+    setSelectedSectionId(null);
+  }, [relatedLists.length]);
+
+  const updateRelatedList = useCallback((id: string, updates: Partial<RelatedListDefinition>) => {
+    setRelatedLists(prev => prev.map(rl => rl.id === id ? { ...rl, ...updates } : rl));
+  }, []);
+
+  const deleteRelatedList = useCallback((id: string) => {
+    setRelatedLists(prev => prev.filter(rl => rl.id !== id));
+    if (selectedRelatedListId === id) setSelectedRelatedListId(null);
+  }, [selectedRelatedListId]);
+
+  const selectedRelatedList = useMemo(
+    () => relatedLists.find(rl => rl.id === selectedRelatedListId) || null,
+    [relatedLists, selectedRelatedListId]
+  );
+
   const handleSave = () => {
     if (!name.trim()) {
       message.error('El nombre de la plantilla es requerido');
       return;
     }
     const sectionsToSave = sections.map((s, i) => ({ ...s, order: i }));
-    onSave(sectionsToSave, name, description);
+    onSave(sectionsToSave, name, description, relatedLists);
   };
 
   const clearSelection = () => {
     setSelectedFieldId(null);
     setSelectedSectionId(null);
+    setSelectedRelatedListId(null);
   };
 
   const sectionIds = sections.map(s => s.id);
@@ -988,6 +1184,32 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               <div>
                 <Text strong style={{ fontSize: 12, display: 'block', color: '#1D2939' }}>Bloque de telemetría</Text>
                 <Text style={{ fontSize: 11, color: '#98A2B3' }}>Sección con campos GPS, motor, etc.</Text>
+              </div>
+            </div>
+          </div>
+
+          <Divider style={{ margin: '8px 16px' }} />
+
+          <div style={{ padding: '0 16px' }}>
+            <Text strong style={{ fontSize: 13, color: '#1D2939', display: 'block', marginBottom: 8 }}>Relaciones</Text>
+            <div
+              data-testid="catalog-related-list"
+              onClick={addRelatedList}
+              style={{
+                padding: '10px 12px', borderRadius: 10, border: '1px dashed #7C3AED',
+                cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10,
+                background: '#F5F3FF', fontSize: 13, transition: 'background 0.15s', marginBottom: 8,
+              }}
+              onMouseEnter={e => (e.currentTarget.style.background = '#EDE9FE')}
+              onMouseLeave={e => (e.currentTarget.style.background = '#F5F3FF')}
+            >
+              <div style={{
+                width: 32, height: 32, borderRadius: 8, background: '#E9D5FF',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16,
+              }}>🔗</div>
+              <div>
+                <Text strong style={{ fontSize: 12, display: 'block', color: '#1D2939' }}>Lista relacionada</Text>
+                <Text style={{ fontSize: 11, color: '#98A2B3' }}>Registros de otro módulo</Text>
               </div>
             </div>
           </div>
@@ -1098,6 +1320,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                     onSelectField={(fieldId, sectionId) => {
                       setSelectedFieldId(fieldId);
                       setSelectedSectionId(sectionId);
+                      setSelectedRelatedListId(null);
                     }}
                     onUpdateSectionName={(n) => updateSectionName(section.id, n)}
                     onDeleteSection={() => deleteSection(section.id)}
@@ -1106,13 +1329,86 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               ))}
             </SortableContext>
           </DndContext>
+
+          {relatedLists.length > 0 && (
+            <div style={{ marginTop: 16 }}>
+              <Text strong style={{ fontSize: 14, color: '#1D2939', display: 'block', marginBottom: 8 }}>
+                Listas relacionadas
+              </Text>
+              {relatedLists.map(rl => {
+                const srcModule = availableModules.find(m => m.id === rl.sourceModuleId);
+                return (
+                  <div
+                    key={rl.id}
+                    data-testid={`related-list-block-${rl.id}`}
+                    onClick={() => {
+                      setSelectedRelatedListId(rl.id);
+                      setSelectedFieldId(null);
+                      setSelectedSectionId(null);
+                    }}
+                    style={{
+                      background: '#fff',
+                      border: selectedRelatedListId === rl.id ? '2px solid #7C3AED' : '1px solid #E4E7EC',
+                      borderRadius: 12,
+                      padding: 16,
+                      marginBottom: 8,
+                      cursor: 'pointer',
+                      transition: 'border-color 0.15s',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <div style={{
+                          width: 32, height: 32, borderRadius: 8, background: '#F5F3FF',
+                          display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16,
+                        }}>🔗</div>
+                        <div>
+                          <Text strong style={{ fontSize: 13, color: '#1D2939', display: 'block' }}>{rl.title}</Text>
+                          <Text style={{ fontSize: 12, color: '#667085' }}>
+                            {srcModule ? `Módulo: ${srcModule.moduleName}` : 'Sin módulo seleccionado'}
+                          </Text>
+                        </div>
+                      </div>
+                      <Tooltip title="Eliminar">
+                        <Button
+                          type="text"
+                          size="small"
+                          danger
+                          icon={<DeleteOutlined />}
+                          onClick={(e) => { e.stopPropagation(); deleteRelatedList(rl.id); }}
+                        />
+                      </Tooltip>
+                    </div>
+                    {rl.displayColumns.length > 0 && (
+                      <div style={{ marginTop: 8, display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                        {rl.displayColumns.map(col => (
+                          <span key={col} style={{
+                            padding: '2px 8px', borderRadius: 4, background: '#F0F5FF',
+                            fontSize: 11, color: '#3B82F6',
+                          }}>{col}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <div style={{
           width: 300, background: '#fff', borderLeft: '1px solid #E4E7EC',
           overflowY: 'auto', flexShrink: 0, padding: 16,
         }}>
-          {selectedField && selectedSectionId ? (
+          {selectedRelatedList ? (
+            <RelatedListSettingsPanel
+              relatedList={selectedRelatedList}
+              availableModules={availableModules}
+              onUpdate={(updates) => updateRelatedList(selectedRelatedList.id, updates)}
+              onDelete={() => deleteRelatedList(selectedRelatedList.id)}
+              onClose={clearSelection}
+            />
+          ) : selectedField && selectedSectionId ? (
             <FieldSettingsPanel
               field={selectedField}
               onUpdate={(updates) => updateField(selectedSectionId, selectedField.id, updates)}

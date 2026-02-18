@@ -1,11 +1,125 @@
-import React, { useEffect, useState } from 'react';
-import { Typography, Button, Tag, Modal, message, Dropdown } from 'antd';
+import React, { useEffect, useState, useMemo } from 'react';
+import { Typography, Button, Tag, Modal, message, Dropdown, Table, Empty } from 'antd';
 import { ArrowLeftOutlined, EditOutlined, DeleteOutlined, MoreOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useCustomModulesStore } from '../../lib/customModulesStore';
+import { useCustomModulesStore, RelatedListDefinition, ModuleRecordData } from '../../lib/customModulesStore';
 import { ConfigCard } from '../../components/common/ConfigComponents';
 
 const { Title, Text } = Typography;
+
+function RelatedListSection({ rl, currentRecordId }: { rl: RelatedListDefinition; currentRecordId: string }) {
+  const navigate = useNavigate();
+  const { records, fetchRecords, templates, fetchTemplates, modules } = useCustomModulesStore();
+  const [page, setPage] = useState(1);
+
+  const srcModule = modules.find(m => m.id === rl.sourceModuleId);
+
+  useEffect(() => {
+    if (rl.sourceModuleId) {
+      fetchRecords(rl.sourceModuleId);
+      fetchTemplates(rl.sourceModuleId);
+    }
+  }, [rl.sourceModuleId]);
+
+  const sourceRecords = rl.sourceModuleId ? (records[rl.sourceModuleId] || []) : [];
+  const sourceTemplates = rl.sourceModuleId ? (templates[rl.sourceModuleId] || []) : [];
+
+  const sourceFields = useMemo(() => {
+    if (sourceTemplates.length === 0) return [];
+    const tmpl = sourceTemplates.find(t => t.isActive) || sourceTemplates[0];
+    if (tmpl.sections && tmpl.sections.length > 0) {
+      return tmpl.sections.flatMap(s => s.fields.filter(f => !f.locked));
+    }
+    return (tmpl.fields || []).filter(f => !f.locked);
+  }, [sourceTemplates]);
+
+  const filteredRecords = useMemo(() => {
+    if (!rl.sourceFieldKey) return [];
+    return sourceRecords.filter(r => {
+      const val = r.values?.[rl.sourceFieldKey];
+      return val === currentRecordId;
+    });
+  }, [sourceRecords, rl.sourceFieldKey, currentRecordId]);
+
+  const sortedRecords = useMemo(() => {
+    if (!rl.sortBy) return filteredRecords;
+    return [...filteredRecords].sort((a, b) => {
+      const aVal = a.values?.[rl.sortBy!] ?? '';
+      const bVal = b.values?.[rl.sortBy!] ?? '';
+      const cmp = String(aVal).localeCompare(String(bVal));
+      return rl.sortDir === 'desc' ? -cmp : cmp;
+    });
+  }, [filteredRecords, rl.sortBy, rl.sortDir]);
+
+  const displayCols = rl.displayColumns.length > 0
+    ? rl.displayColumns
+    : sourceFields.slice(0, 4).map(f => f.key);
+
+  const columns = displayCols.map(colKey => {
+    const fieldDef = sourceFields.find(f => f.key === colKey);
+    return {
+      title: fieldDef?.label || colKey,
+      dataIndex: colKey,
+      key: colKey,
+      render: (_: any, rec: ModuleRecordData) => {
+        const val = rec.values?.[colKey];
+        if (val === null || val === undefined || val === '') return <Text style={{ color: '#98A2B3' }}>—</Text>;
+        if (typeof val === 'boolean') return val ? 'Sí' : 'No';
+        if (Array.isArray(val)) return val.join(', ');
+        return String(val);
+      },
+    };
+  });
+
+  return (
+    <ConfigCard>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: 16 }}>🔗</span>
+          <Title level={5} style={{ margin: 0, fontWeight: 600 }}>{rl.title}</Title>
+          <Tag style={{ borderRadius: 4 }}>{filteredRecords.length}</Tag>
+        </div>
+        {srcModule && (
+          <Button
+            size="small"
+            type="link"
+            onClick={() => navigate(`/modulos/${rl.sourceModuleId}/registros`)}
+            data-testid={`link-related-list-module-${rl.id}`}
+          >
+            Ver módulo
+          </Button>
+        )}
+      </div>
+      {filteredRecords.length === 0 ? (
+        <Empty
+          image={Empty.PRESENTED_IMAGE_SIMPLE}
+          description={<Text style={{ color: '#98A2B3' }}>Sin registros relacionados</Text>}
+        />
+      ) : (
+        <Table
+          dataSource={sortedRecords}
+          columns={columns}
+          rowKey="id"
+          size="small"
+          pagination={sortedRecords.length > rl.pageSize ? {
+            current: page,
+            pageSize: rl.pageSize,
+            total: sortedRecords.length,
+            onChange: setPage,
+            showSizeChanger: false,
+            size: 'small',
+          } : false}
+          onRow={(rec) => ({
+            style: { cursor: 'pointer' },
+            onClick: () => navigate(`/modulos/${rl.sourceModuleId}/registros/${rec.id}`),
+          })}
+          data-testid={`table-related-list-${rl.id}`}
+          style={{ borderRadius: 8, overflow: 'hidden' }}
+        />
+      )}
+    </ConfigCard>
+  );
+}
 
 const ModuleRecordDetail: React.FC = () => {
   const navigate = useNavigate();
@@ -192,6 +306,17 @@ const ModuleRecordDetail: React.FC = () => {
                 ))}
               </div>
             </ConfigCard>
+          )}
+
+          {template && (template.relatedLists || []).filter(rl => rl.isActive).length > 0 && (
+            <>
+              {(template.relatedLists || [])
+                .filter(rl => rl.isActive)
+                .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+                .map(rl => (
+                  <RelatedListSection key={rl.id} rl={rl} currentRecordId={record.id} />
+                ))}
+            </>
           )}
         </div>
       </div>

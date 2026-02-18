@@ -77,6 +77,12 @@ attached_assets/  # Design specifications and prompts
 - **Section-based Templates**: Templates store sections (SectionDefinition[]) with ordered fields, plus backward-compatible flat fields array
 - **Two-step Module Creation**: Step 1 (template builder for base form) → Step 2 (module identity: moduleName, recordName, icon, description with live preview)
 - **Tag System**: Three-tier tags (required/default/additional) for record categorization
+- **Related Lists V1 (LOOKUP)**: Define related lists in templates (stored as `relatedLists` jsonb array in moduleTemplates)
+  - `RelatedListDefinition` interface: id, title, sourceModuleId, sourceFieldKey, displayColumns, sortBy, sortDir, pageSize, isActive, order
+  - TemplateBuilder: "Relaciones" catalog section with "Lista relacionada" button, canvas blocks, RelatedListSettingsPanel (module selector, lookup field, display columns, sorting, pagination)
+  - CustomModuleTemplateEditor/CustomModuleForm: load/save relatedLists in template payloads
+  - ModuleRecordDetail: RelatedListSection component renders related records in tables with pagination and navigation
+  - V1 = lookup only (source field stores target record ID, matched by full ID equality)
 
 ## External Dependencies
 

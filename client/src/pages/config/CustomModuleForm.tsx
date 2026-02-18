@@ -4,7 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeftOutlined, AppstoreOutlined } from '@ant-design/icons';
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
 import { ConfigCard, FormLabel } from '../../components/common/ConfigComponents';
-import { useCustomModulesStore, SectionDefinition } from '../../lib/customModulesStore';
+import { useCustomModulesStore, SectionDefinition, RelatedListDefinition } from '../../lib/customModulesStore';
 import TemplateBuilder from './TemplateBuilder';
 
 const { Title, Text } = Typography;
@@ -14,6 +14,7 @@ interface WizardState {
   sections: SectionDefinition[];
   templateName: string;
   templateDescription: string;
+  relatedLists: RelatedListDefinition[];
 }
 
 const CustomModuleForm: React.FC = () => {
@@ -47,8 +48,8 @@ const CustomModuleForm: React.FC = () => {
     }
   }, [existingModule, form]);
 
-  const handleBuilderContinue = (sections: SectionDefinition[], templateName: string, templateDescription: string) => {
-    setWizardState({ sections, templateName, templateDescription });
+  const handleBuilderContinue = (sections: SectionDefinition[], templateName: string, templateDescription: string, relatedLists: RelatedListDefinition[]) => {
+    setWizardState({ sections, templateName, templateDescription, relatedLists });
     setWizardStep(2);
   };
 
@@ -87,6 +88,7 @@ const CustomModuleForm: React.FC = () => {
           defaultTags: [],
           fields: allFields,
           sections: wizardState.sections,
+          relatedLists: wizardState.relatedLists || [],
         });
 
         message.success('Módulo creado correctamente');

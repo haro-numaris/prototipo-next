@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { message } from 'antd';
-import { useCustomModulesStore, SectionDefinition, ModuleTemplateData } from '../../lib/customModulesStore';
+import { useCustomModulesStore, SectionDefinition, ModuleTemplateData, RelatedListDefinition } from '../../lib/customModulesStore';
 import TemplateBuilder from './TemplateBuilder';
 
 const CustomModuleTemplateEditor: React.FC = () => {
@@ -12,6 +12,7 @@ const CustomModuleTemplateEditor: React.FC = () => {
   const { createTemplate, updateTemplate, getTemplate } = useCustomModulesStore();
 
   const [initialSections, setInitialSections] = useState<SectionDefinition[] | undefined>(undefined);
+  const [initialRelatedLists, setInitialRelatedLists] = useState<RelatedListDefinition[] | undefined>(undefined);
   const [initialName, setInitialName] = useState(isNew ? 'Estándar' : '');
   const [initialDescription, setInitialDescription] = useState('');
   const [loaded, setLoaded] = useState(isNew);
@@ -39,13 +40,14 @@ const CustomModuleTemplateEditor: React.FC = () => {
             setInitialSections([]);
           }
 
+          setInitialRelatedLists(tmpl.relatedLists || []);
           setLoaded(true);
         }
       });
     }
   }, [templateId, isNew, getTemplate]);
 
-  const handleSave = async (sections: SectionDefinition[], name: string, _description: string) => {
+  const handleSave = async (sections: SectionDefinition[], name: string, _description: string, relatedLists: RelatedListDefinition[]) => {
     try {
       const allFields = sections.flatMap(s => s.fields.filter(f => !f.locked));
       const existing = existingTemplateRef.current;
@@ -57,6 +59,7 @@ const CustomModuleTemplateEditor: React.FC = () => {
         defaultTags: existing?.defaultTags || [],
         fields: allFields,
         sections,
+        relatedLists,
       };
 
       if (isNew && moduleId) {
@@ -82,11 +85,13 @@ const CustomModuleTemplateEditor: React.FC = () => {
   return (
     <TemplateBuilder
       initialSections={initialSections}
+      initialRelatedLists={initialRelatedLists}
       templateName={initialName}
       templateDescription={initialDescription}
       onSave={handleSave}
       onCancel={handleCancel}
       saveLabel={isNew ? 'Crear plantilla' : 'Guardar cambios'}
+      currentModuleId={moduleId}
     />
   );
 };
