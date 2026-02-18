@@ -70,6 +70,19 @@ export interface SectionDefinition {
   fields: FieldDefinition[];
 }
 
+export interface RelatedListDefinition {
+  id: string;
+  title: string;
+  sourceModuleId: string;
+  sourceFieldKey: string;
+  displayColumns: string[];
+  sortBy?: string;
+  sortDir?: 'asc' | 'desc';
+  pageSize: number;
+  isActive: boolean;
+  order: number;
+}
+
 export interface ModuleTemplateData {
   id: string;
   moduleId: string;
@@ -79,6 +92,7 @@ export interface ModuleTemplateData {
   defaultTags: string[];
   fields: FieldDefinition[];
   sections?: SectionDefinition[];
+  relatedLists?: RelatedListDefinition[];
   createdBy?: string | null;
   createdAt: string;
   updatedBy?: string | null;

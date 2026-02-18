@@ -449,6 +449,7 @@ export const moduleTemplates = pgTable("module_templates", {
   defaultTags: jsonb("default_tags").default(sql`'[]'::jsonb`),
   fields: jsonb("fields").default(sql`'[]'::jsonb`),
   sections: jsonb("sections").default(sql`'[]'::jsonb`),
+  relatedLists: jsonb("related_lists").default(sql`'[]'::jsonb`),
   createdBy: text("created_by"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedBy: text("updated_by"),
