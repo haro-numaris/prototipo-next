@@ -635,16 +635,6 @@ const CustomModuleDetail: React.FC = () => {
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
-            <Text strong style={{ display: 'block', marginBottom: 4 }}>Icono</Text>
-            <Input
-              data-testid="input-rename-icon"
-              value={renameIcon}
-              onChange={e => setRenameIcon(e.target.value)}
-              placeholder="Emoji del módulo"
-              style={{ width: 80 }}
-            />
-          </div>
-          <div>
             <Text strong style={{ display: 'block', marginBottom: 4 }}>Nombre del módulo</Text>
             <Input
               data-testid="input-rename-module"
@@ -655,12 +645,22 @@ const CustomModuleDetail: React.FC = () => {
           </div>
           <div>
             <Text strong style={{ display: 'block', marginBottom: 4 }}>Nombre del registro</Text>
-            <Input
-              data-testid="input-rename-record"
-              value={renameRecordName}
-              onChange={e => setRenameRecordName(e.target.value)}
-              placeholder="Nombre del registro"
-            />
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <Input
+                data-testid="input-rename-record"
+                value={renameRecordName}
+                onChange={e => setRenameRecordName(e.target.value)}
+                placeholder="Nombre del registro"
+                style={{ flex: 1 }}
+              />
+              <Input
+                data-testid="input-rename-icon"
+                value={renameIcon}
+                onChange={e => setRenameIcon(e.target.value)}
+                placeholder="Icono"
+                style={{ width: 60, textAlign: 'center' }}
+              />
+            </div>
           </div>
         </div>
       </Modal>
