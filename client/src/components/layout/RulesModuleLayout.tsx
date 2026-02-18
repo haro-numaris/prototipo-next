@@ -2,7 +2,6 @@ import React from 'react';
 import { Layout } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import TopNavigation from './TopNavigation';
-import FloatingNewNotification from './FloatingNewNotification';
 import { ModuleSidebar, SidebarEntry } from '../common/ModuleComponents';
 
 const { Content } = Layout;
@@ -65,7 +64,6 @@ const RulesModuleLayout: React.FC = () => {
           </Content>
         </Layout>
       </Layout>
-      <FloatingNewNotification />
     </Layout>
   );
 };
