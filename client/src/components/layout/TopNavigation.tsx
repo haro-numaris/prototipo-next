@@ -123,7 +123,6 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
     { key: 'devices', label: 'Dispositivos', onClick: () => navigate('/contenido/dispositivos') },
     { key: 'zones', label: 'Zonas', onClick: () => navigate('/contenido/zonas') },
     { key: 'events', label: 'Eventos', onClick: () => navigate('/eventos') },
-    { key: 'routes', label: 'Rutas' },
     { key: 'reports', label: 'Reportes', onClick: () => navigate('/reportes') },
     { key: 'rules', label: 'Reglas', onClick: () => navigate('/reglas') },
     ...customModuleMenuItems,
