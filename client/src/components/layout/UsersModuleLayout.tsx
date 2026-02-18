@@ -47,14 +47,6 @@ const UsersModuleLayout: React.FC = () => {
       ]
     },
     {
-      key: 'group-modules',
-      label: 'Módulos',
-      type: 'group',
-      children: [
-        { key: '/usuarios/modulos-personalizados', label: 'Módulos personalizados', onClick: () => navigate('/usuarios/modulos-personalizados') },
-      ]
-    },
-    {
       key: 'group-notifications',
       label: 'Notificaciones',
       type: 'group',
@@ -67,6 +59,7 @@ const UsersModuleLayout: React.FC = () => {
       label: 'Avanzado',
       type: 'group',
       children: [
+        { key: '/usuarios/modulos-personalizados', label: 'Módulos', onClick: () => navigate('/usuarios/modulos-personalizados') },
         { key: '/usuarios/comandos', label: 'Comandos', onClick: () => navigate('/usuarios/comandos') },
         { key: '/usuarios/sensores', label: 'Sensores', onClick: () => navigate('/usuarios/sensores') },
         { key: '/usuarios/geocoding', label: 'Geocoding', onClick: () => navigate('/usuarios/geocoding') },
