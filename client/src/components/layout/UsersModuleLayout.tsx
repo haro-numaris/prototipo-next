@@ -44,6 +44,13 @@ const UsersModuleLayout: React.FC = () => {
         { key: '/usuarios', label: 'Usuarios', onClick: () => navigate('/usuarios') },
         { key: '/usuarios/perfiles', label: 'Perfiles', onClick: () => navigate('/usuarios/perfiles') },
         { key: '/usuarios/alcance', label: 'Reglas de acceso', onClick: () => navigate('/usuarios/alcance') },
+      ]
+    },
+    {
+      key: 'group-modules',
+      label: 'Módulos',
+      type: 'group',
+      children: [
         { key: '/usuarios/modulos-personalizados', label: 'Módulos personalizados', onClick: () => navigate('/usuarios/modulos-personalizados') },
       ]
     },
