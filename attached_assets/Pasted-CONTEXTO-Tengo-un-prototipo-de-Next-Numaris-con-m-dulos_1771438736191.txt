@@ -1,0 +1,161 @@
+CONTEXTO
+Tengo un prototipo de Next/Numaris con módulos core (Dispositivos, Unidades, Zonas, Eventos, Reportes, Reglas, etc.) y el feature de “Módulos personalizados” (módulo + plantillas/formularios + etiquetas del módulo + registros). También existe el esquema de seguridad:
+- Permisos (acciones por módulo)
+- Perfiles (conjuntos de permisos, habilitan módulos)
+- Reglas de acceso (visibilidad de registros por módulo usando etiquetas y/o IDs específicos)
+- Acceso efectivo = Perfil ∩ Regla de acceso
+- No existe owner/política base para módulos personalizados.
+
+OBJETIVO
+Implementar la funcionalidad de:
+1) Archivar módulo personalizado (reversible, NO borra datos)
+2) Eliminar módulo personalizado (irreversible, borra datos)
+y definir cómo se comporta con:
+- Navegación
+- Listados de registros
+- Detalle de registros
+- Listas relacionadas (related lists) y lookups hacia módulos archivados/eliminados
+- Reglas de acceso y perfiles
+
+DEFINICIONES IMPORTANTES
+- “Archivar” = el módulo deja de estar disponible para operación (no se puede usar), pero sus datos se conservan para posible reactivación.
+- “Eliminar permanentemente” = borrar módulo y todo lo asociado; no se puede recuperar.
+
+MODELO DE DATOS (AGREGAR / AJUSTAR)
+1) CustomModule
+   - status: ACTIVE | ARCHIVED
+   - archivedAt, archivedBy (opcional)
+   - deletedAt/by NO se guarda; delete es hard delete.
+
+2) Relationship (si ya existe, respetar; si no, crear entidad mínima)
+   - id
+   - sourceModuleId (módulo que “aparece como lista relacionada”)
+   - targetModuleId (módulo donde se muestra la related list)
+   - title (título de la lista relacionada)
+   - sourceFieldKey o mapping (si aplica)
+
+3) Record
+   - mantiene relaciones por foreign keys/ids (ej: targetId, lookupId, etc.)
+   - NO borrar ni romper relaciones al archivar, solo bloquear acceso.
+
+PERMISOS / ACCESO (NUEVO O REUTILIZAR)
+- Reutiliza un permiso administrativo existente o crea uno:
+  - “Administrar módulos personalizados” (o usar “Administrar plantillas” si ya cubre Configuración)
+  - Solo con este permiso el usuario puede archivar/restaurar/eliminar módulos.
+- Usuarios sin este permiso NO deben ver acciones de Archivar/Eliminar.
+
+UI: CONFIGURACIÓN → MÓDULOS PERSONALIZADOS
+A) Listado de módulos
+- Mostrar módulos en estado ACTIVE por default.
+- Agregar filtro/segmento: “Activos / Archivados”
+- Cada fila:
+  - Acciones:
+    - “Administrar” (editar identidad, plantillas, etiquetas)
+    - “Archivar” (solo si ACTIVE)
+    - “Restaurar” (solo si ARCHIVED)
+    - “Eliminar permanentemente” (solo si ARCHIVED o siempre con confirmación fuerte, ver reglas)
+
+B) Archivar módulo (modal)
+- Título: “Archivar módulo”
+- Copy:
+  - “El módulo dejará de estar disponible en la plataforma.”
+  - “Los registros y plantillas se conservarán.”
+  - “Las listas relacionadas dejarán de mostrar registros mientras esté archivado.”
+- Confirmación: botón “Archivar”
+- Cancelar
+
+C) Restaurar módulo (modal)
+- Copy: “El módulo volverá a estar disponible. Las listas relacionadas se reactivarán.”
+- Confirmación: “Restaurar”
+
+D) Eliminar permanentemente (modal destructivo)
+- Debe mostrar:
+  - Conteo: #plantillas, #registros, #relaciones (si aplica)
+  - Advertencia: “Esta acción eliminará el módulo y todos sus registros de forma permanente. No se puede deshacer.”
+- Confirmación fuerte:
+  - Input: escribir el nombre exacto del módulo para habilitar el botón
+  - Checkbox: “Entiendo que esta acción es irreversible”
+- Botón destructivo: “Eliminar permanentemente”
+
+REGLAS DE NEGOCIO: QUÉ PASA CON LOS REGISTROS
+1) Al ARCHIVAR
+- NO borrar:
+  - registros, plantillas, etiquetas del módulo
+  - configuraciones de perfiles y reglas de acceso (se conservan)
+- Bloquear operación:
+  - módulo NO aparece en navegación principal
+  - módulo NO aparece como seleccionable para crear registros
+  - endpoints/acciones de CRUD de registros deben responder como “no disponible” (403/404/410 según convención del prototipo)
+- En Configuración, el módulo se ve en “Archivados”.
+
+2) Al RESTAURAR
+- Reactivar:
+  - vuelve a aparecer en navegación para usuarios cuyo Perfil tenga enabled=true y Leer=true
+  - CRUD vuelve a funcionar, siempre filtrado por reglas de acceso (como antes)
+
+3) Al ELIMINAR PERMANENTEMENTE (hard delete)
+- Borrado en cascada:
+  - CustomModule
+  - Templates (plantillas)
+  - TagDefinitions del módulo
+  - Records del módulo
+  - Relationships donde moduleId sea source o target (o marcarlas inválidas y remover)
+  - Configs de permisos por perfil para ese módulo
+  - Configs de reglas de acceso para ese módulo
+- IMPORTANTE: si existen campos lookup/relaciones guardadas en otros módulos hacia registros eliminados:
+  - deben quedar como “missing reference” (ID ya no existe) y el UI debe manejarlo sin crash.
+
+LISTAS RELACIONADAS (RELATED LISTS) Y LOOKUPS: COMPORTAMIENTO
+A) Cuando el MÓDULO ORIGEN de la related list está ARCHIVADO
+Ej: Módulo “Cargas de combustible” está archivado, aparece como related list dentro de “Vehículos”.
+- En el detalle del target (“Vehículo”), la sección de la related list:
+  - sigue mostrando el título (para mantener la estructura)
+  - mostrar badge: “Archivado”
+  - NO listar registros
+  - mostrar mensaje:
+    - “Este módulo está archivado. Los registros relacionados no están disponibles.”
+  - Opcional: botón “Ir a configuración” si el usuario tiene permiso admin.
+
+- NO calcular conteos de registros (o mostrar “—”) para evitar fugas/queries innecesarias.
+
+B) Cuando el MÓDULO ORIGEN está ACTIVO pero el usuario NO tiene acceso (Perfil/Regla)
+- Mantener el comportamiento actual de seguridad:
+  - si el usuario no puede ver el módulo, la sección puede:
+    - ocultarse por completo (recomendado), o
+    - mostrarse vacía con “No disponible” (si quieres consistencia)
+- No revelar conteos.
+
+C) Lookups hacia registros de un módulo ARCHIVADO
+- Mantener la referencia (ID) en datos, pero en UI:
+  - mostrar “Registro no disponible (módulo archivado)”
+  - link deshabilitado
+
+D) Cuando el MÓDULO fue ELIMINADO
+- Remover la definición de la related list (Relationship) de donde aparecía.
+- Si quedaron referencias sueltas en datos (lookupId que ya no resuelve):
+  - mostrar “Registro eliminado” (sin link)
+
+VALIDACIONES / CASOS BORDE
+- No permitir “Eliminar permanentemente” sin confirmación fuerte.
+- Si el prototipo tiene integraciones (reportes, reglas, etc.) que referencian el módulo:
+  - Al archivar: bloquear selección del módulo en nuevas configuraciones.
+  - Al eliminar: limpiar referencias o marcar “inválido” para que no rompa pantallas.
+
+ACCESO EFECTIVO (RECORDATORIO)
+En toda pantalla de módulos personalizados (y sus registros):
+- Primero validar que el módulo esté ACTIVE.
+- Luego validar Perfil: enabled && read (para ver).
+- Luego aplicar Regla de acceso para filtrar registros (tags/recordIds).
+Esto también aplica para cualquier query de related lists: si el módulo origen no está ACTIVE, NO devolver registros.
+
+ENTREGABLES
+1) Acciones de Archivar / Restaurar / Eliminar en Configuración → Módulos personalizados
+2) Estado “Archivado” afecta navegación, CRUD, creación, y listas relacionadas
+3) Eliminación hard delete con cascada y UI robusta ante referencias rotas
+4) Microcopy + modales de confirmación implementados
+
+CRITERIOS DE ACEPTACIÓN
+- Puedo archivar un módulo: desaparece de navegación, no puedo operar registros, no se borran datos.
+- En un registro de otro módulo, la related list de un módulo archivado muestra estado “Archivado” y no lista datos.
+- Puedo restaurar un módulo: vuelve la navegación y vuelven a aparecer related lists.
+- Puedo eliminar permanentemente: se borra todo lo asociado y no quedan pantallas rotas; referencias sueltas se muestran como “Registro eliminado” o se ocultan.
