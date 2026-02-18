@@ -441,3 +441,7 @@ a:hover {
 .notif-popover-row:hover {
   background: #F0F4FF !important;
 }
+
+.ant-select.template-header-select .ant-select-selector {
+  border-radius: 8px !important;
+}

@@ -352,32 +352,30 @@ const ModuleRecordForm: React.FC = () => {
 
   return (
     <ModuleFormPage
-      title={isEdit ? 'Editar registro' : 'Nuevo registro'}
-      secondaryTitle={module ? <Text style={{ color: '#8c8c8c' }}>{module.recordName || module.moduleName}</Text> : undefined}
+      title={isEdit ? 'Editar registro' : `Crear ${module?.recordName || 'registro'}`}
+      secondaryTitle={activeTemplates.length > 1 ? (
+        <Select
+          value={selectedTemplateId || undefined}
+          onChange={v => {
+            setSelectedTemplateId(v);
+            setValues({});
+            setSelectedTags([]);
+            setRemovedDefaultTags([]);
+          }}
+          style={{ minWidth: 160 }}
+          variant="outlined"
+          placeholder="Plantilla..."
+          disabled={isEdit}
+          options={activeTemplates.map(t => ({ label: t.name, value: t.id }))}
+          data-testid="select-template"
+          className="template-header-select"
+        />
+      ) : undefined}
       onCancel={handleCancel}
       onSave={handleSave}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        {activeTemplates.length > 1 && (
-          <ConfigCard>
-            <Title level={5} style={{ margin: '0 0 16px 0', fontWeight: 600 }}>Plantilla</Title>
-            <FormLabel label="Seleccionar plantilla" required />
-            <Select
-              value={selectedTemplateId || undefined}
-              onChange={v => {
-                setSelectedTemplateId(v);
-                setValues({});
-                setSelectedTags([]);
-                setRemovedDefaultTags([]);
-              }}
-              style={{ width: '100%', maxWidth: 400 }}
-              placeholder="Seleccionar plantilla..."
-              disabled={isEdit}
-              options={activeTemplates.map(t => ({ label: t.name, value: t.id }))}
-              data-testid="select-template"
-            />
-          </ConfigCard>
-        )}
+        {}
 
         {selectedTemplate && renderSections(selectedTemplate)}
 
