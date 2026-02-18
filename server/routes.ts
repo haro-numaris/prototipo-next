@@ -1296,6 +1296,27 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/custom-modules/stats", requireAuth, async (req, res) => {
+    try {
+      const modules = await storage.listCustomModules();
+      const stats: Record<string, { templates: number; records: number }> = {};
+      for (const m of modules) {
+        const templates = await storage.listModuleTemplates(m.id);
+        const records = await storage.listModuleRecords(m.id);
+        stats[m.id] = { templates: templates.length, records: records.length };
+      }
+      const unitCount = await storage.listUnits();
+      const deviceCount = await storage.listDevices();
+      const zoneCount = await storage.listZones();
+      stats['sys_units'] = { templates: 1, records: unitCount.length };
+      stats['sys_devices'] = { templates: 1, records: deviceCount.length };
+      stats['sys_zones'] = { templates: 1, records: zoneCount.length };
+      res.json(stats);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
   app.get("/api/custom-modules/:id", requireAuth, async (req, res) => {
     try {
       const module = await storage.getCustomModule(req.params.id);

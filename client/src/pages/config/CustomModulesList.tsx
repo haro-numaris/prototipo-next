@@ -33,9 +33,14 @@ const CustomModulesList: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize] = useState(10);
   const [deleteModal, setDeleteModal] = useState<{ open: boolean; module: ModuleRow | null }>({ open: false, module: null });
+  const [stats, setStats] = useState<Record<string, { templates: number; records: number }>>({});
 
   useEffect(() => {
     fetchModules();
+    fetch('/api/custom-modules/stats', { credentials: 'include' })
+      .then(r => r.json())
+      .then(data => setStats(data))
+      .catch(() => {});
   }, [fetchModules]);
 
   const handleDelete = async () => {
@@ -52,7 +57,7 @@ const CustomModulesList: React.FC = () => {
   const customRows: ModuleRow[] = modules.map(m => ({
     id: m.id,
     moduleName: m.moduleName,
-    recordName: m.recordName,
+    recordName: m.recordName ?? null,
     type: 'personalizado' as const,
     active: m.active,
     createdBy: m.createdBy || '',
@@ -131,13 +136,17 @@ const CustomModulesList: React.FC = () => {
       title: 'Plantillas',
       key: 'templates',
       width: 110,
-      render: (_: any, record: ModuleRow) => <span style={{ color: '#3F3F3F' }}>{record.isSystem ? '-' : '-'}</span>,
+      render: (_: any, record: ModuleRow) => (
+        <span style={{ color: '#3F3F3F' }}>{stats[record.id]?.templates ?? '-'}</span>
+      ),
     },
     {
       title: 'Registros',
       key: 'records',
       width: 110,
-      render: () => <span style={{ color: '#3F3F3F' }}>-</span>,
+      render: (_: any, record: ModuleRow) => (
+        <span style={{ color: '#3F3F3F' }}>{stats[record.id]?.records ?? '-'}</span>
+      ),
     },
     {
       title: 'Estado',
