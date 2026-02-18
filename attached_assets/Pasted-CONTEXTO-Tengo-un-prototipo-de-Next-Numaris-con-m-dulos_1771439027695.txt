@@ -1,0 +1,141 @@
+CONTEXTO
+Tengo un prototipo de Next/Numaris con módulos core y “Módulos personalizados”. Ya existe:
+- Perfiles (permisos por módulo)
+- Reglas de acceso (visibilidad de registros por módulo usando etiquetas/IDs)
+- Acceso efectivo = Perfil ∩ Regla de acceso
+- Módulos personalizados: módulo + plantillas (formularios) + etiquetas del módulo + registros
+- Existe/Existirá la lógica de archivar/eliminar módulos y su impacto en listas relacionadas.
+
+OBJETIVO
+Agregar al prototipo la capacidad de definir “Listas relacionadas” (Related Lists) dentro de los formularios/plantillas.
+Una lista relacionada permite que, al ver el detalle de un registro (módulo A), se muestre una sección con registros del módulo B que “interactúan” o se asocian a ese registro del módulo A.
+Debe funcionar con:
+- Módulos core y módulos personalizados
+- Perfiles/permisos y reglas de acceso
+- Estados de módulo (ACTIVE/ARCHIVED/DELETED)
+- UI consistente con el prototipo (tablas, paginación, acciones)
+
+DEFINICIÓN
+- “Lista relacionada” = configuración que vive en el formulario/plantilla del módulo destino (donde se muestra), y apunta a un módulo origen (de donde vienen los registros).
+- Cada fila mostrada es un registro real del módulo origen, filtrado por una relación hacia el registro actual del módulo destino.
+
+MODELO DE DATOS (AGREGAR)
+1) RelatedListDefinition
+   - id
+   - targetModuleId        (módulo donde se verá la lista)
+   - targetTemplateId      (plantilla donde se verá la lista)  [puede ser null para “todas las plantillas del módulo”]
+   - title                 (título visible, ej. “Cargas de combustible”)
+   - sourceModuleId        (módulo de donde vienen los registros)
+   - relationshipType      (LOOKUP | MANY_TO_MANY)
+   - sourceFieldKey        (para LOOKUP: campo en registro origen que guarda el ID del registro target)
+   - displayColumns        (column keys del módulo origen a mostrar en tabla)
+   - sortBy, sortDir
+   - pageSizeDefault (ej. 25)
+   - isActive
+   - createdAt/by, updatedAt/by
+
+2) (Solo si MANY_TO_MANY) RelatedLink
+   - id
+   - relatedListId
+   - targetRecordId
+   - sourceRecordId
+   - createdAt/by
+
+NOTA: Para V1, implementar solo LOOKUP si quieres reducir complejidad.
+LOOKUP significa:
+- Los registros del módulo B tienen un campo tipo “Relación” que apunta a un registro del módulo A.
+- La related list dentro de A filtra: B.where(B.lookupField == A.id).
+
+UI: BUILDER DE PLANTILLAS (AGREGAR)
+En el constructor del formulario (plantilla) agregar un nuevo “elemento” arrastrable:
+- “Lista relacionada” (Related List)
+
+Comportamiento:
+- Al arrastrar “Lista relacionada” al canvas:
+  - Se crea un bloque/section component con placeholder:
+    - “Lista relacionada: sin configurar”
+  - Al seleccionarlo, el panel derecho “Ajustes” permite configurar:
+
+AJUSTES (PANEL DERECHO) PARA “LISTA RELACIONADA”
+Campos de configuración:
+1) Título de la lista (obligatorio)
+2) Módulo origen (sourceModuleId) (selector de módulos disponibles)
+   - Incluir módulos core + módulos personalizados en estado ACTIVE
+3) Tipo de relación (default: LOOKUP)
+4) Campo de relación (sourceFieldKey) (obligatorio en LOOKUP)
+   - Debe listar SOLO los campos del módulo origen que sean de tipo “Relación/Lookup” y apunten al módulo destino (targetModuleId)
+   - Si no existen campos lookup compatibles:
+     - mostrar CTA: “Crear campo de relación en el módulo origen”
+     - al hacer clic, navegar/abrir modal para crear ese campo en la plantilla del módulo origen (si el usuario tiene permisos de administrar plantillas)
+5) Columnas a mostrar (displayColumns) (selector multi)
+   - Mostrar columnas disponibles del módulo origen (incluye Nombre/ID + campos comunes)
+6) Ordenamiento (sortBy, sortDir)
+7) Paginación (pageSize)
+
+VALIDACIONES
+- No permitir guardar la plantilla si hay listas relacionadas “sin configurar”.
+- No permitir seleccionar un módulo origen que esté ARCHIVED.
+- No permitir seleccionar campo lookup si el campo no apunta al módulo destino.
+
+RENDER EN DETALLE DE REGISTRO (OPERATIVO)
+En la vista “Detalle de registro” del módulo destino:
+- Renderizar las listas relacionadas definidas para la plantilla del registro (targetTemplateId) y/o del módulo (si targetTemplateId null).
+- Cada lista relacionada se muestra como una sección con:
+  - Título (con contador opcional si es seguro)
+  - Tabla con columnas configuradas
+  - Paginación
+  - Acciones por fila según permisos del módulo origen: Ver/Editar/Eliminar (si aplica)
+  - Botón “Agregar”:
+    - Si relationshipType=LOOKUP:
+      - Abre “Nuevo registro” del módulo origen con el campo lookup prellenado al registro destino actual (targetRecordId).
+      - Requiere permiso Create en módulo origen.
+    - Si MANY_TO_MANY (si se implementa):
+      - Permite “Vincular existente” + “Crear nuevo”
+
+AUTORIZACIÓN / SEGURIDAD (CRÍTICO)
+Para mostrar una related list en el detalle:
+1) Si sourceModule.status != ACTIVE:
+   - Si ARCHIVED: mostrar sección con badge “Archivado” y mensaje:
+     “Este módulo está archivado. Los registros relacionados no están disponibles.”
+     NO listar registros.
+   - Si DELETED: no mostrar la sección (o mostrar “Eliminado” si tienes historial).
+2) Validar acceso del usuario al módulo origen:
+   - Perfil: enabled && read en sourceModule
+   - Si no cumple: ocultar la sección completa (recomendado) y NO revelar conteo.
+3) Aplicar regla de acceso del usuario al módulo origen para filtrar registros (tags/recordIds).
+4) Aplicar el filtro relacional:
+   - LOOKUP: sourceFieldKey == targetRecordId
+   - MANY_TO_MANY: join RelatedLink donde targetRecordId == actual
+Resultado final = Perfil ∩ Regla ∩ Relación.
+
+ARCHIVAR / ELIMINAR MÓDULOS: IMPACTO EN RELATED LISTS
+- Si un módulo origen se ARCHIVA:
+  - Todas las related lists que lo apunten quedan en estado “Archivado” (sección visible pero sin datos).
+- Si un módulo se ELIMINA:
+  - Borrar RelatedListDefinition donde sourceModuleId == deleted OR targetModuleId == deleted
+  - En detalle, ya no se renderiza esa sección.
+  - Si existen registros con lookupId hacia un registro eliminado:
+    - UI del campo lookup: “Registro eliminado”.
+
+MIGRACIÓN / DEFAULTS
+- RelatedListDefinition inicia vacío (no hay related lists por default).
+- Al duplicar una plantilla, duplicar sus related list blocks + defs.
+- Si se edita una plantilla en uso:
+  - Cambios aplican para registros nuevos y existentes (porque el render depende de la plantilla asignada).
+  - Si quitas una related list, ya no se muestra (no borra registros).
+
+ENTREGABLES
+1) Elemento “Lista relacionada” en el builder de plantillas (drag & drop) con panel de Ajustes completo.
+2) Persistencia de RelatedListDefinition (y RelatedLink si MANY_TO_MANY).
+3) Render de related lists en el detalle de registro con tabla + paginación + acciones según permisos.
+4) Enlace “Agregar” que crea registro del módulo origen con lookup prellenado (LOOKUP).
+5) Enforcement completo de seguridad: Perfil + Regla + estado ACTIVE + filtro relacional.
+6) Compatibilidad con archivar/eliminar módulos y comportamiento en UI.
+
+CRITERIOS DE ACEPTACIÓN
+- Puedo añadir una lista relacionada en una plantilla y configurarla (módulo origen + campo lookup + columnas).
+- En el detalle de un registro, veo la lista relacionada filtrada correctamente.
+- Solo se muestran registros del módulo origen que además pasen la regla de acceso del usuario.
+- Si el módulo origen se archiva, la lista muestra “Archivado” y no muestra datos.
+- Si el usuario no tiene acceso al módulo origen, la lista no aparece.
+- Puedo crear un registro desde la lista relacionada con el lookup prellenado al registro destino.

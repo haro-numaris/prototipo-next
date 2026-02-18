@@ -177,6 +177,9 @@ export interface IStorage {
   createCustomModule(module: InsertCustomModule): Promise<CustomModule>;
   updateCustomModule(id: string, updates: Partial<InsertCustomModule>): Promise<CustomModule | undefined>;
   deleteCustomModule(id: string): Promise<boolean>;
+  archiveCustomModule(id: string, archivedBy: string): Promise<CustomModule | undefined>;
+  restoreCustomModule(id: string): Promise<CustomModule | undefined>;
+  permanentDeleteCustomModule(id: string): Promise<{ deleted: boolean; counts: { templates: number; records: number; tags: number; permissions: number; accessRules: number } }>;
 
   // Tag Definitions
   getTagDefinition(id: string): Promise<TagDefinition | undefined>;
@@ -776,6 +779,41 @@ export class DBStorage implements IStorage {
   async deleteCustomModule(id: string): Promise<boolean> {
     const result = await db.delete(schema.customModules).where(eq(schema.customModules.id, id)).returning();
     return result.length > 0;
+  }
+
+  async archiveCustomModule(id: string, archivedBy: string): Promise<CustomModule | undefined> {
+    const result = await db.update(schema.customModules)
+      .set({ status: 'ARCHIVED', archivedAt: new Date(), archivedBy, updatedAt: new Date() })
+      .where(eq(schema.customModules.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async restoreCustomModule(id: string): Promise<CustomModule | undefined> {
+    const result = await db.update(schema.customModules)
+      .set({ status: 'ACTIVE', archivedAt: null, archivedBy: null, updatedAt: new Date() })
+      .where(eq(schema.customModules.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async permanentDeleteCustomModule(id: string): Promise<{ deleted: boolean; counts: { templates: number; records: number; tags: number; permissions: number; accessRules: number } }> {
+    const records = await db.delete(schema.moduleRecords).where(eq(schema.moduleRecords.moduleId, id)).returning();
+    const templates = await db.delete(schema.moduleTemplates).where(eq(schema.moduleTemplates.moduleId, id)).returning();
+    const tags = await db.delete(schema.tagDefinitions).where(eq(schema.tagDefinitions.moduleId, id)).returning();
+    const permissions = await db.delete(schema.profileModulePermissions).where(eq(schema.profileModulePermissions.moduleId, id)).returning();
+    const accessRules = await db.delete(schema.accessRuleModuleConfigs).where(eq(schema.accessRuleModuleConfigs.moduleId, id)).returning();
+    const moduleResult = await db.delete(schema.customModules).where(eq(schema.customModules.id, id)).returning();
+    return {
+      deleted: moduleResult.length > 0,
+      counts: {
+        templates: templates.length,
+        records: records.length,
+        tags: tags.length,
+        permissions: permissions.length,
+        accessRules: accessRules.length,
+      }
+    };
   }
 
   // Tag Definitions

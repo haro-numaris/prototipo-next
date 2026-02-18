@@ -1395,6 +1395,43 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/custom-modules/:id/archive", requireAuth, async (req, res) => {
+    try {
+      const module = await storage.getCustomModule(req.params.id);
+      if (!module) return res.status(404).json({ message: "Module not found" });
+      if (module.status === 'ARCHIVED') return res.status(400).json({ message: "Module is already archived" });
+      const archivedBy = (req as any).user?.name || 'Sistema';
+      const updated = await storage.archiveCustomModule(req.params.id, archivedBy);
+      res.json(updated);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/custom-modules/:id/restore", requireAuth, async (req, res) => {
+    try {
+      const module = await storage.getCustomModule(req.params.id);
+      if (!module) return res.status(404).json({ message: "Module not found" });
+      if (module.status !== 'ARCHIVED') return res.status(400).json({ message: "Module is not archived" });
+      const updated = await storage.restoreCustomModule(req.params.id);
+      res.json(updated);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/custom-modules/:id/permanent", requireAuth, async (req, res) => {
+    try {
+      const module = await storage.getCustomModule(req.params.id);
+      if (!module) return res.status(404).json({ message: "Module not found" });
+      const result = await storage.permanentDeleteCustomModule(req.params.id);
+      if (!result.deleted) return res.status(404).json({ message: "Module not found" });
+      res.json({ message: "Module permanently deleted", counts: result.counts });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
   // Tag Definitions
   app.get("/api/custom-modules/:moduleId/tags", requireAuth, async (req, res) => {
     try {

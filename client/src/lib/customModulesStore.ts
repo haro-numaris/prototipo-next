@@ -8,6 +8,9 @@ export interface CustomModuleData {
   icon?: string | null;
   description?: string | null;
   active: boolean;
+  status: 'ACTIVE' | 'ARCHIVED';
+  archivedAt?: string | null;
+  archivedBy?: string | null;
   createdBy: string;
   createdAt: string;
   updatedAt: string;
@@ -122,6 +125,9 @@ interface CustomModulesStore {
   createModule: (data: Omit<CustomModuleData, 'id' | 'createdAt' | 'updatedAt'>) => Promise<CustomModuleData>;
   updateModule: (id: string, updates: Partial<CustomModuleData>) => Promise<void>;
   deleteModule: (id: string) => Promise<void>;
+  archiveModule: (id: string) => Promise<void>;
+  restoreModule: (id: string) => Promise<void>;
+  permanentDeleteModule: (id: string) => Promise<{ counts: { templates: number; records: number; tags: number; permissions: number; accessRules: number } }>;
   getModule: (id: string) => CustomModuleData | undefined;
 
   tags: Record<string, TagDefinitionData[]>;
@@ -180,6 +186,22 @@ export const useCustomModulesStore = create<CustomModulesStore>((set, get) => ({
   deleteModule: async (id) => {
     await customModulesAPI.delete(id);
     set(s => ({ modules: s.modules.filter(m => m.id !== id) }));
+  },
+
+  archiveModule: async (id) => {
+    const updated = await customModulesAPI.archive(id);
+    set(s => ({ modules: s.modules.map(m => m.id === id ? { ...m, ...updated } : m) }));
+  },
+
+  restoreModule: async (id) => {
+    const updated = await customModulesAPI.restore(id);
+    set(s => ({ modules: s.modules.map(m => m.id === id ? { ...m, ...updated } : m) }));
+  },
+
+  permanentDeleteModule: async (id) => {
+    const result = await customModulesAPI.permanentDelete(id);
+    set(s => ({ modules: s.modules.filter(m => m.id !== id) }));
+    return result;
   },
 
   getModule: (id) => get().modules.find(m => m.id === id),

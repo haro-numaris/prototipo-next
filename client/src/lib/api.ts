@@ -205,6 +205,18 @@ export const customModulesAPI = {
   async delete(id: string) {
     return fetchAPI(`/custom-modules/${id}`, { method: 'DELETE' });
   },
+  async archive(id: string) {
+    return fetchAPI(`/custom-modules/${id}/archive`, { method: 'POST' });
+  },
+  async restore(id: string) {
+    return fetchAPI(`/custom-modules/${id}/restore`, { method: 'POST' });
+  },
+  async permanentDelete(id: string) {
+    return fetchAPI(`/custom-modules/${id}/permanent`, { method: 'DELETE' });
+  },
+  async getStats() {
+    return fetchAPI('/custom-modules/stats');
+  },
   async listTags(moduleId: string) {
     return fetchAPI(`/custom-modules/${moduleId}/tags`);
   },
