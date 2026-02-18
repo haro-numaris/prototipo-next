@@ -220,24 +220,29 @@ const CustomModuleForm: React.FC = () => {
               Define cómo se identificará tu módulo en la plataforma.
             </Text>
 
-            <Form.Item
-              name="moduleName"
-              label={<FormLabel label="Nombre del módulo" style={{ marginBottom: 0 }} />}
-              style={{ marginBottom: 16 }}
-              rules={[{ required: true, message: 'El nombre del módulo es requerido' }]}
-              extra={<Text style={{ fontSize: 12, color: '#98A2B3' }}>Así aparecerá en el menú y en listados. Ej: Conductores, Multas de tránsito</Text>}
-            >
-              <Input data-testid="input-module-name" placeholder="Ej. Conductores" size="large" />
-            </Form.Item>
-
-            <Form.Item
-              name="recordName"
-              label={<FormLabel label="Nombre del registro" style={{ marginBottom: 0 }} />}
-              style={{ marginBottom: 16 }}
-              extra={<Text style={{ fontSize: 12, color: '#98A2B3' }}>Se usa en acciones y mensajes. Ej: Conductor, Multa de tránsito</Text>}
-            >
-              <Input data-testid="input-record-name" placeholder="Ej. Conductor" size="large" />
-            </Form.Item>
+            <Row gutter={24}>
+              <Col span={12}>
+                <Form.Item
+                  name="moduleName"
+                  label={<FormLabel label="Nombre del módulo" style={{ marginBottom: 0 }} />}
+                  style={{ marginBottom: 16 }}
+                  rules={[{ required: true, message: 'El nombre del módulo es requerido' }]}
+                  extra={<Text style={{ fontSize: 12, color: '#98A2B3' }}>Así aparecerá en el menú y en listados. Ej: Conductores, Multas de tránsito</Text>}
+                >
+                  <Input data-testid="input-module-name" placeholder="Ej. Conductores" size="large" />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item
+                  name="recordName"
+                  label={<FormLabel label="Nombre del registro" style={{ marginBottom: 0 }} />}
+                  style={{ marginBottom: 16 }}
+                  extra={<Text style={{ fontSize: 12, color: '#98A2B3' }}>Se usa en acciones y mensajes. Ej: Conductor, Multa de tránsito</Text>}
+                >
+                  <Input data-testid="input-record-name" placeholder="Ej. Conductor" size="large" />
+                </Form.Item>
+              </Col>
+            </Row>
 
             <Row gutter={24}>
               <Col span={12}>
@@ -247,15 +252,6 @@ const CustomModuleForm: React.FC = () => {
                   style={{ marginBottom: 16 }}
                 >
                   <Input data-testid="input-icon" placeholder="Ej. clipboard" size="large" />
-                </Form.Item>
-              </Col>
-              <Col span={12}>
-                <Form.Item
-                  name="description"
-                  label={<FormLabel label="Descripción (opcional)" style={{ marginBottom: 0 }} />}
-                  style={{ marginBottom: 16 }}
-                >
-                  <Input data-testid="input-description" placeholder="Describe brevemente el módulo" size="large" />
                 </Form.Item>
               </Col>
             </Row>
