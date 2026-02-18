@@ -1,12 +1,29 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Table, Input, Dropdown, message, Modal, Badge, Empty
+  Table, Input, Dropdown, message, Modal, Badge, Empty, Tag
 } from 'antd';
 import { SearchOutlined, PlusOutlined, MoreOutlined, EditOutlined, DeleteOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useCustomModulesStore, CustomModuleData } from '../../lib/customModulesStore';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { CustomPagination } from '../../components/common/CustomPagination';
+
+interface ModuleRow {
+  id: string;
+  moduleName: string;
+  recordName: string | null;
+  type: 'sistema' | 'personalizado';
+  active: boolean;
+  createdBy: string;
+  createdAt: string;
+  isSystem: boolean;
+}
+
+const SYSTEM_MODULES: ModuleRow[] = [
+  { id: 'sys_units', moduleName: 'Unidades', recordName: 'Unidad', type: 'sistema', active: true, createdBy: 'Sistema', createdAt: '', isSystem: true },
+  { id: 'sys_devices', moduleName: 'Dispositivos', recordName: 'Dispositivo', type: 'sistema', active: true, createdBy: 'Sistema', createdAt: '', isSystem: true },
+  { id: 'sys_zones', moduleName: 'Zonas', recordName: 'Zona', type: 'sistema', active: true, createdBy: 'Sistema', createdAt: '', isSystem: true },
+];
 
 const CustomModulesList: React.FC = () => {
   const navigate = useNavigate();
@@ -15,14 +32,14 @@ const CustomModulesList: React.FC = () => {
   const [searchText, setSearchText] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize] = useState(10);
-  const [deleteModal, setDeleteModal] = useState<{ open: boolean; module: CustomModuleData | null }>({ open: false, module: null });
+  const [deleteModal, setDeleteModal] = useState<{ open: boolean; module: ModuleRow | null }>({ open: false, module: null });
 
   useEffect(() => {
     fetchModules();
   }, [fetchModules]);
 
   const handleDelete = async () => {
-    if (!deleteModal.module) return;
+    if (!deleteModal.module || deleteModal.module.isSystem) return;
     try {
       await deleteModule(deleteModal.module.id);
       message.success('Módulo eliminado correctamente');
@@ -32,15 +49,29 @@ const CustomModulesList: React.FC = () => {
     setDeleteModal({ open: false, module: null });
   };
 
-  const filteredModules = modules.filter(m =>
+  const customRows: ModuleRow[] = modules.map(m => ({
+    id: m.id,
+    moduleName: m.moduleName,
+    recordName: m.recordName,
+    type: 'personalizado' as const,
+    active: m.active,
+    createdBy: m.createdBy || '',
+    createdAt: m.createdAt,
+    isSystem: false,
+  }));
+
+  const allRows: ModuleRow[] = [...SYSTEM_MODULES, ...customRows];
+
+  const filteredModules = allRows.filter(m =>
     m.moduleName.toLowerCase().includes(searchText.toLowerCase()) ||
-    (m.recordName || '').toLowerCase().includes(searchText.toLowerCase())
+    (m.recordName || '').toLowerCase().includes(searchText.toLowerCase()) ||
+    m.type.toLowerCase().includes(searchText.toLowerCase())
   );
 
   const paginatedModules = filteredModules.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
-  const getRowActions = (record: CustomModuleData) => ({
-    items: [
+  const getRowActions = (record: ModuleRow) => ({
+    items: record.isSystem ? [] : [
       {
         key: 'edit',
         label: 'Editar',
@@ -64,25 +95,47 @@ const CustomModulesList: React.FC = () => {
       dataIndex: 'moduleName',
       key: 'name',
       width: '25%',
-      sorter: (a: CustomModuleData, b: CustomModuleData) => a.moduleName.localeCompare(b.moduleName),
-      render: (text: string, record: CustomModuleData) => (
+      sorter: (a: ModuleRow, b: ModuleRow) => a.moduleName.localeCompare(b.moduleName),
+      render: (text: string, record: ModuleRow) => (
         <a
           data-testid={`link-module-${record.id}`}
           onClick={(e) => {
             e.stopPropagation();
-            navigate(`/usuarios/modulos-personalizados/${record.id}`);
+            if (!record.isSystem) {
+              navigate(`/usuarios/modulos-personalizados/${record.id}`);
+            }
           }}
-          style={{ color: '#1867FF', fontWeight: 500 }}
+          style={{ color: record.isSystem ? '#344054' : '#1867FF', fontWeight: 500, cursor: record.isSystem ? 'default' : 'pointer' }}
         >
           {text}
         </a>
       ),
     },
     {
+      title: 'Tipo',
+      dataIndex: 'type',
+      key: 'type',
+      width: 140,
+      filters: [
+        { text: 'Sistema', value: 'sistema' },
+        { text: 'Personalizado', value: 'personalizado' },
+      ],
+      onFilter: (value: any, record: ModuleRow) => record.type === value,
+      render: (type: string) => (
+        <Tag
+          data-testid="tag-module-type"
+          color={type === 'sistema' ? 'blue' : 'purple'}
+          style={{ borderRadius: 4, fontWeight: 500, fontSize: 12 }}
+        >
+          {type === 'sistema' ? 'Sistema' : 'Personalizado'}
+        </Tag>
+      ),
+    },
+    {
       title: 'Plantillas',
       key: 'templates',
       width: 110,
-      render: () => <span style={{ color: '#3F3F3F' }}>-</span>,
+      render: (_: any, record: ModuleRow) => <span style={{ color: '#3F3F3F' }}>{record.isSystem ? '-' : '-'}</span>,
     },
     {
       title: 'Registros',
@@ -114,32 +167,22 @@ const CustomModulesList: React.FC = () => {
       ),
     },
     {
-      title: 'Fecha creación',
-      dataIndex: 'createdAt',
-      key: 'createdAt',
-      width: 150,
-      sorter: (a: CustomModuleData, b: CustomModuleData) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-      render: (date: string) => (
-        <span style={{ color: '#8c8c8c', fontSize: 13 }}>
-          {date ? new Date(date).toLocaleDateString() : '-'}
-        </span>
-      ),
-    },
-    {
       title: '',
       key: 'actions',
       width: 48,
       fixed: 'right' as const,
-      render: (_: any, record: CustomModuleData) => (
-        <Dropdown menu={getRowActions(record)} trigger={['click']}>
-          <div
-            data-testid={`button-actions-${record.id}`}
-            onClick={(e) => e.stopPropagation()}
-            style={{ cursor: 'pointer', textAlign: 'center' }}
-          >
-            <MoreOutlined style={{ fontSize: 16 }} />
-          </div>
-        </Dropdown>
+      render: (_: any, record: ModuleRow) => (
+        record.isSystem ? null : (
+          <Dropdown menu={getRowActions(record)} trigger={['click']}>
+            <div
+              data-testid={`button-actions-${record.id}`}
+              onClick={(e) => e.stopPropagation()}
+              style={{ cursor: 'pointer', textAlign: 'center' }}
+            >
+              <MoreOutlined style={{ fontSize: 16 }} />
+            </div>
+          </Dropdown>
+        )
       ),
     },
   ];
@@ -148,7 +191,7 @@ const CustomModulesList: React.FC = () => {
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader
-          title="Módulos personalizados"
+          title="Módulos"
           searchBar={
             <Input
               data-testid="input-search-modules"
@@ -175,10 +218,14 @@ const CustomModulesList: React.FC = () => {
             rowKey="id"
             loading={isLoading}
             pagination={false}
-            locale={{ emptyText: <Empty description="Aún no hay módulos personalizados" data-testid="text-empty-modules" /> }}
+            locale={{ emptyText: <Empty description="Aún no hay módulos" data-testid="text-empty-modules" /> }}
             onRow={(record) => ({
-              onClick: () => navigate(`/usuarios/modulos-personalizados/${record.id}`),
-              style: { cursor: 'pointer' }
+              onClick: () => {
+                if (!record.isSystem) {
+                  navigate(`/usuarios/modulos-personalizados/${record.id}`);
+                }
+              },
+              style: { cursor: record.isSystem ? 'default' : 'pointer' }
             })}
           />
         </ModulePanel>
