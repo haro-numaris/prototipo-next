@@ -3,7 +3,7 @@ import {
   Table, Badge, Button, Typography, Input, Modal, message, Dropdown, Empty, Tag, Space, Switch, Select
 } from 'antd';
 import {
-  EditOutlined, DeleteOutlined, PlusOutlined, MoreOutlined, ArrowLeftOutlined, ExclamationCircleOutlined, StopOutlined, CheckCircleOutlined
+  EditOutlined, DeleteOutlined, PlusOutlined, MoreOutlined, ArrowLeftOutlined, ExclamationCircleOutlined, StopOutlined, CheckCircleOutlined, UnorderedListOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCustomModulesStore, TagDefinitionData, ModuleTemplateData } from '../../lib/customModulesStore';
@@ -204,6 +204,11 @@ const CustomModuleDetail: React.FC = () => {
           title={module.moduleName}
           backAction={() => navigate('/usuarios/modulos-personalizados')}
           primaryAction={{
+            label: 'Ver registros',
+            onClick: () => navigate(`/modulos/${moduleId}/registros`),
+            icon: <UnorderedListOutlined />
+          }}
+          secondaryAction={{
             label: 'Editar módulo',
             onClick: () => navigate(`/usuarios/modulos-personalizados/${moduleId}/edit`),
             icon: <EditOutlined />

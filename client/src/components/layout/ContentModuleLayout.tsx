@@ -76,11 +76,14 @@ const ContentModuleLayout: React.FC = () => {
 
   const isNotificationsSection = location.pathname.startsWith('/notificaciones');
 
+  const isCustomModuleRecords = /^\/modulos\/[^/]+\/registros/.test(location.pathname);
   const isFullWidthPage = location.pathname.includes('/new') || 
                           location.pathname.includes('/nueva') ||
+                          location.pathname.includes('/nuevo') ||
                           location.pathname.endsWith('/edit') ||
                           location.pathname.endsWith('/editar') ||
-                          isNotificationsSection;
+                          isNotificationsSection ||
+                          isCustomModuleRecords;
 
   const deviceDetailSidebarItems: SidebarEntry[] = [
     { key: 'info', label: 'Información general', onClick: () => scrollToSection('section-info') },

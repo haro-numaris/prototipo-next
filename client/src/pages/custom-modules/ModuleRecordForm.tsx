@@ -58,6 +58,12 @@ const ModuleRecordForm: React.FC = () => {
     }
   }, [isEdit, moduleRecords.length, moduleTemplates.length, recordId]);
 
+  useEffect(() => {
+    if (!isEdit && !selectedTemplateId && activeTemplates.length === 1) {
+      setSelectedTemplateId(activeTemplates[0].id);
+    }
+  }, [isEdit, selectedTemplateId, activeTemplates]);
+
   const handleFieldChange = (fieldKey: string, value: any) => {
     setValues(prev => ({ ...prev, [fieldKey]: value }));
   };

@@ -155,13 +155,18 @@ interface ModulePageHeaderProps {
     onClick: () => void;
     icon?: ReactNode;
   };
+  secondaryAction?: {
+    label: string;
+    onClick: () => void;
+    icon?: ReactNode;
+  };
   backAction?: () => void;
   extraAction?: ReactNode;
   searchBar?: ReactNode;
-  children?: ReactNode; // For filters row
+  children?: ReactNode;
 }
 
-export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, primaryAction, backAction, extraAction, searchBar, children }) => {
+export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, primaryAction, secondaryAction, backAction, extraAction, searchBar, children }) => {
   return (
     <div style={{ marginBottom: 20 }}>
       {/* White Header Panel for Title and Action */}
@@ -192,8 +197,22 @@ export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, prima
           <Title level={4} style={{ margin: 0, fontWeight: 600, fontSize: 18 }}>{title}</Title>
         </div>
         
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {searchBar}
+          {secondaryAction && (
+            <Button
+              onClick={secondaryAction.onClick}
+              icon={secondaryAction.icon}
+              style={{
+                borderRadius: 4,
+                height: 32,
+                padding: '0 16px',
+                fontWeight: 500,
+              }}
+            >
+              {secondaryAction.label}
+            </Button>
+          )}
           {primaryAction && (
             <Button 
               type="primary" 
@@ -204,7 +223,7 @@ export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, prima
                 height: 32, 
                 padding: '0 16px', 
                 fontWeight: 500,
-                background: '#2f54eb', // Adjust to match the "Crear Unidad" blue exactly if needed
+                background: '#2f54eb',
                 borderColor: '#2f54eb'
               }}
             >
