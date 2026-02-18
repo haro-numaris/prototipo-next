@@ -58,6 +58,7 @@ const UsersModuleLayout: React.FC = () => {
       key: 'group-advanced',
       label: 'Avanzado',
       type: 'group',
+      defaultExpanded: true,
       children: [
         { key: '/usuarios/modulos-personalizados', label: 'Módulos', onClick: () => navigate('/usuarios/modulos-personalizados') },
         { key: '/usuarios/comandos', label: 'Comandos', onClick: () => navigate('/usuarios/comandos') },

@@ -22,6 +22,7 @@ export interface SidebarGroup {
   type: 'group';
   children: SidebarItem[];
   disabled?: boolean;
+  defaultExpanded?: boolean;
 }
 
 export type SidebarEntry = SidebarItem | SidebarGroup;
@@ -48,10 +49,18 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({ title = 'Contenido
     return undefined;
   };
 
-  // Initialize with groups collapsed by default, but expand the active one
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => {
     const activeGroupKey = findActiveGroup(items, activeKey);
-    return activeGroupKey ? { [activeGroupKey]: true } : {};
+    const initial: Record<string, boolean> = {};
+    for (const item of items) {
+      if (item.type === 'group' && (item as SidebarGroup).defaultExpanded) {
+        initial[(item as SidebarGroup).key] = true;
+      }
+    }
+    if (activeGroupKey) {
+      initial[activeGroupKey] = true;
+    }
+    return initial;
   });
 
   useEffect(() => {
