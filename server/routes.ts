@@ -1691,6 +1691,14 @@ export async function registerRoutes(
 
   app.get("/api/custom-modules/:moduleId/fields", requireAuth, async (req, res) => {
     try {
+      const templates = await storage.listModuleTemplates(req.params.moduleId);
+      for (const template of templates) {
+        const fieldKeys = extractFieldKeysFromTemplate(template);
+        if (fieldKeys.length > 0) {
+          await syncFieldDefinitionsFromTemplate(storage, req.params.moduleId, template.id, fieldKeys, 'system');
+        }
+      }
+
       const fields = await storage.listModuleFieldDefinitions(req.params.moduleId);
       const fieldsWithUsage = await Promise.all(fields.map(async (field) => {
         const usage = await storage.getFieldUsageSummary(field.id);

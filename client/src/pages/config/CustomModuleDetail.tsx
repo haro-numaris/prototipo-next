@@ -525,6 +525,7 @@ const CustomModuleDetail: React.FC = () => {
         <Tabs
           activeKey={activeTab}
           onChange={setActiveTab}
+          data-testid="tabs-module-detail"
           items={[
             {
               key: 'plantillas',
