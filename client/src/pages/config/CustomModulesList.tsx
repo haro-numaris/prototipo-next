@@ -2,11 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { 
   Table, Input, Dropdown, message, Modal, Badge, Empty, Checkbox, Tag
 } from 'antd';
-import { SearchOutlined, PlusOutlined, MoreOutlined, EditOutlined, DeleteOutlined, ExclamationCircleOutlined, StopOutlined, CheckCircleOutlined, SettingOutlined } from '@ant-design/icons';
+import { SearchOutlined, PlusOutlined, MoreOutlined, EditOutlined, DeleteOutlined, ExclamationCircleOutlined, StopOutlined, CheckCircleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useCustomModulesStore, CustomModuleData } from '../../lib/customModulesStore';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 import { CustomPagination } from '../../components/common/CustomPagination';
+import { ColumnCustomizer, ColumnConfig } from '../../components/common/ColumnCustomizer';
+import { TableConfigIcon } from '../../components/common/CustomIcons';
 
 interface ModuleRow {
   id: string;
@@ -41,6 +43,15 @@ const CustomModulesList: React.FC = () => {
   const [deleteConfirmName, setDeleteConfirmName] = useState('');
   const [deleteConfirmCheck, setDeleteConfirmCheck] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
+  const [columnCustomizerOpen, setColumnCustomizerOpen] = useState(false);
+  const [columnConfig, setColumnConfig] = useState<ColumnConfig[]>([
+    { key: 'moduleName', title: 'Módulo', visible: true, pinned: true },
+    { key: 'type', title: 'Tipo', visible: true, pinned: false },
+    { key: 'templates', title: 'Plantillas', visible: true, pinned: false },
+    { key: 'records', title: 'Registros', visible: true, pinned: false },
+    { key: 'status', title: 'Estado', visible: true, pinned: false },
+    { key: 'createdBy', title: 'Creado por', visible: true, pinned: false },
+  ]);
 
   useEffect(() => {
     fetchModules();
@@ -248,28 +259,6 @@ const CustomModulesList: React.FC = () => {
     },
     {
       title: '',
-      key: 'configure',
-      width: 48,
-      fixed: 'right' as const,
-      render: (_: any, record: ModuleRow) => (
-        <div
-          data-testid={`button-configure-${record.id}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            if (record.isSystem) {
-              navigate(`/usuarios/modulos-personalizados/sistema/${record.id}`);
-            } else {
-              navigate(`/usuarios/modulos-personalizados/${record.id}`);
-            }
-          }}
-          style={{ cursor: 'pointer', textAlign: 'center', color: '#8c8c8c' }}
-        >
-          <SettingOutlined style={{ fontSize: 16 }} />
-        </div>
-      ),
-    },
-    {
-      title: '',
       key: 'actions',
       width: 48,
       fixed: 'right' as const,
@@ -286,6 +275,45 @@ const CustomModulesList: React.FC = () => {
           </Dropdown>
         )
       ),
+    },
+  ];
+
+  const visibleColumns = columns
+    .filter(col => {
+      if (col.key === 'actions' || col.key === 'tableConfig') return true;
+      const config = columnConfig.find(c => c.key === col.key);
+      return config ? config.visible : true;
+    });
+
+  const tableColumns = [
+    ...visibleColumns,
+    {
+      title: (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+          <ColumnCustomizer
+            open={columnCustomizerOpen}
+            onClose={() => setColumnCustomizerOpen(false)}
+            columns={columnConfig}
+            onApply={setColumnConfig}
+          >
+            <div
+              onClick={(e: React.MouseEvent) => {
+                e.stopPropagation();
+                setColumnCustomizerOpen(true);
+              }}
+              style={{ cursor: 'pointer' }}
+              data-testid="button-column-customizer"
+            >
+              <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf' }} />
+            </div>
+          </ColumnCustomizer>
+        </div>
+      ),
+      key: 'tableConfig',
+      width: 48,
+      fixed: 'right' as const,
+      className: 'column-config-cell',
+      render: () => <div style={{ width: 48 }} />,
     },
   ];
 
@@ -319,7 +347,7 @@ const CustomModulesList: React.FC = () => {
         <ModulePanel padding={0}>
           <Table
             className="module-table"
-            columns={columns}
+            columns={tableColumns as any}
             dataSource={paginatedModules}
             rowKey="id"
             loading={isLoading}
