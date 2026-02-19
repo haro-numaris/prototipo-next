@@ -693,9 +693,23 @@ const CustomModuleDetail: React.FC = () => {
                   <div style={{ padding: '20px 24px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                        <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Plantillas</Text>
-                        <Text style={{ fontSize: 13, color: isAtTemplateLimit ? '#ff4d4f' : '#8c8c8c' }} data-testid="text-active-template-count">
-                          Plantillas activas: {activeTemplateCount}/{MAX_ACTIVE_TEMPLATES}
+                        <Text strong style={{ fontSize: 15, color: '#1D2939' }}>
+                          Plantillas{' '}
+                          <span
+                            data-testid="text-active-template-count"
+                            style={{
+                              fontSize: 13,
+                              fontWeight: 400,
+                              color: isAtTemplateLimit ? '#cf1322' : '#667085',
+                              background: isAtTemplateLimit ? '#fff1f0' : '#f5f5f5',
+                              padding: '2px 10px',
+                              borderRadius: 12,
+                              border: isAtTemplateLimit ? '1px solid #ffa39e' : '1px solid #e8e8e8',
+                              marginLeft: 4,
+                            }}
+                          >
+                            {activeTemplateCount}/{MAX_ACTIVE_TEMPLATES}
+                          </span>
                         </Text>
                       </div>
                       <Button
