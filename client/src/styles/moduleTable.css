@@ -77,9 +77,15 @@
   background-color: transparent !important; /* Hide separator lines if not in mockup, or #f0f0f0 */
 }
 
+/* Outer border around the entire table */
+.module-table .ant-table {
+  border: 1px solid #E4E7EC !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+}
+
 /* Force remove margins/padding from table wrapper to fix spacing issues */
 .module-table.ant-table-wrapper,
-.module-table .ant-table,
 .module-table .ant-table-container,
 .module-table .ant-table-title,
 .module-table .ant-table-footer {
@@ -235,6 +241,11 @@
 .module-page .ant-card {
   border-radius: 12px !important;
   border-color: #d9d9d9 !important;
+}
+
+/* Remove bottom border on last body row to avoid doubling with outer border */
+.module-table .ant-table-tbody > tr:last-child > td {
+  border-bottom: none !important;
 }
 
 /* Empty state styling */
