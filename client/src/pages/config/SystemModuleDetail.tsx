@@ -201,7 +201,7 @@ const SystemModuleDetail: React.FC = () => {
                 },
               ]}
               dataSource={[
-                { key: 'default', name: 'Estándar', status: true, type: 'Sistema' },
+                { key: 'default', name: 'Predeterminada', status: true, type: 'Sistema' },
               ]}
               rowKey="key"
               pagination={false}
