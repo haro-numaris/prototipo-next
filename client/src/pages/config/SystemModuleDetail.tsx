@@ -148,6 +148,18 @@ const SystemModuleDetail: React.FC = () => {
                     <Badge status="success" text="Activo" />
                   </div>
                 </div>
+                <div>
+                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Creado por</Text>
+                  <Text data-testid="text-created-by" style={{ fontWeight: 500 }}>Sistema</Text>
+                </div>
+                <div>
+                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Modificado por</Text>
+                  <Text data-testid="text-modified-by" style={{ fontWeight: 500 }}>-</Text>
+                </div>
+                <div>
+                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Fecha de modificación</Text>
+                  <Text data-testid="text-modified-at" style={{ fontWeight: 500 }}>-</Text>
+                </div>
               </div>
             )}
           </div>
