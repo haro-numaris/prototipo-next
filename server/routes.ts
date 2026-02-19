@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 
 const MAX_ACTIVE_TEMPLATES_PER_MODULE = 10;
+const MAX_CUSTOM_MODULES_BASIC = 10;
 import bcrypt from "bcryptjs";
 import {
   insertUserSchema,
@@ -1385,6 +1386,15 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/custom-modules/count", requireAuth, async (req, res) => {
+    try {
+      const modules = await storage.listCustomModules();
+      res.json({ count: modules.length, limit: MAX_CUSTOM_MODULES_BASIC });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
   app.get("/api/custom-modules/:id", requireAuth, async (req, res) => {
     try {
       const module = await storage.getCustomModule(req.params.id);
@@ -1403,6 +1413,14 @@ export async function registerRoutes(
         return res.status(400).json({ message: "El nombre del módulo debe tener entre 2 y 50 caracteres" });
       }
       const allModules = await storage.listCustomModules();
+      if (allModules.length >= MAX_CUSTOM_MODULES_BASIC) {
+        return res.status(409).json({
+          message: `Tu cuenta permite hasta ${MAX_CUSTOM_MODULES_BASIC} módulos personalizados. Actualmente tienes ${allModules.length}.`,
+          code: 'MODULE_LIMIT_REACHED',
+          count: allModules.length,
+          limit: MAX_CUSTOM_MODULES_BASIC,
+        });
+      }
       const duplicate = allModules.find(m => m.moduleName.toLowerCase() === trimmedName.toLowerCase());
       if (duplicate) {
         return res.status(400).json({ message: "Ya existe un módulo con ese nombre" });

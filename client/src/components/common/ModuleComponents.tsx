@@ -1,5 +1,5 @@
 import React, { ReactNode, useState, useEffect } from 'react';
-import { Layout, Typography, Button, Space, Input, Select } from 'antd';
+import { Layout, Typography, Button, Space, Input, Select, Tooltip } from 'antd';
 import { SearchOutlined, DownOutlined, RightOutlined, ArrowLeftOutlined, PlusOutlined, MinusOutlined } from '@ant-design/icons';
 import '../../styles/moduleTable.css'; // Import the CSS we just created
 
@@ -163,6 +163,8 @@ interface ModulePageHeaderProps {
     label: string;
     onClick: () => void;
     icon?: ReactNode;
+    disabled?: boolean;
+    tooltip?: string;
   };
   secondaryAction?: {
     label: string;
@@ -223,21 +225,26 @@ export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, prima
             </Button>
           )}
           {primaryAction && (
-            <Button 
-              type="primary" 
-              onClick={primaryAction.onClick} 
-              icon={primaryAction.icon}
-              style={{ 
-                borderRadius: 4, 
-                height: 32, 
-                padding: '0 16px', 
-                fontWeight: 500,
-                background: '#2f54eb',
-                borderColor: '#2f54eb'
-              }}
-            >
-              {primaryAction.label}
-            </Button>
+            <Tooltip title={primaryAction.disabled ? primaryAction.tooltip : undefined}>
+              <span>
+                <Button 
+                  type="primary" 
+                  onClick={primaryAction.onClick} 
+                  icon={primaryAction.icon}
+                  disabled={primaryAction.disabled}
+                  style={{ 
+                    borderRadius: 4, 
+                    height: 32, 
+                    padding: '0 16px', 
+                    fontWeight: 500,
+                    background: primaryAction.disabled ? undefined : '#2f54eb',
+                    borderColor: primaryAction.disabled ? undefined : '#2f54eb'
+                  }}
+                >
+                  {primaryAction.label}
+                </Button>
+              </span>
+            </Tooltip>
           )}
           {extraAction}
         </div>

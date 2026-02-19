@@ -14,7 +14,10 @@ async function fetchAPI(url: string, options?: RequestInit) {
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ message: 'Request failed' }));
-    throw new Error(error.message || `HTTP ${response.status}`);
+    const err = new Error(error.message || `HTTP ${response.status}`) as Error & { code?: string; status?: number };
+    err.code = error.code;
+    err.status = response.status;
+    throw err;
   }
 
   return response.json();

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { 
   Table, Input, Dropdown, message, Modal, Badge, Empty, Checkbox, Tag
 } from 'antd';
@@ -9,6 +9,8 @@ import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleCom
 import { CustomPagination } from '../../components/common/CustomPagination';
 import { ColumnCustomizer, ColumnConfig } from '../../components/common/ColumnCustomizer';
 import { TableConfigIcon } from '../../components/common/CustomIcons';
+
+const MAX_CUSTOM_MODULES_BASIC = 10;
 
 interface ModuleRow {
   id: string;
@@ -43,6 +45,7 @@ const CustomModulesList: React.FC = () => {
   const [deleteConfirmName, setDeleteConfirmName] = useState('');
   const [deleteConfirmCheck, setDeleteConfirmCheck] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
+  const [limitModalOpen, setLimitModalOpen] = useState(false);
   const [columnCustomizerOpen, setColumnCustomizerOpen] = useState(false);
   const [columnConfig, setColumnConfig] = useState<ColumnConfig[]>([
     { key: 'moduleName', title: 'Módulo', visible: true, pinned: true },
@@ -113,6 +116,22 @@ const CustomModulesList: React.FC = () => {
     createdAt: m.createdAt,
     isSystem: false,
   }));
+
+  const totalCustomModules = customRows.length;
+  const isAtModuleLimit = totalCustomModules >= MAX_CUSTOM_MODULES_BASIC;
+
+  const handleNewModule = useCallback(() => {
+    if (isAtModuleLimit) {
+      console.warn('[onCreateModuleBlockedByLimit]', {
+        currentCount: totalCustomModules,
+        limit: MAX_CUSTOM_MODULES_BASIC,
+        timestamp: new Date().toISOString(),
+      });
+      setLimitModalOpen(true);
+      return;
+    }
+    navigate('/usuarios/modulos-personalizados/new');
+  }, [isAtModuleLimit, totalCustomModules, navigate]);
 
   const activeCustom = customRows.filter(m => m.status === 'ACTIVE');
   const inactiveCustom = customRows.filter(m => m.status === 'INACTIVE');
@@ -319,7 +338,25 @@ const CustomModulesList: React.FC = () => {
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '24px 24px 0 24px' }}>
         <ModulePageHeader
-          title="Módulos"
+          title={
+            <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              Módulos
+              <span
+                data-testid="text-module-count"
+                style={{
+                  fontSize: 13,
+                  fontWeight: 400,
+                  color: isAtModuleLimit ? '#cf1322' : '#667085',
+                  background: isAtModuleLimit ? '#fff1f0' : '#f5f5f5',
+                  padding: '2px 10px',
+                  borderRadius: 12,
+                  border: isAtModuleLimit ? '1px solid #ffa39e' : '1px solid #e8e8e8',
+                }}
+              >
+                Módulos personalizados: {totalCustomModules}/{MAX_CUSTOM_MODULES_BASIC}
+              </span>
+            </span>
+          }
           searchBar={
             <Input
               data-testid="input-search-modules"
@@ -331,8 +368,10 @@ const CustomModulesList: React.FC = () => {
           }
           primaryAction={{
             label: 'Nuevo módulo',
-            onClick: () => navigate('/usuarios/modulos-personalizados/new'),
-            icon: <PlusOutlined />
+            onClick: handleNewModule,
+            icon: <PlusOutlined />,
+            disabled: isAtModuleLimit,
+            tooltip: isAtModuleLimit ? `Límite alcanzado (${MAX_CUSTOM_MODULES_BASIC} módulos personalizados).` : undefined,
           }}
         />
       </div>
@@ -488,6 +527,56 @@ const CustomModulesList: React.FC = () => {
             <span style={{ color: '#434343', fontSize: 13 }}>Entiendo que esta acción es irreversible</span>
           </Checkbox>
         </div>
+      </Modal>
+
+      <Modal
+        title={
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <ExclamationCircleOutlined style={{ color: '#faad14' }} />
+            Límite alcanzado
+          </span>
+        }
+        open={limitModalOpen}
+        onCancel={() => setLimitModalOpen(false)}
+        footer={[
+          <button
+            key="cancel"
+            data-testid="button-limit-modal-cancel"
+            onClick={() => setLimitModalOpen(false)}
+            style={{
+              padding: '6px 16px',
+              borderRadius: 6,
+              border: '1px solid #d9d9d9',
+              background: '#fff',
+              cursor: 'pointer',
+              marginRight: 8,
+              fontSize: 14,
+            }}
+          >
+            Cancelar
+          </button>,
+          <button
+            key="manage"
+            data-testid="button-limit-modal-manage"
+            onClick={() => setLimitModalOpen(false)}
+            style={{
+              padding: '6px 16px',
+              borderRadius: 6,
+              border: 'none',
+              background: '#2f54eb',
+              color: '#fff',
+              cursor: 'pointer',
+              fontWeight: 500,
+              fontSize: 14,
+            }}
+          >
+            Administrar módulos
+          </button>,
+        ]}
+      >
+        <p style={{ margin: 0, fontSize: 14, color: '#434343' }}>
+          Tu cuenta permite hasta {MAX_CUSTOM_MODULES_BASIC} módulos personalizados. Actualmente tienes {totalCustomModules}.
+        </p>
       </Modal>
     </div>
   );

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Form, Input, message, Typography, Row, Col, Switch, Button } from 'antd';
+import { Form, Input, message, Modal, Typography, Row, Col, Switch, Button } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeftOutlined, AppstoreOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, AppstoreOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
 import { ConfigCard, FormLabel } from '../../components/common/ConfigComponents';
 import { useCustomModulesStore, SectionDefinition, RelatedListDefinition } from '../../lib/customModulesStore';
@@ -97,7 +97,26 @@ const CustomModuleForm: React.FC = () => {
       }
     } catch (err: any) {
       if (err?.errorFields) return;
-      message.error('Error al crear el módulo');
+      if (err?.code === 'MODULE_LIMIT_REACHED') {
+        console.warn('[onCreateModuleBlockedByLimit]', {
+          currentCount: modules.length,
+          limit: 10,
+          timestamp: new Date().toISOString(),
+        });
+        Modal.warning({
+          title: (
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <ExclamationCircleOutlined style={{ color: '#faad14' }} />
+              Límite alcanzado
+            </span>
+          ),
+          content: err.message,
+          okText: 'Administrar módulos',
+          onOk: () => navigate('/usuarios/modulos-personalizados'),
+        });
+        return;
+      }
+      message.error(err?.message || 'Error al crear el módulo');
     }
   };
 

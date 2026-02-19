@@ -1,0 +1,56 @@
+CONTEXTO
+Prototipo Next/Numaris con feature “Módulos personalizados”. Existe Configuración → Módulos personalizados (listado) y acción “Nuevo módulo”.
+
+OBJETIVO (PROTOTIPO V1)
+Implementar SOLO para el prototipo el límite de:
+- Plan básico: máximo 10 módulos personalizados por workspace/cuenta.
+
+NO implementar lógica de planes adicionales en el prototipo.
+Los límites 25/200/500 quedarán solo como sugerencia para documentación futura (no código).
+
+REGLAS
+- Cuentan TODOS los módulos personalizados (ACTIVE + INACTIVE) para evitar que “desactivar” permita crear más.
+- El límite aplica a:
+  - Crear nuevo módulo
+  - Duplicar módulo (si existe esa acción)
+- Si se elimina un módulo (hard delete), baja el conteo y vuelve a permitir crear.
+
+DATOS / CONFIG
+- Definir una constante en un solo lugar:
+  - MAX_CUSTOM_MODULES_BASIC = 10
+- Helper:
+  - getCustomModulesCount(workspaceId) => número total de módulos personalizados del workspace.
+
+UI: CONFIGURACIÓN → MÓDULOS PERSONALIZADOS
+1) Mostrar contador en el header:
+   - “Módulos personalizados: N/10”
+2) Botón “Nuevo módulo”
+   - Si N >= 10:
+     - deshabilitar botón
+     - tooltip: “Límite alcanzado (10 módulos personalizados).”
+     - al intentar crear por otra vía, bloquear igualmente (ver enforcement).
+
+MODAL “LÍMITE ALCANZADO”
+- Título: “Límite alcanzado”
+- Mensaje: “Tu cuenta permite hasta 10 módulos personalizados. Actualmente tienes N.”
+- Botones:
+  - Primario: “Administrar módulos” (cierra modal)
+  - Secundario: “Cancelar”
+
+ENFORCEMENT (NO SOLO UI)
+Antes de persistir un módulo nuevo (o duplicado):
+- Revalidar N < 10.
+- Si N >= 10:
+  - abortar creación
+  - mostrar modal “Límite alcanzado”.
+
+MÉTRICAS (MINIMO)
+Registrar en store/console:
+- onCreateModuleBlockedByLimit(workspaceId, currentCount, timestamp)
+
+CRITERIOS DE ACEPTACIÓN
+- Puedo crear hasta 10 módulos personalizados.
+- Al intentar crear el #11, se bloquea con modal claro.
+- El listado muestra N/10.
+- El límite no se puede evadir desde rutas/acciones alternativas (validación en lógica).
+- Si elimino un módulo, el conteo baja y puedo crear uno nuevo.
