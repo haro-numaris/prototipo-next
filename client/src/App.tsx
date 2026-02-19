@@ -171,7 +171,6 @@ function App() {
                <Route path="modulos-personalizados/new" element={<CustomModuleForm />} />
                <Route path="modulos-personalizados/sistema/:id" element={<SystemModuleDetail />} />
                <Route path="modulos-personalizados/:id" element={<CustomModuleDetail />} />
-               <Route path="modulos-personalizados/:id/edit" element={<CustomModuleForm />} />
                
                
                {/* Advanced */}

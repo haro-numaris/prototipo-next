@@ -432,13 +432,6 @@ const CustomModuleDetail: React.FC = () => {
           </Title>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Button
-            onClick={() => navigate(`/usuarios/modulos-personalizados/${moduleId}/edit`)}
-            icon={<EditOutlined />}
-            data-testid="button-edit"
-          >
-            Editar
-          </Button>
           <Dropdown
             menu={{
               items: [
