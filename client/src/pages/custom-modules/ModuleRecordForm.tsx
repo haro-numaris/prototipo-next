@@ -381,7 +381,19 @@ const ModuleRecordForm: React.FC = () => {
       onSave={handleSave}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        {}
+        {!isEdit && activeTemplates.length === 0 && (
+          <div
+            data-testid="text-no-active-templates"
+            style={{
+              textAlign: 'center',
+              padding: '48px 24px',
+              color: '#8c8c8c',
+              fontSize: 14,
+            }}
+          >
+            No hay plantillas activas en este módulo.
+          </div>
+        )}
 
         {selectedTemplate && renderSections(selectedTemplate)}
 

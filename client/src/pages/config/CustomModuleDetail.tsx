@@ -105,6 +105,11 @@ const CustomModuleDetail: React.FC = () => {
   const handleToggleTemplateActive = async (template: ModuleTemplateData) => {
     if (!template.isActive) {
       if (isAtTemplateLimit) {
+        console.warn('[onReactivateTemplateBlockedByLimit]', {
+          moduleId,
+          activeCount: activeTemplateCount,
+          timestamp: new Date().toISOString(),
+        });
         setLimitModal(true);
         return;
       }
@@ -113,7 +118,7 @@ const CustomModuleDetail: React.FC = () => {
       await updateTemplate(template.id, { isActive: !template.isActive });
       message.success(template.isActive ? 'Plantilla desactivada' : 'Plantilla activada');
     } catch (err: any) {
-      if (err?.message?.includes('TEMPLATE_LIMIT_REACHED') || err?.message?.includes('plantillas activas')) {
+      if (err?.code === 'TEMPLATE_LIMIT_REACHED' || err?.message?.includes('plantillas activas')) {
         setLimitModal(true);
       } else {
         message.error('Error al cambiar estado');
@@ -124,6 +129,11 @@ const CustomModuleDetail: React.FC = () => {
   const handleDuplicateTemplate = async (template: ModuleTemplateData) => {
     if (!moduleId) return;
     if (isAtTemplateLimit) {
+      console.warn('[onDuplicateTemplateBlockedByLimit]', {
+        moduleId,
+        activeCount: activeTemplateCount,
+        timestamp: new Date().toISOString(),
+      });
       setLimitModal(true);
       return;
     }
@@ -131,7 +141,7 @@ const CustomModuleDetail: React.FC = () => {
       await duplicateTemplate(moduleId, template.id);
       message.success('Plantilla duplicada');
     } catch (err: any) {
-      if (err?.message?.includes('TEMPLATE_LIMIT_REACHED') || err?.message?.includes('plantillas activas')) {
+      if (err?.code === 'TEMPLATE_LIMIT_REACHED' || err?.message?.includes('plantillas activas')) {
         setLimitModal(true);
       } else {
         message.error('Error al duplicar plantilla');
@@ -141,6 +151,11 @@ const CustomModuleDetail: React.FC = () => {
 
   const handleNewTemplate = () => {
     if (isAtTemplateLimit) {
+      console.warn('[onCreateTemplateBlockedByLimit]', {
+        moduleId,
+        activeCount: activeTemplateCount,
+        timestamp: new Date().toISOString(),
+      });
       setLimitModal(true);
       return;
     }

@@ -1,0 +1,111 @@
+CONTEXTO
+Prototipo Next/Numaris con “Módulos personalizados”.
+- Un módulo personalizado contiene Plantillas (formularios internos) y Registros.
+- Estados:
+  - Módulo: ACTIVE | INACTIVE
+  - Plantilla: ACTIVE | INACTIVE
+- Existe Configuración → Módulos personalizados → [Módulo] → Plantillas + builder.
+- En V1 solo se contempla “plan básico”.
+
+OBJETIVO (PROTOTIPO V1)
+Asegurar límites en todos los puntos necesarios:
+1) Límite de MÓDULOS personalizados: máximo 10 por cuenta/workspace.
+2) Límite de PLANTILLAS ACTIVAS por módulo: máximo 10.
+
+NO implementar planes (solo básico). Lo demás queda para documentación futura.
+
+LÍMITES V1
+- MAX_CUSTOM_MODULES = 10            (cuenta/workspace, cuenta ACTIVE+INACTIVE)
+- MAX_ACTIVE_TEMPLATES_PER_MODULE = 10  (por módulo, solo cuenta plantillas ACTIVE)
+
+REGLAS (MÓDULOS)
+- Cuentan todos los módulos personalizados (ACTIVE + INACTIVE) para evitar “desactivar para saltar límite”.
+- Bloquear:
+  - Crear nuevo módulo
+  - Duplicar módulo (si existe)
+- Si se elimina un módulo (hard delete), baja el conteo.
+
+REGLAS (PLANTILLAS)
+- El límite aplica SOLO a plantillas ACTIVE por módulo.
+- Bloquear:
+  - Crear nueva plantilla si activeTemplatesCount >= 10
+  - Duplicar plantilla si activeTemplatesCount >= 10
+  - Reactivar plantilla (INACTIVE → ACTIVE) si activeTemplatesCount >= 10
+- Desactivar plantilla (ACTIVE → INACTIVE) siempre permitido.
+- Plantillas INACTIVE:
+  - no aparecen en el selector al crear registros
+  - no cuentan para el límite
+  - registros históricos siguen existiendo y referencian su templateId
+
+CONFIG / HELPERS (AGREGAR)
+Definir constantes en un solo lugar:
+- MAX_CUSTOM_MODULES = 10
+- MAX_ACTIVE_TEMPLATES_PER_MODULE = 10
+
+Helpers:
+- getCustomModulesCount(workspaceId) => total módulos personalizados (active+inactive)
+- getActiveTemplatesCount(moduleId) => total plantillas ACTIVE del módulo
+
+ENFORCEMENT OBLIGATORIO (NO SOLO UI)
+A) Al crear/duplicar módulo:
+- validar getCustomModulesCount < MAX_CUSTOM_MODULES antes de persistir
+- si no, abortar y mostrar modal “Límite alcanzado: módulos”
+
+B) Al crear/duplicar plantilla:
+- validar getActiveTemplatesCount < MAX_ACTIVE_TEMPLATES_PER_MODULE antes de persistir
+- si no, abortar y mostrar modal “Límite alcanzado: plantillas”
+
+C) Al activar una plantilla (toggle):
+- si va de INACTIVE → ACTIVE, validar límite antes de aplicar
+- si excede, revertir toggle y mostrar modal
+
+UI: CONFIGURACIÓN → MÓDULOS PERSONALIZADOS (LISTADO)
+- Mostrar contador en header:
+  - “Módulos personalizados: N/10”
+- Botón “Nuevo módulo”:
+  - deshabilitar si N>=10 con tooltip “Límite alcanzado (10 módulos).”
+- Si se intenta crear por otro flujo/ruta, también bloquear (enforcement)
+
+MODAL “LÍMITE ALCANZADO: MÓDULOS”
+- Título: “Límite alcanzado”
+- Texto: “Tu cuenta permite hasta 10 módulos personalizados. Actualmente tienes N.”
+- Botones: “Administrar módulos” / “Cancelar”
+
+UI: CONFIGURACIÓN → [MÓDULO] → PLANTILLAS
+- Mostrar contador en header del tab:
+  - “Plantillas activas: A/10”
+- Filtros/segmentos:
+  - “Activas (A)” / “Inactivas (I)” / “Todas”
+- Botón “Nueva plantilla”:
+  - deshabilitar si A>=10 con tooltip “Límite alcanzado (10 plantillas activas).”
+- Acción “Duplicar” en cada fila:
+  - deshabilitar/bloquear si A>=10
+- Toggle Activa/Inactiva:
+  - permitir desactivar siempre
+  - al activar, validar límite; si A>=10 bloquear y mostrar modal
+
+MODAL “LÍMITE ALCANZADO: PLANTILLAS”
+- Título: “Límite alcanzado”
+- Texto: “Este módulo ya tiene 10 plantillas activas. Desactiva una plantilla para crear o activar otra.”
+- Botones:
+  - “Ver plantillas activas” (aplica filtro Activas)
+  - “Cancelar”
+
+SELECTOR DE PLANTILLAS EN CAPTURA (CREAR REGISTRO)
+- Listar SOLO plantillas ACTIVE.
+- Si no hay plantillas activas:
+  - estado vacío: “No hay plantillas activas en este módulo.”
+
+MÉTRICAS (MÍNIMO)
+Registrar en store/console:
+- onCreateModuleBlockedByLimit(workspaceId, currentCount, timestamp)
+- onCreateTemplateBlockedByLimit(moduleId, activeCount, timestamp)
+- onReactivateTemplateBlockedByLimit(moduleId, activeCount, timestamp)
+- onDuplicateTemplateBlockedByLimit(moduleId, activeCount, timestamp)
+
+CRITERIOS DE ACEPTACIÓN
+- No puedo crear más de 10 módulos personalizados.
+- No puedo tener más de 10 plantillas activas en un mismo módulo.
+- El límite se aplica en UI y también en lógica (no se evade por rutas alternas).
+- Puedo desactivar plantillas para liberar cupo y luego crear/activar otras.
+- El sistema mantiene registros históricos de plantillas desactivadas sin romper vistas.
