@@ -30,7 +30,13 @@ const ModuleRecordForm: React.FC = () => {
   const moduleTemplates = moduleId ? (templates[moduleId] || []) : [];
   const moduleTags = moduleId ? (tags[moduleId] || []) : [];
   const moduleRecords = moduleId ? (records[moduleId] || []) : [];
-  const activeTemplates = moduleTemplates.filter(t => t.isActive);
+  const activeTemplates = moduleTemplates
+    .filter(t => t.isActive)
+    .sort((a, b) => {
+      const aDate = a.lastUsedAt ? new Date(a.lastUsedAt).getTime() : 0;
+      const bDate = b.lastUsedAt ? new Date(b.lastUsedAt).getTime() : 0;
+      return bDate - aDate;
+    });
   const selectedTemplate = moduleTemplates.find(t => t.id === selectedTemplateId);
 
   useEffect(() => {

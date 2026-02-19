@@ -450,6 +450,8 @@ export const moduleTemplates = pgTable("module_templates", {
   fields: jsonb("fields").default(sql`'[]'::jsonb`),
   sections: jsonb("sections").default(sql`'[]'::jsonb`),
   relatedLists: jsonb("related_lists").default(sql`'[]'::jsonb`),
+  recordsCreatedCount: integer("records_created_count").notNull().default(0),
+  lastUsedAt: timestamp("last_used_at"),
   createdBy: text("created_by"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedBy: text("updated_by"),
@@ -458,6 +460,8 @@ export const moduleTemplates = pgTable("module_templates", {
 
 export const insertModuleTemplateSchema = createInsertSchema(moduleTemplates).omit({
   id: true,
+  recordsCreatedCount: true,
+  lastUsedAt: true,
   createdAt: true,
   updatedAt: true,
 });

@@ -1,6 +1,8 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+
+const MAX_ACTIVE_TEMPLATES_PER_MODULE = 10;
 import bcrypt from "bcryptjs";
 import {
   insertUserSchema,
@@ -1585,8 +1587,24 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/custom-modules/:moduleId/active-template-count", requireAuth, async (req, res) => {
+    try {
+      const count = await storage.countActiveTemplates(req.params.moduleId);
+      res.json({ count, limit: MAX_ACTIVE_TEMPLATES_PER_MODULE });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
   app.post("/api/custom-modules/:moduleId/templates", requireAuth, async (req, res) => {
     try {
+      const isActive = req.body.isActive !== false;
+      if (isActive) {
+        const activeCount = await storage.countActiveTemplates(req.params.moduleId);
+        if (activeCount >= MAX_ACTIVE_TEMPLATES_PER_MODULE) {
+          return res.status(409).json({ message: `Este módulo ya tiene ${MAX_ACTIVE_TEMPLATES_PER_MODULE} plantillas activas. Desactiva una plantilla existente para crear una nueva.`, code: 'TEMPLATE_LIMIT_REACHED' });
+        }
+      }
       const data = insertModuleTemplateSchema.parse({ ...req.body, moduleId: req.params.moduleId });
       const template = await storage.createModuleTemplate(data);
 
@@ -1601,6 +1619,15 @@ export async function registerRoutes(
 
   app.patch("/api/templates/:id", requireAuth, async (req, res) => {
     try {
+      if (req.body.isActive === true) {
+        const existing = await storage.getModuleTemplate(req.params.id);
+        if (existing && !existing.isActive) {
+          const activeCount = await storage.countActiveTemplates(existing.moduleId);
+          if (activeCount >= MAX_ACTIVE_TEMPLATES_PER_MODULE) {
+            return res.status(409).json({ message: `Este módulo ya tiene ${MAX_ACTIVE_TEMPLATES_PER_MODULE} plantillas activas. Desactiva una plantilla existente para activar esta.`, code: 'TEMPLATE_LIMIT_REACHED' });
+          }
+        }
+      }
       const template = await storage.updateModuleTemplate(req.params.id, req.body);
       if (!template) return res.status(404).json({ message: "Template not found" });
 
@@ -1647,6 +1674,9 @@ export async function registerRoutes(
     try {
       const data = insertModuleRecordSchema.parse({ ...req.body, moduleId: req.params.moduleId });
       const record = await storage.createModuleRecord(data);
+      if (data.templateId) {
+        await storage.incrementTemplateUsage(data.templateId);
+      }
       res.json(record);
     } catch (error: any) {
       res.status(400).json({ message: error.message });

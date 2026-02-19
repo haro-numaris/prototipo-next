@@ -1,0 +1,108 @@
+CONTEXTO
+Prototipo Next/Numaris con “Módulos personalizados” (módulo + plantillas/formularios + campos + etiquetas + registros). Las plantillas son principalmente para captura interna (equivalentes a layouts internos).
+Estados de plantillas: ACTIVE / INACTIVE (si aún no existe, agregar).
+Ya existe Configuración → Módulos personalizados → [Módulo] → Plantillas (listado) + builder de plantillas.
+
+OBJETIVO
+Implementar un límite base medible de “10 plantillas ACTIVAS por módulo”, con UX clara, enforcement consistente y métricas básicas para decidir si el límite debe ajustarse.
+
+REGLA PRINCIPAL
+- MAX_TEMPLATES_PER_MODULE_ACTIVE = 10
+- El límite se aplica SOLO a plantillas ACTIVAS (las INACTIVAS no cuentan).
+- No permitir:
+  - Crear nueva plantilla si activeCount >= 10
+  - Duplicar plantilla si activeCount >= 10
+  - Reactivar (pasar de INACTIVE a ACTIVE) si activeCount >= 10
+
+DATOS / MODELO (AGREGAR/CONFIRMAR)
+1) Template
+  - id, moduleId
+  - name, description (opc)
+  - status: ACTIVE | INACTIVE
+  - createdAt/by, updatedAt/by
+  - usageStats:
+      - recordsCreatedCount (int)
+      - lastUsedAt (datetime|null)  // se actualiza cuando se crea un registro con esta plantilla
+
+2) ModuleMetrics (para prototipo; puede ser en store/local)
+  - moduleId
+  - templatesActiveCount (derivado)
+  - templatesTotalCount (derivado)
+  - limitReachedEvents (int)
+  - lastLimitReachedAt (datetime|null)
+
+ENFORCEMENT (OBLIGATORIO EN 3 PUNTOS)
+A) Crear plantilla
+- Antes de abrir el builder (o al guardar):
+  - si activeTemplatesCount >= 10 => bloquear.
+  - mostrar modal “Límite alcanzado”.
+
+B) Duplicar plantilla
+- Al intentar duplicar:
+  - si activeTemplatesCount >= 10 => bloquear con modal.
+
+C) Reactivar plantilla
+- Si una plantilla INACTIVE intenta activarse:
+  - si activeTemplatesCount >= 10 => impedir toggle y mostrar modal.
+
+UX: MODAL “LÍMITE ALCANZADO”
+- Título: “Límite alcanzado”
+- Texto: “Este módulo ya tiene 10 plantillas activas. Desactiva una plantilla existente para crear o activar una nueva.”
+- Botones:
+  - Primario: “Ver plantillas activas” (aplica filtro Activas)
+  - Secundario: “Cancelar”
+- Nota opcional: “Las plantillas inactivas no cuentan para el límite.”
+
+UI: LISTADO DE PLANTILLAS (MEJORAS MÍNIMAS PARA SOPORTAR EL LÍMITE)
+En Configuración → Módulos personalizados → [Módulo] → Plantillas:
+1) Segmented control / tabs:
+   - “Activas (N)” / “Inactivas (M)” / “Todas”
+2) Mostrar contador arriba:
+   - “Plantillas activas: N/10”
+3) Columna “Uso” (si no existe):
+   - “Registros” (recordsCreatedCount)
+   - “Último uso” (lastUsedAt o “—”)
+4) Acción por plantilla:
+   - Toggle Activa/Inactiva
+   - Duplicar
+   - Editar
+   - Eliminar (si aplica por tus reglas)
+
+COMPORTAMIENTO AL DESACTIVAR PLANTILLA
+- status = INACTIVE
+- La plantilla NO aparece en el selector al crear registros.
+- Registros históricos que fueron creados con esa plantilla siguen existiendo y se siguen renderizando con su templateId (solo lectura de estructura si corresponde).
+
+MÉTRICAS (PARA MEDIR Y AJUSTAR)
+Registrar eventos (aunque sea en consola/store del prototipo):
+- onTemplateCreateAttemptBlockedByLimit(moduleId, userId, timestamp)
+- onTemplateDuplicateAttemptBlockedByLimit(...)
+- onTemplateReactivateAttemptBlockedByLimit(...)
+Guardar conteos en ModuleMetrics:
+- limitReachedEvents += 1
+- lastLimitReachedAt = now
+
+Además, al crear un registro con plantilla:
+- template.usageStats.recordsCreatedCount += 1
+- template.usageStats.lastUsedAt = now
+
+RENDER DEL SELECTOR DE PLANTILLAS (CAPTURA INTERNA)
+En “Crear registro”:
+- Solo listar plantillas ACTIVE.
+- Orden sugerido:
+  1) Más usadas recientemente (lastUsedAt desc)
+  2) Luego por nombre
+- Si no hay plantillas activas:
+  - mostrar estado vacío: “No hay plantillas activas en este módulo.”
+
+CRITERIOS DE ACEPTACIÓN
+- Si hay 10 plantillas activas, no puedo crear/duplicar/activar otra y veo un modal claro.
+- Si desactivo una plantilla, el contador baja y puedo crear/activar una nueva.
+- El listado muestra “N/10” y permite filtrar Activas/Inactivas.
+- Se actualizan métricas de bloqueo y uso de plantillas.
+- El selector de plantillas al crear registro solo muestra activas y prioriza por uso reciente.
+
+NOTAS DE IMPLEMENTACIÓN
+- Definir constante en un solo lugar (config).
+- Enforce tanto en UI como en lógica de datos (no solo deshabilitar botones).
+- Mantener consistencia visual con el resto del prototipo.

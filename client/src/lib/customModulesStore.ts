@@ -93,6 +93,8 @@ export interface ModuleTemplateData {
   fields: FieldDefinition[];
   sections?: SectionDefinition[];
   relatedLists?: RelatedListDefinition[];
+  recordsCreatedCount: number;
+  lastUsedAt: string | null;
   createdBy?: string | null;
   createdAt: string;
   updatedBy?: string | null;
@@ -179,6 +181,8 @@ interface CustomModulesStore {
   updateTemplate: (id: string, updates: any) => Promise<void>;
   deleteTemplate: (id: string, moduleId: string) => Promise<void>;
   getTemplate: (id: string) => Promise<ModuleTemplateData | null>;
+  duplicateTemplate: (moduleId: string, templateId: string) => Promise<ModuleTemplateData>;
+  fetchActiveTemplateCount: (moduleId: string) => Promise<{ count: number; limit: number }>;
 
   records: Record<string, ModuleRecordData[]>;
   fetchRecords: (moduleId: string) => Promise<void>;
@@ -312,6 +316,29 @@ export const useCustomModulesStore = create<CustomModulesStore>((set, get) => ({
     } catch {
       return null;
     }
+  },
+
+  duplicateTemplate: async (moduleId, templateId) => {
+    const source = await customModulesAPI.getTemplate(templateId);
+    if (!source) throw new Error('Plantilla no encontrada');
+    const duplicate = await customModulesAPI.createTemplate(moduleId, {
+      moduleId,
+      name: `${source.name} (copia)`,
+      isActive: true,
+      requiredTags: source.requiredTags,
+      defaultTags: source.defaultTags,
+      fields: source.fields,
+      sections: source.sections,
+      relatedLists: source.relatedLists,
+    });
+    set(s => ({ templates: { ...s.templates, [moduleId]: [duplicate, ...(s.templates[moduleId] || [])] } }));
+    return duplicate;
+  },
+
+  fetchActiveTemplateCount: async (moduleId) => {
+    const res = await fetch(`/api/custom-modules/${moduleId}/active-template-count`, { credentials: 'include' });
+    if (!res.ok) throw new Error('Failed to fetch count');
+    return res.json();
   },
 
   records: {},

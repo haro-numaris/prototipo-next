@@ -197,9 +197,11 @@ export interface IStorage {
   // Module Templates
   getModuleTemplate(id: string): Promise<ModuleTemplate | undefined>;
   listModuleTemplates(moduleId: string): Promise<ModuleTemplate[]>;
+  countActiveTemplates(moduleId: string): Promise<number>;
   createModuleTemplate(template: InsertModuleTemplate): Promise<ModuleTemplate>;
   updateModuleTemplate(id: string, updates: Partial<InsertModuleTemplate>): Promise<ModuleTemplate | undefined>;
   deleteModuleTemplate(id: string): Promise<boolean>;
+  incrementTemplateUsage(templateId: string): Promise<void>;
 
   // Module Records
   getModuleRecord(id: string): Promise<ModuleRecord | undefined>;
@@ -870,6 +872,11 @@ export class DBStorage implements IStorage {
     return await db.select().from(schema.moduleTemplates).where(eq(schema.moduleTemplates.moduleId, moduleId)).orderBy(desc(schema.moduleTemplates.createdAt));
   }
 
+  async countActiveTemplates(moduleId: string): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)::int` }).from(schema.moduleTemplates).where(and(eq(schema.moduleTemplates.moduleId, moduleId), eq(schema.moduleTemplates.isActive, true)));
+    return result[0]?.count ?? 0;
+  }
+
   async createModuleTemplate(template: InsertModuleTemplate): Promise<ModuleTemplate> {
     const result = await db.insert(schema.moduleTemplates).values(template).returning();
     return result[0];
@@ -883,6 +890,13 @@ export class DBStorage implements IStorage {
   async deleteModuleTemplate(id: string): Promise<boolean> {
     const result = await db.delete(schema.moduleTemplates).where(eq(schema.moduleTemplates.id, id)).returning();
     return result.length > 0;
+  }
+
+  async incrementTemplateUsage(templateId: string): Promise<void> {
+    await db.update(schema.moduleTemplates).set({
+      recordsCreatedCount: sql`${schema.moduleTemplates.recordsCreatedCount} + 1`,
+      lastUsedAt: new Date(),
+    }).where(eq(schema.moduleTemplates.id, templateId));
   }
 
   // Module Records

@@ -1,15 +1,17 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Table, Badge, Button, Typography, Input, Modal, message, Dropdown, Empty, Tag, Space, Switch, Select, Tabs, Tooltip, Form
+  Table, Badge, Button, Typography, Input, Modal, message, Dropdown, Empty, Tag, Space, Switch, Select, Tabs, Tooltip, Form, Segmented
 } from 'antd';
 import {
   EditOutlined, DeleteOutlined, PlusOutlined, MoreOutlined, ArrowLeftOutlined, ExclamationCircleOutlined,
   StopOutlined, CheckCircleOutlined, UnorderedListOutlined, InfoCircleOutlined, SettingOutlined, TagOutlined,
-  EyeOutlined
+  EyeOutlined, CopyOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCustomModulesStore, TagDefinitionData, ModuleTemplateData, ModuleFieldDefinitionData, FieldUsageDetails } from '../../lib/customModulesStore';
 import { CustomPagination } from '../../components/common/CustomPagination';
+
+const MAX_ACTIVE_TEMPLATES = 10;
 
 const { Title, Text } = Typography;
 
@@ -49,7 +51,7 @@ const CustomModuleDetail: React.FC = () => {
   const { id: moduleId } = useParams<{ id: string }>();
   const {
     modules, fetchModules, tags, fetchTags, createTag, updateTag, deleteTag,
-    templates, fetchTemplates, deleteTemplate,
+    templates, fetchTemplates, deleteTemplate, updateTemplate, duplicateTemplate,
     updateModule, deactivateModule, activateModule, deleteModule,
     fieldDefinitions, fetchFieldDefinitions, updateFieldDefinition, deleteFieldDefinition, getFieldUsageDetails,
   } = useCustomModulesStore();
@@ -70,6 +72,8 @@ const CustomModuleDetail: React.FC = () => {
   const [deleteTagModal, setDeleteTagModal] = useState<{ open: boolean; tag: TagDefinitionData | null }>({ open: false, tag: null });
   const [deleteTemplateModal, setDeleteTemplateModal] = useState<{ open: boolean; template: ModuleTemplateData | null }>({ open: false, template: null });
   const [templatePage, setTemplatePage] = useState(1);
+  const [templateFilter, setTemplateFilter] = useState<'activas' | 'inactivas' | 'todas'>('todas');
+  const [limitModal, setLimitModal] = useState(false);
   const [activeTab, setActiveTab] = useState('plantillas');
   const [usageModal, setUsageModal] = useState<{ open: boolean; field: ModuleFieldDefinitionData | null; details: FieldUsageDetails | null }>({ open: false, field: null, details: null });
   const [deleteFieldModal, setDeleteFieldModal] = useState<{ open: boolean; field: ModuleFieldDefinitionData | null }>({ open: false, field: null });
@@ -87,6 +91,61 @@ const CustomModuleDetail: React.FC = () => {
   }, [moduleId, fetchModules, fetchTags, fetchTemplates, fetchFieldDefinitions, modules.length]);
 
   const moduleFields = moduleId ? fieldDefinitions[moduleId] || [] : [];
+
+  const activeTemplateCount = useMemo(() => moduleTemplates.filter(t => t.isActive).length, [moduleTemplates]);
+  const inactiveTemplateCount = moduleTemplates.length - activeTemplateCount;
+  const isAtTemplateLimit = activeTemplateCount >= MAX_ACTIVE_TEMPLATES;
+
+  const filteredTemplates = useMemo(() => {
+    if (templateFilter === 'activas') return moduleTemplates.filter(t => t.isActive);
+    if (templateFilter === 'inactivas') return moduleTemplates.filter(t => !t.isActive);
+    return moduleTemplates;
+  }, [moduleTemplates, templateFilter]);
+
+  const handleToggleTemplateActive = async (template: ModuleTemplateData) => {
+    if (!template.isActive) {
+      if (isAtTemplateLimit) {
+        setLimitModal(true);
+        return;
+      }
+    }
+    try {
+      await updateTemplate(template.id, { isActive: !template.isActive });
+      message.success(template.isActive ? 'Plantilla desactivada' : 'Plantilla activada');
+    } catch (err: any) {
+      if (err?.message?.includes('TEMPLATE_LIMIT_REACHED') || err?.message?.includes('plantillas activas')) {
+        setLimitModal(true);
+      } else {
+        message.error('Error al cambiar estado');
+      }
+    }
+  };
+
+  const handleDuplicateTemplate = async (template: ModuleTemplateData) => {
+    if (!moduleId) return;
+    if (isAtTemplateLimit) {
+      setLimitModal(true);
+      return;
+    }
+    try {
+      await duplicateTemplate(moduleId, template.id);
+      message.success('Plantilla duplicada');
+    } catch (err: any) {
+      if (err?.message?.includes('TEMPLATE_LIMIT_REACHED') || err?.message?.includes('plantillas activas')) {
+        setLimitModal(true);
+      } else {
+        message.error('Error al duplicar plantilla');
+      }
+    }
+  };
+
+  const handleNewTemplate = () => {
+    if (isAtTemplateLimit) {
+      setLimitModal(true);
+      return;
+    }
+    navigate(`/usuarios/modulos-personalizados/${moduleId}/plantillas/new`);
+  };
 
   const handleSaveTag = async () => {
     if (!tagName.trim() || !moduleId) return;
@@ -209,7 +268,7 @@ const CustomModuleDetail: React.FC = () => {
     setTagModal(true);
   };
 
-  const paginatedTemplates = moduleTemplates.slice((templatePage - 1) * 10, templatePage * 10);
+  const paginatedTemplates = filteredTemplates.slice((templatePage - 1) * 10, templatePage * 10);
 
   const FIELD_TYPE_LABELS: Record<string, string> = {
     text: 'Texto', textarea: 'Área de texto', number: 'Número', date: 'Fecha', datetime: 'Fecha y hora',
@@ -417,28 +476,43 @@ const CustomModuleDetail: React.FC = () => {
       title: 'Estado',
       dataIndex: 'isActive',
       key: 'status',
-      width: 120,
-      render: (active: boolean) => (
-        <Badge status={active ? 'success' : 'default'} text={active ? 'Activa' : 'Inactiva'} />
+      width: 130,
+      render: (active: boolean, record: ModuleTemplateData) => (
+        <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Switch
+            size="small"
+            checked={active}
+            onChange={() => handleToggleTemplateActive(record)}
+            data-testid={`switch-template-active-${record.id}`}
+          />
+          <Text style={{ color: active ? '#3F3F3F' : '#8c8c8c', fontSize: 13 }}>{active ? 'Activa' : 'Inactiva'}</Text>
+        </div>
+      ),
+    },
+    {
+      title: 'Registros',
+      dataIndex: 'recordsCreatedCount',
+      key: 'records',
+      width: 100,
+      render: (count: number) => <span style={{ color: '#3F3F3F', fontSize: 13 }}>{count ?? 0}</span>,
+    },
+    {
+      title: 'Último uso',
+      dataIndex: 'lastUsedAt',
+      key: 'lastUsedAt',
+      width: 140,
+      render: (date: string | null) => (
+        <span style={{ color: '#8c8c8c', fontSize: 13 }}>
+          {date ? new Date(date).toLocaleDateString() : '—'}
+        </span>
       ),
     },
     {
       title: 'Creado por',
       dataIndex: 'createdBy',
       key: 'createdBy',
-      width: 150,
+      width: 130,
       render: (text: string) => <span style={{ color: '#3F3F3F', fontSize: 13 }}>{text || '-'}</span>,
-    },
-    {
-      title: 'Fecha creación',
-      dataIndex: 'createdAt',
-      key: 'createdAt',
-      width: 150,
-      render: (date: string) => (
-        <span style={{ color: '#8c8c8c', fontSize: 13 }}>
-          {date ? new Date(date).toLocaleDateString() : '-'}
-        </span>
-      ),
     },
     {
       title: '',
@@ -453,6 +527,12 @@ const CustomModuleDetail: React.FC = () => {
                 label: 'Editar',
                 icon: <EditOutlined />,
                 onClick: () => navigate(`/usuarios/modulos-personalizados/${moduleId}/plantillas/${record.id}`)
+              },
+              {
+                key: 'duplicate',
+                label: 'Duplicar',
+                icon: <CopyOutlined />,
+                onClick: () => handleDuplicateTemplate(record),
               },
               { type: 'divider' as const },
               {
@@ -595,18 +675,37 @@ const CustomModuleDetail: React.FC = () => {
               label: 'Plantillas',
               children: (
                 <div style={sectionCardStyle}>
-                  <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Plantillas</Text>
-                    <Button
-                      data-testid="button-new-template"
-                      type="primary"
-                      icon={<PlusOutlined />}
+                  <div style={{ padding: '20px 24px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                        <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Plantillas</Text>
+                        <Text style={{ fontSize: 13, color: isAtTemplateLimit ? '#ff4d4f' : '#8c8c8c' }} data-testid="text-active-template-count">
+                          Plantillas activas: {activeTemplateCount}/{MAX_ACTIVE_TEMPLATES}
+                        </Text>
+                      </div>
+                      <Button
+                        data-testid="button-new-template"
+                        type="primary"
+                        icon={<PlusOutlined />}
+                        size="small"
+                        onClick={handleNewTemplate}
+                        style={{ background: '#2f54eb', borderColor: '#2f54eb' }}
+                      >
+                        Nueva plantilla
+                      </Button>
+                    </div>
+                    <Segmented
+                      data-testid="segmented-template-filter"
                       size="small"
-                      onClick={() => navigate(`/usuarios/modulos-personalizados/${moduleId}/plantillas/new`)}
-                      style={{ background: '#2f54eb', borderColor: '#2f54eb' }}
-                    >
-                      Nueva plantilla
-                    </Button>
+                      value={templateFilter}
+                      onChange={(v) => { setTemplateFilter(v as any); setTemplatePage(1); }}
+                      options={[
+                        { label: `Todas (${moduleTemplates.length})`, value: 'todas' },
+                        { label: `Activas (${activeTemplateCount})`, value: 'activas' },
+                        { label: `Inactivas (${inactiveTemplateCount})`, value: 'inactivas' },
+                      ]}
+                      style={{ marginBottom: 16 }}
+                    />
                   </div>
                   <div style={{ padding: '0 24px 24px' }}>
                     <Table
@@ -616,18 +715,18 @@ const CustomModuleDetail: React.FC = () => {
                       rowKey="id"
                       pagination={false}
                       size="middle"
-                      locale={{ emptyText: <Empty description="Aún no hay plantillas" data-testid="text-empty-templates" /> }}
+                      locale={{ emptyText: <Empty description={templateFilter === 'activas' ? 'No hay plantillas activas' : templateFilter === 'inactivas' ? 'No hay plantillas inactivas' : 'Aún no hay plantillas'} data-testid="text-empty-templates" /> }}
                       onRow={(record) => ({
                         onClick: () => navigate(`/usuarios/modulos-personalizados/${moduleId}/plantillas/${record.id}`),
                         style: { cursor: 'pointer' }
                       })}
                     />
-                    {moduleTemplates.length > 10 && (
+                    {filteredTemplates.length > 10 && (
                       <div style={{ marginTop: 16, display: 'flex', justifyContent: 'center' }}>
                         <CustomPagination
                           current={templatePage}
                           pageSize={10}
-                          total={moduleTemplates.length}
+                          total={filteredTemplates.length}
                           onChange={(page) => setTemplatePage(page)}
                           itemName="Plantillas"
                         />
@@ -730,6 +829,22 @@ const CustomModuleDetail: React.FC = () => {
         cancelText="Cancelar"
       >
         <p>¿Estás seguro que deseas eliminar la plantilla <strong>{deleteTemplateModal.template?.name}</strong>?</p>
+      </Modal>
+
+      <Modal
+        title={<span><ExclamationCircleOutlined style={{ color: '#faad14', marginRight: 8 }} />Límite alcanzado</span>}
+        open={limitModal}
+        onCancel={() => setLimitModal(false)}
+        footer={[
+          <Button key="cancel" onClick={() => setLimitModal(false)}>Cancelar</Button>,
+          <Button key="view" type="primary" onClick={() => { setLimitModal(false); setTemplateFilter('activas'); setActiveTab('plantillas'); }}>
+            Ver plantillas activas
+          </Button>,
+        ]}
+        data-testid="modal-template-limit"
+      >
+        <p>Este módulo ya tiene {MAX_ACTIVE_TEMPLATES} plantillas activas. Desactiva una plantilla existente para crear o activar una nueva.</p>
+        <p style={{ color: '#8c8c8c', fontSize: 13 }}>Las plantillas inactivas no cuentan para el límite.</p>
       </Modal>
 
       <Modal
