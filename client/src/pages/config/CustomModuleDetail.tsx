@@ -317,14 +317,6 @@ const CustomModuleDetail: React.FC = () => {
             <Text data-testid="text-record-name" style={{ fontWeight: 500 }}>{module.recordName || 'Registro'}</Text>
           </div>
           <div>
-            <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Descripción</Text>
-            <Text data-testid="text-description" style={{ color: '#3F3F3F' }}>{module.description || '-'}</Text>
-          </div>
-          <div>
-            <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Icono</Text>
-            <Text data-testid="text-icon">{module.icon || '-'}</Text>
-          </div>
-          <div>
             <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Estado</Text>
             <div data-testid="text-status">
               <Badge status={module.active ? 'success' : 'default'} text={module.active ? 'Activo' : 'Inactivo'} />
