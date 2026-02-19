@@ -310,22 +310,6 @@ const SystemModuleDetail: React.FC = () => {
               ),
             },
             {
-              key: 'etiquetas',
-              label: 'Etiquetas',
-              children: (
-                <div style={sectionCardStyle}>
-                  <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Etiquetas</Text>
-                  </div>
-                  <div style={{ padding: '0 24px 24px' }}>
-                    <div style={{ textAlign: 'center', padding: '32px 0' }} data-testid="text-system-tags-info">
-                      <div style={{ color: '#98A2B3', fontSize: 14 }}>Las etiquetas de los módulos del sistema se gestionan directamente en cada registro</div>
-                    </div>
-                  </div>
-                </div>
-              ),
-            },
-            {
               key: 'campos',
               label: 'Campos',
               children: (
