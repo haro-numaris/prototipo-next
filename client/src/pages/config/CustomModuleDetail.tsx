@@ -6,7 +6,6 @@ import {
   EditOutlined, DeleteOutlined, PlusOutlined, MoreOutlined, ArrowLeftOutlined, ExclamationCircleOutlined,
   StopOutlined, CheckCircleOutlined, UnorderedListOutlined, InfoCircleOutlined, SettingOutlined, TagOutlined
 } from '@ant-design/icons';
-import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCustomModulesStore, TagDefinitionData, ModuleTemplateData } from '../../lib/customModulesStore';
 import { CustomPagination } from '../../components/common/CustomPagination';
@@ -57,7 +56,6 @@ const CustomModuleDetail: React.FC = () => {
   const moduleTags = moduleId ? tags[moduleId] || [] : [];
   const moduleTemplates = moduleId ? templates[moduleId] || [] : [];
 
-  const [expandedPanels, setExpandedPanels] = useState<string[]>([]);
   const [renameModal, setRenameModal] = useState(false);
   const [renameIcon, setRenameIcon] = useState('');
   const [renameModuleName, setRenameModuleName] = useState('');
@@ -190,23 +188,6 @@ const CustomModuleDetail: React.FC = () => {
     setTagModal(true);
   };
 
-  const allPanelKeys = ['info', 'etiquetas'];
-  const allExpanded = expandedPanels.length === allPanelKeys.length;
-
-  const toggleAllPanels = () => {
-    if (allExpanded) {
-      setExpandedPanels([]);
-    } else {
-      setExpandedPanels([...allPanelKeys]);
-    }
-  };
-
-  const togglePanel = (key: string) => {
-    setExpandedPanels(prev =>
-      prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]
-    );
-  };
-
   const paginatedTemplates = moduleTemplates.slice((templatePage - 1) * 10, templatePage * 10);
 
   const templateColumns = [
@@ -300,106 +281,7 @@ const CustomModuleDetail: React.FC = () => {
     );
   }
 
-  const renderInfoContent = () => (
-    <div style={{ padding: 24 }}>
-      <div style={{ ...innerCardStyle, marginBottom: 0 }}>
-        <div style={sectionHeaderStyle}>
-          <InfoCircleOutlined style={{ color: '#8c8c8c' }} />
-          <Text strong>Datos del módulo</Text>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 24px' }}>
-          <div>
-            <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre del módulo</Text>
-            <Text data-testid="text-module-name" style={{ fontWeight: 500 }}>{module.moduleName}</Text>
-          </div>
-          <div>
-            <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre del registro</Text>
-            <Text data-testid="text-record-name" style={{ fontWeight: 500 }}>{module.recordName || 'Registro'}</Text>
-          </div>
-          <div>
-            <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Estado</Text>
-            <div data-testid="text-status">
-              <Badge status={module.active ? 'success' : 'default'} text={module.active ? 'Activo' : 'Inactivo'} />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderEtiquetasContent = () => (
-    <div style={{ padding: 24 }}>
-      <div style={{ ...innerCardStyle, marginBottom: 0 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-          <div style={sectionHeaderStyle}>
-            <TagOutlined style={{ color: '#8c8c8c' }} />
-            <Text strong>Etiquetas del módulo</Text>
-          </div>
-          <Button
-            data-testid="button-new-tag"
-            type="primary"
-            icon={<PlusOutlined />}
-            size="small"
-            onClick={() => { resetTagForm(); setTagModal(true); }}
-            style={{ background: '#2f54eb', borderColor: '#2f54eb' }}
-          >
-            Nueva etiqueta
-          </Button>
-        </div>
-
-        {moduleTags.length === 0 ? (
-          <Empty description="Aún no hay etiquetas" data-testid="text-empty-tags" />
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {moduleTags.map(tag => (
-              <div
-                key={tag.id}
-                data-testid={`tag-item-${tag.id}`}
-                style={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                  padding: '8px 12px', border: '1px solid #f0f0f0', borderRadius: 6
-                }}
-              >
-                <Space>
-                  <div style={{ width: 12, height: 12, borderRadius: '50%', background: tag.color || '#1867FF' }} />
-                  <Text style={{ color: tag.isActive ? '#3F3F3F' : '#bfbfbf' }}>{tag.name}</Text>
-                  {!tag.isActive && <Tag color="default">Inactiva</Tag>}
-                </Space>
-                <Dropdown
-                  menu={{
-                    items: [
-                      { key: 'edit', label: 'Editar', icon: <EditOutlined />, onClick: () => openEditTag(tag) },
-                      {
-                        key: 'toggle',
-                        label: tag.isActive ? 'Desactivar' : 'Activar',
-                        icon: tag.isActive ? <StopOutlined /> : <CheckCircleOutlined />,
-                        onClick: () => handleToggleTag(tag)
-                      },
-                      { type: 'divider' as const },
-                      {
-                        key: 'delete', label: 'Eliminar', icon: <DeleteOutlined />, danger: true,
-                        onClick: () => setDeleteTagModal({ open: true, tag })
-                      },
-                    ]
-                  }}
-                  trigger={['click']}
-                >
-                  <div data-testid={`button-tag-actions-${tag.id}`} style={{ cursor: 'pointer' }}>
-                    <MoreOutlined />
-                  </div>
-                </Dropdown>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-
-  const accordionSections = [
-    { key: 'info', label: 'Información del módulo', content: renderInfoContent },
-    { key: 'etiquetas', label: 'Etiquetas', content: renderEtiquetasContent },
-  ];
+  // No accordion sections needed - info is shown directly, etiquetas/plantillas as separate cards
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
@@ -466,49 +348,95 @@ const CustomModuleDetail: React.FC = () => {
 
       <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
         <div style={sectionCardStyle}>
-          <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ padding: '20px 24px' }}>
             <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Información general</Text>
+          </div>
+          <div style={{ padding: '0 24px 24px' }}>
+            <div style={innerCardStyle}>
+              <div style={sectionHeaderStyle}>
+                <InfoCircleOutlined style={{ color: '#8c8c8c' }} />
+                <Text strong>Datos del módulo</Text>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 24px' }}>
+                <div>
+                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre del módulo</Text>
+                  <Text data-testid="text-module-name" style={{ fontWeight: 500 }}>{module.moduleName}</Text>
+                </div>
+                <div>
+                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre del registro</Text>
+                  <Text data-testid="text-record-name" style={{ fontWeight: 500 }}>{module.recordName || 'Registro'}</Text>
+                </div>
+                <div>
+                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Estado</Text>
+                  <div data-testid="text-status">
+                    <Badge status={module.active ? 'success' : 'default'} text={module.active ? 'Activo' : 'Inactivo'} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style={sectionCardStyle}>
+          <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Etiquetas</Text>
             <Button
-              type="link"
-              onClick={toggleAllPanels}
-              style={{ color: '#1867FF', padding: 0, height: 'auto', display: 'flex', alignItems: 'center', gap: 4 }}
-              data-testid="button-toggle-all"
+              data-testid="button-new-tag"
+              type="primary"
+              icon={<PlusOutlined />}
+              size="small"
+              onClick={() => { resetTagForm(); setTagModal(true); }}
+              style={{ background: '#2f54eb', borderColor: '#2f54eb' }}
             >
-              {allExpanded ? 'Cerrar todo' : 'Abrir todo'}
-              {allExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              Nueva etiqueta
             </Button>
           </div>
-
           <div style={{ padding: '0 24px 24px' }}>
-            {accordionSections.map((section) => {
-              const isExpanded = expandedPanels.includes(section.key);
-              return (
-                <div key={section.key} style={{ marginBottom: 12 }}>
+            {moduleTags.length === 0 ? (
+              <Empty description="Aún no hay etiquetas" data-testid="text-empty-tags" />
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {moduleTags.map(tag => (
                   <div
-                    onClick={() => togglePanel(section.key)}
+                    key={tag.id}
+                    data-testid={`tag-item-${tag.id}`}
                     style={{
-                      background: '#F5F5F5',
-                      borderRadius: 12,
-                      padding: '14px 20px',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      cursor: 'pointer',
-                      transition: 'background 0.2s',
+                      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                      padding: '8px 12px', border: '1px solid #f0f0f0', borderRadius: 6
                     }}
-                    data-testid={`panel-header-${section.key}`}
                   >
-                    <Text strong style={{ fontSize: 14, color: '#1D2939' }}>{section.label}</Text>
-                    {isExpanded ? <ChevronUp size={16} color="#667085" /> : <ChevronDown size={16} color="#667085" />}
+                    <Space>
+                      <div style={{ width: 12, height: 12, borderRadius: '50%', background: tag.color || '#1867FF' }} />
+                      <Text style={{ color: tag.isActive ? '#3F3F3F' : '#bfbfbf' }}>{tag.name}</Text>
+                      {!tag.isActive && <Tag color="default">Inactiva</Tag>}
+                    </Space>
+                    <Dropdown
+                      menu={{
+                        items: [
+                          { key: 'edit', label: 'Editar', icon: <EditOutlined />, onClick: () => openEditTag(tag) },
+                          {
+                            key: 'toggle',
+                            label: tag.isActive ? 'Desactivar' : 'Activar',
+                            icon: tag.isActive ? <StopOutlined /> : <CheckCircleOutlined />,
+                            onClick: () => handleToggleTag(tag)
+                          },
+                          { type: 'divider' as const },
+                          {
+                            key: 'delete', label: 'Eliminar', icon: <DeleteOutlined />, danger: true,
+                            onClick: () => setDeleteTagModal({ open: true, tag })
+                          },
+                        ]
+                      }}
+                      trigger={['click']}
+                    >
+                      <div data-testid={`button-tag-actions-${tag.id}`} style={{ cursor: 'pointer' }}>
+                        <MoreOutlined />
+                      </div>
+                    </Dropdown>
                   </div>
-                  {isExpanded && (
-                    <div style={{ background: '#fff', borderRadius: '0 0 12px 12px' }} data-testid={`panel-content-${section.key}`}>
-                      {section.content()}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
