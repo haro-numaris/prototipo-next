@@ -528,6 +528,7 @@ export const moduleFieldDefinitions = pgTable("module_field_definitions", {
   label: text("label").notNull(),
   type: varchar("type").notNull(),
   isActive: boolean("is_active").notNull().default(true),
+  isSystem: boolean("is_system").notNull().default(false),
   settings: jsonb("settings").default(sql`'{}'::jsonb`),
   createdBy: text("created_by"),
   createdAt: timestamp("created_at").defaultNow(),

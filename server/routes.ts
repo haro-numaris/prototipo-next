@@ -1735,10 +1735,15 @@ export async function registerRoutes(
 
   app.delete("/api/module-fields/:id", requireAuth, async (req, res) => {
     try {
+      const field = await storage.getModuleFieldDefinition(req.params.id);
+      if (!field) return res.status(404).json({ message: "Field not found" });
+      if (field.isSystem) {
+        return res.status(400).json({ message: "No se puede eliminar un campo del sistema" });
+      }
       const usage = await storage.getFieldUsageSummary(req.params.id);
       if (usage.templates > 0 || usage.reportTemplates > 0 || usage.relations > 0) {
         return res.status(400).json({
-          message: "No se puede eliminar un campo que está en uso",
+          message: "No se puede eliminar un campo que está en uso. Primero quítalo de las plantillas y reportes.",
           usage,
         });
       }
@@ -1754,6 +1759,15 @@ export async function registerRoutes(
     try {
       const details = await storage.getFieldUsageDetails(req.params.id);
       res.json(details);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/custom-modules/:moduleId/fields/bulk-delete-unused", requireAuth, async (req, res) => {
+    try {
+      const result = await storage.bulkDeleteUnusedFields(req.params.moduleId);
+      res.json(result);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }

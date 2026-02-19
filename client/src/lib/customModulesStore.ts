@@ -139,6 +139,7 @@ export interface ModuleFieldDefinitionData {
   label: string;
   type: string;
   isActive: boolean;
+  isSystem: boolean;
   settings?: any;
   createdBy?: string | null;
   createdAt: string;
@@ -197,6 +198,7 @@ interface CustomModulesStore {
   fetchFieldDefinitions: (moduleId: string) => Promise<void>;
   updateFieldDefinition: (id: string, updates: Partial<ModuleFieldDefinitionData>, moduleId: string) => Promise<void>;
   deleteFieldDefinition: (id: string, moduleId: string) => Promise<void>;
+  bulkDeleteUnusedFields: (moduleId: string) => Promise<{ deletedCount: number; deletedFields: string[] }>;
   getFieldUsageDetails: (fieldId: string) => Promise<FieldUsageDetails>;
 }
 
@@ -412,6 +414,18 @@ export const useCustomModulesStore = create<CustomModulesStore>((set, get) => ({
         [moduleId]: (s.fieldDefinitions[moduleId] || []).filter(f => f.id !== id),
       },
     }));
+  },
+
+  bulkDeleteUnusedFields: async (moduleId) => {
+    const resp = await fetch(`/api/custom-modules/${moduleId}/fields/bulk-delete-unused`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+    if (!resp.ok) throw new Error('Failed to bulk delete unused fields');
+    const result = await resp.json();
+    const { fetchFieldDefinitions } = get();
+    await fetchFieldDefinitions(moduleId);
+    return result;
   },
 
   getFieldUsageDetails: async (fieldId) => {

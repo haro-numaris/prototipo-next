@@ -222,9 +222,11 @@ export interface IStorage {
 
   // Module Field Definitions
   listModuleFieldDefinitions(moduleId: string): Promise<ModuleFieldDefinition[]>;
+  getModuleFieldDefinition(id: string): Promise<ModuleFieldDefinition | undefined>;
   createModuleFieldDefinition(field: InsertModuleFieldDefinition): Promise<ModuleFieldDefinition>;
   updateModuleFieldDefinition(id: string, updates: Partial<InsertModuleFieldDefinition>): Promise<ModuleFieldDefinition | undefined>;
   deleteModuleFieldDefinition(id: string): Promise<boolean>;
+  bulkDeleteUnusedFields(moduleId: string): Promise<{ deletedCount: number; deletedFields: string[] }>;
   getFieldUsageSummary(fieldId: string): Promise<{ templates: number; reportTemplates: number; relations: number }>;
   getFieldUsageDetails(fieldId: string): Promise<{ templates: { id: string; name: string }[]; reportTemplates: { id: string; name: string; usageType: string }[] }>;
 
@@ -975,6 +977,12 @@ export class DBStorage implements IStorage {
       .orderBy(schema.moduleFieldDefinitions.label);
   }
 
+  async getModuleFieldDefinition(id: string): Promise<ModuleFieldDefinition | undefined> {
+    const result = await db.select().from(schema.moduleFieldDefinitions)
+      .where(eq(schema.moduleFieldDefinitions.id, id)).limit(1);
+    return result[0];
+  }
+
   async createModuleFieldDefinition(field: InsertModuleFieldDefinition): Promise<ModuleFieldDefinition> {
     const result = await db.insert(schema.moduleFieldDefinitions).values(field).returning();
     return result[0];
@@ -991,6 +999,20 @@ export class DBStorage implements IStorage {
     await db.delete(schema.reportTemplateFieldRefs).where(eq(schema.reportTemplateFieldRefs.fieldDefinitionId, id));
     const result = await db.delete(schema.moduleFieldDefinitions).where(eq(schema.moduleFieldDefinitions.id, id)).returning();
     return result.length > 0;
+  }
+
+  async bulkDeleteUnusedFields(moduleId: string): Promise<{ deletedCount: number; deletedFields: string[] }> {
+    const allFields = await this.listModuleFieldDefinitions(moduleId);
+    const deletedFields: string[] = [];
+    for (const field of allFields) {
+      if (field.isSystem) continue;
+      const usage = await this.getFieldUsageSummary(field.id);
+      if (usage.templates === 0 && usage.reportTemplates === 0 && usage.relations === 0) {
+        await this.deleteModuleFieldDefinition(field.id);
+        deletedFields.push(field.label);
+      }
+    }
+    return { deletedCount: deletedFields.length, deletedFields };
   }
 
   async getFieldUsageSummary(fieldId: string): Promise<{ templates: number; reportTemplates: number; relations: number }> {

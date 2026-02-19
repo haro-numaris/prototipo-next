@@ -141,21 +141,11 @@ const SystemModuleDetail: React.FC = () => {
       ),
     },
     {
-      title: 'Existe en el módulo',
-      dataIndex: 'isActive',
-      key: 'isActive',
-      width: 150,
-      render: (isActive: boolean) => (
-        <Badge status={isActive ? 'success' : 'default'} text={isActive ? 'Sí' : 'No'} />
-      ),
-    },
-    {
-      title: 'Usado en formularios',
-      dataIndex: 'usedInForms',
-      key: 'usedInForms',
-      width: 170,
-      render: (used: boolean) => (
-        <Badge status={used ? 'success' : 'default'} text={used ? 'Sí' : 'No'} />
+      title: 'Estado',
+      key: 'status',
+      width: 120,
+      render: () => (
+        <Badge status="default" text="Sistema" />
       ),
     },
   ];

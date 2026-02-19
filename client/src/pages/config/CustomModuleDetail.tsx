@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Table, Badge, Button, Typography, Input, Modal, message, Dropdown, Empty, Tag, Space, Switch, Select, Tabs
+  Table, Badge, Button, Typography, Input, Modal, message, Dropdown, Empty, Tag, Space, Switch, Select, Tabs, Tooltip, Form
 } from 'antd';
 import {
   EditOutlined, DeleteOutlined, PlusOutlined, MoreOutlined, ArrowLeftOutlined, ExclamationCircleOutlined,
   StopOutlined, CheckCircleOutlined, UnorderedListOutlined, InfoCircleOutlined, SettingOutlined, TagOutlined,
-  EyeOutlined
+  EyeOutlined, SearchOutlined, FilterOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCustomModulesStore, TagDefinitionData, ModuleTemplateData, ModuleFieldDefinitionData, FieldUsageDetails } from '../../lib/customModulesStore';
@@ -51,7 +51,7 @@ const CustomModuleDetail: React.FC = () => {
     modules, fetchModules, tags, fetchTags, createTag, updateTag, deleteTag,
     templates, fetchTemplates, deleteTemplate,
     updateModule, deactivateModule, activateModule, deleteModule,
-    fieldDefinitions, fetchFieldDefinitions, updateFieldDefinition, deleteFieldDefinition, getFieldUsageDetails,
+    fieldDefinitions, fetchFieldDefinitions, updateFieldDefinition, deleteFieldDefinition, bulkDeleteUnusedFields, getFieldUsageDetails,
   } = useCustomModulesStore();
 
   const module = modules.find(m => m.id === moduleId);
@@ -73,6 +73,14 @@ const CustomModuleDetail: React.FC = () => {
   const [activeTab, setActiveTab] = useState('plantillas');
   const [usageModal, setUsageModal] = useState<{ open: boolean; field: ModuleFieldDefinitionData | null; details: FieldUsageDetails | null }>({ open: false, field: null, details: null });
   const [deleteFieldModal, setDeleteFieldModal] = useState<{ open: boolean; field: ModuleFieldDefinitionData | null }>({ open: false, field: null });
+  const [fieldSearch, setFieldSearch] = useState('');
+  const [fieldTypeFilter, setFieldTypeFilter] = useState<string | null>(null);
+  const [fieldStatusFilter, setFieldStatusFilter] = useState<string | null>(null);
+  const [bulkDeleteModal, setBulkDeleteModal] = useState(false);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+  const [editFieldModal, setEditFieldModal] = useState<{ open: boolean; field: ModuleFieldDefinitionData | null }>({ open: false, field: null });
+  const [editFieldLabel, setEditFieldLabel] = useState('');
+  const [editFieldSettings, setEditFieldSettings] = useState<any>({});
 
   useEffect(() => {
     if (!modules.length) fetchModules();
@@ -205,23 +213,50 @@ const CustomModuleDetail: React.FC = () => {
     distance: 'Distancia', percentage: 'Porcentaje',
   };
 
+  const getFieldStatus = (field: ModuleFieldDefinitionData): { label: string; color: string; badgeStatus: 'success' | 'processing' | 'default' } => {
+    if (field.isSystem) return { label: 'Sistema', color: '#8c8c8c', badgeStatus: 'default' };
+    const totalUsage = (field.usage?.templates || 0) + (field.usage?.reportTemplates || 0) + (field.usage?.relations || 0);
+    if (totalUsage > 0) return { label: 'En uso', color: '#52c41a', badgeStatus: 'success' };
+    return { label: 'No usado', color: '#faad14', badgeStatus: 'processing' };
+  };
+
+  const filteredFields = useMemo(() => {
+    let fields = moduleFields;
+    if (fieldSearch) {
+      const q = fieldSearch.toLowerCase();
+      fields = fields.filter(f => f.label.toLowerCase().includes(q) || f.key.toLowerCase().includes(q));
+    }
+    if (fieldTypeFilter) {
+      fields = fields.filter(f => f.type === fieldTypeFilter);
+    }
+    if (fieldStatusFilter) {
+      fields = fields.filter(f => {
+        const status = getFieldStatus(f);
+        return status.label === fieldStatusFilter;
+      });
+    }
+    return fields;
+  }, [moduleFields, fieldSearch, fieldTypeFilter, fieldStatusFilter]);
+
+  const unusedFields = useMemo(() => {
+    return moduleFields.filter(f => {
+      if (f.isSystem) return false;
+      const u = f.usage || { templates: 0, reportTemplates: 0, relations: 0 };
+      return u.templates === 0 && u.reportTemplates === 0 && u.relations === 0;
+    });
+  }, [moduleFields]);
+
+  const fieldTypeOptions = useMemo(() => {
+    const types = new Set(moduleFields.map(f => f.type));
+    return Array.from(types).sort().map(t => ({ label: FIELD_TYPE_LABELS[t] || t, value: t }));
+  }, [moduleFields]);
+
   const handleViewUsage = async (field: ModuleFieldDefinitionData) => {
     try {
       const details = await getFieldUsageDetails(field.id);
       setUsageModal({ open: true, field, details });
     } catch {
       message.error('Error al obtener el uso del campo');
-    }
-  };
-
-  const handleToggleField = async (field: ModuleFieldDefinitionData) => {
-    if (!moduleId) return;
-    try {
-      await updateFieldDefinition(field.id, { isActive: !field.isActive }, moduleId);
-      await fetchFieldDefinitions(moduleId);
-      message.success(field.isActive ? 'Campo desactivado' : 'Campo activado');
-    } catch {
-      message.error('Error al cambiar el estado del campo');
     }
   };
 
@@ -236,13 +271,47 @@ const CustomModuleDetail: React.FC = () => {
     }
   };
 
+  const handleBulkDeleteUnused = async () => {
+    if (!moduleId) return;
+    setBulkDeleting(true);
+    try {
+      const result = await bulkDeleteUnusedFields(moduleId);
+      message.success(`Se eliminaron ${result.deletedCount} campos no usados`);
+      setBulkDeleteModal(false);
+    } catch {
+      message.error('Error al eliminar los campos');
+    }
+    setBulkDeleting(false);
+  };
+
+  const openEditField = (field: ModuleFieldDefinitionData) => {
+    setEditFieldLabel(field.label);
+    setEditFieldSettings(field.settings || {});
+    setEditFieldModal({ open: true, field });
+  };
+
+  const handleSaveEditField = async () => {
+    if (!editFieldModal.field || !moduleId) return;
+    try {
+      await updateFieldDefinition(editFieldModal.field.id, {
+        label: editFieldLabel,
+        settings: editFieldSettings,
+      }, moduleId);
+      await fetchFieldDefinitions(moduleId);
+      message.success('Campo actualizado');
+      setEditFieldModal({ open: false, field: null });
+    } catch {
+      message.error('Error al actualizar el campo');
+    }
+  };
+
   const fieldColumns = [
     {
       title: 'Nombre del campo',
       dataIndex: 'label',
       key: 'label',
       render: (label: string, record: ModuleFieldDefinitionData) => (
-        <Text style={{ fontWeight: 500, color: record.isActive ? '#1D2939' : '#98A2B3' }}>{label}</Text>
+        <Text data-testid={`text-field-name-${record.id}`} style={{ fontWeight: 500, color: '#1D2939' }}>{label}</Text>
       ),
     },
     {
@@ -255,44 +324,61 @@ const CustomModuleDetail: React.FC = () => {
       ),
     },
     {
-      title: 'Existe en el módulo',
-      dataIndex: 'isActive',
-      key: 'isActive',
-      width: 150,
-      render: (isActive: boolean) => (
-        <Badge status={isActive ? 'success' : 'default'} text={isActive ? 'Sí' : 'No'} />
-      ),
-    },
-    {
-      title: 'Usado en formularios',
-      key: 'usedInForms',
-      width: 170,
+      title: 'Estado',
+      key: 'status',
+      width: 120,
       render: (_: any, record: ModuleFieldDefinitionData) => {
-        const count = record.usage?.templates || 0;
-        return <Badge status={count > 0 ? 'success' : 'default'} text={count > 0 ? `Sí (${count})` : 'No'} />;
+        const status = getFieldStatus(record);
+        return <Badge status={status.badgeStatus} text={status.label} />;
       },
     },
     {
-      title: 'Uso',
-      key: 'usage',
-      width: 200,
+      title: 'Plantillas',
+      key: 'templates',
+      width: 100,
       render: (_: any, record: ModuleFieldDefinitionData) => {
-        const u = record.usage || { templates: 0, reportTemplates: 0, relations: 0 };
-        return (
-          <Space size={4}>
-            <Tag>{`Plantillas (${u.templates})`}</Tag>
-            {u.reportTemplates > 0 && <Tag>{`Reportes (${u.reportTemplates})`}</Tag>}
-            {u.relations > 0 && <Tag>{`Relaciones (${u.relations})`}</Tag>}
-          </Space>
+        const count = record.usage?.templates || 0;
+        return count > 0 ? (
+          <a data-testid={`link-field-templates-${record.id}`} onClick={() => handleViewUsage(record)} style={{ color: '#1867FF' }}>{count}</a>
+        ) : (
+          <Text style={{ color: '#98A2B3' }}>0</Text>
+        );
+      },
+    },
+    {
+      title: 'Reportes',
+      key: 'reportTemplates',
+      width: 100,
+      render: (_: any, record: ModuleFieldDefinitionData) => {
+        const count = record.usage?.reportTemplates || 0;
+        return count > 0 ? (
+          <a data-testid={`link-field-reports-${record.id}`} onClick={() => handleViewUsage(record)} style={{ color: '#1867FF' }}>{count}</a>
+        ) : (
+          <Text style={{ color: '#98A2B3' }}>0</Text>
+        );
+      },
+    },
+    {
+      title: 'Relaciones',
+      key: 'relations',
+      width: 100,
+      render: (_: any, record: ModuleFieldDefinitionData) => {
+        const count = record.usage?.relations || 0;
+        return count > 0 ? (
+          <a data-testid={`link-field-relations-${record.id}`} onClick={() => handleViewUsage(record)} style={{ color: '#1867FF' }}>{count}</a>
+        ) : (
+          <Text style={{ color: '#98A2B3' }}>0</Text>
         );
       },
     },
     {
       title: '',
       key: 'actions',
-      width: 60,
+      width: 50,
       render: (_: any, record: ModuleFieldDefinitionData) => {
         const totalUsage = (record.usage?.templates || 0) + (record.usage?.reportTemplates || 0) + (record.usage?.relations || 0);
+        const canDelete = !record.isSystem && totalUsage === 0;
+        const canEdit = !record.isSystem;
         return (
           <Dropdown
             menu={{
@@ -303,20 +389,24 @@ const CustomModuleDetail: React.FC = () => {
                   icon: <EyeOutlined />,
                   onClick: () => handleViewUsage(record),
                 },
-                {
-                  key: 'toggle',
-                  label: record.isActive ? 'Desactivar' : 'Activar',
-                  icon: record.isActive ? <StopOutlined /> : <CheckCircleOutlined />,
-                  onClick: () => handleToggleField(record),
-                },
+                ...(canEdit ? [{
+                  key: 'edit',
+                  label: 'Editar campo',
+                  icon: <EditOutlined />,
+                  onClick: () => openEditField(record),
+                }] : []),
                 { type: 'divider' as const },
                 {
                   key: 'delete',
-                  label: 'Eliminar',
+                  label: canDelete ? 'Eliminar' : (
+                    <Tooltip title="No puedes eliminar un campo en uso. Primero quítalo de las plantillas y reportes.">
+                      <span>Eliminar</span>
+                    </Tooltip>
+                  ),
                   icon: <DeleteOutlined />,
                   danger: true,
-                  disabled: totalUsage > 0,
-                  onClick: () => setDeleteFieldModal({ open: true, field: record }),
+                  disabled: !canDelete,
+                  onClick: canDelete ? () => setDeleteFieldModal({ open: true, field: record }) : undefined,
                 },
               ],
             }}
@@ -581,12 +671,68 @@ const CustomModuleDetail: React.FC = () => {
                 <div style={sectionCardStyle}>
                   <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Campos del módulo</Text>
+                    <Space>
+                      <Button
+                        data-testid="button-show-unused"
+                        size="small"
+                        onClick={() => setFieldStatusFilter(fieldStatusFilter === 'No usado' ? null : 'No usado')}
+                        type={fieldStatusFilter === 'No usado' ? 'primary' : 'default'}
+                        ghost={fieldStatusFilter === 'No usado'}
+                      >
+                        Mostrar no usados
+                      </Button>
+                      <Button
+                        data-testid="button-bulk-delete-unused"
+                        size="small"
+                        danger
+                        disabled={unusedFields.length === 0}
+                        onClick={() => setBulkDeleteModal(true)}
+                      >
+                        Eliminar no usados ({unusedFields.length})
+                      </Button>
+                    </Space>
+                  </div>
+                  <div style={{ padding: '0 24px 12px', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <Input
+                      data-testid="input-field-search"
+                      placeholder="Buscar campo…"
+                      prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+                      value={fieldSearch}
+                      onChange={e => setFieldSearch(e.target.value)}
+                      allowClear
+                      style={{ width: 220 }}
+                      size="small"
+                    />
+                    <Select
+                      data-testid="select-field-type"
+                      placeholder="Tipo"
+                      value={fieldTypeFilter}
+                      onChange={v => setFieldTypeFilter(v)}
+                      allowClear
+                      style={{ width: 150 }}
+                      size="small"
+                      options={fieldTypeOptions}
+                    />
+                    <Select
+                      data-testid="select-field-status"
+                      placeholder="Estado"
+                      value={fieldStatusFilter}
+                      onChange={v => setFieldStatusFilter(v)}
+                      allowClear
+                      style={{ width: 140 }}
+                      size="small"
+                      options={[
+                        { label: 'Sistema', value: 'Sistema' },
+                        { label: 'En uso', value: 'En uso' },
+                        { label: 'No usado', value: 'No usado' },
+                      ]}
+                    />
                   </div>
                   <div style={{ padding: '0 24px 24px' }}>
                     <Table
                       className="module-table"
                       columns={fieldColumns}
-                      dataSource={moduleFields}
+                      dataSource={filteredFields}
                       rowKey="id"
                       pagination={false}
                       size="middle"
@@ -743,43 +889,68 @@ const CustomModuleDetail: React.FC = () => {
       </Modal>
 
       <Modal
-        title="Uso del campo"
+        title={
+          usageModal.field ? (
+            <div>
+              <div style={{ fontSize: 16, fontWeight: 600 }}>Uso del campo</div>
+              <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Text style={{ fontWeight: 500 }}>{usageModal.field.label}</Text>
+                <Tag style={{ borderRadius: 4, fontSize: 11 }}>{FIELD_TYPE_LABELS[usageModal.field.type] || usageModal.field.type}</Tag>
+                {(() => { const st = getFieldStatus(usageModal.field!); return <Badge status={st.badgeStatus} text={st.label} />; })()}
+              </div>
+            </div>
+          ) : 'Uso del campo'
+        }
         open={usageModal.open}
         onCancel={() => setUsageModal({ open: false, field: null, details: null })}
-        footer={<Button onClick={() => setUsageModal({ open: false, field: null, details: null })}>Cerrar</Button>}
-        width={500}
+        footer={<Button data-testid="button-close-usage-modal" onClick={() => setUsageModal({ open: false, field: null, details: null })}>Cerrar</Button>}
+        width={560}
       >
         {usageModal.field && usageModal.details && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20, marginTop: 8 }}>
             <div>
-              <Text strong style={{ display: 'block', marginBottom: 4 }}>Campo: {usageModal.field.label}</Text>
-              <Tag style={{ borderRadius: 4 }}>{FIELD_TYPE_LABELS[usageModal.field.type] || usageModal.field.type}</Tag>
-            </div>
-            <div>
-              <Text strong style={{ display: 'block', marginBottom: 8 }}>Plantillas que lo usan ({usageModal.details.templates.length})</Text>
+              <Text strong style={{ display: 'block', marginBottom: 8, fontSize: 14 }}>Plantillas que lo usan ({usageModal.details.templates.length})</Text>
               {usageModal.details.templates.length === 0 ? (
                 <Text style={{ color: '#98A2B3', fontSize: 13 }}>No se usa en ninguna plantilla</Text>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                   {usageModal.details.templates.map(t => (
-                    <div key={t.id} style={{ padding: '6px 12px', background: '#f9fafb', borderRadius: 6, fontSize: 13 }}>
-                      {t.name}
+                    <div key={t.id} style={{ padding: '8px 12px', background: '#f9fafb', borderRadius: 6, fontSize: 13, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span>{t.name}</span>
+                      <Button
+                        data-testid={`button-open-template-${t.id}`}
+                        type="link"
+                        size="small"
+                        onClick={() => {
+                          setUsageModal({ open: false, field: null, details: null });
+                          navigate(`/usuarios/modulos-personalizados/${moduleId}/plantillas/${t.id}`);
+                        }}
+                      >
+                        Abrir plantilla
+                      </Button>
                     </div>
                   ))}
                 </div>
               )}
             </div>
-            {usageModal.details.reportTemplates.length > 0 && (
-              <div>
-                <Text strong style={{ display: 'block', marginBottom: 8 }}>Plantillas de reportes ({usageModal.details.reportTemplates.length})</Text>
+            <div>
+              <Text strong style={{ display: 'block', marginBottom: 8, fontSize: 14 }}>Plantillas de reportes ({usageModal.details.reportTemplates.length})</Text>
+              {usageModal.details.reportTemplates.length === 0 ? (
+                <Text style={{ color: '#98A2B3', fontSize: 13 }}>No se usa en ninguna plantilla de reporte</Text>
+              ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                   {usageModal.details.reportTemplates.map((r, i) => (
-                    <div key={i} style={{ padding: '6px 12px', background: '#f9fafb', borderRadius: 6, fontSize: 13, display: 'flex', justifyContent: 'space-between' }}>
+                    <div key={i} style={{ padding: '8px 12px', background: '#f9fafb', borderRadius: 6, fontSize: 13, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span>{r.name}</span>
                       <Tag style={{ fontSize: 11 }}>{r.usageType}</Tag>
                     </div>
                   ))}
                 </div>
+              )}
+            </div>
+            {(usageModal.details.templates.length === 0 && usageModal.details.reportTemplates.length === 0) && (
+              <div style={{ textAlign: 'center', padding: '16px 0', color: '#98A2B3' }}>
+                Este campo no se usa en ningún lugar.
               </div>
             )}
           </div>
@@ -795,7 +966,99 @@ const CustomModuleDetail: React.FC = () => {
         okButtonProps={{ danger: true }}
         cancelText="Cancelar"
       >
-        <p>¿Estás seguro que deseas eliminar el campo <strong>{deleteFieldModal.field?.label}</strong>? Esta acción no se puede deshacer.</p>
+        <p>Eliminarás este campo del módulo. No afecta reportes ya generados.</p>
+        <p>¿Estás seguro que deseas eliminar el campo <strong>{deleteFieldModal.field?.label}</strong>?</p>
+      </Modal>
+
+      <Modal
+        title={<span><ExclamationCircleOutlined style={{ color: '#ff4d4f', marginRight: 8 }} />Eliminar campos no usados</span>}
+        open={bulkDeleteModal}
+        onOk={handleBulkDeleteUnused}
+        onCancel={() => setBulkDeleteModal(false)}
+        okText="Eliminar"
+        okButtonProps={{ danger: true, loading: bulkDeleting }}
+        cancelText="Cancelar"
+      >
+        <p>Se eliminarán <strong>{unusedFields.length}</strong> campos no usados:</p>
+        <div style={{ maxHeight: 200, overflow: 'auto', marginBottom: 12 }}>
+          {unusedFields.slice(0, 10).map(f => (
+            <div key={f.id} style={{ padding: '4px 0', fontSize: 13, color: '#3F3F3F' }}>• {f.label}</div>
+          ))}
+          {unusedFields.length > 10 && (
+            <div style={{ padding: '4px 0', fontSize: 13, color: '#98A2B3' }}>…y {unusedFields.length - 10} más</div>
+          )}
+        </div>
+        <p style={{ color: '#98A2B3', fontSize: 13 }}>Esta acción no se puede deshacer. No afecta reportes ya generados.</p>
+      </Modal>
+
+      <Modal
+        title="Editar campo"
+        open={editFieldModal.open}
+        onOk={handleSaveEditField}
+        onCancel={() => setEditFieldModal({ open: false, field: null })}
+        okText="Guardar"
+        cancelText="Cancelar"
+      >
+        {editFieldModal.field && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div>
+              <Text strong style={{ display: 'block', marginBottom: 4 }}>Nombre del campo</Text>
+              <Input
+                data-testid="input-edit-field-label"
+                value={editFieldLabel}
+                onChange={e => setEditFieldLabel(e.target.value)}
+              />
+            </div>
+            <div>
+              <Text strong style={{ display: 'block', marginBottom: 4 }}>Tipo</Text>
+              <Tag style={{ borderRadius: 4 }}>{FIELD_TYPE_LABELS[editFieldModal.field.type] || editFieldModal.field.type}</Tag>
+              {(editFieldModal.field.usage?.templates || 0) > 0 && (
+                <Text style={{ color: '#98A2B3', fontSize: 12, marginLeft: 8 }}>No se puede cambiar el tipo mientras esté en uso</Text>
+              )}
+            </div>
+            <div>
+              <Text strong style={{ display: 'block', marginBottom: 4 }}>Texto de ayuda</Text>
+              <Input
+                data-testid="input-edit-field-help"
+                value={editFieldSettings.helpText || ''}
+                onChange={e => setEditFieldSettings({ ...editFieldSettings, helpText: e.target.value })}
+                placeholder="Texto de ayuda para el usuario"
+              />
+            </div>
+            <div>
+              <Text strong style={{ display: 'block', marginBottom: 4 }}>Placeholder</Text>
+              <Input
+                data-testid="input-edit-field-placeholder"
+                value={editFieldSettings.placeholder || ''}
+                onChange={e => setEditFieldSettings({ ...editFieldSettings, placeholder: e.target.value })}
+                placeholder="Texto placeholder"
+              />
+            </div>
+            {['select', 'multiselect', 'radio'].includes(editFieldModal.field.type) && (
+              <div>
+                <Text strong style={{ display: 'block', marginBottom: 4 }}>Opciones (una por línea)</Text>
+                <Input.TextArea
+                  data-testid="input-edit-field-options"
+                  value={(editFieldSettings.options || []).join('\n')}
+                  onChange={e => setEditFieldSettings({ ...editFieldSettings, options: e.target.value.split('\n').filter(Boolean) })}
+                  rows={4}
+                  placeholder="Opción 1&#10;Opción 2&#10;Opción 3"
+                />
+              </div>
+            )}
+            {['currency', 'measure', 'distance'].includes(editFieldModal.field.type) && (
+              <div>
+                <Text strong style={{ display: 'block', marginBottom: 4 }}>Unidad</Text>
+                <Input
+                  data-testid="input-edit-field-unit"
+                  value={editFieldSettings.unit || ''}
+                  onChange={e => setEditFieldSettings({ ...editFieldSettings, unit: e.target.value })}
+                  placeholder="ej: km, USD, kg"
+                />
+              </div>
+            )}
+          </div>
+        )}
       </Modal>
     </div>
   );
