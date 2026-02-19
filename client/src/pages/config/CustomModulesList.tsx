@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { 
   Table, Input, Dropdown, message, Modal, Badge, Empty, Checkbox, Tag
 } from 'antd';
-import { SearchOutlined, PlusOutlined, MoreOutlined, EditOutlined, DeleteOutlined, ExclamationCircleOutlined, StopOutlined, CheckCircleOutlined } from '@ant-design/icons';
+import { SearchOutlined, PlusOutlined, MoreOutlined, EditOutlined, DeleteOutlined, ExclamationCircleOutlined, StopOutlined, CheckCircleOutlined, SettingOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useCustomModulesStore, CustomModuleData } from '../../lib/customModulesStore';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
@@ -244,6 +244,28 @@ const CustomModulesList: React.FC = () => {
       width: 150,
       render: (text: string) => (
         <span style={{ color: '#3F3F3F', fontSize: 13 }}>{text || '-'}</span>
+      ),
+    },
+    {
+      title: '',
+      key: 'configure',
+      width: 48,
+      fixed: 'right' as const,
+      render: (_: any, record: ModuleRow) => (
+        <div
+          data-testid={`button-configure-${record.id}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (record.isSystem) {
+              navigate(`/usuarios/modulos-personalizados/sistema/${record.id}`);
+            } else {
+              navigate(`/usuarios/modulos-personalizados/${record.id}`);
+            }
+          }}
+          style={{ cursor: 'pointer', textAlign: 'center', color: '#8c8c8c' }}
+        >
+          <SettingOutlined style={{ fontSize: 16 }} />
+        </div>
       ),
     },
     {
