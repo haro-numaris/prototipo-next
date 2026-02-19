@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Badge, Typography, Spin, Button, Empty, Table } from 'antd';
-import { ArrowLeftOutlined, UnorderedListOutlined, InfoCircleOutlined, PlusOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, UnorderedListOutlined, InfoCircleOutlined, PlusOutlined, MoreOutlined } from '@ant-design/icons';
 import '../../styles/moduleTable.css';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -193,14 +193,28 @@ const SystemModuleDetail: React.FC = () => {
                   ),
                 },
                 {
-                  title: 'Tipo',
-                  dataIndex: 'type',
-                  key: 'type',
-                  width: 120,
+                  title: 'Creado por',
+                  dataIndex: 'createdBy',
+                  key: 'createdBy',
+                  width: 140,
+                },
+                {
+                  title: 'Fecha creación',
+                  dataIndex: 'createdAt',
+                  key: 'createdAt',
+                  width: 140,
+                },
+                {
+                  title: '',
+                  key: 'actions',
+                  width: 48,
+                  render: () => (
+                    <MoreOutlined style={{ color: '#8c8c8c', cursor: 'pointer' }} />
+                  ),
                 },
               ]}
               dataSource={[
-                { key: 'default', name: 'Predeterminada', status: true, type: 'Sistema' },
+                { key: 'default', name: 'Predeterminada', status: true, type: 'Sistema', createdBy: 'Sistema', createdAt: '-' },
               ]}
               rowKey="key"
               pagination={false}
