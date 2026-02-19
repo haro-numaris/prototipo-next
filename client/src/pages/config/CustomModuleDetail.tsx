@@ -549,11 +549,11 @@ const CustomModuleDetail: React.FC = () => {
           <div style={{ padding: '0 24px 24px' }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px 24px', marginBottom: 16 }}>
               <div>
-                <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre del módulo</Text>
+                <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre en plural</Text>
                 <Text data-testid="text-module-name" style={{ fontWeight: 500 }}>{module.moduleName}</Text>
               </div>
               <div>
-                <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre del registro</Text>
+                <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre en singular</Text>
                 <Text data-testid="text-record-name" style={{ fontWeight: 500 }}>{module.recordName || 'Registro'}</Text>
               </div>
               <div>
@@ -733,23 +733,23 @@ const CustomModuleDetail: React.FC = () => {
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
-            <Text strong style={{ display: 'block', marginBottom: 4 }}>Nombre del módulo</Text>
+            <Text strong style={{ display: 'block', marginBottom: 4 }}>Nombre en plural</Text>
             <Input
               data-testid="input-rename-module"
               value={renameModuleName}
               onChange={e => setRenameModuleName(e.target.value)}
-              placeholder="Nombre del módulo"
+              placeholder="Nombre en plural"
             />
           </div>
           <div>
             <div style={{ display: 'flex', gap: 8 }}>
               <div style={{ flex: 1 }}>
-                <Text strong style={{ display: 'block', marginBottom: 4 }}>Nombre del registro</Text>
+                <Text strong style={{ display: 'block', marginBottom: 4 }}>Nombre en singular</Text>
                 <Input
                   data-testid="input-rename-record"
                   value={renameRecordName}
                   onChange={e => setRenameRecordName(e.target.value)}
-                  placeholder="Nombre del registro"
+                  placeholder="Nombre en singular"
                 />
               </div>
               <div>

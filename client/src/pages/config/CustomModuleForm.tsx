@@ -138,7 +138,7 @@ const CustomModuleForm: React.FC = () => {
               <Col span={12}>
                 <Form.Item
                   name="moduleName"
-                  label={<FormLabel label="Nombre del módulo" style={{ marginBottom: 0 }} />}
+                  label={<FormLabel label="Nombre en plural" style={{ marginBottom: 0 }} />}
                   style={{ marginBottom: 12 }}
                   rules={[{ required: true, message: 'El nombre del módulo es requerido' }]}
                 >
@@ -148,7 +148,7 @@ const CustomModuleForm: React.FC = () => {
               <Col span={12}>
                 <Form.Item
                   name="recordName"
-                  label={<FormLabel label="Nombre del registro" style={{ marginBottom: 0 }} />}
+                  label={<FormLabel label="Nombre en singular" style={{ marginBottom: 0 }} />}
                   style={{ marginBottom: 12 }}
                 >
                   <Input data-testid="input-record-name" placeholder="Ej. Conductor, Multa" size="large" />
@@ -227,7 +227,7 @@ const CustomModuleForm: React.FC = () => {
               <Col span={12}>
                 <Form.Item
                   name="moduleName"
-                  label={<FormLabel label="Nombre del módulo" style={{ marginBottom: 0 }} />}
+                  label={<FormLabel label="Nombre en plural" style={{ marginBottom: 0 }} />}
                   style={{ marginBottom: 16 }}
                   rules={[{ required: true, message: 'El nombre del módulo es requerido' }]}
                   extra={<Text style={{ fontSize: 12, color: '#98A2B3' }}>Así aparecerá en el menú y en listados. Ej: Conductores, Multas de tránsito</Text>}
@@ -238,7 +238,7 @@ const CustomModuleForm: React.FC = () => {
               <Col span={12}>
                 <Form.Item
                   name="recordName"
-                  label={<FormLabel label="Nombre del registro" style={{ marginBottom: 0 }} />}
+                  label={<FormLabel label="Nombre en singular" style={{ marginBottom: 0 }} />}
                   style={{ marginBottom: 16 }}
                   extra={<Text style={{ fontSize: 12, color: '#98A2B3' }}>Se usa en acciones y mensajes. Ej: Conductor, Multa de tránsito</Text>}
                 >
