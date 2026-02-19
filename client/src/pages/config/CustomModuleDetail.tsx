@@ -651,16 +651,19 @@ const CustomModuleDetail: React.FC = () => {
             />
           </div>
           <div>
-            <Text strong style={{ display: 'block', marginBottom: 4 }}>Nombre del registro</Text>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <Input
-                data-testid="input-rename-record"
-                value={renameRecordName}
-                onChange={e => setRenameRecordName(e.target.value)}
-                placeholder="Nombre del registro"
-                style={{ flex: 1 }}
-              />
-              <Select
+            <div style={{ display: 'flex', gap: 8 }}>
+              <div style={{ flex: 1 }}>
+                <Text strong style={{ display: 'block', marginBottom: 4 }}>Nombre del registro</Text>
+                <Input
+                  data-testid="input-rename-record"
+                  value={renameRecordName}
+                  onChange={e => setRenameRecordName(e.target.value)}
+                  placeholder="Nombre del registro"
+                />
+              </div>
+              <div>
+                <Text strong style={{ display: 'block', marginBottom: 4 }}>Ícono</Text>
+                <Select
                 data-testid="input-rename-icon"
                 value={renameIcon || undefined}
                 onChange={(val) => setRenameIcon(val)}
@@ -681,6 +684,7 @@ const CustomModuleDetail: React.FC = () => {
                   </Select.Option>
                 ))}
               </Select>
+              </div>
             </div>
           </div>
         </div>
