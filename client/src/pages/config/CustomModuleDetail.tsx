@@ -15,6 +15,13 @@ const { Title, Text } = Typography;
 
 const PREDEFINED_COLORS = ['#1867FF', '#52c41a', '#faad14', '#ff4d4f', '#722ed1', '#13c2c2', '#eb2f96', '#fa8c16', '#2f54eb', '#a0d911'];
 
+const MODULE_ICON_OPTIONS = [
+  '🚛', '🚗', '🚙', '🏎️', '🚕', '🚌', '🚐', '🏍️',
+  '📡', '📍', '📦', '📋', '📊', '📈', '🔧', '⚙️',
+  '👷', '👤', '🏢', '🏭', '🛠️', '🔔', '📝', '🗂️',
+  '💰', '🎯', '🔒', '⛽', '🗺️', '📅', '✅', '⚠️',
+];
+
 const sectionCardStyle: React.CSSProperties = {
   border: '1px solid #E4E7EC',
   borderRadius: 16,
@@ -653,13 +660,27 @@ const CustomModuleDetail: React.FC = () => {
                 placeholder="Nombre del registro"
                 style={{ flex: 1 }}
               />
-              <Input
+              <Select
                 data-testid="input-rename-icon"
-                value={renameIcon}
-                onChange={e => setRenameIcon(e.target.value)}
-                placeholder="Icono"
-                style={{ width: 60, textAlign: 'center' }}
-              />
+                value={renameIcon || undefined}
+                onChange={(val) => setRenameIcon(val)}
+                placeholder="Ícono"
+                style={{ width: 80 }}
+                popupMatchSelectWidth={false}
+                optionLabelProp="label"
+              >
+                {MODULE_ICON_OPTIONS.map(icon => (
+                  <Select.Option key={icon} value={icon} label={<span style={{ fontSize: 18 }}>{icon}</span>}>
+                    <div style={{
+                      padding: '6px 12px',
+                      fontSize: 22,
+                      textAlign: 'center',
+                    }}>
+                      {icon}
+                    </div>
+                  </Select.Option>
+                ))}
+              </Select>
             </div>
           </div>
         </div>
