@@ -187,23 +187,27 @@ interface SortableFieldCardProps {
   field: FieldDefinition;
   sectionId: string;
   isSelected: boolean;
+  hasError: boolean;
   onClick: () => void;
 }
 
-function SortableFieldCard({ field, sectionId, isSelected, onClick }: SortableFieldCardProps) {
+function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick }: SortableFieldCardProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: field.id,
     data: { type: 'field', sectionId },
   });
 
+  const borderColor = isSelected ? '#1867FF' : hasError ? '#F04438' : '#E4E7EC';
+  const borderWidth = isSelected || hasError ? 2 : 1;
+
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
     opacity: isDragging ? 0.4 : 1,
-    border: isSelected ? '2px solid #1867FF' : '1px solid #E4E7EC',
+    border: `${borderWidth}px solid ${borderColor}`,
     borderRadius: 10,
     padding: '10px 12px',
-    background: field.locked ? '#F9FAFB' : '#fff',
+    background: field.locked ? '#F9FAFB' : hasError ? '#FFF5F5' : '#fff',
     cursor: field.locked ? 'default' : 'pointer',
     display: 'flex',
     alignItems: 'center',
@@ -226,8 +230,9 @@ function SortableFieldCard({ field, sectionId, isSelected, onClick }: SortableFi
       {field.locked && <LockOutlined style={{ color: '#D0D5DD', fontSize: 12 }} />}
       <FieldIcon type={field.type} size={28} />
       <Text style={{ flex: 1, fontSize: 13, color: field.locked ? '#98A2B3' : '#344054', fontWeight: 500 }}>
-        {field.label || <span style={{ color: '#D0D5DD', fontStyle: 'italic' }}>Sin nombre</span>}
+        {field.label || <span style={{ color: hasError ? '#F04438' : '#D0D5DD', fontStyle: 'italic' }}>{hasError ? 'Campo sin título' : 'Sin nombre'}</span>}
       </Text>
+      {hasError && <span style={{ color: '#F04438', fontSize: 12 }} title="Este campo tiene errores de validación">⚠</span>}
       {field.required && <span style={{ color: '#F04438', fontWeight: 600, fontSize: 14 }}>*</span>}
     </div>
   );
@@ -236,12 +241,14 @@ function SortableFieldCard({ field, sectionId, isSelected, onClick }: SortableFi
 interface SortableSectionProps {
   section: SectionDefinition;
   selectedFieldId: string | null;
+  allFields: FieldDefinition[];
+  showErrors: boolean;
   onSelectField: (fieldId: string, sectionId: string) => void;
   onUpdateSectionName: (name: string) => void;
   onDeleteSection: () => void;
 }
 
-function SortableSection({ section, selectedFieldId, onSelectField, onUpdateSectionName, onDeleteSection }: SortableSectionProps) {
+function SortableSection({ section, selectedFieldId, allFields, showErrors, onSelectField, onUpdateSectionName, onDeleteSection }: SortableSectionProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: section.id,
     data: { type: 'section' },
@@ -311,6 +318,7 @@ function SortableSection({ section, selectedFieldId, onSelectField, onUpdateSect
                     field={field}
                     sectionId={section.id}
                     isSelected={selectedFieldId === field.id}
+                    hasError={showErrors && !field.locked && hasFieldErrors(field, allFields)}
                     onClick={() => !field.locked && onSelectField(field.id, section.id)}
                   />
                 </div>
@@ -323,8 +331,70 @@ function SortableSection({ section, selectedFieldId, onSelectField, onUpdateSect
   );
 }
 
+interface FieldValidationErrors {
+  label?: string;
+  key?: string;
+  keyDuplicate?: string;
+  keyFormat?: string;
+  minMaxChars?: string;
+  minMaxValue?: string;
+  options?: string;
+}
+
+function validateField(field: FieldDefinition, allFields: FieldDefinition[]): FieldValidationErrors {
+  const errors: FieldValidationErrors = {};
+  const settings = field.settings || {};
+
+  if (!field.label || !field.label.trim()) {
+    errors.label = 'El título del campo es obligatorio';
+  }
+
+  if (!field.key || !field.key.trim()) {
+    errors.key = 'El identificador es obligatorio';
+  } else if (!/^[a-z][a-z0-9_]*$/.test(field.key)) {
+    errors.keyFormat = 'Solo letras minúsculas, números y guiones bajos. Debe iniciar con letra.';
+  }
+
+  const duplicateKey = allFields.find(f => f.id !== field.id && !f.locked && f.key === field.key && field.key);
+  if (duplicateKey) {
+    errors.keyDuplicate = `Ya existe otro campo con el identificador "${field.key}"`;
+  }
+
+  if (settings.minLength != null && settings.maxLength != null && settings.minLength > settings.maxLength) {
+    errors.minMaxChars = 'El mínimo de caracteres no puede ser mayor al máximo';
+  }
+
+  if (settings.min != null && settings.max != null && settings.min > settings.max) {
+    errors.minMaxValue = 'El valor mínimo no puede ser mayor al máximo';
+  }
+
+  if ((field.type === 'select' || field.type === 'radio' || field.type === 'multiselect') && field.required && (!field.options || field.options.length === 0)) {
+    errors.options = 'Un campo requerido de selección necesita al menos una opción';
+  }
+
+  return errors;
+}
+
+function hasFieldErrors(field: FieldDefinition, allFields: FieldDefinition[]): boolean {
+  const errors = validateField(field, allFields);
+  return Object.keys(errors).length > 0;
+}
+
+function ValidationMessage({ message: msg, type = 'error' }: { message?: string; type?: 'error' | 'warning' }) {
+  if (!msg) return null;
+  const color = type === 'error' ? '#F04438' : '#F59E0B';
+  const icon = type === 'error' ? '✗' : '⚠';
+  return (
+    <div style={{ fontSize: 11, color, marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
+      <span>{icon}</span> {msg}
+    </div>
+  );
+}
+
 interface FieldSettingsPanelProps {
   field: FieldDefinition;
+  allFields: FieldDefinition[];
+  forceShowErrors?: boolean;
   onUpdate: (updates: Partial<FieldDefinition>) => void;
   onUpdateSettings: (updates: Partial<FieldSettings>) => void;
   onDuplicate: () => void;
@@ -332,10 +402,21 @@ interface FieldSettingsPanelProps {
   onClose: () => void;
 }
 
-function FieldSettingsPanel({ field, onUpdate, onUpdateSettings, onDuplicate, onDelete, onClose }: FieldSettingsPanelProps) {
+function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpdateSettings, onDuplicate, onDelete, onClose }: FieldSettingsPanelProps) {
   const settings = field.settings || {};
   const [regexTest, setRegexTest] = useState('');
   const [regexResult, setRegexResult] = useState<boolean | null>(null);
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+  const errors = useMemo(() => validateField(field, allFields), [field, allFields]);
+
+  const markTouched = (fieldName: string) => setTouched(prev => ({ ...prev, [fieldName]: true }));
+
+  const showError = (fieldName: string) => touched[fieldName] || !!forceShowErrors;
+
+  React.useEffect(() => {
+    setTouched({});
+  }, [field.id]);
 
   const testRegex = () => {
     if (!settings.regex) return;
@@ -365,10 +446,15 @@ function FieldSettingsPanel({ field, onUpdate, onUpdateSettings, onDuplicate, on
                 children: (
                   <>
                     <SettingRow label="Mín. caracteres">
-                      <InputNumber size="small" min={0} value={settings.minLength} onChange={v => onUpdateSettings({ minLength: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                      <InputNumber size="small" min={0} value={settings.minLength}
+                        status={errors.minMaxChars ? 'error' : undefined}
+                        onChange={v => onUpdateSettings({ minLength: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
                     </SettingRow>
                     <SettingRow label="Máx. caracteres">
-                      <InputNumber size="small" min={0} value={settings.maxLength} onChange={v => onUpdateSettings({ maxLength: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                      <InputNumber size="small" min={0} value={settings.maxLength}
+                        status={errors.minMaxChars ? 'error' : undefined}
+                        onChange={v => onUpdateSettings({ maxLength: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                      <ValidationMessage message={errors.minMaxChars} />
                     </SettingRow>
                     <SettingRow label="Expresión regular">
                       <Input size="small" value={settings.regex || ''} onChange={e => onUpdateSettings({ regex: e.target.value })} placeholder="Ej. ^[A-Z]+" style={{ borderRadius: 8 }} />
@@ -410,25 +496,37 @@ function FieldSettingsPanel({ field, onUpdate, onUpdateSettings, onDuplicate, on
               <Input size="small" value={settings.placeholder || ''} onChange={e => onUpdateSettings({ placeholder: e.target.value })} style={{ borderRadius: 8 }} />
             </SettingRow>
             <SettingRow label="Mín. caracteres">
-              <InputNumber size="small" min={0} value={settings.minLength} onChange={v => onUpdateSettings({ minLength: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+              <InputNumber size="small" min={0} value={settings.minLength}
+                status={errors.minMaxChars ? 'error' : undefined}
+                onChange={v => onUpdateSettings({ minLength: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
             </SettingRow>
             <SettingRow label="Máx. caracteres">
-              <InputNumber size="small" min={0} value={settings.maxLength} onChange={v => onUpdateSettings({ maxLength: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+              <InputNumber size="small" min={0} value={settings.maxLength}
+                status={errors.minMaxChars ? 'error' : undefined}
+                onChange={v => onUpdateSettings({ maxLength: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+              <ValidationMessage message={errors.minMaxChars} />
             </SettingRow>
           </>
         );
       case 'number':
         return (
           <>
-            <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-              <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Min:</Text>
-                <InputNumber size="small" value={settings.min} onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+            <div style={{ marginBottom: 12 }}>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <div style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Min:</Text>
+                  <InputNumber size="small" value={settings.min}
+                    status={errors.minMaxValue ? 'error' : undefined}
+                    onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Max:</Text>
+                  <InputNumber size="small" value={settings.max}
+                    status={errors.minMaxValue ? 'error' : undefined}
+                    onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                </div>
               </div>
-              <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Max:</Text>
-                <InputNumber size="small" value={settings.max} onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
-              </div>
+              <ValidationMessage message={errors.minMaxValue} />
             </div>
             <SettingRow label="Decimales">
               <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 0} onChange={v => onUpdateSettings({ decimals: v ?? 0 })} style={{ width: '100%', borderRadius: 8 }} />
@@ -438,15 +536,22 @@ function FieldSettingsPanel({ field, onUpdate, onUpdateSettings, onDuplicate, on
       case 'currency':
         return (
           <>
-            <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-              <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Min:</Text>
-                <InputNumber size="small" value={settings.min} onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+            <div style={{ marginBottom: 12 }}>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <div style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Min:</Text>
+                  <InputNumber size="small" value={settings.min}
+                    status={errors.minMaxValue ? 'error' : undefined}
+                    onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Max:</Text>
+                  <InputNumber size="small" value={settings.max}
+                    status={errors.minMaxValue ? 'error' : undefined}
+                    onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                </div>
               </div>
-              <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Max:</Text>
-                <InputNumber size="small" value={settings.max} onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
-              </div>
+              <ValidationMessage message={errors.minMaxValue} />
             </div>
             <div style={{ display: 'flex', gap: 8, marginBottom: 12, alignItems: 'flex-end' }}>
               <div style={{ flex: 1 }}>
@@ -473,15 +578,22 @@ function FieldSettingsPanel({ field, onUpdate, onUpdateSettings, onDuplicate, on
       case 'measure':
         return (
           <>
-            <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-              <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Min:</Text>
-                <InputNumber size="small" value={settings.min} onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+            <div style={{ marginBottom: 12 }}>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <div style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Min:</Text>
+                  <InputNumber size="small" value={settings.min}
+                    status={errors.minMaxValue ? 'error' : undefined}
+                    onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Max:</Text>
+                  <InputNumber size="small" value={settings.max}
+                    status={errors.minMaxValue ? 'error' : undefined}
+                    onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                </div>
               </div>
-              <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Max:</Text>
-                <InputNumber size="small" value={settings.max} onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
-              </div>
+              <ValidationMessage message={errors.minMaxValue} />
             </div>
             <SettingRow label="Decimales">
               <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v ?? 2 })} style={{ width: '100%', borderRadius: 8 }} />
@@ -494,15 +606,22 @@ function FieldSettingsPanel({ field, onUpdate, onUpdateSettings, onDuplicate, on
       case 'distance':
         return (
           <>
-            <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-              <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Min:</Text>
-                <InputNumber size="small" value={settings.min} onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+            <div style={{ marginBottom: 12 }}>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <div style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Min:</Text>
+                  <InputNumber size="small" value={settings.min}
+                    status={errors.minMaxValue ? 'error' : undefined}
+                    onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Max:</Text>
+                  <InputNumber size="small" value={settings.max}
+                    status={errors.minMaxValue ? 'error' : undefined}
+                    onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                </div>
               </div>
-              <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Max:</Text>
-                <InputNumber size="small" value={settings.max} onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
-              </div>
+              <ValidationMessage message={errors.minMaxValue} />
             </div>
             <SettingRow label="Decimales">
               <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v ?? 2 })} style={{ width: '100%', borderRadius: 8 }} />
@@ -516,15 +635,22 @@ function FieldSettingsPanel({ field, onUpdate, onUpdateSettings, onDuplicate, on
       case 'percentage':
         return (
           <>
-            <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-              <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Min:</Text>
-                <InputNumber size="small" value={settings.min ?? 0} onChange={v => onUpdateSettings({ min: v ?? 0 })} style={{ width: '100%', borderRadius: 8 }} />
+            <div style={{ marginBottom: 12 }}>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <div style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Min:</Text>
+                  <InputNumber size="small" value={settings.min ?? 0}
+                    status={errors.minMaxValue ? 'error' : undefined}
+                    onChange={v => onUpdateSettings({ min: v ?? 0 })} style={{ width: '100%', borderRadius: 8 }} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Max:</Text>
+                  <InputNumber size="small" value={settings.max ?? 100}
+                    status={errors.minMaxValue ? 'error' : undefined}
+                    onChange={v => onUpdateSettings({ max: v ?? 100 })} style={{ width: '100%', borderRadius: 8 }} />
+                </div>
               </div>
-              <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Max:</Text>
-                <InputNumber size="small" value={settings.max ?? 100} onChange={v => onUpdateSettings({ max: v ?? 100 })} style={{ width: '100%', borderRadius: 8 }} />
-              </div>
+              <ValidationMessage message={errors.minMaxValue} />
             </div>
             <SettingRow label="Decimales">
               <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 1} onChange={v => onUpdateSettings({ decimals: v ?? 1 })} style={{ width: '100%', borderRadius: 8 }} />
@@ -537,7 +663,9 @@ function FieldSettingsPanel({ field, onUpdate, onUpdateSettings, onDuplicate, on
           <>
             <SettingRow label="Opciones">
               <Select size="small" mode="tags" style={{ width: '100%' }} placeholder="Enter para agregar"
+                status={errors.options ? 'warning' : undefined}
                 value={field.options || []} onChange={vals => onUpdate({ options: vals })} />
+              <ValidationMessage message={errors.options} type="warning" />
             </SettingRow>
             <SettingRow label="Valor por defecto">
               <Select size="small" allowClear style={{ width: '100%' }} placeholder="Seleccionar..."
@@ -551,7 +679,9 @@ function FieldSettingsPanel({ field, onUpdate, onUpdateSettings, onDuplicate, on
           <>
             <SettingRow label="Opciones">
               <Select size="small" mode="tags" style={{ width: '100%' }} placeholder="Enter para agregar"
+                status={errors.options ? 'warning' : undefined}
                 value={field.options || []} onChange={vals => onUpdate({ options: vals })} />
+              <ValidationMessage message={errors.options} type="warning" />
             </SettingRow>
             <SettingRow label="Máx. selecciones">
               <InputNumber size="small" min={1} value={settings.maxSelections} onChange={v => onUpdateSettings({ maxSelections: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
@@ -615,24 +745,32 @@ function FieldSettingsPanel({ field, onUpdate, onUpdateSettings, onDuplicate, on
       </div>
 
       <SettingRow label="Título del campo" required>
-        <Input size="small" value={field.label} onChange={e => {
-          const newLabel = e.target.value;
-          const updates: Partial<FieldDefinition> = { label: newLabel };
-          if (!field.key || field.key === generateKey(field.label)) {
-            updates.key = generateKey(newLabel);
-          }
-          onUpdate(updates);
-        }} data-testid="input-field-label-setting" style={{ borderRadius: 8 }} />
+        <Input size="small" value={field.label}
+          status={showError('label') && errors.label ? 'error' : undefined}
+          onChange={e => {
+            const newLabel = e.target.value;
+            const updates: Partial<FieldDefinition> = { label: newLabel };
+            if (!field.key || field.key === generateKey(field.label)) {
+              updates.key = generateKey(newLabel);
+            }
+            onUpdate(updates);
+          }}
+          onBlur={() => markTouched('label')}
+          data-testid="input-field-label-setting" style={{ borderRadius: 8 }} />
+        {showError('label') && <ValidationMessage message={errors.label} />}
       </SettingRow>
 
       {field.type !== 'currency' && (
         <>
-          <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-            <div style={{ flex: 1 }}>
-              <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Identificador (key)</Text>
-              <Input size="small" value={field.key} onChange={e => onUpdate({ key: e.target.value })}
-                data-testid="input-field-key-setting" style={{ fontFamily: 'monospace', fontSize: 12, borderRadius: 8 }} />
-            </div>
+          <div style={{ marginBottom: 12 }}>
+            <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Identificador (key)</Text>
+            <Input size="small" value={field.key}
+              status={(showError('key') && (errors.key || errors.keyFormat || errors.keyDuplicate)) ? 'error' : undefined}
+              onChange={e => { onUpdate({ key: e.target.value }); markTouched('key'); }}
+              onBlur={() => markTouched('key')}
+              data-testid="input-field-key-setting" style={{ fontFamily: 'monospace', fontSize: 12, borderRadius: 8 }} />
+            {showError('key') && <ValidationMessage message={errors.key || errors.keyFormat} />}
+            {showError('key') && errors.keyDuplicate && <ValidationMessage message={errors.keyDuplicate} type="warning" />}
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
@@ -680,12 +818,13 @@ function SettingRow({ label, required, children }: { label: string; required?: b
 interface RelatedListSettingsPanelProps {
   relatedList: RelatedListDefinition;
   availableModules: CustomModuleData[];
+  forceShowErrors?: boolean;
   onUpdate: (updates: Partial<RelatedListDefinition>) => void;
   onDelete: () => void;
   onClose: () => void;
 }
 
-function RelatedListSettingsPanel({ relatedList, availableModules, onUpdate, onDelete, onClose }: RelatedListSettingsPanelProps) {
+function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErrors, onUpdate, onDelete, onClose }: RelatedListSettingsPanelProps) {
   const { templates, fetchTemplates } = useCustomModulesStore();
 
   const sourceModuleTemplates = relatedList.sourceModuleId
@@ -728,21 +867,25 @@ function RelatedListSettingsPanel({ relatedList, availableModules, onUpdate, onD
 
       <SettingRow label="Título" required>
         <Input size="small" value={relatedList.title}
+          status={forceShowErrors && !relatedList.title?.trim() ? 'error' : undefined}
           onChange={e => onUpdate({ title: e.target.value })}
           data-testid="input-related-list-title"
           style={{ borderRadius: 8 }} />
+        {forceShowErrors && !relatedList.title?.trim() && <ValidationMessage message="El título es obligatorio" />}
       </SettingRow>
 
       <SettingRow label="Módulo origen" required>
         <Select
           size="small"
           style={{ width: '100%' }}
+          status={forceShowErrors && !relatedList.sourceModuleId ? 'error' : undefined}
           value={relatedList.sourceModuleId || undefined}
           onChange={v => onUpdate({ sourceModuleId: v, sourceFieldKey: '', displayColumns: [], sortBy: undefined, sortDir: undefined })}
           placeholder="Seleccionar módulo..."
           data-testid="select-related-list-module"
           options={availableModules.map(m => ({ label: m.moduleName, value: m.id }))}
         />
+        {forceShowErrors && !relatedList.sourceModuleId && <ValidationMessage message="Selecciona un módulo origen" />}
       </SettingRow>
 
       {relatedList.sourceModuleId && (
@@ -751,6 +894,7 @@ function RelatedListSettingsPanel({ relatedList, availableModules, onUpdate, onD
             <Select
               size="small"
               style={{ width: '100%' }}
+              status={forceShowErrors && !relatedList.sourceFieldKey ? 'error' : undefined}
               value={relatedList.sourceFieldKey || undefined}
               onChange={v => onUpdate({ sourceFieldKey: v })}
               placeholder="Campo que referencia este registro..."
@@ -758,6 +902,7 @@ function RelatedListSettingsPanel({ relatedList, availableModules, onUpdate, onD
               options={lookupFields.map(f => ({ label: f.label || f.key, value: f.key }))}
               notFoundContent={<Text style={{ fontSize: 12, color: '#98A2B3' }}>Sin campos disponibles</Text>}
             />
+            {forceShowErrors && !relatedList.sourceFieldKey && <ValidationMessage message="Selecciona el campo de búsqueda" />}
           </SettingRow>
 
           <SettingRow label="Columnas a mostrar">
@@ -1069,11 +1214,86 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     [relatedLists, selectedRelatedListId]
   );
 
+  const allFields = useMemo(() => {
+    return sections.flatMap(s => s.fields.filter(f => !f.locked));
+  }, [sections]);
+
+  const fieldErrorCount = useMemo(() => {
+    return allFields.filter(f => hasFieldErrors(f, allFields)).length;
+  }, [allFields]);
+
+  const [showAllErrors, setShowAllErrors] = useState(false);
+
   const handleSave = () => {
+    const validationErrors: string[] = [];
+
     if (!name.trim()) {
-      message.error('El nombre de la plantilla es requerido');
+      validationErrors.push('El nombre de la plantilla es requerido');
+    }
+
+    const fieldsWithoutLabel = allFields.filter(f => !f.label || !f.label.trim());
+    if (fieldsWithoutLabel.length > 0) {
+      validationErrors.push(`${fieldsWithoutLabel.length} campo(s) sin título`);
+    }
+
+    const fieldsWithoutKey = allFields.filter(f => !f.key || !f.key.trim());
+    if (fieldsWithoutKey.length > 0) {
+      validationErrors.push(`${fieldsWithoutKey.length} campo(s) sin identificador`);
+    }
+
+    const keyCounts: Record<string, number> = {};
+    allFields.forEach(f => {
+      if (f.key) keyCounts[f.key] = (keyCounts[f.key] || 0) + 1;
+    });
+    const duplicateKeys = Object.entries(keyCounts).filter(([, count]) => count > 1).map(([key]) => key);
+    if (duplicateKeys.length > 0) {
+      validationErrors.push(`Identificadores duplicados: ${duplicateKeys.join(', ')}`);
+    }
+
+    const invalidKeyFormat = allFields.filter(f => f.key && !/^[a-z][a-z0-9_]*$/.test(f.key));
+    if (invalidKeyFormat.length > 0) {
+      validationErrors.push(`${invalidKeyFormat.length} campo(s) con formato de identificador inválido`);
+    }
+
+    const invalidMinMax = allFields.filter(f => {
+      const s = f.settings || {};
+      return (s.minLength != null && s.maxLength != null && s.minLength > s.maxLength) ||
+             (s.min != null && s.max != null && s.min > s.max);
+    });
+    if (invalidMinMax.length > 0) {
+      validationErrors.push(`${invalidMinMax.length} campo(s) con rangos min/max inválidos`);
+    }
+
+    const incompleteRelatedLists = relatedLists.filter(rl => !rl.title?.trim() || !rl.sourceModuleId || !rl.sourceFieldKey);
+    if (incompleteRelatedLists.length > 0) {
+      validationErrors.push(`${incompleteRelatedLists.length} lista(s) relacionada(s) incompleta(s)`);
+    }
+
+    if (validationErrors.length > 0) {
+      setShowAllErrors(true);
+      message.error({
+        content: (
+          <div>
+            <div style={{ fontWeight: 600, marginBottom: 4 }}>No se puede guardar. Corrige los errores:</div>
+            <ul style={{ margin: 0, paddingLeft: 16 }}>
+              {validationErrors.map((e, i) => <li key={i} style={{ fontSize: 12 }}>{e}</li>)}
+            </ul>
+          </div>
+        ),
+        duration: 6,
+      });
+      if (fieldsWithoutLabel.length > 0) {
+        const firstBad = fieldsWithoutLabel[0];
+        const sec = sections.find(s => s.fields.some(f => f.id === firstBad.id));
+        if (sec) {
+          setSelectedFieldId(firstBad.id);
+          setSelectedSectionId(sec.id);
+          setSelectedRelatedListId(null);
+        }
+      }
       return;
     }
+    setShowAllErrors(false);
     const sectionsToSave = sections.map((s, i) => ({ ...s, order: i }));
     onSave(sectionsToSave, name, description, relatedLists);
   };
@@ -1105,6 +1325,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               value={name}
               onChange={e => setName(e.target.value)}
               variant="borderless"
+              status={showAllErrors && !name.trim() ? 'error' : undefined}
               style={{ fontWeight: 600, fontSize: 16, padding: 0, color: '#1D2939' }}
               placeholder="Nombre de la plantilla"
               data-testid="input-template-name"
@@ -1112,6 +1333,11 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           )}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {showAllErrors && fieldErrorCount > 0 && (
+            <Text style={{ fontSize: 12, color: '#F04438', fontWeight: 500 }}>
+              {fieldErrorCount} campo(s) con errores
+            </Text>
+          )}
           {headerTitle && <Button onClick={onCancel} style={{ borderRadius: 8 }}>Cancelar</Button>}
           <Button type="primary" icon={<SaveOutlined />} onClick={handleSave}
             style={{ background: '#1867FF', borderRadius: 8, height: 36, fontWeight: 500 }} data-testid="button-save-template">
@@ -1270,9 +1496,11 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                   onChange={e => setName(e.target.value)}
                   placeholder="Ej. Base"
                   size="small"
+                  status={showAllErrors && !name.trim() ? 'error' : undefined}
                   style={{ borderRadius: 8 }}
                   data-testid="input-template-name-canvas"
                 />
+                {showAllErrors && !name.trim() && <ValidationMessage message="El nombre del formulario es obligatorio" />}
               </div>
               <div style={{ flex: 1 }}>
                 <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Descripción del formulario</Text>
@@ -1317,6 +1545,8 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                   <SortableSection
                     section={section}
                     selectedFieldId={selectedFieldId}
+                    allFields={allFields}
+                    showErrors={showAllErrors}
                     onSelectField={(fieldId, sectionId) => {
                       setSelectedFieldId(fieldId);
                       setSelectedSectionId(sectionId);
@@ -1404,6 +1634,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             <RelatedListSettingsPanel
               relatedList={selectedRelatedList}
               availableModules={availableModules}
+              forceShowErrors={showAllErrors}
               onUpdate={(updates) => updateRelatedList(selectedRelatedList.id, updates)}
               onDelete={() => deleteRelatedList(selectedRelatedList.id)}
               onClose={clearSelection}
@@ -1411,6 +1642,8 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           ) : selectedField && selectedSectionId ? (
             <FieldSettingsPanel
               field={selectedField}
+              allFields={allFields}
+              forceShowErrors={showAllErrors}
               onUpdate={(updates) => updateField(selectedSectionId, selectedField.id, updates)}
               onUpdateSettings={(updates) => updateFieldSettings(selectedSectionId, selectedField.id, updates)}
               onDuplicate={() => duplicateField(selectedSectionId, selectedField.id)}
