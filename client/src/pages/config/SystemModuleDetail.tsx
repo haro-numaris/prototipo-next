@@ -230,26 +230,6 @@ const SystemModuleDetail: React.FC = () => {
           </div>
         </div>
 
-        <div style={sectionCardStyle}>
-          <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Etiquetas</Text>
-            <Button
-              icon={<PlusOutlined />}
-              size="small"
-              style={{ borderColor: '#2f54eb', color: '#2f54eb' }}
-              data-testid="button-new-tag"
-            >
-              Nueva etiqueta
-            </Button>
-          </div>
-          <div style={{ padding: '0 24px 24px' }}>
-            <div style={{ textAlign: 'center', padding: '32px 0' }} data-testid="text-empty-tags">
-              <img src="/images/empty-tags.svg" alt="" style={{ width: 54, height: 58, marginBottom: 16 }} />
-              <div style={{ fontWeight: 600, fontSize: 15, color: '#1D2939', marginBottom: 4 }}>No hay etiquetas creadas</div>
-              <div style={{ color: '#98A2B3', fontSize: 14 }}>Al agregar una etiqueta podrás consultarla en esta sección</div>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );
