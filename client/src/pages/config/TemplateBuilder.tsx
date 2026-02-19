@@ -6,6 +6,11 @@ import {
   CloseOutlined, CaretRightFilled
 } from '@ant-design/icons';
 import {
+  Type, AlignLeft, Hash, Calendar, Clock, CheckSquare,
+  ChevronDown, CircleDot, ListChecks, Mail, Phone, Link2,
+  DollarSign, Ruler, MapPin, Percent
+} from 'lucide-react';
+import {
   DndContext, closestCenter, DragEndEvent, DragStartEvent, DragOverlay,
   useSensor, useSensors, PointerSensor, DragOverEvent
 } from '@dnd-kit/core';
@@ -34,35 +39,35 @@ const FIELD_TYPE_LABELS: Record<FieldType, string> = {
   currency: 'Moneda', measure: 'Medida', distance: 'Distancia', percentage: 'Porcentaje',
 };
 
-const FIELD_ICON_CONFIG: Record<string, { icon: string; bg: string; color: string }> = {
-  text: { icon: 'Aa', bg: '#EFF4FF', color: '#3B82F6' },
-  textarea: { icon: '≡', bg: '#F0EAFF', color: '#8B5CF6' },
-  number: { icon: '#', bg: '#EFF4FF', color: '#3B82F6' },
-  date: { icon: '📅', bg: '#ECFDF3', color: '#10B981' },
-  datetime: { icon: '🕐', bg: '#ECFDF3', color: '#10B981' },
-  checkbox: { icon: '☑', bg: '#F0EAFF', color: '#8B5CF6' },
-  select: { icon: '▾', bg: '#FFF4E5', color: '#F59E0B' },
-  radio: { icon: '◉', bg: '#FFF4E5', color: '#F59E0B' },
-  multiselect: { icon: '☰', bg: '#FFF4E5', color: '#F59E0B' },
-  email: { icon: '@', bg: '#EFF4FF', color: '#3B82F6' },
-  phone: { icon: '📞', bg: '#EFF4FF', color: '#3B82F6' },
-  url: { icon: '🔗', bg: '#EFF4FF', color: '#3B82F6' },
-  currency: { icon: '$', bg: '#ECFDF3', color: '#10B981' },
-  measure: { icon: '📏', bg: '#ECFDF3', color: '#10B981' },
-  distance: { icon: '📐', bg: '#ECFDF3', color: '#10B981' },
-  percentage: { icon: '%', bg: '#ECFDF3', color: '#10B981' },
+const FIELD_ICON_CONFIG: Record<string, { icon: React.ComponentType<any>; bg: string; color: string }> = {
+  text: { icon: Type, bg: '#EFF4FF', color: '#3B82F6' },
+  textarea: { icon: AlignLeft, bg: '#F0EAFF', color: '#8B5CF6' },
+  number: { icon: Hash, bg: '#EFF4FF', color: '#3B82F6' },
+  date: { icon: Calendar, bg: '#ECFDF3', color: '#10B981' },
+  datetime: { icon: Clock, bg: '#ECFDF3', color: '#10B981' },
+  checkbox: { icon: CheckSquare, bg: '#F0EAFF', color: '#8B5CF6' },
+  select: { icon: ChevronDown, bg: '#FFF4E5', color: '#F59E0B' },
+  radio: { icon: CircleDot, bg: '#FFF4E5', color: '#F59E0B' },
+  multiselect: { icon: ListChecks, bg: '#FFF4E5', color: '#F59E0B' },
+  email: { icon: Mail, bg: '#EFF4FF', color: '#3B82F6' },
+  phone: { icon: Phone, bg: '#EFF4FF', color: '#3B82F6' },
+  url: { icon: Link2, bg: '#EFF4FF', color: '#3B82F6' },
+  currency: { icon: DollarSign, bg: '#ECFDF3', color: '#10B981' },
+  measure: { icon: Ruler, bg: '#ECFDF3', color: '#10B981' },
+  distance: { icon: MapPin, bg: '#ECFDF3', color: '#10B981' },
+  percentage: { icon: Percent, bg: '#ECFDF3', color: '#10B981' },
 };
 
 function FieldIcon({ type, size = 32 }: { type: string; size?: number }) {
-  const config = FIELD_ICON_CONFIG[type] || { icon: '?', bg: '#f0f0f0', color: '#999' };
-  const isEmoji = config.icon.length > 2;
+  const config = FIELD_ICON_CONFIG[type] || { icon: Hash, bg: '#f0f0f0', color: '#999' };
+  const IconComp = config.icon;
+  const iconSize = Math.round(size * 0.5);
   return (
     <div style={{
       width: size, height: size, borderRadius: 8, background: config.bg,
       display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-      fontSize: isEmoji ? size * 0.5 : size * 0.45, fontWeight: 700, color: config.color,
     }}>
-      {config.icon}
+      <IconComp size={iconSize} color={config.color} strokeWidth={2} />
     </div>
   );
 }
