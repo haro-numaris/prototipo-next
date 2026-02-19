@@ -243,7 +243,6 @@ const CustomModulesList: React.FC = () => {
       render: (_: any, record: ModuleRow) => {
         const s = stats[record.id];
         if (!s) return <span style={{ color: '#3F3F3F' }}>-</span>;
-        if (record.isSystem) return <span style={{ color: '#3F3F3F' }}>{s.templates}</span>;
         return (
           <span style={{ color: '#3F3F3F' }}>
             {s.activeTemplates}/{MAX_ACTIVE_TEMPLATES_PER_MODULE}
