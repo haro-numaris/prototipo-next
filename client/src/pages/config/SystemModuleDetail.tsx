@@ -244,7 +244,7 @@ const SystemModuleDetail: React.FC = () => {
           </div>
           <div style={{ padding: '0 24px 24px' }}>
             <div style={{ textAlign: 'center', padding: '32px 0' }} data-testid="text-empty-tags">
-              <img src="/images/empty-tags.svg" alt="" style={{ width: 108, height: 115, marginBottom: 16 }} />
+              <img src="/images/empty-tags.svg" alt="" style={{ width: 54, height: 58, marginBottom: 16 }} />
               <div style={{ fontWeight: 600, fontSize: 15, color: '#1D2939', marginBottom: 4 }}>No hay etiquetas creadas</div>
               <div style={{ color: '#98A2B3', fontSize: 14 }}>Al agregar una etiqueta podrás consultarla en esta sección</div>
             </div>
