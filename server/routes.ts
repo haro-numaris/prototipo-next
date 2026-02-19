@@ -1398,16 +1398,6 @@ export async function registerRoutes(
       const data = insertCustomModuleSchema.parse(req.body);
       const module = await storage.createCustomModule(data);
 
-      const defaultTemplate = await storage.createModuleTemplate({
-        moduleId: module.id,
-        name: "Estándar",
-        isActive: true,
-        requiredTags: [],
-        defaultTags: [],
-        fields: [],
-        createdBy: data.createdBy,
-      });
-
       const profiles = await storage.listProfiles();
       for (const profile of profiles) {
         await storage.upsertProfileModulePermission({

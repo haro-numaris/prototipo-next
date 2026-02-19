@@ -77,6 +77,7 @@ const CustomModuleForm: React.FC = () => {
           description: values.description || '',
           icon: values.icon || null,
           active: true,
+          status: 'ACTIVE',
           createdBy: 'Ana López',
         });
 
