@@ -160,6 +160,7 @@ const SystemModuleDetail: React.FC = () => {
               icon={<PlusOutlined />}
               size="small"
               style={{ borderColor: '#2f54eb', color: '#2f54eb' }}
+              onClick={() => navigate(`/usuarios/modulos-personalizados/${id}/plantillas/new`)}
               data-testid="button-new-template"
             >
               Nueva plantilla
