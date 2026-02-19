@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Badge, Typography, Spin, Button, Empty, Table } from 'antd';
-import { ArrowLeftOutlined, UnorderedListOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, UnorderedListOutlined, InfoCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import '../../styles/moduleTable.css';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -160,17 +160,17 @@ const SystemModuleDetail: React.FC = () => {
         </div>
 
         <div style={sectionCardStyle}>
-          <div style={{ padding: '20px 24px' }}>
-            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Etiquetas</Text>
-          </div>
-          <div style={{ padding: '0 24px 24px' }}>
-            <Empty description="Aún no hay etiquetas" data-testid="text-empty-tags" />
-          </div>
-        </div>
-
-        <div style={sectionCardStyle}>
-          <div style={{ padding: '20px 24px' }}>
+          <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Plantillas</Text>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              size="small"
+              style={{ background: '#2f54eb', borderColor: '#2f54eb' }}
+              data-testid="button-new-template"
+            >
+              Nueva plantilla
+            </Button>
           </div>
           <div style={{ padding: '0 24px 24px' }}>
             <Table
@@ -207,6 +207,24 @@ const SystemModuleDetail: React.FC = () => {
               pagination={false}
               size="middle"
             />
+          </div>
+        </div>
+
+        <div style={sectionCardStyle}>
+          <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Etiquetas</Text>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              size="small"
+              style={{ background: '#2f54eb', borderColor: '#2f54eb' }}
+              data-testid="button-new-tag"
+            >
+              Nueva etiqueta
+            </Button>
+          </div>
+          <div style={{ padding: '0 24px 24px' }}>
+            <Empty description="Aún no hay etiquetas" data-testid="text-empty-tags" />
           </div>
         </div>
       </div>
