@@ -11,6 +11,7 @@ import { ColumnCustomizer, ColumnConfig } from '../../components/common/ColumnCu
 import { TableConfigIcon } from '../../components/common/CustomIcons';
 
 const MAX_CUSTOM_MODULES_BASIC = 10;
+const MAX_ACTIVE_TEMPLATES_PER_MODULE = 10;
 
 interface ModuleRow {
   id: string;
@@ -37,7 +38,7 @@ const CustomModulesList: React.FC = () => {
   const [searchText, setSearchText] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize] = useState(10);
-  const [stats, setStats] = useState<Record<string, { templates: number; records: number }>>({});
+  const [stats, setStats] = useState<Record<string, { templates: number; activeTemplates: number; records: number }>>({});
 
   const [deactivateModal, setDeactivateModal] = useState<{ open: boolean; module: ModuleRow | null }>({ open: false, module: null });
   const [activateModal, setActivateModal] = useState<{ open: boolean; module: ModuleRow | null }>({ open: false, module: null });
@@ -239,9 +240,16 @@ const CustomModulesList: React.FC = () => {
     {
       title: 'Plantillas',
       key: 'templates',
-      render: (_: any, record: ModuleRow) => (
-        <span style={{ color: '#3F3F3F' }}>{stats[record.id]?.templates ?? '-'}</span>
-      ),
+      render: (_: any, record: ModuleRow) => {
+        const s = stats[record.id];
+        if (!s) return <span style={{ color: '#3F3F3F' }}>-</span>;
+        if (record.isSystem) return <span style={{ color: '#3F3F3F' }}>{s.templates}</span>;
+        return (
+          <span style={{ color: '#3F3F3F' }}>
+            {s.activeTemplates}/{MAX_ACTIVE_TEMPLATES_PER_MODULE}
+          </span>
+        );
+      },
     },
     {
       title: 'Registros',
