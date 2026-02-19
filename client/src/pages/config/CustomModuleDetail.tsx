@@ -393,7 +393,10 @@ const CustomModuleDetail: React.FC = () => {
           </div>
           <div style={{ padding: '0 24px 24px' }}>
             {moduleTags.length === 0 ? (
-              <Empty description="Aún no hay etiquetas" data-testid="text-empty-tags" />
+              <div style={{ textAlign: 'center', padding: '32px 0' }} data-testid="text-empty-tags">
+                <img src="/images/empty-tags.svg" alt="" style={{ width: 108, height: 115, marginBottom: 16 }} />
+                <div style={{ color: '#98A2B3', fontSize: 14 }}>Aún no hay etiquetas</div>
+              </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {moduleTags.map(tag => (
