@@ -153,8 +153,6 @@ const SYSTEM_FIELDS: FieldDefinition[] = [
   { id: 'sys_modified_by', label: 'Modificado por', key: 'sys_modified_by', type: 'text', required: false, locked: true },
   { id: 'sys_created_at', label: 'Fecha de creación', key: 'sys_created_at', type: 'datetime', required: false, locked: true },
   { id: 'sys_modified_at', label: 'Fecha de modificación', key: 'sys_modified_at', type: 'datetime', required: false, locked: true },
-  { id: 'sys_device', label: 'Dispositivo asignado', key: 'sys_device', type: 'text', required: false, locked: true },
-  { id: 'sys_unit', label: 'Unidad relacionada', key: 'sys_unit', type: 'text', required: false, locked: true },
 ];
 
 const SYSTEM_SECTION: SectionDefinition = {

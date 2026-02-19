@@ -1,0 +1,128 @@
+CONTEXTO
+Prototipo Next/Numaris con Módulos personalizados (módulo + plantillas/formularios + etiquetas + registros) y Reportes (con “plantillas de reportes” y reportes generados). Ya existe el tab “Campos” como inventario de campos del módulo.
+
+OBJETIVO
+Mejorar el tab “Campos” para que sea accionable (administración + trazabilidad + conexión con reportes), eliminando la columna “Existe en el módulo” y agregando:
+- Búsqueda + filtros
+- Estado del campo (Sistema / En uso / Disponible)
+- Conteos de uso (Plantillas, Reportes-plantillas, Relaciones)
+- Modal “Ver uso” con drill-down
+- Menú de acciones por campo (editar/ver uso/eliminar)
+- Reglas estrictas: un campo solo se puede eliminar si NO está en uso
+- Al eliminar un campo del módulo: limpiar “plantillas de reportes” (columnas/filtros/etc.) sin afectar reportes ya generados
+
+DEFINICIONES IMPORTANTES
+- “Campo del módulo” = metadata disponible para plantillas, reportes e integraciones.
+- “Se usa en plantillas” = aparece en al menos una plantilla/formulario del módulo.
+- “Plantillas de reportes” = definiciones reutilizables (filtros/columnas). Estas sí se limpian.
+- “Reportes generados” = snapshots/históricos. Estos NO se afectan.
+
+DATOS / MODELO (AGREGAR O CONFIRMAR)
+1) ModuleFieldDefinition
+  - id, moduleId, key, label, type, isSystem (bool), isActive (bool)
+  - settings (helpText, placeholder, options, units, validations...)
+2) TemplateFieldRef
+  - templateId, fieldId, sectionId, order
+3) ReportTemplateFieldRef
+  - reportTemplateId, moduleId, fieldId, usageType: COLUMN|FILTER|GROUP|SORT
+4) RelationFieldRef (si aplica) para related lists/lookups
+  - moduleId, fieldId, relationType (LOOKUP/RELATED_LIST)
+
+CÁLCULO DE ESTADOS (TAB CAMPOS)
+Para cada field:
+- usage.templates = count(TemplateFieldRef where fieldId)
+- usage.reportTemplates = count(ReportTemplateFieldRef where fieldId)
+- usage.relations = count(RelationFieldRef where fieldId)
+- status:
+  - if isSystem == true => "Sistema"
+  - else if usage.templates > 0 => "En uso"
+  - else => "Disponible"
+NOTA: isActive puede existir, pero para V1 mantener simple: “Disponible” significa existe y no está en uso.
+
+UI: TAB “CAMPOS”
+Reemplazar tabla actual por:
+Columnas:
+- Nombre del campo (label)
+- Tipo (chip + icono si existe)
+- Estado (badge): Sistema / En uso / Disponible
+- Plantillas (N) (link abre modal “Ver uso” enfocado a Plantillas)
+- Reportes (plantillas) (N) (link abre modal “Ver uso” enfocado a Reportes)
+- Relaciones (N) (si aplica, link a modal)
+- Acciones (menú ⋯)
+
+CONTROLES ARRIBA DE LA TABLA
+- Search input: “Buscar campo…”
+- Filtros:
+  - Tipo (multi-select o dropdown)
+  - Estado (Sistema / En uso / Disponible)
+  - “Usado en reportes” (sí/no) (opcional)
+- Botones:
+  - “Mostrar no usados” (aplica filtro Estado=Disponible)
+  - “Eliminar no usados” (solo elimina los que cumplan reglas; confirmación)
+
+MODAL “VER USO” (DRILL-DOWN)
+Al abrir desde un campo:
+- Header: nombre del campo + tipo + estado
+- Secciones:
+  1) Plantillas que lo usan (lista):
+     - Nombre de plantilla + botón “Abrir/Editar plantilla”
+  2) Plantillas de reportes que lo usan:
+     - Nombre plantilla de reporte + indicar usageType (columna/filtro/grupo/sort) + botón “Abrir plantilla de reporte”
+  3) Relaciones (si aplica):
+     - dónde está usado (lookup/related list)
+- Si no se usa en nada: mostrar “Este campo no se usa en ningún lugar.”
+
+ACCIONES POR CAMPO (MENÚ ⋯)
+1) Ver uso (siempre disponible)
+2) Editar campo
+   - Permitir editar label, helpText, placeholder
+   - Si tipo=select/multiselect => editar opciones
+   - Si tipo=measure/distance/currency => unidades/decimales
+   - IMPORTANTE: no permitir cambiar type si ya se usa en plantillas o reportes
+3) Eliminar campo
+   - Solo habilitar si:
+     - isSystem == false
+     - usage.templates == 0
+     - usage.reportTemplates == 0
+     - usage.relations == 0
+   - Modal confirmación:
+     - Copy: “Eliminarás este campo del módulo. No afecta reportes ya generados.”
+     - Confirmación: botón “Eliminar” (destructivo)
+
+REGLA DE ELIMINACIÓN Y LIMPIEZA EN REPORTES
+Al eliminar un campo del módulo:
+1) Borrar ModuleFieldDefinition (hard delete) o marcar deleted (si prefieres soft)
+2) Limpieza obligatoria:
+   - Remover referencias en ReportTemplateFieldRef:
+     - eliminar donde fieldId == X (COLUMN/FILTER/GROUP/SORT)
+   - Remover referencias en TemplateFieldRef (por seguridad, aunque debería ser 0 si pasó validación)
+   - Remover RelationFieldRef si existiera (debería ser 0 si pasó validación)
+3) NO tocar reportes ya generados:
+   - cualquier entidad “ReportRun / ReportResult / Export” permanece intacta
+
+ACCIONES MASIVAS
+Implementar “Eliminar no usados”:
+- Solo eliminar fields con status=Disponible y NO system y sin usos.
+- Mostrar modal resumen:
+  - “Se eliminarán N campos no usados”
+  - lista de nombres (máx 10 + “y X más”)
+  - confirmación destructiva
+
+MICROCOPY (SUGERENCIAS)
+- Estado:
+  - Sistema: “Campo del sistema”
+  - En uso: “En uso”
+  - Disponible: “No usado”
+- Tooltip en “Eliminar” deshabilitado:
+  - “No puedes eliminar un campo en uso. Primero quítalo de las plantillas y reportes.”
+
+CRITERIOS DE ACEPTACIÓN
+- Puedo buscar y filtrar campos por tipo/estado.
+- Veo conteos de uso en Plantillas, Reportes (plantillas) y Relaciones.
+- “Ver uso” muestra exactamente dónde está usado y me lleva a editar.
+- No puedo eliminar campos del sistema ni campos en uso.
+- Al eliminar un campo permitido:
+  - desaparece del catálogo
+  - se elimina automáticamente de plantillas de reportes (filtros/columnas/etc.)
+  - reportes ya generados siguen accesibles y sin cambios.
+- “Eliminar no usados” funciona con confirmación y no rompe nada.
