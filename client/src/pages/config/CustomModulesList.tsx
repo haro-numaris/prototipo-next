@@ -179,7 +179,6 @@ const CustomModulesList: React.FC = () => {
       title: 'Nombre',
       dataIndex: 'moduleName',
       key: 'name',
-      width: '25%',
       sorter: (a: ModuleRow, b: ModuleRow) => a.moduleName.localeCompare(b.moduleName),
       render: (text: string, record: ModuleRow) => (
         <a
@@ -207,7 +206,6 @@ const CustomModulesList: React.FC = () => {
       title: 'Tipo',
       dataIndex: 'type',
       key: 'type',
-      width: 140,
       filters: [
         { text: 'Sistema', value: 'sistema' },
         { text: 'Personalizado', value: 'personalizado' },
@@ -222,7 +220,6 @@ const CustomModulesList: React.FC = () => {
     {
       title: 'Plantillas',
       key: 'templates',
-      width: 110,
       render: (_: any, record: ModuleRow) => (
         <span style={{ color: '#3F3F3F' }}>{stats[record.id]?.templates ?? '-'}</span>
       ),
@@ -230,7 +227,6 @@ const CustomModulesList: React.FC = () => {
     {
       title: 'Registros',
       key: 'records',
-      width: 110,
       render: (_: any, record: ModuleRow) => (
         <span style={{ color: '#3F3F3F' }}>{stats[record.id]?.records ?? '-'}</span>
       ),
@@ -238,7 +234,6 @@ const CustomModulesList: React.FC = () => {
     {
       title: 'Estado',
       key: 'status',
-      width: 120,
       render: (_: any, record: ModuleRow) => (
         <Badge
           data-testid="badge-status"
@@ -252,7 +247,6 @@ const CustomModulesList: React.FC = () => {
       title: 'Creado por',
       dataIndex: 'createdBy',
       key: 'createdBy',
-      width: 150,
       render: (text: string) => (
         <span style={{ color: '#3F3F3F', fontSize: 13 }}>{text || '-'}</span>
       ),
