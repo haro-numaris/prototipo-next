@@ -5,7 +5,7 @@ import {
 import {
   EditOutlined, DeleteOutlined, PlusOutlined, MoreOutlined, ArrowLeftOutlined, ExclamationCircleOutlined,
   StopOutlined, CheckCircleOutlined, UnorderedListOutlined, InfoCircleOutlined, SettingOutlined, TagOutlined,
-  EyeOutlined, SearchOutlined, FilterOutlined
+  EyeOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCustomModulesStore, TagDefinitionData, ModuleTemplateData, ModuleFieldDefinitionData, FieldUsageDetails } from '../../lib/customModulesStore';
@@ -51,7 +51,7 @@ const CustomModuleDetail: React.FC = () => {
     modules, fetchModules, tags, fetchTags, createTag, updateTag, deleteTag,
     templates, fetchTemplates, deleteTemplate,
     updateModule, deactivateModule, activateModule, deleteModule,
-    fieldDefinitions, fetchFieldDefinitions, updateFieldDefinition, deleteFieldDefinition, bulkDeleteUnusedFields, getFieldUsageDetails,
+    fieldDefinitions, fetchFieldDefinitions, updateFieldDefinition, deleteFieldDefinition, getFieldUsageDetails,
   } = useCustomModulesStore();
 
   const module = modules.find(m => m.id === moduleId);
@@ -73,11 +73,6 @@ const CustomModuleDetail: React.FC = () => {
   const [activeTab, setActiveTab] = useState('plantillas');
   const [usageModal, setUsageModal] = useState<{ open: boolean; field: ModuleFieldDefinitionData | null; details: FieldUsageDetails | null }>({ open: false, field: null, details: null });
   const [deleteFieldModal, setDeleteFieldModal] = useState<{ open: boolean; field: ModuleFieldDefinitionData | null }>({ open: false, field: null });
-  const [fieldSearch, setFieldSearch] = useState('');
-  const [fieldTypeFilter, setFieldTypeFilter] = useState<string | null>(null);
-  const [fieldStatusFilter, setFieldStatusFilter] = useState<string | null>(null);
-  const [bulkDeleteModal, setBulkDeleteModal] = useState(false);
-  const [bulkDeleting, setBulkDeleting] = useState(false);
   const [editFieldModal, setEditFieldModal] = useState<{ open: boolean; field: ModuleFieldDefinitionData | null }>({ open: false, field: null });
   const [editFieldLabel, setEditFieldLabel] = useState('');
   const [editFieldSettings, setEditFieldSettings] = useState<any>({});
@@ -220,31 +215,6 @@ const CustomModuleDetail: React.FC = () => {
     return { label: 'No usado', color: '#faad14', badgeStatus: 'processing' };
   };
 
-  const filteredFields = useMemo(() => {
-    let fields = moduleFields;
-    if (fieldSearch) {
-      const q = fieldSearch.toLowerCase();
-      fields = fields.filter(f => f.label.toLowerCase().includes(q) || f.key.toLowerCase().includes(q));
-    }
-    if (fieldTypeFilter) {
-      fields = fields.filter(f => f.type === fieldTypeFilter);
-    }
-    if (fieldStatusFilter) {
-      fields = fields.filter(f => {
-        const status = getFieldStatus(f);
-        return status.label === fieldStatusFilter;
-      });
-    }
-    return fields;
-  }, [moduleFields, fieldSearch, fieldTypeFilter, fieldStatusFilter]);
-
-  const unusedFields = useMemo(() => {
-    return moduleFields.filter(f => {
-      if (f.isSystem) return false;
-      const u = f.usage || { templates: 0, reportTemplates: 0, relations: 0 };
-      return u.templates === 0 && u.reportTemplates === 0 && u.relations === 0;
-    });
-  }, [moduleFields]);
 
   const fieldTypeOptions = useMemo(() => {
     const types = new Set(moduleFields.map(f => f.type));
@@ -271,18 +241,6 @@ const CustomModuleDetail: React.FC = () => {
     }
   };
 
-  const handleBulkDeleteUnused = async () => {
-    if (!moduleId) return;
-    setBulkDeleting(true);
-    try {
-      const result = await bulkDeleteUnusedFields(moduleId);
-      message.success(`Se eliminaron ${result.deletedCount} campos no usados`);
-      setBulkDeleteModal(false);
-    } catch {
-      message.error('Error al eliminar los campos');
-    }
-    setBulkDeleting(false);
-  };
 
   const openEditField = (field: ModuleFieldDefinitionData) => {
     setEditFieldLabel(field.label);
@@ -319,6 +277,8 @@ const CustomModuleDetail: React.FC = () => {
       dataIndex: 'type',
       key: 'type',
       width: 140,
+      filters: fieldTypeOptions.map(o => ({ text: o.label, value: o.value })),
+      onFilter: (value: any, record: ModuleFieldDefinitionData) => record.type === value,
       render: (type: string) => (
         <Tag style={{ borderRadius: 4, fontSize: 12, margin: 0 }}>{FIELD_TYPE_LABELS[type] || type}</Tag>
       ),
@@ -327,6 +287,12 @@ const CustomModuleDetail: React.FC = () => {
       title: 'Estado',
       key: 'status',
       width: 120,
+      filters: [
+        { text: 'Sistema', value: 'Sistema' },
+        { text: 'En uso', value: 'En uso' },
+        { text: 'No usado', value: 'No usado' },
+      ],
+      onFilter: (value: any, record: ModuleFieldDefinitionData) => getFieldStatus(record).label === value,
       render: (_: any, record: ModuleFieldDefinitionData) => {
         const status = getFieldStatus(record);
         return <Badge status={status.badgeStatus} text={status.label} />;
@@ -669,70 +635,14 @@ const CustomModuleDetail: React.FC = () => {
               label: 'Campos',
               children: (
                 <div style={sectionCardStyle}>
-                  <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div style={{ padding: '20px 24px' }}>
                     <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Campos del módulo</Text>
-                    <Space>
-                      <Button
-                        data-testid="button-show-unused"
-                        size="small"
-                        onClick={() => setFieldStatusFilter(fieldStatusFilter === 'No usado' ? null : 'No usado')}
-                        type={fieldStatusFilter === 'No usado' ? 'primary' : 'default'}
-                        ghost={fieldStatusFilter === 'No usado'}
-                      >
-                        Mostrar no usados
-                      </Button>
-                      <Button
-                        data-testid="button-bulk-delete-unused"
-                        size="small"
-                        danger
-                        disabled={unusedFields.length === 0}
-                        onClick={() => setBulkDeleteModal(true)}
-                      >
-                        Eliminar no usados ({unusedFields.length})
-                      </Button>
-                    </Space>
-                  </div>
-                  <div style={{ padding: '0 24px 12px', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <Input
-                      data-testid="input-field-search"
-                      placeholder="Buscar campo…"
-                      prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
-                      value={fieldSearch}
-                      onChange={e => setFieldSearch(e.target.value)}
-                      allowClear
-                      style={{ width: 220 }}
-                      size="small"
-                    />
-                    <Select
-                      data-testid="select-field-type"
-                      placeholder="Tipo"
-                      value={fieldTypeFilter}
-                      onChange={v => setFieldTypeFilter(v)}
-                      allowClear
-                      style={{ width: 150 }}
-                      size="small"
-                      options={fieldTypeOptions}
-                    />
-                    <Select
-                      data-testid="select-field-status"
-                      placeholder="Estado"
-                      value={fieldStatusFilter}
-                      onChange={v => setFieldStatusFilter(v)}
-                      allowClear
-                      style={{ width: 140 }}
-                      size="small"
-                      options={[
-                        { label: 'Sistema', value: 'Sistema' },
-                        { label: 'En uso', value: 'En uso' },
-                        { label: 'No usado', value: 'No usado' },
-                      ]}
-                    />
                   </div>
                   <div style={{ padding: '0 24px 24px' }}>
                     <Table
                       className="module-table"
                       columns={fieldColumns}
-                      dataSource={filteredFields}
+                      dataSource={moduleFields}
                       rowKey="id"
                       pagination={false}
                       size="middle"
@@ -970,26 +880,6 @@ const CustomModuleDetail: React.FC = () => {
         <p>¿Estás seguro que deseas eliminar el campo <strong>{deleteFieldModal.field?.label}</strong>?</p>
       </Modal>
 
-      <Modal
-        title={<span><ExclamationCircleOutlined style={{ color: '#ff4d4f', marginRight: 8 }} />Eliminar campos no usados</span>}
-        open={bulkDeleteModal}
-        onOk={handleBulkDeleteUnused}
-        onCancel={() => setBulkDeleteModal(false)}
-        okText="Eliminar"
-        okButtonProps={{ danger: true, loading: bulkDeleting }}
-        cancelText="Cancelar"
-      >
-        <p>Se eliminarán <strong>{unusedFields.length}</strong> campos no usados:</p>
-        <div style={{ maxHeight: 200, overflow: 'auto', marginBottom: 12 }}>
-          {unusedFields.slice(0, 10).map(f => (
-            <div key={f.id} style={{ padding: '4px 0', fontSize: 13, color: '#3F3F3F' }}>• {f.label}</div>
-          ))}
-          {unusedFields.length > 10 && (
-            <div style={{ padding: '4px 0', fontSize: 13, color: '#98A2B3' }}>…y {unusedFields.length - 10} más</div>
-          )}
-        </div>
-        <p style={{ color: '#98A2B3', fontSize: 13 }}>Esta acción no se puede deshacer. No afecta reportes ya generados.</p>
-      </Modal>
 
       <Modal
         title="Editar campo"
