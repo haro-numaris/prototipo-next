@@ -495,17 +495,30 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
             <SettingRow label="Placeholder">
               <Input size="small" value={settings.placeholder || ''} onChange={e => onUpdateSettings({ placeholder: e.target.value })} style={{ borderRadius: 8 }} />
             </SettingRow>
-            <SettingRow label="Mín. caracteres">
-              <InputNumber size="small" min={0} value={settings.minLength}
-                status={errors.minMaxChars ? 'error' : undefined}
-                onChange={v => onUpdateSettings({ minLength: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
-            </SettingRow>
-            <SettingRow label="Máx. caracteres">
-              <InputNumber size="small" min={0} value={settings.maxLength}
-                status={errors.minMaxChars ? 'error' : undefined}
-                onChange={v => onUpdateSettings({ maxLength: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
-              <ValidationMessage message={errors.minMaxChars} />
-            </SettingRow>
+            <Collapse
+              size="small"
+              ghost
+              expandIcon={({ isActive }) => <CaretRightFilled rotate={isActive ? 90 : 0} style={{ fontSize: 10, color: '#667085' }} />}
+              items={[{
+                key: 'advanced',
+                label: <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500 }}>Configuración avanzada</Text>,
+                children: (
+                  <>
+                    <SettingRow label="Mín. caracteres">
+                      <InputNumber size="small" min={0} value={settings.minLength}
+                        status={errors.minMaxChars ? 'error' : undefined}
+                        onChange={v => onUpdateSettings({ minLength: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                    </SettingRow>
+                    <SettingRow label="Máx. caracteres">
+                      <InputNumber size="small" min={0} value={settings.maxLength}
+                        status={errors.minMaxChars ? 'error' : undefined}
+                        onChange={v => onUpdateSettings({ maxLength: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                      <ValidationMessage message={errors.minMaxChars} />
+                    </SettingRow>
+                  </>
+                ),
+              }]}
+            />
           </>
         );
       case 'number':
