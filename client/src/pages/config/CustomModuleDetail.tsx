@@ -557,7 +557,7 @@ const CustomModuleDetail: React.FC = () => {
             <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Información general</Text>
           </div>
           <div style={{ padding: '0 24px 24px' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px 24px', marginBottom: 16 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 24px' }}>
               <div>
                 <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre en plural</Text>
                 <Text data-testid="text-module-name" style={{ fontWeight: 500 }}>{module.moduleName}</Text>
@@ -572,8 +572,7 @@ const CustomModuleDetail: React.FC = () => {
                   <Badge status={module.active ? 'success' : 'default'} text={module.active ? 'Activo' : 'Inactivo'} />
                 </div>
               </div>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 24px' }}>
+              <div />
               <div>
                 <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 2 }}>Creado por:</Text>
                 <Text data-testid="text-created-by" style={{ fontWeight: 500 }}>{module.createdBy || '-'}{module.createdAt ? `  ${module.createdAt}` : ''}</Text>
