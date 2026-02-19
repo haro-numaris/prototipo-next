@@ -133,34 +133,34 @@ const SystemModuleDetail: React.FC = () => {
                 <Spin data-testid="loading-spinner" />
               </div>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 24px' }}>
-                <div>
-                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre del módulo</Text>
-                  <Text data-testid="text-module-name" style={{ fontWeight: 500 }}>{config.moduleName}</Text>
-                </div>
-                <div>
-                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre del registro</Text>
-                  <Text data-testid="text-record-name" style={{ fontWeight: 500 }}>{config.recordName}</Text>
-                </div>
-                <div>
-                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Estado</Text>
-                  <div data-testid="text-status">
-                    <Badge status="success" text="Activo" />
+              <>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px 24px', marginBottom: 16 }}>
+                  <div>
+                    <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre del módulo</Text>
+                    <Text data-testid="text-module-name" style={{ fontWeight: 500 }}>{config.moduleName}</Text>
+                  </div>
+                  <div>
+                    <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre del registro</Text>
+                    <Text data-testid="text-record-name" style={{ fontWeight: 500 }}>{config.recordName}</Text>
+                  </div>
+                  <div>
+                    <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Estado</Text>
+                    <div data-testid="text-status">
+                      <Badge status="success" text="Activo" />
+                    </div>
                   </div>
                 </div>
-                <div>
-                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Creado por</Text>
-                  <Text data-testid="text-created-by" style={{ fontWeight: 500 }}>Sistema</Text>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 24px' }}>
+                  <div>
+                    <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 2 }}>Creado por:</Text>
+                    <Text data-testid="text-created-by" style={{ fontWeight: 500 }}>Sistema</Text>
+                  </div>
+                  <div>
+                    <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 2 }}>Modificado por:</Text>
+                    <Text data-testid="text-modified-by" style={{ fontWeight: 500 }}>-</Text>
+                  </div>
                 </div>
-                <div>
-                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Modificado por</Text>
-                  <Text data-testid="text-modified-by" style={{ fontWeight: 500 }}>-</Text>
-                </div>
-                <div>
-                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Fecha de modificación</Text>
-                  <Text data-testid="text-modified-at" style={{ fontWeight: 500 }}>-</Text>
-                </div>
-              </div>
+              </>
             )}
           </div>
         </div>
