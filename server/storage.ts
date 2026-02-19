@@ -48,6 +48,12 @@ import type {
   InsertProfileModulePermission,
   AccessRuleModuleConfig,
   InsertAccessRuleModuleConfig,
+  ModuleFieldDefinition,
+  InsertModuleFieldDefinition,
+  TemplateFieldRef,
+  InsertTemplateFieldRef,
+  ReportTemplateFieldRef,
+  InsertReportTemplateFieldRef,
 } from "@shared/schema";
 
 const pool = new Pool({
@@ -213,6 +219,17 @@ export interface IStorage {
   getAccessRuleModuleConfig(accessRuleId: string, moduleId: string): Promise<AccessRuleModuleConfig | undefined>;
   upsertAccessRuleModuleConfig(data: InsertAccessRuleModuleConfig): Promise<AccessRuleModuleConfig>;
   deleteAccessRuleModuleConfigs(moduleId: string): Promise<boolean>;
+
+  // Module Field Definitions
+  listModuleFieldDefinitions(moduleId: string): Promise<ModuleFieldDefinition[]>;
+  createModuleFieldDefinition(field: InsertModuleFieldDefinition): Promise<ModuleFieldDefinition>;
+  updateModuleFieldDefinition(id: string, updates: Partial<InsertModuleFieldDefinition>): Promise<ModuleFieldDefinition | undefined>;
+  deleteModuleFieldDefinition(id: string): Promise<boolean>;
+  getFieldUsageSummary(fieldId: string): Promise<{ templates: number; reportTemplates: number; relations: number }>;
+  getFieldUsageDetails(fieldId: string): Promise<{ templates: { id: string; name: string }[]; reportTemplates: { id: string; name: string; usageType: string }[] }>;
+
+  // Template Field Refs
+  syncTemplateFieldRefs(moduleId: string, templateId: string, fieldKeys: string[]): Promise<void>;
 
   // Prototype Reset
   resetPrototypeData(): Promise<void>;
@@ -951,8 +968,104 @@ export class DBStorage implements IStorage {
     return result.length > 0;
   }
 
+  // Module Field Definitions
+  async listModuleFieldDefinitions(moduleId: string): Promise<ModuleFieldDefinition[]> {
+    return await db.select().from(schema.moduleFieldDefinitions)
+      .where(eq(schema.moduleFieldDefinitions.moduleId, moduleId))
+      .orderBy(schema.moduleFieldDefinitions.label);
+  }
+
+  async createModuleFieldDefinition(field: InsertModuleFieldDefinition): Promise<ModuleFieldDefinition> {
+    const result = await db.insert(schema.moduleFieldDefinitions).values(field).returning();
+    return result[0];
+  }
+
+  async updateModuleFieldDefinition(id: string, updates: Partial<InsertModuleFieldDefinition>): Promise<ModuleFieldDefinition | undefined> {
+    const result = await db.update(schema.moduleFieldDefinitions).set(updates)
+      .where(eq(schema.moduleFieldDefinitions.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteModuleFieldDefinition(id: string): Promise<boolean> {
+    await db.delete(schema.templateFieldRefs).where(eq(schema.templateFieldRefs.fieldDefinitionId, id));
+    await db.delete(schema.reportTemplateFieldRefs).where(eq(schema.reportTemplateFieldRefs.fieldDefinitionId, id));
+    const result = await db.delete(schema.moduleFieldDefinitions).where(eq(schema.moduleFieldDefinitions.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async getFieldUsageSummary(fieldId: string): Promise<{ templates: number; reportTemplates: number; relations: number }> {
+    const templateRefs = await db.select().from(schema.templateFieldRefs)
+      .where(eq(schema.templateFieldRefs.fieldDefinitionId, fieldId));
+    const reportRefs = await db.select().from(schema.reportTemplateFieldRefs)
+      .where(eq(schema.reportTemplateFieldRefs.fieldDefinitionId, fieldId));
+    return {
+      templates: templateRefs.length,
+      reportTemplates: reportRefs.length,
+      relations: 0,
+    };
+  }
+
+  async getFieldUsageDetails(fieldId: string): Promise<{ templates: { id: string; name: string }[]; reportTemplates: { id: string; name: string; usageType: string }[] }> {
+    const templateRefs = await db.select().from(schema.templateFieldRefs)
+      .where(eq(schema.templateFieldRefs.fieldDefinitionId, fieldId));
+
+    const templates: { id: string; name: string }[] = [];
+    const seenTemplates = new Set<string>();
+    for (const ref of templateRefs) {
+      if (!seenTemplates.has(ref.templateId)) {
+        seenTemplates.add(ref.templateId);
+        const tmpl = await db.select().from(schema.moduleTemplates)
+          .where(eq(schema.moduleTemplates.id, ref.templateId)).limit(1);
+        if (tmpl[0]) templates.push({ id: tmpl[0].id, name: tmpl[0].name });
+      }
+    }
+
+    const reportRefs = await db.select().from(schema.reportTemplateFieldRefs)
+      .where(eq(schema.reportTemplateFieldRefs.fieldDefinitionId, fieldId));
+
+    const reportTemplates = reportRefs.map(r => ({
+      id: r.reportTemplateId,
+      name: r.reportTemplateId,
+      usageType: r.usageType,
+    }));
+
+    return { templates, reportTemplates };
+  }
+
+  async syncTemplateFieldRefs(moduleId: string, templateId: string, fieldKeys: string[]): Promise<void> {
+    await db.delete(schema.templateFieldRefs).where(
+      and(
+        eq(schema.templateFieldRefs.moduleId, moduleId),
+        eq(schema.templateFieldRefs.templateId, templateId),
+      )
+    );
+
+    if (fieldKeys.length === 0) return;
+
+    const fieldDefs = await db.select().from(schema.moduleFieldDefinitions)
+      .where(eq(schema.moduleFieldDefinitions.moduleId, moduleId));
+
+    const keyToId = new Map(fieldDefs.map(f => [f.key, f.id]));
+
+    const refsToInsert = fieldKeys
+      .filter(k => keyToId.has(k))
+      .map(k => ({
+        moduleId,
+        templateId,
+        fieldDefinitionId: keyToId.get(k)!,
+        fieldKey: k,
+      }));
+
+    if (refsToInsert.length > 0) {
+      await db.insert(schema.templateFieldRefs).values(refsToInsert);
+    }
+  }
+
   // Prototype Reset
   async resetPrototypeData(): Promise<void> {
+    await db.delete(schema.reportTemplateFieldRefs);
+    await db.delete(schema.templateFieldRefs);
+    await db.delete(schema.moduleFieldDefinitions);
     await db.delete(schema.accessRuleModuleConfigs);
     await db.delete(schema.profileModulePermissions);
     await db.delete(schema.moduleRecords);

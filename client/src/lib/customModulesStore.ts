@@ -132,6 +132,28 @@ export interface AccessRuleModuleConfigData {
   recordIds: string[];
 }
 
+export interface ModuleFieldDefinitionData {
+  id: string;
+  moduleId: string;
+  key: string;
+  label: string;
+  type: string;
+  isActive: boolean;
+  settings?: any;
+  createdBy?: string | null;
+  createdAt: string;
+  usage?: {
+    templates: number;
+    reportTemplates: number;
+    relations: number;
+  };
+}
+
+export interface FieldUsageDetails {
+  templates: { id: string; name: string }[];
+  reportTemplates: { id: string; name: string; usageType: string }[];
+}
+
 interface CustomModulesStore {
   modules: CustomModuleData[];
   isLoading: boolean;
@@ -170,6 +192,12 @@ interface CustomModulesStore {
   accessRuleConfigs: Record<string, AccessRuleModuleConfigData[]>;
   fetchAccessRuleConfigs: (accessRuleId: string) => Promise<void>;
   upsertAccessRuleConfig: (data: Omit<AccessRuleModuleConfigData, 'id'>) => Promise<void>;
+
+  fieldDefinitions: Record<string, ModuleFieldDefinitionData[]>;
+  fetchFieldDefinitions: (moduleId: string) => Promise<void>;
+  updateFieldDefinition: (id: string, updates: Partial<ModuleFieldDefinitionData>, moduleId: string) => Promise<void>;
+  deleteFieldDefinition: (id: string, moduleId: string) => Promise<void>;
+  getFieldUsageDetails: (fieldId: string) => Promise<FieldUsageDetails>;
 }
 
 export const useCustomModulesStore = create<CustomModulesStore>((set, get) => ({
@@ -342,5 +370,53 @@ export const useCustomModulesStore = create<CustomModulesStore>((set, get) => ({
       const updated = idx >= 0 ? existing.map((c, i) => i === idx ? config : c) : [...existing, config];
       return { accessRuleConfigs: { ...s.accessRuleConfigs, [data.accessRuleId]: updated } };
     });
+  },
+
+  fieldDefinitions: {},
+  fetchFieldDefinitions: async (moduleId) => {
+    const resp = await fetch(`/api/custom-modules/${moduleId}/fields`, { credentials: 'include' });
+    if (!resp.ok) throw new Error('Failed to fetch fields');
+    const fields = await resp.json();
+    set(s => ({ fieldDefinitions: { ...s.fieldDefinitions, [moduleId]: fields } }));
+  },
+
+  updateFieldDefinition: async (id, updates, moduleId) => {
+    const resp = await fetch(`/api/module-fields/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(updates),
+    });
+    if (!resp.ok) throw new Error('Failed to update field');
+    const updated = await resp.json();
+    set(s => ({
+      fieldDefinitions: {
+        ...s.fieldDefinitions,
+        [moduleId]: (s.fieldDefinitions[moduleId] || []).map(f => f.id === id ? { ...f, ...updated } : f),
+      },
+    }));
+  },
+
+  deleteFieldDefinition: async (id, moduleId) => {
+    const resp = await fetch(`/api/module-fields/${id}`, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+    if (!resp.ok) {
+      const err = await resp.json();
+      throw new Error(err.message || 'Failed to delete field');
+    }
+    set(s => ({
+      fieldDefinitions: {
+        ...s.fieldDefinitions,
+        [moduleId]: (s.fieldDefinitions[moduleId] || []).filter(f => f.id !== id),
+      },
+    }));
+  },
+
+  getFieldUsageDetails: async (fieldId) => {
+    const resp = await fetch(`/api/module-fields/${fieldId}/usage`, { credentials: 'include' });
+    if (!resp.ok) throw new Error('Failed to fetch field usage');
+    return await resp.json();
   },
 }));

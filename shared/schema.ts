@@ -520,3 +520,58 @@ export const insertAccessRuleModuleConfigSchema = createInsertSchema(accessRuleM
 
 export type InsertAccessRuleModuleConfig = z.infer<typeof insertAccessRuleModuleConfigSchema>;
 export type AccessRuleModuleConfig = typeof accessRuleModuleConfigs.$inferSelect;
+
+export const moduleFieldDefinitions = pgTable("module_field_definitions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  moduleId: varchar("module_id").notNull(),
+  key: varchar("key").notNull(),
+  label: text("label").notNull(),
+  type: varchar("type").notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+  settings: jsonb("settings").default(sql`'{}'::jsonb`),
+  createdBy: text("created_by"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertModuleFieldDefinitionSchema = createInsertSchema(moduleFieldDefinitions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertModuleFieldDefinition = z.infer<typeof insertModuleFieldDefinitionSchema>;
+export type ModuleFieldDefinition = typeof moduleFieldDefinitions.$inferSelect;
+
+export const templateFieldRefs = pgTable("template_field_refs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  moduleId: varchar("module_id").notNull(),
+  templateId: varchar("template_id").notNull(),
+  fieldDefinitionId: varchar("field_definition_id").notNull(),
+  fieldKey: varchar("field_key").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertTemplateFieldRefSchema = createInsertSchema(templateFieldRefs).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertTemplateFieldRef = z.infer<typeof insertTemplateFieldRefSchema>;
+export type TemplateFieldRef = typeof templateFieldRefs.$inferSelect;
+
+export const reportTemplateFieldRefs = pgTable("report_template_field_refs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  reportTemplateId: varchar("report_template_id").notNull(),
+  moduleId: varchar("module_id").notNull(),
+  fieldDefinitionId: varchar("field_definition_id").notNull(),
+  fieldKey: varchar("field_key").notNull(),
+  usageType: varchar("usage_type").notNull(), // 'COLUMN' | 'FILTER' | 'GROUP' | 'SORT'
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertReportTemplateFieldRefSchema = createInsertSchema(reportTemplateFieldRefs).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertReportTemplateFieldRef = z.infer<typeof insertReportTemplateFieldRefSchema>;
+export type ReportTemplateFieldRef = typeof reportTemplateFieldRefs.$inferSelect;

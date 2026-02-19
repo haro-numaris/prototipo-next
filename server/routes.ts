@@ -25,6 +25,72 @@ import {
   insertAccessRuleModuleConfigSchema,
 } from "@shared/schema";
 import { z } from "zod";
+import type { IStorage } from "./storage";
+import type { ModuleTemplate } from "@shared/schema";
+
+function extractFieldKeysFromTemplate(template: ModuleTemplate): string[] {
+  const keys = new Set<string>();
+  const sections = template.sections as any[] | null;
+  if (sections && Array.isArray(sections)) {
+    for (const section of sections) {
+      if (section.fields && Array.isArray(section.fields)) {
+        for (const field of section.fields) {
+          if (field.key) keys.add(field.key);
+        }
+      }
+    }
+  }
+  const fields = template.fields as any[] | null;
+  if (fields && Array.isArray(fields)) {
+    for (const field of fields) {
+      if (field.key) keys.add(field.key);
+    }
+  }
+  return Array.from(keys);
+}
+
+async function syncFieldDefinitionsFromTemplate(
+  storage: IStorage,
+  moduleId: string,
+  templateId: string,
+  fieldKeys: string[],
+  createdBy: string,
+): Promise<void> {
+  const existingDefs = await storage.listModuleFieldDefinitions(moduleId);
+  const existingKeys = new Set(existingDefs.map(d => d.key));
+
+  const sections = (await storage.getModuleTemplate(templateId))?.sections as any[] | null;
+  const fieldsJson = (await storage.getModuleTemplate(templateId))?.fields as any[] | null;
+
+  const allFields: any[] = [];
+  if (sections && Array.isArray(sections)) {
+    for (const section of sections) {
+      if (section.fields && Array.isArray(section.fields)) {
+        allFields.push(...section.fields);
+      }
+    }
+  }
+  if (fieldsJson && Array.isArray(fieldsJson)) {
+    allFields.push(...fieldsJson);
+  }
+
+  for (const field of allFields) {
+    if (field.key && !existingKeys.has(field.key)) {
+      await storage.createModuleFieldDefinition({
+        moduleId,
+        key: field.key,
+        label: field.label || field.key,
+        type: field.type || 'text',
+        isActive: true,
+        settings: field.settings || {},
+        createdBy,
+      });
+      existingKeys.add(field.key);
+    }
+  }
+
+  await storage.syncTemplateFieldRefs(moduleId, templateId, fieldKeys);
+}
 
 // Middleware to check if user is authenticated
 // NOTE: Disabled for prototype demo - all routes are public
@@ -1497,6 +1563,10 @@ export async function registerRoutes(
     try {
       const data = insertModuleTemplateSchema.parse({ ...req.body, moduleId: req.params.moduleId });
       const template = await storage.createModuleTemplate(data);
+
+      const fieldKeys = extractFieldKeysFromTemplate(template);
+      await syncFieldDefinitionsFromTemplate(storage, req.params.moduleId, template.id, fieldKeys, (req as any).user?.email || 'system');
+
       res.json(template);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
@@ -1507,6 +1577,10 @@ export async function registerRoutes(
     try {
       const template = await storage.updateModuleTemplate(req.params.id, req.body);
       if (!template) return res.status(404).json({ message: "Template not found" });
+
+      const fieldKeys = extractFieldKeysFromTemplate(template);
+      await syncFieldDefinitionsFromTemplate(storage, template.moduleId, template.id, fieldKeys, (req as any).user?.email || 'system');
+
       res.json(template);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
@@ -1608,6 +1682,70 @@ export async function registerRoutes(
       const data = insertAccessRuleModuleConfigSchema.parse(req.body);
       const config = await storage.upsertAccessRuleModuleConfig(data);
       res.json(config);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // ============ MODULE FIELD DEFINITIONS ============
+
+  app.get("/api/custom-modules/:moduleId/fields", requireAuth, async (req, res) => {
+    try {
+      const fields = await storage.listModuleFieldDefinitions(req.params.moduleId);
+      const fieldsWithUsage = await Promise.all(fields.map(async (field) => {
+        const usage = await storage.getFieldUsageSummary(field.id);
+        return { ...field, usage };
+      }));
+      res.json(fieldsWithUsage);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/custom-modules/:moduleId/fields", requireAuth, async (req, res) => {
+    try {
+      const field = await storage.createModuleFieldDefinition({
+        ...req.body,
+        moduleId: req.params.moduleId,
+        createdBy: (req as any).user?.email || 'system',
+      });
+      res.json(field);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/module-fields/:id", requireAuth, async (req, res) => {
+    try {
+      const field = await storage.updateModuleFieldDefinition(req.params.id, req.body);
+      if (!field) return res.status(404).json({ message: "Field not found" });
+      res.json(field);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/module-fields/:id", requireAuth, async (req, res) => {
+    try {
+      const usage = await storage.getFieldUsageSummary(req.params.id);
+      if (usage.templates > 0 || usage.reportTemplates > 0 || usage.relations > 0) {
+        return res.status(400).json({
+          message: "No se puede eliminar un campo que está en uso",
+          usage,
+        });
+      }
+      const deleted = await storage.deleteModuleFieldDefinition(req.params.id);
+      if (!deleted) return res.status(404).json({ message: "Field not found" });
+      res.json({ message: "Field deleted successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/module-fields/:id/usage", requireAuth, async (req, res) => {
+    try {
+      const details = await storage.getFieldUsageDetails(req.params.id);
+      res.json(details);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }

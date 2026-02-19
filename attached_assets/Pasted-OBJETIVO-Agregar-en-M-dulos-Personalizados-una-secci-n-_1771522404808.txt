@@ -1,0 +1,57 @@
+OBJETIVO
+Agregar en Módulos Personalizados una sección “Campos” (catálogo del módulo) que liste todos los campos definidos en el módulo y su estado:
+- “¿Existe en el módulo?” (active)
+- “¿Se utiliza en algún formulario?” (usado en plantillas)
+Y conectar esto con Reportes:
+- Si un campo se elimina del módulo, debe eliminarse de las plantillas de reportes (columnas y filtros).
+- Los reportes ya generados (históricos) NO se afectan.
+
+UI
+Configuración → Módulos personalizados → [Módulo] → Tabs: Plantillas | Etiquetas | Campos
+TAB “Campos”:
+Tabla con columnas:
+- Nombre del campo
+- Tipo
+- Existe en el módulo (Sí/No)
+- Se utiliza en algún formulario (Sí/No)
+- Usado en: Plantillas (N), Plantillas de reportes (N), Listas relacionadas (N) [si aplica]
+Acciones:
+- Ver uso (modal con lista)
+- Desactivar/Activar (toggle)
+- Eliminar (solo habilitado si N=0 en todo)
+
+REGLAS
+1) Un campo puede “removerse de un formulario” sin eliminarlo del módulo (solo quita el ref en la plantilla).
+2) Para eliminar un campo del módulo:
+   - Debe no estar referenciado por ninguna plantilla/formulario (usageTemplates=0)
+   - Debe no estar referenciado por ninguna plantilla de reportes (usageReportTemplates=0)
+   - Debe no estar usado por listas relacionadas/lookups (usageRelations=0)
+3) Al eliminar un campo:
+   - Eliminarlo del catálogo del módulo (hard delete)
+   - Limpieza automática: removerlo de TODAS las plantillas de reportes (filtros/columnas/grupos/orden) si por consistencia quedara alguno
+4) Reportes ya generados:
+   - NO se modifican ni invalidan; se mantienen como snapshot.
+
+DATOS
+Agregar entidades:
+- ModuleFieldDefinition { id, moduleId, key, label, type, active, createdAt/by }
+- TemplateFieldRef { templateId, fieldDefinitionId, order, sectionId }
+- ReportTemplateFieldRef { reportTemplateId, fieldDefinitionId, usageType: COLUMN|FILTER|GROUP|SORT }
+
+CÁLCULO DE ESTADOS
+- Existe en el módulo = ModuleFieldDefinition.active
+- Se utiliza en algún formulario = count(TemplateFieldRef where fieldDefinitionId=...) > 0
+
+MODAL “VER USO”
+Mostrar:
+- Plantillas que lo usan
+- Plantillas de reportes que lo usan (y en qué: columna/filtro)
+- Relaciones/listas relacionadas que lo usan (si aplica)
+
+CRITERIOS DE ACEPTACIÓN
+- Puedo ver todos los campos del módulo y su estado (existe/uso).
+- No puedo eliminar un campo si se usa en algún formulario o en plantillas de reportes o relaciones.
+- Al eliminar un campo no usado:
+  - desaparece del catálogo
+  - se limpia de plantillas de reportes (filtros/columnas)
+  - los reportes ya generados siguen accesibles y sin cambios.
