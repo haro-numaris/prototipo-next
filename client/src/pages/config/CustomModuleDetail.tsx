@@ -209,7 +209,6 @@ const CustomModuleDetail: React.FC = () => {
   };
 
   const getFieldStatus = (field: ModuleFieldDefinitionData): { label: string; color: string; badgeStatus: 'success' | 'processing' | 'default' } => {
-    if (field.isSystem) return { label: 'Sistema', color: '#8c8c8c', badgeStatus: 'default' };
     const totalUsage = (field.usage?.templates || 0) + (field.usage?.reportTemplates || 0) + (field.usage?.relations || 0);
     if (totalUsage > 0) return { label: 'En uso', color: '#52c41a', badgeStatus: 'success' };
     return { label: 'No usado', color: '#faad14', badgeStatus: 'processing' };
@@ -288,7 +287,6 @@ const CustomModuleDetail: React.FC = () => {
       key: 'status',
       width: 120,
       filters: [
-        { text: 'Sistema', value: 'Sistema' },
         { text: 'En uso', value: 'En uso' },
         { text: 'No usado', value: 'No usado' },
       ],

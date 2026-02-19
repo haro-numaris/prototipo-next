@@ -145,7 +145,7 @@ const SystemModuleDetail: React.FC = () => {
       key: 'status',
       width: 120,
       render: () => (
-        <Badge status="default" text="Sistema" />
+        <Badge status="success" text="En uso" />
       ),
     },
   ];
