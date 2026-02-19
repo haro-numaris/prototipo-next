@@ -128,34 +128,28 @@ const SystemModuleDetail: React.FC = () => {
             <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Información general</Text>
           </div>
           <div style={{ padding: '0 24px 24px' }}>
-            <div style={innerCardStyle}>
-              <div style={sectionHeaderStyle}>
-                <InfoCircleOutlined style={{ color: '#8c8c8c' }} />
-                <Text strong>Datos del módulo</Text>
+            {loading ? (
+              <div style={{ display: 'flex', justifyContent: 'center', padding: 24 }}>
+                <Spin data-testid="loading-spinner" />
               </div>
-              {loading ? (
-                <div style={{ display: 'flex', justifyContent: 'center', padding: 24 }}>
-                  <Spin data-testid="loading-spinner" />
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 24px' }}>
+                <div>
+                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre del módulo</Text>
+                  <Text data-testid="text-module-name" style={{ fontWeight: 500 }}>{config.moduleName}</Text>
                 </div>
-              ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 24px' }}>
-                  <div>
-                    <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre del módulo</Text>
-                    <Text data-testid="text-module-name" style={{ fontWeight: 500 }}>{config.moduleName}</Text>
-                  </div>
-                  <div>
-                    <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre del registro</Text>
-                    <Text data-testid="text-record-name" style={{ fontWeight: 500 }}>{config.recordName}</Text>
-                  </div>
-                  <div>
-                    <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Estado</Text>
-                    <div data-testid="text-status">
-                      <Badge status="success" text="Activo" />
-                    </div>
+                <div>
+                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre del registro</Text>
+                  <Text data-testid="text-record-name" style={{ fontWeight: 500 }}>{config.recordName}</Text>
+                </div>
+                <div>
+                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Estado</Text>
+                  <div data-testid="text-status">
+                    <Badge status="success" text="Activo" />
                   </div>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
 
