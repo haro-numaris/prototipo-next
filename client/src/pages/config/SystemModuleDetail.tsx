@@ -163,10 +163,9 @@ const SystemModuleDetail: React.FC = () => {
           <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Plantillas</Text>
             <Button
-              type="primary"
               icon={<PlusOutlined />}
               size="small"
-              style={{ background: '#2f54eb', borderColor: '#2f54eb' }}
+              style={{ borderColor: '#2f54eb', color: '#2f54eb' }}
               data-testid="button-new-template"
             >
               Nueva plantilla
@@ -214,10 +213,9 @@ const SystemModuleDetail: React.FC = () => {
           <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Etiquetas</Text>
             <Button
-              type="primary"
               icon={<PlusOutlined />}
               size="small"
-              style={{ background: '#2f54eb', borderColor: '#2f54eb' }}
+              style={{ borderColor: '#2f54eb', color: '#2f54eb' }}
               data-testid="button-new-tag"
             >
               Nueva etiqueta
