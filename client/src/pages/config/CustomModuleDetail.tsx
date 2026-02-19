@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Table, Badge, Button, Typography, Input, Modal, message, Dropdown, Empty, Tag, Space, Switch, Select, Tabs, Tooltip, Form, Segmented
+  Table, Badge, Button, Typography, Input, Modal, message, Dropdown, Empty, Tag, Space, Switch, Select, Tabs, Tooltip, Form
 } from 'antd';
 import {
   EditOutlined, DeleteOutlined, PlusOutlined, MoreOutlined, ArrowLeftOutlined, ExclamationCircleOutlined,
@@ -72,7 +72,6 @@ const CustomModuleDetail: React.FC = () => {
   const [deleteTagModal, setDeleteTagModal] = useState<{ open: boolean; tag: TagDefinitionData | null }>({ open: false, tag: null });
   const [deleteTemplateModal, setDeleteTemplateModal] = useState<{ open: boolean; template: ModuleTemplateData | null }>({ open: false, template: null });
   const [templatePage, setTemplatePage] = useState(1);
-  const [templateFilter, setTemplateFilter] = useState<'activas' | 'inactivas' | 'todas'>('todas');
   const [limitModal, setLimitModal] = useState(false);
   const [activeTab, setActiveTab] = useState('plantillas');
   const [usageModal, setUsageModal] = useState<{ open: boolean; field: ModuleFieldDefinitionData | null; details: FieldUsageDetails | null }>({ open: false, field: null, details: null });
@@ -93,14 +92,9 @@ const CustomModuleDetail: React.FC = () => {
   const moduleFields = moduleId ? fieldDefinitions[moduleId] || [] : [];
 
   const activeTemplateCount = useMemo(() => moduleTemplates.filter(t => t.isActive).length, [moduleTemplates]);
-  const inactiveTemplateCount = moduleTemplates.length - activeTemplateCount;
   const isAtTemplateLimit = activeTemplateCount >= MAX_ACTIVE_TEMPLATES;
 
-  const filteredTemplates = useMemo(() => {
-    if (templateFilter === 'activas') return moduleTemplates.filter(t => t.isActive);
-    if (templateFilter === 'inactivas') return moduleTemplates.filter(t => !t.isActive);
-    return moduleTemplates;
-  }, [moduleTemplates, templateFilter]);
+  const filteredTemplates = moduleTemplates;
 
   const handleToggleTemplateActive = async (template: ModuleTemplateData) => {
     if (!template.isActive) {
@@ -723,18 +717,7 @@ const CustomModuleDetail: React.FC = () => {
                         Nueva plantilla
                       </Button>
                     </div>
-                    <Segmented
-                      data-testid="segmented-template-filter"
-                      size="small"
-                      value={templateFilter}
-                      onChange={(v) => { setTemplateFilter(v as any); setTemplatePage(1); }}
-                      options={[
-                        { label: `Todas (${moduleTemplates.length})`, value: 'todas' },
-                        { label: `Activas (${activeTemplateCount})`, value: 'activas' },
-                        { label: `Inactivas (${inactiveTemplateCount})`, value: 'inactivas' },
-                      ]}
-                      style={{ marginBottom: 16 }}
-                    />
+                    
                   </div>
                   <div style={{ padding: '0 24px 24px' }}>
                     <Table
@@ -744,7 +727,7 @@ const CustomModuleDetail: React.FC = () => {
                       rowKey="id"
                       pagination={false}
                       size="middle"
-                      locale={{ emptyText: <Empty description={templateFilter === 'activas' ? 'No hay plantillas activas' : templateFilter === 'inactivas' ? 'No hay plantillas inactivas' : 'Aún no hay plantillas'} data-testid="text-empty-templates" /> }}
+                      locale={{ emptyText: <Empty description="Aún no hay plantillas" data-testid="text-empty-templates" /> }}
                       onRow={(record) => ({
                         onClick: () => navigate(`/usuarios/modulos-personalizados/${moduleId}/plantillas/${record.id}`),
                         style: { cursor: 'pointer' }
@@ -866,7 +849,7 @@ const CustomModuleDetail: React.FC = () => {
         onCancel={() => setLimitModal(false)}
         footer={[
           <Button key="cancel" onClick={() => setLimitModal(false)}>Cancelar</Button>,
-          <Button key="view" type="primary" onClick={() => { setLimitModal(false); setTemplateFilter('activas'); setActiveTab('plantillas'); }}>
+          <Button key="view" type="primary" onClick={() => { setLimitModal(false); setActiveTab('plantillas'); }}>
             Ver plantillas activas
           </Button>,
         ]}
