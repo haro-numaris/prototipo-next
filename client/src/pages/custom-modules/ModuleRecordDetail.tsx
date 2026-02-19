@@ -99,7 +99,7 @@ function RelatedListSection({ rl, currentRecordId }: { rl: RelatedListDefinition
     <div style={sectionCardStyle}>
       <div style={{ padding: '20px 24px 0' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text strong style={{ fontSize: 15, color: '#1D2939' }}>{rl.title}</Text>
+          <Text strong style={{ fontSize: 15, color: '#1D2939' }}>{rl.title || srcModule?.moduleName || 'Lista relacionada'}</Text>
           {srcModule && !isSourceInactive && (
             <Button
               size="small"

@@ -151,17 +151,27 @@ const CustomModuleDetail: React.FC = () => {
   };
 
   const handleRename = async () => {
-    if (!moduleId || !renameModuleName.trim()) return;
+    if (!moduleId) return;
+    const trimmedName = renameModuleName.trim();
+    if (trimmedName.length < 2 || trimmedName.length > 50) {
+      message.error('El nombre del módulo debe tener entre 2 y 50 caracteres');
+      return;
+    }
+    if (renameRecordName && renameRecordName.length > 50) {
+      message.error('El nombre del registro no puede exceder 50 caracteres');
+      return;
+    }
     try {
       await updateModule(moduleId, {
         icon: renameIcon,
-        moduleName: renameModuleName,
+        moduleName: trimmedName,
         recordName: renameRecordName,
       });
       message.success('Módulo actualizado');
       setRenameModal(false);
-    } catch {
-      message.error('Error al actualizar el módulo');
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || err?.message || 'Error al actualizar el módulo';
+      message.error(msg);
     }
   };
 
@@ -729,6 +739,7 @@ const CustomModuleDetail: React.FC = () => {
         onOk={handleRename}
         onCancel={() => setRenameModal(false)}
         okText="Guardar"
+        okButtonProps={{ disabled: renameModuleName.trim().length < 2 || renameModuleName.trim().length > 50 }}
         cancelText="Cancelar"
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -739,7 +750,12 @@ const CustomModuleDetail: React.FC = () => {
               value={renameModuleName}
               onChange={e => setRenameModuleName(e.target.value)}
               placeholder="Nombre en plural"
+              maxLength={50}
+              status={renameModuleName.trim().length > 0 && renameModuleName.trim().length < 2 ? 'error' : undefined}
             />
+            <Text style={{ color: '#8c8c8c', fontSize: 12, marginTop: 2, display: 'block' }}>
+              {renameModuleName.trim().length}/50 caracteres (mín. 2)
+            </Text>
           </div>
           <div>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -750,6 +766,7 @@ const CustomModuleDetail: React.FC = () => {
                   value={renameRecordName}
                   onChange={e => setRenameRecordName(e.target.value)}
                   placeholder="Nombre en singular"
+                  maxLength={50}
                 />
               </div>
               <div>

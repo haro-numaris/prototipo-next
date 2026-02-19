@@ -281,8 +281,8 @@ const ModuleRecordsList: React.FC = () => {
               data={displayData.slice((currentPage - 1) * pageSize, currentPage * pageSize)}
               rowKey="id"
               onRowClick={(record) => navigate(`/modulos/${moduleId}/registros/${record.id}`)}
-              emptyTitle={`No hay ${module?.recordName?.toLowerCase() || 'registros'}`}
-              emptyDescription="Aún no hay registros en este módulo."
+              emptyTitle="Aún no hay registros"
+              emptyDescription={`Crea el primer ${module?.recordName?.toLowerCase() || 'registro'} en este módulo.`}
               showColumnCustomizer={true}
             />
           )}

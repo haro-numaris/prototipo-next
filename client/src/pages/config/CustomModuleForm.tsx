@@ -140,9 +140,13 @@ const CustomModuleForm: React.FC = () => {
                   name="moduleName"
                   label={<FormLabel label="Nombre en plural" style={{ marginBottom: 0 }} />}
                   style={{ marginBottom: 12 }}
-                  rules={[{ required: true, message: 'El nombre del módulo es requerido' }]}
+                  rules={[
+                    { required: true, message: 'El nombre del módulo es requerido' },
+                    { min: 2, message: 'Mínimo 2 caracteres' },
+                    { max: 50, message: 'Máximo 50 caracteres' },
+                  ]}
                 >
-                  <Input data-testid="input-module-name" placeholder="Ej. Conductores, Multas de tránsito" size="large" />
+                  <Input data-testid="input-module-name" placeholder="Ej. Conductores, Multas de tránsito" size="large" maxLength={50} />
                 </Form.Item>
               </Col>
               <Col span={12}>
@@ -229,10 +233,14 @@ const CustomModuleForm: React.FC = () => {
                   name="moduleName"
                   label={<FormLabel label="Nombre en plural" style={{ marginBottom: 0 }} />}
                   style={{ marginBottom: 16 }}
-                  rules={[{ required: true, message: 'El nombre del módulo es requerido' }]}
+                  rules={[
+                    { required: true, message: 'El nombre del módulo es requerido' },
+                    { min: 2, message: 'Mínimo 2 caracteres' },
+                    { max: 50, message: 'Máximo 50 caracteres' },
+                  ]}
                   extra={<Text style={{ fontSize: 12, color: '#98A2B3' }}>Así aparecerá en el menú y en listados. Ej: Conductores, Multas de tránsito</Text>}
                 >
-                  <Input data-testid="input-module-name" placeholder="Ej. Conductores" size="large" />
+                  <Input data-testid="input-module-name" placeholder="Ej. Conductores" size="large" maxLength={50} />
                 </Form.Item>
               </Col>
               <Col span={12}>

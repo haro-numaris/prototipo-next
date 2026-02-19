@@ -1396,6 +1396,16 @@ export async function registerRoutes(
   app.post("/api/custom-modules", requireAuth, async (req, res) => {
     try {
       const data = insertCustomModuleSchema.parse(req.body);
+      const trimmedName = (data.moduleName || '').trim();
+      if (trimmedName.length < 2 || trimmedName.length > 50) {
+        return res.status(400).json({ message: "El nombre del módulo debe tener entre 2 y 50 caracteres" });
+      }
+      const allModules = await storage.listCustomModules();
+      const duplicate = allModules.find(m => m.moduleName.toLowerCase() === trimmedName.toLowerCase());
+      if (duplicate) {
+        return res.status(400).json({ message: "Ya existe un módulo con ese nombre" });
+      }
+      data.moduleName = trimmedName;
       const module = await storage.createCustomModule(data);
 
       const profiles = await storage.listProfiles();
@@ -1431,7 +1441,33 @@ export async function registerRoutes(
 
   app.patch("/api/custom-modules/:id", requireAuth, async (req, res) => {
     try {
-      const module = await storage.updateCustomModule(req.params.id, req.body);
+      const { moduleName, recordName, icon, description } = req.body;
+
+      if (moduleName !== undefined) {
+        const trimmed = (moduleName || '').trim();
+        if (trimmed.length < 2 || trimmed.length > 50) {
+          return res.status(400).json({ message: "El nombre del módulo debe tener entre 2 y 50 caracteres" });
+        }
+        const allModules = await storage.listCustomModules();
+        const duplicate = allModules.find(m => m.id !== req.params.id && m.moduleName.toLowerCase() === trimmed.toLowerCase());
+        if (duplicate) {
+          return res.status(400).json({ message: "Ya existe un módulo con ese nombre" });
+        }
+      }
+
+      if (recordName !== undefined && recordName !== null && recordName !== '') {
+        if (recordName.length > 50) {
+          return res.status(400).json({ message: "El nombre del registro no puede exceder 50 caracteres" });
+        }
+      }
+
+      const updates: any = {};
+      if (moduleName !== undefined) updates.moduleName = moduleName.trim();
+      if (recordName !== undefined) updates.recordName = recordName || null;
+      if (icon !== undefined) updates.icon = icon;
+      if (description !== undefined) updates.description = description;
+
+      const module = await storage.updateCustomModule(req.params.id, updates);
       if (!module) return res.status(404).json({ message: "Module not found" });
       res.json(module);
     } catch (error: any) {

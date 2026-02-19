@@ -1,0 +1,142 @@
+CONTEXTO
+Prototipo Next/Numaris con Módulos personalizados (module + plantillas/formularios + campos + etiquetas + registros) y relaciones (lookups + listas relacionadas) + reportes (plantillas de reportes y reportes generados).
+Estados del módulo: ACTIVE / INACTIVE.
+Seguridad: Acceso efectivo = Perfil ∩ Regla de acceso (por moduleId, no por nombre).
+
+OBJETIVO
+Asegurar que el prototipo maneje correctamente:
+1) Renombrar un módulo (nombre del módulo) sin romper integraciones, reportes, permisos, reglas, relaciones.
+2) Renombrar el “Nombre del registro” (label singular usado en microcopy/acciones) sin afectar datos históricos.
+3) No modificar registros al renombrar el módulo (ni IDs, ni campos, ni contenido), solo UI.
+4) Mantener trazabilidad cuando un módulo está INACTIVO o fue ELIMINADO: enlaces se rompen pero el nombre puede persistir informativamente.
+
+DEFINICIONES
+- moduleName = etiqueta de colección (menú/listados/breadcrumbs). Ej: “Multas de tránsito”, “Conductores”.
+- recordName = etiqueta singular del item (microcopy). Ej: “Multa de tránsito”, “Conductor”.
+- displayLabelSnapshot = texto del registro destino (Nombre/ID del registro) al momento de guardar una relación.
+- moduleNameSnapshot = nombre del módulo destino al momento de guardar una relación (solo para fallback informativo cuando no se puede resolver).
+
+REGLAS DE ORO (NO NEGOCIABLES)
+A) Toda lógica de permisos/reglas/relaciones/reportes se conecta por IDs:
+- moduleId, recordId, fieldId, templateId
+Nunca por strings de nombre.
+
+B) Renombrar módulo:
+- SOLO cambia labels de UI que se renderizan desde moduleId.
+- NO cambia registros, NO cambia IDs, NO cambia etiquetas internas, NO cambia reglas de acceso.
+
+C) Renombrar recordName:
+- SOLO cambia microcopy (Crear/Editar/Detalle/empty states).
+- Si recordName está vacío, usar copy neutro: “Registro” / “Registros”.
+
+D) Snapshot:
+- Mientras el módulo destino está ACTIVE, mostrar nombre dinámico (resuelto por moduleId) y link navegable.
+- Si el módulo destino está INACTIVE o fue eliminado, no navegar; mostrar snapshots informativos.
+
+MODELO DE DATOS (AGREGAR/CONFIRMAR)
+1) CustomModule
+- id
+- moduleName (string)       // colección
+- recordName (string|null)  // singular para UI (puede ser null)
+- status: ACTIVE|INACTIVE
+
+2) Relación lookup (en registros)
+En cualquier valor de campo tipo lookup:
+- lookupValue = {
+    moduleId: string,
+    recordId: string,
+    displayLabelSnapshot: string,  // ej. “Multa #123”
+    moduleNameSnapshot: string     // ej. “Multas de tránsito”
+  }
+
+3) RelatedListDefinition
+- title (editable) NO depende automáticamente del moduleName del origen (ver más abajo).
+- sourceModuleId, targetModuleId, sourceFieldKey, columns...
+
+COMPORTAMIENTO: RENOMBRAR MÓDULO (moduleName)
+A) Impacto UI inmediato (dinámico)
+Actualizar en todas las superficies:
+- Navegación/menu
+- Títulos de listados
+- Breadcrumbs
+- Configuración (lista de módulos)
+- Perfiles (fila del módulo en permisos por módulo)
+- Reglas de acceso (nombre mostrado del módulo)
+- Selector de módulos en Reportes (plantillas)
+- Selector de módulos en builder de listas relacionadas
+
+B) Lo que NO cambia
+- Records: datos, nombres/IDs internos, etiquetas, relaciones
+- Acceso efectivo (perfil/regla por moduleId)
+- Plantillas: siguen ligadas por templateId
+- Reportes generados: NO se reescriben (son snapshot)
+
+C) Related Lists
+- Si RelatedListDefinition.title es personalizado, NO cambia.
+- Si no existe title (o es null), al renderizar:
+  - usar moduleName actual del sourceModule como fallback.
+- Recomendación V1:
+  - Siempre guardar title al crear la related list (default: moduleName actual del sourceModule), y permitir editarlo.
+  - Así, renombrar módulo NO reetiqueta listas relacionadas automáticamente (evita sorpresas).
+
+D) Lookups
+- Mientras el módulo destino está ACTIVE:
+  - Mostrar moduleName actual resuelto por moduleId (no el snapshot)
+  - Link navegable al registro (si pasa Perfil ∩ Regla)
+- Si módulo destino INACTIVE:
+  - Mostrar displayLabelSnapshot + “(módulo inactivo: {moduleNameSnapshot})”
+  - Link deshabilitado
+- Si módulo destino eliminado (no existe):
+  - Mostrar displayLabelSnapshot + “(registro eliminado)”
+  - Link deshabilitado
+
+COMPORTAMIENTO: RENOMBRAR “NOMBRE DEL REGISTRO” (recordName)
+A) Usos de recordName (microcopy)
+Actualizar dinámicamente:
+- CTA: “Crear {recordName}” (si null => “Crear registro”)
+- Encabezados: “Nuevo / Editar / Detalle de …” (sin género, usar “Crear/Editar/Detalle” para evitar “Nuevo/Nueva”)
+- Empty states: “Aún no hay {recordNamePlural}” (si no hay plural, usar “Aún no hay registros”)
+Nota: NO pedir plural. Si se requiere plural en UI, usar copy neutro “registros”.
+
+B) Lo que NO cambia
+- Los registros (valores, IDs, contenido).
+- El campo Nombre/ID del registro (si existe) es independiente del recordName.
+
+C) Reportes
+- Plantillas de reportes muestran labels basados en moduleName/field labels.
+- Reportes ya generados no cambian.
+
+UI: CONFIGURACIÓN → MÓDULOS PERSONALIZADOS → EDITAR IDENTIDAD
+Agregar sección “Identidad” con:
+- Nombre del módulo (moduleName) [obligatorio]
+- Nombre del registro (recordName) [opcional recomendado]
+- Icono (opcional)
+- Guardar
+Validaciones:
+- moduleName requerido, 2–50 chars
+- recordName 0–50 chars
+- No permitir duplicados de moduleName dentro del mismo workspace (si aplica)
+
+PRUEBAS / ESCENARIOS (DEBEN PASAR)
+1) Renombro módulo ACTIVE:
+- Cambia nombre en menú, configuración, perfiles, reglas, reportes (plantillas), builders.
+- No cambia ningún registro ni rompe listas/URLs.
+2) Renombro recordName:
+- Cambia CTA y textos del módulo sin modificar datos.
+3) Tengo un lookup desde módulo A a un registro en módulo B:
+- Si B ACTIVE: muestra nombre nuevo de B y link funciona.
+- Si B INACTIVE: link deshabilitado, muestra snapshot informativo.
+- Si B eliminado: muestra “registro eliminado” con snapshot.
+4) Related list hacia módulo renombrado:
+- Si title personalizado: no cambia.
+- Si title por default/fallback: refleja el moduleName actual.
+5) Reporte generado antes del rename:
+- No se modifica.
+
+ENTREGABLE
+Implementar:
+- Actualización de entidad CustomModule (edit identity)
+- Render dinámico de labels por moduleId
+- Fallback snapshots para lookups cuando destino no está disponible
+- Reglas anteriores para related lists titles
+- Suite mínima de “escenarios de validación” en UI (manual) o tests si el prototipo los usa.
