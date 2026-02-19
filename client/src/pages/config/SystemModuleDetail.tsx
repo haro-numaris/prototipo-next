@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Badge, Typography, Spin, Button } from 'antd';
-import { ArrowLeftOutlined, UnorderedListOutlined, InfoCircleOutlined, SettingOutlined } from '@ant-design/icons';
+import { Badge, Typography, Spin, Button, Empty } from 'antd';
+import { ArrowLeftOutlined, UnorderedListOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 
 const { Title, Text } = Typography;
@@ -69,7 +69,6 @@ const SYSTEM_MODULES: Record<string, SystemModuleConfig> = {
 const SystemModuleDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const [recordCount, setRecordCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
 
   const config = id ? SYSTEM_MODULES[id] : null;
@@ -78,17 +77,8 @@ const SystemModuleDetail: React.FC = () => {
     if (!config) return;
     setLoading(true);
     fetch(config.apiEndpoint, { credentials: 'include' })
-      .then(r => r.json())
-      .then((data: any) => {
-        if (Array.isArray(data)) {
-          setRecordCount(data.length);
-        } else if (data && typeof data.total === 'number') {
-          setRecordCount(data.total);
-        } else {
-          setRecordCount(0);
-        }
-      })
-      .catch(() => setRecordCount(0))
+      .then(() => {})
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, [config?.apiEndpoint]);
 
@@ -170,23 +160,19 @@ const SystemModuleDetail: React.FC = () => {
 
         <div style={sectionCardStyle}>
           <div style={{ padding: '20px 24px' }}>
-            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Estadísticas</Text>
+            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Etiquetas</Text>
           </div>
           <div style={{ padding: '0 24px 24px' }}>
-            <div style={innerCardStyle}>
-              <div style={sectionHeaderStyle}>
-                <SettingOutlined style={{ color: '#8c8c8c' }} />
-                <Text strong>Datos generales</Text>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 24px' }}>
-                <div>
-                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Total de registros</Text>
-                  <Text data-testid="text-record-count" style={{ fontWeight: 500, fontSize: 20 }}>
-                    {loading ? '-' : recordCount ?? '-'}
-                  </Text>
-                </div>
-              </div>
-            </div>
+            <Empty description="Aún no hay etiquetas" data-testid="text-empty-tags" />
+          </div>
+        </div>
+
+        <div style={sectionCardStyle}>
+          <div style={{ padding: '20px 24px' }}>
+            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Plantillas</Text>
+          </div>
+          <div style={{ padding: '0 24px 24px' }}>
+            <Empty description="Aún no hay plantillas" data-testid="text-empty-templates" />
           </div>
         </div>
       </div>
