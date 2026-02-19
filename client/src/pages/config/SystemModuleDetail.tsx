@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Badge, Typography, Spin, Button, Empty } from 'antd';
+import { Badge, Typography, Spin, Button, Empty, Table } from 'antd';
 import { ArrowLeftOutlined, UnorderedListOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import '../../styles/moduleTable.css';
 import { useNavigate, useParams } from 'react-router-dom';
 
 const { Title, Text } = Typography;
@@ -172,7 +173,40 @@ const SystemModuleDetail: React.FC = () => {
             <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Plantillas</Text>
           </div>
           <div style={{ padding: '0 24px 24px' }}>
-            <Empty description="Aún no hay plantillas" data-testid="text-empty-templates" />
+            <Table
+              className="module-table"
+              columns={[
+                {
+                  title: 'Nombre',
+                  dataIndex: 'name',
+                  key: 'name',
+                  render: (text: string) => (
+                    <Text style={{ color: '#1867FF', fontWeight: 500 }}>{text}</Text>
+                  ),
+                },
+                {
+                  title: 'Estado',
+                  dataIndex: 'status',
+                  key: 'status',
+                  width: 120,
+                  render: (active: boolean) => (
+                    <Badge status={active ? 'success' : 'default'} text={active ? 'Activa' : 'Inactiva'} />
+                  ),
+                },
+                {
+                  title: 'Tipo',
+                  dataIndex: 'type',
+                  key: 'type',
+                  width: 120,
+                },
+              ]}
+              dataSource={[
+                { key: 'default', name: 'Estándar', status: true, type: 'Sistema' },
+              ]}
+              rowKey="key"
+              pagination={false}
+              size="middle"
+            />
           </div>
         </div>
       </div>
