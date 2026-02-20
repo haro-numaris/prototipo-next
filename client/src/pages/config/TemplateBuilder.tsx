@@ -1745,8 +1745,8 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         background: '#fff', borderBottom: '1px solid #E4E7EC', flexShrink: 0,
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Button type="text" icon={<ArrowLeftOutlined />} onClick={handleCancelClick} data-testid="button-builder-back"
-            style={{ color: '#344054' }} />
+          <Button icon={<ArrowLeftOutlined />} onClick={handleCancelClick} data-testid="button-builder-back"
+            style={{ color: '#344054', borderRadius: 8 }} />
           {headerTitle ? (
             <div>
               <Text strong style={{ fontSize: 16, color: '#1D2939', display: 'block', lineHeight: 1.2 }}>{headerTitle}</Text>
