@@ -700,11 +700,9 @@ const CustomModuleDetail: React.FC = () => {
               </div>
               <Button
                 data-testid="button-new-template"
-                type="primary"
                 icon={<PlusOutlined />}
                 size="small"
                 onClick={handleNewTemplate}
-                style={{ background: '#2f54eb', borderColor: '#2f54eb' }}
               >
                 Nueva plantilla
               </Button>
