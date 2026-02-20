@@ -36,12 +36,12 @@ const generateKey = (label: string) =>
 const uid = () => `f_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 const suid = () => `s_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
-const FIELD_TYPE_LABELS: Record<FieldType, string> = {
-  text: 'Campo de texto', textarea: 'Texto multilínea', number: 'Número',
-  date: 'Fecha', datetime: 'Fecha y hora', checkbox: 'Casilla',
-  select: 'Selección única', radio: 'Opción múltiple', multiselect: 'Selección múltiple',
+const FIELD_TYPE_LABELS: Record<string, string> = {
+  text: 'Texto', textarea: 'Texto multilínea', number: 'Número',
+  date: 'Fecha', datetime: 'Fecha y hora', checkbox: 'Checkbox',
+  select: 'Selección única', radio: 'Selección única', multiselect: 'Selección múltiple',
   email: 'Email', phone: 'Teléfono', url: 'URL',
-  currency: 'Moneda', measure: 'Medida', distance: 'Distancia', percentage: 'Porcentaje',
+  currency: 'Número', measure: 'Número', distance: 'Número', percentage: 'Número',
   location: 'Ubicación',
 };
 
@@ -250,11 +250,11 @@ function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick, on
     { key: 'edit', label: 'Editar propiedades' },
     { key: 'toggleRequired', label: field.required ? 'Quitar requerido' : 'Marcar como requerido' },
     ...(NO_DUPLICATES_TYPES.includes(field.type) ? [
-      { key: 'toggleNoDuplicates', label: field.noDuplicates ? 'Permitir duplicados' : 'No permitir duplicados' },
+      { key: 'toggleNoDuplicates', label: field.noDuplicates ? 'Permitir duplicados' : 'Valor único (evita duplicados)' },
     ] : []),
-    { key: 'permissions', label: 'Permisos por perfil' },
+    { key: 'visibility', label: 'Visibilidad por perfil' },
     { type: 'divider' as const },
-    { key: 'remove', label: 'Remover del formulario', danger: true },
+    { key: 'remove', label: 'Remover campo', danger: true },
   ];
 
   return (
@@ -484,9 +484,8 @@ interface FieldSettingsPanelProps {
 
 function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpdateSettings, onDuplicate, onDelete, onClose }: FieldSettingsPanelProps) {
   const settings = field.settings || {};
-  const [regexTest, setRegexTest] = useState('');
-  const [regexResult, setRegexResult] = useState<boolean | null>(null);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [showHelp, setShowHelp] = useState(!!settings.helpText);
 
   const errors = useMemo(() => validateField(field, allFields), [field, allFields]);
 
@@ -496,112 +495,34 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
 
   React.useEffect(() => {
     setTouched({});
+    setShowHelp(!!field.settings?.helpText);
   }, [field.id]);
-
-  const testRegex = () => {
-    if (!settings.regex) return;
-    try {
-      const re = new RegExp(settings.regex);
-      setRegexResult(re.test(regexTest));
-    } catch {
-      setRegexResult(false);
-    }
-  };
 
   const renderTypeSpecificSettings = () => {
     switch (field.type) {
       case 'text':
         return (
           <>
-            <SettingRow label="Placeholder">
-              <Input size="small" value={settings.placeholder || ''} onChange={e => onUpdateSettings({ placeholder: e.target.value })} style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
+            <SettingRow label="Longitud máxima">
+              <InputNumber size="small" min={1} max={255} value={settings.maxLength ?? 120}
+                onChange={v => onUpdateSettings({ maxLength: v ?? 120 })} style={{ width: '100%', borderRadius: 6 }} />
             </SettingRow>
-            <Collapse
-              size="small"
-              ghost
-              expandIcon={({ isActive }) => <CaretRightFilled rotate={isActive ? 90 : 0} style={{ fontSize: 10, color: '#667085' }} />}
-              items={[{
-                key: 'advanced',
-                label: <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500 }}>Configuración avanzada</Text>,
-                children: (
-                  <>
-                    <SettingRow label="Mín. caracteres">
-                      <InputNumber size="small" min={0} value={settings.minLength}
-                        status={errors.minMaxChars ? 'error' : undefined}
-                        onChange={v => onUpdateSettings({ minLength: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
-                    </SettingRow>
-                    <SettingRow label="Máx. caracteres">
-                      <InputNumber size="small" min={0} value={settings.maxLength}
-                        status={errors.minMaxChars ? 'error' : undefined}
-                        onChange={v => onUpdateSettings({ maxLength: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
-                      <ValidationMessage message={errors.minMaxChars} />
-                    </SettingRow>
-                    <SettingRow label="Expresión regular">
-                      <Input size="small" value={settings.regex || ''} onChange={e => onUpdateSettings({ regex: e.target.value })} placeholder="Ej. ^[A-Z]+" style={{ borderRadius: 6, height: 28, fontSize: 11, fontFamily: 'monospace' }} />
-                    </SettingRow>
-                    <div style={{ marginBottom: 8 }}>
-                      <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Prueba tu expresión:</Text>
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <Input
-                          size="small"
-                          value={regexTest}
-                          onChange={e => { setRegexTest(e.target.value); setRegexResult(null); }}
-                          placeholder="Texto de prueba"
-                          style={{ flex: 1, borderRadius: 6, height: 28, fontSize: 12 }}
-                        />
-                        <Button size="small" type="primary" onClick={testRegex} disabled={!settings.regex}
-                          style={{ borderRadius: 6, height: 28, background: '#1867FF' }}>
-                          ▶
-                        </Button>
-                      </div>
-                      {regexResult !== null && (
-                        <Text style={{ fontSize: 11, color: regexResult ? '#10B981' : '#F04438', marginTop: 4, display: 'block' }}>
-                          {regexResult ? '✓ Coincide' : '✗ No coincide'}
-                        </Text>
-                      )}
-                      <Text style={{ fontSize: 11, color: '#98A2B3', marginTop: 4, display: 'block' }}>
-                        Algunos ejemplos de expresiones regulares
-                      </Text>
-                    </div>
-                  </>
-                ),
-              }]}
-            />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+              <Switch size="small" checked={!!field.noDuplicates} onChange={v => onUpdate({ noDuplicates: v })} />
+              <Tooltip title="Evita crear registros con el mismo valor en este campo.">
+                <Text style={{ fontSize: 11, color: '#667085' }}>Valor único (evita duplicados)</Text>
+              </Tooltip>
+            </div>
           </>
         );
       case 'textarea':
         return (
-          <>
-            <SettingRow label="Placeholder">
-              <Input size="small" value={settings.placeholder || ''} onChange={e => onUpdateSettings({ placeholder: e.target.value })} style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
-            </SettingRow>
-            <Collapse
-              size="small"
-              ghost
-              expandIcon={({ isActive }) => <CaretRightFilled rotate={isActive ? 90 : 0} style={{ fontSize: 10, color: '#667085' }} />}
-              items={[{
-                key: 'advanced',
-                label: <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500 }}>Configuración avanzada</Text>,
-                children: (
-                  <>
-                    <SettingRow label="Mín. caracteres">
-                      <InputNumber size="small" min={0} value={settings.minLength}
-                        status={errors.minMaxChars ? 'error' : undefined}
-                        onChange={v => onUpdateSettings({ minLength: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
-                    </SettingRow>
-                    <SettingRow label="Máx. caracteres">
-                      <InputNumber size="small" min={0} value={settings.maxLength}
-                        status={errors.minMaxChars ? 'error' : undefined}
-                        onChange={v => onUpdateSettings({ maxLength: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
-                      <ValidationMessage message={errors.minMaxChars} />
-                    </SettingRow>
-                  </>
-                ),
-              }]}
-            />
-          </>
+          <SettingRow label="Longitud máxima">
+            <InputNumber size="small" min={1} max={2000} value={settings.maxLength ?? 500}
+              onChange={v => onUpdateSettings({ maxLength: v ?? 500 })} style={{ width: '100%', borderRadius: 6 }} />
+          </SettingRow>
         );
-      case 'number':
+      case 'number': {
         const fmt = settings.format || 'entero';
         const showDecimals = fmt !== 'entero';
         const showPrefixSuffix = fmt === 'moneda';
@@ -614,10 +535,24 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
                 options={[
                   { value: 'entero', label: 'Entero' },
                   { value: 'decimal', label: 'Decimal' },
-                  { value: 'moneda', label: 'Moneda' },
+                  { value: 'moneda', label: 'Divisa' },
                   { value: 'porcentaje', label: 'Porcentaje' },
-                  { value: 'medida', label: 'Medida' },
                   { value: 'distancia', label: 'Distancia' },
+                  { value: 'medida', label: 'Medida' },
+                ]} />
+            </SettingRow>
+            {showDecimals && (
+              <SettingRow label="Decimales">
+                <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v ?? 2 })} style={{ width: '100%', borderRadius: 6 }} />
+              </SettingRow>
+            )}
+            <SettingRow label="Redondeo">
+              <Select size="small" value={settings.rounding || 'normal'} onChange={v => onUpdateSettings({ rounding: v })} style={{ width: '100%' }}
+                options={[
+                  { value: 'normal', label: 'Normal' },
+                  { value: 'none', label: 'Sin redondeo' },
+                  { value: 'up', label: 'Redondeo arriba' },
+                  { value: 'down', label: 'Redondeo abajo' },
                 ]} />
             </SettingRow>
             {showPrefixSuffix && (
@@ -633,12 +568,12 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
               </div>
             )}
             {showUnit && (
-              <SettingRow label="Unidad">
-                <Input size="small" value={settings.unit || ''} onChange={e => onUpdateSettings({ unit: e.target.value })} placeholder="Ej. m, kg, h" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
+              <SettingRow label="Unidad (sufijo)">
+                <Input size="small" value={settings.unit || ''} onChange={e => onUpdateSettings({ unit: e.target.value })} placeholder="Ej. kg, m, h" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
               </SettingRow>
             )}
             {showDistanceUnit && (
-              <SettingRow label="Unidad">
+              <SettingRow label="Unidad (sufijo)">
                 <Select size="small" value={settings.distanceUnit || 'km'} onChange={v => onUpdateSettings({ distanceUnit: v })} style={{ width: '100%' }}
                   options={[{ value: 'km', label: 'Kilómetros (km)' }, { value: 'mi', label: 'Millas (mi)' }, { value: 'm', label: 'Metros (m)' }]} />
               </SettingRow>
@@ -646,13 +581,13 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
             <div style={{ marginBottom: 8 }}>
               <div style={{ display: 'flex', gap: 6 }}>
                 <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Min:</Text>
+                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Mínimo:</Text>
                   <InputNumber size="small" value={settings.min}
                     status={errors.minMaxValue ? 'error' : undefined}
                     onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Max:</Text>
+                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Máximo:</Text>
                   <InputNumber size="small" value={settings.max}
                     status={errors.minMaxValue ? 'error' : undefined}
                     onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
@@ -660,13 +595,15 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
               </div>
               <ValidationMessage message={errors.minMaxValue} />
             </div>
-            {showDecimals && (
-              <SettingRow label="Decimales">
-                <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v ?? 2 })} style={{ width: '100%', borderRadius: 6 }} />
-              </SettingRow>
-            )}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+              <Switch size="small" checked={!!field.noDuplicates} onChange={v => onUpdate({ noDuplicates: v })} />
+              <Tooltip title="Evita crear registros con el mismo valor en este campo.">
+                <Text style={{ fontSize: 11, color: '#667085' }}>Valor único (evita duplicados)</Text>
+              </Tooltip>
+            </div>
           </>
         );
+      }
       case 'currency':
       case 'measure':
       case 'distance':
@@ -676,24 +613,23 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
       case 'radio':
         return (
           <>
-            <SettingRow label="Presentación">
-              <Select size="small" value={settings.render || 'dropdown'} onChange={v => onUpdateSettings({ render: v as any })} style={{ width: '100%' }}
-                options={[
-                  { value: 'dropdown', label: 'Dropdown' },
-                  { value: 'radio', label: 'Radio buttons' },
-                ]} />
-            </SettingRow>
             <SettingRow label="Opciones">
               <Select size="small" mode="tags" style={{ width: '100%' }} placeholder="Enter para agregar"
                 status={errors.options ? 'warning' : undefined}
                 value={field.options || []} onChange={vals => onUpdate({ options: vals })} />
               <ValidationMessage message={errors.options} type="warning" />
             </SettingRow>
-            <SettingRow label="Valor por defecto">
-              <Select size="small" allowClear style={{ width: '100%' }} placeholder="Seleccionar..."
-                value={settings.defaultValue} onChange={v => onUpdateSettings({ defaultValue: v })}
-                options={(field.options || []).map(o => ({ label: o, value: o }))} />
+            <SettingRow label="Mostrar como">
+              <Select size="small" value={settings.render || 'dropdown'} onChange={v => onUpdateSettings({ render: v as any })} style={{ width: '100%' }}
+                options={[
+                  { value: 'dropdown', label: 'Desplegable' },
+                  { value: 'radio', label: 'Radio buttons' },
+                ]} />
             </SettingRow>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+              <Switch size="small" checked={!!settings.alphabetical} onChange={v => onUpdateSettings({ alphabetical: v })} />
+              <Text style={{ fontSize: 11, color: '#667085' }}>Orden alfabético</Text>
+            </div>
           </>
         );
       case 'multiselect':
@@ -705,68 +641,61 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
                 value={field.options || []} onChange={vals => onUpdate({ options: vals })} />
               <ValidationMessage message={errors.options} type="warning" />
             </SettingRow>
-            <SettingRow label="Máx. selecciones">
-              <InputNumber size="small" min={1} value={settings.maxSelections} onChange={v => onUpdateSettings({ maxSelections: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
-            </SettingRow>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+              <Switch size="small" checked={!!settings.alphabetical} onChange={v => onUpdateSettings({ alphabetical: v })} />
+              <Text style={{ fontSize: 11, color: '#667085' }}>Orden alfabético</Text>
+            </div>
           </>
         );
       case 'email':
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+            <Switch size="small" checked={!!field.noDuplicates} onChange={v => onUpdate({ noDuplicates: v })} />
+            <Tooltip title="Evita crear registros con el mismo valor en este campo.">
+              <Text style={{ fontSize: 11, color: '#667085' }}>Valor único (evita duplicados)</Text>
+            </Tooltip>
+          </div>
+        );
       case 'phone':
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+            <Switch size="small" checked={!!field.noDuplicates} onChange={v => onUpdate({ noDuplicates: v })} />
+            <Tooltip title="Evita crear registros con el mismo valor en este campo.">
+              <Text style={{ fontSize: 11, color: '#667085' }}>Valor único (evita duplicados)</Text>
+            </Tooltip>
+          </div>
+        );
       case 'url':
         return (
-          <SettingRow label="Placeholder">
-            <Input size="small" value={settings.placeholder || ''} onChange={e => onUpdateSettings({ placeholder: e.target.value })} style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
-          </SettingRow>
+          <>
+            <SettingRow label="Longitud máxima">
+              <InputNumber size="small" min={1} max={450} value={settings.maxLength ?? 450}
+                onChange={v => onUpdateSettings({ maxLength: v ?? 450 })} style={{ width: '100%', borderRadius: 6 }} />
+            </SettingRow>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+              <Switch size="small" checked={!!field.noDuplicates} onChange={v => onUpdate({ noDuplicates: v })} />
+              <Tooltip title="Evita crear registros con el mismo valor en este campo.">
+                <Text style={{ fontSize: 11, color: '#667085' }}>Valor único (evita duplicados)</Text>
+              </Tooltip>
+            </div>
+          </>
         );
       case 'date':
       case 'datetime':
-        return (
-          <Collapse
-            size="small"
-            ghost
-            expandIcon={({ isActive }) => <CaretRightFilled rotate={isActive ? 90 : 0} style={{ fontSize: 10, color: '#667085' }} />}
-            items={[{
-              key: 'advanced',
-              label: <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500 }}>Configuración avanzada</Text>,
-              children: (
-                <>
-                  <SettingRow label="Fecha mínima">
-                    <Input size="small" type="date" value={settings.minDate || ''} onChange={e => onUpdateSettings({ minDate: e.target.value })} style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
-                  </SettingRow>
-                  <SettingRow label="Fecha máxima">
-                    <Input size="small" type="date" value={settings.maxDate || ''} onChange={e => onUpdateSettings({ maxDate: e.target.value })} style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
-                  </SettingRow>
-                </>
-              ),
-            }]}
-          />
-        );
+        return null;
       case 'checkbox':
         return (
-          <SettingRow label="Valor por defecto">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
             <Switch size="small" checked={!!settings.defaultValue} onChange={v => onUpdateSettings({ defaultValue: v })} />
-          </SettingRow>
+            <Text style={{ fontSize: 11, color: '#667085' }}>Activado por defecto</Text>
+          </div>
         );
       case 'location':
         return (
-          <>
-            <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
-              <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Latitud:</Text>
-                <InputNumber size="small" value={settings.lat} step={0.000001}
-                  onChange={v => onUpdateSettings({ lat: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} placeholder="Ej. 19.4326" />
-              </div>
-              <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Longitud:</Text>
-                <InputNumber size="small" value={settings.lng} step={0.000001}
-                  onChange={v => onUpdateSettings({ lng: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} placeholder="Ej. -99.1332" />
-              </div>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-              <Switch size="small" checked={!!settings.allowManualAddress} onChange={v => onUpdateSettings({ allowManualAddress: v })} />
-              <Text style={{ fontSize: 11, color: '#667085' }}>Permitir dirección manual</Text>
-            </div>
-          </>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+            <Switch size="small" checked={!!settings.allowManualAddress} onChange={v => onUpdateSettings({ allowManualAddress: v })} />
+            <Text style={{ fontSize: 11, color: '#667085' }}>Permitir dirección manual</Text>
+          </div>
         );
       default:
         return null;
@@ -836,13 +765,21 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
           </>
         )}
 
-        <SettingRow label="Mensaje de ayuda">
-          <Input size="small" value={settings.helpText || ''} onChange={e => onUpdateSettings({ helpText: e.target.value })}
-            placeholder="Texto de ayuda para el usuario" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
-        </SettingRow>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+          <Switch size="small" checked={showHelp} onChange={v => { setShowHelp(v); if (!v) onUpdateSettings({ helpText: '' }); }} />
+          <Text style={{ fontSize: 11, color: '#667085' }}>Mostrar ayuda</Text>
+        </div>
+        {showHelp && (
+          <SettingRow label="Texto de ayuda">
+            <Input size="small" value={settings.helpText || ''} onChange={e => onUpdateSettings({ helpText: e.target.value })}
+              placeholder="Texto de ayuda para el usuario" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
+          </SettingRow>
+        )}
       </div>
     );
   }
+
+  const isDescriptionField = field.id === 'sys_description';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
@@ -850,15 +787,16 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         marginBottom: 8,
       }}>
-        <Text strong style={{ fontSize: 13, color: '#344054' }}>Ajustes del campo</Text>
+        <Text strong style={{ fontSize: 13, color: '#344054' }}>Propiedades del campo</Text>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Text style={{ fontSize: 11, color: '#98A2B3', fontWeight: 500 }}>{FIELD_TYPE_LABELS[field.type] || field.type}</Text>
           <CloseOutlined onClick={onClose} style={{ fontSize: 11, color: '#98A2B3', cursor: 'pointer' }} />
         </div>
       </div>
 
-      <SettingRow label="Título del campo" required>
+      <SettingRow label="Nombre del campo" required>
         <Input size="small" value={field.label}
+          maxLength={60}
           status={showError('label') && errors.label ? 'error' : undefined}
           onChange={e => {
             const newLabel = e.target.value;
@@ -871,47 +809,45 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
           onBlur={() => markTouched('label')}
           data-testid="input-field-label-setting" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
         {showError('label') && <ValidationMessage message={errors.label} />}
+        <Text style={{ fontSize: 10, color: '#D0D5DD', display: 'block', marginTop: 2 }}>{(field.label || '').length}/60</Text>
       </SettingRow>
 
-      {field.type !== 'currency' && (
-        <>
-          <div style={{ marginBottom: 8 }}>
-            <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Identificador (key)</Text>
-            <Input size="small" value={field.key}
-              status={(showError('key') && (errors.key || errors.keyFormat || errors.keyDuplicate)) ? 'error' : undefined}
-              onChange={e => { onUpdate({ key: e.target.value }); markTouched('key'); }}
-              onBlur={() => markTouched('key')}
-              data-testid="input-field-key-setting" style={{ fontFamily: 'monospace', fontSize: 11, borderRadius: 6, height: 28 }} />
-            {showError('key') && <ValidationMessage message={errors.key || errors.keyFormat} />}
-            {showError('key') && errors.keyDuplicate && <ValidationMessage message={errors.keyDuplicate} type="warning" />}
-          </div>
+      <div style={{ marginBottom: 8 }}>
+        <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Identificador (key)</Text>
+        <Input size="small" value={field.key}
+          status={(showError('key') && (errors.key || errors.keyFormat || errors.keyDuplicate)) ? 'error' : undefined}
+          onChange={e => { onUpdate({ key: e.target.value }); markTouched('key'); }}
+          onBlur={() => markTouched('key')}
+          data-testid="input-field-key-setting" style={{ fontFamily: 'monospace', fontSize: 11, borderRadius: 6, height: 28 }} />
+        {showError('key') && <ValidationMessage message={errors.key || errors.keyFormat} />}
+        {showError('key') && errors.keyDuplicate && <ValidationMessage message={errors.keyDuplicate} type="warning" />}
+      </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-            <Switch size="small" checked={field.required} onChange={v => onUpdate({ required: v })} />
-            <Text style={{ fontSize: 11, color: '#667085' }}>Requerido</Text>
-          </div>
-        </>
-      )}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+        <Switch size="small" checked={field.required} onChange={v => onUpdate({ required: v })} disabled={isDescriptionField} />
+        <Text style={{ fontSize: 11, color: '#667085' }}>Requerido</Text>
+      </div>
 
       <Divider style={{ margin: '4px 0 8px' }} />
 
       {renderTypeSpecificSettings()}
 
-      <SettingRow label="Valor predefinido">
-        <Input size="small" value={(settings.defaultValue as string) || ''} onChange={e => onUpdateSettings({ defaultValue: e.target.value })}
-          style={{ borderRadius: 6, height: 28, fontSize: 12 }} placeholder="Valor inicial" />
-      </SettingRow>
-
-      <SettingRow label="Mensaje de ayuda">
-        <Input size="small" value={settings.helpText || ''} onChange={e => onUpdateSettings({ helpText: e.target.value })}
-          placeholder="Texto de ayuda para el usuario" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
-      </SettingRow>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+        <Switch size="small" checked={showHelp} onChange={v => { setShowHelp(v); if (!v) onUpdateSettings({ helpText: '' }); }} />
+        <Text style={{ fontSize: 11, color: '#667085' }}>Mostrar ayuda</Text>
+      </div>
+      {showHelp && (
+        <SettingRow label="Texto de ayuda">
+          <Input size="small" value={settings.helpText || ''} onChange={e => onUpdateSettings({ helpText: e.target.value })}
+            placeholder="Texto de ayuda para el usuario" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
+        </SettingRow>
+      )}
 
       <Divider style={{ margin: '4px 0 8px' }} />
 
       <div style={{ display: 'flex', gap: 6 }}>
         <Button size="small" icon={<CopyOutlined />} onClick={onDuplicate} style={{ flex: 1, borderRadius: 6, height: 28, fontSize: 11 }}>Duplicar</Button>
-        <Button size="small" danger icon={<DeleteOutlined />} onClick={onDelete} style={{ flex: 1, borderRadius: 6, height: 28, fontSize: 11 }}>Eliminar</Button>
+        <Button size="small" danger icon={<DeleteOutlined />} onClick={onDelete} style={{ flex: 1, borderRadius: 6, height: 28, fontSize: 11 }}>Remover</Button>
       </div>
     </div>
   );
@@ -1076,7 +1012,7 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
   );
 }
 
-function FieldPermissionsModal({
+function FieldVisibilityModal({
   open,
   field,
   onClose,
@@ -1087,49 +1023,67 @@ function FieldPermissionsModal({
   onClose: () => void;
   onSave: (permissions: Record<string, 'read_write' | 'read_only' | 'hidden'>) => void;
 }) {
-  const [perms, setPerms] = useState<Record<string, 'read_write' | 'read_only' | 'hidden'>>({});
+  const [visibility, setVisibility] = useState<Record<string, 'visible' | 'hidden'>>({});
 
   React.useEffect(() => {
     if (field && open) {
-      const initial: Record<string, 'read_write' | 'read_only' | 'hidden'> = {};
+      const initial: Record<string, 'visible' | 'hidden'> = {};
       PROFILES.forEach(p => {
-        initial[p] = field.permissions?.[p] || 'read_write';
+        initial[p] = field.permissions?.[p] === 'hidden' ? 'hidden' : 'visible';
       });
-      setPerms(initial);
+      setVisibility(initial);
     }
   }, [field, open]);
 
   if (!field) return null;
 
+  const handleSave = () => {
+    const perms: Record<string, 'read_write' | 'read_only' | 'hidden'> = {};
+    PROFILES.forEach(p => {
+      perms[p] = visibility[p] === 'hidden' ? 'hidden' : 'read_write';
+    });
+    onSave(perms);
+  };
+
   return (
     <Modal
       open={open}
-      title={`Permisos por perfil — ${field.label || 'Campo'}`}
+      title={null}
       onCancel={onClose}
-      onOk={() => onSave(perms)}
-      okText="Guardar permisos"
-      cancelText="Cancelar"
-      width={520}
-      data-testid="modal-field-permissions"
+      footer={null}
+      width={480}
+      closable={false}
+      destroyOnClose
+      data-testid="modal-field-visibility"
+      styles={{ body: { padding: '16px 20px' } }}
     >
-      <div style={{ marginTop: 16 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+        <Text strong style={{ fontSize: 15, color: '#1D2939' }}>
+          Visibilidad del campo — {field.label || 'Campo'}
+        </Text>
+        <CloseOutlined onClick={onClose} style={{ fontSize: 12, color: '#98A2B3', cursor: 'pointer' }} />
+      </div>
+      <div>
         {PROFILES.map(profile => (
           <div key={profile} style={{
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             padding: '12px 0', borderBottom: '1px solid #F2F4F7',
           }}>
-            <Text strong style={{ fontSize: 13, minWidth: 120 }}>{profile}</Text>
+            <Text strong style={{ fontSize: 13, color: '#344054', minWidth: 120 }}>{profile}</Text>
             <Radio.Group
-              value={perms[profile] || 'read_write'}
-              onChange={e => setPerms(prev => ({ ...prev, [profile]: e.target.value }))}
+              value={visibility[profile] || 'visible'}
+              onChange={e => setVisibility(prev => ({ ...prev, [profile]: e.target.value }))}
               size="small"
             >
-              <Radio value="read_write">Lectura/Escritura</Radio>
-              <Radio value="read_only">Solo lectura</Radio>
-              <Radio value="hidden">No mostrar</Radio>
+              <Radio value="visible">Visible</Radio>
+              <Radio value="hidden">Oculto</Radio>
             </Radio.Group>
           </div>
         ))}
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
+        <Button onClick={onClose} style={{ borderRadius: 8 }}>Cancelar</Button>
+        <Button type="primary" onClick={handleSave} style={{ borderRadius: 8, background: '#2F54EB' }}>Guardar</Button>
       </div>
     </Modal>
   );
@@ -1212,7 +1166,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   const [catalogSearch, setCatalogSearch] = useState('');
   const [permissionsModalField, setPermissionsModalField] = useState<{ field: FieldDefinition; sectionId: string } | null>(null);
   const [showUnsavedModal, setShowUnsavedModal] = useState(false);
-  const [recentTypes, setRecentTypes] = useState<string[]>(getStoredRecents);
+  const [recentTypes] = useState<string[]>([]);
   const [showExploreModal, setShowExploreModal] = useState(false);
   const [exploreSearch, setExploreSearch] = useState('');
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
@@ -1273,9 +1227,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     document.body.style.userSelect = 'none';
   }, [panelWidth]);
 
-  const trackRecent = useCallback((type: string) => {
-    addToRecents(type);
-    setRecentTypes(getStoredRecents());
+  const trackRecent = useCallback((_type: string) => {
   }, []);
 
   const [viewportWidth, setViewportWidth] = useState(() => typeof window !== 'undefined' ? window.innerWidth : 1366);
@@ -1365,10 +1317,12 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   }, []);
 
   const removeFieldToUnused = useCallback((sectionId: string, fieldId: string) => {
+    const removedRef: { current: FieldDefinition | null } = { current: null };
     setSections(prev => {
       const sec = prev.find(s => s.id === sectionId);
       const field = sec?.fields.find(f => f.id === fieldId);
       if (field) {
+        removedRef.current = { ...field };
         setUnusedFields(uf => [...uf, field]);
       }
       return prev.map(s =>
@@ -1379,6 +1333,32 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       setSelectedFieldId(null);
       setSelectedSectionId(null);
     }
+    const removedField = removedRef.current;
+    if (removedField) {
+      const fId = removedField.id;
+      message.info({
+        content: (
+          <span>
+            Campo enviado a "Campos sin utilizar"
+            <Button type="link" size="small" style={{ padding: '0 4px', fontSize: 12, height: 'auto' }}
+              onClick={() => {
+                setUnusedFields(prev => {
+                  const f = prev.find(uf => uf.id === fId);
+                  if (f) {
+                    setSections(s => s.map(sec => sec.id === sectionId ? { ...sec, fields: [...sec.fields, f] } : sec));
+                  }
+                  return prev.filter(uf => uf.id !== fId);
+                });
+                message.destroy();
+              }}
+            >
+              Deshacer
+            </Button>
+          </span>
+        ),
+        duration: 5,
+      });
+    }
   }, [selectedFieldId]);
 
   const restoreFieldFromUnused = useCallback((fieldId: string, targetSectionId: string) => {
@@ -1388,6 +1368,24 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     setSections(prev => prev.map(s =>
       s.id === targetSectionId ? { ...s, fields: [...s.fields, field] } : s
     ));
+    message.success('Campo restaurado al formulario');
+  }, [unusedFields]);
+
+  const permanentDeleteField = useCallback((fieldId: string) => {
+    const field = unusedFields.find(f => f.id === fieldId);
+    if (!field) return;
+    Modal.confirm({
+      title: 'Eliminar campo definitivamente',
+      icon: <ExclamationCircleOutlined />,
+      content: 'Esta acción no se puede deshacer. Se perderá la configuración del campo.',
+      okText: 'Eliminar',
+      cancelText: 'Cancelar',
+      okButtonProps: { danger: true },
+      onOk: () => {
+        setUnusedFields(prev => prev.filter(f => f.id !== fieldId));
+        message.success('Campo eliminado definitivamente');
+      },
+    });
   }, [unusedFields]);
 
   const deleteSection = useCallback((sectionId: string) => {
@@ -1492,7 +1490,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         if (field) updateField(sectionId, fieldId, { noDuplicates: !field.noDuplicates });
         break;
       }
-      case 'permissions': {
+      case 'visibility': {
         const sec = sections.find(s => s.id === sectionId);
         const field = sec?.fields.find(f => f.id === fieldId);
         if (field) setPermissionsModalField({ field, sectionId });
@@ -1711,13 +1709,6 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
 
   const allCatalogItems = useMemo(() => CATALOG.flatMap(cat => cat.items.map(item => ({ ...item, category: cat.name }))), []);
 
-  const recentItems = useMemo(() => {
-    if (catalogSearch.trim()) return [];
-    return recentTypes
-      .map(t => allCatalogItems.find(item => item.type === t))
-      .filter(Boolean) as (CatalogItem & { category: string })[];
-  }, [recentTypes, allCatalogItems, catalogSearch]);
-
   const filteredCatalog = useMemo(() => {
     if (!catalogSearch.trim()) return CATALOG;
     const q = catalogSearch.toLowerCase();
@@ -1894,6 +1885,11 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '0 4px' }}>
                     {unusedFields.map(field => {
                       const nonLockedSections = sections.filter(s => !s.locked);
+                      const unusedMenuItems = [
+                        ...(nonLockedSections.length > 0 ? [{ key: 'restore', label: 'Restaurar' }] : []),
+                        { type: 'divider' as const },
+                        { key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true },
+                      ];
                       return (
                         <div
                           key={field.id}
@@ -1913,18 +1909,29 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                           <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {field.label || field.key || 'Sin nombre'}
                           </Text>
-                          {nonLockedSections.length > 0 && (
-                            <Tooltip title="Restaurar al formulario">
-                              <Button
-                                type="text"
-                                size="small"
-                                icon={<PlusOutlined style={{ fontSize: 10 }} />}
-                                onClick={() => restoreFieldFromUnused(field.id, nonLockedSections[0].id)}
-                                style={{ minWidth: 18, width: 18, height: 18, padding: 0, color: '#10B981' }}
-                                data-testid={`restore-unused-${field.id}`}
-                              />
-                            </Tooltip>
-                          )}
+                          <Dropdown
+                            menu={{
+                              items: unusedMenuItems,
+                              onClick: ({ key, domEvent }) => {
+                                domEvent.stopPropagation();
+                                if (key === 'restore' && nonLockedSections.length > 0) {
+                                  restoreFieldFromUnused(field.id, nonLockedSections[0].id);
+                                } else if (key === 'permanent-delete') {
+                                  permanentDeleteField(field.id);
+                                }
+                              },
+                            }}
+                            trigger={['click']}
+                          >
+                            <Button
+                              type="text"
+                              size="small"
+                              icon={<MoreOutlined style={{ fontSize: 10 }} />}
+                              onClick={e => e.stopPropagation()}
+                              style={{ minWidth: 18, width: 18, height: 18, padding: 0, color: '#667085' }}
+                              data-testid={`unused-menu-${field.id}`}
+                            />
+                          </Dropdown>
                         </div>
                       );
                     })}
@@ -2170,7 +2177,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         )}
       </Modal>
 
-      <FieldPermissionsModal
+      <FieldVisibilityModal
         open={!!permissionsModalField}
         field={permissionsModalField?.field || null}
         onClose={() => setPermissionsModalField(null)}
@@ -2202,67 +2209,56 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             data-testid="input-explore-search"
           />
         </div>
-        {exploreCatalog.map(cat => (
-          <div key={cat.name} style={{ marginBottom: 12 }}>
-            <div style={{ padding: '0 20px 6px' }}>
-              <Text style={{ fontSize: 12, fontWeight: 600, color: '#667085', textTransform: 'uppercase' as const, letterSpacing: 0.5 }}>
-                {cat.name} <span style={{ fontWeight: 400, color: '#98A2B3' }}>({cat.items.length})</span>
-              </Text>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, padding: '0 20px' }}>
+          {exploreCatalog.flatMap(cat => cat.items).map((item, idx) => (
+            <div
+              key={`explore-${item.type}-${idx}`}
+              data-testid={`explore-item-${item.type}-${idx}`}
+              draggable
+              onDragStart={(e) => {
+                e.dataTransfer.setData('application/json', JSON.stringify(item));
+                e.dataTransfer.effectAllowed = 'copy';
+                setShowExploreModal(false);
+              }}
+              onClick={() => {
+                if (atLimit) { message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`); return; }
+                const nonLockedSections = sections.filter(s => !s.locked);
+                if (nonLockedSections.length === 0) {
+                  const newSec: SectionDefinition = { id: suid(), name: 'General', order: 0, fields: [], columns: 2 };
+                  const newField = createFieldFromCatalog(item);
+                  newSec.fields.push(newField);
+                  setSections(prev => {
+                    const sysIdx = prev.findIndex(s => s.locked);
+                    const copy = [...prev];
+                    copy.splice(sysIdx >= 0 ? sysIdx : copy.length, 0, newSec);
+                    return copy;
+                  });
+                } else {
+                  const target = nonLockedSections[nonLockedSections.length - 1];
+                  const newField = createFieldFromCatalog(item);
+                  setSections(prev => prev.map(s => s.id === target.id ? { ...s, fields: [...s.fields, newField] } : s));
+                }
+                setShowExploreModal(false);
+                message.success(`Campo "${item.label}" agregado`);
+              }}
+              style={{
+                padding: '6px 8px', borderRadius: 8, border: '1px solid #E4E7EC',
+                cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 8,
+                background: atLimit ? '#F9FAFB' : '#fff', opacity: atLimit ? 0.5 : 1,
+                transition: 'all 0.12s',
+              }}
+              onMouseEnter={e => { if (!atLimit) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
+              onMouseLeave={e => { e.currentTarget.style.background = atLimit ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
+            >
+              <FieldIcon type={item.type} size={28} />
+              <div>
+                <Text style={{ fontSize: 12, color: '#344054', fontWeight: 500, display: 'block' }}>{item.label}</Text>
+                <Text style={{ fontSize: 10, color: '#98A2B3' }}>{FIELD_TYPE_LABELS[item.type]}</Text>
+              </div>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, padding: '0 20px' }}>
-              {cat.items.map((item, idx) => (
-                <div
-                  key={`explore-${cat.name}-${idx}`}
-                  data-testid={`explore-item-${item.type}-${idx}`}
-                  draggable
-                  onDragStart={(e) => {
-                    e.dataTransfer.setData('application/json', JSON.stringify(item));
-                    e.dataTransfer.effectAllowed = 'copy';
-                    trackRecent(item.type);
-                    setShowExploreModal(false);
-                  }}
-                  onClick={() => {
-                    if (atLimit) { message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`); return; }
-                    trackRecent(item.type);
-                    const nonLockedSections = sections.filter(s => !s.locked);
-                    if (nonLockedSections.length === 0) {
-                      const newSec: SectionDefinition = { id: suid(), name: 'General', order: 0, fields: [], columns: 2 };
-                      const newField = createFieldFromCatalog(item);
-                      newSec.fields.push(newField);
-                      setSections(prev => {
-                        const sysIdx = prev.findIndex(s => s.locked);
-                        const copy = [...prev];
-                        copy.splice(sysIdx >= 0 ? sysIdx : copy.length, 0, newSec);
-                        return copy;
-                      });
-                    } else {
-                      const target = nonLockedSections[nonLockedSections.length - 1];
-                      const newField = createFieldFromCatalog(item);
-                      setSections(prev => prev.map(s => s.id === target.id ? { ...s, fields: [...s.fields, newField] } : s));
-                    }
-                    setShowExploreModal(false);
-                    message.success(`Campo "${item.label}" agregado`);
-                  }}
-                  style={{
-                    padding: '6px 8px', borderRadius: 8, border: '1px solid #E4E7EC',
-                    cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 8,
-                    background: atLimit ? '#F9FAFB' : '#fff', opacity: atLimit ? 0.5 : 1,
-                    transition: 'all 0.12s',
-                  }}
-                  onMouseEnter={e => { if (!atLimit) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
-                  onMouseLeave={e => { e.currentTarget.style.background = atLimit ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
-                >
-                  <FieldIcon type={item.type} size={28} />
-                  <div>
-                    <Text style={{ fontSize: 12, color: '#344054', fontWeight: 500, display: 'block' }}>{item.label}</Text>
-                    <Text style={{ fontSize: 10, color: '#98A2B3' }}>{FIELD_TYPE_LABELS[item.type]}</Text>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-        {exploreCatalog.length === 0 && (
+          ))}
+        </div>
+        {exploreCatalog.flatMap(cat => cat.items).length === 0 && (
           <div style={{ textAlign: 'center', padding: '24px 0' }}>
             <Text style={{ color: '#98A2B3', fontSize: 13 }}>No se encontraron campos</Text>
           </div>
@@ -2355,16 +2351,31 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '0 4px' }}>
                   {unusedFields.map(field => {
                     const nls = sections.filter(s => !s.locked);
+                    const drawerUnusedMenuItems = [
+                      ...(nls.length > 0 ? [{ key: 'restore', label: 'Restaurar' }] : []),
+                      { type: 'divider' as const },
+                      { key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true },
+                    ];
                     return (
                       <div key={field.id} data-testid={`drawer-unused-field-${field.id}`} style={{ padding: '3px 6px', borderRadius: 6, border: '1px solid #E4E7EC', display: 'flex', alignItems: 'center', gap: 5, background: '#FFFBEB', height: 30 }}>
                         <FieldIcon type={field.type} size={18} />
                         <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{field.label || field.key || 'Sin nombre'}</Text>
-                        {nls.length > 0 && (
-                          <Button type="text" size="small" icon={<PlusOutlined style={{ fontSize: 10 }} />}
-                            onClick={() => { restoreFieldFromUnused(field.id, nls[0].id); }}
-                            data-testid={`drawer-restore-unused-${field.id}`}
-                            style={{ minWidth: 18, width: 18, height: 18, padding: 0, color: '#10B981' }} />
-                        )}
+                        <Dropdown
+                          menu={{
+                            items: drawerUnusedMenuItems,
+                            onClick: ({ key, domEvent }) => {
+                              domEvent.stopPropagation();
+                              if (key === 'restore' && nls.length > 0) restoreFieldFromUnused(field.id, nls[0].id);
+                              else if (key === 'permanent-delete') permanentDeleteField(field.id);
+                            },
+                          }}
+                          trigger={['click']}
+                        >
+                          <Button type="text" size="small" icon={<MoreOutlined style={{ fontSize: 10 }} />}
+                            onClick={e => e.stopPropagation()}
+                            data-testid={`drawer-unused-menu-${field.id}`}
+                            style={{ minWidth: 18, width: 18, height: 18, padding: 0, color: '#667085' }} />
+                        </Dropdown>
                       </div>
                     );
                   })}

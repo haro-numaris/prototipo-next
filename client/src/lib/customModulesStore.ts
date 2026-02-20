@@ -50,7 +50,9 @@ export interface FieldSettings {
   minDate?: string;
   maxDate?: string;
   format?: 'entero' | 'decimal' | 'moneda' | 'porcentaje' | 'medida' | 'distancia';
+  rounding?: 'normal' | 'none' | 'up' | 'down';
   render?: 'dropdown' | 'radio';
+  alphabetical?: boolean;
   lat?: number;
   lng?: number;
   allowManualAddress?: boolean;

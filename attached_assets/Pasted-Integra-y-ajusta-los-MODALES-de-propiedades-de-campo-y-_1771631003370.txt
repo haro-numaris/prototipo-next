@@ -1,0 +1,219 @@
+Integra y ajusta los MODALES de propiedades de campo y el flujo de “Campos sin utilizar” en el builder de plantillas (form builder) para Módulos Personalizados. Esto es para V1 y debe alinearse con el esquema de permisos/perfiles y con el catálogo depurado de tipos.
+
+ALCANCE
+- Solo dentro del builder de plantillas (crear/editar plantilla).
+- No modificar pantallas de listado de módulos ni detalle del módulo.
+- Mantener UI actual (estilo Numaris) y componentes existentes.
+
+OBJETIVOS V1
+1) Modales de propiedades por tipo de campo coherentes y mínimos.
+2) Modal de “Visibilidad del campo por perfil” (NO mezclar con permisos de edición).
+3) Implementar “Campos sin utilizar” como soft delete real dentro del builder.
+4) Unificar campos numéricos en un solo tipo “Número” con formatos (decimal/divisa/porcentaje/distancia/medida).
+5) Ajustar tooltips/copy para no introducir reglas no confirmadas (ej. quitar “máximo 2 campos únicos”).
+
+MODELO DE ACCESO (ALINEACIÓN)
+- Perfil define acciones por módulo (Leer/Crear/Editar/Eliminar…). Eso NO se redefine por campo en V1.
+- Regla de acceso define visibilidad de registros por módulo.
+- En V1, a nivel campo solo permitimos VISIBILIDAD por perfil (Visible/Oculto). La editabilidad del campo depende del permiso “Editar” del módulo.
+
+TIPOS DISPONIBLES EN PALETA (V1)
+- Texto
+- Texto multilínea
+- Número (con formato)
+- Checkbox
+- Fecha
+- Fecha y hora
+- Selección única
+- Selección múltiple
+- Email
+- Teléfono
+- URL
+- Ubicación
+- Nueva sección
+
+IMPORTANTE
+- Remover tipos sueltos del panel lateral: Moneda, Decimal, Distancia, Porcentaje, Medida. Todo eso será “Número” + formato dentro del modal.
+- Auto-numeración NO es tipo de campo en paleta. Si existe, es propiedad del campo sistema “Nombre/ID” (si aplica).
+
+1) MODAL “VISIBILIDAD DEL CAMPO” (ANTES “Configurar permisos”)
+Reemplazar el modal actual de “Configurar permisos” por:
+- Título: “Visibilidad del campo - <NombreCampo>”
+- Tabla por perfiles (ej. Administrador, Estándar)
+- Opciones por perfil (radio):
+  - Visible
+  - Oculto
+- Acciones: Cancelar / Guardar
+- Default: Visible para todos los perfiles que tienen acceso al módulo.
+
+NOTAS UX
+- No mostrar “Lectura/Escritura / Lectura” en V1.
+- Si el campo está Oculto para un perfil, ese perfil no lo ve en el registro (Create/Quick/Detail).
+
+2) REGLA “VALOR ÚNICO”
+En modales donde aplique (Texto, Email, Teléfono, URL, Número):
+- Checkbox: “Valor único (evita duplicados)”
+- Tooltip: “Evita crear registros con el mismo valor en este campo.”
+- QUITAR cualquier nota tipo “máximo 2 campos únicos”.
+
+3) MODALES DE PROPIEDADES POR TIPO (DEPURADOS)
+Todos los modales:
+- Campo obligatorio: “Nombre del campo”
+- Opcional: “Mostrar ayuda” => al activarse revela input “Texto de ayuda”
+- Checkbox “Requerido” (siempre disponible excepto campos sistema bloqueados)
+- Guardar/Cancelar
+- Validación: nombre no vacío, máximo 60 chars, único dentro del módulo/plantilla (definir regla consistente).
+
+A) Texto
+- Nombre del campo (req)
+- Longitud máxima (default 120; max 255)
+- Requerido
+- Valor único (toggle)
+- Mostrar ayuda (+ texto)
+
+B) Texto multilínea
+- Nombre del campo (req)
+- Longitud máxima (default 500; max 2000)
+- Requerido
+- Mostrar ayuda (+ texto)
+(Quitar “valor único” en multilinea)
+
+C) Número (UNIFICADO)
+- Nombre del campo (req)
+- Formato (dropdown):
+  - Entero
+  - Decimal
+  - Divisa
+  - Porcentaje
+  - Distancia
+  - Medida
+- Decimales (dropdown o stepper; visible si formato != Entero)
+- Redondeo (dropdown):
+  - Normal
+  - Sin redondeo
+  - Redondeo arriba
+  - Redondeo abajo
+- Prefijo / Sufijo:
+  - Visible para Divisa (prefijo $, sufijo MXN) y para Medida/Distancia (sufijo unidad: km, m, mi, etc.)
+- Mínimo / Máximo (opcional)
+- Requerido
+- Valor único (opcional; solo si lo soportas)
+- Mostrar ayuda (+ texto)
+
+D) Checkbox
+- Nombre del campo (req)
+- Activado por default (toggle)
+- Requerido (opcional; o quitar si no aplica)
+- Mostrar ayuda (+ texto)
+
+E) Selección única
+- Nombre del campo (req)
+- Opciones (lista editable):
+  - Agregar opción
+  - Eliminar opción
+  - Reordenar
+- Mostrar como (dropdown):
+  - Desplegable (default)
+  - Radio (opcional V1)
+- Orden:
+  - “Orden alfabético” (toggle)
+- Requerido
+- Mostrar ayuda (+ texto)
+
+F) Selección múltiple
+- Nombre del campo (req)
+- Opciones (lista editable igual que selección única)
+- Orden alfabético (toggle)
+- Requerido
+- Mostrar ayuda (+ texto)
+(Eliminar el campo confuso “Nombre del Select”)
+
+G) Email
+- Nombre del campo (req)
+- Requerido
+- Valor único (toggle)
+- Mostrar ayuda (+ texto)
+
+H) Teléfono
+- Nombre del campo (req)
+- Requerido
+- Valor único (toggle)
+- (Opcional V1) País por defecto (dropdown) o prefijo (+52)
+- Mostrar ayuda (+ texto)
+(Eliminar el campo confuso “Nombre del Select”)
+
+I) URL
+- Nombre del campo (req)
+- Longitud máxima (default 450; max 450)
+- Requerido
+- Valor único (toggle)
+- Mostrar ayuda (+ texto)
+
+J) Fecha / Fecha y hora
+- Nombre del campo (req)
+- Requerido
+- Mostrar ayuda (+ texto)
+(Opcional V1) default “Hoy” toggle
+
+K) Ubicación
+- Nombre del campo (req)
+- Requerido
+- Permitir dirección manual (toggle)
+- Mostrar ayuda (+ texto)
+
+L) Campos sistema (Creado por, etc.)
+- No se pueden eliminar.
+- Si abres propiedades: solo mostrar info (solo lectura) + opción de visibilidad (Visible/Oculto) por perfil si quieres permitir ocultarlos.
+
+4) “CAMPOS SIN UTILIZAR” (SOFT DELETE REAL)
+Implementar una sección colapsable “Campos sin utilizar (N)” visible SIEMPRE en el builder.
+Ubicación recomendada:
+- Al final del panel lateral, sticky al fondo, con contador.
+Alternativa aceptable:
+- Al final del canvas como sección colapsable de ancho completo.
+
+COMPORTAMIENTO
+- Acción en menú de campo (⋯): “Remover campo”
+  - Remover = sacar del formulario y mandar a “Campos sin utilizar”
+  - Mantener toda su configuración (tipo, opciones, requerido, visibilidad por perfil, etc.)
+  - Mostrar toast: “Campo enviado a ‘Campos sin utilizar’” + botón “Deshacer”
+- Desde “Campos sin utilizar”:
+  - El usuario puede arrastrar de vuelta al canvas para restaurar.
+  - Menú (⋯):
+    - “Restaurar”
+    - “Eliminar definitivamente” (hard delete del campo del módulo/plantilla según corresponda)
+- Confirmación al eliminar definitivamente:
+  - Título: “Eliminar campo definitivamente”
+  - Texto: “Esta acción no se puede deshacer. Se perderá la configuración del campo.”
+  - Botones: Cancelar / Eliminar
+
+RESTRICCIONES DE ELIMINACIÓN DEFINITIVA
+- Si el campo está siendo usado (en alguna vista Create/Quick/Detail, o en otra plantilla si aplica):
+  - Bloquear eliminación y mostrar modal:
+    - Título: “Eliminación no permitida”
+    - Texto: “No se puede eliminar el campo <Nombre> porque está siendo utilizado.”
+    - Lista de dónde se usa (plantilla/vista/sección)
+    - CTA: “Ir a revisar” (opcional) o “Aceptar”
+- En V1 prototipo basta con validar uso dentro de la misma plantilla (create/quick/detail).
+
+5) “EXPLORAR CAMPOS”
+- El botón “Explorar campos” NO debe duplicar el panel lateral.
+- Debe servir para:
+  - mostrar catálogo completo (incluye opcionales/avanzados)
+  - (opcional) telemetría como “paquetes” si aplica a Unidades/Dispositivos
+- Para V1 mínimo: que el modal muestre los mismos tipos + (si deseas) “avanzados” deshabilitados con “Próximamente”.
+
+6) VALIDACIONES Y COPY
+- Cambiar “Número de caracteres permitido” por “Longitud máxima”
+- Quitar “Encriptar campo” en V1 (o dejar deshabilitado con tooltip “Próximamente”)
+- Mantener consistencia en botones: Cancelar (secundario) / Guardar (primario)
+
+7) CRITERIOS DE ACEPTACIÓN
+- Los modales ya no muestran “Lectura/Escritura vs Lectura” por perfil; solo Visible/Oculto.
+- La nota “máximo 2 campos únicos” no aparece en ninguna parte.
+- Los tipos Moneda/Decimal/Distancia/Porcentaje/Medida se resuelven con “Número + formato”.
+- “Campos sin utilizar” funciona:
+  - remover mueve al área
+  - restaurar devuelve
+  - eliminar definitivo pide confirmación y bloquea si está en uso
+- Persistencia: cambios guardados quedan al recargar (localStorage).
