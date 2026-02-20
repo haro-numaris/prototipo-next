@@ -777,10 +777,13 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
       <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
         <div style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          marginBottom: 12,
+          marginBottom: 8,
         }}>
           <Text strong style={{ fontSize: 13, color: '#344054' }}>Nombre / ID</Text>
-          <Text style={{ fontSize: 11, color: '#98A2B3', fontWeight: 500 }}>Campo de sistema</Text>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Text style={{ fontSize: 11, color: '#98A2B3', fontWeight: 500 }}>Campo de sistema</Text>
+            <CloseOutlined onClick={onClose} style={{ fontSize: 11, color: '#98A2B3', cursor: 'pointer' }} />
+          </div>
         </div>
 
         <SettingRow label="Modo de identificación">
@@ -789,13 +792,13 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
             onChange={e => onUpdateSettings({ namingMode: e.target.value })}
             size="small"
             disabled={hasRecords}
-            style={{ display: 'flex', flexDirection: 'column', gap: 4 }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 2 }}
           >
-            <Radio value="manual" data-testid="radio-naming-manual" style={{ fontSize: 12 }}>
-              <Text style={{ fontSize: 11 }}>Manual</Text>
+            <Radio value="manual" data-testid="radio-naming-manual" style={{ fontSize: 11, lineHeight: '22px' }}>
+              <span style={{ fontSize: 11 }}>Manual</span>
             </Radio>
-            <Radio value="autonumber" data-testid="radio-naming-autonumber" style={{ fontSize: 12 }}>
-              <Text style={{ fontSize: 11 }}>Autonumeración</Text>
+            <Radio value="autonumber" data-testid="radio-naming-autonumber" style={{ fontSize: 11, lineHeight: '22px' }}>
+              <span style={{ fontSize: 11 }}>Autonumeración</span>
             </Radio>
           </Radio.Group>
         </SettingRow>
@@ -840,10 +843,13 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
     <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        marginBottom: 12,
+        marginBottom: 8,
       }}>
         <Text strong style={{ fontSize: 13, color: '#344054' }}>Ajustes del campo</Text>
-        <Text style={{ fontSize: 11, color: '#98A2B3', fontWeight: 500 }}>{FIELD_TYPE_LABELS[field.type] || field.type}</Text>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Text style={{ fontSize: 11, color: '#98A2B3', fontWeight: 500 }}>{FIELD_TYPE_LABELS[field.type] || field.type}</Text>
+          <CloseOutlined onClick={onClose} style={{ fontSize: 11, color: '#98A2B3', cursor: 'pointer' }} />
+        </div>
       </div>
 
       <SettingRow label="Título del campo" required>
@@ -954,13 +960,16 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
     <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        marginBottom: 12,
+        marginBottom: 8,
       }}>
         <Text strong style={{ fontSize: 13, color: '#344054' }}>Lista relacionada</Text>
-        <div style={{
-          width: 24, height: 24, borderRadius: 6, background: '#F5F3FF',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14,
-        }}>🔗</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{
+            width: 24, height: 24, borderRadius: 6, background: '#F5F3FF',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14,
+          }}>🔗</div>
+          <CloseOutlined onClick={onClose} style={{ fontSize: 11, color: '#98A2B3', cursor: 'pointer' }} />
+        </div>
       </div>
 
       <SettingRow label="Título" required>
@@ -2191,7 +2200,8 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         footer={null}
         width={360}
         destroyOnClose
-        styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '12px 16px' } }}
+        closable={false}
+        styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '12px 16px' }, header: { display: 'none' } }}
       >
         {selectedField && selectedSectionId && (
           <FieldSettingsPanel
@@ -2213,7 +2223,8 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         footer={null}
         width={360}
         destroyOnClose
-        styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '12px 16px' } }}
+        closable={false}
+        styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '12px 16px' }, header: { display: 'none' } }}
       >
         {selectedRelatedList && (
           <RelatedListSettingsPanel
