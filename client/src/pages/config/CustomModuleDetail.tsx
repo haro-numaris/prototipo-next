@@ -88,7 +88,28 @@ const CustomModuleDetail: React.FC = () => {
     }
   }, [moduleId, fetchModules, fetchTags, fetchTemplates, fetchFieldDefinitions, modules.length]);
 
-  const moduleFields = moduleId ? fieldDefinitions[moduleId] || [] : [];
+  const moduleFields = useMemo(() => {
+    const stored = moduleId ? fieldDefinitions[moduleId] || [] : [];
+    if (stored.length > 0) return stored;
+    const defaultTemplate = moduleTemplates.find(t => t.name === 'Predeterminada') || moduleTemplates[0];
+    if (!defaultTemplate) return [];
+    const allFields = defaultTemplate.sections
+      ? defaultTemplate.sections.flatMap(s => s.fields)
+      : defaultTemplate.fields || [];
+    return allFields.map((f, i) => ({
+      id: `tpl-${i}`,
+      moduleId: moduleId || '',
+      key: f.key,
+      label: f.label,
+      type: f.type,
+      isActive: true,
+      isSystem: false,
+      usedInTemplates: 1,
+      usedInReports: 0,
+      settings: f.settings || {},
+      createdAt: defaultTemplate.createdAt || '',
+    }));
+  }, [moduleId, fieldDefinitions, moduleTemplates]);
 
   const activeTemplateCount = useMemo(() => moduleTemplates.filter(t => t.isActive).length, [moduleTemplates]);
   const isAtTemplateLimit = activeTemplateCount >= MAX_ACTIVE_TEMPLATES;
