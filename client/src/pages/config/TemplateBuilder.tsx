@@ -1504,14 +1504,17 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           }}
         >
           {headerTitle && (
-            <div style={{ marginBottom: 16, display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+            <div style={{ marginBottom: 16, display: 'flex', gap: 24, alignItems: 'flex-start' }}>
               <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Nombre del formulario *</Text>
+                <Text strong style={{ display: 'block', marginBottom: 8 }}>
+                  <span style={{ color: '#ff4d4f', marginRight: 4 }}>*</span>
+                  Nombre del formulario
+                </Text>
                 <Input
                   value={name}
                   onChange={e => setName(e.target.value)}
                   placeholder="Ej. Base"
-                  size="small"
+                  size="large"
                   status={showAllErrors && !name.trim() ? 'error' : undefined}
                   style={{ borderRadius: 8 }}
                   data-testid="input-template-name-canvas"
@@ -1519,12 +1522,12 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 {showAllErrors && !name.trim() && <ValidationMessage message="El nombre del formulario es obligatorio" />}
               </div>
               <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Descripción del formulario</Text>
+                <Text strong style={{ display: 'block', marginBottom: 8 }}>Descripción del formulario</Text>
                 <Input
                   value={description}
                   onChange={e => setDescription(e.target.value)}
                   placeholder="Descripción (opcional)"
-                  size="small"
+                  size="large"
                   style={{ borderRadius: 8 }}
                   data-testid="input-template-description"
                 />
