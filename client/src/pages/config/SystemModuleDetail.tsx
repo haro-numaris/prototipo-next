@@ -211,7 +211,10 @@ const SystemModuleDetail: React.FC = () => {
 
         <div style={sectionCardStyle}>
           <div style={{ padding: '20px 24px' }}>
-            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Plantillas</Text>
+            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>
+              Plantillas{' '}
+              <span style={{ fontSize: 13, fontWeight: 400, color: '#667085', marginLeft: 4 }}>1/10</span>
+            </Text>
           </div>
           <div style={{ padding: '0 24px 24px' }}>
             <Table

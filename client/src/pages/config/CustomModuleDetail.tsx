@@ -681,10 +681,6 @@ const CustomModuleDetail: React.FC = () => {
                       fontSize: 13,
                       fontWeight: 400,
                       color: isAtTemplateLimit ? '#cf1322' : '#667085',
-                      background: isAtTemplateLimit ? '#fff1f0' : '#f5f5f5',
-                      padding: '2px 10px',
-                      borderRadius: 12,
-                      border: isAtTemplateLimit ? '1px solid #ffa39e' : '1px solid #e8e8e8',
                       marginLeft: 4,
                     }}
                   >
