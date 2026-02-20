@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Badge, Typography, Spin, Button, Empty, Table, Tag } from 'antd';
-import { ArrowLeftOutlined, MoreOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, MoreOutlined, PlusOutlined } from '@ant-design/icons';
 import '../../styles/moduleTable.css';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -210,11 +210,20 @@ const SystemModuleDetail: React.FC = () => {
         </div>
 
         <div style={sectionCardStyle}>
-          <div style={{ padding: '20px 24px' }}>
+          <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <Text strong style={{ fontSize: 15, color: '#1D2939' }}>
               Plantillas{' '}
               <span style={{ fontSize: 13, fontWeight: 400, color: '#667085', marginLeft: 4 }}>1/10</span>
             </Text>
+            <Button
+              data-testid="button-new-template"
+              type="primary"
+              icon={<PlusOutlined />}
+              size="small"
+              style={{ background: '#2f54eb', borderColor: '#2f54eb' }}
+            >
+              Nueva plantilla
+            </Button>
           </div>
           <div style={{ padding: '0 24px 24px' }}>
             <Table
