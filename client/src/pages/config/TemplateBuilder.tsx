@@ -1855,48 +1855,32 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               </>
             )}
 
-            <Collapse
-              ghost
-              size="small"
-              defaultActiveKey={['Básicos']}
-              expandIcon={({ isActive }) => <CaretRightFilled rotate={isActive ? 90 : 0} style={{ fontSize: 10, color: '#98A2B3' }} />}
-              items={filteredCatalog.map(cat => ({
-                key: cat.name,
-                label: (
-                  <Text style={{ fontSize: 11, fontWeight: 600, color: '#667085', textTransform: 'uppercase' as const, letterSpacing: 0.5 }}>
-                    {cat.name} <span style={{ fontWeight: 400, color: '#98A2B3' }}>({cat.items.length})</span>
-                  </Text>
-                ),
-                children: (
-                  <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 3, padding: '0 4px' }}>
-                    {cat.items.map((item, idx) => (
-                      <Tooltip key={`${cat.name}-${idx}`} title={item.label} mouseEnterDelay={0.5}>
-                        <div
-                          data-testid={`catalog-item-${item.type}-${idx}`}
-                          draggable
-                          onDragStart={(e) => {
-                            e.dataTransfer.setData('application/json', JSON.stringify(item));
-                            e.dataTransfer.effectAllowed = 'copy';
-                            trackRecent(item.type);
-                          }}
-                          style={{
-                            padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
-                            cursor: atLimit ? 'not-allowed' : 'grab', display: 'flex', alignItems: 'center', gap: 5,
-                            background: atLimit ? '#F9FAFB' : '#fff', height: 34,
-                            opacity: atLimit ? 0.5 : 1, transition: 'all 0.12s',
-                          }}
-                          onMouseEnter={e => { if (!atLimit) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
-                          onMouseLeave={e => { e.currentTarget.style.background = atLimit ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
-                        >
-                          <FieldIcon type={item.type} size={22} />
-                          <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
-                        </div>
-                      </Tooltip>
-                    ))}
+            <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 3, padding: '0 12px' }}>
+              {filteredCatalog.flatMap(cat => cat.items).map((item, idx) => (
+                <Tooltip key={`flat-${item.type}-${idx}`} title={item.label} mouseEnterDelay={0.5}>
+                  <div
+                    data-testid={`catalog-item-${item.type}-${idx}`}
+                    draggable
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData('application/json', JSON.stringify(item));
+                      e.dataTransfer.effectAllowed = 'copy';
+                      trackRecent(item.type);
+                    }}
+                    style={{
+                      padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
+                      cursor: atLimit ? 'not-allowed' : 'grab', display: 'flex', alignItems: 'center', gap: 5,
+                      background: atLimit ? '#F9FAFB' : '#fff', height: 34,
+                      opacity: atLimit ? 0.5 : 1, transition: 'all 0.12s',
+                    }}
+                    onMouseEnter={e => { if (!atLimit) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
+                    onMouseLeave={e => { e.currentTarget.style.background = atLimit ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
+                  >
+                    <FieldIcon type={item.type} size={22} />
+                    <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
                   </div>
-                ),
-              }))}
-            />
+                </Tooltip>
+              ))}
+            </div>
 
             <Divider style={{ margin: '4px 12px' }} />
             <div style={{ padding: '0 12px', display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -2405,50 +2389,36 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               </div>
             </>
           )}
-          <Collapse
-            ghost size="small" defaultActiveKey={['Básicos']}
-            expandIcon={({ isActive }) => <CaretRightFilled rotate={isActive ? 90 : 0} style={{ fontSize: 10, color: '#98A2B3' }} />}
-            items={filteredCatalog.map(cat => ({
-              key: cat.name,
-              label: (
-                <Text style={{ fontSize: 11, fontWeight: 600, color: '#667085', textTransform: 'uppercase' as const, letterSpacing: 0.5 }}>
-                  {cat.name} <span style={{ fontWeight: 400, color: '#98A2B3' }}>({cat.items.length})</span>
-                </Text>
-              ),
-              children: (
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3, padding: '0 4px' }}>
-                  {cat.items.map((item, idx) => (
-                    <div
-                      key={`drawer-${cat.name}-${idx}`}
-                      data-testid={`drawer-catalog-item-${item.type}-${idx}`}
-                      onClick={() => {
-                        if (atLimit) { message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`); return; }
-                        trackRecent(item.type);
-                        const nonLockedSections = sections.filter(s => !s.locked);
-                        if (nonLockedSections.length === 0) {
-                          const newSec: SectionDefinition = { id: suid(), name: 'General', order: 0, fields: [], columns: 2 };
-                          newSec.fields.push(createFieldFromCatalog(item));
-                          setSections(prev => { const si = prev.findIndex(s => s.locked); const c = [...prev]; c.splice(si >= 0 ? si : c.length, 0, newSec); return c; });
-                        } else {
-                          const target = nonLockedSections[nonLockedSections.length - 1];
-                          setSections(prev => prev.map(s => s.id === target.id ? { ...s, fields: [...s.fields, createFieldFromCatalog(item)] } : s));
-                        }
-                        message.success(`Campo "${item.label}" agregado`);
-                      }}
-                      style={{
-                        padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
-                        cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5,
-                        background: '#fff', height: 34, opacity: atLimit ? 0.5 : 1,
-                      }}
-                    >
-                      <FieldIcon type={item.type} size={22} />
-                      <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
-                    </div>
-                  ))}
-                </div>
-              ),
-            }))}
-          />
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3, padding: '0 12px' }}>
+            {filteredCatalog.flatMap(cat => cat.items).map((item, idx) => (
+              <div
+                key={`drawer-flat-${item.type}-${idx}`}
+                data-testid={`drawer-catalog-item-${item.type}-${idx}`}
+                onClick={() => {
+                  if (atLimit) { message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`); return; }
+                  trackRecent(item.type);
+                  const nonLockedSections = sections.filter(s => !s.locked);
+                  if (nonLockedSections.length === 0) {
+                    const newSec: SectionDefinition = { id: suid(), name: 'General', order: 0, fields: [], columns: 2 };
+                    newSec.fields.push(createFieldFromCatalog(item));
+                    setSections(prev => { const si = prev.findIndex(s => s.locked); const c = [...prev]; c.splice(si >= 0 ? si : c.length, 0, newSec); return c; });
+                  } else {
+                    const target = nonLockedSections[nonLockedSections.length - 1];
+                    setSections(prev => prev.map(s => s.id === target.id ? { ...s, fields: [...s.fields, createFieldFromCatalog(item)] } : s));
+                  }
+                  message.success(`Campo "${item.label}" agregado`);
+                }}
+                style={{
+                  padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
+                  cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5,
+                  background: '#fff', height: 34, opacity: atLimit ? 0.5 : 1,
+                }}
+              >
+                <FieldIcon type={item.type} size={22} />
+                <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
+              </div>
+            ))}
+          </div>
           <Divider style={{ margin: '4px 12px' }} />
           <div style={{ padding: '0 12px', display: 'flex', flexDirection: 'column', gap: 4 }}>
             <Button type="dashed" icon={<PlusOutlined />} block onClick={() => { addSection(); setMobileDrawerOpen(false); }}
