@@ -503,7 +503,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
         return (
           <>
             <SettingRow label="Placeholder">
-              <Input size="small" value={settings.placeholder || ''} onChange={e => onUpdateSettings({ placeholder: e.target.value })} style={{ borderRadius: 8 }} />
+              <Input size="small" value={settings.placeholder || ''} onChange={e => onUpdateSettings({ placeholder: e.target.value })} style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
             </SettingRow>
             <Collapse
               size="small"
@@ -511,35 +511,35 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
               expandIcon={({ isActive }) => <CaretRightFilled rotate={isActive ? 90 : 0} style={{ fontSize: 10, color: '#667085' }} />}
               items={[{
                 key: 'advanced',
-                label: <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500 }}>Configuración avanzada</Text>,
+                label: <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500 }}>Configuración avanzada</Text>,
                 children: (
                   <>
                     <SettingRow label="Mín. caracteres">
                       <InputNumber size="small" min={0} value={settings.minLength}
                         status={errors.minMaxChars ? 'error' : undefined}
-                        onChange={v => onUpdateSettings({ minLength: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                        onChange={v => onUpdateSettings({ minLength: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
                     </SettingRow>
                     <SettingRow label="Máx. caracteres">
                       <InputNumber size="small" min={0} value={settings.maxLength}
                         status={errors.minMaxChars ? 'error' : undefined}
-                        onChange={v => onUpdateSettings({ maxLength: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                        onChange={v => onUpdateSettings({ maxLength: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
                       <ValidationMessage message={errors.minMaxChars} />
                     </SettingRow>
                     <SettingRow label="Expresión regular">
-                      <Input size="small" value={settings.regex || ''} onChange={e => onUpdateSettings({ regex: e.target.value })} placeholder="Ej. ^[A-Z]+" style={{ borderRadius: 8 }} />
+                      <Input size="small" value={settings.regex || ''} onChange={e => onUpdateSettings({ regex: e.target.value })} placeholder="Ej. ^[A-Z]+" style={{ borderRadius: 6, height: 28, fontSize: 11, fontFamily: 'monospace' }} />
                     </SettingRow>
-                    <div style={{ marginBottom: 12 }}>
-                      <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Prueba tu expresión:</Text>
+                    <div style={{ marginBottom: 8 }}>
+                      <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Prueba tu expresión:</Text>
                       <div style={{ display: 'flex', gap: 6 }}>
                         <Input
                           size="small"
                           value={regexTest}
                           onChange={e => { setRegexTest(e.target.value); setRegexResult(null); }}
                           placeholder="Texto de prueba"
-                          style={{ flex: 1, borderRadius: 8 }}
+                          style={{ flex: 1, borderRadius: 6, height: 28, fontSize: 12 }}
                         />
                         <Button size="small" type="primary" onClick={testRegex} disabled={!settings.regex}
-                          style={{ borderRadius: 8, background: '#1867FF' }}>
+                          style={{ borderRadius: 6, height: 28, background: '#1867FF' }}>
                           ▶
                         </Button>
                       </div>
@@ -562,7 +562,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
         return (
           <>
             <SettingRow label="Placeholder">
-              <Input size="small" value={settings.placeholder || ''} onChange={e => onUpdateSettings({ placeholder: e.target.value })} style={{ borderRadius: 8 }} />
+              <Input size="small" value={settings.placeholder || ''} onChange={e => onUpdateSettings({ placeholder: e.target.value })} style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
             </SettingRow>
             <Collapse
               size="small"
@@ -570,18 +570,18 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
               expandIcon={({ isActive }) => <CaretRightFilled rotate={isActive ? 90 : 0} style={{ fontSize: 10, color: '#667085' }} />}
               items={[{
                 key: 'advanced',
-                label: <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500 }}>Configuración avanzada</Text>,
+                label: <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500 }}>Configuración avanzada</Text>,
                 children: (
                   <>
                     <SettingRow label="Mín. caracteres">
                       <InputNumber size="small" min={0} value={settings.minLength}
                         status={errors.minMaxChars ? 'error' : undefined}
-                        onChange={v => onUpdateSettings({ minLength: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                        onChange={v => onUpdateSettings({ minLength: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
                     </SettingRow>
                     <SettingRow label="Máx. caracteres">
                       <InputNumber size="small" min={0} value={settings.maxLength}
                         status={errors.minMaxChars ? 'error' : undefined}
-                        onChange={v => onUpdateSettings({ maxLength: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                        onChange={v => onUpdateSettings({ maxLength: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
                       <ValidationMessage message={errors.minMaxChars} />
                     </SettingRow>
                   </>
@@ -603,37 +603,37 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
                 ]} />
             </SettingRow>
             {(settings.format === 'moneda') && (
-              <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+              <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
                 <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Prefijo:</Text>
-                  <Input size="small" value={settings.prefix ?? '$'} onChange={e => onUpdateSettings({ prefix: e.target.value })} style={{ borderRadius: 8 }} />
+                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Prefijo:</Text>
+                  <Input size="small" value={settings.prefix ?? '$'} onChange={e => onUpdateSettings({ prefix: e.target.value })} style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Sufijo:</Text>
-                  <Input size="small" value={settings.suffix ?? 'MXN'} onChange={e => onUpdateSettings({ suffix: e.target.value })} style={{ borderRadius: 8 }} />
+                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Sufijo:</Text>
+                  <Input size="small" value={settings.suffix ?? 'MXN'} onChange={e => onUpdateSettings({ suffix: e.target.value })} style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
                 </div>
               </div>
             )}
-            <div style={{ marginBottom: 12 }}>
-              <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ marginBottom: 8 }}>
+              <div style={{ display: 'flex', gap: 6 }}>
                 <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Min:</Text>
+                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Min:</Text>
                   <InputNumber size="small" value={settings.min}
                     status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                    onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Max:</Text>
+                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Max:</Text>
                   <InputNumber size="small" value={settings.max}
                     status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                    onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
                 </div>
               </div>
               <ValidationMessage message={errors.minMaxValue} />
             </div>
             {(settings.format === 'decimal' || settings.format === 'moneda' || settings.format === 'porcentaje') && (
               <SettingRow label="Decimales">
-                <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v ?? 2 })} style={{ width: '100%', borderRadius: 8 }} />
+                <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v ?? 2 })} style={{ width: '100%', borderRadius: 6 }} />
               </SettingRow>
             )}
           </>
@@ -641,41 +641,41 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
       case 'currency':
         return (
           <>
-            <div style={{ marginBottom: 12 }}>
-              <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ marginBottom: 8 }}>
+              <div style={{ display: 'flex', gap: 6 }}>
                 <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Min:</Text>
+                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Min:</Text>
                   <InputNumber size="small" value={settings.min}
                     status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                    onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Max:</Text>
+                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Max:</Text>
                   <InputNumber size="small" value={settings.max}
                     status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                    onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
                 </div>
               </div>
               <ValidationMessage message={errors.minMaxValue} />
             </div>
-            <div style={{ display: 'flex', gap: 8, marginBottom: 12, alignItems: 'flex-end' }}>
+            <div style={{ display: 'flex', gap: 6, marginBottom: 8, alignItems: 'flex-end' }}>
               <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Decimales:</Text>
-                <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v ?? 2 })} style={{ width: '100%', borderRadius: 8 }} />
+                <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Decimales:</Text>
+                <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v ?? 2 })} style={{ width: '100%', borderRadius: 6 }} />
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 1, paddingBottom: 1 }}>
                 <Switch size="small" checked={field.required} onChange={v => onUpdate({ required: v })} />
-                <Text style={{ fontSize: 12, color: '#667085' }}>Requerido</Text>
+                <Text style={{ fontSize: 11, color: '#667085' }}>Requerido</Text>
               </div>
             </div>
-            <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+            <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
               <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Prefijo:</Text>
-                <Input size="small" value={settings.prefix ?? '$'} onChange={e => onUpdateSettings({ prefix: e.target.value })} style={{ borderRadius: 8 }} />
+                <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Prefijo:</Text>
+                <Input size="small" value={settings.prefix ?? '$'} onChange={e => onUpdateSettings({ prefix: e.target.value })} style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
               </div>
               <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Sufijo:</Text>
-                <Input size="small" value={settings.suffix ?? 'MXN'} onChange={e => onUpdateSettings({ suffix: e.target.value })} style={{ borderRadius: 8 }} />
+                <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Sufijo:</Text>
+                <Input size="small" value={settings.suffix ?? 'MXN'} onChange={e => onUpdateSettings({ suffix: e.target.value })} style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
               </div>
             </div>
           </>
@@ -683,53 +683,53 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
       case 'measure':
         return (
           <>
-            <div style={{ marginBottom: 12 }}>
-              <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ marginBottom: 8 }}>
+              <div style={{ display: 'flex', gap: 6 }}>
                 <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Min:</Text>
+                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Min:</Text>
                   <InputNumber size="small" value={settings.min}
                     status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                    onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Max:</Text>
+                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Max:</Text>
                   <InputNumber size="small" value={settings.max}
                     status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                    onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
                 </div>
               </div>
               <ValidationMessage message={errors.minMaxValue} />
             </div>
             <SettingRow label="Decimales">
-              <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v ?? 2 })} style={{ width: '100%', borderRadius: 8 }} />
+              <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v ?? 2 })} style={{ width: '100%', borderRadius: 6 }} />
             </SettingRow>
             <SettingRow label="Unidad">
-              <Input size="small" value={settings.unit || ''} onChange={e => onUpdateSettings({ unit: e.target.value })} placeholder="Ej. m, kg, h" style={{ borderRadius: 8 }} />
+              <Input size="small" value={settings.unit || ''} onChange={e => onUpdateSettings({ unit: e.target.value })} placeholder="Ej. m, kg, h" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
             </SettingRow>
           </>
         );
       case 'distance':
         return (
           <>
-            <div style={{ marginBottom: 12 }}>
-              <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ marginBottom: 8 }}>
+              <div style={{ display: 'flex', gap: 6 }}>
                 <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Min:</Text>
+                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Min:</Text>
                   <InputNumber size="small" value={settings.min}
                     status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                    onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Max:</Text>
+                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Max:</Text>
                   <InputNumber size="small" value={settings.max}
                     status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+                    onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
                 </div>
               </div>
               <ValidationMessage message={errors.minMaxValue} />
             </div>
             <SettingRow label="Decimales">
-              <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v ?? 2 })} style={{ width: '100%', borderRadius: 8 }} />
+              <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v ?? 2 })} style={{ width: '100%', borderRadius: 6 }} />
             </SettingRow>
             <SettingRow label="Unidad">
               <Select size="small" value={settings.distanceUnit || 'km'} onChange={v => onUpdateSettings({ distanceUnit: v })} style={{ width: '100%' }}
@@ -740,25 +740,25 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
       case 'percentage':
         return (
           <>
-            <div style={{ marginBottom: 12 }}>
-              <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ marginBottom: 8 }}>
+              <div style={{ display: 'flex', gap: 6 }}>
                 <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Min:</Text>
+                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Min:</Text>
                   <InputNumber size="small" value={settings.min ?? 0}
                     status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ min: v ?? 0 })} style={{ width: '100%', borderRadius: 8 }} />
+                    onChange={v => onUpdateSettings({ min: v ?? 0 })} style={{ width: '100%', borderRadius: 6 }} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Max:</Text>
+                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Max:</Text>
                   <InputNumber size="small" value={settings.max ?? 100}
                     status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ max: v ?? 100 })} style={{ width: '100%', borderRadius: 8 }} />
+                    onChange={v => onUpdateSettings({ max: v ?? 100 })} style={{ width: '100%', borderRadius: 6 }} />
                 </div>
               </div>
               <ValidationMessage message={errors.minMaxValue} />
             </div>
             <SettingRow label="Decimales">
-              <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 1} onChange={v => onUpdateSettings({ decimals: v ?? 1 })} style={{ width: '100%', borderRadius: 8 }} />
+              <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 1} onChange={v => onUpdateSettings({ decimals: v ?? 1 })} style={{ width: '100%', borderRadius: 6 }} />
             </SettingRow>
           </>
         );
@@ -796,7 +796,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
               <ValidationMessage message={errors.options} type="warning" />
             </SettingRow>
             <SettingRow label="Máx. selecciones">
-              <InputNumber size="small" min={1} value={settings.maxSelections} onChange={v => onUpdateSettings({ maxSelections: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
+              <InputNumber size="small" min={1} value={settings.maxSelections} onChange={v => onUpdateSettings({ maxSelections: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
             </SettingRow>
           </>
         );
@@ -805,7 +805,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
       case 'url':
         return (
           <SettingRow label="Placeholder">
-            <Input size="small" value={settings.placeholder || ''} onChange={e => onUpdateSettings({ placeholder: e.target.value })} style={{ borderRadius: 8 }} />
+            <Input size="small" value={settings.placeholder || ''} onChange={e => onUpdateSettings({ placeholder: e.target.value })} style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
           </SettingRow>
         );
       case 'date':
@@ -817,14 +817,14 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
             expandIcon={({ isActive }) => <CaretRightFilled rotate={isActive ? 90 : 0} style={{ fontSize: 10, color: '#667085' }} />}
             items={[{
               key: 'advanced',
-              label: <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500 }}>Configuración avanzada</Text>,
+              label: <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500 }}>Configuración avanzada</Text>,
               children: (
                 <>
                   <SettingRow label="Fecha mínima">
-                    <Input size="small" type="date" value={settings.minDate || ''} onChange={e => onUpdateSettings({ minDate: e.target.value })} style={{ borderRadius: 8 }} />
+                    <Input size="small" type="date" value={settings.minDate || ''} onChange={e => onUpdateSettings({ minDate: e.target.value })} style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
                   </SettingRow>
                   <SettingRow label="Fecha máxima">
-                    <Input size="small" type="date" value={settings.maxDate || ''} onChange={e => onUpdateSettings({ maxDate: e.target.value })} style={{ borderRadius: 8 }} />
+                    <Input size="small" type="date" value={settings.maxDate || ''} onChange={e => onUpdateSettings({ maxDate: e.target.value })} style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
                   </SettingRow>
                 </>
               ),
@@ -840,21 +840,21 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
       case 'location':
         return (
           <>
-            <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+            <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
               <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Latitud:</Text>
+                <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Latitud:</Text>
                 <InputNumber size="small" value={settings.lat} step={0.000001}
-                  onChange={v => onUpdateSettings({ lat: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} placeholder="Ej. 19.4326" />
+                  onChange={v => onUpdateSettings({ lat: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} placeholder="Ej. 19.4326" />
               </div>
               <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Longitud:</Text>
+                <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Longitud:</Text>
                 <InputNumber size="small" value={settings.lng} step={0.000001}
-                  onChange={v => onUpdateSettings({ lng: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} placeholder="Ej. -99.1332" />
+                  onChange={v => onUpdateSettings({ lng: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} placeholder="Ej. -99.1332" />
               </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
               <Switch size="small" checked={!!settings.allowManualAddress} onChange={v => onUpdateSettings({ allowManualAddress: v })} />
-              <Text style={{ fontSize: 12, color: '#667085' }}>Permitir dirección manual</Text>
+              <Text style={{ fontSize: 11, color: '#667085' }}>Permitir dirección manual</Text>
             </div>
           </>
         );
@@ -867,10 +867,10 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
     <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        marginBottom: 20,
+        marginBottom: 12,
       }}>
-        <Text strong style={{ fontSize: 14, color: '#344054' }}>Ajustes del campo</Text>
-        <Text style={{ fontSize: 13, color: '#667085', fontWeight: 500 }}>{FIELD_TYPE_LABELS[field.type] || field.type}</Text>
+        <Text strong style={{ fontSize: 13, color: '#344054' }}>Ajustes del campo</Text>
+        <Text style={{ fontSize: 11, color: '#98A2B3', fontWeight: 500 }}>{FIELD_TYPE_LABELS[field.type] || field.type}</Text>
       </div>
 
       <SettingRow label="Título del campo" required>
@@ -885,49 +885,49 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
             onUpdate(updates);
           }}
           onBlur={() => markTouched('label')}
-          data-testid="input-field-label-setting" style={{ borderRadius: 8 }} />
+          data-testid="input-field-label-setting" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
         {showError('label') && <ValidationMessage message={errors.label} />}
       </SettingRow>
 
       {field.type !== 'currency' && (
         <>
-          <div style={{ marginBottom: 12 }}>
-            <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Identificador (key)</Text>
+          <div style={{ marginBottom: 8 }}>
+            <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Identificador (key)</Text>
             <Input size="small" value={field.key}
               status={(showError('key') && (errors.key || errors.keyFormat || errors.keyDuplicate)) ? 'error' : undefined}
               onChange={e => { onUpdate({ key: e.target.value }); markTouched('key'); }}
               onBlur={() => markTouched('key')}
-              data-testid="input-field-key-setting" style={{ fontFamily: 'monospace', fontSize: 12, borderRadius: 8 }} />
+              data-testid="input-field-key-setting" style={{ fontFamily: 'monospace', fontSize: 11, borderRadius: 6, height: 28 }} />
             {showError('key') && <ValidationMessage message={errors.key || errors.keyFormat} />}
             {showError('key') && errors.keyDuplicate && <ValidationMessage message={errors.keyDuplicate} type="warning" />}
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
             <Switch size="small" checked={field.required} onChange={v => onUpdate({ required: v })} />
-            <Text style={{ fontSize: 12, color: '#667085' }}>Requerido</Text>
+            <Text style={{ fontSize: 11, color: '#667085' }}>Requerido</Text>
           </div>
         </>
       )}
 
-      <Divider style={{ margin: '8px 0 12px' }} />
+      <Divider style={{ margin: '4px 0 8px' }} />
 
       {renderTypeSpecificSettings()}
 
       <SettingRow label="Valor predefinido">
         <Input size="small" value={(settings.defaultValue as string) || ''} onChange={e => onUpdateSettings({ defaultValue: e.target.value })}
-          style={{ borderRadius: 8 }} placeholder="Valor inicial" />
+          style={{ borderRadius: 6, height: 28, fontSize: 12 }} placeholder="Valor inicial" />
       </SettingRow>
 
       <SettingRow label="Mensaje de ayuda">
         <Input size="small" value={settings.helpText || ''} onChange={e => onUpdateSettings({ helpText: e.target.value })}
-          placeholder="Texto de ayuda para el usuario" style={{ borderRadius: 8 }} />
+          placeholder="Texto de ayuda para el usuario" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
       </SettingRow>
 
-      <Divider style={{ margin: '8px 0 12px' }} />
+      <Divider style={{ margin: '4px 0 8px' }} />
 
-      <div style={{ display: 'flex', gap: 8 }}>
-        <Button size="small" icon={<CopyOutlined />} onClick={onDuplicate} style={{ flex: 1, borderRadius: 8 }}>Duplicar</Button>
-        <Button size="small" danger icon={<DeleteOutlined />} onClick={onDelete} style={{ flex: 1, borderRadius: 8 }}>Eliminar</Button>
+      <div style={{ display: 'flex', gap: 6 }}>
+        <Button size="small" icon={<CopyOutlined />} onClick={onDuplicate} style={{ flex: 1, borderRadius: 6, height: 28, fontSize: 11 }}>Duplicar</Button>
+        <Button size="small" danger icon={<DeleteOutlined />} onClick={onDelete} style={{ flex: 1, borderRadius: 6, height: 28, fontSize: 11 }}>Eliminar</Button>
       </div>
     </div>
   );
@@ -935,8 +935,8 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
 
 function SettingRow({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
-    <div style={{ marginBottom: 12 }}>
-      <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>
+    <div style={{ marginBottom: 8 }}>
+      <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>
         {label} {required && <span style={{ color: '#F04438' }}>*</span>}
       </Text>
       {children}
@@ -981,9 +981,9 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
     <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        marginBottom: 20,
+        marginBottom: 12,
       }}>
-        <Text strong style={{ fontSize: 14, color: '#344054' }}>Lista relacionada</Text>
+        <Text strong style={{ fontSize: 13, color: '#344054' }}>Lista relacionada</Text>
         <div style={{
           width: 24, height: 24, borderRadius: 6, background: '#F5F3FF',
           display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14,
@@ -995,7 +995,7 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
           status={forceShowErrors && !relatedList.title?.trim() ? 'error' : undefined}
           onChange={e => onUpdate({ title: e.target.value })}
           data-testid="input-related-list-title"
-          style={{ borderRadius: 8 }} />
+          style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
         {forceShowErrors && !relatedList.title?.trim() && <ValidationMessage message="El título es obligatorio" />}
       </SettingRow>
 
@@ -1074,7 +1074,7 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
               max={50}
               value={relatedList.pageSize}
               onChange={v => onUpdate({ pageSize: v ?? 10 })}
-              style={{ width: '100%', borderRadius: 8 }}
+              style={{ width: '100%', borderRadius: 6 }}
             />
           </SettingRow>
         </>
@@ -1082,7 +1082,7 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
 
       <Divider style={{ margin: '8px 0 12px' }} />
 
-      <Button size="small" danger icon={<DeleteOutlined />} block onClick={onDelete} style={{ borderRadius: 8 }}>
+      <Button size="small" danger icon={<DeleteOutlined />} block onClick={onDelete} style={{ borderRadius: 6, height: 28, fontSize: 11 }}>
         Eliminar lista relacionada
       </Button>
     </div>
@@ -2207,9 +2207,9 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         open={!!(selectedField && selectedSectionId)}
         onCancel={clearSelection}
         footer={null}
-        width={420}
+        width={360}
         destroyOnClose
-        styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '16px 20px' } }}
+        styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '12px 16px' } }}
       >
         {selectedField && selectedSectionId && (
           <FieldSettingsPanel
@@ -2229,9 +2229,9 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         open={!!selectedRelatedList}
         onCancel={clearSelection}
         footer={null}
-        width={420}
+        width={360}
         destroyOnClose
-        styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '16px 20px' } }}
+        styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '12px 16px' } }}
       >
         {selectedRelatedList && (
           <RelatedListSettingsPanel
