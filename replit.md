@@ -82,9 +82,14 @@ attached_assets/  # Design specifications and prompts
   - Field settings in modal dialog (not sidebar)
   - Uses @dnd-kit for reordering, HTML5 drag API for catalog-to-canvas
 - **Field Types**: 12 catalog types (text, textarea, number, date, datetime, checkbox, select, multiselect, email, phone, url, location) + 4 legacy types (currency, measure, distance, percentage) kept for backward compat
-  - Number field: format property (entero/decimal/moneda/porcentaje) replaces separate currency/percentage types
+  - Number field: format property (entero/decimal/moneda/porcentaje/medida/distancia) replaces separate currency/percentage/measure/distance types
   - Select field: render property (dropdown/radio) replaces separate radio type in catalog
   - Location field: lat/lng coordinates with optional manual address
+- **Nombre/ID System Field**: Auto-injected as first field in first section (sys_name_id), locked but clickable for settings
+  - Manual mode: user enters name/ID manually
+  - Autonumeración mode: auto-generates IDs with configurable prefix, suffix, and starting number (e.g. REG-0001-2026)
+  - Settings locked when records exist to prevent ID format changes
+  - Blue background (#F0F5FF) and # icon to distinguish from regular fields
 - **Section-based Templates**: Templates store sections (SectionDefinition[]) with ordered fields, plus backward-compatible flat fields array
 - **Two-step Module Creation**: Step 1 (template builder for base form) → Step 2 (module identity: moduleName, recordName, icon, description with live preview)
 - **Tag System**: Three-tier tags (required/default/additional) for record categorization
