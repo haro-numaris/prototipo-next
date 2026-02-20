@@ -307,7 +307,7 @@ const CustomModuleDetail: React.FC = () => {
   };
 
   const getFieldStatus = (field: ModuleFieldDefinitionData): { label: string; color: string; badgeStatus: 'success' | 'processing' | 'default' } => {
-    const totalUsage = (field.usage?.templates || 0) + (field.usage?.reportTemplates || 0) + (field.usage?.relations || 0);
+    const totalUsage = (field.usage?.templates || 0);
     if (totalUsage > 0) return { label: 'En uso', color: '#52c41a', badgeStatus: 'success' };
     return { label: 'No usado', color: '#faad14', badgeStatus: 'processing' };
   };
@@ -408,37 +408,11 @@ const CustomModuleDetail: React.FC = () => {
       },
     },
     {
-      title: 'Reportes',
-      key: 'reportTemplates',
-      width: 100,
-      render: (_: any, record: ModuleFieldDefinitionData) => {
-        const count = record.usage?.reportTemplates || 0;
-        return count > 0 ? (
-          <a data-testid={`link-field-reports-${record.id}`} onClick={() => handleViewUsage(record)} style={{ color: '#1867FF' }}>{count}</a>
-        ) : (
-          <Text style={{ color: '#98A2B3' }}>0</Text>
-        );
-      },
-    },
-    {
-      title: 'Relaciones',
-      key: 'relations',
-      width: 100,
-      render: (_: any, record: ModuleFieldDefinitionData) => {
-        const count = record.usage?.relations || 0;
-        return count > 0 ? (
-          <a data-testid={`link-field-relations-${record.id}`} onClick={() => handleViewUsage(record)} style={{ color: '#1867FF' }}>{count}</a>
-        ) : (
-          <Text style={{ color: '#98A2B3' }}>0</Text>
-        );
-      },
-    },
-    {
       title: '',
       key: 'actions',
       width: 50,
       render: (_: any, record: ModuleFieldDefinitionData) => {
-        const totalUsage = (record.usage?.templates || 0) + (record.usage?.reportTemplates || 0) + (record.usage?.relations || 0);
+        const totalUsage = (record.usage?.templates || 0);
         const canDelete = !record.isSystem && totalUsage === 0;
         const canEdit = !record.isSystem;
         return (
@@ -964,22 +938,7 @@ const CustomModuleDetail: React.FC = () => {
                 </div>
               )}
             </div>
-            <div>
-              <Text strong style={{ display: 'block', marginBottom: 8, fontSize: 14 }}>Plantillas de reportes ({usageModal.details.reportTemplates.length})</Text>
-              {usageModal.details.reportTemplates.length === 0 ? (
-                <Text style={{ color: '#98A2B3', fontSize: 13 }}>No se usa en ninguna plantilla de reporte</Text>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  {usageModal.details.reportTemplates.map((r, i) => (
-                    <div key={i} style={{ padding: '8px 12px', background: '#f9fafb', borderRadius: 6, fontSize: 13, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span>{r.name}</span>
-                      <Tag style={{ fontSize: 11 }}>{r.usageType}</Tag>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-            {(usageModal.details.templates.length === 0 && usageModal.details.reportTemplates.length === 0) && (
+            {(usageModal.details.templates.length === 0) && (
               <div style={{ textAlign: 'center', padding: '16px 0', color: '#98A2B3' }}>
                 Este campo no se usa en ningún lugar.
               </div>

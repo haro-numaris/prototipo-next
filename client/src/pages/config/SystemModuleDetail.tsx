@@ -139,6 +139,14 @@ const SystemModuleDetail: React.FC = () => {
         <Badge status="success" text="En uso" />
       ),
     },
+    {
+      title: 'Plantillas',
+      key: 'templates',
+      width: 100,
+      render: () => (
+        <Text style={{ color: '#1867FF' }}>1</Text>
+      ),
+    },
   ];
 
   return (
