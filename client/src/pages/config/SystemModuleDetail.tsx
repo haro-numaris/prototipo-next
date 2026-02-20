@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Badge, Typography, Spin, Button, Empty, Table, Tag } from 'antd';
-import { ArrowLeftOutlined, MoreOutlined, PlusOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, PlusOutlined } from '@ant-design/icons';
 import '../../styles/moduleTable.css';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -92,18 +92,21 @@ const SystemModuleDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [loading, setLoading] = useState(true);
+  const [recordCount, setRecordCount] = useState(0);
 
   const config = id ? SYSTEM_MODULES[id] : null;
   const systemFields = id ? SYSTEM_MODULE_FIELDS[id] || [] : [];
 
   useEffect(() => {
-    if (!config) return;
+    if (!config || !id) return;
     setLoading(true);
-    fetch(config.apiEndpoint, { credentials: 'include' })
-      .then(() => {})
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [config?.apiEndpoint]);
+    Promise.all([
+      fetch(config.apiEndpoint, { credentials: 'include' }),
+      fetch('/api/custom-modules/stats', { credentials: 'include' }).then(r => r.json()).then(stats => {
+        if (stats[id]) setRecordCount(stats[id].records || 0);
+      }).catch(() => {}),
+    ]).finally(() => setLoading(false));
+  }, [config?.apiEndpoint, id]);
 
   if (!config) {
     return (
@@ -112,6 +115,8 @@ const SystemModuleDetail: React.FC = () => {
       </div>
     );
   }
+
+  const uniqueFieldTypes = [...new Set(systemFields.map(f => f.type))];
 
   const fieldColumns = [
     {
@@ -127,6 +132,8 @@ const SystemModuleDetail: React.FC = () => {
       dataIndex: 'type',
       key: 'type',
       width: 140,
+      filters: uniqueFieldTypes.map(t => ({ text: FIELD_TYPE_LABELS[t] || t, value: t })),
+      onFilter: (value: any, record: SystemField) => record.type === value,
       render: (type: string) => (
         <Tag style={{ borderRadius: 4, fontSize: 12, margin: 0 }}>{FIELD_TYPE_LABELS[type] || type}</Tag>
       ),
@@ -135,8 +142,13 @@ const SystemModuleDetail: React.FC = () => {
       title: 'Estado',
       key: 'status',
       width: 120,
-      render: () => (
-        <Badge status="success" text="En uso" />
+      filters: [
+        { text: 'En uso', value: 'En uso' },
+        { text: 'No usado', value: 'No usado' },
+      ],
+      onFilter: (value: any, record: SystemField) => (record.isActive ? 'En uso' : 'No usado') === value,
+      render: (_: any, record: SystemField) => (
+        <Badge status={record.isActive ? 'success' : 'default'} text={record.isActive ? 'En uso' : 'No usado'} />
       ),
     },
     {
@@ -199,7 +211,12 @@ const SystemModuleDetail: React.FC = () => {
                     <Badge status="success" text="Activo" />
                   </div>
                 </div>
-                <div />
+                <div>
+                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>API Name</Text>
+                  <Text data-testid="text-api-name" style={{ fontWeight: 500, fontFamily: 'monospace', fontSize: 13 }}>
+                    {config.moduleName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')}
+                  </Text>
+                </div>
                 <div>
                   <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 2 }}>Creado por:</Text>
                   <Text data-testid="text-created-by" style={{ fontWeight: 500 }}>Sistema</Text>
@@ -214,19 +231,27 @@ const SystemModuleDetail: React.FC = () => {
         </div>
 
         <div style={sectionCardStyle}>
-          <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>
-              Plantillas{' '}
-              <span style={{ fontSize: 13, fontWeight: 400, color: '#667085', marginLeft: 4 }}>1/10</span>
-            </Text>
-            <Button
-              data-testid="button-new-template"
-              icon={<PlusOutlined />}
-              size="small"
-              style={{ color: '#2F54EB', borderColor: '#2F54EB', borderRadius: 8 }}
-            >
-              Nueva plantilla
-            </Button>
+          <div style={{ padding: '20px 24px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                <Text strong style={{ fontSize: 15, color: '#1D2939' }}>
+                  Plantillas{' '}
+                  <span
+                    data-testid="text-active-template-count"
+                    style={{ fontSize: 13, fontWeight: 400, color: '#667085', marginLeft: 4 }}
+                  >
+                    1/10
+                  </span>
+                </Text>
+              </div>
+              <Button
+                data-testid="button-new-template"
+                icon={<PlusOutlined />}
+                size="small"
+              >
+                Nueva plantilla
+              </Button>
+            </div>
           </div>
           <div style={{ padding: '0 24px 24px' }}>
             <Table
@@ -244,26 +269,32 @@ const SystemModuleDetail: React.FC = () => {
                   title: 'Estado',
                   dataIndex: 'status',
                   key: 'status',
-                  width: 120,
+                  width: 130,
                   render: (active: boolean) => (
-                    <Badge status={active ? 'success' : 'default'} text={active ? 'Activa' : 'Inactiva'} />
+                    <Badge
+                      status={active ? 'success' : 'default'}
+                      text={active ? 'Activa' : 'Inactiva'}
+                      style={{ color: active ? '#3F3F3F' : '#8c8c8c' }}
+                    />
                   ),
+                },
+                {
+                  title: 'Registros',
+                  dataIndex: 'records',
+                  key: 'records',
+                  width: 100,
+                  render: (count: number) => <span style={{ color: '#3F3F3F', fontSize: 13 }}>{count ?? 0}</span>,
                 },
                 {
                   title: 'Creado por',
                   dataIndex: 'createdBy',
                   key: 'createdBy',
-                  width: 140,
-                },
-                {
-                  title: 'Fecha creación',
-                  dataIndex: 'createdAt',
-                  key: 'createdAt',
-                  width: 140,
+                  width: 130,
+                  render: (text: string) => <span style={{ color: '#3F3F3F', fontSize: 13 }}>{text || '-'}</span>,
                 },
               ]}
               dataSource={[
-                { key: 'default', name: 'Predeterminada', status: true, type: 'Sistema', createdBy: 'Sistema', createdAt: '-' },
+                { key: 'default', name: 'Predeterminada', status: true, records: recordCount, createdBy: 'Sistema' },
               ]}
               rowKey="key"
               pagination={false}
@@ -272,7 +303,7 @@ const SystemModuleDetail: React.FC = () => {
           </div>
         </div>
 
-        <div style={sectionCardStyle}>
+        <div style={{ ...sectionCardStyle, marginTop: 16 }}>
           <div style={{ padding: '20px 24px' }}>
             <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Campos del módulo</Text>
           </div>
@@ -285,7 +316,12 @@ const SystemModuleDetail: React.FC = () => {
               pagination={false}
               size="middle"
               locale={{
-                emptyText: <Empty description="No hay campos definidos" data-testid="text-empty-fields" />,
+                emptyText: (
+                  <div style={{ textAlign: 'center', padding: '32px 0' }} data-testid="text-empty-fields">
+                    <Empty description="No hay campos definidos" />
+                    <div style={{ color: '#98A2B3', fontSize: 13, marginTop: 8 }}>Los campos se crean automáticamente al guardar una plantilla</div>
+                  </div>
+                )
               }}
             />
           </div>
