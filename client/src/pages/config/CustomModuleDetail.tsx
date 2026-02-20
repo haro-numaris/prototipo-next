@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Table, Badge, Button, Typography, Input, Modal, message, Dropdown, Empty, Tag, Space, Switch, Select, Tabs, Tooltip, Form
+  Table, Badge, Button, Typography, Input, Modal, message, Dropdown, Empty, Tag, Space, Switch, Select, Tooltip, Form
 } from 'antd';
 import {
   EditOutlined, DeleteOutlined, PlusOutlined, MoreOutlined, ArrowLeftOutlined, ExclamationCircleOutlined,
@@ -73,7 +73,6 @@ const CustomModuleDetail: React.FC = () => {
   const [deleteTemplateModal, setDeleteTemplateModal] = useState<{ open: boolean; template: ModuleTemplateData | null }>({ open: false, template: null });
   const [templatePage, setTemplatePage] = useState(1);
   const [limitModal, setLimitModal] = useState(false);
-  const [activeTab, setActiveTab] = useState('plantillas');
   const [usageModal, setUsageModal] = useState<{ open: boolean; field: ModuleFieldDefinitionData | null; details: FieldUsageDetails | null }>({ open: false, field: null, details: null });
   const [deleteFieldModal, setDeleteFieldModal] = useState<{ open: boolean; field: ModuleFieldDefinitionData | null }>({ open: false, field: null });
   const [editFieldModal, setEditFieldModal] = useState<{ open: boolean; field: ModuleFieldDefinitionData | null }>({ open: false, field: null });
@@ -674,111 +673,92 @@ const CustomModuleDetail: React.FC = () => {
           </div>
         </div>
 
-        <Tabs
-          activeKey={activeTab}
-          onChange={setActiveTab}
-          data-testid="tabs-module-detail"
-          items={[
-            {
-              key: 'plantillas',
-              label: 'Plantillas',
-              children: (
-                <div style={sectionCardStyle}>
-                  <div style={{ padding: '20px 24px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                        <Text strong style={{ fontSize: 15, color: '#1D2939' }}>
-                          Plantillas{' '}
-                          <span
-                            data-testid="text-active-template-count"
-                            style={{
-                              fontSize: 13,
-                              fontWeight: 400,
-                              color: isAtTemplateLimit ? '#cf1322' : '#667085',
-                              background: isAtTemplateLimit ? '#fff1f0' : '#f5f5f5',
-                              padding: '2px 10px',
-                              borderRadius: 12,
-                              border: isAtTemplateLimit ? '1px solid #ffa39e' : '1px solid #e8e8e8',
-                              marginLeft: 4,
-                            }}
-                          >
-                            {activeTemplateCount}/{MAX_ACTIVE_TEMPLATES}
-                          </span>
-                        </Text>
-                      </div>
-                      <Button
-                        data-testid="button-new-template"
-                        type="primary"
-                        icon={<PlusOutlined />}
-                        size="small"
-                        onClick={handleNewTemplate}
-                        style={{ background: '#2f54eb', borderColor: '#2f54eb' }}
-                      >
-                        Nueva plantilla
-                      </Button>
-                    </div>
-                    
+        <div style={sectionCardStyle}>
+          <div style={{ padding: '20px 24px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                <Text strong style={{ fontSize: 15, color: '#1D2939' }}>
+                  Plantillas{' '}
+                  <span
+                    data-testid="text-active-template-count"
+                    style={{
+                      fontSize: 13,
+                      fontWeight: 400,
+                      color: isAtTemplateLimit ? '#cf1322' : '#667085',
+                      background: isAtTemplateLimit ? '#fff1f0' : '#f5f5f5',
+                      padding: '2px 10px',
+                      borderRadius: 12,
+                      border: isAtTemplateLimit ? '1px solid #ffa39e' : '1px solid #e8e8e8',
+                      marginLeft: 4,
+                    }}
+                  >
+                    {activeTemplateCount}/{MAX_ACTIVE_TEMPLATES}
+                  </span>
+                </Text>
+              </div>
+              <Button
+                data-testid="button-new-template"
+                type="primary"
+                icon={<PlusOutlined />}
+                size="small"
+                onClick={handleNewTemplate}
+                style={{ background: '#2f54eb', borderColor: '#2f54eb' }}
+              >
+                Nueva plantilla
+              </Button>
+            </div>
+          </div>
+          <div style={{ padding: '0 24px 24px' }}>
+            <Table
+              className="module-table"
+              columns={templateColumns}
+              dataSource={paginatedTemplates}
+              rowKey="id"
+              pagination={false}
+              size="middle"
+              locale={{ emptyText: <Empty description="Aún no hay plantillas" data-testid="text-empty-templates" /> }}
+              onRow={(record) => ({
+                onClick: () => navigate(`/usuarios/modulos-personalizados/${moduleId}/plantillas/${record.id}`),
+                style: { cursor: 'pointer' }
+              })}
+            />
+            {filteredTemplates.length > 10 && (
+              <div style={{ marginTop: 16, display: 'flex', justifyContent: 'center' }}>
+                <CustomPagination
+                  current={templatePage}
+                  pageSize={10}
+                  total={filteredTemplates.length}
+                  onChange={(page) => setTemplatePage(page)}
+                  itemName="Plantillas"
+                />
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div style={{ ...sectionCardStyle, marginTop: 16 }}>
+          <div style={{ padding: '20px 24px' }}>
+            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Campos del módulo</Text>
+          </div>
+          <div style={{ padding: '0 24px 24px' }}>
+            <Table
+              className="module-table"
+              columns={fieldColumns}
+              dataSource={moduleFields}
+              rowKey="id"
+              pagination={false}
+              size="middle"
+              locale={{
+                emptyText: (
+                  <div style={{ textAlign: 'center', padding: '32px 0' }} data-testid="text-empty-fields">
+                    <Empty description="No hay campos definidos" />
+                    <div style={{ color: '#98A2B3', fontSize: 13, marginTop: 8 }}>Los campos se crean automáticamente al guardar una plantilla</div>
                   </div>
-                  <div style={{ padding: '0 24px 24px' }}>
-                    <Table
-                      className="module-table"
-                      columns={templateColumns}
-                      dataSource={paginatedTemplates}
-                      rowKey="id"
-                      pagination={false}
-                      size="middle"
-                      locale={{ emptyText: <Empty description="Aún no hay plantillas" data-testid="text-empty-templates" /> }}
-                      onRow={(record) => ({
-                        onClick: () => navigate(`/usuarios/modulos-personalizados/${moduleId}/plantillas/${record.id}`),
-                        style: { cursor: 'pointer' }
-                      })}
-                    />
-                    {filteredTemplates.length > 10 && (
-                      <div style={{ marginTop: 16, display: 'flex', justifyContent: 'center' }}>
-                        <CustomPagination
-                          current={templatePage}
-                          pageSize={10}
-                          total={filteredTemplates.length}
-                          onChange={(page) => setTemplatePage(page)}
-                          itemName="Plantillas"
-                        />
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ),
-            },
-            {
-              key: 'campos',
-              label: 'Campos',
-              children: (
-                <div style={sectionCardStyle}>
-                  <div style={{ padding: '20px 24px' }}>
-                    <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Campos del módulo</Text>
-                  </div>
-                  <div style={{ padding: '0 24px 24px' }}>
-                    <Table
-                      className="module-table"
-                      columns={fieldColumns}
-                      dataSource={moduleFields}
-                      rowKey="id"
-                      pagination={false}
-                      size="middle"
-                      locale={{
-                        emptyText: (
-                          <div style={{ textAlign: 'center', padding: '32px 0' }} data-testid="text-empty-fields">
-                            <Empty description="No hay campos definidos" />
-                            <div style={{ color: '#98A2B3', fontSize: 13, marginTop: 8 }}>Los campos se crean automáticamente al guardar una plantilla</div>
-                          </div>
-                        )
-                      }}
-                    />
-                  </div>
-                </div>
-              ),
-            },
-          ]}
-        />
+                )
+              }}
+            />
+          </div>
+        </div>
       </div>
 
       <Modal
@@ -849,7 +829,7 @@ const CustomModuleDetail: React.FC = () => {
         onCancel={() => setLimitModal(false)}
         footer={[
           <Button key="cancel" onClick={() => setLimitModal(false)}>Cancelar</Button>,
-          <Button key="view" type="primary" onClick={() => { setLimitModal(false); setActiveTab('plantillas'); }}>
+          <Button key="view" type="primary" onClick={() => setLimitModal(false)}>
             Ver plantillas activas
           </Button>,
         ]}
