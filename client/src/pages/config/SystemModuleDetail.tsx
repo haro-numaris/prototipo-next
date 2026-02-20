@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Badge, Typography, Spin, Button, Empty, Table, Tabs, Tag, Space } from 'antd';
-import { ArrowLeftOutlined, UnorderedListOutlined, InfoCircleOutlined, PlusOutlined, MoreOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, InfoCircleOutlined, PlusOutlined, MoreOutlined } from '@ant-design/icons';
 import '../../styles/moduleTable.css';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -172,13 +172,6 @@ const SystemModuleDetail: React.FC = () => {
             {config.moduleName}
           </Title>
         </div>
-        <Button
-          onClick={() => navigate(config.listRoute)}
-          icon={<UnorderedListOutlined />}
-          data-testid="button-view-records"
-        >
-          Ver {config.moduleName.toLowerCase()}
-        </Button>
       </div>
 
       <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
