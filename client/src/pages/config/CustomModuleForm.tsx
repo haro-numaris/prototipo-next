@@ -129,8 +129,7 @@ const CustomModuleForm: React.FC = () => {
         onSave={handleBuilderContinue}
         onCancel={handleBuilderCancel}
         saveLabel="Guardar"
-        headerTitle="Formulario base"
-        headerSubtitle="Define los campos que tendrá tu primer registro."
+        headerTitle="Crear módulo"
       />
     );
   }

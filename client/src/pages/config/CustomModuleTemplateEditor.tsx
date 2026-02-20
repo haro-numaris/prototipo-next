@@ -91,6 +91,7 @@ const CustomModuleTemplateEditor: React.FC = () => {
       onSave={handleSave}
       onCancel={handleCancel}
       saveLabel={isNew ? 'Crear plantilla' : 'Guardar cambios'}
+      headerTitle={isNew ? 'Crear plantilla' : 'Editar plantilla'}
       currentModuleId={moduleId}
     />
   );
