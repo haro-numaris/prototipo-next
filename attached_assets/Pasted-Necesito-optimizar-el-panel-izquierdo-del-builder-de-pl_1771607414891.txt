@@ -1,0 +1,45 @@
+Necesito optimizar el panel izquierdo del builder de plantillas porque es muy angosto y tiene demasiados elementos.
+
+OBJETIVO
+Hacer que el panel se parezca al patrón de Zoho CRM: más ancho, más compacto, con categorías colapsables y mejor densidad visual, sin cambiar otras pantallas fuera del builder.
+
+CAMBIOS OBLIGATORIOS
+1) Panel izquierdo redimensionable
+- Ancho default 340px
+- min 280px, max 420px
+- Drag handle visible para ajustar el ancho
+- Persistir el ancho en localStorage
+
+2) Paleta de campos en grid compacto
+- Mostrar los tipos de campo en 2 columnas (cuando ancho >= 300px); si es menor, 1 columna.
+- Cada tile: 32–36px de alto, padding mínimo, icono 16px + label en una sola línea con ellipsis.
+- Quitar estilos “card grandes”; deben caber más elementos sin scroll excesivo.
+
+3) Jerarquía y colapsables
+- Arriba: buscador (“Buscar campo…”)
+- Sección “Recientes” (mostrar los últimos 6 tipos usados, persistir en localStorage)
+- Sección “Básicos” expandida por defecto
+- Secciones “Selección”, “Contacto” y “Avanzados” colapsadas por defecto
+  - Mover Métricas + Telemetría dentro de “Avanzados”
+- Cada sección muestra contador (ej. “Selección (3)”).
+
+4) “Explorar campos” (evitar scroll eterno)
+- Botón debajo del buscador: “Explorar campos”
+- Abre modal/drawer con lista completa de tipos, buscador y filtros por categoría.
+- Al seleccionar un tipo, se inserta en la paleta/acción de drag igual que antes.
+
+5) “Campos sin utilizar”
+- Mantenerlo al final como acordeón sticky (pegado abajo) con contador.
+- Al remover un campo del formulario, enviarlo aquí.
+- Render compacto tipo lista.
+
+RESTRICCIONES
+- No modificar listado de módulos ni detalle del módulo.
+- No cambiar flujo de guardado general, solo UI del panel izquierdo y su comportamiento.
+- Mantener drag & drop existente; solo mejorar presentación, densidad y navegación del panel.
+
+CRITERIOS DE ACEPTACIÓN
+- En 1366x768, se ven al menos 12–16 tipos de campo sin hacer scroll (con Básicos abierto).
+- Labels no se cortan feo (ellipsis + tooltip al hover).
+- Buscar filtra instantáneamente en secciones.
+- Panel recuerda su ancho y recientes.

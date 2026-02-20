@@ -93,6 +93,27 @@ interface CatalogCategory {
   locked?: boolean;
 }
 
+const PANEL_WIDTH_KEY = 'templateBuilder_panelWidth';
+const RECENT_FIELDS_KEY = 'templateBuilder_recentFields';
+const DEFAULT_PANEL_WIDTH = 340;
+const MIN_PANEL_WIDTH = 280;
+const MAX_PANEL_WIDTH = 420;
+
+function getStoredPanelWidth(): number {
+  try { const v = localStorage.getItem(PANEL_WIDTH_KEY); return v ? Math.max(MIN_PANEL_WIDTH, Math.min(MAX_PANEL_WIDTH, parseInt(v, 10))) : DEFAULT_PANEL_WIDTH; } catch { return DEFAULT_PANEL_WIDTH; }
+}
+function setStoredPanelWidth(w: number) { try { localStorage.setItem(PANEL_WIDTH_KEY, String(w)); } catch {} }
+function getStoredRecents(): string[] {
+  try { const v = localStorage.getItem(RECENT_FIELDS_KEY); return v ? JSON.parse(v) : []; } catch { return []; }
+}
+function addToRecents(type: string) {
+  try {
+    const recents = getStoredRecents().filter(t => t !== type);
+    recents.unshift(type);
+    localStorage.setItem(RECENT_FIELDS_KEY, JSON.stringify(recents.slice(0, 6)));
+  } catch {}
+}
+
 const CATALOG: CatalogCategory[] = [
   {
     name: 'Básicos',
@@ -122,7 +143,7 @@ const CATALOG: CatalogCategory[] = [
     ],
   },
   {
-    name: 'Métricas',
+    name: 'Avanzados',
     items: [
       { type: 'currency', label: 'Moneda', defaultSettings: { prefix: '$', suffix: 'MXN', decimals: 2 } },
       { type: 'measure', label: 'Medida', defaultSettings: { unit: 'm', decimals: 2 } },
@@ -1157,6 +1178,41 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   const [catalogSearch, setCatalogSearch] = useState('');
   const [permissionsModalField, setPermissionsModalField] = useState<{ field: FieldDefinition; sectionId: string } | null>(null);
   const [showUnsavedModal, setShowUnsavedModal] = useState(false);
+  const [panelWidth, setPanelWidth] = useState(getStoredPanelWidth);
+  const [recentTypes, setRecentTypes] = useState<string[]>(getStoredRecents);
+  const [showExploreModal, setShowExploreModal] = useState(false);
+  const [exploreSearch, setExploreSearch] = useState('');
+  const isResizingRef = useRef(false);
+  const resizeStartRef = useRef({ x: 0, width: 0 });
+
+  const handleResizeStart = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    isResizingRef.current = true;
+    resizeStartRef.current = { x: e.clientX, width: panelWidth };
+    const onMove = (ev: MouseEvent) => {
+      if (!isResizingRef.current) return;
+      const delta = ev.clientX - resizeStartRef.current.x;
+      const newW = Math.max(MIN_PANEL_WIDTH, Math.min(MAX_PANEL_WIDTH, resizeStartRef.current.width + delta));
+      setPanelWidth(newW);
+    };
+    const onUp = () => {
+      isResizingRef.current = false;
+      setPanelWidth(prev => { setStoredPanelWidth(prev); return prev; });
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    };
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+  }, [panelWidth]);
+
+  const trackRecent = useCallback((type: string) => {
+    addToRecents(type);
+    setRecentTypes(getStoredRecents());
+  }, []);
 
   const sectionNameInputRefs = useRef<Record<string, React.RefObject<HTMLInputElement | null>>>({});
 
@@ -1592,14 +1648,33 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
 
   const sectionIds = sections.map(s => s.id);
 
+  const allCatalogItems = useMemo(() => CATALOG.flatMap(cat => cat.items.map(item => ({ ...item, category: cat.name }))), []);
+
+  const recentItems = useMemo(() => {
+    if (catalogSearch.trim()) return [];
+    return recentTypes
+      .map(t => allCatalogItems.find(item => item.type === t))
+      .filter(Boolean) as (CatalogItem & { category: string })[];
+  }, [recentTypes, allCatalogItems, catalogSearch]);
+
   const filteredCatalog = useMemo(() => {
-    if (!catalogSearch.trim()) return CATALOG;
+    const cats = CATALOG.filter(c => c.name !== 'Telemetría');
+    if (!catalogSearch.trim()) return cats;
     const q = catalogSearch.toLowerCase();
-    return CATALOG.map(cat => ({
+    return cats.map(cat => ({
       ...cat,
       items: cat.items.filter(item => item.label.toLowerCase().includes(q)),
     })).filter(cat => cat.items.length > 0);
   }, [catalogSearch]);
+
+  const exploreCatalog = useMemo(() => {
+    if (!exploreSearch.trim()) return CATALOG;
+    const q = exploreSearch.toLowerCase();
+    return CATALOG.map(cat => ({
+      ...cat,
+      items: cat.items.filter(item => item.label.toLowerCase().includes(q)),
+    })).filter(cat => cat.items.length > 0);
+  }, [exploreSearch]);
 
   const fieldCountColor = atLimit ? '#F04438' : nearLimit ? '#F59E0B' : '#667085';
 
@@ -1659,189 +1734,238 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
 
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
         <div style={{
-          width: 230, background: '#fff', borderRight: '1px solid #E4E7EC',
-          overflowY: 'auto', flexShrink: 0, padding: '12px 0',
+          width: panelWidth, background: '#fff', borderRight: '1px solid #E4E7EC',
+          flexShrink: 0, display: 'flex', flexDirection: 'column', position: 'relative',
+          height: '100%', overflow: 'hidden', minHeight: 0,
         }}>
-          <div style={{ padding: '0 12px 8px' }}>
-            <Input
+          <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: '10px 0' }}>
+            <div style={{ padding: '0 12px 6px' }}>
+              <Input
+                size="small"
+                placeholder="Buscar campo..."
+                prefix={<SearchOutlined style={{ color: '#D0D5DD' }} />}
+                value={catalogSearch}
+                onChange={e => setCatalogSearch(e.target.value)}
+                allowClear
+                style={{ borderRadius: 8 }}
+                data-testid="input-catalog-search"
+              />
+            </div>
+
+            <div style={{ padding: '0 12px 6px' }}>
+              <Button
+                type="default"
+                size="small"
+                icon={<SearchOutlined />}
+                block
+                onClick={() => { setExploreSearch(''); setShowExploreModal(true); }}
+                style={{ borderRadius: 8, height: 30, fontSize: 12, color: '#667085', borderColor: '#E4E7EC' }}
+                data-testid="button-explore-fields"
+              >
+                Explorar campos
+              </Button>
+            </div>
+
+            {recentItems.length > 0 && !catalogSearch.trim() && (
+              <>
+                <div style={{ padding: '2px 12px 4px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Text style={{ fontSize: 11, fontWeight: 600, color: '#98A2B3', textTransform: 'uppercase' as const, letterSpacing: 0.5 }}>Recientes</Text>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: panelWidth >= 300 ? '1fr 1fr' : '1fr', gap: 3, padding: '0 12px 6px' }}>
+                  {recentItems.map((item, idx) => (
+                    <Tooltip key={`recent-${idx}`} title={item.label} mouseEnterDelay={0.5}>
+                      <div
+                        data-testid={`recent-item-${item.type}-${idx}`}
+                        draggable
+                        onDragStart={(e) => {
+                          e.dataTransfer.setData('application/json', JSON.stringify(item));
+                          e.dataTransfer.effectAllowed = 'copy';
+                          trackRecent(item.type);
+                        }}
+                        style={{
+                          padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
+                          cursor: atLimit ? 'not-allowed' : 'grab', display: 'flex', alignItems: 'center', gap: 5,
+                          background: atLimit ? '#F9FAFB' : '#fff', height: 34,
+                          opacity: atLimit ? 0.5 : 1, transition: 'all 0.12s',
+                        }}
+                        onMouseEnter={e => { if (!atLimit) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
+                        onMouseLeave={e => { e.currentTarget.style.background = atLimit ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
+                      >
+                        <FieldIcon type={item.type} size={22} />
+                        <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
+                      </div>
+                    </Tooltip>
+                  ))}
+                </div>
+              </>
+            )}
+
+            <Collapse
+              ghost
               size="small"
-              placeholder="Buscar campo..."
-              prefix={<SearchOutlined style={{ color: '#D0D5DD' }} />}
-              value={catalogSearch}
-              onChange={e => setCatalogSearch(e.target.value)}
-              allowClear
-              style={{ borderRadius: 8 }}
-              data-testid="input-catalog-search"
+              defaultActiveKey={['Básicos']}
+              expandIcon={({ isActive }) => <CaretRightFilled rotate={isActive ? 90 : 0} style={{ fontSize: 10, color: '#98A2B3' }} />}
+              items={filteredCatalog.map(cat => ({
+                key: cat.name,
+                label: (
+                  <Text style={{ fontSize: 11, fontWeight: 600, color: '#667085', textTransform: 'uppercase' as const, letterSpacing: 0.5 }}>
+                    {cat.name} <span style={{ fontWeight: 400, color: '#98A2B3' }}>({cat.items.length})</span>
+                  </Text>
+                ),
+                children: (
+                  <div style={{ display: 'grid', gridTemplateColumns: panelWidth >= 300 ? '1fr 1fr' : '1fr', gap: 3, padding: '0 4px' }}>
+                    {cat.items.map((item, idx) => (
+                      <Tooltip key={`${cat.name}-${idx}`} title={item.label} mouseEnterDelay={0.5}>
+                        <div
+                          data-testid={`catalog-item-${item.type}-${idx}`}
+                          draggable
+                          onDragStart={(e) => {
+                            e.dataTransfer.setData('application/json', JSON.stringify(item));
+                            e.dataTransfer.effectAllowed = 'copy';
+                            trackRecent(item.type);
+                          }}
+                          style={{
+                            padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
+                            cursor: atLimit ? 'not-allowed' : 'grab', display: 'flex', alignItems: 'center', gap: 5,
+                            background: atLimit ? '#F9FAFB' : '#fff', height: 34,
+                            opacity: atLimit ? 0.5 : 1, transition: 'all 0.12s',
+                          }}
+                          onMouseEnter={e => { if (!atLimit) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
+                          onMouseLeave={e => { e.currentTarget.style.background = atLimit ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
+                        >
+                          <FieldIcon type={item.type} size={22} />
+                          <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
+                        </div>
+                      </Tooltip>
+                    ))}
+                  </div>
+                ),
+              }))}
+            />
+
+            <Divider style={{ margin: '4px 12px' }} />
+
+            <div style={{ padding: '0 12px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div
+                data-testid="catalog-telemetry-block"
+                draggable
+                onDragStart={(e) => {
+                  e.dataTransfer.setData('application/telemetry-block', 'true');
+                  e.dataTransfer.effectAllowed = 'copy';
+                }}
+                onClick={addTelemetryBlock}
+                style={{
+                  padding: '5px 8px', borderRadius: 6, border: '1px dashed #1867FF',
+                  cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6,
+                  background: '#F0F5FF', transition: 'background 0.12s', height: 34,
+                }}
+                onMouseEnter={e => (e.currentTarget.style.background = '#E0EAFF')}
+                onMouseLeave={e => (e.currentTarget.style.background = '#F0F5FF')}
+              >
+                <div style={{ width: 22, height: 22, borderRadius: 5, background: '#DBEAFE', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12 }}>📡</div>
+                <Text style={{ fontSize: 11, color: '#1D2939', fontWeight: 500 }}>Bloque de telemetría</Text>
+              </div>
+
+              <div
+                data-testid="catalog-related-list"
+                onClick={addRelatedList}
+                style={{
+                  padding: '5px 8px', borderRadius: 6, border: '1px dashed #7C3AED',
+                  cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6,
+                  background: '#F5F3FF', transition: 'background 0.12s', height: 34,
+                }}
+                onMouseEnter={e => (e.currentTarget.style.background = '#EDE9FE')}
+                onMouseLeave={e => (e.currentTarget.style.background = '#F5F3FF')}
+              >
+                <div style={{ width: 22, height: 22, borderRadius: 5, background: '#E9D5FF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12 }}>🔗</div>
+                <Text style={{ fontSize: 11, color: '#1D2939', fontWeight: 500 }}>Lista relacionada</Text>
+              </div>
+
+              <Button type="dashed" icon={<PlusOutlined />} block onClick={addSection}
+                data-testid="button-add-section" style={{ borderRadius: 6, height: 32, fontSize: 11 }}>
+                Nueva sección
+              </Button>
+            </div>
+          </div>
+
+          <div style={{
+            borderTop: '1px solid #E4E7EC', background: '#FAFBFC', flexShrink: 0,
+            maxHeight: unusedFields.length > 4 ? 200 : 'auto', overflowY: unusedFields.length > 4 ? 'auto' : 'visible',
+          }}>
+            <Collapse
+              ghost
+              size="small"
+              expandIcon={({ isActive }) => <CaretRightFilled rotate={isActive ? 90 : 0} style={{ fontSize: 10, color: '#98A2B3' }} />}
+              items={[{
+                key: 'unused',
+                label: (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Text style={{ fontSize: 11, fontWeight: 600, color: '#667085' }}>Campos sin utilizar</Text>
+                    <Badge count={unusedFields.length} size="small" style={{ backgroundColor: unusedFields.length > 0 ? '#F59E0B' : '#D0D5DD' }} />
+                  </div>
+                ),
+                children: unusedFields.length === 0 ? (
+                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', padding: '4px 4px' }}>
+                    Los campos removidos aparecerán aquí
+                  </Text>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '0 4px' }}>
+                    {unusedFields.map(field => {
+                      const nonLockedSections = sections.filter(s => !s.locked);
+                      return (
+                        <div
+                          key={field.id}
+                          data-testid={`unused-field-${field.id}`}
+                          draggable
+                          onDragStart={(e) => {
+                            e.dataTransfer.setData('application/unused-field', field.id);
+                            e.dataTransfer.effectAllowed = 'copy';
+                          }}
+                          style={{
+                            padding: '3px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
+                            cursor: 'grab', display: 'flex', alignItems: 'center', gap: 5,
+                            background: '#FFFBEB', height: 30,
+                          }}
+                        >
+                          <FieldIcon type={field.type} size={18} />
+                          <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {field.label || field.key || 'Sin nombre'}
+                          </Text>
+                          {nonLockedSections.length > 0 && (
+                            <Tooltip title="Restaurar al formulario">
+                              <Button
+                                type="text"
+                                size="small"
+                                icon={<PlusOutlined style={{ fontSize: 10 }} />}
+                                onClick={() => restoreFieldFromUnused(field.id, nonLockedSections[0].id)}
+                                style={{ minWidth: 18, width: 18, height: 18, padding: 0, color: '#10B981' }}
+                                data-testid={`restore-unused-${field.id}`}
+                              />
+                            </Tooltip>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ),
+              }]}
             />
           </div>
 
-          <Collapse
-            ghost
-            size="small"
-            defaultActiveKey={CATALOG.map(c => c.name)}
-            expandIcon={({ isActive }) => <CaretRightFilled rotate={isActive ? 90 : 0} style={{ fontSize: 10, color: '#98A2B3' }} />}
-            items={filteredCatalog.map(cat => ({
-              key: cat.name,
-              label: <Text style={{ fontSize: 12, fontWeight: 600, color: '#667085', textTransform: 'uppercase' as const, letterSpacing: 0.5 }}>{cat.name}</Text>,
-              children: (
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, padding: '0 4px' }}>
-                  {cat.items.map((item, idx) => (
-                    <div
-                      key={`${cat.name}-${idx}`}
-                      data-testid={`catalog-item-${item.type}-${idx}`}
-                      draggable
-                      onDragStart={(e) => {
-                        e.dataTransfer.setData('application/json', JSON.stringify(item));
-                        e.dataTransfer.effectAllowed = 'copy';
-                      }}
-                      style={{
-                        padding: '6px 6px', borderRadius: 8, border: '1px solid #E4E7EC',
-                        cursor: atLimit ? 'not-allowed' : 'grab', display: 'flex', alignItems: 'center', gap: 6,
-                        background: atLimit ? '#F9FAFB' : '#fff', fontSize: 11, transition: 'all 0.15s',
-                        opacity: atLimit ? 0.5 : 1,
-                      }}
-                      onMouseEnter={e => { if (!atLimit) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
-                      onMouseLeave={e => { e.currentTarget.style.background = atLimit ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
-                    >
-                      <FieldIcon type={item.type} size={24} />
-                      <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.label}</Text>
-                    </div>
-                  ))}
-                </div>
-              ),
-            }))}
-          />
-
-          <Divider style={{ margin: '4px 12px' }} />
-
-          <div style={{ padding: '0 12px' }}>
-            <div
-              data-testid="catalog-telemetry-block"
-              draggable
-              onDragStart={(e) => {
-                e.dataTransfer.setData('application/telemetry-block', 'true');
-                e.dataTransfer.effectAllowed = 'copy';
-              }}
-              onClick={addTelemetryBlock}
-              style={{
-                padding: '8px 10px', borderRadius: 8, border: '1px dashed #1867FF',
-                cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8,
-                background: '#F0F5FF', fontSize: 12, transition: 'background 0.15s',
-              }}
-              onMouseEnter={e => (e.currentTarget.style.background = '#E0EAFF')}
-              onMouseLeave={e => (e.currentTarget.style.background = '#F0F5FF')}
-            >
-              <div style={{
-                width: 28, height: 28, borderRadius: 6, background: '#DBEAFE',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14,
-              }}>📡</div>
-              <div>
-                <Text strong style={{ fontSize: 11, display: 'block', color: '#1D2939' }}>Bloque de telemetría</Text>
-                <Text style={{ fontSize: 10, color: '#98A2B3' }}>Sección con campos GPS</Text>
-              </div>
-            </div>
+          <div
+            data-testid="panel-resize-handle"
+            onMouseDown={handleResizeStart}
+            style={{
+              position: 'absolute', top: 0, right: -3, bottom: 0, width: 6,
+              cursor: 'col-resize', zIndex: 10,
+            }}
+          >
+            <div style={{
+              position: 'absolute', top: '50%', right: 1, transform: 'translateY(-50%)',
+              width: 4, height: 32, borderRadius: 2, background: '#D0D5DD', opacity: 0.6,
+              transition: 'opacity 0.15s',
+            }} />
           </div>
-
-          <Divider style={{ margin: '6px 12px' }} />
-
-          <div style={{ padding: '0 12px' }}>
-            <Text strong style={{ fontSize: 12, color: '#1D2939', display: 'block', marginBottom: 6 }}>Relaciones</Text>
-            <div
-              data-testid="catalog-related-list"
-              onClick={addRelatedList}
-              style={{
-                padding: '8px 10px', borderRadius: 8, border: '1px dashed #7C3AED',
-                cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8,
-                background: '#F5F3FF', fontSize: 12, transition: 'background 0.15s', marginBottom: 6,
-              }}
-              onMouseEnter={e => (e.currentTarget.style.background = '#EDE9FE')}
-              onMouseLeave={e => (e.currentTarget.style.background = '#F5F3FF')}
-            >
-              <div style={{
-                width: 28, height: 28, borderRadius: 6, background: '#E9D5FF',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14,
-              }}>🔗</div>
-              <div>
-                <Text strong style={{ fontSize: 11, display: 'block', color: '#1D2939' }}>Lista relacionada</Text>
-                <Text style={{ fontSize: 10, color: '#98A2B3' }}>Registros de otro módulo</Text>
-              </div>
-            </div>
-          </div>
-
-          <Divider style={{ margin: '6px 12px' }} />
-
-          <div style={{ padding: '0 12px' }}>
-            <Button type="dashed" icon={<PlusOutlined />} block onClick={addSection}
-              data-testid="button-add-section" style={{ borderRadius: 8, height: 32, marginBottom: 6, fontSize: 12 }}>
-              Nueva sección
-            </Button>
-          </div>
-
-          {(unusedFields.length > 0 || true) && (
-            <>
-              <Divider style={{ margin: '6px 12px' }} />
-              <div style={{ padding: '0 12px' }}>
-                <Collapse
-                  ghost
-                  size="small"
-                  expandIcon={({ isActive }) => <CaretRightFilled rotate={isActive ? 90 : 0} style={{ fontSize: 10, color: '#98A2B3' }} />}
-                  items={[{
-                    key: 'unused',
-                    label: (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <Text style={{ fontSize: 12, fontWeight: 600, color: '#667085' }}>Campos sin utilizar</Text>
-                        <Badge count={unusedFields.length} size="small" style={{ backgroundColor: unusedFields.length > 0 ? '#F59E0B' : '#D0D5DD' }} />
-                      </div>
-                    ),
-                    children: unusedFields.length === 0 ? (
-                      <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', padding: '8px 4px' }}>
-                        Los campos removidos aparecerán aquí
-                      </Text>
-                    ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                        {unusedFields.map(field => {
-                          const nonLockedSections = sections.filter(s => !s.locked);
-                          return (
-                            <div
-                              key={field.id}
-                              data-testid={`unused-field-${field.id}`}
-                              draggable
-                              onDragStart={(e) => {
-                                e.dataTransfer.setData('application/unused-field', field.id);
-                                e.dataTransfer.effectAllowed = 'copy';
-                              }}
-                              style={{
-                                padding: '6px 8px', borderRadius: 8, border: '1px solid #E4E7EC',
-                                cursor: 'grab', display: 'flex', alignItems: 'center', gap: 6,
-                                background: '#FFFBEB', fontSize: 11,
-                              }}
-                            >
-                              <FieldIcon type={field.type} size={20} />
-                              <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                {field.label || field.key || 'Sin nombre'}
-                              </Text>
-                              {nonLockedSections.length > 0 && (
-                                <Tooltip title="Restaurar al formulario">
-                                  <Button
-                                    type="text"
-                                    size="small"
-                                    icon={<PlusOutlined style={{ fontSize: 10 }} />}
-                                    onClick={() => restoreFieldFromUnused(field.id, nonLockedSections[0].id)}
-                                    style={{ minWidth: 20, width: 20, height: 20, padding: 0, color: '#10B981' }}
-                                    data-testid={`restore-unused-${field.id}`}
-                                  />
-                                </Tooltip>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    ),
-                  }]}
-                />
-              </div>
-            </>
-          )}
         </div>
 
         <div style={{
@@ -1871,6 +1995,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               return;
             }
             const item = JSON.parse(json) as CatalogItem;
+            trackRecent(item.type);
             const nonLockedSections = sections.filter(s => !s.locked);
             if (nonLockedSections.length === 0) {
               const newSec: SectionDefinition = { id: suid(), name: 'General', order: 0, fields: [], columns: 2 };
@@ -2107,6 +2232,93 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           setPermissionsModalField(null);
         }}
       />
+
+      <Modal
+        open={showExploreModal}
+        title="Explorar campos"
+        onCancel={() => setShowExploreModal(false)}
+        footer={null}
+        width={520}
+        data-testid="modal-explore-fields"
+        styles={{ body: { maxHeight: 480, overflowY: 'auto', padding: '12px 0' } }}
+      >
+        <div style={{ padding: '0 20px 12px' }}>
+          <Input
+            placeholder="Buscar tipo de campo..."
+            prefix={<SearchOutlined style={{ color: '#D0D5DD' }} />}
+            value={exploreSearch}
+            onChange={e => setExploreSearch(e.target.value)}
+            allowClear
+            style={{ borderRadius: 8 }}
+            data-testid="input-explore-search"
+          />
+        </div>
+        {exploreCatalog.map(cat => (
+          <div key={cat.name} style={{ marginBottom: 12 }}>
+            <div style={{ padding: '0 20px 6px' }}>
+              <Text style={{ fontSize: 12, fontWeight: 600, color: '#667085', textTransform: 'uppercase' as const, letterSpacing: 0.5 }}>
+                {cat.name} <span style={{ fontWeight: 400, color: '#98A2B3' }}>({cat.items.length})</span>
+              </Text>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, padding: '0 20px' }}>
+              {cat.items.map((item, idx) => (
+                <div
+                  key={`explore-${cat.name}-${idx}`}
+                  data-testid={`explore-item-${item.type}-${idx}`}
+                  draggable
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData('application/json', JSON.stringify(item));
+                    e.dataTransfer.effectAllowed = 'copy';
+                    trackRecent(item.type);
+                    setShowExploreModal(false);
+                  }}
+                  onClick={() => {
+                    if (atLimit) { message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`); return; }
+                    trackRecent(item.type);
+                    const nonLockedSections = sections.filter(s => !s.locked);
+                    if (nonLockedSections.length === 0) {
+                      const newSec: SectionDefinition = { id: suid(), name: 'General', order: 0, fields: [], columns: 2 };
+                      const newField = createFieldFromCatalog(item);
+                      newSec.fields.push(newField);
+                      setSections(prev => {
+                        const sysIdx = prev.findIndex(s => s.locked);
+                        const copy = [...prev];
+                        copy.splice(sysIdx >= 0 ? sysIdx : copy.length, 0, newSec);
+                        return copy;
+                      });
+                    } else {
+                      const target = nonLockedSections[nonLockedSections.length - 1];
+                      const newField = createFieldFromCatalog(item);
+                      setSections(prev => prev.map(s => s.id === target.id ? { ...s, fields: [...s.fields, newField] } : s));
+                    }
+                    setShowExploreModal(false);
+                    message.success(`Campo "${item.label}" agregado`);
+                  }}
+                  style={{
+                    padding: '6px 8px', borderRadius: 8, border: '1px solid #E4E7EC',
+                    cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 8,
+                    background: atLimit ? '#F9FAFB' : '#fff', opacity: atLimit ? 0.5 : 1,
+                    transition: 'all 0.12s',
+                  }}
+                  onMouseEnter={e => { if (!atLimit) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
+                  onMouseLeave={e => { e.currentTarget.style.background = atLimit ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
+                >
+                  <FieldIcon type={item.type} size={28} />
+                  <div>
+                    <Text style={{ fontSize: 12, color: '#344054', fontWeight: 500, display: 'block' }}>{item.label}</Text>
+                    <Text style={{ fontSize: 10, color: '#98A2B3' }}>{FIELD_TYPE_LABELS[item.type]}</Text>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+        {exploreCatalog.length === 0 && (
+          <div style={{ textAlign: 'center', padding: '24px 0' }}>
+            <Text style={{ color: '#98A2B3', fontSize: 13 }}>No se encontraron campos</Text>
+          </div>
+        )}
+      </Modal>
 
       <Modal
         open={showUnsavedModal}
