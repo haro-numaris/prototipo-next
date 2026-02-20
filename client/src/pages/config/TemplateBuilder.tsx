@@ -168,6 +168,11 @@ const CATALOG: CatalogCategory[] = [
   },
 ];
 
+const NAME_ID_FIELD: FieldDefinition = {
+  id: 'sys_name_id', label: 'Nombre / ID', key: 'sys_name_id', type: 'text', required: true, locked: true,
+  settings: { namingMode: 'manual' },
+};
+
 const SYSTEM_FIELDS: FieldDefinition[] = [
   { id: 'sys_created_by', label: 'Creado por', key: 'sys_created_by', type: 'text', required: false, locked: true },
   { id: 'sys_modified_by', label: 'Modificado por', key: 'sys_modified_by', type: 'text', required: false, locked: true },
@@ -228,8 +233,8 @@ function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick, on
     border: `${borderWidth}px solid ${borderColor}`,
     borderRadius: 10,
     padding: '10px 12px',
-    background: field.locked ? '#F9FAFB' : hasError ? '#FFF5F5' : '#fff',
-    cursor: field.locked ? 'default' : 'pointer',
+    background: field.id === 'sys_name_id' ? '#F0F5FF' : field.locked ? '#F9FAFB' : hasError ? '#FFF5F5' : '#fff',
+    cursor: (field.locked && field.id !== 'sys_name_id') ? 'default' : 'pointer',
     display: 'flex',
     alignItems: 'center',
     gap: 10,
@@ -259,9 +264,10 @@ function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick, on
           <HolderOutlined />
         </span>
       )}
-      {field.locked && <LockOutlined style={{ color: '#D0D5DD', fontSize: 12 }} />}
+      {field.locked && field.id !== 'sys_name_id' && <LockOutlined style={{ color: '#D0D5DD', fontSize: 12 }} />}
+      {field.id === 'sys_name_id' && <span style={{ color: '#1D4ED8', fontSize: 14, display: 'flex' }}>#</span>}
       <FieldIcon type={field.type} size={28} />
-      <Text style={{ flex: 1, fontSize: 13, color: field.locked ? '#98A2B3' : '#344054', fontWeight: 500 }}>
+      <Text style={{ flex: 1, fontSize: 13, color: field.id === 'sys_name_id' ? '#1D4ED8' : field.locked ? '#98A2B3' : '#344054', fontWeight: 500 }}>
         {field.label || <span style={{ color: hasError ? '#F04438' : '#D0D5DD', fontStyle: 'italic' }}>{hasError ? 'Campo sin título' : 'Sin nombre'}</span>}
       </Text>
       {hasRestrictedPermissions(field) && <LockOutlined style={{ color: '#F59E0B', fontSize: 11 }} />}
@@ -387,7 +393,7 @@ function SortableSection({ section, selectedFieldId, allFields, showErrors, onSe
                     sectionId={section.id}
                     isSelected={selectedFieldId === field.id}
                     hasError={showErrors && !field.locked && hasFieldErrors(field, allFields)}
-                    onClick={() => !field.locked && onSelectField(field.id, section.id)}
+                    onClick={() => (!field.locked || field.id === 'sys_name_id') && onSelectField(field.id, section.id)}
                     onMenuAction={(action) => onFieldMenuAction(field.id, action)}
                   />
                 </div>
@@ -591,18 +597,25 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
           </>
         );
       case 'number':
+        const fmt = settings.format || 'entero';
+        const showDecimals = fmt !== 'entero';
+        const showPrefixSuffix = fmt === 'moneda';
+        const showUnit = fmt === 'medida';
+        const showDistanceUnit = fmt === 'distancia';
         return (
           <>
             <SettingRow label="Formato">
-              <Select size="small" value={settings.format || 'entero'} onChange={v => onUpdateSettings({ format: v as any })} style={{ width: '100%' }}
+              <Select size="small" value={fmt} onChange={v => onUpdateSettings({ format: v as any })} style={{ width: '100%' }}
                 options={[
                   { value: 'entero', label: 'Entero' },
                   { value: 'decimal', label: 'Decimal' },
                   { value: 'moneda', label: 'Moneda' },
                   { value: 'porcentaje', label: 'Porcentaje' },
+                  { value: 'medida', label: 'Medida' },
+                  { value: 'distancia', label: 'Distancia' },
                 ]} />
             </SettingRow>
-            {(settings.format === 'moneda') && (
+            {showPrefixSuffix && (
               <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
                 <div style={{ flex: 1 }}>
                   <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Prefijo:</Text>
@@ -614,6 +627,17 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
                 </div>
               </div>
             )}
+            {showUnit && (
+              <SettingRow label="Unidad">
+                <Input size="small" value={settings.unit || ''} onChange={e => onUpdateSettings({ unit: e.target.value })} placeholder="Ej. m, kg, h" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
+              </SettingRow>
+            )}
+            {showDistanceUnit && (
+              <SettingRow label="Unidad">
+                <Select size="small" value={settings.distanceUnit || 'km'} onChange={v => onUpdateSettings({ distanceUnit: v })} style={{ width: '100%' }}
+                  options={[{ value: 'km', label: 'Kilómetros (km)' }, { value: 'mi', label: 'Millas (mi)' }, { value: 'm', label: 'Metros (m)' }]} />
+              </SettingRow>
+            )}
             <div style={{ marginBottom: 8 }}>
               <div style={{ display: 'flex', gap: 6 }}>
                 <div style={{ flex: 1 }}>
@@ -631,7 +655,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
               </div>
               <ValidationMessage message={errors.minMaxValue} />
             </div>
-            {(settings.format === 'decimal' || settings.format === 'moneda' || settings.format === 'porcentaje') && (
+            {showDecimals && (
               <SettingRow label="Decimales">
                 <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v ?? 2 })} style={{ width: '100%', borderRadius: 6 }} />
               </SettingRow>
@@ -639,129 +663,10 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
           </>
         );
       case 'currency':
-        return (
-          <>
-            <div style={{ marginBottom: 8 }}>
-              <div style={{ display: 'flex', gap: 6 }}>
-                <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Min:</Text>
-                  <InputNumber size="small" value={settings.min}
-                    status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Max:</Text>
-                  <InputNumber size="small" value={settings.max}
-                    status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
-                </div>
-              </div>
-              <ValidationMessage message={errors.minMaxValue} />
-            </div>
-            <div style={{ display: 'flex', gap: 6, marginBottom: 8, alignItems: 'flex-end' }}>
-              <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Decimales:</Text>
-                <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v ?? 2 })} style={{ width: '100%', borderRadius: 6 }} />
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 1, paddingBottom: 1 }}>
-                <Switch size="small" checked={field.required} onChange={v => onUpdate({ required: v })} />
-                <Text style={{ fontSize: 11, color: '#667085' }}>Requerido</Text>
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
-              <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Prefijo:</Text>
-                <Input size="small" value={settings.prefix ?? '$'} onChange={e => onUpdateSettings({ prefix: e.target.value })} style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
-              </div>
-              <div style={{ flex: 1 }}>
-                <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Sufijo:</Text>
-                <Input size="small" value={settings.suffix ?? 'MXN'} onChange={e => onUpdateSettings({ suffix: e.target.value })} style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
-              </div>
-            </div>
-          </>
-        );
       case 'measure':
-        return (
-          <>
-            <div style={{ marginBottom: 8 }}>
-              <div style={{ display: 'flex', gap: 6 }}>
-                <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Min:</Text>
-                  <InputNumber size="small" value={settings.min}
-                    status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Max:</Text>
-                  <InputNumber size="small" value={settings.max}
-                    status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
-                </div>
-              </div>
-              <ValidationMessage message={errors.minMaxValue} />
-            </div>
-            <SettingRow label="Decimales">
-              <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v ?? 2 })} style={{ width: '100%', borderRadius: 6 }} />
-            </SettingRow>
-            <SettingRow label="Unidad">
-              <Input size="small" value={settings.unit || ''} onChange={e => onUpdateSettings({ unit: e.target.value })} placeholder="Ej. m, kg, h" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
-            </SettingRow>
-          </>
-        );
       case 'distance':
-        return (
-          <>
-            <div style={{ marginBottom: 8 }}>
-              <div style={{ display: 'flex', gap: 6 }}>
-                <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Min:</Text>
-                  <InputNumber size="small" value={settings.min}
-                    status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Max:</Text>
-                  <InputNumber size="small" value={settings.max}
-                    status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
-                </div>
-              </div>
-              <ValidationMessage message={errors.minMaxValue} />
-            </div>
-            <SettingRow label="Decimales">
-              <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v ?? 2 })} style={{ width: '100%', borderRadius: 6 }} />
-            </SettingRow>
-            <SettingRow label="Unidad">
-              <Select size="small" value={settings.distanceUnit || 'km'} onChange={v => onUpdateSettings({ distanceUnit: v })} style={{ width: '100%' }}
-                options={[{ value: 'km', label: 'Kilómetros (km)' }, { value: 'mi', label: 'Millas (mi)' }, { value: 'm', label: 'Metros (m)' }]} />
-            </SettingRow>
-          </>
-        );
       case 'percentage':
-        return (
-          <>
-            <div style={{ marginBottom: 8 }}>
-              <div style={{ display: 'flex', gap: 6 }}>
-                <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Min:</Text>
-                  <InputNumber size="small" value={settings.min ?? 0}
-                    status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ min: v ?? 0 })} style={{ width: '100%', borderRadius: 6 }} />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Max:</Text>
-                  <InputNumber size="small" value={settings.max ?? 100}
-                    status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ max: v ?? 100 })} style={{ width: '100%', borderRadius: 6 }} />
-                </div>
-              </div>
-              <ValidationMessage message={errors.minMaxValue} />
-            </div>
-            <SettingRow label="Decimales">
-              <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 1} onChange={v => onUpdateSettings({ decimals: v ?? 1 })} style={{ width: '100%', borderRadius: 6 }} />
-            </SettingRow>
-          </>
-        );
+        return null;
       case 'select':
       case 'radio':
         return (
@@ -862,6 +767,74 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
         return null;
     }
   };
+
+  const isNameIdField = field.id === 'sys_name_id';
+
+  if (isNameIdField) {
+    const namingMode = settings.namingMode || 'manual';
+    const hasRecords = (field as any)._recordCount > 0;
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          marginBottom: 12,
+        }}>
+          <Text strong style={{ fontSize: 13, color: '#344054' }}>Nombre / ID</Text>
+          <Text style={{ fontSize: 11, color: '#98A2B3', fontWeight: 500 }}>Campo de sistema</Text>
+        </div>
+
+        <SettingRow label="Modo de identificación">
+          <Radio.Group
+            value={namingMode}
+            onChange={e => onUpdateSettings({ namingMode: e.target.value })}
+            size="small"
+            disabled={hasRecords}
+            style={{ display: 'flex', flexDirection: 'column', gap: 4 }}
+          >
+            <Radio value="manual" data-testid="radio-naming-manual" style={{ fontSize: 12 }}>
+              <Text style={{ fontSize: 11 }}>Manual</Text>
+            </Radio>
+            <Radio value="autonumber" data-testid="radio-naming-autonumber" style={{ fontSize: 12 }}>
+              <Text style={{ fontSize: 11 }}>Autonumeración</Text>
+            </Radio>
+          </Radio.Group>
+        </SettingRow>
+
+        {hasRecords && (
+          <div style={{ background: '#FFF7ED', border: '1px solid #FED7AA', borderRadius: 6, padding: '6px 8px', marginBottom: 8 }}>
+            <Text style={{ fontSize: 10, color: '#C2410C' }}>No se puede cambiar el modo porque ya existen registros.</Text>
+          </div>
+        )}
+
+        {namingMode === 'autonumber' && (
+          <>
+            <SettingRow label="Prefijo">
+              <Input size="small" value={settings.autoPrefix ?? ''} onChange={e => onUpdateSettings({ autoPrefix: e.target.value })}
+                placeholder="Ej. REG-" style={{ borderRadius: 6, height: 28, fontSize: 12 }} disabled={hasRecords} />
+            </SettingRow>
+            <SettingRow label="Sufijo">
+              <Input size="small" value={settings.autoSuffix ?? ''} onChange={e => onUpdateSettings({ autoSuffix: e.target.value })}
+                placeholder="Ej. -2026" style={{ borderRadius: 6, height: 28, fontSize: 12 }} disabled={hasRecords} />
+            </SettingRow>
+            <SettingRow label="Número inicial">
+              <InputNumber size="small" min={1} value={settings.autoStart ?? 1} onChange={v => onUpdateSettings({ autoStart: v ?? 1 })}
+                style={{ width: '100%', borderRadius: 6 }} disabled={hasRecords} />
+            </SettingRow>
+            <div style={{ background: '#F0F5FF', borderRadius: 6, padding: '6px 8px', marginBottom: 8 }}>
+              <Text style={{ fontSize: 10, color: '#1D4ED8' }}>
+                Vista previa: {settings.autoPrefix || ''}{String(settings.autoStart ?? 1).padStart(4, '0')}{settings.autoSuffix || ''}
+              </Text>
+            </div>
+          </>
+        )}
+
+        <SettingRow label="Mensaje de ayuda">
+          <Input size="small" value={settings.helpText || ''} onChange={e => onUpdateSettings({ helpText: e.target.value })}
+            placeholder="Texto de ayuda para el usuario" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
+        </SettingRow>
+      </div>
+    );
+  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
@@ -1192,9 +1165,18 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   }, []);
 
   const [sections, setSections] = useState<SectionDefinition[]>(() => {
-    const initial = initialSections && initialSections.length > 0
+    let initial = initialSections && initialSections.length > 0
       ? initialSections.filter(s => s.id !== 'section_system')
       : [];
+    if (initial.length > 0) {
+      const firstSection = initial[0];
+      const hasNameId = firstSection.fields.some(f => f.id === 'sys_name_id');
+      if (!hasNameId) {
+        initial = [{ ...firstSection, fields: [{ ...NAME_ID_FIELD, settings: { ...NAME_ID_FIELD.settings } }, ...firstSection.fields] }, ...initial.slice(1)];
+      }
+    } else {
+      initial = [{ id: uid(), name: 'Información general', order: 0, fields: [{ ...NAME_ID_FIELD, settings: { ...NAME_ID_FIELD.settings } }], columns: 2 }];
+    }
     return [...initial, { ...SYSTEM_SECTION, fields: [...SYSTEM_SECTION.fields] }];
   });
 

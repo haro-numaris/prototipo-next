@@ -49,11 +49,15 @@ export interface FieldSettings {
   maxSelections?: number;
   minDate?: string;
   maxDate?: string;
-  format?: 'entero' | 'decimal' | 'moneda' | 'porcentaje';
+  format?: 'entero' | 'decimal' | 'moneda' | 'porcentaje' | 'medida' | 'distancia';
   render?: 'dropdown' | 'radio';
   lat?: number;
   lng?: number;
   allowManualAddress?: boolean;
+  namingMode?: 'manual' | 'autonumber';
+  autoPrefix?: string;
+  autoSuffix?: string;
+  autoStart?: number;
 }
 
 export interface FieldDefinition {
