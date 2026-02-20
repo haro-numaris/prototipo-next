@@ -215,6 +215,7 @@ const SystemModuleDetail: React.FC = () => {
               data-testid="button-new-template"
               icon={<PlusOutlined />}
               size="small"
+              style={{ color: '#2F54EB', borderColor: '#2F54EB', borderRadius: 8 }}
             >
               Nueva plantilla
             </Button>
