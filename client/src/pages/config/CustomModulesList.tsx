@@ -352,10 +352,6 @@ const CustomModulesList: React.FC = () => {
                   fontSize: 13,
                   fontWeight: 400,
                   color: isAtModuleLimit ? '#cf1322' : '#667085',
-                  background: isAtModuleLimit ? '#fff1f0' : '#f5f5f5',
-                  padding: '2px 10px',
-                  borderRadius: 12,
-                  border: isAtModuleLimit ? '1px solid #ffa39e' : '1px solid #e8e8e8',
                 }}
               >
                 Módulos personalizados: {totalCustomModules}/{MAX_CUSTOM_MODULES_BASIC}
