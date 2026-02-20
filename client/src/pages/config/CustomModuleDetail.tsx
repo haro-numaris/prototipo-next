@@ -501,17 +501,6 @@ const CustomModuleDetail: React.FC = () => {
       render: (count: number) => <span style={{ color: '#3F3F3F', fontSize: 13 }}>{count ?? 0}</span>,
     },
     {
-      title: 'Último uso',
-      dataIndex: 'lastUsedAt',
-      key: 'lastUsedAt',
-      width: 140,
-      render: (date: string | null) => (
-        <span style={{ color: '#8c8c8c', fontSize: 13 }}>
-          {date ? new Date(date).toLocaleDateString() : '—'}
-        </span>
-      ),
-    },
-    {
       title: 'Creado por',
       dataIndex: 'createdBy',
       key: 'createdBy',
