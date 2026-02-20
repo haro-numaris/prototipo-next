@@ -2,7 +2,7 @@ import React, { useState, useCallback, useMemo } from 'react';
 import { Button, Input, Switch, Typography, Collapse, Tooltip, Select, InputNumber, Divider, message } from 'antd';
 import {
   DeleteOutlined, CopyOutlined, PlusOutlined, HolderOutlined,
-  LockOutlined, SettingOutlined, SaveOutlined, ArrowLeftOutlined,
+  LockOutlined, SettingOutlined, ArrowLeftOutlined,
   CloseOutlined, CaretRightFilled
 } from '@ant-design/icons';
 import {
@@ -1355,7 +1355,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             </Text>
           )}
           {headerTitle && <Button onClick={onCancel} style={{ borderRadius: 8 }}>Cancelar</Button>}
-          <Button type="primary" icon={<SaveOutlined />} onClick={handleSave}
+          <Button type="primary" onClick={handleSave}
             style={{ background: '#1867FF', borderRadius: 8, height: 36, fontWeight: 500 }} data-testid="button-save-template">
             {saveLabel}
           </Button>

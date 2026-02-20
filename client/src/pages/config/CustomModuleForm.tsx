@@ -128,7 +128,7 @@ const CustomModuleForm: React.FC = () => {
         templateDescription={wizardState?.templateDescription || ''}
         onSave={handleBuilderContinue}
         onCancel={handleBuilderCancel}
-        saveLabel="Continuar"
+        saveLabel="Guardar"
         headerTitle="Formulario base"
         headerSubtitle="Define los campos que tendrá tu primer registro."
       />
