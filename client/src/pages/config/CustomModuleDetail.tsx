@@ -365,6 +365,7 @@ const CustomModuleDetail: React.FC = () => {
       title: 'Nombre del campo',
       dataIndex: 'label',
       key: 'label',
+      width: '40%',
       render: (label: string, record: ModuleFieldDefinitionData) => (
         <Text data-testid={`text-field-name-${record.id}`} style={{ fontWeight: 500, color: '#1D2939' }}>{label}</Text>
       ),
@@ -373,7 +374,7 @@ const CustomModuleDetail: React.FC = () => {
       title: 'Tipo',
       dataIndex: 'type',
       key: 'type',
-      width: 140,
+      width: '20%',
       filters: fieldTypeOptions.map(o => ({ text: o.label, value: o.value })),
       onFilter: (value: any, record: ModuleFieldDefinitionData) => record.type === value,
       render: (type: string) => (
@@ -383,7 +384,7 @@ const CustomModuleDetail: React.FC = () => {
     {
       title: 'Estado',
       key: 'status',
-      width: 120,
+      width: '15%',
       filters: [
         { text: 'En uso', value: 'En uso' },
         { text: 'No usado', value: 'No usado' },
@@ -397,7 +398,7 @@ const CustomModuleDetail: React.FC = () => {
     {
       title: 'Plantillas',
       key: 'templates',
-      width: 100,
+      width: '15%',
       render: (_: any, record: ModuleFieldDefinitionData) => {
         const count = record.usage?.templates || 0;
         return count > 0 ? (
@@ -462,6 +463,7 @@ const CustomModuleDetail: React.FC = () => {
       title: 'Nombre',
       dataIndex: 'name',
       key: 'name',
+      width: '40%',
       render: (text: string, record: ModuleTemplateData) => (
         <a
           data-testid={`link-template-${record.id}`}
@@ -479,7 +481,7 @@ const CustomModuleDetail: React.FC = () => {
       title: 'Estado',
       dataIndex: 'isActive',
       key: 'status',
-      width: 130,
+      width: '20%',
       render: (active: boolean) => (
         <Badge
           status={active ? 'success' : 'default'}
@@ -492,14 +494,14 @@ const CustomModuleDetail: React.FC = () => {
       title: 'Registros',
       dataIndex: 'recordsCreatedCount',
       key: 'records',
-      width: 100,
+      width: '15%',
       render: (count: number) => <span style={{ color: '#3F3F3F', fontSize: 13 }}>{count ?? 0}</span>,
     },
     {
       title: 'Creado por',
       dataIndex: 'createdBy',
       key: 'createdBy',
-      width: 130,
+      width: '15%',
       render: (text: string) => <span style={{ color: '#3F3F3F', fontSize: 13 }}>{text || '-'}</span>,
     },
     {

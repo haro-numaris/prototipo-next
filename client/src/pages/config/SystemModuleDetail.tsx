@@ -123,6 +123,7 @@ const SystemModuleDetail: React.FC = () => {
       title: 'Nombre del campo',
       dataIndex: 'label',
       key: 'label',
+      width: '40%',
       render: (label: string) => (
         <Text style={{ fontWeight: 500, color: '#1D2939' }}>{label}</Text>
       ),
@@ -131,7 +132,7 @@ const SystemModuleDetail: React.FC = () => {
       title: 'Tipo',
       dataIndex: 'type',
       key: 'type',
-      width: 140,
+      width: '20%',
       filters: uniqueFieldTypes.map(t => ({ text: FIELD_TYPE_LABELS[t] || t, value: t })),
       onFilter: (value: any, record: SystemField) => record.type === value,
       render: (type: string) => (
@@ -141,7 +142,7 @@ const SystemModuleDetail: React.FC = () => {
     {
       title: 'Estado',
       key: 'status',
-      width: 120,
+      width: '15%',
       filters: [
         { text: 'En uso', value: 'En uso' },
         { text: 'No usado', value: 'No usado' },
@@ -154,7 +155,7 @@ const SystemModuleDetail: React.FC = () => {
     {
       title: 'Plantillas',
       key: 'templates',
-      width: 100,
+      width: '15%',
       render: () => (
         <Text style={{ color: '#1867FF' }}>1</Text>
       ),
