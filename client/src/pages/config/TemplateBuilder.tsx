@@ -1,10 +1,10 @@
-import React, { useState, useCallback, useMemo, useRef } from 'react';
-import { Button, Input, Switch, Typography, Collapse, Tooltip, Select, InputNumber, Divider, message, Dropdown, Modal, Radio, Segmented, Badge } from 'antd';
+import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import { Button, Input, Switch, Typography, Collapse, Tooltip, Select, InputNumber, Divider, message, Dropdown, Modal, Radio, Segmented, Badge, Drawer } from 'antd';
 import {
   DeleteOutlined, CopyOutlined, PlusOutlined, HolderOutlined,
   LockOutlined, SettingOutlined, ArrowLeftOutlined,
   CloseOutlined, CaretRightFilled, MoreOutlined, SearchOutlined,
-  ExclamationCircleOutlined, WarningOutlined
+  ExclamationCircleOutlined, WarningOutlined, MenuOutlined
 } from '@ant-design/icons';
 import {
   Type, AlignLeft, Hash, Calendar, Clock, CheckSquare,
@@ -94,15 +94,28 @@ interface CatalogCategory {
 }
 
 const PANEL_WIDTH_KEY = 'templateBuilder_panelWidth';
+const PANEL_CUSTOM_KEY = 'templateBuilder_panelCustom';
 const RECENT_FIELDS_KEY = 'templateBuilder_recentFields';
-const DEFAULT_PANEL_WIDTH = 340;
-const MIN_PANEL_WIDTH = 280;
-const MAX_PANEL_WIDTH = 420;
+const MOBILE_BREAKPOINT = 768;
+const RESIZE_MIN = 240;
+const RESIZE_MAX = 520;
 
-function getStoredPanelWidth(): number {
-  try { const v = localStorage.getItem(PANEL_WIDTH_KEY); return v ? Math.max(MIN_PANEL_WIDTH, Math.min(MAX_PANEL_WIDTH, parseInt(v, 10))) : DEFAULT_PANEL_WIDTH; } catch { return DEFAULT_PANEL_WIDTH; }
+function getResponsiveWidth(vw: number): number {
+  if (vw >= 1200) return Math.max(280, Math.min(420, Math.round(vw * 0.24)));
+  if (vw >= 992) return Math.max(260, Math.min(400, Math.round(vw * 0.26)));
+  if (vw >= MOBILE_BREAKPOINT) return Math.max(240, Math.min(360, Math.round(vw * 0.30)));
+  return 0;
 }
-function setStoredPanelWidth(w: number) { try { localStorage.setItem(PANEL_WIDTH_KEY, String(w)); } catch {} }
+
+function hasCustomWidth(): boolean {
+  try { return localStorage.getItem(PANEL_CUSTOM_KEY) === '1'; } catch { return false; }
+}
+function getStoredPanelWidth(): number {
+  try { const v = localStorage.getItem(PANEL_WIDTH_KEY); return v ? Math.max(RESIZE_MIN, Math.min(RESIZE_MAX, parseInt(v, 10))) : 340; } catch { return 340; }
+}
+function setStoredPanelWidth(w: number) {
+  try { localStorage.setItem(PANEL_WIDTH_KEY, String(w)); localStorage.setItem(PANEL_CUSTOM_KEY, '1'); } catch {}
+}
 function getStoredRecents(): string[] {
   try { const v = localStorage.getItem(RECENT_FIELDS_KEY); return v ? JSON.parse(v) : []; } catch { return []; }
 }
@@ -1178,12 +1191,41 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   const [catalogSearch, setCatalogSearch] = useState('');
   const [permissionsModalField, setPermissionsModalField] = useState<{ field: FieldDefinition; sectionId: string } | null>(null);
   const [showUnsavedModal, setShowUnsavedModal] = useState(false);
-  const [panelWidth, setPanelWidth] = useState(getStoredPanelWidth);
   const [recentTypes, setRecentTypes] = useState<string[]>(getStoredRecents);
   const [showExploreModal, setShowExploreModal] = useState(false);
   const [exploreSearch, setExploreSearch] = useState('');
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const isResizingRef = useRef(false);
   const resizeStartRef = useRef({ x: 0, width: 0 });
+  const userResizedRef = useRef(hasCustomWidth());
+
+  const [panelWidth, setPanelWidth] = useState(() => {
+    const vw = typeof window !== 'undefined' ? window.innerWidth : 1366;
+    if (vw < MOBILE_BREAKPOINT) return 0;
+    if (userResizedRef.current) return Math.max(RESIZE_MIN, Math.min(RESIZE_MAX, getStoredPanelWidth()));
+    return getResponsiveWidth(vw);
+  });
+  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' ? window.innerWidth < MOBILE_BREAKPOINT : false);
+
+  useEffect(() => {
+    const onResize = () => {
+      const vw = window.innerWidth;
+      const mobile = vw < MOBILE_BREAKPOINT;
+      setIsMobile(mobile);
+      if (mobile) {
+        setPanelWidth(0);
+      } else if (!isResizingRef.current) {
+        if (userResizedRef.current) {
+          const stored = getStoredPanelWidth();
+          setPanelWidth(Math.max(RESIZE_MIN, Math.min(RESIZE_MAX, stored)));
+        } else {
+          setPanelWidth(getResponsiveWidth(vw));
+        }
+      }
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const handleResizeStart = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -1192,11 +1234,12 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     const onMove = (ev: MouseEvent) => {
       if (!isResizingRef.current) return;
       const delta = ev.clientX - resizeStartRef.current.x;
-      const newW = Math.max(MIN_PANEL_WIDTH, Math.min(MAX_PANEL_WIDTH, resizeStartRef.current.width + delta));
+      const newW = Math.max(RESIZE_MIN, Math.min(RESIZE_MAX, resizeStartRef.current.width + delta));
       setPanelWidth(newW);
     };
     const onUp = () => {
       isResizingRef.current = false;
+      userResizedRef.current = true;
       setPanelWidth(prev => { setStoredPanelWidth(prev); return prev; });
       document.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseup', onUp);
@@ -1213,6 +1256,16 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     addToRecents(type);
     setRecentTypes(getStoredRecents());
   }, []);
+
+  const [viewportWidth, setViewportWidth] = useState(() => typeof window !== 'undefined' ? window.innerWidth : 1366);
+
+  useEffect(() => {
+    const onVwChange = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', onVwChange);
+    return () => window.removeEventListener('resize', onVwChange);
+  }, []);
+
+  const effectivePanelWidth = isMobile ? Math.round(viewportWidth * 0.85) : panelWidth;
 
   const sectionNameInputRefs = useRef<Record<string, React.RefObject<HTMLInputElement | null>>>({});
 
@@ -1732,11 +1785,26 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         </div>
       </div>
 
+      {isMobile && (
+        <div style={{ padding: '0 16px 8px', display: 'flex', gap: 8 }}>
+          <Button
+            icon={<MenuOutlined />}
+            onClick={() => setMobileDrawerOpen(true)}
+            data-testid="button-mobile-campos"
+            style={{ borderRadius: 8, height: 36 }}
+          >
+            Campos {unusedFields.length > 0 && <Badge count={unusedFields.length} size="small" style={{ marginLeft: 4, backgroundColor: '#F59E0B' }} />}
+          </Button>
+        </div>
+      )}
+
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
+        {!isMobile && (
         <div style={{
           width: panelWidth, background: '#fff', borderRight: '1px solid #E4E7EC',
           flexShrink: 0, display: 'flex', flexDirection: 'column', position: 'relative',
           height: '100%', overflow: 'hidden', minHeight: 0,
+          transition: isResizingRef.current ? 'none' : 'width 0.15s ease',
         }}>
           <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: '10px 0' }}>
             <div style={{ padding: '0 12px 6px' }}>
@@ -1771,7 +1839,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 <div style={{ padding: '2px 12px 4px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <Text style={{ fontSize: 11, fontWeight: 600, color: '#98A2B3', textTransform: 'uppercase' as const, letterSpacing: 0.5 }}>Recientes</Text>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: panelWidth >= 300 ? '1fr 1fr' : '1fr', gap: 3, padding: '0 12px 6px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 3, padding: '0 12px 6px' }}>
                   {recentItems.map((item, idx) => (
                     <Tooltip key={`recent-${idx}`} title={item.label} mouseEnterDelay={0.5}>
                       <div
@@ -1813,7 +1881,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                   </Text>
                 ),
                 children: (
-                  <div style={{ display: 'grid', gridTemplateColumns: panelWidth >= 300 ? '1fr 1fr' : '1fr', gap: 3, padding: '0 4px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 3, padding: '0 4px' }}>
                     {cat.items.map((item, idx) => (
                       <Tooltip key={`${cat.name}-${idx}`} title={item.label} mouseEnterDelay={0.5}>
                         <div
@@ -1967,6 +2035,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             }} />
           </div>
         </div>
+        )}
 
         <div style={{
           flex: 1, overflowY: 'auto', padding: 24,
@@ -2319,6 +2388,173 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           </div>
         )}
       </Modal>
+
+      <Drawer
+        open={mobileDrawerOpen}
+        onClose={() => setMobileDrawerOpen(false)}
+        placement="left"
+        width="85%"
+        title="Campos"
+        styles={{ body: { padding: 0, display: 'flex', flexDirection: 'column', height: '100%' } }}
+        data-testid="drawer-mobile-campos"
+      >
+        <div style={{ flex: 1, overflowY: 'auto', padding: '10px 0' }}>
+          <div style={{ padding: '0 12px 6px' }}>
+            <Input
+              size="small"
+              placeholder="Buscar campo..."
+              prefix={<SearchOutlined style={{ color: '#D0D5DD' }} />}
+              value={catalogSearch}
+              onChange={e => setCatalogSearch(e.target.value)}
+              allowClear
+              style={{ borderRadius: 8 }}
+              data-testid="input-drawer-catalog-search"
+            />
+          </div>
+          <div style={{ padding: '0 12px 6px' }}>
+            <Button
+              type="default" size="small" icon={<SearchOutlined />} block
+              onClick={() => { setExploreSearch(''); setShowExploreModal(true); setMobileDrawerOpen(false); }}
+              style={{ borderRadius: 8, height: 30, fontSize: 12, color: '#667085', borderColor: '#E4E7EC' }}
+            >
+              Explorar campos
+            </Button>
+          </div>
+          {recentItems.length > 0 && !catalogSearch.trim() && (
+            <>
+              <div style={{ padding: '2px 12px 4px' }}>
+                <Text style={{ fontSize: 11, fontWeight: 600, color: '#98A2B3', textTransform: 'uppercase' as const, letterSpacing: 0.5 }}>Recientes</Text>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3, padding: '0 12px 6px' }}>
+                {recentItems.map((item, idx) => (
+                  <div
+                    key={`drawer-recent-${idx}`}
+                    data-testid={`drawer-recent-item-${item.type}-${idx}`}
+                    onClick={() => {
+                      if (atLimit) { message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`); return; }
+                      trackRecent(item.type);
+                      const nonLockedSections = sections.filter(s => !s.locked);
+                      if (nonLockedSections.length === 0) {
+                        const newSec: SectionDefinition = { id: suid(), name: 'General', order: 0, fields: [], columns: 2 };
+                        newSec.fields.push(createFieldFromCatalog(item));
+                        setSections(prev => { const si = prev.findIndex(s => s.locked); const c = [...prev]; c.splice(si >= 0 ? si : c.length, 0, newSec); return c; });
+                      } else {
+                        const target = nonLockedSections[nonLockedSections.length - 1];
+                        setSections(prev => prev.map(s => s.id === target.id ? { ...s, fields: [...s.fields, createFieldFromCatalog(item)] } : s));
+                      }
+                      message.success(`Campo "${item.label}" agregado`);
+                    }}
+                    style={{
+                      padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
+                      cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5,
+                      background: '#fff', height: 34, opacity: atLimit ? 0.5 : 1,
+                    }}
+                  >
+                    <FieldIcon type={item.type} size={22} />
+                    <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>{item.label}</Text>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+          <Collapse
+            ghost size="small" defaultActiveKey={['Básicos']}
+            expandIcon={({ isActive }) => <CaretRightFilled rotate={isActive ? 90 : 0} style={{ fontSize: 10, color: '#98A2B3' }} />}
+            items={filteredCatalog.map(cat => ({
+              key: cat.name,
+              label: (
+                <Text style={{ fontSize: 11, fontWeight: 600, color: '#667085', textTransform: 'uppercase' as const, letterSpacing: 0.5 }}>
+                  {cat.name} <span style={{ fontWeight: 400, color: '#98A2B3' }}>({cat.items.length})</span>
+                </Text>
+              ),
+              children: (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3, padding: '0 4px' }}>
+                  {cat.items.map((item, idx) => (
+                    <div
+                      key={`drawer-${cat.name}-${idx}`}
+                      data-testid={`drawer-catalog-item-${item.type}-${idx}`}
+                      onClick={() => {
+                        if (atLimit) { message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`); return; }
+                        trackRecent(item.type);
+                        const nonLockedSections = sections.filter(s => !s.locked);
+                        if (nonLockedSections.length === 0) {
+                          const newSec: SectionDefinition = { id: suid(), name: 'General', order: 0, fields: [], columns: 2 };
+                          newSec.fields.push(createFieldFromCatalog(item));
+                          setSections(prev => { const si = prev.findIndex(s => s.locked); const c = [...prev]; c.splice(si >= 0 ? si : c.length, 0, newSec); return c; });
+                        } else {
+                          const target = nonLockedSections[nonLockedSections.length - 1];
+                          setSections(prev => prev.map(s => s.id === target.id ? { ...s, fields: [...s.fields, createFieldFromCatalog(item)] } : s));
+                        }
+                        message.success(`Campo "${item.label}" agregado`);
+                      }}
+                      style={{
+                        padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
+                        cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5,
+                        background: '#fff', height: 34, opacity: atLimit ? 0.5 : 1,
+                      }}
+                    >
+                      <FieldIcon type={item.type} size={22} />
+                      <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
+                    </div>
+                  ))}
+                </div>
+              ),
+            }))}
+          />
+          <Divider style={{ margin: '4px 12px' }} />
+          <div style={{ padding: '0 12px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div data-testid="drawer-telemetry-block" onClick={() => { addTelemetryBlock(); setMobileDrawerOpen(false); }}
+              style={{ padding: '5px 8px', borderRadius: 6, border: '1px dashed #1867FF', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, background: '#F0F5FF', height: 34 }}>
+              <div style={{ width: 22, height: 22, borderRadius: 5, background: '#DBEAFE', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12 }}>📡</div>
+              <Text style={{ fontSize: 11, color: '#1D2939', fontWeight: 500 }}>Bloque de telemetría</Text>
+            </div>
+            <div data-testid="drawer-related-list" onClick={() => { addRelatedList(); setMobileDrawerOpen(false); }}
+              style={{ padding: '5px 8px', borderRadius: 6, border: '1px dashed #7C3AED', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, background: '#F5F3FF', height: 34 }}>
+              <div style={{ width: 22, height: 22, borderRadius: 5, background: '#E9D5FF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12 }}>🔗</div>
+              <Text style={{ fontSize: 11, color: '#1D2939', fontWeight: 500 }}>Lista relacionada</Text>
+            </div>
+            <Button type="dashed" icon={<PlusOutlined />} block onClick={() => { addSection(); setMobileDrawerOpen(false); }}
+              data-testid="drawer-add-section" style={{ borderRadius: 6, height: 32, fontSize: 11 }}>
+              Nueva sección
+            </Button>
+          </div>
+        </div>
+        <div style={{ borderTop: '1px solid #E4E7EC', background: '#FAFBFC', flexShrink: 0, maxHeight: 180, overflowY: unusedFields.length > 4 ? 'auto' : 'visible' }}>
+          <Collapse ghost size="small"
+            expandIcon={({ isActive }) => <CaretRightFilled rotate={isActive ? 90 : 0} style={{ fontSize: 10, color: '#98A2B3' }} />}
+            items={[{
+              key: 'unused',
+              label: (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <Text style={{ fontSize: 11, fontWeight: 600, color: '#667085' }}>Campos sin utilizar</Text>
+                  <Badge count={unusedFields.length} size="small" style={{ backgroundColor: unusedFields.length > 0 ? '#F59E0B' : '#D0D5DD' }} />
+                </div>
+              ),
+              children: unusedFields.length === 0 ? (
+                <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', padding: '4px' }}>Los campos removidos aparecerán aquí</Text>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '0 4px' }}>
+                  {unusedFields.map(field => {
+                    const nls = sections.filter(s => !s.locked);
+                    return (
+                      <div key={field.id} data-testid={`drawer-unused-field-${field.id}`} style={{ padding: '3px 6px', borderRadius: 6, border: '1px solid #E4E7EC', display: 'flex', alignItems: 'center', gap: 5, background: '#FFFBEB', height: 30 }}>
+                        <FieldIcon type={field.type} size={18} />
+                        <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{field.label || field.key || 'Sin nombre'}</Text>
+                        {nls.length > 0 && (
+                          <Button type="text" size="small" icon={<PlusOutlined style={{ fontSize: 10 }} />}
+                            onClick={() => { restoreFieldFromUnused(field.id, nls[0].id); }}
+                            data-testid={`drawer-restore-unused-${field.id}`}
+                            style={{ minWidth: 18, width: 18, height: 18, padding: 0, color: '#10B981' }} />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ),
+            }]}
+          />
+        </div>
+      </Drawer>
 
       <Modal
         open={showUnsavedModal}

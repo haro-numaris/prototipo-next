@@ -68,10 +68,17 @@ attached_assets/  # Design specifications and prompts
 - **Settings Pages**: CustomModulesList, CustomModuleDetail, CustomModuleForm, CustomModuleTemplateEditor (under /usuarios/modulos-personalizados)
 - **Record Pages**: ModuleRecordsList, ModuleRecordForm, ModuleRecordDetail (under /modulos/:moduleId/registros)
 - **Integrations**: TopNavigation (dynamic menu items), ProfilePermissions (dynamic section), AccessControlForm + ScopeDetail (module selectors)
-- **Template Builder**: Drag-and-drop 3-panel form builder (TemplateBuilder.tsx) with:
-  - Left panel: Field catalog in 5 categories (Básicos, Selección, Contacto, Métricas, Telemetría) + composite telemetry block
+- **Template Builder**: Drag-and-drop form builder (TemplateBuilder.tsx) with:
+  - Left panel: Responsive field catalog (4 categories: Básicos, Selección, Contacto, Avanzados + Telemetría in Explore modal)
+    - Responsive width: clamp-based scaling per breakpoint (>=1200: 24vw, 992-1199: 26vw, 768-991: 30vw)
+    - <768px: Collapses to "Campos" button, opens as Drawer overlay
+    - Manual resize via drag handle (persisted in localStorage), overrides responsive width
+    - "Recientes" section (last 6 used field types, localStorage)
+    - "Explorar campos" modal with full catalog, search, click-to-add
+    - Compact 2-column grid (1 column below 320px), 34px tiles with tooltips
+    - "Campos sin utilizar" sticky accordion at bottom
   - Center: Canvas with sortable sections, 2-column grid layout, locked system section
-  - Right: Field settings panel with type-specific configuration
+  - Field settings in modal dialog (not sidebar)
   - Uses @dnd-kit for reordering, HTML5 drag API for catalog-to-canvas
 - **Field Types**: 16 types (text, textarea, number, date, datetime, checkbox, select, radio, multiselect, email, phone, url, currency, measure, distance, percentage)
 - **Section-based Templates**: Templates store sections (SectionDefinition[]) with ordered fields, plus backward-compatible flat fields array

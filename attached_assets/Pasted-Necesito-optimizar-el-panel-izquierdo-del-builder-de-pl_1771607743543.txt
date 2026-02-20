@@ -1,0 +1,66 @@
+Necesito optimizar el panel izquierdo del builder de plantillas. Actualmente es muy angosto y tiene demasiados elementos. Quiero que el ancho sea RESPONSIVO (por % de pantalla) y que se adapte al reducir la ventana, estilo Zoho CRM.
+
+OBJETIVO
+Mejorar densidad y navegabilidad del panel de campos: más espacio útil, mejor jerarquía, menos ruido visual, y comportamiento responsive al cambiar el tamaño de pantalla.
+
+CAMBIOS OBLIGATORIOS
+
+1) Panel izquierdo responsivo por % (con límites)
+- En desktop:
+  - ancho = clamp(280px, 24vw, 420px)
+  - (usar CSS clamp para que sea por % pero con min/max)
+- En pantallas medianas:
+  - ancho = clamp(260px, 28vw, 380px)
+- En pantallas pequeñas:
+  - el panel NO debe permanecer fijo ocupando espacio; debe colapsar a un botón “Campos” y abrirse como drawer/overlay.
+- El panel debe reaccionar en tiempo real al resize de la ventana (sin layout roto).
+
+2) Panel redimensionable (opcional pero recomendado) sin perder lo responsivo
+- Permitir drag handle para ajustar el ancho manualmente.
+- Guardar preferencia del usuario (localStorage).
+- Si el usuario no ha ajustado manualmente: usar la regla responsiva por %.
+- Si ajustó manualmente: usar clamp(240px, valor_guardado_px, 520px) pero respetar breakpoints (en móvil siempre drawer).
+
+3) Paleta de campos en grid compacto (alta densidad)
+- Mostrar tipos en 2 columnas cuando panel >= 320px; si < 320px, 1 columna automáticamente.
+- Cada tile compacto: 32–36px alto, padding mínimo, icono 16px, label en una sola línea con ellipsis.
+- Tooltip al hover con el nombre completo.
+
+4) Jerarquía y colapsables para reducir ruido
+- Arriba: buscador “Buscar campo…”
+- Sección “Recientes” (últimos 6 tipos usados, persistir en localStorage)
+- “Básicos” expandida por defecto
+- “Selección”, “Contacto” y “Avanzados” colapsadas por defecto
+  - Mover Métricas + Telemetría a “Avanzados”
+- Cada acordeón muestra contador (ej. “Selección (3)”)
+
+5) “Explorar campos” (evitar scroll eterno)
+- Botón debajo del buscador: “Explorar campos”
+- Abre modal/drawer con:
+  - buscador
+  - filtros por categoría
+  - lista completa
+- Al seleccionar un tipo, se inserta igual que ahora (drag & drop / add), sin cambiar la lógica existente.
+
+6) “Campos sin utilizar” sticky al final
+- Mantener al final como acordeón pegado abajo con contador.
+- Al remover un campo del formulario, enviarlo aquí.
+- Render compacto tipo lista.
+
+RESPONSIVE / BREAKPOINTS (definir e implementar)
+- >= 1200px: panel lateral visible (clamp 280px, 24vw, 420px)
+- 992px–1199px: panel visible (clamp 260px, 26vw, 400px)
+- 768px–991px: panel visible pero más compacto (clamp 240px, 30vw, 360px); grid se puede ir a 1 columna si el ancho cae
+- < 768px: panel colapsado -> botón “Campos” abre drawer/overlay desde izquierda (80–90% del ancho de pantalla), con fondo oscurecido y cierre (X) / click afuera.
+
+RESTRICCIONES
+- No modificar listado de módulos ni detalle del módulo.
+- No cambiar el flujo general de guardado, solo UI/UX del panel izquierdo y su comportamiento.
+- Mantener drag & drop existente; solo mejorar presentación, densidad y navegación.
+
+CRITERIOS DE ACEPTACIÓN
+- En 1366x768 se ven al menos 12–16 tipos sin scroll con “Básicos” abierto.
+- En 1024px de ancho el panel se ajusta por % sin romper el layout.
+- En móvil (<768px) no hay panel fijo: se abre como drawer con buscador y acordeones.
+- Labels con ellipsis + tooltip y búsqueda instantánea.
+- Recientes y (si aplica) ancho manual se persisten en localStorage.
