@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Badge, Typography, Spin, Button, Empty, Table, Tabs, Tag, Space } from 'antd';
-import { ArrowLeftOutlined, InfoCircleOutlined, PlusOutlined, MoreOutlined } from '@ant-design/icons';
+import { Badge, Typography, Spin, Button, Empty, Table, Tag } from 'antd';
+import { ArrowLeftOutlined, MoreOutlined } from '@ant-design/icons';
 import '../../styles/moduleTable.css';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -10,7 +10,7 @@ const sectionCardStyle: React.CSSProperties = {
   border: '1px solid #E4E7EC',
   borderRadius: 16,
   overflow: 'hidden',
-  marginBottom: 24,
+  marginBottom: 16,
 };
 
 interface SystemModuleConfig {
@@ -20,7 +20,6 @@ interface SystemModuleConfig {
   description: string;
   icon: string;
   apiEndpoint: string;
-  listRoute: string;
 }
 
 interface SystemField {
@@ -46,7 +45,6 @@ const SYSTEM_MODULES: Record<string, SystemModuleConfig> = {
     description: 'Gestión de unidades de la flota, incluyendo vehículos y equipos.',
     icon: '🚛',
     apiEndpoint: '/api/units',
-    listRoute: '/contenido/unidades',
   },
   sys_devices: {
     id: 'sys_devices',
@@ -55,7 +53,6 @@ const SYSTEM_MODULES: Record<string, SystemModuleConfig> = {
     description: 'Gestión de dispositivos GPS y sensores asociados a las unidades.',
     icon: '📡',
     apiEndpoint: '/api/devices',
-    listRoute: '/contenido/dispositivos',
   },
   sys_zones: {
     id: 'sys_zones',
@@ -64,7 +61,6 @@ const SYSTEM_MODULES: Record<string, SystemModuleConfig> = {
     description: 'Definición de zonas geográficas para monitoreo y alertas.',
     icon: '📍',
     apiEndpoint: '/api/zones',
-    listRoute: '/contenido/zonas',
   },
 };
 
@@ -100,7 +96,6 @@ const SystemModuleDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('plantillas');
 
   const config = id ? SYSTEM_MODULES[id] : null;
   const systemFields = id ? SYSTEM_MODULE_FIELDS[id] || [] : [];
@@ -185,139 +180,101 @@ const SystemModuleDetail: React.FC = () => {
                 <Spin data-testid="loading-spinner" />
               </div>
             ) : (
-              <>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px 24px', marginBottom: 16 }}>
-                  <div>
-                    <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre del módulo</Text>
-                    <Text data-testid="text-module-name" style={{ fontWeight: 500 }}>{config.moduleName}</Text>
-                  </div>
-                  <div>
-                    <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre del registro</Text>
-                    <Text data-testid="text-record-name" style={{ fontWeight: 500 }}>{config.recordName}</Text>
-                  </div>
-                  <div>
-                    <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Estado</Text>
-                    <div data-testid="text-status">
-                      <Badge status="success" text="Activo" />
-                    </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 24px' }}>
+                <div>
+                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre en plural</Text>
+                  <Text data-testid="text-module-name" style={{ fontWeight: 500 }}>{config.moduleName}</Text>
+                </div>
+                <div>
+                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre en singular</Text>
+                  <Text data-testid="text-record-name" style={{ fontWeight: 500 }}>{config.recordName}</Text>
+                </div>
+                <div>
+                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Estado</Text>
+                  <div data-testid="text-status">
+                    <Badge status="success" text="Activo" />
                   </div>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 24px' }}>
-                  <div>
-                    <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 2 }}>Creado por:</Text>
-                    <Text data-testid="text-created-by" style={{ fontWeight: 500 }}>Sistema</Text>
-                  </div>
-                  <div>
-                    <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 2 }}>Modificado por:</Text>
-                    <Text data-testid="text-modified-by" style={{ fontWeight: 500 }}>-</Text>
-                  </div>
+                <div />
+                <div>
+                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 2 }}>Creado por:</Text>
+                  <Text data-testid="text-created-by" style={{ fontWeight: 500 }}>Sistema</Text>
                 </div>
-              </>
+                <div>
+                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 2 }}>Modificado por:</Text>
+                  <Text data-testid="text-modified-by" style={{ fontWeight: 500 }}>-</Text>
+                </div>
+              </div>
             )}
           </div>
         </div>
 
-        <Tabs
-          activeKey={activeTab}
-          onChange={setActiveTab}
-          data-testid="tabs-module-detail"
-          items={[
-            {
-              key: 'plantillas',
-              label: 'Plantillas',
-              children: (
-                <div style={sectionCardStyle}>
-                  <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Plantillas</Text>
-                    <Button
-                      icon={<PlusOutlined />}
-                      size="small"
-                      style={{ borderColor: '#2f54eb', color: '#2f54eb' }}
-                      onClick={() => navigate(`/usuarios/modulos-personalizados/${id}/plantillas/new`)}
-                      data-testid="button-new-template"
-                    >
-                      Nueva plantilla
-                    </Button>
-                  </div>
-                  <div style={{ padding: '0 24px 24px' }}>
-                    <Table
-                      className="module-table"
-                      columns={[
-                        {
-                          title: 'Nombre',
-                          dataIndex: 'name',
-                          key: 'name',
-                          render: (text: string) => (
-                            <Text style={{ color: '#1867FF', fontWeight: 500 }}>{text}</Text>
-                          ),
-                        },
-                        {
-                          title: 'Estado',
-                          dataIndex: 'status',
-                          key: 'status',
-                          width: 120,
-                          render: (active: boolean) => (
-                            <Badge status={active ? 'success' : 'default'} text={active ? 'Activa' : 'Inactiva'} />
-                          ),
-                        },
-                        {
-                          title: 'Creado por',
-                          dataIndex: 'createdBy',
-                          key: 'createdBy',
-                          width: 140,
-                        },
-                        {
-                          title: 'Fecha creación',
-                          dataIndex: 'createdAt',
-                          key: 'createdAt',
-                          width: 140,
-                        },
-                        {
-                          title: '',
-                          key: 'actions',
-                          width: 48,
-                          render: () => (
-                            <MoreOutlined style={{ color: '#8c8c8c', cursor: 'pointer' }} />
-                          ),
-                        },
-                      ]}
-                      dataSource={[
-                        { key: 'default', name: 'Predeterminada', status: true, type: 'Sistema', createdBy: 'Sistema', createdAt: '-' },
-                      ]}
-                      rowKey="key"
-                      pagination={false}
-                      size="middle"
-                    />
-                  </div>
-                </div>
-              ),
-            },
-            {
-              key: 'campos',
-              label: 'Campos',
-              children: (
-                <div style={sectionCardStyle}>
-                  <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Campos del módulo</Text>
-                  </div>
-                  <div style={{ padding: '0 24px 24px' }}>
-                    <Table
-                      className="module-table"
-                      columns={fieldColumns}
-                      dataSource={systemFields}
-                      rowKey="key"
-                      pagination={false}
-                      size="middle"
-                      locale={{
-                        emptyText: <Empty description="No hay campos definidos" data-testid="text-empty-fields" />,
-                      }}
-                    />
-                  </div>
-                </div>
-              ),
-            },
-          ]}
-        />
+        <div style={sectionCardStyle}>
+          <div style={{ padding: '20px 24px' }}>
+            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Plantillas</Text>
+          </div>
+          <div style={{ padding: '0 24px 24px' }}>
+            <Table
+              className="module-table"
+              columns={[
+                {
+                  title: 'Nombre',
+                  dataIndex: 'name',
+                  key: 'name',
+                  render: (text: string) => (
+                    <Text style={{ color: '#1867FF', fontWeight: 500 }}>{text}</Text>
+                  ),
+                },
+                {
+                  title: 'Estado',
+                  dataIndex: 'status',
+                  key: 'status',
+                  width: 120,
+                  render: (active: boolean) => (
+                    <Badge status={active ? 'success' : 'default'} text={active ? 'Activa' : 'Inactiva'} />
+                  ),
+                },
+                {
+                  title: 'Creado por',
+                  dataIndex: 'createdBy',
+                  key: 'createdBy',
+                  width: 140,
+                },
+                {
+                  title: 'Fecha creación',
+                  dataIndex: 'createdAt',
+                  key: 'createdAt',
+                  width: 140,
+                },
+              ]}
+              dataSource={[
+                { key: 'default', name: 'Predeterminada', status: true, type: 'Sistema', createdBy: 'Sistema', createdAt: '-' },
+              ]}
+              rowKey="key"
+              pagination={false}
+              size="middle"
+            />
+          </div>
+        </div>
+
+        <div style={sectionCardStyle}>
+          <div style={{ padding: '20px 24px' }}>
+            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Campos del módulo</Text>
+          </div>
+          <div style={{ padding: '0 24px 24px' }}>
+            <Table
+              className="module-table"
+              columns={fieldColumns}
+              dataSource={systemFields}
+              rowKey="key"
+              pagination={false}
+              size="middle"
+              locale={{
+                emptyText: <Empty description="No hay campos definidos" data-testid="text-empty-fields" />,
+              }}
+            />
+          </div>
+        </div>
       </div>
     </div>
   );
