@@ -9,7 +9,7 @@ import {
 import {
   Type, AlignLeft, Hash, Calendar, Clock, CheckSquare,
   ChevronDown, CircleDot, ListChecks, Mail, Phone, Link2,
-  DollarSign, Ruler, MapPin, Percent
+  DollarSign, Ruler, MapPin, Percent, Navigation
 } from 'lucide-react';
 import {
   DndContext, closestCenter, DragEndEvent, DragStartEvent, DragOverlay,
@@ -39,9 +39,10 @@ const suid = () => `s_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 const FIELD_TYPE_LABELS: Record<FieldType, string> = {
   text: 'Campo de texto', textarea: 'Texto multilínea', number: 'Número',
   date: 'Fecha', datetime: 'Fecha y hora', checkbox: 'Casilla',
-  select: 'Lista de selección', radio: 'Opción múltiple', multiselect: 'Selección múltiple',
+  select: 'Selección única', radio: 'Opción múltiple', multiselect: 'Selección múltiple',
   email: 'Email', phone: 'Teléfono', url: 'URL',
   currency: 'Moneda', measure: 'Medida', distance: 'Distancia', percentage: 'Porcentaje',
+  location: 'Ubicación',
 };
 
 const FIELD_ICON_CONFIG: Record<string, { icon: React.ComponentType<any>; bg: string; color: string }> = {
@@ -61,6 +62,7 @@ const FIELD_ICON_CONFIG: Record<string, { icon: React.ComponentType<any>; bg: st
   measure: { icon: Ruler, bg: '#ECFDF3', color: '#10B981' },
   distance: { icon: MapPin, bg: '#ECFDF3', color: '#10B981' },
   percentage: { icon: Percent, bg: '#ECFDF3', color: '#10B981' },
+  location: { icon: Navigation, bg: '#FFF4E5', color: '#F59E0B' },
 };
 
 function FieldIcon({ type, size = 32 }: { type: string; size?: number }) {
@@ -101,9 +103,8 @@ const RESIZE_MIN = 240;
 const RESIZE_MAX = 520;
 
 function getResponsiveWidth(vw: number): number {
-  if (vw >= 1200) return Math.max(280, Math.min(420, Math.round(vw * 0.24)));
-  if (vw >= 992) return Math.max(260, Math.min(400, Math.round(vw * 0.26)));
-  if (vw >= MOBILE_BREAKPOINT) return Math.max(240, Math.min(360, Math.round(vw * 0.30)));
+  if (vw >= 1200) return Math.max(320, Math.min(440, Math.round(vw * 0.28)));
+  if (vw >= MOBILE_BREAKPOINT) return Math.max(300, Math.min(420, Math.round(vw * 0.35)));
   return 0;
 }
 
@@ -131,19 +132,23 @@ const CATALOG: CatalogCategory[] = [
   {
     name: 'Básicos',
     items: [
-      { type: 'text', label: 'Campo de texto' },
+      { type: 'text', label: 'Texto' },
       { type: 'textarea', label: 'Texto multilínea', colSpan: 2 },
-      { type: 'number', label: 'Número' },
+      { type: 'number', label: 'Número', defaultSettings: { format: 'entero' } },
+      { type: 'checkbox', label: 'Checkbox' },
+    ],
+  },
+  {
+    name: 'Fechas',
+    items: [
       { type: 'date', label: 'Fecha' },
       { type: 'datetime', label: 'Fecha y hora' },
-      { type: 'checkbox', label: 'Checkbox' },
     ],
   },
   {
     name: 'Selección',
     items: [
-      { type: 'select', label: 'Lista de selección' },
-      { type: 'radio', label: 'Opción múltiple' },
+      { type: 'select', label: 'Selección única', defaultSettings: { render: 'dropdown' } },
       { type: 'multiselect', label: 'Selección múltiple' },
     ],
   },
@@ -156,33 +161,9 @@ const CATALOG: CatalogCategory[] = [
     ],
   },
   {
-    name: 'Avanzados',
+    name: 'Ubicación',
     items: [
-      { type: 'currency', label: 'Moneda', defaultSettings: { prefix: '$', suffix: 'MXN', decimals: 2 } },
-      { type: 'measure', label: 'Medida', defaultSettings: { unit: 'm', decimals: 2 } },
-      { type: 'distance', label: 'Distancia', defaultSettings: { distanceUnit: 'km', decimals: 2 } },
-      { type: 'percentage', label: 'Porcentaje', defaultSettings: { decimals: 1, min: 0, max: 100 } },
-    ],
-  },
-  {
-    name: 'Telemetría',
-    items: [
-      { type: 'datetime', label: 'Fecha/hora telemetría', defaultRequired: true, defaultLabel: 'Fecha/hora telemetría', defaultKey: 'telemetria_datetime' },
-      { type: 'number', label: 'Latitud', defaultSettings: { decimals: 6 }, defaultLabel: 'Latitud', defaultKey: 'latitud' },
-      { type: 'number', label: 'Longitud', defaultSettings: { decimals: 6 }, defaultLabel: 'Longitud', defaultKey: 'longitud' },
-      { type: 'measure', label: 'Altitud', defaultSettings: { unit: 'm', decimals: 1 }, defaultLabel: 'Altitud', defaultKey: 'altitud' },
-      { type: 'measure', label: 'Velocidad', defaultSettings: { unit: 'km/h', decimals: 1 }, defaultLabel: 'Velocidad', defaultKey: 'velocidad' },
-      { type: 'measure', label: 'Rumbo', defaultSettings: { unit: '°', decimals: 1 }, defaultLabel: 'Rumbo', defaultKey: 'rumbo' },
-      { type: 'distance', label: 'Odómetro', defaultSettings: { distanceUnit: 'km', decimals: 1 }, defaultLabel: 'Odómetro', defaultKey: 'odometro' },
-      { type: 'measure', label: 'Horas de motor', defaultSettings: { unit: 'h', decimals: 1 }, defaultLabel: 'Horas de motor', defaultKey: 'horas_motor' },
-      { type: 'checkbox', label: 'Ignición', defaultLabel: 'Ignición', defaultKey: 'ignicion' },
-      { type: 'number', label: 'RPM motor', defaultSettings: { decimals: 0 }, defaultLabel: 'RPM motor', defaultKey: 'rpm_motor' },
-      { type: 'percentage', label: 'Nivel de combustible', defaultSettings: { decimals: 1, min: 0, max: 100 }, defaultLabel: 'Nivel de combustible', defaultKey: 'nivel_combustible' },
-      { type: 'measure', label: 'Voltaje batería', defaultSettings: { unit: 'V', decimals: 2 }, defaultLabel: 'Voltaje batería', defaultKey: 'voltaje_bateria' },
-      { type: 'measure', label: 'Temperatura', defaultSettings: { unit: '°C', decimals: 1 }, defaultLabel: 'Temperatura', defaultKey: 'temperatura' },
-      { type: 'number', label: 'Señal GSM', defaultSettings: { decimals: 0 }, defaultLabel: 'Señal GSM', defaultKey: 'senal_gsm' },
-      { type: 'number', label: 'Satélites', defaultSettings: { decimals: 0 }, defaultLabel: 'Satélites', defaultKey: 'satelites' },
-      { type: 'number', label: 'HDOP', defaultSettings: { decimals: 2 }, defaultLabel: 'HDOP', defaultKey: 'hdop' },
+      { type: 'location', label: 'Ubicación' },
     ],
   },
 ];
@@ -215,23 +196,12 @@ function createFieldFromCatalog(item: CatalogItem): FieldDefinition {
   };
 }
 
-function createTelemetrySection(): SectionDefinition {
-  const telemetryItems = CATALOG.find(c => c.name === 'Telemetría')!.items;
-  return {
-    id: suid(),
-    name: 'Telemetría',
-    order: 0,
-    columns: 2,
-    fields: telemetryItems.map(item => createFieldFromCatalog(item)),
-  };
-}
-
 function hasRestrictedPermissions(field: FieldDefinition): boolean {
   if (!field.permissions) return false;
   return Object.values(field.permissions).some(v => v !== 'read_write');
 }
 
-const NO_DUPLICATES_TYPES: FieldType[] = ['text', 'email', 'phone', 'url'];
+const NO_DUPLICATES_TYPES: FieldType[] = ['text', 'email', 'phone', 'url', 'number'];
 
 interface SortableFieldCardProps {
   field: FieldDefinition;
@@ -623,6 +593,27 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
       case 'number':
         return (
           <>
+            <SettingRow label="Formato">
+              <Select size="small" value={settings.format || 'entero'} onChange={v => onUpdateSettings({ format: v as any })} style={{ width: '100%' }}
+                options={[
+                  { value: 'entero', label: 'Entero' },
+                  { value: 'decimal', label: 'Decimal' },
+                  { value: 'moneda', label: 'Moneda' },
+                  { value: 'porcentaje', label: 'Porcentaje' },
+                ]} />
+            </SettingRow>
+            {(settings.format === 'moneda') && (
+              <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+                <div style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Prefijo:</Text>
+                  <Input size="small" value={settings.prefix ?? '$'} onChange={e => onUpdateSettings({ prefix: e.target.value })} style={{ borderRadius: 8 }} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Sufijo:</Text>
+                  <Input size="small" value={settings.suffix ?? 'MXN'} onChange={e => onUpdateSettings({ suffix: e.target.value })} style={{ borderRadius: 8 }} />
+                </div>
+              </div>
+            )}
             <div style={{ marginBottom: 12 }}>
               <div style={{ display: 'flex', gap: 8 }}>
                 <div style={{ flex: 1 }}>
@@ -640,9 +631,11 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
               </div>
               <ValidationMessage message={errors.minMaxValue} />
             </div>
-            <SettingRow label="Decimales">
-              <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 0} onChange={v => onUpdateSettings({ decimals: v ?? 0 })} style={{ width: '100%', borderRadius: 8 }} />
-            </SettingRow>
+            {(settings.format === 'decimal' || settings.format === 'moneda' || settings.format === 'porcentaje') && (
+              <SettingRow label="Decimales">
+                <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v ?? 2 })} style={{ width: '100%', borderRadius: 8 }} />
+              </SettingRow>
+            )}
           </>
         );
       case 'currency':
@@ -773,6 +766,13 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
       case 'radio':
         return (
           <>
+            <SettingRow label="Presentación">
+              <Select size="small" value={settings.render || 'dropdown'} onChange={v => onUpdateSettings({ render: v as any })} style={{ width: '100%' }}
+                options={[
+                  { value: 'dropdown', label: 'Dropdown' },
+                  { value: 'radio', label: 'Radio buttons' },
+                ]} />
+            </SettingRow>
             <SettingRow label="Opciones">
               <Select size="small" mode="tags" style={{ width: '100%' }} placeholder="Enter para agregar"
                 status={errors.options ? 'warning' : undefined}
@@ -836,6 +836,27 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
           <SettingRow label="Valor por defecto">
             <Switch size="small" checked={!!settings.defaultValue} onChange={v => onUpdateSettings({ defaultValue: v })} />
           </SettingRow>
+        );
+      case 'location':
+        return (
+          <>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+              <div style={{ flex: 1 }}>
+                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Latitud:</Text>
+                <InputNumber size="small" value={settings.lat} step={0.000001}
+                  onChange={v => onUpdateSettings({ lat: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} placeholder="Ej. 19.4326" />
+              </div>
+              <div style={{ flex: 1 }}>
+                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 4 }}>Longitud:</Text>
+                <InputNumber size="small" value={settings.lng} step={0.000001}
+                  onChange={v => onUpdateSettings({ lng: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} placeholder="Ej. -99.1332" />
+              </div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+              <Switch size="small" checked={!!settings.allowManualAddress} onChange={v => onUpdateSettings({ allowManualAddress: v })} />
+              <Text style={{ fontSize: 12, color: '#667085' }}>Permitir dirección manual</Text>
+            </div>
+          </>
         );
       default:
         return null;
@@ -1335,19 +1356,6 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     setSelectedSectionId(sectionId);
   }, [atLimit]);
 
-  const addTelemetryBlock = useCallback(() => {
-    const telemetrySec = createTelemetrySection();
-    setSections(prev => {
-      const idx = prev.findIndex(s => s.locked);
-      if (idx >= 0) {
-        const copy = [...prev];
-        copy.splice(idx, 0, telemetrySec);
-        return copy;
-      }
-      return [...prev, telemetrySec];
-    });
-  }, []);
-
   const updateSectionName = useCallback((sectionId: string, newName: string) => {
     setSections(prev => prev.map(s => s.id === sectionId ? { ...s, name: newName } : s));
   }, []);
@@ -1711,10 +1719,9 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   }, [recentTypes, allCatalogItems, catalogSearch]);
 
   const filteredCatalog = useMemo(() => {
-    const cats = CATALOG.filter(c => c.name !== 'Telemetría');
-    if (!catalogSearch.trim()) return cats;
+    if (!catalogSearch.trim()) return CATALOG;
     const q = catalogSearch.toLowerCase();
-    return cats.map(cat => ({
+    return CATALOG.map(cat => ({
       ...cat,
       items: cat.items.filter(item => item.label.toLowerCase().includes(q)),
     })).filter(cat => cat.items.length > 0);
@@ -1912,43 +1919,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             />
 
             <Divider style={{ margin: '4px 12px' }} />
-
             <div style={{ padding: '0 12px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <div
-                data-testid="catalog-telemetry-block"
-                draggable
-                onDragStart={(e) => {
-                  e.dataTransfer.setData('application/telemetry-block', 'true');
-                  e.dataTransfer.effectAllowed = 'copy';
-                }}
-                onClick={addTelemetryBlock}
-                style={{
-                  padding: '5px 8px', borderRadius: 6, border: '1px dashed #1867FF',
-                  cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6,
-                  background: '#F0F5FF', transition: 'background 0.12s', height: 34,
-                }}
-                onMouseEnter={e => (e.currentTarget.style.background = '#E0EAFF')}
-                onMouseLeave={e => (e.currentTarget.style.background = '#F0F5FF')}
-              >
-                <div style={{ width: 22, height: 22, borderRadius: 5, background: '#DBEAFE', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12 }}>📡</div>
-                <Text style={{ fontSize: 11, color: '#1D2939', fontWeight: 500 }}>Bloque de telemetría</Text>
-              </div>
-
-              <div
-                data-testid="catalog-related-list"
-                onClick={addRelatedList}
-                style={{
-                  padding: '5px 8px', borderRadius: 6, border: '1px dashed #7C3AED',
-                  cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6,
-                  background: '#F5F3FF', transition: 'background 0.12s', height: 34,
-                }}
-                onMouseEnter={e => (e.currentTarget.style.background = '#EDE9FE')}
-                onMouseLeave={e => (e.currentTarget.style.background = '#F5F3FF')}
-              >
-                <div style={{ width: 22, height: 22, borderRadius: 5, background: '#E9D5FF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12 }}>🔗</div>
-                <Text style={{ fontSize: 11, color: '#1D2939', fontWeight: 500 }}>Lista relacionada</Text>
-              </div>
-
               <Button type="dashed" icon={<PlusOutlined />} block onClick={addSection}
                 data-testid="button-add-section" style={{ borderRadius: 6, height: 32, fontSize: 11 }}>
                 Nueva sección
@@ -2053,11 +2024,6 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               return;
             }
             const json = e.dataTransfer.getData('application/json');
-            const isTelemetry = e.dataTransfer.getData('application/telemetry-block');
-            if (isTelemetry) {
-              addTelemetryBlock();
-              return;
-            }
             if (!json) return;
             if (atLimit) {
               message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`);
@@ -2503,16 +2469,6 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           />
           <Divider style={{ margin: '4px 12px' }} />
           <div style={{ padding: '0 12px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <div data-testid="drawer-telemetry-block" onClick={() => { addTelemetryBlock(); setMobileDrawerOpen(false); }}
-              style={{ padding: '5px 8px', borderRadius: 6, border: '1px dashed #1867FF', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, background: '#F0F5FF', height: 34 }}>
-              <div style={{ width: 22, height: 22, borderRadius: 5, background: '#DBEAFE', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12 }}>📡</div>
-              <Text style={{ fontSize: 11, color: '#1D2939', fontWeight: 500 }}>Bloque de telemetría</Text>
-            </div>
-            <div data-testid="drawer-related-list" onClick={() => { addRelatedList(); setMobileDrawerOpen(false); }}
-              style={{ padding: '5px 8px', borderRadius: 6, border: '1px dashed #7C3AED', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, background: '#F5F3FF', height: 34 }}>
-              <div style={{ width: 22, height: 22, borderRadius: 5, background: '#E9D5FF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12 }}>🔗</div>
-              <Text style={{ fontSize: 11, color: '#1D2939', fontWeight: 500 }}>Lista relacionada</Text>
-            </div>
             <Button type="dashed" icon={<PlusOutlined />} block onClick={() => { addSection(); setMobileDrawerOpen(false); }}
               data-testid="drawer-add-section" style={{ borderRadius: 6, height: 32, fontSize: 11 }}>
               Nueva sección

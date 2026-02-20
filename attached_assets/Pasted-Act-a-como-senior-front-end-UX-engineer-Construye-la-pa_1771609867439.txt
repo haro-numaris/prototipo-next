@@ -1,0 +1,107 @@
+Actúa como senior front-end + UX engineer. Construye la pantalla V1 de “Creación/edición de Plantillas (Form Builder)” para módulos personalizados en NUMARIS.
+
+ALCANCE (IMPORTANTE)
+- NO modificar pantallas de listado de módulos ni detalle del módulo.
+- SOLO implementar el flujo de creación/edición de plantillas (builder).
+
+OBJETIVO UX
+- El panel lateral actual está demasiado angosto y saturado.
+- Quiero layout responsivo usando % de pantalla (no un ancho fijo), y que al reducir pantalla el panel se comporte como drawer/collapse.
+
+LAYOUT / RESPONSIVE
+- Desktop (>=1200px):
+  - Layout en 2 columnas: [Panel lateral] + [Canvas del formulario]
+  - Panel lateral = ~28% del ancho (usar clamp para no romper): flex-basis: clamp(320px, 28vw, 440px)
+  - Canvas = el resto
+- Medium (768–1199px):
+  - Panel lateral ~35% (clamp 300–420)
+- Small (<768px):
+  - Panel lateral se vuelve drawer (botón “Campos” para abrir/cerrar), canvas ocupa 100%
+- El panel lateral debe permitir scroll independiente.
+
+ENTIDADES (MODELO)
+- Template: { id, name, description, views: { create, quickCreate, detail }, updatedAt }
+- Section: { id, title, layout: 'oneColumn' | 'twoColumns', fields: Field[] }
+- Field:
+  - { id, type, label, placeholder?, required, unique?, helpText?, defaultValue?, options?, format?, permissionsByProfile }
+- permissionsByProfile:
+  - Por perfil: 'readWrite' | 'readOnly' | 'hidden'
+  - Nota: la visibilidad efectiva final es Perfil ∩ Regla de acceso; si el perfil no ve el módulo, no se ve nada del módulo aunque exista el campo.
+
+REGLAS / LÍMITES V1
+- Máximo 200 campos por plantilla (mostrar contador “X / 200 campos” arriba).
+- Campos del sistema (bloqueados, no eliminables):
+  - Creado por, Fecha de creación, Modificado por, Fecha de modificación (+ ID/Nombre si aplica)
+- NO incluir “Telemetría” como tipos de campo en el panel de “Nuevos campos”.
+  - Si necesitas representar telemetría, que sea una “Sección del sistema” (bloqueada) cuando aplique. En este V1 para módulos personalizados genéricos: no mostrar telemetría.
+
+CATÁLOGO DEPURADO DE “NUEVOS CAMPOS” (SOLO ESTOS TIPOS)
+- Texto (línea)
+- Texto multilínea
+- Número (propiedad format: entero | decimal | moneda | porcentaje)
+- Checkbox (sí/no)
+- Fecha
+- Fecha y hora
+- Selección única (propiedad render: dropdown | radio)
+- Selección múltiple
+- Email
+- Teléfono
+- URL
+- Ubicación (coordenadas + opcional dirección)
+- Sección (para crear nuevas secciones)
+
+UI DEL PANEL LATERAL (“Nuevos campos”)
+- Buscar campo (filtro por nombre/tipo)
+- Categorías colapsables:
+  - Básicos, Fechas, Selección, Contacto, Ubicación, Estructura
+- Los ítems deben mostrarse como “tiles” compactos en 2 columnas dentro del panel.
+- Debe existir un bloque “Campos sin utilizar” (tipo papelera):
+  - Cuando el usuario “Remueve campo”, no se borra: se mueve ahí.
+  - Desde ahí se puede “Restaurar” arrastrando de vuelta al formulario.
+
+CANVAS DEL FORMULARIO
+- Soportar drag & drop:
+  1) Arrastrar desde panel lateral a una sección del canvas
+  2) Reordenar campos dentro de una sección
+  3) Reordenar secciones
+- Secciones:
+  - Renombrar sección (inline edit)
+  - Cambiar layout 1 o 2 columnas (menú de engrane)
+  - Eliminar sección (solo si no es del sistema)
+- Campo:
+  - Menú contextual (⋯) con:
+    - Marcar como requerido (toggle)
+    - No permitir valores duplicados (toggle) [solo para Texto, Email, Teléfono, URL, Número]
+    - Editar propiedades (abre panel o modal)
+    - Establecer permisos (modal por perfiles)
+    - Remover campo (mover a “Campos sin utilizar”)
+  - Propiedades mínimas por tipo:
+    - Texto: label, placeholder, helpText, defaultValue, min/max length
+    - Texto multilínea: label, placeholder, helpText, defaultValue
+    - Número: label, helpText, defaultValue, min/max, format (entero/decimal/moneda/porcentaje)
+    - Checkbox: label, defaultValue
+    - Fecha / Fecha y hora: label, defaultValue, min/max
+    - Selección única/múltiple: label, opciones (CRUD), defaultValue
+    - Email/Teléfono/URL: label, placeholder, helpText, unique, defaultValue
+    - Ubicación: label, defaultValue (lat/lng), allowManualAddress toggle
+- Guardar:
+  - Validar: nombre de plantilla requerido, <=200 campos, labels no vacíos, opciones válidas.
+- Cambios sin guardar:
+  - Si el usuario intenta salir/cancelar con cambios, mostrar modal:
+    - Título: “No se han guardado los cambios”
+    - Texto: “¿Estás seguro que deseas abandonar esta página? Perderás los cambios que no han sido guardados.”
+    - Botones: “Permanecer aquí” (primario) y “Sí, salir de la página” (secundario)
+
+PERMISOS (MODAL)
+- Modal “Configurar permisos - Campo”
+- Tabla por perfiles (ej: Administrador, Estándar) y 3 opciones:
+  - Lectura/Escritura, Lectura, No mostrar
+- Default: Lectura/Escritura para todos los perfiles que tengan acceso al módulo.
+
+IMPLEMENTACIÓN
+- Puedes usar React + TypeScript y una librería de DnD (dnd-kit o react-beautiful-dnd).
+- Datos mockeados (sin backend).
+- Enfócate en que se sienta usable: spacing, tipografía, estados hover, y que el panel lateral no se vea apretado.
+
+ENTREGABLE
+- Una página funcional con el builder, lista para iterar.

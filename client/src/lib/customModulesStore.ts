@@ -29,7 +29,8 @@ export type FieldType =
   | 'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'checkbox'
   | 'select' | 'radio' | 'multiselect'
   | 'email' | 'phone' | 'url'
-  | 'currency' | 'measure' | 'distance' | 'percentage';
+  | 'currency' | 'measure' | 'distance' | 'percentage'
+  | 'location';
 
 export interface FieldSettings {
   placeholder?: string;
@@ -48,6 +49,11 @@ export interface FieldSettings {
   maxSelections?: number;
   minDate?: string;
   maxDate?: string;
+  format?: 'entero' | 'decimal' | 'moneda' | 'porcentaje';
+  render?: 'dropdown' | 'radio';
+  lat?: number;
+  lng?: number;
+  allowManualAddress?: boolean;
 }
 
 export interface FieldDefinition {

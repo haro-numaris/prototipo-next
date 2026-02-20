@@ -68,19 +68,23 @@ attached_assets/  # Design specifications and prompts
 - **Settings Pages**: CustomModulesList, CustomModuleDetail, CustomModuleForm, CustomModuleTemplateEditor (under /usuarios/modulos-personalizados)
 - **Record Pages**: ModuleRecordsList, ModuleRecordForm, ModuleRecordDetail (under /modulos/:moduleId/registros)
 - **Integrations**: TopNavigation (dynamic menu items), ProfilePermissions (dynamic section), AccessControlForm + ScopeDetail (module selectors)
-- **Template Builder**: Drag-and-drop form builder (TemplateBuilder.tsx) with:
-  - Left panel: Responsive field catalog (4 categories: Básicos, Selección, Contacto, Avanzados + Telemetría in Explore modal)
-    - Responsive width: clamp-based scaling per breakpoint (>=1200: 24vw, 992-1199: 26vw, 768-991: 30vw)
+- **Template Builder V1**: Drag-and-drop form builder (TemplateBuilder.tsx) with:
+  - Left panel: Responsive field catalog (5 categories: Básicos, Fechas, Selección, Contacto, Ubicación)
+    - Responsive width: clamp-based scaling per breakpoint (>=1200: clamp(320px,28vw,440px), 768-1199: clamp(300px,35vw,420px))
     - <768px: Collapses to "Campos" button, opens as Drawer overlay
     - Manual resize via drag handle (persisted in localStorage), overrides responsive width
     - "Recientes" section (last 6 used field types, localStorage)
     - "Explorar campos" modal with full catalog, search, click-to-add
     - Compact 2-column grid (1 column below 320px), 34px tiles with tooltips
     - "Campos sin utilizar" sticky accordion at bottom
+    - No telemetry block or category (removed in V1)
   - Center: Canvas with sortable sections, 2-column grid layout, locked system section
   - Field settings in modal dialog (not sidebar)
   - Uses @dnd-kit for reordering, HTML5 drag API for catalog-to-canvas
-- **Field Types**: 16 types (text, textarea, number, date, datetime, checkbox, select, radio, multiselect, email, phone, url, currency, measure, distance, percentage)
+- **Field Types**: 12 catalog types (text, textarea, number, date, datetime, checkbox, select, multiselect, email, phone, url, location) + 4 legacy types (currency, measure, distance, percentage) kept for backward compat
+  - Number field: format property (entero/decimal/moneda/porcentaje) replaces separate currency/percentage types
+  - Select field: render property (dropdown/radio) replaces separate radio type in catalog
+  - Location field: lat/lng coordinates with optional manual address
 - **Section-based Templates**: Templates store sections (SectionDefinition[]) with ordered fields, plus backward-compatible flat fields array
 - **Two-step Module Creation**: Step 1 (template builder for base form) → Step 2 (module identity: moduleName, recordName, icon, description with live preview)
 - **Tag System**: Three-tier tags (required/default/additional) for record categorization
