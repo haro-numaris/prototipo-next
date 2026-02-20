@@ -226,6 +226,7 @@ const CustomModulesList: React.FC = () => {
       title: 'Tipo',
       dataIndex: 'type',
       key: 'type',
+      width: 140,
       filters: [
         { text: 'Sistema', value: 'sistema' },
         { text: 'Personalizado', value: 'personalizado' },
@@ -240,6 +241,7 @@ const CustomModulesList: React.FC = () => {
     {
       title: 'Plantillas',
       key: 'templates',
+      width: 110,
       render: (_: any, record: ModuleRow) => {
         const s = stats[record.id];
         if (!s) return <span style={{ color: '#3F3F3F' }}>-</span>;
@@ -253,6 +255,7 @@ const CustomModulesList: React.FC = () => {
     {
       title: 'Registros',
       key: 'records',
+      width: 110,
       render: (_: any, record: ModuleRow) => (
         <span style={{ color: '#3F3F3F' }}>{stats[record.id]?.records ?? '-'}</span>
       ),
@@ -260,6 +263,7 @@ const CustomModulesList: React.FC = () => {
     {
       title: 'Estado',
       key: 'status',
+      width: 120,
       render: (_: any, record: ModuleRow) => (
         <Badge
           data-testid="badge-status"
@@ -273,6 +277,7 @@ const CustomModulesList: React.FC = () => {
       title: 'Creado por',
       dataIndex: 'createdBy',
       key: 'createdBy',
+      width: 150,
       render: (text: string) => (
         <span style={{ color: '#3F3F3F', fontSize: 13 }}>{text || '-'}</span>
       ),
@@ -377,7 +382,7 @@ const CustomModulesList: React.FC = () => {
         />
       </div>
 
-      <div style={{ padding: '0 24px 24px 24px' }}>
+      <div style={{ padding: '0 24px 24px 24px', flex: 1, display: 'flex', flexDirection: 'column' }}>
         <ModulePanel padding={0}>
           <Table
             className="module-table"
