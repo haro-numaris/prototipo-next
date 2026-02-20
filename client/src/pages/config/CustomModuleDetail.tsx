@@ -640,7 +640,12 @@ const CustomModuleDetail: React.FC = () => {
                   <Badge status={module.active ? 'success' : 'default'} text={module.active ? 'Activo' : 'Inactivo'} />
                 </div>
               </div>
-              <div />
+              <div>
+                <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>API Name</Text>
+                <Text data-testid="text-api-name" style={{ fontWeight: 500, fontFamily: 'monospace', fontSize: 13 }}>
+                  {module.moduleName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')}
+                </Text>
+              </div>
               <div>
                 <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 2 }}>Creado por:</Text>
                 <Text data-testid="text-created-by" style={{ fontWeight: 500 }}>{module.createdBy || '-'}{module.createdAt ? `  ${module.createdAt}` : ''}</Text>
