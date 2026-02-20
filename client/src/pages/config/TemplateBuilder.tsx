@@ -173,6 +173,11 @@ const NAME_ID_FIELD: FieldDefinition = {
   settings: { namingMode: 'manual' },
 };
 
+const DESCRIPTION_FIELD: FieldDefinition = {
+  id: 'sys_description', label: 'Descripción', key: 'sys_description', type: 'textarea', required: false, locked: false,
+  settings: {},
+};
+
 const SYSTEM_FIELDS: FieldDefinition[] = [
   { id: 'sys_created_by', label: 'Creado por', key: 'sys_created_by', type: 'text', required: false, locked: true },
   { id: 'sys_modified_by', label: 'Modificado por', key: 'sys_modified_by', type: 'text', required: false, locked: true },
@@ -1180,11 +1185,19 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     if (initial.length > 0) {
       const firstSection = initial[0];
       const hasNameId = firstSection.fields.some(f => f.id === 'sys_name_id');
+      const hasDescription = initial.some(s => s.fields.some(f => f.id === 'sys_description'));
       if (!hasNameId) {
-        initial = [{ ...firstSection, fields: [{ ...NAME_ID_FIELD, settings: { ...NAME_ID_FIELD.settings } }, ...firstSection.fields] }, ...initial.slice(1)];
+        const injected = [{ ...NAME_ID_FIELD, settings: { ...NAME_ID_FIELD.settings } }];
+        if (!hasDescription) injected.push({ ...DESCRIPTION_FIELD, settings: { ...DESCRIPTION_FIELD.settings } });
+        initial = [{ ...firstSection, fields: [...injected, ...firstSection.fields] }, ...initial.slice(1)];
+      } else if (!hasDescription) {
+        const nameIdx = firstSection.fields.findIndex(f => f.id === 'sys_name_id');
+        const updatedFields = [...firstSection.fields];
+        updatedFields.splice(nameIdx + 1, 0, { ...DESCRIPTION_FIELD, settings: { ...DESCRIPTION_FIELD.settings } });
+        initial = [{ ...firstSection, fields: updatedFields }, ...initial.slice(1)];
       }
     } else {
-      initial = [{ id: uid(), name: 'Información general', order: 0, fields: [{ ...NAME_ID_FIELD, settings: { ...NAME_ID_FIELD.settings } }], columns: 2 }];
+      initial = [{ id: uid(), name: 'Información general', order: 0, fields: [{ ...NAME_ID_FIELD, settings: { ...NAME_ID_FIELD.settings } }, { ...DESCRIPTION_FIELD, settings: { ...DESCRIPTION_FIELD.settings } }], columns: 2 }];
     }
     return [...initial, { ...SYSTEM_SECTION, fields: [...SYSTEM_SECTION.fields] }];
   });
