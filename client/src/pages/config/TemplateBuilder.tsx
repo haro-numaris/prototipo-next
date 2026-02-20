@@ -1834,40 +1834,6 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               </Button>
             </div>
 
-            {recentItems.length > 0 && !catalogSearch.trim() && (
-              <>
-                <div style={{ padding: '2px 12px 4px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <Text style={{ fontSize: 11, fontWeight: 600, color: '#98A2B3', textTransform: 'uppercase' as const, letterSpacing: 0.5 }}>Recientes</Text>
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 3, padding: '0 12px 6px' }}>
-                  {recentItems.map((item, idx) => (
-                    <Tooltip key={`recent-${idx}`} title={item.label} mouseEnterDelay={0.5}>
-                      <div
-                        data-testid={`recent-item-${item.type}-${idx}`}
-                        draggable
-                        onDragStart={(e) => {
-                          e.dataTransfer.setData('application/json', JSON.stringify(item));
-                          e.dataTransfer.effectAllowed = 'copy';
-                          trackRecent(item.type);
-                        }}
-                        style={{
-                          padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
-                          cursor: atLimit ? 'not-allowed' : 'grab', display: 'flex', alignItems: 'center', gap: 5,
-                          background: atLimit ? '#F9FAFB' : '#fff', height: 34,
-                          opacity: atLimit ? 0.5 : 1, transition: 'all 0.12s',
-                        }}
-                        onMouseEnter={e => { if (!atLimit) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
-                        onMouseLeave={e => { e.currentTarget.style.background = atLimit ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
-                      >
-                        <FieldIcon type={item.type} size={22} />
-                        <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
-                      </div>
-                    </Tooltip>
-                  ))}
-                </div>
-              </>
-            )}
-
             <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 3, padding: '0 12px' }}>
               {filteredCatalog.flatMap(cat => cat.items).map((item, idx) => (
                 <Tooltip key={`flat-${item.type}-${idx}`} title={item.label} mouseEnterDelay={0.5}>
@@ -2365,43 +2331,6 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               Explorar campos
             </Button>
           </div>
-          {recentItems.length > 0 && !catalogSearch.trim() && (
-            <>
-              <div style={{ padding: '2px 12px 4px' }}>
-                <Text style={{ fontSize: 11, fontWeight: 600, color: '#98A2B3', textTransform: 'uppercase' as const, letterSpacing: 0.5 }}>Recientes</Text>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3, padding: '0 12px 6px' }}>
-                {recentItems.map((item, idx) => (
-                  <div
-                    key={`drawer-recent-${idx}`}
-                    data-testid={`drawer-recent-item-${item.type}-${idx}`}
-                    onClick={() => {
-                      if (atLimit) { message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`); return; }
-                      trackRecent(item.type);
-                      const nonLockedSections = sections.filter(s => !s.locked);
-                      if (nonLockedSections.length === 0) {
-                        const newSec: SectionDefinition = { id: suid(), name: 'General', order: 0, fields: [], columns: 2 };
-                        newSec.fields.push(createFieldFromCatalog(item));
-                        setSections(prev => { const si = prev.findIndex(s => s.locked); const c = [...prev]; c.splice(si >= 0 ? si : c.length, 0, newSec); return c; });
-                      } else {
-                        const target = nonLockedSections[nonLockedSections.length - 1];
-                        setSections(prev => prev.map(s => s.id === target.id ? { ...s, fields: [...s.fields, createFieldFromCatalog(item)] } : s));
-                      }
-                      message.success(`Campo "${item.label}" agregado`);
-                    }}
-                    style={{
-                      padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
-                      cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5,
-                      background: '#fff', height: 34, opacity: atLimit ? 0.5 : 1,
-                    }}
-                  >
-                    <FieldIcon type={item.type} size={22} />
-                    <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>{item.label}</Text>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3, padding: '0 12px' }}>
             {filteredCatalog.flatMap(cat => cat.items).map((item, idx) => (
               <div
