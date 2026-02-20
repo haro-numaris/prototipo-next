@@ -596,13 +596,13 @@ const CustomModuleDetail: React.FC = () => {
                 {
                   key: 'toggle',
                   label: (
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minWidth: 160 }}>
-                      <span>{module.status === 'INACTIVE' ? 'Activar módulo' : 'Desactivar módulo'}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 160 }}>
                       <Switch
                         size="small"
                         checked={module.status !== 'INACTIVE'}
                         onChange={(e) => { e; handleToggleModule(); }}
                       />
+                      <span>{module.status === 'INACTIVE' ? 'Activar módulo' : 'Desactivar módulo'}</span>
                     </div>
                   ),
                 },
