@@ -48,7 +48,7 @@ const CustomModuleForm: React.FC = () => {
     }
   }, [existingModule, form]);
 
-  const handleBuilderContinue = (sections: SectionDefinition[], templateName: string, templateDescription: string, relatedLists: RelatedListDefinition[]) => {
+  const handleBuilderContinue = (sections: SectionDefinition[], templateName: string, templateDescription: string, relatedLists: RelatedListDefinition[], _variant?: string, _unusedFields?: any[]) => {
     setWizardState({ sections, templateName, templateDescription, relatedLists });
     setWizardStep(2);
   };

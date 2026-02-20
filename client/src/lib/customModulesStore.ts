@@ -60,6 +60,8 @@ export interface FieldDefinition {
   settings?: FieldSettings;
   locked?: boolean;
   colSpan?: 1 | 2;
+  noDuplicates?: boolean;
+  permissions?: Record<string, 'read_write' | 'read_only' | 'hidden'>;
 }
 
 export interface SectionDefinition {
@@ -68,6 +70,7 @@ export interface SectionDefinition {
   locked?: boolean;
   order: number;
   fields: FieldDefinition[];
+  columns?: 1 | 2;
 }
 
 export interface RelatedListDefinition {

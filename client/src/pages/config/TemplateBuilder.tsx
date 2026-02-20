@@ -1,9 +1,10 @@
-import React, { useState, useCallback, useMemo } from 'react';
-import { Button, Input, Switch, Typography, Collapse, Tooltip, Select, InputNumber, Divider, message } from 'antd';
+import React, { useState, useCallback, useMemo, useRef } from 'react';
+import { Button, Input, Switch, Typography, Collapse, Tooltip, Select, InputNumber, Divider, message, Dropdown, Modal, Radio, Segmented, Badge } from 'antd';
 import {
   DeleteOutlined, CopyOutlined, PlusOutlined, HolderOutlined,
   LockOutlined, SettingOutlined, ArrowLeftOutlined,
-  CloseOutlined, CaretRightFilled
+  CloseOutlined, CaretRightFilled, MoreOutlined, SearchOutlined,
+  ExclamationCircleOutlined, WarningOutlined
 } from '@ant-design/icons';
 import {
   Type, AlignLeft, Hash, Calendar, Clock, CheckSquare,
@@ -24,6 +25,10 @@ import type { RelatedListDefinition, CustomModuleData } from '../../lib/customMo
 import { useCustomModulesStore } from '../../lib/customModulesStore';
 
 const { Text, Title } = Typography;
+
+const MAX_FIELDS = 200;
+const WARN_FIELDS = 160;
+const PROFILES = ['Administrador', 'Estándar'];
 
 const generateKey = (label: string) =>
   label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
@@ -182,9 +187,17 @@ function createTelemetrySection(): SectionDefinition {
     id: suid(),
     name: 'Telemetría',
     order: 0,
+    columns: 2,
     fields: telemetryItems.map(item => createFieldFromCatalog(item)),
   };
 }
+
+function hasRestrictedPermissions(field: FieldDefinition): boolean {
+  if (!field.permissions) return false;
+  return Object.values(field.permissions).some(v => v !== 'read_write');
+}
+
+const NO_DUPLICATES_TYPES: FieldType[] = ['text', 'email', 'phone', 'url'];
 
 interface SortableFieldCardProps {
   field: FieldDefinition;
@@ -192,9 +205,10 @@ interface SortableFieldCardProps {
   isSelected: boolean;
   hasError: boolean;
   onClick: () => void;
+  onMenuAction: (action: string) => void;
 }
 
-function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick }: SortableFieldCardProps) {
+function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick, onMenuAction }: SortableFieldCardProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: field.id,
     data: { type: 'field', sectionId },
@@ -218,6 +232,17 @@ function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick }: 
     minHeight: 44,
   };
 
+  const menuItems = field.locked ? [] : [
+    { key: 'edit', label: 'Editar propiedades' },
+    { key: 'toggleRequired', label: field.required ? 'Quitar requerido' : 'Marcar como requerido' },
+    ...(NO_DUPLICATES_TYPES.includes(field.type) ? [
+      { key: 'toggleNoDuplicates', label: field.noDuplicates ? 'Permitir duplicados' : 'No permitir duplicados' },
+    ] : []),
+    { key: 'permissions', label: 'Permisos por perfil' },
+    { type: 'divider' as const },
+    { key: 'remove', label: 'Remover del formulario', danger: true },
+  ];
+
   return (
     <div
       ref={setNodeRef}
@@ -235,8 +260,25 @@ function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick }: 
       <Text style={{ flex: 1, fontSize: 13, color: field.locked ? '#98A2B3' : '#344054', fontWeight: 500 }}>
         {field.label || <span style={{ color: hasError ? '#F04438' : '#D0D5DD', fontStyle: 'italic' }}>{hasError ? 'Campo sin título' : 'Sin nombre'}</span>}
       </Text>
+      {hasRestrictedPermissions(field) && <LockOutlined style={{ color: '#F59E0B', fontSize: 11 }} />}
+      {field.noDuplicates && <span style={{ color: '#8B5CF6', fontSize: 10, fontWeight: 600 }} title="No permite duplicados">⊘</span>}
       {hasError && <span style={{ color: '#F04438', fontSize: 12 }} title="Este campo tiene errores de validación">⚠</span>}
       {field.required && <span style={{ color: '#F04438', fontWeight: 600, fontSize: 14 }}>*</span>}
+      {!field.locked && (
+        <Dropdown
+          menu={{ items: menuItems, onClick: ({ key, domEvent }) => { domEvent.stopPropagation(); onMenuAction(key); } }}
+          trigger={['click']}
+        >
+          <Button
+            type="text"
+            size="small"
+            icon={<MoreOutlined />}
+            onClick={e => e.stopPropagation()}
+            style={{ color: '#667085', minWidth: 24, width: 24, height: 24, padding: 0 }}
+            data-testid={`field-menu-${field.id}`}
+          />
+        </Dropdown>
+      )}
     </div>
   );
 }
@@ -249,9 +291,12 @@ interface SortableSectionProps {
   onSelectField: (fieldId: string, sectionId: string) => void;
   onUpdateSectionName: (name: string) => void;
   onDeleteSection: () => void;
+  onFieldMenuAction: (fieldId: string, action: string) => void;
+  onSectionMenuAction: (action: string) => void;
+  sectionNameInputRef?: React.RefObject<HTMLInputElement | null>;
 }
 
-function SortableSection({ section, selectedFieldId, allFields, showErrors, onSelectField, onUpdateSectionName, onDeleteSection }: SortableSectionProps) {
+function SortableSection({ section, selectedFieldId, allFields, showErrors, onSelectField, onUpdateSectionName, onDeleteSection, onFieldMenuAction, onSectionMenuAction, sectionNameInputRef }: SortableSectionProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: section.id,
     data: { type: 'section' },
@@ -270,6 +315,14 @@ function SortableSection({ section, selectedFieldId, allFields, showErrors, onSe
   };
 
   const fieldIds = section.fields.map(f => f.id);
+  const cols = section.columns || 2;
+
+  const sectionMenuItems = section.locked ? [] : [
+    { key: 'toggleColumns', label: cols === 1 ? 'Dos columnas' : 'Una columna' },
+    { key: 'rename', label: 'Renombrar sección' },
+    { type: 'divider' as const },
+    { key: 'delete', label: 'Eliminar sección', danger: true },
+  ];
 
   return (
     <div ref={setNodeRef} style={style} data-testid={`builder-section-${section.id}`}>
@@ -288,6 +341,7 @@ function SortableSection({ section, selectedFieldId, allFields, showErrors, onSe
           <Text strong style={{ flex: 1, color: '#667085', fontSize: 14 }}>{section.name}</Text>
         ) : (
           <Input
+            ref={sectionNameInputRef as any}
             value={section.name}
             onChange={e => onUpdateSectionName(e.target.value)}
             placeholder="Título de la sección"
@@ -297,10 +351,17 @@ function SortableSection({ section, selectedFieldId, allFields, showErrors, onSe
           />
         )}
         {!section.locked && (
-          <Tooltip title="Eliminar sección">
-            <Button type="text" size="small" danger icon={<DeleteOutlined />} onClick={onDeleteSection}
-              data-testid={`button-delete-section-${section.id}`} />
-          </Tooltip>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <Text style={{ fontSize: 11, color: '#98A2B3' }}>{cols === 1 ? '1 col' : '2 col'}</Text>
+            <Dropdown
+              menu={{ items: sectionMenuItems, onClick: ({ key }) => onSectionMenuAction(key) }}
+              trigger={['click']}
+            >
+              <Button type="text" size="small" icon={<MoreOutlined />}
+                style={{ color: '#667085', minWidth: 24, width: 24, height: 24, padding: 0 }}
+                data-testid={`section-menu-${section.id}`} />
+            </Dropdown>
+          </div>
         )}
       </div>
 
@@ -314,15 +375,16 @@ function SortableSection({ section, selectedFieldId, allFields, showErrors, onSe
               Arrastra campos aquí
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: cols === 1 ? '1fr' : '1fr 1fr', gap: 8 }}>
               {section.fields.map(field => (
-                <div key={field.id} style={{ gridColumn: field.colSpan === 2 ? '1 / -1' : undefined }}>
+                <div key={field.id} style={{ gridColumn: (cols === 2 && field.colSpan === 2) ? '1 / -1' : undefined }}>
                   <SortableFieldCard
                     field={field}
                     sectionId={section.id}
                     isSelected={selectedFieldId === field.id}
                     hasError={showErrors && !field.locked && hasFieldErrors(field, allFields)}
                     onClick={() => !field.locked && onSelectField(field.id, section.id)}
+                    onMenuAction={(action) => onFieldMenuAction(field.id, action)}
                   />
                 </div>
               ))}
@@ -980,21 +1042,83 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
   );
 }
 
+function FieldPermissionsModal({
+  open,
+  field,
+  onClose,
+  onSave,
+}: {
+  open: boolean;
+  field: FieldDefinition | null;
+  onClose: () => void;
+  onSave: (permissions: Record<string, 'read_write' | 'read_only' | 'hidden'>) => void;
+}) {
+  const [perms, setPerms] = useState<Record<string, 'read_write' | 'read_only' | 'hidden'>>({});
+
+  React.useEffect(() => {
+    if (field && open) {
+      const initial: Record<string, 'read_write' | 'read_only' | 'hidden'> = {};
+      PROFILES.forEach(p => {
+        initial[p] = field.permissions?.[p] || 'read_write';
+      });
+      setPerms(initial);
+    }
+  }, [field, open]);
+
+  if (!field) return null;
+
+  return (
+    <Modal
+      open={open}
+      title={`Permisos por perfil — ${field.label || 'Campo'}`}
+      onCancel={onClose}
+      onOk={() => onSave(perms)}
+      okText="Guardar permisos"
+      cancelText="Cancelar"
+      width={520}
+      data-testid="modal-field-permissions"
+    >
+      <div style={{ marginTop: 16 }}>
+        {PROFILES.map(profile => (
+          <div key={profile} style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            padding: '12px 0', borderBottom: '1px solid #F2F4F7',
+          }}>
+            <Text strong style={{ fontSize: 13, minWidth: 120 }}>{profile}</Text>
+            <Radio.Group
+              value={perms[profile] || 'read_write'}
+              onChange={e => setPerms(prev => ({ ...prev, [profile]: e.target.value }))}
+              size="small"
+            >
+              <Radio value="read_write">Lectura/Escritura</Radio>
+              <Radio value="read_only">Solo lectura</Radio>
+              <Radio value="hidden">No mostrar</Radio>
+            </Radio.Group>
+          </div>
+        ))}
+      </div>
+    </Modal>
+  );
+}
+
 export interface TemplateBuilderProps {
   initialSections?: SectionDefinition[];
   initialRelatedLists?: RelatedListDefinition[];
   templateName: string;
   templateDescription?: string;
-  onSave: (sections: SectionDefinition[], name: string, description: string, relatedLists: RelatedListDefinition[]) => void;
+  onSave: (sections: SectionDefinition[], name: string, description: string, relatedLists: RelatedListDefinition[], variant?: string, unusedFields?: FieldDefinition[]) => void;
   onCancel: () => void;
   saveLabel?: string;
   headerTitle?: string;
   headerSubtitle?: string;
   currentModuleId?: string;
   availableModules?: CustomModuleData[];
+  initialVariant?: string;
 }
 
 const rluid = () => `rl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+const VARIANT_OPTIONS = ['Crear', 'Creación rápida', 'Vista detallada'];
 
 const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   initialSections,
@@ -1008,6 +1132,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   headerSubtitle,
   currentModuleId,
   availableModules: availableModulesProp,
+  initialVariant,
 }) => {
   const { modules: storeModules, fetchModules } = useCustomModulesStore();
   const [relatedLists, setRelatedLists] = useState<RelatedListDefinition[]>(initialRelatedLists || []);
@@ -1021,6 +1146,8 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     if (storeModules.length === 0) fetchModules();
   }, []);
 
+  const [activeVariant, setActiveVariant] = useState<string>(initialVariant || 'Crear');
+
   const [sections, setSections] = useState<SectionDefinition[]>(() => {
     const initial = initialSections && initialSections.length > 0
       ? initialSections.filter(s => s.id !== 'section_system')
@@ -1028,11 +1155,39 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     return [...initial, { ...SYSTEM_SECTION, fields: [...SYSTEM_SECTION.fields] }];
   });
 
+  const [unusedFields, setUnusedFields] = useState<FieldDefinition[]>([]);
+
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
   const [name, setName] = useState(initialName);
   const [description, setDescription] = useState(initialDescription || '');
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [catalogSearch, setCatalogSearch] = useState('');
+  const [permissionsModalField, setPermissionsModalField] = useState<{ field: FieldDefinition; sectionId: string } | null>(null);
+  const [showUnsavedModal, setShowUnsavedModal] = useState(false);
+
+  const sectionNameInputRefs = useRef<Record<string, React.RefObject<HTMLInputElement | null>>>({});
+
+  const initialStateRef = useRef(JSON.stringify({
+    sections: initialSections,
+    name: initialName,
+    description: initialDescription || '',
+    relatedLists: initialRelatedLists || [],
+    variant: initialVariant || 'Crear',
+    unusedFields: [],
+  }));
+
+  const hasUnsavedChanges = useMemo(() => {
+    const currentState = JSON.stringify({
+      sections: sections.filter(s => s.id !== 'section_system'),
+      name,
+      description,
+      relatedLists,
+      variant: activeVariant,
+      unusedFields,
+    });
+    return currentState !== initialStateRef.current;
+  }, [sections, name, description, relatedLists, activeVariant, unusedFields]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
@@ -1044,9 +1199,17 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     return sec?.fields.find(f => f.id === selectedFieldId) || null;
   }, [selectedFieldId, selectedSectionId, sections]);
 
+  const allFields = useMemo(() => {
+    return sections.flatMap(s => s.fields.filter(f => !f.locked));
+  }, [sections]);
+
+  const fieldCount = allFields.length;
+  const atLimit = fieldCount >= MAX_FIELDS;
+  const nearLimit = fieldCount >= WARN_FIELDS;
+
   const addSection = useCallback(() => {
     const systemIdx = sections.findIndex(s => s.locked);
-    const newSec: SectionDefinition = { id: suid(), name: 'Nueva sección', order: systemIdx >= 0 ? systemIdx : sections.length, fields: [] };
+    const newSec: SectionDefinition = { id: suid(), name: 'Nueva sección', order: systemIdx >= 0 ? systemIdx : sections.length, fields: [], columns: 2 };
     setSections(prev => {
       const idx = prev.findIndex(s => s.locked);
       if (idx >= 0) {
@@ -1059,13 +1222,17 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   }, [sections]);
 
   const addFieldToSection = useCallback((sectionId: string, catalogItem: CatalogItem) => {
+    if (atLimit) {
+      message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`);
+      return;
+    }
     const newField = createFieldFromCatalog(catalogItem);
     setSections(prev => prev.map(s =>
       s.id === sectionId ? { ...s, fields: [...s.fields, newField] } : s
     ));
     setSelectedFieldId(newField.id);
     setSelectedSectionId(sectionId);
-  }, []);
+  }, [atLimit]);
 
   const addTelemetryBlock = useCallback(() => {
     const telemetrySec = createTelemetrySection();
@@ -1084,13 +1251,63 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     setSections(prev => prev.map(s => s.id === sectionId ? { ...s, name: newName } : s));
   }, []);
 
-  const deleteSection = useCallback((sectionId: string) => {
-    setSections(prev => prev.filter(s => s.id !== sectionId));
-    if (selectedSectionId === sectionId) {
+  const updateSectionColumns = useCallback((sectionId: string, cols: 1 | 2) => {
+    setSections(prev => prev.map(s => s.id === sectionId ? { ...s, columns: cols } : s));
+  }, []);
+
+  const removeFieldToUnused = useCallback((sectionId: string, fieldId: string) => {
+    setSections(prev => {
+      const sec = prev.find(s => s.id === sectionId);
+      const field = sec?.fields.find(f => f.id === fieldId);
+      if (field) {
+        setUnusedFields(uf => [...uf, field]);
+      }
+      return prev.map(s =>
+        s.id === sectionId ? { ...s, fields: s.fields.filter(f => f.id !== fieldId) } : s
+      );
+    });
+    if (selectedFieldId === fieldId) {
       setSelectedFieldId(null);
       setSelectedSectionId(null);
     }
-  }, [selectedSectionId]);
+  }, [selectedFieldId]);
+
+  const restoreFieldFromUnused = useCallback((fieldId: string, targetSectionId: string) => {
+    const field = unusedFields.find(f => f.id === fieldId);
+    if (!field) return;
+    setUnusedFields(prev => prev.filter(f => f.id !== fieldId));
+    setSections(prev => prev.map(s =>
+      s.id === targetSectionId ? { ...s, fields: [...s.fields, field] } : s
+    ));
+  }, [unusedFields]);
+
+  const deleteSection = useCallback((sectionId: string) => {
+    const sec = sections.find(s => s.id === sectionId);
+    if (sec && sec.fields.length > 0) {
+      Modal.confirm({
+        title: 'Eliminar sección',
+        icon: <ExclamationCircleOutlined />,
+        content: `La sección "${sec.name}" tiene ${sec.fields.length} campo(s). Los campos se moverán a "Campos sin utilizar".`,
+        okText: 'Eliminar',
+        cancelText: 'Cancelar',
+        okButtonProps: { danger: true },
+        onOk: () => {
+          setUnusedFields(prev => [...prev, ...sec.fields.filter(f => !f.locked)]);
+          setSections(prev => prev.filter(s => s.id !== sectionId));
+          if (selectedSectionId === sectionId) {
+            setSelectedFieldId(null);
+            setSelectedSectionId(null);
+          }
+        },
+      });
+    } else {
+      setSections(prev => prev.filter(s => s.id !== sectionId));
+      if (selectedSectionId === sectionId) {
+        setSelectedFieldId(null);
+        setSelectedSectionId(null);
+      }
+    }
+  }, [sections, selectedSectionId]);
 
   const updateField = useCallback((sectionId: string, fieldId: string, updates: Partial<FieldDefinition>) => {
     setSections(prev => prev.map(s =>
@@ -1113,6 +1330,10 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   }, []);
 
   const duplicateField = useCallback((sectionId: string, fieldId: string) => {
+    if (atLimit) {
+      message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`);
+      return;
+    }
     setSections(prev => prev.map(s => {
       if (s.id !== sectionId) return s;
       const idx = s.fields.findIndex(f => f.id === fieldId);
@@ -1131,7 +1352,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       newFields.splice(idx + 1, 0, copy);
       return { ...s, fields: newFields };
     }));
-  }, []);
+  }, [atLimit]);
 
   const deleteField = useCallback((sectionId: string, fieldId: string) => {
     setSections(prev => prev.map(s =>
@@ -1142,6 +1363,59 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       setSelectedSectionId(null);
     }
   }, [selectedFieldId]);
+
+  const handleFieldMenuAction = useCallback((sectionId: string, fieldId: string, action: string) => {
+    switch (action) {
+      case 'edit':
+        setSelectedFieldId(fieldId);
+        setSelectedSectionId(sectionId);
+        setSelectedRelatedListId(null);
+        break;
+      case 'toggleRequired': {
+        const sec = sections.find(s => s.id === sectionId);
+        const field = sec?.fields.find(f => f.id === fieldId);
+        if (field) updateField(sectionId, fieldId, { required: !field.required });
+        break;
+      }
+      case 'toggleNoDuplicates': {
+        const sec = sections.find(s => s.id === sectionId);
+        const field = sec?.fields.find(f => f.id === fieldId);
+        if (field) updateField(sectionId, fieldId, { noDuplicates: !field.noDuplicates });
+        break;
+      }
+      case 'permissions': {
+        const sec = sections.find(s => s.id === sectionId);
+        const field = sec?.fields.find(f => f.id === fieldId);
+        if (field) setPermissionsModalField({ field, sectionId });
+        break;
+      }
+      case 'remove':
+        removeFieldToUnused(sectionId, fieldId);
+        break;
+    }
+  }, [sections, updateField, removeFieldToUnused]);
+
+  const handleSectionMenuAction = useCallback((sectionId: string, action: string) => {
+    switch (action) {
+      case 'toggleColumns': {
+        const sec = sections.find(s => s.id === sectionId);
+        if (sec) updateSectionColumns(sectionId, (sec.columns || 2) === 1 ? 2 : 1);
+        break;
+      }
+      case 'rename': {
+        if (!sectionNameInputRefs.current[sectionId]) {
+          sectionNameInputRefs.current[sectionId] = React.createRef();
+        }
+        setTimeout(() => {
+          sectionNameInputRefs.current[sectionId]?.current?.focus();
+        }, 100);
+        break;
+      }
+      case 'delete':
+        deleteSection(sectionId);
+        break;
+    }
+  }, [sections, updateSectionColumns, deleteSection]);
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveId(event.active.id as string);
@@ -1230,10 +1504,6 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     [relatedLists, selectedRelatedListId]
   );
 
-  const allFields = useMemo(() => {
-    return sections.flatMap(s => s.fields.filter(f => !f.locked));
-  }, [sections]);
-
   const fieldErrorCount = useMemo(() => {
     return allFields.filter(f => hasFieldErrors(f, allFields)).length;
   }, [allFields]);
@@ -1311,7 +1581,15 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     }
     setShowAllErrors(false);
     const sectionsToSave = sections.map((s, i) => ({ ...s, order: i }));
-    onSave(sectionsToSave, name, description, relatedLists);
+    onSave(sectionsToSave, name, description, relatedLists, activeVariant, unusedFields);
+  };
+
+  const handleCancelClick = () => {
+    if (hasUnsavedChanges) {
+      setShowUnsavedModal(true);
+    } else {
+      onCancel();
+    }
   };
 
   const clearSelection = () => {
@@ -1322,6 +1600,17 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
 
   const sectionIds = sections.map(s => s.id);
 
+  const filteredCatalog = useMemo(() => {
+    if (!catalogSearch.trim()) return CATALOG;
+    const q = catalogSearch.toLowerCase();
+    return CATALOG.map(cat => ({
+      ...cat,
+      items: cat.items.filter(item => item.label.toLowerCase().includes(q)),
+    })).filter(cat => cat.items.length > 0);
+  }, [catalogSearch]);
+
+  const fieldCountColor = atLimit ? '#F04438' : nearLimit ? '#F59E0B' : '#667085';
+
   return (
     <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: '#F9FAFB' }}>
       <div style={{
@@ -1329,7 +1618,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         background: '#fff', borderBottom: '1px solid #E4E7EC', flexShrink: 0,
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Button type="text" icon={<ArrowLeftOutlined />} onClick={onCancel} data-testid="button-builder-back"
+          <Button type="text" icon={<ArrowLeftOutlined />} onClick={handleCancelClick} data-testid="button-builder-back"
             style={{ color: '#344054' }} />
           {headerTitle ? (
             <div>
@@ -1348,13 +1637,27 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             />
           )}
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Segmented
+            options={VARIANT_OPTIONS}
+            value={activeVariant}
+            onChange={v => setActiveVariant(v as string)}
+            size="small"
+            data-testid="segmented-variant"
+          />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Text style={{ fontSize: 12, color: fieldCountColor, fontWeight: 500 }} data-testid="text-field-count">
+              {fieldCount} / {MAX_FIELDS} campos
+            </Text>
+            {nearLimit && !atLimit && <WarningOutlined style={{ color: '#F59E0B', fontSize: 14 }} />}
+            {atLimit && <ExclamationCircleOutlined style={{ color: '#F04438', fontSize: 14 }} />}
+          </div>
           {showAllErrors && fieldErrorCount > 0 && (
             <Text style={{ fontSize: 12, color: '#F04438', fontWeight: 500 }}>
               {fieldErrorCount} campo(s) con errores
             </Text>
           )}
-          {headerTitle && <Button onClick={onCancel} style={{ borderRadius: 8 }}>Cancelar</Button>}
+          {headerTitle && <Button onClick={handleCancelClick} style={{ borderRadius: 8 }}>Cancelar</Button>}
           <Button type="primary" onClick={handleSave}
             style={{ background: '#2F54EB', borderRadius: 8, height: 36, fontWeight: 500 }} data-testid="button-save-template">
             {saveLabel}
@@ -1364,45 +1667,62 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
 
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
         <div style={{
-          width: 250, background: '#fff', borderRight: '1px solid #E4E7EC',
-          overflowY: 'auto', flexShrink: 0, padding: '16px 0',
+          width: 230, background: '#fff', borderRight: '1px solid #E4E7EC',
+          overflowY: 'auto', flexShrink: 0, padding: '12px 0',
         }}>
-          <div style={{ padding: '0 16px 12px' }}>
-            <Text strong style={{ fontSize: 14, color: '#1D2939', display: 'block' }}>Campos personalizados</Text>
-            <Text style={{ fontSize: 12, color: '#98A2B3' }}>Arrastra los elementos para crear tu vista personalizada</Text>
+          <div style={{ padding: '0 12px 8px' }}>
+            <Input
+              size="small"
+              placeholder="Buscar campo..."
+              prefix={<SearchOutlined style={{ color: '#D0D5DD' }} />}
+              value={catalogSearch}
+              onChange={e => setCatalogSearch(e.target.value)}
+              allowClear
+              style={{ borderRadius: 8 }}
+              data-testid="input-catalog-search"
+            />
           </div>
 
-          {CATALOG.map(cat => (
-            <div key={cat.name} style={{ padding: '0 8px', marginBottom: 4 }}>
-              <div style={{ padding: '6px 8px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-                {cat.items.map((item, idx) => (
-                  <div
-                    key={`${cat.name}-${idx}`}
-                    data-testid={`catalog-item-${item.type}-${idx}`}
-                    draggable
-                    onDragStart={(e) => {
-                      e.dataTransfer.setData('application/json', JSON.stringify(item));
-                      e.dataTransfer.effectAllowed = 'copy';
-                    }}
-                    style={{
-                      padding: '8px 10px', borderRadius: 10, border: '1px solid #E4E7EC',
-                      cursor: 'grab', display: 'flex', alignItems: 'center', gap: 10,
-                      background: '#fff', fontSize: 13, transition: 'all 0.15s',
-                    }}
-                    onMouseEnter={e => { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; }}
-                    onMouseLeave={e => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
-                  >
-                    <FieldIcon type={item.type} size={32} />
-                    <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500 }}>{item.label}</Text>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
+          <Collapse
+            ghost
+            size="small"
+            defaultActiveKey={CATALOG.map(c => c.name)}
+            expandIcon={({ isActive }) => <CaretRightFilled rotate={isActive ? 90 : 0} style={{ fontSize: 10, color: '#98A2B3' }} />}
+            items={filteredCatalog.map(cat => ({
+              key: cat.name,
+              label: <Text style={{ fontSize: 12, fontWeight: 600, color: '#667085', textTransform: 'uppercase' as const, letterSpacing: 0.5 }}>{cat.name}</Text>,
+              children: (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, padding: '0 4px' }}>
+                  {cat.items.map((item, idx) => (
+                    <div
+                      key={`${cat.name}-${idx}`}
+                      data-testid={`catalog-item-${item.type}-${idx}`}
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('application/json', JSON.stringify(item));
+                        e.dataTransfer.effectAllowed = 'copy';
+                      }}
+                      style={{
+                        padding: '6px 6px', borderRadius: 8, border: '1px solid #E4E7EC',
+                        cursor: atLimit ? 'not-allowed' : 'grab', display: 'flex', alignItems: 'center', gap: 6,
+                        background: atLimit ? '#F9FAFB' : '#fff', fontSize: 11, transition: 'all 0.15s',
+                        opacity: atLimit ? 0.5 : 1,
+                      }}
+                      onMouseEnter={e => { if (!atLimit) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
+                      onMouseLeave={e => { e.currentTarget.style.background = atLimit ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
+                    >
+                      <FieldIcon type={item.type} size={24} />
+                      <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.label}</Text>
+                    </div>
+                  ))}
+                </div>
+              ),
+            }))}
+          />
 
-          <Divider style={{ margin: '4px 16px' }} />
+          <Divider style={{ margin: '4px 12px' }} />
 
-          <div style={{ padding: '0 16px' }}>
+          <div style={{ padding: '0 12px' }}>
             <div
               data-testid="catalog-telemetry-block"
               draggable
@@ -1412,58 +1732,124 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               }}
               onClick={addTelemetryBlock}
               style={{
-                padding: '10px 12px', borderRadius: 10, border: '1px dashed #1867FF',
-                cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10,
-                background: '#F0F5FF', fontSize: 13, transition: 'background 0.15s',
+                padding: '8px 10px', borderRadius: 8, border: '1px dashed #1867FF',
+                cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8,
+                background: '#F0F5FF', fontSize: 12, transition: 'background 0.15s',
               }}
               onMouseEnter={e => (e.currentTarget.style.background = '#E0EAFF')}
               onMouseLeave={e => (e.currentTarget.style.background = '#F0F5FF')}
             >
               <div style={{
-                width: 32, height: 32, borderRadius: 8, background: '#DBEAFE',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16,
+                width: 28, height: 28, borderRadius: 6, background: '#DBEAFE',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14,
               }}>📡</div>
               <div>
-                <Text strong style={{ fontSize: 12, display: 'block', color: '#1D2939' }}>Bloque de telemetría</Text>
-                <Text style={{ fontSize: 11, color: '#98A2B3' }}>Sección con campos GPS, motor, etc.</Text>
+                <Text strong style={{ fontSize: 11, display: 'block', color: '#1D2939' }}>Bloque de telemetría</Text>
+                <Text style={{ fontSize: 10, color: '#98A2B3' }}>Sección con campos GPS</Text>
               </div>
             </div>
           </div>
 
-          <Divider style={{ margin: '8px 16px' }} />
+          <Divider style={{ margin: '6px 12px' }} />
 
-          <div style={{ padding: '0 16px' }}>
-            <Text strong style={{ fontSize: 13, color: '#1D2939', display: 'block', marginBottom: 8 }}>Relaciones</Text>
+          <div style={{ padding: '0 12px' }}>
+            <Text strong style={{ fontSize: 12, color: '#1D2939', display: 'block', marginBottom: 6 }}>Relaciones</Text>
             <div
               data-testid="catalog-related-list"
               onClick={addRelatedList}
               style={{
-                padding: '10px 12px', borderRadius: 10, border: '1px dashed #7C3AED',
-                cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10,
-                background: '#F5F3FF', fontSize: 13, transition: 'background 0.15s', marginBottom: 8,
+                padding: '8px 10px', borderRadius: 8, border: '1px dashed #7C3AED',
+                cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8,
+                background: '#F5F3FF', fontSize: 12, transition: 'background 0.15s', marginBottom: 6,
               }}
               onMouseEnter={e => (e.currentTarget.style.background = '#EDE9FE')}
               onMouseLeave={e => (e.currentTarget.style.background = '#F5F3FF')}
             >
               <div style={{
-                width: 32, height: 32, borderRadius: 8, background: '#E9D5FF',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16,
+                width: 28, height: 28, borderRadius: 6, background: '#E9D5FF',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14,
               }}>🔗</div>
               <div>
-                <Text strong style={{ fontSize: 12, display: 'block', color: '#1D2939' }}>Lista relacionada</Text>
-                <Text style={{ fontSize: 11, color: '#98A2B3' }}>Registros de otro módulo</Text>
+                <Text strong style={{ fontSize: 11, display: 'block', color: '#1D2939' }}>Lista relacionada</Text>
+                <Text style={{ fontSize: 10, color: '#98A2B3' }}>Registros de otro módulo</Text>
               </div>
             </div>
           </div>
 
-          <Divider style={{ margin: '8px 16px' }} />
+          <Divider style={{ margin: '6px 12px' }} />
 
-          <div style={{ padding: '0 16px' }}>
+          <div style={{ padding: '0 12px' }}>
             <Button type="dashed" icon={<PlusOutlined />} block onClick={addSection}
-              data-testid="button-add-section" style={{ borderRadius: 8, height: 36, marginBottom: 8 }}>
+              data-testid="button-add-section" style={{ borderRadius: 8, height: 32, marginBottom: 6, fontSize: 12 }}>
               Nueva sección
             </Button>
           </div>
+
+          {(unusedFields.length > 0 || true) && (
+            <>
+              <Divider style={{ margin: '6px 12px' }} />
+              <div style={{ padding: '0 12px' }}>
+                <Collapse
+                  ghost
+                  size="small"
+                  expandIcon={({ isActive }) => <CaretRightFilled rotate={isActive ? 90 : 0} style={{ fontSize: 10, color: '#98A2B3' }} />}
+                  items={[{
+                    key: 'unused',
+                    label: (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <Text style={{ fontSize: 12, fontWeight: 600, color: '#667085' }}>Campos sin utilizar</Text>
+                        <Badge count={unusedFields.length} size="small" style={{ backgroundColor: unusedFields.length > 0 ? '#F59E0B' : '#D0D5DD' }} />
+                      </div>
+                    ),
+                    children: unusedFields.length === 0 ? (
+                      <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', padding: '8px 4px' }}>
+                        Los campos removidos aparecerán aquí
+                      </Text>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                        {unusedFields.map(field => {
+                          const nonLockedSections = sections.filter(s => !s.locked);
+                          return (
+                            <div
+                              key={field.id}
+                              data-testid={`unused-field-${field.id}`}
+                              draggable
+                              onDragStart={(e) => {
+                                e.dataTransfer.setData('application/unused-field', field.id);
+                                e.dataTransfer.effectAllowed = 'copy';
+                              }}
+                              style={{
+                                padding: '6px 8px', borderRadius: 8, border: '1px solid #E4E7EC',
+                                cursor: 'grab', display: 'flex', alignItems: 'center', gap: 6,
+                                background: '#FFFBEB', fontSize: 11,
+                              }}
+                            >
+                              <FieldIcon type={field.type} size={20} />
+                              <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {field.label || field.key || 'Sin nombre'}
+                              </Text>
+                              {nonLockedSections.length > 0 && (
+                                <Tooltip title="Restaurar al formulario">
+                                  <Button
+                                    type="text"
+                                    size="small"
+                                    icon={<PlusOutlined style={{ fontSize: 10 }} />}
+                                    onClick={() => restoreFieldFromUnused(field.id, nonLockedSections[0].id)}
+                                    style={{ minWidth: 20, width: 20, height: 20, padding: 0, color: '#10B981' }}
+                                    data-testid={`restore-unused-${field.id}`}
+                                  />
+                                </Tooltip>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ),
+                  }]}
+                />
+              </div>
+            </>
+          )}
         </div>
 
         <div style={{
@@ -1473,6 +1859,14 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           data-testid="builder-canvas"
           onDrop={(e) => {
             e.preventDefault();
+            const unusedFieldId = e.dataTransfer.getData('application/unused-field');
+            if (unusedFieldId) {
+              const nonLockedSections = sections.filter(s => !s.locked);
+              if (nonLockedSections.length > 0) {
+                restoreFieldFromUnused(unusedFieldId, nonLockedSections[nonLockedSections.length - 1].id);
+              }
+              return;
+            }
             const json = e.dataTransfer.getData('application/json');
             const isTelemetry = e.dataTransfer.getData('application/telemetry-block');
             if (isTelemetry) {
@@ -1480,10 +1874,14 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               return;
             }
             if (!json) return;
+            if (atLimit) {
+              message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`);
+              return;
+            }
             const item = JSON.parse(json) as CatalogItem;
             const nonLockedSections = sections.filter(s => !s.locked);
             if (nonLockedSections.length === 0) {
-              const newSec: SectionDefinition = { id: suid(), name: 'General', order: 0, fields: [] };
+              const newSec: SectionDefinition = { id: suid(), name: 'General', order: 0, fields: [], columns: 2 };
               const newField = createFieldFromCatalog(item);
               newSec.fields.push(newField);
               setSections(prev => {
@@ -1542,40 +1940,57 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             onDragEnd={handleDragEnd}
           >
             <SortableContext items={sectionIds} strategy={verticalListSortingStrategy}>
-              {sections.map(section => (
-                <div
-                  key={section.id}
-                  onDragOver={(e) => {
-                    if (section.locked) return;
-                    e.preventDefault();
-                    e.stopPropagation();
-                    e.dataTransfer.dropEffect = 'copy';
-                  }}
-                  onDrop={(e) => {
-                    if (section.locked) return;
-                    e.preventDefault();
-                    e.stopPropagation();
-                    const json = e.dataTransfer.getData('application/json');
-                    if (!json) return;
-                    const item = JSON.parse(json) as CatalogItem;
-                    addFieldToSection(section.id, item);
-                  }}
-                >
-                  <SortableSection
-                    section={section}
-                    selectedFieldId={selectedFieldId}
-                    allFields={allFields}
-                    showErrors={showAllErrors}
-                    onSelectField={(fieldId, sectionId) => {
-                      setSelectedFieldId(fieldId);
-                      setSelectedSectionId(sectionId);
-                      setSelectedRelatedListId(null);
+              {sections.map(section => {
+                if (!sectionNameInputRefs.current[section.id]) {
+                  sectionNameInputRefs.current[section.id] = React.createRef();
+                }
+                return (
+                  <div
+                    key={section.id}
+                    onDragOver={(e) => {
+                      if (section.locked) return;
+                      e.preventDefault();
+                      e.stopPropagation();
+                      e.dataTransfer.dropEffect = 'copy';
                     }}
-                    onUpdateSectionName={(n) => updateSectionName(section.id, n)}
-                    onDeleteSection={() => deleteSection(section.id)}
-                  />
-                </div>
-              ))}
+                    onDrop={(e) => {
+                      if (section.locked) return;
+                      e.preventDefault();
+                      e.stopPropagation();
+                      const unusedFieldId = e.dataTransfer.getData('application/unused-field');
+                      if (unusedFieldId) {
+                        restoreFieldFromUnused(unusedFieldId, section.id);
+                        return;
+                      }
+                      const json = e.dataTransfer.getData('application/json');
+                      if (!json) return;
+                      if (atLimit) {
+                        message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`);
+                        return;
+                      }
+                      const item = JSON.parse(json) as CatalogItem;
+                      addFieldToSection(section.id, item);
+                    }}
+                  >
+                    <SortableSection
+                      section={section}
+                      selectedFieldId={selectedFieldId}
+                      allFields={allFields}
+                      showErrors={showAllErrors}
+                      onSelectField={(fieldId, sectionId) => {
+                        setSelectedFieldId(fieldId);
+                        setSelectedSectionId(sectionId);
+                        setSelectedRelatedListId(null);
+                      }}
+                      onUpdateSectionName={(n) => updateSectionName(section.id, n)}
+                      onDeleteSection={() => deleteSection(section.id)}
+                      onFieldMenuAction={(fieldId, action) => handleFieldMenuAction(section.id, fieldId, action)}
+                      onSectionMenuAction={(action) => handleSectionMenuAction(section.id, action)}
+                      sectionNameInputRef={sectionNameInputRefs.current[section.id]}
+                    />
+                  </div>
+                );
+              })}
             </SortableContext>
           </DndContext>
 
@@ -1679,6 +2094,35 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           )}
         </div>
       </div>
+
+      <FieldPermissionsModal
+        open={!!permissionsModalField}
+        field={permissionsModalField?.field || null}
+        onClose={() => setPermissionsModalField(null)}
+        onSave={(permissions) => {
+          if (permissionsModalField) {
+            updateField(permissionsModalField.sectionId, permissionsModalField.field.id, { permissions });
+          }
+          setPermissionsModalField(null);
+        }}
+      />
+
+      <Modal
+        open={showUnsavedModal}
+        title="Cambios sin guardar"
+        onCancel={() => setShowUnsavedModal(false)}
+        footer={[
+          <Button key="stay" onClick={() => setShowUnsavedModal(false)}>
+            Permanecer aquí
+          </Button>,
+          <Button key="leave" type="primary" danger onClick={() => { setShowUnsavedModal(false); onCancel(); }}>
+            Sí, salir de la página
+          </Button>,
+        ]}
+        data-testid="modal-unsaved-changes"
+      >
+        <Text>Tienes cambios sin guardar. ¿Qué deseas hacer?</Text>
+      </Modal>
     </div>
   );
 };

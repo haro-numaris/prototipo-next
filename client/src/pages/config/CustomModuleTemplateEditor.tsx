@@ -47,7 +47,7 @@ const CustomModuleTemplateEditor: React.FC = () => {
     }
   }, [templateId, isNew, getTemplate]);
 
-  const handleSave = async (sections: SectionDefinition[], name: string, _description: string, relatedLists: RelatedListDefinition[]) => {
+  const handleSave = async (sections: SectionDefinition[], name: string, _description: string, relatedLists: RelatedListDefinition[], _variant?: string, _unusedFields?: any[]) => {
     try {
       const allFields = sections.flatMap(s => s.fields.filter(f => !f.locked));
       const existing = existingTemplateRef.current;

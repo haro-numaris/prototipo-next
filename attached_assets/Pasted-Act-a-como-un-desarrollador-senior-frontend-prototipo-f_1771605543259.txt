@@ -1,0 +1,141 @@
+Actúa como un desarrollador senior (frontend + prototipo funcional). Necesito que implementes/ajustes SOLAMENTE la funcionalidad de “Creación y edición de plantillas (formularios)” dentro de Módulos Personalizados.
+
+RESTRICCIONES (IMPORTANTES)
+- NO modificar:
+  - Pantalla de listado de módulos
+  - Pantalla de detalle/resumen del módulo
+  - Flujos de alta/baja/edición del módulo fuera de plantillas
+- SOLO trabajar en:
+  - Builder de plantillas (crear/editar)
+  - Comportamiento de guardado, validaciones, menús de acciones, panel izquierdo, secciones, campos, permisos por campo y listas relacionadas dentro del formulario.
+
+OBJETIVO
+Construir un prototipo navegable para:
+1) Crear/editar plantillas del módulo (formularios) con drag & drop.
+2) Soportar 3 variantes de plantilla:
+   - “Crear”
+   - “Creación rápida”
+   - “Vista detallada”
+3) Administrar campos dentro del builder:
+   - agregar, mover, remover del formulario (mandar a “Campos sin utilizar”)
+   - editar propiedades del campo
+   - marcar requerido
+   - configuración de duplicados (si aplica a ese tipo)
+   - permisos por campo (lectura/escritura/oculto por perfil)
+4) Permitir agregar “Listas relacionadas” dentro de una plantilla (bloque en sección).
+
+PERSISTENCIA (PROTO)
+- Persistencia con localStorage (o store en memoria + sync a localStorage).
+- Debe existir “data semilla” para abrir el builder con una plantilla ya creada y poder probar (ej. “Plantilla Estándar”).
+
+MODELO DE PERMISOS Y VISIBILIDAD (ALINEACIÓN OBLIGATORIA)
+- Acceso efectivo = Perfil ∩ Regla de acceso.
+- Perfil controla acciones y visibilidad de módulos. (Asume que el usuario ya está dentro del builder porque tiene acceso al módulo.)
+- Regla de acceso controla visibilidad de registros por módulo (por etiquetas).
+- Dentro del builder, lo que SÍ debes aplicar:
+  A) Permisos por campo: por perfil (Administrador / Estándar) con 3 niveles:
+     - Lectura/Escritura
+     - Solo lectura
+     - No mostrar
+  B) Para Listas relacionadas: solo mostrar registros del módulo destino si el usuario tiene acceso a ese módulo (Perfil) y si la regla de acceso lo permite.
+
+LÍMITES (PLAN BÁSICO — SOLO EN LO QUE TOCA A PLANTILLAS)
+- Máximo de plantillas por módulo (total): 10
+  - En UI: si se llega al límite, deshabilita “Crear plantilla” y muestra mensaje.
+  - Advertencias al 80% y 90% del límite.
+- Máximo de campos por módulo: 200 (solo úsalo para mensajes/advertencias dentro del builder si el usuario intenta crear más campos desde el builder; si el builder solo “usa” campos existentes, al menos muestra contador “usados vs disponibles”).
+- Máximo de etiquetas por módulo: 100 (solo relevante si un campo es tipo “Etiquetas”; valida/advierte si excede).
+
+BUILDER DE PLANTILLAS (UX / COMPORTAMIENTOS)
+1) Estructura general
+- Panel izquierdo:
+  - “Nuevos campos” (paleta de tipos)
+  - “Campos sin utilizar” (colapsable con contador)
+- Canvas central:
+  - Secciones con opción de 1 o 2 columnas
+  - Campos colocados en secciones
+  - Bloques especiales: “Lista relacionada”
+- Panel derecho (opcional):
+  - Si ya existe: propiedades del elemento seleccionado. Si no existe, usa modales.
+
+2) Optimización del panel izquierdo (estilo Zoho)
+- Cambiar a layout compacto para que “quepan más”:
+  - Botones compactos en 2 columnas
+  - Menor alto por item (icono + label corto)
+  - Scroll interno
+  - (Recomendado) búsqueda/filtro por tipo
+  - Mantener “Campos sin utilizar” como acordeón al final con contador.
+
+3) Plantillas / variantes
+- Selector de variante: “Crear / Creación rápida / Vista detallada”
+- Cada variante guarda su propio layout (secciones + campos + listas relacionadas).
+- Permitir “Renombrar plantilla” (nombre visible para el usuario).
+- Debe haber una plantilla “Estándar” por defecto al crear el módulo (si ya existe en el prototipo, respétala).
+
+4) Acciones por sección
+- Menú de sección:
+  - Organizar sección: “Una columna” / “Dos columnas”
+  - Renombrar sección
+  - Eliminar sección (solo si no rompe el formulario; si tiene campos, pedir confirmación y mover campos a “Campos sin utilizar”)
+
+5) Acciones por campo dentro del formulario (menu ⋯)
+- Editar propiedades (label, placeholder, ayuda, valores en selección/múltiple, etc.)
+- Marcar como requerido (toggle)
+- No permitir valores duplicados (si aplica; ej. texto/ID/email)
+- Establecer permisos por perfil (modal)
+- Remover campo (NO eliminar):
+  - Remover = sacar del formulario y enviarlo a “Campos sin utilizar”
+- Confirmaciones:
+  - Si el usuario sale del builder con cambios sin guardar: modal “No se han guardado los cambios” con 2 acciones:
+    - “Permanecer aquí”
+    - “Sí, salir de la página”
+
+6) Campo “Nombre/ID” y campos de sistema
+- Mantener un bloque “Información de sistema” (si ya existe en el builder):
+  - Creado por, Modificado por, Fecha creación, Fecha modificación
+- Estos campos:
+  - No se pueden eliminar del módulo
+  - En el builder, pueden ser solo lectura / no removibles (según lo que ya se manejaba).
+
+LISTAS RELACIONADAS (BLOQUE NUEVO EN PLANTILLAS)
+- En la paleta de “Nuevos campos”, agregar un tipo: “Lista relacionada”.
+- Al arrastrarlo al canvas:
+  - Abrir modal de configuración:
+    - Módulo destino (lista de módulos disponibles)
+    - Tipo de relación (para prototipo: 1 a muchos / tabla)
+    - Nombre del bloque (ej. “Servicios asociados”)
+    - Columnas visibles (opcional: seleccionar 2-4 campos del módulo destino)
+- Render:
+  - Mostrar tabla/lista embebida en el formulario.
+  - Si el usuario no tiene acceso al módulo destino o el módulo destino está inactivo:
+    - Mostrar estado informativo y deshabilitar interacción.
+
+GUARDADO / VALIDACIONES
+- Guardar plantilla guarda:
+  - nombre
+  - variante (crear/rápida/detallada)
+  - estructura: secciones, columnas, campos, listas relacionadas y configuraciones
+- Validaciones mínimas:
+  - Nombre de plantilla obligatorio y único dentro del módulo.
+  - Sección no puede quedar con layout inconsistente.
+  - Listas relacionadas deben tener módulo destino definido.
+  - Campos requeridos deben mantenerse en layout (no permitir que el formulario quede sin campos si la experiencia lo exige).
+
+DATOS SEMILLA PARA PROBAR
+- Crea un módulo de ejemplo con:
+  - 1 plantilla estándar en “Crear”
+  - 1 sección “General”
+  - campos: Nombre/ID, Modificado por, Avatar (o similares)
+  - “Campos sin utilizar” con 5+ campos disponibles
+
+ENTREGABLE
+- Prototipo funcional dentro de Replit:
+  - Navegas al builder de plantillas desde donde ya exista en el proyecto
+  - Puedes editar plantilla, mover campos, crear secciones, cambiar 1/2 columnas, agregar lista relacionada, configurar permisos por campo, y guardar.
+  - Persistencia en localStorage.
+  - Modal de “cambios no guardados”.
+  - Panel izquierdo optimizado (2 columnas, compacto, scroll, “Campos sin utilizar” colapsable).
+
+NO CAMBIAR
+- No cambies rutas ni pantallas fuera del builder de plantillas.
+- No cambies textos globales del módulo fuera del contexto de plantillas.
