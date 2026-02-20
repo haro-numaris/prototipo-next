@@ -98,6 +98,15 @@
 .module-table table {
   border-spacing: 0 !important;
   border-collapse: collapse !important;
+  width: 100% !important;
+}
+
+.module-table .ant-table-content {
+  overflow: visible !important;
+}
+
+.module-table .ant-table-container {
+  width: 100% !important;
 }
 
 /* Fix for Ant Design Table with scroll: y which creates separate tables for header and body */

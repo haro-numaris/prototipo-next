@@ -281,7 +281,6 @@ const CustomModulesList: React.FC = () => {
       title: '',
       key: 'actions',
       width: 48,
-      fixed: 'right' as const,
       render: (_: any, record: ModuleRow) => (
         record.isSystem ? null : (
           <Dropdown menu={getRowActions(record)} trigger={['click']}>
@@ -331,7 +330,6 @@ const CustomModulesList: React.FC = () => {
       ),
       key: 'tableConfig',
       width: 48,
-      fixed: 'right' as const,
       className: 'column-config-cell',
       render: () => <div style={{ width: 48 }} />,
     },
