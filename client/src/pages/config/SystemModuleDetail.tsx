@@ -67,28 +67,24 @@ const SYSTEM_MODULES: Record<string, SystemModuleConfig> = {
 const SYSTEM_MODULE_FIELDS: Record<string, SystemField[]> = {
   sys_units: [
     { key: 'name', label: 'Nombre', type: 'text', isActive: true, usedInForms: true },
+    { key: 'icon', label: 'Icono', type: 'select', isActive: true, usedInForms: true },
     { key: 'description', label: 'Descripción', type: 'textarea', isActive: true, usedInForms: true },
-    { key: 'type', label: 'Tipo', type: 'select', isActive: true, usedInForms: true },
     { key: 'plates', label: 'Placas', type: 'text', isActive: true, usedInForms: true },
     { key: 'vin', label: 'VIN', type: 'text', isActive: true, usedInForms: true },
-    { key: 'deviceId', label: 'Dispositivo', type: 'text', isActive: true, usedInForms: true },
-    { key: 'tags', label: 'Etiquetas', type: 'tags', isActive: true, usedInForms: true },
+    { key: 'deviceId', label: 'Dispositivo asignado', type: 'select', isActive: true, usedInForms: true },
   ],
   sys_devices: [
-    { key: 'name', label: 'Nombre', type: 'text', isActive: true, usedInForms: true },
+    { key: 'manufacturer', label: 'Fabricante', type: 'select', isActive: true, usedInForms: true },
+    { key: 'model', label: 'Modelo', type: 'select', isActive: true, usedInForms: true },
+    { key: 'identifier', label: 'Identificador', type: 'text', isActive: true, usedInForms: true },
     { key: 'description', label: 'Descripción', type: 'textarea', isActive: true, usedInForms: true },
-    { key: 'type', label: 'Tipo', type: 'select', isActive: true, usedInForms: true },
-    { key: 'serial', label: 'Serial', type: 'text', isActive: true, usedInForms: true },
-    { key: 'unitId', label: 'Unidad asociada', type: 'text', isActive: true, usedInForms: true },
-    { key: 'tags', label: 'Etiquetas', type: 'tags', isActive: true, usedInForms: true },
+    { key: 'phone', label: 'Teléfono', type: 'phone', isActive: true, usedInForms: true },
+    { key: 'password', label: 'Contraseña', type: 'text', isActive: true, usedInForms: true },
   ],
   sys_zones: [
     { key: 'name', label: 'Nombre', type: 'text', isActive: true, usedInForms: true },
+    { key: 'icon', label: 'Icono', type: 'select', isActive: true, usedInForms: true },
     { key: 'description', label: 'Descripción', type: 'textarea', isActive: true, usedInForms: true },
-    { key: 'zoneType', label: 'Tipo de zona', type: 'select', isActive: true, usedInForms: true },
-    { key: 'coordinates', label: 'Coordenadas', type: 'text', isActive: true, usedInForms: true },
-    { key: 'radius', label: 'Radio', type: 'number', isActive: true, usedInForms: true },
-    { key: 'tags', label: 'Etiquetas', type: 'tags', isActive: true, usedInForms: true },
   ],
 };
 

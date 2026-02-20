@@ -1,0 +1,86 @@
+OBJETIVO
+Optimizar el panel izquierdo del builder de plantillas (“Campos personalizados”) para que quepan más tipos de campo y se parezca al patrón de Zoho CRM: paleta compacta, en grid, con búsqueda y grupos colapsables.
+
+ALCANCE
+Solo UI/UX del panel izquierdo (paleta de campos) + comportamiento de filtrado/agrupación.
+No cambiar el canvas central ni la lógica de creación de campos (solo cómo se presentan/seleccionan en la paleta).
+
+CAMBIOS REQUERIDOS (PANEL IZQUIERDO)
+
+1) Header compacto + sticky
+- Convertir el header del panel en sticky.
+- Reemplazar textos largos por:
+  - Título: “Campos”
+  - Ícono (i) con tooltip: “Arrastra y suelta para agregar campos al formulario”.
+- Remover el texto fijo de ayuda debajo del título (moverlo al tooltip).
+
+2) Search sticky
+- Agregar input sticky debajo del título:
+  - placeholder: “Buscar campo…”
+- Filtrar en tiempo real por:
+  - label visible (ej. “Fecha”, “Moneda”)
+  - sinónimos/alias (ej. “Picklist” → “Selección”, “Radio” → “Opción múltiple”)
+- Si no hay resultados:
+  - empty state compacto: “Sin resultados”.
+
+3) Paleta en GRID de 2 columnas (estilo Zoho)
+- Cambiar los “cards” grandes a “tiles” compactos:
+  - grid de 2 columnas (responsive dentro del panel)
+  - altura fija 32–36px
+  - padding 8px
+  - icono 16px + label corto
+  - truncar con “…” si no cabe + tooltip con nombre completo.
+- Mantener drag & drop funcional:
+  - tile completo es draggable
+  - cursor: grab/grabbing
+- (Opcional) al hover mostrar botón “+” para agregar con click sin drag (si ya existe lógica de “add”).
+
+4) Agrupación por categorías colapsables (acordeón)
+- Estructurar los campos en secciones colapsables, cada header de sección 24px:
+  - Texto: Texto, Multilínea, Email, Teléfono, URL
+  - Números: Número, Moneda (y otros numéricos si existen)
+  - Fecha: Fecha, Fecha/Hora
+  - Selección: Selección, Radio (Opción múltiple), Multi (Selección múltiple), Checkbox
+  - Relaciones (si aplica): Relación/Lookup, Lista relacionada, Subform
+- Por defecto:
+  - “Texto” y “Números” abiertos
+  - el resto colapsado
+- El search ignora el colapso (si hay match, expandir grupos relevantes automáticamente).
+
+5) “Más usados” / “Favoritos” (top section)
+- Agregar una sección arriba del acordeón llamada “Más usados”.
+- Mostrar 6–8 campos más usados recientemente (por usuario) o usar un orden fijo por defecto si no hay tracking.
+- Si no hay tracking, mostrar un set base: Texto, Número, Fecha, Selección, Checkbox, Email.
+- (Opcional) permitir “⭐” para marcar favoritos; si no, omitir.
+
+6) Toggle de densidad (Compacto / Cómodo)
+- Agregar toggle pequeño en header (derecha):
+  - “Compacto” (default): grid 2 col, 32–36px
+  - “Cómodo”: lista 1 col, 44px alto (similar al actual)
+- Persistir preferencia en local storage del prototipo.
+
+7) Footer con contador (opcional si ya existe dato)
+- En footer sticky del panel:
+  - “Campos restantes: N” (si el builder conoce el límite/contador)
+  - Link opcional: “Ver no usados (X)” si existe ese concepto
+- Si no hay contador, omitir.
+
+MICROCOPY (ACORTAR LABELS PARA QUE QUEPAN)
+- “Texto multilinea” → “Multilínea”
+- “Lista de selección” → “Selección”
+- “Opción múltiple” → “Radio”
+- “Selección múltiple” → “Multi”
+- “Fecha y hora” → “Fecha/Hora”
+Tooltips muestran el nombre completo.
+
+CRITERIOS DE ACEPTACIÓN
+- En modo Compacto se ven ~2x más elementos sin scroll.
+- Search filtra y expande automáticamente las secciones donde haya coincidencias.
+- Drag & drop sigue funcionando igual (no se rompe).
+- La paleta se siente similar a Zoho: tiles compactos + categorías + búsqueda.
+- Toggle Compacto/Cómodo funciona y persiste en el prototipo.
+
+NOTAS DE IMPLEMENTACIÓN
+- Mantener estilos consistentes con el prototipo (bordes, sombras, tipografía).
+- Evitar que el panel crezca verticalmente por textos; usar truncado.
+- No duplicar lógica de tipos: usar la misma fuente de “fieldTypes” que ya usa el builder; solo mapear a categorías.
