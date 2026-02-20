@@ -814,11 +814,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         marginBottom: 20,
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Button type="text" size="small" icon={<CloseOutlined />} onClick={onClose}
-            style={{ color: '#667085' }} />
-          <Text strong style={{ fontSize: 14, color: '#344054' }}>Ajustes:</Text>
-        </div>
+        <Text strong style={{ fontSize: 14, color: '#344054' }}>Ajustes del campo</Text>
         <Text style={{ fontSize: 13, color: '#667085', fontWeight: 500 }}>{FIELD_TYPE_LABELS[field.type] || field.type}</Text>
       </div>
 
@@ -932,11 +928,7 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         marginBottom: 20,
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Button type="text" size="small" icon={<CloseOutlined />} onClick={onClose}
-            style={{ color: '#667085' }} />
-          <Text strong style={{ fontSize: 14, color: '#344054' }}>Lista relacionada</Text>
-        </div>
+        <Text strong style={{ fontSize: 14, color: '#344054' }}>Lista relacionada</Text>
         <div style={{
           width: 24, height: 24, borderRadius: 6, background: '#F5F3FF',
           display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14,
@@ -2060,40 +2052,49 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           )}
         </div>
 
-        <div style={{
-          width: 300, background: '#fff', borderLeft: '1px solid #E4E7EC',
-          overflowY: 'auto', flexShrink: 0, padding: 16,
-        }}>
-          {selectedRelatedList ? (
-            <RelatedListSettingsPanel
-              relatedList={selectedRelatedList}
-              availableModules={availableModules}
-              forceShowErrors={showAllErrors}
-              onUpdate={(updates) => updateRelatedList(selectedRelatedList.id, updates)}
-              onDelete={() => deleteRelatedList(selectedRelatedList.id)}
-              onClose={clearSelection}
-            />
-          ) : selectedField && selectedSectionId ? (
-            <FieldSettingsPanel
-              field={selectedField}
-              allFields={allFields}
-              forceShowErrors={showAllErrors}
-              onUpdate={(updates) => updateField(selectedSectionId, selectedField.id, updates)}
-              onUpdateSettings={(updates) => updateFieldSettings(selectedSectionId, selectedField.id, updates)}
-              onDuplicate={() => duplicateField(selectedSectionId, selectedField.id)}
-              onDelete={() => deleteField(selectedSectionId, selectedField.id)}
-              onClose={clearSelection}
-            />
-          ) : (
-            <div style={{ textAlign: 'center', color: '#D0D5DD', paddingTop: 60 }}>
-              <SettingOutlined style={{ fontSize: 36, marginBottom: 12 }} />
-              <Text style={{ display: 'block', color: '#98A2B3', fontSize: 13 }}>
-                Selecciona un campo para ver sus ajustes
-              </Text>
-            </div>
-          )}
-        </div>
       </div>
+
+      <Modal
+        open={!!(selectedField && selectedSectionId)}
+        onCancel={clearSelection}
+        footer={null}
+        width={420}
+        destroyOnClose
+        styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '16px 20px' } }}
+      >
+        {selectedField && selectedSectionId && (
+          <FieldSettingsPanel
+            field={selectedField}
+            allFields={allFields}
+            forceShowErrors={showAllErrors}
+            onUpdate={(updates) => updateField(selectedSectionId, selectedField.id, updates)}
+            onUpdateSettings={(updates) => updateFieldSettings(selectedSectionId, selectedField.id, updates)}
+            onDuplicate={() => duplicateField(selectedSectionId, selectedField.id)}
+            onDelete={() => { deleteField(selectedSectionId, selectedField.id); clearSelection(); }}
+            onClose={clearSelection}
+          />
+        )}
+      </Modal>
+
+      <Modal
+        open={!!selectedRelatedList}
+        onCancel={clearSelection}
+        footer={null}
+        width={420}
+        destroyOnClose
+        styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '16px 20px' } }}
+      >
+        {selectedRelatedList && (
+          <RelatedListSettingsPanel
+            relatedList={selectedRelatedList}
+            availableModules={availableModules}
+            forceShowErrors={showAllErrors}
+            onUpdate={(updates) => updateRelatedList(selectedRelatedList.id, updates)}
+            onDelete={() => { deleteRelatedList(selectedRelatedList.id); clearSelection(); }}
+            onClose={clearSelection}
+          />
+        )}
+      </Modal>
 
       <FieldPermissionsModal
         open={!!permissionsModalField}
