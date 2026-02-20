@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
-import { Button, Input, Switch, Typography, Collapse, Tooltip, Select, InputNumber, Divider, message, Dropdown, Modal, Radio, Segmented, Badge, Drawer } from 'antd';
+import { Button, Input, Switch, Typography, Collapse, Tooltip, Select, InputNumber, Divider, message, Dropdown, Modal, Radio, Badge, Drawer } from 'antd';
 import {
   DeleteOutlined, CopyOutlined, PlusOutlined, HolderOutlined,
   LockOutlined, SettingOutlined, ArrowLeftOutlined,
@@ -1165,8 +1165,6 @@ export interface TemplateBuilderProps {
 
 const rluid = () => `rl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
-const VARIANT_OPTIONS = ['Crear', 'Creación rápida', 'Vista detallada'];
-
 const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   initialSections,
   initialRelatedLists,
@@ -1192,8 +1190,6 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   React.useEffect(() => {
     if (storeModules.length === 0) fetchModules();
   }, []);
-
-  const [activeVariant, setActiveVariant] = useState<string>(initialVariant || 'Crear');
 
   const [sections, setSections] = useState<SectionDefinition[]>(() => {
     const initial = initialSections && initialSections.length > 0
@@ -1296,7 +1292,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     description: initialDescription || '',
     relatedLists: initialRelatedLists || [],
     variant: initialVariant || 'Crear',
-    unusedFields: [],
+    unusedFields: [] as FieldDefinition[],
   }));
 
   const hasUnsavedChanges = useMemo(() => {
@@ -1305,11 +1301,11 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       name,
       description,
       relatedLists,
-      variant: activeVariant,
+      variant: initialVariant || 'Crear',
       unusedFields,
     });
     return currentState !== initialStateRef.current;
-  }, [sections, name, description, relatedLists, activeVariant, unusedFields]);
+  }, [sections, name, description, relatedLists, unusedFields]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
@@ -1690,7 +1686,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     }
     setShowAllErrors(false);
     const sectionsToSave = sections.map((s, i) => ({ ...s, order: i }));
-    onSave(sectionsToSave, name, description, relatedLists, activeVariant, unusedFields);
+    onSave(sectionsToSave, name, description, relatedLists, initialVariant || 'Crear', unusedFields);
   };
 
   const handleCancelClick = () => {
@@ -1765,13 +1761,6 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           )}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Segmented
-            options={VARIANT_OPTIONS}
-            value={activeVariant}
-            onChange={v => setActiveVariant(v as string)}
-            size="small"
-            data-testid="segmented-variant"
-          />
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Text style={{ fontSize: 12, color: fieldCountColor, fontWeight: 500 }} data-testid="text-field-count">
               {fieldCount} / {MAX_FIELDS} campos
