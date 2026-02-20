@@ -127,7 +127,7 @@ function App() {
           <DevModeInspector />
           <Routes>
             <Route path="/login" element={<Login />} />
-            <Route path="/" element={<Navigate to="/contenido/unidades" replace />} />
+            <Route path="/" element={<Navigate to="/usuarios/modulos-personalizados" replace />} />
             
             {/* Reports Module Layout */}
             <Route path="/reportes" element={<ReportsModuleLayout />}>
