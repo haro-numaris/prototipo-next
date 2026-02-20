@@ -485,16 +485,12 @@ const CustomModuleDetail: React.FC = () => {
       dataIndex: 'isActive',
       key: 'status',
       width: 130,
-      render: (active: boolean, record: ModuleTemplateData) => (
-        <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Switch
-            size="small"
-            checked={active}
-            onChange={() => handleToggleTemplateActive(record)}
-            data-testid={`switch-template-active-${record.id}`}
-          />
-          <Text style={{ color: active ? '#3F3F3F' : '#8c8c8c', fontSize: 13 }}>{active ? 'Activa' : 'Inactiva'}</Text>
-        </div>
+      render: (active: boolean) => (
+        <Badge
+          status={active ? 'success' : 'default'}
+          text={active ? 'Activa' : 'Inactiva'}
+          style={{ color: active ? '#3F3F3F' : '#8c8c8c' }}
+        />
       ),
     },
     {
