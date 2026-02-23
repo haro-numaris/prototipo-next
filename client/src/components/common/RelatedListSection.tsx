@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Typography, Button, Table, Empty, Pagination, Tag } from 'antd';
+import { PlusOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useCustomModulesStore, RelatedListDefinition, ModuleRecordData } from '../../lib/customModulesStore';
 
@@ -87,16 +88,16 @@ export function RelatedListSection({ rl, currentRecordId }: RelatedListSectionPr
     <div style={sectionCardStyle} data-testid={`related-list-section-${rl.id}`}>
       <div style={{ padding: '20px 24px 0' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text strong style={{ fontSize: 15, color: '#1D2939' }}>{rl.title || srcModule?.moduleName || 'Lista relacionada'}</Text>
+          <Text strong style={{ fontSize: 15, color: '#1D2939' }}>{srcModule?.moduleName || rl.title || 'Lista relacionada'}</Text>
           {srcModule && !isSourceInactive && (
             <Button
               size="small"
-              type="link"
-              onClick={() => navigate(`/modulos/${rl.sourceModuleId}/registros`)}
-              data-testid={`link-related-list-module-${rl.id}`}
-              style={{ color: '#1867FF', padding: 0, height: 'auto' }}
+              icon={<PlusOutlined />}
+              onClick={() => navigate(`/modulos/${rl.sourceModuleId}/registros/nuevo`)}
+              data-testid={`button-new-related-record-${rl.id}`}
+              style={{ color: '#1867FF', borderColor: '#1867FF' }}
             >
-              Ver módulo
+              {srcModule.recordName ? `Nuevo ${srcModule.recordName}` : 'Nuevo registro'}
             </Button>
           )}
         </div>
