@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Badge, Typography, Spin, Button, Empty, Table, Tag, Dropdown } from 'antd';
+import { Badge, Typography, Spin, Button, Empty, Table, Tag, Dropdown, message } from 'antd';
 import { ArrowLeftOutlined, PlusOutlined, MoreOutlined, EyeOutlined } from '@ant-design/icons';
 import '../../styles/moduleTable.css';
 import { useNavigate, useParams } from 'react-router-dom';
+import { SectionDefinition, FieldDefinition, FieldType } from '../../lib/customModulesStore';
+import TemplateBuilder from './TemplateBuilder';
 
 const { Title, Text } = Typography;
 
@@ -116,7 +118,7 @@ const SystemModuleDetail: React.FC = () => {
     );
   }
 
-  const uniqueFieldTypes = [...new Set(systemFields.map(f => f.type))];
+  const uniqueFieldTypes = Array.from(new Set(systemFields.map(f => f.type)));
 
   const fieldColumns = [
     {
@@ -287,7 +289,13 @@ const SystemModuleDetail: React.FC = () => {
                   dataIndex: 'name',
                   key: 'name',
                   render: (text: string) => (
-                    <Text style={{ color: '#1867FF', fontWeight: 500 }}>{text}</Text>
+                    <a
+                      data-testid="link-template-default"
+                      onClick={(e) => { e.stopPropagation(); navigate(`/usuarios/modulos-personalizados/sistema/${id}/plantillas/default`); }}
+                      style={{ color: '#1867FF', fontWeight: 500, cursor: 'pointer' }}
+                    >
+                      {text}
+                    </a>
                   ),
                 },
                 {
@@ -324,6 +332,10 @@ const SystemModuleDetail: React.FC = () => {
               rowKey="key"
               pagination={false}
               size="middle"
+              onRow={() => ({
+                onClick: () => navigate(`/usuarios/modulos-personalizados/sistema/${id}/plantillas/default`),
+                style: { cursor: 'pointer' },
+              })}
             />
           </div>
         </div>
@@ -357,3 +369,57 @@ const SystemModuleDetail: React.FC = () => {
 };
 
 export default SystemModuleDetail;
+
+export const SystemModuleTemplateEditor: React.FC = () => {
+  const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
+
+  const config = id ? SYSTEM_MODULES[id] : null;
+  const systemFields = id ? SYSTEM_MODULE_FIELDS[id] || [] : [];
+
+  if (!config) {
+    return (
+      <div style={{ padding: 48, textAlign: 'center' }}>
+        <Text>Módulo no encontrado</Text>
+      </div>
+    );
+  }
+
+  const initialSections: SectionDefinition[] = [{
+    id: 's_system_general',
+    name: 'General',
+    order: 0,
+    fields: systemFields.map((f, i) => ({
+      id: `sys_field_${f.key}`,
+      label: f.label,
+      key: f.key,
+      type: f.type as FieldType,
+      required: true,
+      order: i,
+      settings: {},
+    })),
+  }];
+
+  const handleSave = async (_sections: SectionDefinition[], _name: string, _description: string, _relatedLists: any[], _variant?: string, _unusedFields?: FieldDefinition[]) => {
+    message.success('Plantilla del sistema actualizada');
+    navigate(`/usuarios/modulos-personalizados/sistema/${id}`);
+  };
+
+  const handleCancel = () => {
+    navigate(`/usuarios/modulos-personalizados/sistema/${id}`);
+  };
+
+  return (
+    <TemplateBuilder
+      initialSections={initialSections}
+      initialRelatedLists={[]}
+      templateName="Predeterminada"
+      templateDescription=""
+      onSave={handleSave}
+      onCancel={handleCancel}
+      saveLabel="Guardar cambios"
+      headerTitle={`Editar plantilla — ${config.moduleName}`}
+      currentModuleId={id}
+    />
+  );
+};

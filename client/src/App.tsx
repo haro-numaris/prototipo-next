@@ -36,7 +36,7 @@ import ScopeFormPage from '@/pages/config/ScopeFormPage';
 import ScopeDetail from '@/pages/config/ScopeDetail';
 import CustomModulesList from '@/pages/config/CustomModulesList';
 import CustomModuleDetail from '@/pages/config/CustomModuleDetail';
-import SystemModuleDetail from '@/pages/config/SystemModuleDetail';
+import SystemModuleDetail, { SystemModuleTemplateEditor } from '@/pages/config/SystemModuleDetail';
 import CustomModuleForm from '@/pages/config/CustomModuleForm';
 import CustomModuleTemplateEditor from '@/pages/config/CustomModuleTemplateEditor';
 import ComandosPage from '@/pages/config/ComandosPage';
@@ -169,6 +169,7 @@ function App() {
                {/* Custom Modules Sub-routes */}
                <Route path="modulos-personalizados" element={<CustomModulesList />} />
                <Route path="modulos-personalizados/new" element={<CustomModuleForm />} />
+               <Route path="modulos-personalizados/sistema/:id/plantillas/:templateId" element={<SystemModuleTemplateEditor />} />
                <Route path="modulos-personalizados/sistema/:id" element={<SystemModuleDetail />} />
                <Route path="modulos-personalizados/:id" element={<CustomModuleDetail />} />
                
