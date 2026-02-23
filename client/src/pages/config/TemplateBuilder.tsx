@@ -1860,10 +1860,11 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               </Button>
             </div>
 
+            <Divider style={{ margin: '8px 0' }} />
+
             <div style={{
               background: '#FAFBFC', flexShrink: 0,
               maxHeight: unusedFields.length > 4 ? 200 : 'auto', overflowY: unusedFields.length > 4 ? 'auto' : 'visible',
-              marginTop: 8,
             }}>
             <Collapse
               ghost
