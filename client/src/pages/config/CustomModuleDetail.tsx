@@ -684,6 +684,7 @@ const CustomModuleDetail: React.FC = () => {
                 icon={<PlusOutlined />}
                 size="small"
                 onClick={handleNewTemplate}
+                style={{ color: '#1867FF', borderColor: '#1867FF' }}
               >
                 Nueva plantilla
               </Button>
