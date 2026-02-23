@@ -226,7 +226,7 @@ const CustomModulesList: React.FC = () => {
       title: 'Tipo',
       dataIndex: 'type',
       key: 'type',
-      width: 140,
+      width: '15%',
       filters: [
         { text: 'Sistema', value: 'sistema' },
         { text: 'Personalizado', value: 'personalizado' },
@@ -241,7 +241,7 @@ const CustomModulesList: React.FC = () => {
     {
       title: 'Plantillas',
       key: 'templates',
-      width: 110,
+      width: '10%',
       render: (_: any, record: ModuleRow) => {
         const s = stats[record.id];
         if (!s) return <span style={{ color: '#3F3F3F' }}>-</span>;
@@ -255,7 +255,7 @@ const CustomModulesList: React.FC = () => {
     {
       title: 'Registros',
       key: 'records',
-      width: 110,
+      width: '10%',
       render: (_: any, record: ModuleRow) => (
         <span style={{ color: '#3F3F3F' }}>{stats[record.id]?.records ?? '-'}</span>
       ),
@@ -263,7 +263,7 @@ const CustomModulesList: React.FC = () => {
     {
       title: 'Estado',
       key: 'status',
-      width: 120,
+      width: '10%',
       render: (_: any, record: ModuleRow) => (
         <Badge
           data-testid="badge-status"
@@ -277,7 +277,7 @@ const CustomModulesList: React.FC = () => {
       title: 'Creado por',
       dataIndex: 'createdBy',
       key: 'createdBy',
-      width: 150,
+      width: '12%',
       render: (text: string) => (
         <span style={{ color: '#3F3F3F', fontSize: 13 }}>{text || '-'}</span>
       ),
@@ -285,7 +285,7 @@ const CustomModulesList: React.FC = () => {
     {
       title: '',
       key: 'actions',
-      width: 40,
+      width: '3%',
       align: 'right' as const,
       render: (_: any, record: ModuleRow) => (
         record.isSystem ? null : (
