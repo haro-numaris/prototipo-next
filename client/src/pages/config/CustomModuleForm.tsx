@@ -275,127 +275,113 @@ const CustomModuleForm: React.FC = () => {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#F9FAFB' }}>
+    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: '#fff' }}>
       <div style={{
-        height: 56, padding: '0 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        background: '#fff', borderBottom: '1px solid #E4E7EC',
+        padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        borderBottom: '1px solid #E4E7EC', flexShrink: 0,
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => setWizardStep(1)}
-            data-testid="button-back-to-builder" style={{ color: '#344054' }} />
-          <Title level={4} style={{ margin: 0, fontSize: 16 }}>Identidad del módulo</Title>
-        </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <Button onClick={() => setWizardStep(1)} data-testid="button-back-step1" style={{ borderRadius: 8 }}>
-            Volver al formulario base
-          </Button>
-          <Button type="primary" onClick={handleSubmit} data-testid="button-create-module"
-            style={{ background: '#1867FF', borderRadius: 8, fontWeight: 500 }}>
-            Crear módulo
-          </Button>
-        </div>
+        <Title level={5} style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>Crear módulo</Title>
+        <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => setWizardStep(1)}
+          data-testid="button-back-to-builder" style={{ color: '#667085', fontSize: 13 }}>
+          Volver al formulario
+        </Button>
       </div>
 
-      <div style={{ maxWidth: 800, margin: '32px auto', padding: '0 24px' }}>
-        <Form form={form} layout="vertical">
-          <ConfigCard bodyStyle={{ paddingBottom: 12 }}>
-            <Title level={5} style={{ marginBottom: 4 }}>Identidad del módulo</Title>
-            <Text style={{ color: '#667085', fontSize: 13, display: 'block', marginBottom: 24 }}>
-              Define cómo se identificará tu módulo en la plataforma.
+      <div style={{ flex: 1, overflow: 'auto', padding: '24px 24px 100px' }}>
+        <Form form={form} layout="vertical" requiredMark={false}>
+          <Text strong style={{ fontSize: 14, color: '#1D2939', display: 'block', marginBottom: 16 }}>
+            Información general
+          </Text>
+
+          <Form.Item
+            name="moduleName"
+            label={<Text style={{ fontWeight: 500, fontSize: 13, color: '#344054' }}>
+              <span style={{ color: '#F04438' }}>* </span>Nombre en plural
+            </Text>}
+            style={{ marginBottom: 20 }}
+            rules={[
+              { required: true, message: 'El nombre del módulo es requerido' },
+              { min: 2, message: 'Mínimo 2 caracteres' },
+              { max: 50, message: 'Máximo 50 caracteres' },
+            ]}
+          >
+            <Input data-testid="input-module-name" placeholder="Ej. Conductores" maxLength={50} />
+          </Form.Item>
+
+          <Form.Item
+            name="recordName"
+            label={<Text style={{ fontWeight: 500, fontSize: 13, color: '#344054' }}>Nombre en singular</Text>}
+            style={{ marginBottom: 20 }}
+          >
+            <Input data-testid="input-record-name" placeholder="Ej. Conductor" />
+          </Form.Item>
+
+          <Form.Item
+            name="description"
+            label={<Text style={{ fontWeight: 500, fontSize: 13, color: '#344054' }}>Descripción</Text>}
+            style={{ marginBottom: 20 }}
+          >
+            <TextArea data-testid="input-description" placeholder="Describe brevemente el módulo..." rows={4} showCount maxLength={350} />
+          </Form.Item>
+
+          <Form.Item
+            name="icon"
+            label={<Text style={{ fontWeight: 500, fontSize: 13, color: '#344054' }}>Icono</Text>}
+            style={{ marginBottom: 20 }}
+          >
+            <Input data-testid="input-icon" placeholder="Ej. clipboard" />
+          </Form.Item>
+
+          <div style={{ borderTop: '1px solid #E4E7EC', paddingTop: 20, marginTop: 4 }}>
+            <Text strong style={{ fontSize: 14, color: '#1D2939', display: 'block', marginBottom: 16 }}>
+              Vista previa
             </Text>
 
-            <Row gutter={24}>
-              <Col span={12}>
-                <Form.Item
-                  name="moduleName"
-                  label={<FormLabel label="Nombre en plural" style={{ marginBottom: 0 }} />}
-                  style={{ marginBottom: 16 }}
-                  rules={[
-                    { required: true, message: 'El nombre del módulo es requerido' },
-                    { min: 2, message: 'Mínimo 2 caracteres' },
-                    { max: 50, message: 'Máximo 50 caracteres' },
-                  ]}
-                  extra={<Text style={{ fontSize: 12, color: '#98A2B3' }}>Así aparecerá en el menú y en listados. Ej: Conductores, Multas de tránsito</Text>}
-                >
-                  <Input data-testid="input-module-name" placeholder="Ej. Conductores" size="large" maxLength={50} />
-                </Form.Item>
-              </Col>
-              <Col span={12}>
-                <Form.Item
-                  name="recordName"
-                  label={<FormLabel label="Nombre en singular" style={{ marginBottom: 0 }} />}
-                  style={{ marginBottom: 16 }}
-                  extra={<Text style={{ fontSize: 12, color: '#98A2B3' }}>Se usa en acciones y mensajes. Ej: Conductor, Multa de tránsito</Text>}
-                >
-                  <Input data-testid="input-record-name" placeholder="Ej. Conductor" size="large" />
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row gutter={24}>
-              <Col span={12}>
-                <Form.Item
-                  name="icon"
-                  label={<FormLabel label="Icono (opcional)" style={{ marginBottom: 0 }} />}
-                  style={{ marginBottom: 16 }}
-                >
-                  <Input data-testid="input-icon" placeholder="Ej. clipboard" size="large" />
-                </Form.Item>
-              </Col>
-            </Row>
-          </ConfigCard>
-
-          <ConfigCard style={{ marginTop: 16 }} bodyStyle={{ paddingBottom: 12 }}>
-            <Title level={5} style={{ marginBottom: 4 }}>Vista previa</Title>
-            <Text style={{ color: '#667085', fontSize: 13, display: 'block', marginBottom: 20 }}>
-              Así se verá tu módulo en la plataforma.
-            </Text>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{
-                background: '#F9FAFB', borderRadius: 10, padding: '16px 20px',
+                background: '#F9FAFB', borderRadius: 8, padding: '14px 16px',
                 border: '1px solid #E4E7EC',
               }}>
-                <Text style={{ fontSize: 12, color: '#98A2B3', display: 'block', marginBottom: 8, fontWeight: 500 }}>MENÚ</Text>
+                <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 6, fontWeight: 500, letterSpacing: 0.5 }}>MENÚ</Text>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <AppstoreOutlined style={{ color: '#1867FF', fontSize: 16 }} />
+                  <AppstoreOutlined style={{ color: '#1867FF', fontSize: 15 }} />
                   <Text style={{ fontWeight: 600, color: '#344054', fontSize: 14 }}>{previewModuleName}</Text>
                 </div>
               </div>
 
               <div style={{
-                background: '#F9FAFB', borderRadius: 10, padding: '16px 20px',
+                background: '#F9FAFB', borderRadius: 8, padding: '14px 16px',
                 border: '1px solid #E4E7EC',
               }}>
-                <Text style={{ fontSize: 12, color: '#98A2B3', display: 'block', marginBottom: 8, fontWeight: 500 }}>BOTÓN DE ACCIÓN</Text>
-                <Button type="primary" style={{ background: '#1867FF', borderRadius: 8 }}>
+                <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 6, fontWeight: 500, letterSpacing: 0.5 }}>BOTÓN DE ACCIÓN</Text>
+                <Button type="primary" size="small" style={{ background: '#1867FF', borderRadius: 6 }}>
                   Crear {previewRecordNameCap}
                 </Button>
               </div>
 
               <div style={{
-                background: '#F9FAFB', borderRadius: 10, padding: '16px 20px',
+                background: '#F9FAFB', borderRadius: 8, padding: '14px 16px',
                 border: '1px solid #E4E7EC',
               }}>
-                <Text style={{ fontSize: 12, color: '#98A2B3', display: 'block', marginBottom: 8, fontWeight: 500 }}>ESTADO VACÍO</Text>
-                <Text style={{ color: '#667085', fontSize: 14 }}>
+                <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 6, fontWeight: 500, letterSpacing: 0.5 }}>ESTADO VACÍO</Text>
+                <Text style={{ color: '#667085', fontSize: 13 }}>
                   Aún no hay {recordName ? previewRecordName + 's' : 'registros'}
                 </Text>
               </div>
 
               {previewFields.length > 0 && (
                 <div style={{
-                  background: '#F9FAFB', borderRadius: 10, padding: '16px 20px',
+                  background: '#F9FAFB', borderRadius: 8, padding: '14px 16px',
                   border: '1px solid #E4E7EC',
                 }}>
-                  <Text style={{ fontSize: 12, color: '#98A2B3', display: 'block', marginBottom: 10, fontWeight: 500 }}>
+                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 8, fontWeight: 500, letterSpacing: 0.5 }}>
                     CAMPOS ({previewFields.length})
                   </Text>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                     {previewFields.map((f, i) => (
                       <div key={f.id || i} style={{
                         display: 'flex', alignItems: 'center', gap: 10,
-                        background: '#fff', borderRadius: 8, padding: '8px 12px',
+                        background: '#fff', borderRadius: 6, padding: '7px 10px',
                         border: '1px solid #E4E7EC',
                       }}>
                         <PreviewFieldIcon type={f.type} />
@@ -414,8 +400,22 @@ const CustomModuleForm: React.FC = () => {
                 </div>
               )}
             </div>
-          </ConfigCard>
+          </div>
         </Form>
+      </div>
+
+      <div style={{
+        padding: '12px 24px', borderTop: '1px solid #E4E7EC',
+        display: 'flex', justifyContent: 'flex-end', gap: 8,
+        background: '#fff', flexShrink: 0,
+      }}>
+        <Button onClick={() => setWizardStep(1)} data-testid="button-back-step1" style={{ borderRadius: 6, height: 36 }}>
+          Cancelar
+        </Button>
+        <Button type="primary" onClick={handleSubmit} data-testid="button-create-module"
+          style={{ background: '#4F46E5', borderRadius: 6, height: 36, fontWeight: 500 }}>
+          Guardar
+        </Button>
       </div>
     </div>
   );
