@@ -2055,12 +2055,13 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             <Divider style={{ margin: '8px 0' }} />
 
             <div style={{
-              background: '#FAFBFC', flexShrink: 0,
+              background: '#fff', flexShrink: 0,
               maxHeight: unusedFields.length > 4 ? 200 : 'auto', overflowY: unusedFields.length > 4 ? 'auto' : 'visible',
             }}>
             <Collapse
               ghost
               size="small"
+              expandIconPosition="end"
               expandIcon={({ isActive }) => <CaretRightFilled rotate={isActive ? 90 : 0} style={{ fontSize: 10, color: '#98A2B3' }} />}
               items={[{
                 key: 'unused',
@@ -2559,8 +2560,9 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             </Button>
           </div>
         </div>
-        <div style={{ borderTop: '1px solid #E4E7EC', background: '#FAFBFC', flexShrink: 0, maxHeight: 180, overflowY: unusedFields.length > 4 ? 'auto' : 'visible' }}>
+        <div style={{ borderTop: '1px solid #E4E7EC', background: '#fff', flexShrink: 0, maxHeight: 180, overflowY: unusedFields.length > 4 ? 'auto' : 'visible' }}>
           <Collapse ghost size="small"
+            expandIconPosition="end"
             expandIcon={({ isActive }) => <CaretRightFilled rotate={isActive ? 90 : 0} style={{ fontSize: 10, color: '#98A2B3' }} />}
             items={[{
               key: 'unused',
