@@ -30,7 +30,8 @@ export type FieldType =
   | 'select' | 'radio' | 'multiselect'
   | 'email' | 'phone' | 'url'
   | 'currency' | 'measure' | 'distance' | 'percentage'
-  | 'location';
+  | 'location'
+  | 'file' | 'image' | 'autonumber_field' | 'long_number' | 'user_ref' | 'related_module';
 
 export interface FieldSettings {
   placeholder?: string;
@@ -60,6 +61,14 @@ export interface FieldSettings {
   autoPrefix?: string;
   autoSuffix?: string;
   autoStart?: number;
+  countryDefault?: string;
+  allowExtension?: boolean;
+  encrypt?: boolean;
+  numberType?: 'entero' | 'entero_largo';
+  acceptedFormats?: string[];
+  maxFileSize?: number;
+  linkedModule?: string;
+  multipleUsers?: boolean;
 }
 
 export interface FieldDefinition {

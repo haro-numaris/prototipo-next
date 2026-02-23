@@ -9,7 +9,8 @@ import {
 import {
   Type, AlignLeft, Hash, Calendar, Clock, CheckSquare,
   ChevronDown, CircleDot, ListChecks, Mail, Phone, Link2,
-  DollarSign, Ruler, MapPin, Percent, Navigation
+  DollarSign, Ruler, MapPin, Percent, Navigation,
+  FileText, Image as ImageIcon, ListOrdered, User, Users, Database, Paperclip
 } from 'lucide-react';
 import {
   DndContext, closestCenter, DragEndEvent, DragStartEvent, DragOverlay,
@@ -43,6 +44,8 @@ const FIELD_TYPE_LABELS: Record<string, string> = {
   email: 'Email', phone: 'Teléfono', url: 'URL',
   currency: 'Número', measure: 'Número', distance: 'Número', percentage: 'Número',
   location: 'Ubicación',
+  file: 'Archivo', image: 'Imagen', autonumber_field: 'Autonumeración',
+  long_number: 'Entero largo', user_ref: 'Usuario(s)', related_module: 'Módulo relacionado',
 };
 
 const FIELD_ICON_CONFIG: Record<string, { icon: React.ComponentType<any>; bg: string; color: string }> = {
@@ -63,6 +66,12 @@ const FIELD_ICON_CONFIG: Record<string, { icon: React.ComponentType<any>; bg: st
   distance: { icon: MapPin, bg: '#ECFDF3', color: '#10B981' },
   percentage: { icon: Percent, bg: '#ECFDF3', color: '#10B981' },
   location: { icon: Navigation, bg: '#FFF4E5', color: '#F59E0B' },
+  file: { icon: Paperclip, bg: '#FFF4E5', color: '#F59E0B' },
+  image: { icon: ImageIcon, bg: '#FFF4E5', color: '#F59E0B' },
+  autonumber_field: { icon: ListOrdered, bg: '#EFF4FF', color: '#3B82F6' },
+  long_number: { icon: Hash, bg: '#EFF4FF', color: '#3B82F6' },
+  user_ref: { icon: Users, bg: '#F0EAFF', color: '#8B5CF6' },
+  related_module: { icon: Database, bg: '#F0EAFF', color: '#8B5CF6' },
 };
 
 function FieldIcon({ type, size = 32 }: { type: string; size?: number }) {
@@ -98,13 +107,13 @@ interface CatalogCategory {
 const PANEL_WIDTH_KEY = 'templateBuilder_panelWidth';
 const PANEL_CUSTOM_KEY = 'templateBuilder_panelCustom';
 const RECENT_FIELDS_KEY = 'templateBuilder_recentFields';
-const MOBILE_BREAKPOINT = 768;
+const MOBILE_BREAKPOINT = 1024;
 const RESIZE_MIN = 240;
 const RESIZE_MAX = 520;
 
 function getResponsiveWidth(vw: number): number {
-  if (vw >= 1200) return Math.max(320, Math.min(440, Math.round(vw * 0.28)));
-  if (vw >= MOBILE_BREAKPOINT) return Math.max(300, Math.min(420, Math.round(vw * 0.35)));
+  if (vw >= 1200) return Math.max(320, Math.min(420, Math.round(vw * 0.26)));
+  if (vw >= MOBILE_BREAKPOINT) return Math.max(300, Math.min(380, Math.round(vw * 0.30)));
   return 0;
 }
 
@@ -128,28 +137,34 @@ function addToRecents(type: string) {
   } catch {}
 }
 
-const CATALOG: CatalogCategory[] = [
+const PANEL_CATALOG: CatalogItem[] = [
+  { type: 'text', label: 'Texto' },
+  { type: 'number', label: 'Número', defaultSettings: { format: 'entero' } },
+  { type: 'date', label: 'Fecha' },
+  { type: 'select', label: 'Selección', defaultSettings: { render: 'dropdown' } },
+  { type: 'checkbox', label: 'Checkbox' },
+  { type: 'file', label: 'Archivo' },
+  { type: 'related_module', label: 'Relación' },
+];
+
+const EXPLORE_CATALOG: CatalogCategory[] = [
   {
-    name: 'Básicos',
+    name: 'Texto',
     items: [
       { type: 'text', label: 'Texto' },
       { type: 'textarea', label: 'Texto multilínea', colSpan: 2 },
-      { type: 'number', label: 'Número', defaultSettings: { format: 'entero' } },
-      { type: 'checkbox', label: 'Checkbox' },
+      { type: 'autonumber_field', label: 'Autonumeración' },
     ],
   },
   {
-    name: 'Fechas',
+    name: 'Números',
     items: [
-      { type: 'date', label: 'Fecha' },
-      { type: 'datetime', label: 'Fecha y hora' },
-    ],
-  },
-  {
-    name: 'Selección',
-    items: [
-      { type: 'select', label: 'Selección única', defaultSettings: { render: 'dropdown' } },
-      { type: 'multiselect', label: 'Selección múltiple' },
+      { type: 'number', label: 'Entero', defaultSettings: { format: 'entero', numberType: 'entero' } },
+      { type: 'long_number', label: 'Entero largo', defaultSettings: { numberType: 'entero_largo' } },
+      { type: 'number', label: 'Decimal', defaultSettings: { format: 'decimal', decimals: 2 } },
+      { type: 'number', label: 'Moneda', defaultSettings: { format: 'moneda', decimals: 2, prefix: '$', suffix: 'MXN' } },
+      { type: 'number', label: 'Porcentaje', defaultSettings: { format: 'porcentaje', decimals: 2 } },
+      { type: 'number', label: 'Distancia', defaultSettings: { format: 'distancia', distanceUnit: 'km' } },
     ],
   },
   {
@@ -161,9 +176,23 @@ const CATALOG: CatalogCategory[] = [
     ],
   },
   {
+    name: 'Relaciones',
+    items: [
+      { type: 'user_ref', label: 'Usuario(s)' },
+      { type: 'related_module', label: 'Módulo relacionado' },
+    ],
+  },
+  {
     name: 'Ubicación',
     items: [
       { type: 'location', label: 'Ubicación' },
+    ],
+  },
+  {
+    name: 'Archivos',
+    items: [
+      { type: 'file', label: 'Archivo' },
+      { type: 'image', label: 'Imagen' },
     ],
   },
 ];
@@ -211,7 +240,7 @@ function hasRestrictedPermissions(field: FieldDefinition): boolean {
   return Object.values(field.permissions).some(v => v !== 'read_write');
 }
 
-const NO_DUPLICATES_TYPES: FieldType[] = ['text', 'email', 'phone', 'url', 'number'];
+const NO_DUPLICATES_TYPES: FieldType[] = ['text', 'email', 'phone', 'url', 'number', 'long_number'];
 
 interface SortableFieldCardProps {
   field: FieldDefinition;
@@ -475,6 +504,7 @@ interface FieldSettingsPanelProps {
   field: FieldDefinition;
   allFields: FieldDefinition[];
   forceShowErrors?: boolean;
+  uniqueFieldCount: number;
   onUpdate: (updates: Partial<FieldDefinition>) => void;
   onUpdateSettings: (updates: Partial<FieldSettings>) => void;
   onDuplicate: () => void;
@@ -482,7 +512,7 @@ interface FieldSettingsPanelProps {
   onClose: () => void;
 }
 
-function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpdateSettings, onDuplicate, onDelete, onClose }: FieldSettingsPanelProps) {
+function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCount, onUpdate, onUpdateSettings, onDuplicate, onDelete, onClose }: FieldSettingsPanelProps) {
   const settings = field.settings || {};
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [showHelp, setShowHelp] = useState(!!settings.helpText);
@@ -508,8 +538,8 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
                 onChange={v => onUpdateSettings({ maxLength: v ?? 120 })} style={{ width: '100%', borderRadius: 6 }} />
             </SettingRow>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-              <Switch size="small" checked={!!field.noDuplicates} onChange={v => onUpdate({ noDuplicates: v })} />
-              <Tooltip title="Evita crear registros con el mismo valor en este campo.">
+              <Switch size="small" checked={!!field.noDuplicates} disabled={!field.noDuplicates && uniqueFieldCount >= 2} onChange={v => onUpdate({ noDuplicates: v })} />
+              <Tooltip title={!field.noDuplicates && uniqueFieldCount >= 2 ? 'Máximo 2 campos únicos por módulo.' : 'Evita crear registros con el mismo valor en este campo.'}>
                 <Text style={{ fontSize: 11, color: '#667085' }}>Valor único (evita duplicados)</Text>
               </Tooltip>
             </div>
@@ -596,8 +626,8 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
               <ValidationMessage message={errors.minMaxValue} />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-              <Switch size="small" checked={!!field.noDuplicates} onChange={v => onUpdate({ noDuplicates: v })} />
-              <Tooltip title="Evita crear registros con el mismo valor en este campo.">
+              <Switch size="small" checked={!!field.noDuplicates} disabled={!field.noDuplicates && uniqueFieldCount >= 2} onChange={v => onUpdate({ noDuplicates: v })} />
+              <Tooltip title={!field.noDuplicates && uniqueFieldCount >= 2 ? 'Máximo 2 campos únicos por módulo.' : 'Evita crear registros con el mismo valor en este campo.'}>
                 <Text style={{ fontSize: 11, color: '#667085' }}>Valor único (evita duplicados)</Text>
               </Tooltip>
             </div>
@@ -650,20 +680,39 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
       case 'email':
         return (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-            <Switch size="small" checked={!!field.noDuplicates} onChange={v => onUpdate({ noDuplicates: v })} />
-            <Tooltip title="Evita crear registros con el mismo valor en este campo.">
+            <Switch size="small" checked={!!field.noDuplicates} disabled={!field.noDuplicates && uniqueFieldCount >= 2} onChange={v => onUpdate({ noDuplicates: v })} />
+            <Tooltip title={!field.noDuplicates && uniqueFieldCount >= 2 ? 'Máximo 2 campos únicos por módulo.' : 'Evita crear registros con el mismo valor en este campo.'}>
               <Text style={{ fontSize: 11, color: '#667085' }}>Valor único (evita duplicados)</Text>
             </Tooltip>
           </div>
         );
       case 'phone':
         return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-            <Switch size="small" checked={!!field.noDuplicates} onChange={v => onUpdate({ noDuplicates: v })} />
-            <Tooltip title="Evita crear registros con el mismo valor en este campo.">
-              <Text style={{ fontSize: 11, color: '#667085' }}>Valor único (evita duplicados)</Text>
-            </Tooltip>
-          </div>
+          <>
+            <SettingRow label="País por defecto">
+              <Select size="small" value={settings.countryDefault || 'MX'} onChange={v => onUpdateSettings({ countryDefault: v })} style={{ width: '100%' }}
+                options={[
+                  { value: 'MX', label: '🇲🇽 México (+52)' },
+                  { value: 'US', label: '🇺🇸 Estados Unidos (+1)' },
+                  { value: 'CO', label: '🇨🇴 Colombia (+57)' },
+                  { value: 'AR', label: '🇦🇷 Argentina (+54)' },
+                  { value: 'ES', label: '🇪🇸 España (+34)' },
+                  { value: 'CL', label: '🇨🇱 Chile (+56)' },
+                  { value: 'PE', label: '🇵🇪 Perú (+51)' },
+                  { value: 'BR', label: '🇧🇷 Brasil (+55)' },
+                ]} />
+            </SettingRow>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+              <Switch size="small" checked={!!settings.allowExtension} onChange={v => onUpdateSettings({ allowExtension: v })} />
+              <Text style={{ fontSize: 11, color: '#667085' }}>Permitir extensión</Text>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+              <Switch size="small" checked={!!field.noDuplicates} disabled={!field.noDuplicates && uniqueFieldCount >= 2} onChange={v => onUpdate({ noDuplicates: v })} />
+              <Tooltip title={!field.noDuplicates && uniqueFieldCount >= 2 ? 'Máximo 2 campos únicos por módulo.' : 'Evita crear registros con el mismo valor en este campo.'}>
+                <Text style={{ fontSize: 11, color: '#667085' }}>Valor único (evita duplicados)</Text>
+              </Tooltip>
+            </div>
+          </>
         );
       case 'url':
         return (
@@ -673,8 +722,8 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
                 onChange={v => onUpdateSettings({ maxLength: v ?? 450 })} style={{ width: '100%', borderRadius: 6 }} />
             </SettingRow>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-              <Switch size="small" checked={!!field.noDuplicates} onChange={v => onUpdate({ noDuplicates: v })} />
-              <Tooltip title="Evita crear registros con el mismo valor en este campo.">
+              <Switch size="small" checked={!!field.noDuplicates} disabled={!field.noDuplicates && uniqueFieldCount >= 2} onChange={v => onUpdate({ noDuplicates: v })} />
+              <Tooltip title={!field.noDuplicates && uniqueFieldCount >= 2 ? 'Máximo 2 campos únicos por módulo.' : 'Evita crear registros con el mismo valor en este campo.'}>
                 <Text style={{ fontSize: 11, color: '#667085' }}>Valor único (evita duplicados)</Text>
               </Tooltip>
             </div>
@@ -696,6 +745,108 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
             <Switch size="small" checked={!!settings.allowManualAddress} onChange={v => onUpdateSettings({ allowManualAddress: v })} />
             <Text style={{ fontSize: 11, color: '#667085' }}>Permitir dirección manual</Text>
           </div>
+        );
+      case 'file':
+        return (
+          <>
+            <SettingRow label="Formatos aceptados">
+              <Select size="small" mode="tags" style={{ width: '100%' }} placeholder="Ej. pdf, docx, xlsx"
+                value={settings.acceptedFormats || []} onChange={vals => onUpdateSettings({ acceptedFormats: vals })} />
+            </SettingRow>
+            <SettingRow label="Tamaño máximo (MB)">
+              <InputNumber size="small" min={1} max={100} value={settings.maxFileSize ?? 10}
+                onChange={v => onUpdateSettings({ maxFileSize: v ?? 10 })} style={{ width: '100%', borderRadius: 6 }} />
+            </SettingRow>
+          </>
+        );
+      case 'image':
+        return (
+          <>
+            <SettingRow label="Formatos aceptados">
+              <Select size="small" mode="tags" style={{ width: '100%' }} placeholder="Ej. jpg, png, webp"
+                value={settings.acceptedFormats || ['jpg', 'png', 'webp']} onChange={vals => onUpdateSettings({ acceptedFormats: vals })} />
+            </SettingRow>
+            <SettingRow label="Tamaño máximo (MB)">
+              <InputNumber size="small" min={1} max={50} value={settings.maxFileSize ?? 5}
+                onChange={v => onUpdateSettings({ maxFileSize: v ?? 5 })} style={{ width: '100%', borderRadius: 6 }} />
+            </SettingRow>
+          </>
+        );
+      case 'autonumber_field':
+        return (
+          <>
+            <SettingRow label="Prefijo">
+              <Input size="small" value={settings.autoPrefix ?? ''} onChange={e => onUpdateSettings({ autoPrefix: e.target.value })}
+                placeholder="Ej. REG-" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
+            </SettingRow>
+            <SettingRow label="Sufijo">
+              <Input size="small" value={settings.autoSuffix ?? ''} onChange={e => onUpdateSettings({ autoSuffix: e.target.value })}
+                placeholder="Ej. -2026" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
+            </SettingRow>
+            <SettingRow label="Número inicial">
+              <InputNumber size="small" min={1} value={settings.autoStart ?? 1} onChange={v => onUpdateSettings({ autoStart: v ?? 1 })}
+                style={{ width: '100%', borderRadius: 6 }} />
+            </SettingRow>
+            <div style={{ background: '#F0F5FF', borderRadius: 6, padding: '6px 8px', marginBottom: 8 }}>
+              <Text style={{ fontSize: 10, color: '#1D4ED8' }}>
+                Vista previa: {settings.autoPrefix || ''}{String(settings.autoStart ?? 1).padStart(4, '0')}{settings.autoSuffix || ''}
+              </Text>
+            </div>
+          </>
+        );
+      case 'long_number':
+        return (
+          <>
+            <div style={{ background: '#F0F5FF', borderRadius: 6, padding: '6px 8px', marginBottom: 8 }}>
+              <Text style={{ fontSize: 10, color: '#1D4ED8' }}>
+                Entero largo: soporta valores hasta 18 dígitos sin pérdida de precisión.
+              </Text>
+            </div>
+            <div style={{ marginBottom: 8 }}>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <div style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Mínimo:</Text>
+                  <InputNumber size="small" value={settings.min} onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Máximo:</Text>
+                  <InputNumber size="small" value={settings.max} onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
+                </div>
+              </div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+              <Switch size="small" checked={!!field.noDuplicates} disabled={!field.noDuplicates && uniqueFieldCount >= 2} onChange={v => onUpdate({ noDuplicates: v })} />
+              <Tooltip title={!field.noDuplicates && uniqueFieldCount >= 2 ? 'Máximo 2 campos únicos por módulo.' : 'Evita crear registros con el mismo valor en este campo.'}>
+                <Text style={{ fontSize: 11, color: '#667085' }}>Valor único (evita duplicados)</Text>
+              </Tooltip>
+            </div>
+          </>
+        );
+      case 'user_ref':
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+            <Switch size="small" checked={!!settings.multipleUsers} onChange={v => onUpdateSettings({ multipleUsers: v })} />
+            <Text style={{ fontSize: 11, color: '#667085' }}>Permitir múltiples usuarios</Text>
+          </div>
+        );
+      case 'related_module':
+        return (
+          <>
+            <SettingRow label="Módulo relacionado" required>
+              <Select
+                size="small"
+                style={{ width: '100%' }}
+                value={settings.linkedModule || undefined}
+                onChange={v => onUpdateSettings({ linkedModule: v })}
+                placeholder="Seleccionar módulo..."
+                options={[
+                  { label: 'Unidades', value: 'sys_units' },
+                  { label: 'Dispositivos', value: 'sys_devices' },
+                  { label: 'Zonas', value: 'sys_zones' },
+                ]}
+              />
+            </SettingRow>
+          </>
         );
       default:
         return null;
@@ -842,6 +993,13 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, onUpdate, onUpd
             placeholder="Texto de ayuda para el usuario" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
         </SettingRow>
       )}
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+        <Switch size="small" checked={!!settings.encrypt} onChange={v => onUpdateSettings({ encrypt: v })} />
+        <Tooltip title="Los campos encriptados no se pueden usar en búsquedas, filtros ni exportaciones.">
+          <Text style={{ fontSize: 11, color: '#667085', borderBottom: '1px dashed #D0D5DD', cursor: 'help' }}>Encriptar campo</Text>
+        </Tooltip>
+      </div>
 
       <Divider style={{ margin: '4px 0 8px' }} />
 
@@ -1023,26 +1181,24 @@ function FieldVisibilityModal({
   onClose: () => void;
   onSave: (permissions: Record<string, 'read_write' | 'read_only' | 'hidden'>) => void;
 }) {
-  const [visibility, setVisibility] = useState<Record<string, 'visible' | 'hidden'>>({});
+  const [perms, setPerms] = useState<Record<string, 'read_write' | 'read_only' | 'hidden'>>({});
 
   React.useEffect(() => {
     if (field && open) {
-      const initial: Record<string, 'visible' | 'hidden'> = {};
+      const initial: Record<string, 'read_write' | 'read_only' | 'hidden'> = {};
       PROFILES.forEach(p => {
-        initial[p] = field.permissions?.[p] === 'hidden' ? 'hidden' : 'visible';
+        initial[p] = field.permissions?.[p] || 'read_write';
       });
-      setVisibility(initial);
+      setPerms(initial);
     }
   }, [field, open]);
 
   if (!field) return null;
 
-  const handleSave = () => {
-    const perms: Record<string, 'read_write' | 'read_only' | 'hidden'> = {};
-    PROFILES.forEach(p => {
-      perms[p] = visibility[p] === 'hidden' ? 'hidden' : 'read_write';
-    });
-    onSave(perms);
+  const setAllTo = (value: 'read_write' | 'read_only' | 'hidden') => {
+    const updated: Record<string, 'read_write' | 'read_only' | 'hidden'> = {};
+    PROFILES.forEach(p => { updated[p] = value; });
+    setPerms(updated);
   };
 
   return (
@@ -1051,7 +1207,7 @@ function FieldVisibilityModal({
       title={null}
       onCancel={onClose}
       footer={null}
-      width={480}
+      width={560}
       closable={false}
       destroyOnClose
       data-testid="modal-field-visibility"
@@ -1059,31 +1215,60 @@ function FieldVisibilityModal({
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
         <Text strong style={{ fontSize: 15, color: '#1D2939' }}>
-          Visibilidad del campo — {field.label || 'Campo'}
+          Configurar permisos — {field.label || 'Campo'}
         </Text>
         <CloseOutlined onClick={onClose} style={{ fontSize: 12, color: '#98A2B3', cursor: 'pointer' }} />
       </div>
-      <div>
-        {PROFILES.map(profile => (
-          <div key={profile} style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            padding: '12px 0', borderBottom: '1px solid #F2F4F7',
-          }}>
-            <Text strong style={{ fontSize: 13, color: '#344054', minWidth: 120 }}>{profile}</Text>
-            <Radio.Group
-              value={visibility[profile] || 'visible'}
-              onChange={e => setVisibility(prev => ({ ...prev, [profile]: e.target.value }))}
-              size="small"
-            >
-              <Radio value="visible">Visible</Radio>
-              <Radio value="hidden">Oculto</Radio>
-            </Radio.Group>
-          </div>
-        ))}
+
+      <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr 1fr 1fr', gap: 0, marginBottom: 4 }}>
+        <div />
+        <div style={{ textAlign: 'center', padding: '4px 0' }}>
+          <Text style={{ fontSize: 11, color: '#667085', fontWeight: 600 }}>Lectura/Escritura</Text>
+          <div><Button type="link" size="small" style={{ fontSize: 10, padding: 0, height: 'auto', color: '#1867FF' }}
+            onClick={() => setAllTo('read_write')}>Todos</Button></div>
+        </div>
+        <div style={{ textAlign: 'center', padding: '4px 0' }}>
+          <Text style={{ fontSize: 11, color: '#667085', fontWeight: 600 }}>Lectura</Text>
+          <div><Button type="link" size="small" style={{ fontSize: 10, padding: 0, height: 'auto', color: '#1867FF' }}
+            onClick={() => setAllTo('read_only')}>Todos</Button></div>
+        </div>
+        <div style={{ textAlign: 'center', padding: '4px 0' }}>
+          <Text style={{ fontSize: 11, color: '#667085', fontWeight: 600 }}>No mostrar</Text>
+          <div><Button type="link" size="small" style={{ fontSize: 10, padding: 0, height: 'auto', color: '#1867FF' }}
+            onClick={() => setAllTo('hidden')}>Todos</Button></div>
+        </div>
       </div>
+
+      {PROFILES.map(profile => (
+        <div key={profile} style={{
+          display: 'grid', gridTemplateColumns: '120px 1fr 1fr 1fr',
+          alignItems: 'center', padding: '10px 0', borderBottom: '1px solid #F2F4F7',
+        }}>
+          <Text strong style={{ fontSize: 13, color: '#344054' }}>{profile}</Text>
+          <div style={{ textAlign: 'center' }}>
+            <Radio checked={perms[profile] === 'read_write'}
+              onChange={() => setPerms(prev => ({ ...prev, [profile]: 'read_write' }))} />
+          </div>
+          <div style={{ textAlign: 'center' }}>
+            <Radio checked={perms[profile] === 'read_only'}
+              onChange={() => setPerms(prev => ({ ...prev, [profile]: 'read_only' }))} />
+          </div>
+          <div style={{ textAlign: 'center' }}>
+            <Radio checked={perms[profile] === 'hidden'}
+              onChange={() => setPerms(prev => ({ ...prev, [profile]: 'hidden' }))} />
+          </div>
+        </div>
+      ))}
+
+      <div style={{ background: '#F9FAFB', borderRadius: 6, padding: '8px 10px', marginTop: 12 }}>
+        <Text style={{ fontSize: 10, color: '#667085' }}>
+          Estos permisos controlan la visibilidad y edición del campo por perfil. No afectan la visibilidad de registros del módulo.
+        </Text>
+      </div>
+
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
         <Button onClick={onClose} style={{ borderRadius: 8 }}>Cancelar</Button>
-        <Button type="primary" onClick={handleSave} style={{ borderRadius: 8, background: '#2F54EB' }}>Guardar</Button>
+        <Button type="primary" onClick={() => onSave(perms)} style={{ borderRadius: 8, background: '#2F54EB' }}>Guardar</Button>
       </div>
     </Modal>
   );
@@ -1280,6 +1465,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   const fieldCount = allFields.length;
   const atLimit = fieldCount >= MAX_FIELDS;
   const nearLimit = fieldCount >= WARN_FIELDS;
+  const uniqueFieldCount = useMemo(() => allFields.filter(f => f.noDuplicates).length, [allFields]);
 
   const addSection = useCallback(() => {
     const systemIdx = sections.findIndex(s => s.locked);
@@ -1707,21 +1893,18 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
 
   const sectionIds = sections.map(s => s.id);
 
-  const allCatalogItems = useMemo(() => CATALOG.flatMap(cat => cat.items.map(item => ({ ...item, category: cat.name }))), []);
+  const allCatalogItems = useMemo(() => EXPLORE_CATALOG.flatMap(cat => cat.items.map(item => ({ ...item, category: cat.name }))), []);
 
-  const filteredCatalog = useMemo(() => {
-    if (!catalogSearch.trim()) return CATALOG;
+  const filteredPanelCatalog = useMemo(() => {
+    if (!catalogSearch.trim()) return PANEL_CATALOG;
     const q = catalogSearch.toLowerCase();
-    return CATALOG.map(cat => ({
-      ...cat,
-      items: cat.items.filter(item => item.label.toLowerCase().includes(q)),
-    })).filter(cat => cat.items.length > 0);
+    return PANEL_CATALOG.filter(item => item.label.toLowerCase().includes(q));
   }, [catalogSearch]);
 
   const exploreCatalog = useMemo(() => {
-    if (!exploreSearch.trim()) return CATALOG;
+    if (!exploreSearch.trim()) return EXPLORE_CATALOG;
     const q = exploreSearch.toLowerCase();
-    return CATALOG.map(cat => ({
+    return EXPLORE_CATALOG.map(cat => ({
       ...cat,
       items: cat.items.filter(item => item.label.toLowerCase().includes(q)),
     })).filter(cat => cat.items.length > 0);
@@ -1826,7 +2009,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 8, padding: '0 12px' }}>
-              {filteredCatalog.flatMap(cat => cat.items).map((item, idx) => (
+              {filteredPanelCatalog.map((item, idx) => (
                 <Tooltip key={`flat-${item.type}-${idx}`} title={item.label} mouseEnterDelay={0.5}>
                   <div
                     data-testid={`catalog-item-${item.type}-${idx}`}
@@ -1836,9 +2019,25 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                       e.dataTransfer.effectAllowed = 'copy';
                       trackRecent(item.type);
                     }}
+                    onClick={() => {
+                      if (atLimit) { message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`); return; }
+                      trackRecent(item.type);
+                      const nonLockedSections = sections.filter(s => !s.locked);
+                      if (nonLockedSections.length === 0) {
+                        const newSec: SectionDefinition = { id: suid(), name: 'General', order: 0, fields: [], columns: 2 };
+                        const newField = createFieldFromCatalog(item);
+                        newSec.fields.push(newField);
+                        setSections(prev => { const si = prev.findIndex(s => s.locked); const c = [...prev]; c.splice(si >= 0 ? si : c.length, 0, newSec); return c; });
+                        setSelectedFieldId(newField.id);
+                        setSelectedSectionId(newSec.id);
+                      } else {
+                        const target = nonLockedSections[nonLockedSections.length - 1];
+                        addFieldToSection(target.id, item);
+                      }
+                    }}
                     style={{
                       padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
-                      cursor: atLimit ? 'not-allowed' : 'grab', display: 'flex', alignItems: 'center', gap: 5,
+                      cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5,
                       background: atLimit ? '#F9FAFB' : '#fff', height: 34,
                       opacity: atLimit ? 0.5 : 1, transition: 'all 0.12s',
                     }}
@@ -2149,6 +2348,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             field={selectedField}
             allFields={allFields}
             forceShowErrors={showAllErrors}
+            uniqueFieldCount={uniqueFieldCount}
             onUpdate={(updates) => updateField(selectedSectionId, selectedField.id, updates)}
             onUpdateSettings={(updates) => updateFieldSettings(selectedSectionId, selectedField.id, updates)}
             onDuplicate={() => duplicateField(selectedSectionId, selectedField.id)}
@@ -2211,60 +2411,66 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             data-testid="input-explore-search"
           />
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, padding: '0 20px' }}>
-          {exploreCatalog.flatMap(cat => cat.items).map((item, idx) => (
-            <div
-              key={`explore-${item.type}-${idx}`}
-              data-testid={`explore-item-${item.type}-${idx}`}
-              draggable
-              onDragStart={(e) => {
-                e.dataTransfer.setData('application/json', JSON.stringify(item));
-                e.dataTransfer.effectAllowed = 'copy';
-                setShowExploreModal(false);
-              }}
-              onClick={() => {
-                if (atLimit) { message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`); return; }
-                const nonLockedSections = sections.filter(s => !s.locked);
-                if (nonLockedSections.length === 0) {
-                  const newSec: SectionDefinition = { id: suid(), name: 'General', order: 0, fields: [], columns: 2 };
-                  const newField = createFieldFromCatalog(item);
-                  newSec.fields.push(newField);
-                  setSections(prev => {
-                    const sysIdx = prev.findIndex(s => s.locked);
-                    const copy = [...prev];
-                    copy.splice(sysIdx >= 0 ? sysIdx : copy.length, 0, newSec);
-                    return copy;
-                  });
-                } else {
-                  const target = nonLockedSections[nonLockedSections.length - 1];
-                  const newField = createFieldFromCatalog(item);
-                  setSections(prev => prev.map(s => s.id === target.id ? { ...s, fields: [...s.fields, newField] } : s));
-                }
-                setShowExploreModal(false);
-                message.success(`Campo "${item.label}" agregado`);
-              }}
-              style={{
-                padding: '6px 8px', borderRadius: 8, border: '1px solid #E4E7EC',
-                cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 8,
-                background: atLimit ? '#F9FAFB' : '#fff', opacity: atLimit ? 0.5 : 1,
-                transition: 'all 0.12s',
-              }}
-              onMouseEnter={e => { if (!atLimit) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
-              onMouseLeave={e => { e.currentTarget.style.background = atLimit ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
-            >
-              <FieldIcon type={item.type} size={28} />
-              <div>
-                <Text style={{ fontSize: 12, color: '#344054', fontWeight: 500, display: 'block' }}>{item.label}</Text>
-                <Text style={{ fontSize: 10, color: '#98A2B3' }}>{FIELD_TYPE_LABELS[item.type]}</Text>
+        <div style={{ padding: '0 20px' }}>
+          {exploreCatalog.map((cat, catIdx) => (
+            <div key={cat.name} style={{ marginBottom: catIdx < exploreCatalog.length - 1 ? 16 : 0 }}>
+              <Text strong style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 }}>{cat.name}</Text>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                {cat.items.map((item, idx) => (
+                  <div
+                    key={`explore-${item.type}-${idx}`}
+                    data-testid={`explore-item-${item.type}-${idx}`}
+                    draggable
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData('application/json', JSON.stringify(item));
+                      e.dataTransfer.effectAllowed = 'copy';
+                      setShowExploreModal(false);
+                    }}
+                    onClick={() => {
+                      if (atLimit) { message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`); return; }
+                      const nonLockedSections = sections.filter(s => !s.locked);
+                      if (nonLockedSections.length === 0) {
+                        const newSec: SectionDefinition = { id: suid(), name: 'General', order: 0, fields: [], columns: 2 };
+                        const newField = createFieldFromCatalog(item);
+                        newSec.fields.push(newField);
+                        setSections(prev => {
+                          const sysIdx = prev.findIndex(s => s.locked);
+                          const copy = [...prev];
+                          copy.splice(sysIdx >= 0 ? sysIdx : copy.length, 0, newSec);
+                          return copy;
+                        });
+                        setSelectedFieldId(newField.id);
+                        setSelectedSectionId(newSec.id);
+                      } else {
+                        const target = nonLockedSections[nonLockedSections.length - 1];
+                        addFieldToSection(target.id, item);
+                      }
+                      setShowExploreModal(false);
+                    }}
+                    style={{
+                      padding: '6px 8px', borderRadius: 8, border: '1px solid #E4E7EC',
+                      cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 8,
+                      background: atLimit ? '#F9FAFB' : '#fff', opacity: atLimit ? 0.5 : 1,
+                      transition: 'all 0.12s',
+                    }}
+                    onMouseEnter={e => { if (!atLimit) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
+                    onMouseLeave={e => { e.currentTarget.style.background = atLimit ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
+                  >
+                    <FieldIcon type={item.type} size={28} />
+                    <div>
+                      <Text style={{ fontSize: 12, color: '#344054', fontWeight: 500, display: 'block' }}>{item.label}</Text>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           ))}
+          {exploreCatalog.length === 0 && (
+            <div style={{ textAlign: 'center', padding: '24px 0' }}>
+              <Text style={{ color: '#98A2B3', fontSize: 13 }}>No se encontraron campos</Text>
+            </div>
+          )}
         </div>
-        {exploreCatalog.flatMap(cat => cat.items).length === 0 && (
-          <div style={{ textAlign: 'center', padding: '24px 0' }}>
-            <Text style={{ color: '#98A2B3', fontSize: 13 }}>No se encontraron campos</Text>
-          </div>
-        )}
       </Modal>
 
       <Drawer
@@ -2299,7 +2505,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             </Button>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, padding: '0 12px' }}>
-            {filteredCatalog.flatMap(cat => cat.items).map((item, idx) => (
+            {filteredPanelCatalog.map((item, idx) => (
               <div
                 key={`drawer-flat-${item.type}-${idx}`}
                 data-testid={`drawer-catalog-item-${item.type}-${idx}`}
@@ -2309,13 +2515,16 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                   const nonLockedSections = sections.filter(s => !s.locked);
                   if (nonLockedSections.length === 0) {
                     const newSec: SectionDefinition = { id: suid(), name: 'General', order: 0, fields: [], columns: 2 };
-                    newSec.fields.push(createFieldFromCatalog(item));
+                    const newField = createFieldFromCatalog(item);
+                    newSec.fields.push(newField);
                     setSections(prev => { const si = prev.findIndex(s => s.locked); const c = [...prev]; c.splice(si >= 0 ? si : c.length, 0, newSec); return c; });
+                    setSelectedFieldId(newField.id);
+                    setSelectedSectionId(newSec.id);
                   } else {
                     const target = nonLockedSections[nonLockedSections.length - 1];
-                    setSections(prev => prev.map(s => s.id === target.id ? { ...s, fields: [...s.fields, createFieldFromCatalog(item)] } : s));
+                    addFieldToSection(target.id, item);
                   }
-                  message.success(`Campo "${item.label}" agregado`);
+                  setMobileDrawerOpen(false);
                 }}
                 style={{
                   padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',

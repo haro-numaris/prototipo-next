@@ -1,0 +1,96 @@
+Contexto:
+Estamos construyendo el editor de Plantillas (formularios) para Módulos Personalizados en NUMARIS. No se modificarán pantallas de listado de módulos ni detalle del módulo; solo el builder de plantillas.
+
+Objetivo:
+Implementar UI + lógica del Builder de Plantillas con:
+1) Panel lateral responsivo por % de pantalla
+2) Botón/Modal “Explorar campos” (catálogo completo)
+3) Sección “Campos sin utilizar” (soft delete)
+4) Modales de propiedades por tipo de campo (los de los screenshots)
+5) Modal de permisos por perfil para cada campo
+6) Catálogo depurado para V1 (sin telemetría en el panel principal)
+
+Layout / Responsividad:
+- El editor se divide en: Panel lateral (izquierda) + Lienzo del formulario (derecha).
+- Panel lateral ancho: usar porcentaje con límites:
+  - Desktop: width: 26vw (min 320px, max 420px)
+  - Laptop: width: 30vw (min 300px, max 380px)
+  - <1024px: panel se convierte en Drawer (botón “Campos” abre/cierra).
+- El panel tiene:
+  - Input “Buscar campo…”
+  - Botón “Explorar campos”
+  - Grupos colapsables con grid 2 columnas de tiles
+  - Al final: sección colapsable “Campos sin utilizar (N)”
+
+Catálogo de campos V1:
+Panel lateral (rápido):
+- Texto
+- Número
+- Fecha
+- Selección
+- Checkbox
+- Archivo
+- Relación
+- Nueva sección
+
+Explorar campos (modal):
+- Texto: Texto / Texto multilínea / Autonumeración
+- Números: Entero / Entero largo / Decimal / Moneda / Porcentaje / Distancia
+- Contacto: Email / Teléfono / URL
+- Relaciones: Usuario(s) / Módulo relacionado
+- Ubicación: Ubicación
+- Archivos: Archivo / Imagen
+- Telemetría: NO mostrar en Módulos Personalizados V1 (oculto)
+
+Interacciones del Builder:
+- Al hacer click en un tile (o drag & drop si ya existe), se inserta el campo en la sección seleccionada.
+- Al insertar, abrir el modal de “Propiedades” del tipo para configurar: nombre, opciones y toggles.
+- Si el usuario cancela el modal sin guardar, NO se crea el campo.
+- Lienzo soporta secciones (con título editable) y layout de 1 o 2 columnas por sección.
+
+Campos de sistema:
+- Bloque “Información de sistema” fijo (no editable): Creado por, Fecha de creación, Modificado por, Fecha de modificación.
+
+Soft delete (“Campos sin utilizar”):
+- Acción “Eliminar campo” dentro del menú del campo NO borra definitivamente:
+  - Mueve el campo a “Campos sin utilizar”.
+- En “Campos sin utilizar” cada campo tiene:
+  - “Restaurar al formulario” (lo regresa a una sección)
+  - “Eliminar definitivamente” (confirmación)
+- Contador N visible en el título “Campos sin utilizar (N)”.
+
+Reglas de “Único” (No permitir duplicados):
+- Si se activa “No permitir valores duplicados”, al guardar registros debe validar unicidad.
+- Copy/UX: NO autogenerar Email1/URL1. Debe mostrar error en registro duplicado.
+- Límite V1: máximo 2 campos únicos por módulo. Si se alcanza, deshabilitar el toggle con tooltip.
+
+Permisos por perfil (modal “Configurar permisos”):
+- Modal con tabla por perfiles (ej. Administrador, Estándar) y 3 opciones:
+  - Lectura/Escritura
+  - Lectura
+  - No mostrar
+- Botones “Todos” por columna.
+- Nota de coherencia: esto es field-level permission por perfil; NO cambia la regla de visibilidad de registros del módulo.
+
+Revisión de consistencia en modales (ajustes obligatorios):
+- “Mostrar ayuda” debe revelar textarea “Texto de ayuda”.
+- “Encriptar campo” debe tener tooltip de limitación (búsqueda/filtros/export).
+- “Teléfono” reemplazar “Nombre del Select” por “País por defecto” (dropdown) y opcional “Permitir extensión”.
+- “Número” unificar “Número” y “Número largo” bajo un solo modal con “Tipo”.
+- “Módulo relacionado”: quitar “Filtrar registros relacionados” en V1.
+
+Acciones del campo en el lienzo (menú …):
+- Marcar como requerido (toggle rápido)
+- Establecer permisos (abre modal permisos)
+- Editar propiedades (abre modal propiedades del tipo)
+- Eliminar campo (mueve a “Campos sin utilizar”)
+
+Guardar:
+- Botón global “Guardar” guarda la plantilla completa.
+- Contador 0/200 campos visible. Máximo 200 campos por módulo.
+- Aviso si hay cambios sin guardar al salir.
+
+Entregables:
+- Componentes UI (Panel, ExploreModal, UnusedFields, Canvas, FieldCards, Modals por tipo)
+- Estado/datos: plantillas, secciones, campos, campos sin utilizar, perfiles y permisos por campo
+- Validaciones de V1 aplicadas
