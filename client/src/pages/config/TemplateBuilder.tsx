@@ -1852,8 +1852,8 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               ))}
             </div>
 
-            <Divider style={{ margin: '4px 12px' }} />
-            <div style={{ padding: '0 12px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <Divider style={{ margin: '12px 12px' }} />
+            <div style={{ padding: '0 12px 8px', display: 'flex', flexDirection: 'column', gap: 4 }}>
               <Button type="dashed" icon={<PlusOutlined />} block onClick={addSection}
                 data-testid="button-add-section" style={{ borderRadius: 6, height: 32, fontSize: 11 }}>
                 Nueva sección
@@ -1863,7 +1863,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             <div style={{
               background: '#FAFBFC', flexShrink: 0,
               maxHeight: unusedFields.length > 4 ? 200 : 'auto', overflowY: unusedFields.length > 4 ? 'auto' : 'visible',
-              marginTop: 4,
+              marginTop: 8,
             }}>
             <Collapse
               ghost
