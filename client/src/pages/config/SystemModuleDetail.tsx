@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Badge, Typography, Spin, Button, Empty, Table, Tag, Dropdown, message } from 'antd';
-import { ArrowLeftOutlined, PlusOutlined, MoreOutlined, EyeOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, PlusOutlined, MoreOutlined, EyeOutlined, CopyOutlined } from '@ant-design/icons';
 import '../../styles/moduleTable.css';
 import { useNavigate, useParams } from 'react-router-dom';
 import { SectionDefinition, FieldDefinition, FieldType } from '../../lib/customModulesStore';
@@ -98,19 +98,49 @@ const SystemModuleDetail: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [recordCount, setRecordCount] = useState(0);
   const [templateColConfig, setTemplateColConfig] = useState<ColumnConfig[]>([
-    { key: 'name', label: 'Nombre', visible: true },
-    { key: 'status', label: 'Estado', visible: true },
-    { key: 'records', label: 'Registros', visible: true },
-    { key: 'createdBy', label: 'Creado por', visible: true },
+    { key: 'name', title: 'Nombre', visible: true },
+    { key: 'status', title: 'Estado', visible: true },
+    { key: 'records', title: 'Registros', visible: true },
+    { key: 'createdBy', title: 'Creado por', visible: true },
   ]);
   const [templateColOpen, setTemplateColOpen] = useState(false);
-  const [fieldColConfig, setFieldColConfig] = useState<ColumnConfig[]>([
-    { key: 'label', label: 'Nombre del campo', visible: true },
-    { key: 'type', label: 'Tipo', visible: true },
-    { key: 'status', label: 'Estado', visible: true },
-    { key: 'templates', label: 'Plantillas', visible: true },
-  ]);
+  const [fieldColConfig, setFieldColConfig] = useState<ColumnConfig[]>(() => {
+    try {
+      const saved = localStorage.getItem('sysModuleFieldCols');
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return [
+      { key: 'label', title: 'Nombre del campo', visible: true },
+      { key: 'type', title: 'Tipo', visible: true },
+      { key: 'status', title: 'Estado', visible: true },
+      { key: 'templates', title: 'Plantillas', visible: true },
+      { key: 'identificationKey', title: 'Identificador interno (integraciones)', visible: false },
+    ];
+  });
   const [fieldColOpen, setFieldColOpen] = useState(false);
+
+  const handleFieldColApply = (cols: ColumnConfig[]) => {
+    setFieldColConfig(cols);
+    try { localStorage.setItem('sysModuleFieldCols', JSON.stringify(cols)); } catch {}
+  };
+
+  const copyIdentifier = async (key: string) => {
+    if (!key) return;
+    try {
+      await navigator.clipboard.writeText(key);
+      message.success('Identificador copiado.');
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = key;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      message.success('Identificador copiado.');
+    }
+  };
 
   const config = id ? SYSTEM_MODULES[id] : null;
   const systemFields = id ? SYSTEM_MODULE_FIELDS[id] || [] : [];
@@ -136,12 +166,11 @@ const SystemModuleDetail: React.FC = () => {
 
   const uniqueFieldTypes = Array.from(new Set(systemFields.map(f => f.type)));
 
-  const fieldColumns = [
+  const allFieldColumns = [
     {
       title: 'Nombre del campo',
       dataIndex: 'label',
       key: 'label',
-      width: '40%',
       render: (label: string) => (
         <Text style={{ fontWeight: 500, color: '#1D2939' }}>{label}</Text>
       ),
@@ -150,7 +179,7 @@ const SystemModuleDetail: React.FC = () => {
       title: 'Tipo',
       dataIndex: 'type',
       key: 'type',
-      width: '20%',
+      width: 140,
       filters: uniqueFieldTypes.map(t => ({ text: FIELD_TYPE_LABELS[t] || t, value: t })),
       onFilter: (value: any, record: SystemField) => record.type === value,
       render: (type: string) => (
@@ -160,7 +189,7 @@ const SystemModuleDetail: React.FC = () => {
     {
       title: 'Estado',
       key: 'status',
-      width: '15%',
+      width: 120,
       filters: [
         { text: 'En uso', value: 'En uso' },
         { text: 'No usado', value: 'No usado' },
@@ -173,15 +202,45 @@ const SystemModuleDetail: React.FC = () => {
     {
       title: 'Plantillas',
       key: 'templates',
-      width: '15%',
+      width: 100,
       render: () => (
         <Text style={{ color: '#1867FF' }}>1</Text>
       ),
     },
     {
       title: (
+        <span title="Clave única del campo para integraciones y referencias internas.">
+          Identificador interno
+        </span>
+      ),
+      dataIndex: 'key',
+      key: 'identificationKey',
+      width: 200,
+      render: (key: string) => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <Text
+            style={{
+              fontFamily: 'monospace', fontSize: 12, color: '#475467',
+              maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+            }}
+            title={key || ''}
+          >
+            {key || '—'}
+          </Text>
+          {key && (
+            <CopyOutlined
+              onClick={(e) => { e.stopPropagation(); copyIdentifier(key); }}
+              style={{ fontSize: 13, color: '#98A2B3', cursor: 'pointer' }}
+              data-testid={`button-copy-key-${key}`}
+            />
+          )}
+        </div>
+      ),
+    },
+    {
+      title: (
         <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
-          <ColumnCustomizer open={fieldColOpen} onClose={() => setFieldColOpen(false)} columns={fieldColConfig} onApply={setFieldColConfig}>
+          <ColumnCustomizer open={fieldColOpen} onClose={() => setFieldColOpen(false)} columns={fieldColConfig} onApply={handleFieldColApply}>
             <div onClick={(e: React.MouseEvent) => { e.stopPropagation(); setFieldColOpen(true); }} style={{ cursor: 'pointer' }} data-testid="button-field-col-customizer">
               <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf' }} />
             </div>
@@ -196,9 +255,11 @@ const SystemModuleDetail: React.FC = () => {
           menu={{
             items: [
               {
-                key: 'view',
-                label: 'Ver detalles',
-                icon: <EyeOutlined />,
+                key: 'copy_key',
+                label: record.key ? 'Copiar identificador' : 'No disponible',
+                icon: <CopyOutlined />,
+                disabled: !record.key,
+                onClick: () => record.key && copyIdentifier(record.key),
               },
             ],
           }}
@@ -211,6 +272,12 @@ const SystemModuleDetail: React.FC = () => {
       ),
     },
   ];
+
+  const fieldColumns = allFieldColumns.filter(col => {
+    if (col.key === 'actions') return true;
+    const cfg = fieldColConfig.find(c => c.key === col.key);
+    return cfg ? cfg.visible : true;
+  });
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>

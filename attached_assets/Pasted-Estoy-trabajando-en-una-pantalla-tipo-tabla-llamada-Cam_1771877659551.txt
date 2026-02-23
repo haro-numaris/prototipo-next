@@ -1,0 +1,102 @@
+Estoy trabajando en una pantalla tipo tabla llamada “Campos del módulo” (listado de campos de un módulo). Necesito implementar una mejora UX para mostrar el “Identificador interno” (identification key) de un campo sin crear pantalla de detalle.
+
+Objetivo
+
+Agregar una columna opcional llamada “Identificador interno (integraciones)”:
+
+Debe estar oculta por defecto.
+
+El usuario puede activarla desde una opción de “Personalizar columnas”.
+
+Debe permitir copiar el identificador de forma rápida (sin ir a otra pantalla).
+
+Requerimientos funcionales
+A) Datos
+
+Asegurar que el API/endpoint que llena la tabla incluya un atributo por campo:
+
+identificationKey (string) o equivalente.
+
+Si algún registro no tiene key (null/vacío), mostrar —.
+
+B) Columna opcional
+
+En el menú/acción de la tabla agregar “Personalizar columnas” (si no existe) o extenderlo (si ya existe).
+
+Añadir opción:
+
+Label: “Identificador interno (integraciones)”
+
+Default: OFF
+
+Persistencia:
+
+Guardar preferencia por usuario (ideal: backend). Si no hay backend, usar localStorage como fallback.
+
+Cuando esté activa, la columna debe:
+
+Encabezado: Identificador interno
+
+Celdas en estilo monoespaciado o similar (para “clave técnica”).
+
+Truncar si es largo y mostrar tooltip al hover con valor completo.
+
+C) Copiar identificador
+
+En la celda del identificador:
+
+Mostrar icono/botón de copiar (al hover o siempre visible en desktop).
+
+Al click: copiar al portapapeles.
+
+Mostrar toast/snackbar: “Identificador copiado.”
+
+En el menú de acciones “⋮” por fila (ya existe):
+
+Agregar item: “Copiar identificador” (visible incluso si la columna está oculta).
+
+Si no hay key: deshabilitar o mostrar “No disponible”.
+
+D) Búsqueda
+
+Si existe búsqueda global de la tabla, debe poder encontrar un campo por identificationKey aunque la columna esté oculta (para UX power-user).
+
+Si no existe búsqueda global, ignorar este punto.
+
+E) No crear pantalla de detalle
+
+No debemos crear “Ver detalles” del campo. Si existe ese item, mantenerlo pero no agregar nueva pantalla.
+
+La funcionalidad debe resolverse dentro del listado.
+
+Requerimientos UX / Copy
+
+En “Personalizar columnas”, el label debe ser:
+
+Identificador interno (integraciones)
+
+Tooltip en header (opcional):
+
+“Clave única del campo para integraciones y referencias internas.”
+
+Toast:
+
+“Identificador copiado.”
+
+Criterios de aceptación
+
+Al abrir la tabla, NO se muestra la columna “Identificador interno”.
+
+Si el usuario activa la columna en “Personalizar columnas”, se muestra y queda persistido.
+
+Desde la celda o desde “⋮ > Copiar identificador”, se copia y aparece el toast.
+
+La tabla no se ensucia para usuarios que no necesitan integraciones (columna oculta por default).
+
+No se crea ni se requiere pantalla de detalle del campo.
+
+Consideraciones técnicas
+
+Asegurar compatibilidad responsive: en pantallas pequeñas, mantener el copy disponible desde el menú “⋮” aunque la columna no sea visible.
+
+Manejar errores de clipboard (fallback) si el navegador lo limita.
