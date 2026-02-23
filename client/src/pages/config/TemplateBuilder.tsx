@@ -1859,12 +1859,12 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 Nueva sección
               </Button>
             </div>
-          </div>
 
-          <div style={{
-            borderTop: '1px solid #E4E7EC', background: '#FAFBFC', flexShrink: 0,
-            maxHeight: unusedFields.length > 4 ? 200 : 'auto', overflowY: unusedFields.length > 4 ? 'auto' : 'visible',
-          }}>
+            <div style={{
+              background: '#FAFBFC', flexShrink: 0,
+              maxHeight: unusedFields.length > 4 ? 200 : 'auto', overflowY: unusedFields.length > 4 ? 'auto' : 'visible',
+              marginTop: 4,
+            }}>
             <Collapse
               ghost
               size="small"
@@ -1939,6 +1939,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 ),
               }]}
             />
+          </div>
           </div>
 
           <div
