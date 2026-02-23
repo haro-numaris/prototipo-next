@@ -1825,7 +1825,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               </Button>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 12, padding: '0 12px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 8, padding: '0 12px' }}>
               {filteredCatalog.flatMap(cat => cat.items).map((item, idx) => (
                 <Tooltip key={`flat-${item.type}-${idx}`} title={item.label} mouseEnterDelay={0.5}>
                   <div
@@ -2209,7 +2209,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             data-testid="input-explore-search"
           />
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, padding: '0 20px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, padding: '0 20px' }}>
           {exploreCatalog.flatMap(cat => cat.items).map((item, idx) => (
             <div
               key={`explore-${item.type}-${idx}`}
@@ -2296,7 +2296,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               Explorar campos
             </Button>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, padding: '0 12px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, padding: '0 12px' }}>
             {filteredCatalog.flatMap(cat => cat.items).map((item, idx) => (
               <div
                 key={`drawer-flat-${item.type}-${idx}`}
