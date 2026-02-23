@@ -5,6 +5,8 @@ import '../../styles/moduleTable.css';
 import { useNavigate, useParams } from 'react-router-dom';
 import { SectionDefinition, FieldDefinition, FieldType } from '../../lib/customModulesStore';
 import TemplateBuilder from './TemplateBuilder';
+import { ColumnCustomizer, ColumnConfig } from '../../components/common/ColumnCustomizer';
+import { TableConfigIcon } from '../../components/common/CustomIcons';
 
 const { Title, Text } = Typography;
 
@@ -95,6 +97,20 @@ const SystemModuleDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const [loading, setLoading] = useState(true);
   const [recordCount, setRecordCount] = useState(0);
+  const [templateColConfig, setTemplateColConfig] = useState<ColumnConfig[]>([
+    { key: 'name', label: 'Nombre', visible: true },
+    { key: 'status', label: 'Estado', visible: true },
+    { key: 'records', label: 'Registros', visible: true },
+    { key: 'createdBy', label: 'Creado por', visible: true },
+  ]);
+  const [templateColOpen, setTemplateColOpen] = useState(false);
+  const [fieldColConfig, setFieldColConfig] = useState<ColumnConfig[]>([
+    { key: 'label', label: 'Nombre del campo', visible: true },
+    { key: 'type', label: 'Tipo', visible: true },
+    { key: 'status', label: 'Estado', visible: true },
+    { key: 'templates', label: 'Plantillas', visible: true },
+  ]);
+  const [fieldColOpen, setFieldColOpen] = useState(false);
 
   const config = id ? SYSTEM_MODULES[id] : null;
   const systemFields = id ? SYSTEM_MODULE_FIELDS[id] || [] : [];
@@ -163,7 +179,15 @@ const SystemModuleDetail: React.FC = () => {
       ),
     },
     {
-      title: '',
+      title: (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+          <ColumnCustomizer open={fieldColOpen} onClose={() => setFieldColOpen(false)} columns={fieldColConfig} onApply={setFieldColConfig}>
+            <div onClick={(e: React.MouseEvent) => { e.stopPropagation(); setFieldColOpen(true); }} style={{ cursor: 'pointer' }} data-testid="button-field-col-customizer">
+              <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf' }} />
+            </div>
+          </ColumnCustomizer>
+        </div>
+      ),
       key: 'actions',
       width: 48,
       align: 'right' as const,
@@ -325,7 +349,25 @@ const SystemModuleDetail: React.FC = () => {
                   width: 130,
                   render: (text: string) => <span style={{ color: '#3F3F3F', fontSize: 13 }}>{text || '-'}</span>,
                 },
-              ]}
+                {
+                  title: (
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+                      <ColumnCustomizer open={templateColOpen} onClose={() => setTemplateColOpen(false)} columns={templateColConfig} onApply={setTemplateColConfig}>
+                        <div onClick={(e: React.MouseEvent) => { e.stopPropagation(); setTemplateColOpen(true); }} style={{ cursor: 'pointer' }} data-testid="button-template-col-customizer">
+                          <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf' }} />
+                        </div>
+                      </ColumnCustomizer>
+                    </div>
+                  ),
+                  key: 'config',
+                  width: 48,
+                  render: () => null,
+                },
+              ].filter(col => {
+                if (col.key === 'config') return true;
+                const cfg = templateColConfig.find(c => c.key === col.key);
+                return cfg ? cfg.visible : true;
+              })}
               dataSource={[
                 { key: 'default', name: 'Predeterminada', status: true, records: recordCount, createdBy: 'Sistema' },
               ]}

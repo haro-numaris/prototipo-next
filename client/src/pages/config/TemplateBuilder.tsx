@@ -789,12 +789,6 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                 </div>
               </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-              <Switch size="small" checked={!!field.noDuplicates} disabled={!field.noDuplicates && uniqueFieldCount >= 2} onChange={v => onUpdate({ noDuplicates: v })} />
-              <Tooltip title={!field.noDuplicates && uniqueFieldCount >= 2 ? 'Máximo 2 campos únicos por módulo.' : 'Evita crear registros con el mismo valor en este campo.'}>
-                <Text style={{ fontSize: 11, color: '#667085' }}>Valor único (evita duplicados)</Text>
-              </Tooltip>
-            </div>
           </>
         );
       case 'user_ref':
