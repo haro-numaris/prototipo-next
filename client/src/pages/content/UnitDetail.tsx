@@ -12,6 +12,7 @@ import {
 import { DatePicker } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 import { CustomPagination } from '../../components/common/CustomPagination';
+import { AutoRelatedLists } from '../../components/common/RelatedListSection';
 
 const { Title, Text } = Typography;
 
@@ -369,6 +370,8 @@ const UnitDetail: React.FC = () => {
                 </Button>
               </Popover>
             </div>
+
+            <AutoRelatedLists targetModuleId="sys_units" currentRecordId={id || '1'} />
 
             <div id="section-notes" style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>

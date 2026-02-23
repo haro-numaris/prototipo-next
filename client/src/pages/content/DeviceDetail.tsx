@@ -4,6 +4,7 @@ import { ArrowLeftOutlined, EditOutlined, MoreOutlined, PlusOutlined, DownOutlin
 import { useNavigate, useParams } from 'react-router-dom';
 import { ModulePanel } from '../../components/common/ModuleComponents';
 import { Device } from './DevicesList';
+import { AutoRelatedLists } from '../../components/common/RelatedListSection';
 
 const { Title, Text } = Typography;
 
@@ -327,6 +328,10 @@ const DeviceDetail: React.FC = () => {
                     locale={{ emptyText: 'Sin unidad asignada' }}
                   />
                 </ModulePanel>
+              </div>
+
+              <div style={{ marginTop: 24 }}>
+                <AutoRelatedLists targetModuleId="sys_devices" currentRecordId={id || '1'} />
               </div>
 
               <div id="section-notes" style={{ marginTop: 24 }}>

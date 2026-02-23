@@ -101,6 +101,9 @@ attached_assets/  # Design specifications and prompts
   - RelatedListSection: shows "Inactivo" badge and message when source module is inactive
   - Schema fields: status, inactivatedAt, inactivatedBy (migration 0004)
 - **Related Lists V1 (LOOKUP)**: Define related lists in templates (stored as `relatedLists` jsonb array in moduleTemplates)
+  - Shared component: `client/src/components/common/RelatedListSection.tsx` (RelatedListSection + AutoRelatedLists)
+  - AutoRelatedLists: auto-discovers related lists for system modules (units, devices, zones) by scanning custom module templates
+  - Integrated into UnitDetail, DeviceDetail, ZoneDetail pages (before Notas section)
   - `RelatedListDefinition` interface: id, title, sourceModuleId, sourceFieldKey, displayColumns, sortBy, sortDir, pageSize, isActive, order
   - TemplateBuilder: "Relaciones" catalog section with "Lista relacionada" button, canvas blocks, RelatedListSettingsPanel (module selector, lookup field, display columns, sorting, pagination)
   - CustomModuleTemplateEditor/CustomModuleForm: load/save relatedLists in template payloads

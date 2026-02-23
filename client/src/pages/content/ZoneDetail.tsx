@@ -3,6 +3,7 @@ import { Typography, Button, Tabs, Dropdown, Modal, message, Spin } from 'antd';
 import { ArrowLeftOutlined, MoreOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { MapContainer, TileLayer, Circle, Marker, useMap } from 'react-leaflet';
+import { AutoRelatedLists } from '../../components/common/RelatedListSection';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -265,7 +266,14 @@ const ZoneDetail: React.FC = () => {
       </div>
       
       <div style={{ flex: 1, overflow: 'auto' }}>
-        {activeTab === 'general' && renderGeneralTab()}
+        {activeTab === 'general' && (
+          <>
+            {renderGeneralTab()}
+            <div style={{ padding: '0 24px 24px' }}>
+              <AutoRelatedLists targetModuleId="sys_zones" currentRecordId={id || '1'} />
+            </div>
+          </>
+        )}
         {activeTab === 'map' && renderMapTab()}
       </div>
     </div>
