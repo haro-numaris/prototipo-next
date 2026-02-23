@@ -79,8 +79,8 @@
 
 /* Outer border around the entire table */
 .module-table .ant-table {
-  border: 1px solid #E4E7EC !important;
-  border-radius: 8px !important;
+  border: none !important;
+  border-radius: 0 !important;
   overflow: hidden !important;
 }
 
@@ -99,6 +99,7 @@
   border-spacing: 0 !important;
   border-collapse: collapse !important;
   width: 100% !important;
+  table-layout: fixed !important;
 }
 
 .module-table .ant-table-content {
