@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Badge, Typography, Spin, Button, Empty, Table, Tag } from 'antd';
-import { ArrowLeftOutlined, PlusOutlined } from '@ant-design/icons';
+import { Badge, Typography, Spin, Button, Empty, Table, Tag, Dropdown } from 'antd';
+import { ArrowLeftOutlined, PlusOutlined, MoreOutlined, EyeOutlined } from '@ant-design/icons';
 import '../../styles/moduleTable.css';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -158,6 +158,30 @@ const SystemModuleDetail: React.FC = () => {
       width: '15%',
       render: () => (
         <Text style={{ color: '#1867FF' }}>1</Text>
+      ),
+    },
+    {
+      title: '',
+      key: 'actions',
+      width: 48,
+      align: 'right' as const,
+      render: (_: any, record: SystemField) => (
+        <Dropdown
+          menu={{
+            items: [
+              {
+                key: 'view',
+                label: 'Ver detalles',
+                icon: <EyeOutlined />,
+              },
+            ],
+          }}
+          trigger={['click']}
+        >
+          <div style={{ cursor: 'pointer', textAlign: 'right' }}>
+            <MoreOutlined style={{ fontSize: 16 }} />
+          </div>
+        </Dropdown>
       ),
     },
   ];
