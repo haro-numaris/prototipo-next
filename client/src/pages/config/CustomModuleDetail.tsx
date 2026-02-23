@@ -411,7 +411,7 @@ const CustomModuleDetail: React.FC = () => {
     {
       title: '',
       key: 'actions',
-      width: '10%',
+      width: 48,
       align: 'right' as const,
       render: (_: any, record: ModuleFieldDefinitionData) => {
         const totalUsage = (record.usage?.templates || 0);
@@ -508,7 +508,7 @@ const CustomModuleDetail: React.FC = () => {
     {
       title: '',
       key: 'actions',
-      width: '10%',
+      width: 48,
       align: 'right' as const,
       render: (_: any, record: ModuleTemplateData) => (
         <Dropdown

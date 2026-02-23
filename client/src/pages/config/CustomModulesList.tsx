@@ -286,6 +286,7 @@ const CustomModulesList: React.FC = () => {
       title: '',
       key: 'actions',
       width: 48,
+      align: 'right' as const,
       render: (_: any, record: ModuleRow) => (
         record.isSystem ? null : (
           <Dropdown menu={getRowActions(record)} trigger={['click']}>
