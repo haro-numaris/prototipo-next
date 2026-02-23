@@ -411,7 +411,8 @@ const CustomModuleDetail: React.FC = () => {
     {
       title: '',
       key: 'actions',
-      width: 50,
+      width: '10%',
+      align: 'right' as const,
       render: (_: any, record: ModuleFieldDefinitionData) => {
         const totalUsage = (record.usage?.templates || 0);
         const canDelete = !record.isSystem && totalUsage === 0;
@@ -507,7 +508,8 @@ const CustomModuleDetail: React.FC = () => {
     {
       title: '',
       key: 'actions',
-      width: 48,
+      width: '10%',
+      align: 'right' as const,
       render: (_: any, record: ModuleTemplateData) => (
         <Dropdown
           menu={{
