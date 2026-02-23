@@ -2045,8 +2045,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               ))}
             </div>
 
-            <Divider style={{ margin: '12px 12px' }} />
-            <div style={{ padding: '0 12px 8px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ padding: '8px 12px 8px', display: 'flex', flexDirection: 'column', gap: 4 }}>
               <Button type="dashed" icon={<PlusOutlined />} block onClick={addSection}
                 data-testid="button-add-section" style={{ borderRadius: 6, height: 32, fontSize: 11 }}>
                 Nueva sección
