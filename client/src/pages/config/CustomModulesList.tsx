@@ -305,41 +305,42 @@ const CustomModulesList: React.FC = () => {
 
   const visibleColumns = columns
     .filter(col => {
-      if (col.key === 'actions' || col.key === 'tableConfig') return true;
+      if (col.key === 'actions') return true;
       const config = columnConfig.find(c => c.key === col.key);
       return config ? config.visible : true;
     });
 
-  const tableColumns = [
-    ...visibleColumns,
-    {
-      title: (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
-          <ColumnCustomizer
-            open={columnCustomizerOpen}
-            onClose={() => setColumnCustomizerOpen(false)}
-            columns={columnConfig}
-            onApply={setColumnConfig}
-          >
-            <div
-              onClick={(e: React.MouseEvent) => {
-                e.stopPropagation();
-                setColumnCustomizerOpen(true);
-              }}
-              style={{ cursor: 'pointer' }}
-              data-testid="button-column-customizer"
+  const actionsWithConfig = visibleColumns.map(col => {
+    if (col.key === 'actions') {
+      return {
+        ...col,
+        title: (
+          <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+            <ColumnCustomizer
+              open={columnCustomizerOpen}
+              onClose={() => setColumnCustomizerOpen(false)}
+              columns={columnConfig}
+              onApply={setColumnConfig}
             >
-              <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf' }} />
-            </div>
-          </ColumnCustomizer>
-        </div>
-      ),
-      key: 'tableConfig',
-      width: 48,
-      className: 'column-config-cell',
-      render: () => <div style={{ width: 48 }} />,
-    },
-  ];
+              <div
+                onClick={(e: React.MouseEvent) => {
+                  e.stopPropagation();
+                  setColumnCustomizerOpen(true);
+                }}
+                style={{ cursor: 'pointer' }}
+                data-testid="button-column-customizer"
+              >
+                <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf' }} />
+              </div>
+            </ColumnCustomizer>
+          </div>
+        ),
+      };
+    }
+    return col;
+  });
+
+  const tableColumns = actionsWithConfig;
 
   const deleteModuleStats = deleteModal.module ? stats[deleteModal.module.id] : null;
   const deleteNameMatches = deleteConfirmName === deleteModal.module?.moduleName;
