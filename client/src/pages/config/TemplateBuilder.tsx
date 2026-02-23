@@ -10,7 +10,7 @@ import {
   Type, AlignLeft, Hash, Calendar, Clock, CheckSquare,
   ChevronDown, CircleDot, ListChecks, Mail, Phone, Link2,
   DollarSign, Ruler, MapPin, Percent, Navigation,
-  FileText, Image as ImageIcon, ListOrdered, User, Users, Database, Paperclip
+  FileText, Image as ImageIcon, ListOrdered, User, Users, Database, Paperclip, Grid2x2Plus
 } from 'lucide-react';
 import {
   DndContext, closestCenter, DragEndEvent, DragStartEvent, DragOverlay,
@@ -2021,7 +2021,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                   cursor: 'pointer', color: '#667085', flexShrink: 0,
                 }}
               >
-                <PlusOutlined style={{ fontSize: 14 }} />
+                <Grid2x2Plus size={14} />
               </button>
             </div>
 
@@ -2539,7 +2539,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 cursor: 'pointer', color: '#667085', flexShrink: 0,
               }}
             >
-              <PlusOutlined style={{ fontSize: 14 }} />
+              <Grid2x2Plus size={14} />
             </button>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, padding: '0 12px' }}>
