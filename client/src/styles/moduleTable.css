@@ -252,6 +252,14 @@
   border-color: #d9d9d9 !important;
 }
 
+/* Actions column - reduce padding to push ellipsis to right edge */
+.module-table .ant-table-thead > tr > th:last-child,
+.module-table .ant-table-thead > tr > td:last-child,
+.module-table .ant-table-tbody > tr > td:last-child {
+  padding-right: 8px !important;
+  padding-left: 0 !important;
+}
+
 /* Remove bottom border on last body row to avoid doubling with outer border */
 .module-table .ant-table-tbody > tr:last-child > td {
   border-bottom: none !important;

@@ -285,7 +285,7 @@ const CustomModulesList: React.FC = () => {
     {
       title: '',
       key: 'actions',
-      width: 48,
+      width: 40,
       align: 'right' as const,
       render: (_: any, record: ModuleRow) => (
         record.isSystem ? null : (
@@ -293,7 +293,7 @@ const CustomModulesList: React.FC = () => {
             <div
               data-testid={`button-actions-${record.id}`}
               onClick={(e) => e.stopPropagation()}
-              style={{ cursor: 'pointer', textAlign: 'center' }}
+              style={{ cursor: 'pointer', textAlign: 'right' }}
             >
               <MoreOutlined style={{ fontSize: 16 }} />
             </div>
