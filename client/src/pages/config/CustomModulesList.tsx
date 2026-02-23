@@ -287,19 +287,7 @@ const CustomModulesList: React.FC = () => {
       key: 'actions',
       width: '3%',
       align: 'right' as const,
-      render: (_: any, record: ModuleRow) => (
-        record.isSystem ? null : (
-          <Dropdown menu={getRowActions(record)} trigger={['click']}>
-            <div
-              data-testid={`button-actions-${record.id}`}
-              onClick={(e) => e.stopPropagation()}
-              style={{ cursor: 'pointer', textAlign: 'right' }}
-            >
-              <MoreOutlined style={{ fontSize: 16 }} />
-            </div>
-          </Dropdown>
-        )
-      ),
+      render: () => null,
     },
   ];
 
