@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
-import { Button, Input, Switch, Typography, Collapse, Tooltip, Select, InputNumber, Divider, message, Dropdown, Modal, Radio, Badge, Drawer } from 'antd';
+import { Button, Input, Switch, Typography, Collapse, Tooltip, Select, InputNumber, Divider, message, Dropdown, Modal, Radio, Badge, Drawer, Checkbox } from 'antd';
 import {
   DeleteOutlined, CopyOutlined, PlusOutlined, HolderOutlined,
   LockOutlined, SettingOutlined, ArrowLeftOutlined,
@@ -533,15 +533,15 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
       case 'text':
         return (
           <>
-            <SettingRow label="Longitud máxima">
-              <InputNumber size="small" min={1} max={255} value={settings.maxLength ?? 120}
-                onChange={v => onUpdateSettings({ maxLength: v ?? 120 })} style={{ width: '100%', borderRadius: 6 }} />
-            </SettingRow>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-              <Switch size="small" checked={!!field.noDuplicates} disabled={!field.noDuplicates && uniqueFieldCount >= 2} onChange={v => onUpdate({ noDuplicates: v })} />
-              <Tooltip title={!field.noDuplicates && uniqueFieldCount >= 2 ? 'Máximo 2 campos únicos por módulo.' : 'Evita crear registros con el mismo valor en este campo.'}>
-                <Text style={{ fontSize: 11, color: '#667085' }}>Valor único (evita duplicados)</Text>
-              </Tooltip>
+            <div style={{ marginBottom: 8 }}>
+              <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>
+                Número de caracteres permitido <span style={{ color: '#F04438' }}>*</span>
+              </Text>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <InputNumber size="small" min={1} max={255} value={settings.maxLength ?? 120}
+                  onChange={v => onUpdateSettings({ maxLength: v ?? 120 })} style={{ flex: 1, borderRadius: 6 }} />
+                <Text style={{ fontSize: 11, color: '#98A2B3', whiteSpace: 'nowrap' }}>Max. 255 caracteres</Text>
+              </div>
             </div>
           </>
         );
@@ -625,12 +625,6 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
               </div>
               <ValidationMessage message={errors.minMaxValue} />
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-              <Switch size="small" checked={!!field.noDuplicates} disabled={!field.noDuplicates && uniqueFieldCount >= 2} onChange={v => onUpdate({ noDuplicates: v })} />
-              <Tooltip title={!field.noDuplicates && uniqueFieldCount >= 2 ? 'Máximo 2 campos únicos por módulo.' : 'Evita crear registros con el mismo valor en este campo.'}>
-                <Text style={{ fontSize: 11, color: '#667085' }}>Valor único (evita duplicados)</Text>
-              </Tooltip>
-            </div>
           </>
         );
       }
@@ -678,14 +672,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
           </>
         );
       case 'email':
-        return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-            <Switch size="small" checked={!!field.noDuplicates} disabled={!field.noDuplicates && uniqueFieldCount >= 2} onChange={v => onUpdate({ noDuplicates: v })} />
-            <Tooltip title={!field.noDuplicates && uniqueFieldCount >= 2 ? 'Máximo 2 campos únicos por módulo.' : 'Evita crear registros con el mismo valor en este campo.'}>
-              <Text style={{ fontSize: 11, color: '#667085' }}>Valor único (evita duplicados)</Text>
-            </Tooltip>
-          </div>
-        );
+        return null;
       case 'phone':
         return (
           <>
@@ -706,12 +693,6 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
               <Switch size="small" checked={!!settings.allowExtension} onChange={v => onUpdateSettings({ allowExtension: v })} />
               <Text style={{ fontSize: 11, color: '#667085' }}>Permitir extensión</Text>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-              <Switch size="small" checked={!!field.noDuplicates} disabled={!field.noDuplicates && uniqueFieldCount >= 2} onChange={v => onUpdate({ noDuplicates: v })} />
-              <Tooltip title={!field.noDuplicates && uniqueFieldCount >= 2 ? 'Máximo 2 campos únicos por módulo.' : 'Evita crear registros con el mismo valor en este campo.'}>
-                <Text style={{ fontSize: 11, color: '#667085' }}>Valor único (evita duplicados)</Text>
-              </Tooltip>
-            </div>
           </>
         );
       case 'url':
@@ -721,12 +702,6 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
               <InputNumber size="small" min={1} max={450} value={settings.maxLength ?? 450}
                 onChange={v => onUpdateSettings({ maxLength: v ?? 450 })} style={{ width: '100%', borderRadius: 6 }} />
             </SettingRow>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-              <Switch size="small" checked={!!field.noDuplicates} disabled={!field.noDuplicates && uniqueFieldCount >= 2} onChange={v => onUpdate({ noDuplicates: v })} />
-              <Tooltip title={!field.noDuplicates && uniqueFieldCount >= 2 ? 'Máximo 2 campos únicos por módulo.' : 'Evita crear registros con el mismo valor en este campo.'}>
-                <Text style={{ fontSize: 11, color: '#667085' }}>Valor único (evita duplicados)</Text>
-              </Tooltip>
-            </div>
           </>
         );
       case 'date':
@@ -932,22 +907,24 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
 
   const isDescriptionField = field.id === 'sys_description';
 
+  const fieldTypeLabel = FIELD_TYPE_LABELS[field.type] || field.type;
+  const supportsNoDuplicates = ['text', 'number', 'email', 'phone', 'url', 'long_number'].includes(field.type);
+  const noDuplicatesDisabled = !field.noDuplicates && uniqueFieldCount >= 2;
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        marginBottom: 8,
+        marginBottom: 16,
       }}>
-        <Text strong style={{ fontSize: 13, color: '#344054' }}>Propiedades del campo</Text>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Text style={{ fontSize: 11, color: '#98A2B3', fontWeight: 500 }}>{FIELD_TYPE_LABELS[field.type] || field.type}</Text>
-          <CloseOutlined onClick={onClose} style={{ fontSize: 11, color: '#98A2B3', cursor: 'pointer' }} />
-        </div>
+        <Text strong style={{ fontSize: 14, color: '#1D2939' }}>Propiedades de Campo {fieldTypeLabel}</Text>
+        <CloseOutlined onClick={onClose} style={{ fontSize: 12, color: '#98A2B3', cursor: 'pointer' }} />
       </div>
 
-      <SettingRow label="Nombre del campo" required>
+      <SettingRow label="Nombre del Campo" required>
         <Input size="small" value={field.label}
           maxLength={60}
+          placeholder="Nombre del campo"
           status={showError('label') && errors.label ? 'error' : undefined}
           onChange={e => {
             const newLabel = e.target.value;
@@ -958,54 +935,60 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
             onUpdate(updates);
           }}
           onBlur={() => markTouched('label')}
-          data-testid="input-field-label-setting" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
+          data-testid="input-field-label-setting" style={{ borderRadius: 8, height: 32, fontSize: 13 }} />
         {showError('label') && <ValidationMessage message={errors.label} />}
-        <Text style={{ fontSize: 10, color: '#D0D5DD', display: 'block', marginTop: 2 }}>{(field.label || '').length}/60</Text>
       </SettingRow>
-
-      <div style={{ marginBottom: 8 }}>
-        <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Identificador (key)</Text>
-        <Input size="small" value={field.key}
-          status={(showError('key') && (errors.key || errors.keyFormat || errors.keyDuplicate)) ? 'error' : undefined}
-          onChange={e => { onUpdate({ key: e.target.value }); markTouched('key'); }}
-          onBlur={() => markTouched('key')}
-          data-testid="input-field-key-setting" style={{ fontFamily: 'monospace', fontSize: 11, borderRadius: 6, height: 28 }} />
-        {showError('key') && <ValidationMessage message={errors.key || errors.keyFormat} />}
-        {showError('key') && errors.keyDuplicate && <ValidationMessage message={errors.keyDuplicate} type="warning" />}
-      </div>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-        <Switch size="small" checked={field.required} onChange={v => onUpdate({ required: v })} disabled={isDescriptionField} />
-        <Text style={{ fontSize: 11, color: '#667085' }}>Requerido</Text>
-      </div>
-
-      <Divider style={{ margin: '4px 0 8px' }} />
 
       {renderTypeSpecificSettings()}
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-        <Switch size="small" checked={showHelp} onChange={v => { setShowHelp(v); if (!v) onUpdateSettings({ helpText: '' }); }} />
-        <Text style={{ fontSize: 11, color: '#667085' }}>Mostrar ayuda</Text>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 4 }}>
+        <Checkbox checked={field.required} onChange={e => onUpdate({ required: e.target.checked })} disabled={isDescriptionField}
+          data-testid="checkbox-required">
+          <Text style={{ fontSize: 13, color: '#344054' }}>Requerido</Text>
+        </Checkbox>
+
+        <Tooltip title="Los campos encriptados no se pueden usar en búsquedas, filtros ni exportaciones.">
+          <Checkbox checked={!!settings.encrypt} onChange={e => onUpdateSettings({ encrypt: e.target.checked })}
+            data-testid="checkbox-encrypt">
+            <Text style={{ fontSize: 13, color: '#344054', borderBottom: '1px dashed #D0D5DD', cursor: 'help' }}>Encriptar campo</Text>
+          </Checkbox>
+        </Tooltip>
+
+        {supportsNoDuplicates && (
+          <Tooltip title={noDuplicatesDisabled ? 'Máximo 2 campos únicos por módulo.' : ''}>
+            <Checkbox checked={!!field.noDuplicates} disabled={noDuplicatesDisabled}
+              onChange={e => onUpdate({ noDuplicates: e.target.checked })}
+              data-testid="checkbox-no-duplicates">
+              <Text style={{ fontSize: 13, color: '#344054' }}>No permitir valores duplicados</Text>
+            </Checkbox>
+          </Tooltip>
+        )}
+
+        <Checkbox checked={showHelp} onChange={e => { setShowHelp(e.target.checked); if (!e.target.checked) onUpdateSettings({ helpText: '' }); }}
+          data-testid="checkbox-show-help">
+          <Text style={{ fontSize: 13, color: '#344054' }}>Mostrar ayuda</Text>
+        </Checkbox>
       </div>
+
       {showHelp && (
-        <SettingRow label="Texto de ayuda">
+        <div style={{ marginTop: 8 }}>
           <Input size="small" value={settings.helpText || ''} onChange={e => onUpdateSettings({ helpText: e.target.value })}
-            placeholder="Texto de ayuda para el usuario" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
-        </SettingRow>
+            placeholder="Texto de ayuda para el usuario" style={{ borderRadius: 8, height: 32, fontSize: 13 }} />
+        </div>
       )}
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-        <Switch size="small" checked={!!settings.encrypt} onChange={v => onUpdateSettings({ encrypt: v })} />
-        <Tooltip title="Los campos encriptados no se pueden usar en búsquedas, filtros ni exportaciones.">
-          <Text style={{ fontSize: 11, color: '#667085', borderBottom: '1px dashed #D0D5DD', cursor: 'help' }}>Encriptar campo</Text>
-        </Tooltip>
+      <Divider style={{ margin: '16px 0 12px' }} />
+
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+        <Button onClick={onClose} style={{ borderRadius: 8, height: 34, fontSize: 13 }}>Cancelar</Button>
+        <Button type="primary" onClick={onClose} style={{ borderRadius: 8, height: 34, fontSize: 13, background: '#2F54EB' }}>Guardar</Button>
       </div>
 
-      <Divider style={{ margin: '4px 0 8px' }} />
+      <Divider style={{ margin: '12px 0 8px' }} />
 
-      <div style={{ display: 'flex', gap: 6 }}>
-        <Button size="small" icon={<CopyOutlined />} onClick={onDuplicate} style={{ flex: 1, borderRadius: 6, height: 28, fontSize: 11 }}>Duplicar</Button>
-        <Button size="small" danger icon={<DeleteOutlined />} onClick={onDelete} style={{ flex: 1, borderRadius: 6, height: 28, fontSize: 11 }}>Remover</Button>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <Button size="small" icon={<CopyOutlined />} onClick={onDuplicate} style={{ flex: 1, borderRadius: 8, height: 32, fontSize: 12 }}>Duplicar</Button>
+        <Button size="small" danger icon={<DeleteOutlined />} onClick={onDelete} style={{ flex: 1, borderRadius: 8, height: 32, fontSize: 12 }}>Remover</Button>
       </div>
     </div>
   );
