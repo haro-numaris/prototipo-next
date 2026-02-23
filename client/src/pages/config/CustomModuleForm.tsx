@@ -4,11 +4,66 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeftOutlined, AppstoreOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
 import { ConfigCard, FormLabel } from '../../components/common/ConfigComponents';
-import { useCustomModulesStore, SectionDefinition, RelatedListDefinition } from '../../lib/customModulesStore';
+import { useCustomModulesStore, SectionDefinition, RelatedListDefinition, FieldDefinition } from '../../lib/customModulesStore';
 import TemplateBuilder from './TemplateBuilder';
+import {
+  Type, AlignLeft, Hash, Calendar, Clock, CheckSquare,
+  ChevronDown, ListChecks, Mail, Phone, Link2,
+  Paperclip, Image as ImageIcon, ListOrdered, Users, Database, Navigation,
+} from 'lucide-react';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
+
+const PREVIEW_FIELD_ICONS: Record<string, { icon: React.ComponentType<any>; bg: string; color: string }> = {
+  text: { icon: Type, bg: '#EFF4FF', color: '#3B82F6' },
+  textarea: { icon: AlignLeft, bg: '#F0EAFF', color: '#8B5CF6' },
+  number: { icon: Hash, bg: '#EFF4FF', color: '#3B82F6' },
+  long_number: { icon: Hash, bg: '#EFF4FF', color: '#3B82F6' },
+  date: { icon: Calendar, bg: '#ECFDF3', color: '#10B981' },
+  datetime: { icon: Clock, bg: '#ECFDF3', color: '#10B981' },
+  checkbox: { icon: CheckSquare, bg: '#F0EAFF', color: '#8B5CF6' },
+  select: { icon: ChevronDown, bg: '#FFF4E5', color: '#F59E0B' },
+  radio: { icon: ChevronDown, bg: '#FFF4E5', color: '#F59E0B' },
+  multiselect: { icon: ListChecks, bg: '#FFF4E5', color: '#F59E0B' },
+  email: { icon: Mail, bg: '#EFF4FF', color: '#3B82F6' },
+  phone: { icon: Phone, bg: '#EFF4FF', color: '#3B82F6' },
+  url: { icon: Link2, bg: '#EFF4FF', color: '#3B82F6' },
+  file: { icon: Paperclip, bg: '#FFF4E5', color: '#F59E0B' },
+  image: { icon: ImageIcon, bg: '#FFF4E5', color: '#F59E0B' },
+  autonumber_field: { icon: ListOrdered, bg: '#EFF4FF', color: '#3B82F6' },
+  user_ref: { icon: Users, bg: '#F0EAFF', color: '#8B5CF6' },
+  related_module: { icon: Database, bg: '#F0EAFF', color: '#8B5CF6' },
+  location: { icon: Navigation, bg: '#FFF4E5', color: '#F59E0B' },
+  currency: { icon: Hash, bg: '#ECFDF3', color: '#10B981' },
+  measure: { icon: Hash, bg: '#ECFDF3', color: '#10B981' },
+  distance: { icon: Hash, bg: '#ECFDF3', color: '#10B981' },
+  percentage: { icon: Hash, bg: '#ECFDF3', color: '#10B981' },
+};
+
+const PREVIEW_FIELD_LABELS: Record<string, string> = {
+  text: 'Texto', textarea: 'Texto multilínea', number: 'Número',
+  long_number: 'Entero largo', date: 'Fecha', datetime: 'Fecha y hora',
+  checkbox: 'Checkbox', select: 'Selección', radio: 'Selección',
+  multiselect: 'Selección múltiple', email: 'Email', phone: 'Teléfono',
+  url: 'URL', file: 'Archivo', image: 'Imagen',
+  autonumber_field: 'Autonumeración', user_ref: 'Usuario(s)',
+  related_module: 'Módulo relacionado', location: 'Ubicación',
+  currency: 'Número', measure: 'Número', distance: 'Número', percentage: 'Número',
+};
+
+function PreviewFieldIcon({ type }: { type: string }) {
+  const cfg = PREVIEW_FIELD_ICONS[type] || { icon: Hash, bg: '#f0f0f0', color: '#999' };
+  const IconComp = cfg.icon;
+  return (
+    <div style={{
+      width: 24, height: 24, borderRadius: 6, background: cfg.bg,
+      display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+    }}>
+      <IconComp size={13} color={cfg.color} strokeWidth={2} />
+    </div>
+  );
+}
 
 interface WizardState {
   sections: SectionDefinition[];
@@ -139,6 +194,10 @@ const CustomModuleForm: React.FC = () => {
   const previewRecordNameCap = recordName
     ? recordName.charAt(0).toUpperCase() + recordName.slice(1)
     : 'Registro';
+
+  const previewFields: FieldDefinition[] = wizardState
+    ? wizardState.sections.flatMap(s => s.fields.filter(f => !f.locked))
+    : [];
 
   if (isEditing) {
     return (
@@ -323,6 +382,37 @@ const CustomModuleForm: React.FC = () => {
                   Aún no hay {recordName ? previewRecordName + 's' : 'registros'}
                 </Text>
               </div>
+
+              {previewFields.length > 0 && (
+                <div style={{
+                  background: '#F9FAFB', borderRadius: 10, padding: '16px 20px',
+                  border: '1px solid #E4E7EC',
+                }}>
+                  <Text style={{ fontSize: 12, color: '#98A2B3', display: 'block', marginBottom: 10, fontWeight: 500 }}>
+                    CAMPOS ({previewFields.length})
+                  </Text>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    {previewFields.map((f, i) => (
+                      <div key={f.id || i} style={{
+                        display: 'flex', alignItems: 'center', gap: 10,
+                        background: '#fff', borderRadius: 8, padding: '8px 12px',
+                        border: '1px solid #E4E7EC',
+                      }}>
+                        <PreviewFieldIcon type={f.type} />
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <Text style={{ fontSize: 13, fontWeight: 500, color: '#344054', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {f.label || 'Sin nombre'}
+                          </Text>
+                          <Text style={{ fontSize: 11, color: '#98A2B3' }}>
+                            {PREVIEW_FIELD_LABELS[f.type] || f.type}
+                          </Text>
+                        </div>
+                        {f.required && <span style={{ color: '#F04438', fontWeight: 600, fontSize: 14 }}>*</span>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </ConfigCard>
         </Form>
