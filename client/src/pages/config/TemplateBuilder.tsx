@@ -1349,6 +1349,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   const [description, setDescription] = useState(initialDescription || '');
   const [activeId, setActiveId] = useState<string | null>(null);
   const [catalogSearch, setCatalogSearch] = useState('');
+  const [showCatalogSearch, setShowCatalogSearch] = useState(false);
   const [permissionsModalField, setPermissionsModalField] = useState<{ field: FieldDefinition; sectionId: string } | null>(null);
   const [showUnsavedModal, setShowUnsavedModal] = useState(false);
   const [recentTypes] = useState<string[]>([]);
@@ -1981,32 +1982,49 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           transition: isResizingRef.current ? 'none' : 'width 0.15s ease',
         }}>
           <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: '10px 0' }}>
-            <div style={{ padding: '0 12px 6px' }}>
-              <Input
-                size="small"
-                placeholder="Buscar campo..."
-                prefix={<SearchOutlined style={{ color: '#D0D5DD' }} />}
-                value={catalogSearch}
-                onChange={e => setCatalogSearch(e.target.value)}
-                allowClear
-                style={{ borderRadius: 8 }}
-                data-testid="input-catalog-search"
-              />
+            <div style={{ padding: '0 12px 8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text strong style={{ fontSize: 13, color: '#1D2939' }}>Campos del módulo</Text>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button
+                  data-testid="button-toggle-catalog-search"
+                  onClick={() => { setShowCatalogSearch(prev => !prev); if (showCatalogSearch) setCatalogSearch(''); }}
+                  style={{
+                    width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    border: '1px solid #D0D5DD', borderRadius: 8, background: showCatalogSearch ? '#F2F4F7' : '#fff',
+                    cursor: 'pointer', color: '#667085', transition: 'background 0.15s',
+                  }}
+                >
+                  <SearchOutlined style={{ fontSize: 14 }} />
+                </button>
+                <button
+                  data-testid="button-explore-fields"
+                  onClick={() => { setExploreSearch(''); setShowExploreModal(true); }}
+                  style={{
+                    width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    border: '1px solid #D0D5DD', borderRadius: 8, background: '#fff',
+                    cursor: 'pointer', color: '#667085', transition: 'background 0.15s',
+                  }}
+                >
+                  <PlusOutlined style={{ fontSize: 14 }} />
+                </button>
+              </div>
             </div>
 
-            <div style={{ padding: '0 12px 6px' }}>
-              <Button
-                type="default"
-                size="small"
-                icon={<SearchOutlined />}
-                block
-                onClick={() => { setExploreSearch(''); setShowExploreModal(true); }}
-                style={{ borderRadius: 8, height: 30, fontSize: 12, color: '#667085', borderColor: '#E4E7EC' }}
-                data-testid="button-explore-fields"
-              >
-                Explorar campos
-              </Button>
-            </div>
+            {showCatalogSearch && (
+              <div style={{ padding: '0 12px 8px' }}>
+                <Input
+                  size="small"
+                  placeholder="Buscar campo..."
+                  prefix={<SearchOutlined style={{ color: '#D0D5DD' }} />}
+                  value={catalogSearch}
+                  onChange={e => setCatalogSearch(e.target.value)}
+                  allowClear
+                  autoFocus
+                  style={{ borderRadius: 8 }}
+                  data-testid="input-catalog-search"
+                />
+              </div>
+            )}
 
             <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 8, padding: '0 12px' }}>
               {filteredPanelCatalog.map((item, idx) => (
@@ -2478,32 +2496,53 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         onClose={() => setMobileDrawerOpen(false)}
         placement="left"
         width="85%"
-        title="Campos"
-        styles={{ body: { padding: 0, display: 'flex', flexDirection: 'column', height: '100%' } }}
+        title={null}
+        styles={{ body: { padding: 0, display: 'flex', flexDirection: 'column', height: '100%' }, header: { display: 'none' } }}
         data-testid="drawer-mobile-campos"
       >
         <div style={{ flex: 1, overflowY: 'auto', padding: '10px 0' }}>
-          <div style={{ padding: '0 12px 6px' }}>
-            <Input
-              size="small"
-              placeholder="Buscar campo..."
-              prefix={<SearchOutlined style={{ color: '#D0D5DD' }} />}
-              value={catalogSearch}
-              onChange={e => setCatalogSearch(e.target.value)}
-              allowClear
-              style={{ borderRadius: 8 }}
-              data-testid="input-drawer-catalog-search"
-            />
+          <div style={{ padding: '0 12px 8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text strong style={{ fontSize: 13, color: '#1D2939' }}>Campos del módulo</Text>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button
+                data-testid="button-drawer-toggle-search"
+                onClick={() => { setShowCatalogSearch(prev => !prev); if (showCatalogSearch) setCatalogSearch(''); }}
+                style={{
+                  width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  border: '1px solid #D0D5DD', borderRadius: 8, background: showCatalogSearch ? '#F2F4F7' : '#fff',
+                  cursor: 'pointer', color: '#667085',
+                }}
+              >
+                <SearchOutlined style={{ fontSize: 14 }} />
+              </button>
+              <button
+                data-testid="button-drawer-explore-fields"
+                onClick={() => { setExploreSearch(''); setShowExploreModal(true); setMobileDrawerOpen(false); }}
+                style={{
+                  width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  border: '1px solid #D0D5DD', borderRadius: 8, background: '#fff',
+                  cursor: 'pointer', color: '#667085',
+                }}
+              >
+                <PlusOutlined style={{ fontSize: 14 }} />
+              </button>
+            </div>
           </div>
-          <div style={{ padding: '0 12px 6px' }}>
-            <Button
-              type="default" size="small" icon={<SearchOutlined />} block
-              onClick={() => { setExploreSearch(''); setShowExploreModal(true); setMobileDrawerOpen(false); }}
-              style={{ borderRadius: 8, height: 30, fontSize: 12, color: '#667085', borderColor: '#E4E7EC' }}
-            >
-              Explorar campos
-            </Button>
-          </div>
+          {showCatalogSearch && (
+            <div style={{ padding: '0 12px 8px' }}>
+              <Input
+                size="small"
+                placeholder="Buscar campo..."
+                prefix={<SearchOutlined style={{ color: '#D0D5DD' }} />}
+                value={catalogSearch}
+                onChange={e => setCatalogSearch(e.target.value)}
+                allowClear
+                autoFocus
+                style={{ borderRadius: 8 }}
+                data-testid="input-drawer-catalog-search"
+              />
+            </div>
+          )}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, padding: '0 12px' }}>
             {filteredPanelCatalog.map((item, idx) => (
               <div
