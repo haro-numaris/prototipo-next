@@ -1928,7 +1928,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
       <div style={{
-        height: 56, padding: '0 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        minHeight: 64, padding: '0 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         background: '#fff', borderBottom: '1px solid #E4E7EC', flexShrink: 0,
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
