@@ -621,11 +621,12 @@ export const SystemModuleTemplateEditor: React.FC = () => {
     }
   }
 
+  const filteredFields = systemFields.filter(f => !['name', 'description'].includes(f.key));
   const defaultSections: SectionDefinition[] = [{
     id: 's_system_general',
     name: 'General',
     order: 0,
-    fields: systemFields.map((f, i) => ({
+    fields: filteredFields.map((f, i) => ({
       id: `sys_field_${f.key}`,
       label: f.label,
       key: f.key,

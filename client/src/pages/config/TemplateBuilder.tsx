@@ -2531,7 +2531,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         >
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-            <Text strong style={{ fontSize: 16, color: '#1D2939' }}>Formulario</Text>
+            <Text strong style={{ fontSize: 16, color: '#1D2939' }}>Formulario de registro</Text>
             <Button onClick={() => setShowPreviewModal(true)}
               style={{ borderRadius: 8, fontSize: 13 }} data-testid="button-preview-form-canvas">
               Previsualizar
