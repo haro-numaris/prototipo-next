@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Layout, Menu, Avatar, Button } from 'antd';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { 
@@ -8,11 +8,26 @@ import {
 } from '@ant-design/icons';
 import NotificationBell from './NotificationBell';
 import logoImage from '@assets/image_1767136106168.png';
+import { useCustomModulesStore } from '../../lib/customModulesStore';
 
 const { Header, Content } = Layout;
 
+const MAX_VISIBLE = 7;
+
 const HeaderOnlyLayout: React.FC = () => {
   const navigate = useNavigate();
+  const { modules, fetchModules } = useCustomModulesStore();
+
+  useEffect(() => {
+    fetchModules();
+  }, []);
+
+  const activeModules = modules.filter(m => m.status === 'ACTIVE');
+  const customModuleMenuItems = activeModules.map(m => ({
+    key: `custom-module-${m.id}`,
+    label: m.moduleName,
+    onClick: () => navigate(`/modulos/${m.id}/registros`),
+  }));
 
   const allTopMenuItems = [
     { key: 'monitoring', label: 'Monitoreo' },
@@ -20,13 +35,13 @@ const HeaderOnlyLayout: React.FC = () => {
     { key: 'devices', label: 'Dispositivos', onClick: () => navigate('/contenido/dispositivos') },
     { key: 'zones', label: 'Zonas', onClick: () => navigate('/contenido/zonas') },
     { key: 'events', label: 'Eventos', onClick: () => navigate('/eventos') },
-    { key: 'routes', label: 'Rutas' },
+    ...customModuleMenuItems,
     { key: 'reports', label: 'Reportes', onClick: () => navigate('/reportes') },
     { key: 'rules', label: 'Reglas', onClick: () => navigate('/reglas') },
   ];
 
-  const visibleItems = allTopMenuItems.slice(0, 7);
-  const overflowItems = allTopMenuItems.slice(7);
+  const visibleItems = allTopMenuItems.slice(0, MAX_VISIBLE);
+  const overflowItems = allTopMenuItems.slice(MAX_VISIBLE);
 
   const topMenuItems = [
     ...visibleItems,
