@@ -1,7 +1,37 @@
 import React, { useState, useEffect } from 'react';
-import { Form, Input, message, Modal, Typography, Row, Col, Switch, Button } from 'antd';
+import { Form, Input, message, Modal, Typography, Row, Col, Switch, Button, Select } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ExclamationCircleOutlined, CloseOutlined } from '@ant-design/icons';
+import { ExclamationCircleOutlined, CloseOutlined, AppstoreOutlined } from '@ant-design/icons';
+import {
+  Clipboard, Truck, MapPin, Users, Package, FileText, Settings, Shield,
+  Wrench, Calendar, Tag, Bell, BarChart3, Fuel, Route, CircleDot,
+  Building2, CreditCard, AlertTriangle, ClipboardList, Car, Gauge,
+} from 'lucide-react';
+
+const MODULE_ICON_OPTIONS = [
+  { value: 'clipboard', label: 'Portapapeles', icon: Clipboard },
+  { value: 'clipboard-list', label: 'Lista', icon: ClipboardList },
+  { value: 'truck', label: 'Camión', icon: Truck },
+  { value: 'car', label: 'Auto', icon: Car },
+  { value: 'map-pin', label: 'Ubicación', icon: MapPin },
+  { value: 'users', label: 'Usuarios', icon: Users },
+  { value: 'package', label: 'Paquete', icon: Package },
+  { value: 'file-text', label: 'Documento', icon: FileText },
+  { value: 'settings', label: 'Configuración', icon: Settings },
+  { value: 'shield', label: 'Seguridad', icon: Shield },
+  { value: 'wrench', label: 'Herramienta', icon: Wrench },
+  { value: 'calendar', label: 'Calendario', icon: Calendar },
+  { value: 'tag', label: 'Etiqueta', icon: Tag },
+  { value: 'bell', label: 'Notificación', icon: Bell },
+  { value: 'bar-chart', label: 'Gráfica', icon: BarChart3 },
+  { value: 'fuel', label: 'Combustible', icon: Fuel },
+  { value: 'route', label: 'Ruta', icon: Route },
+  { value: 'circle-dot', label: 'Punto', icon: CircleDot },
+  { value: 'building', label: 'Edificio', icon: Building2 },
+  { value: 'credit-card', label: 'Tarjeta', icon: CreditCard },
+  { value: 'alert-triangle', label: 'Alerta', icon: AlertTriangle },
+  { value: 'gauge', label: 'Medidor', icon: Gauge },
+];
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
 import { ConfigCard, FormLabel } from '../../components/common/ConfigComponents';
 import { useCustomModulesStore, SectionDefinition, RelatedListDefinition, FieldDefinition } from '../../lib/customModulesStore';
@@ -261,21 +291,37 @@ const CustomModuleForm: React.FC = () => {
             <Input data-testid="input-record-name" placeholder="Ej. Conductor" style={{ borderRadius: 8 }} />
           </Form.Item>
 
-          <Form.Item
-            name="icon"
-            label={<Text style={{ fontWeight: 500, fontSize: 13, color: '#344054' }}>Icono</Text>}
-            style={{ marginBottom: 16 }}
-          >
-            <Input data-testid="input-icon" placeholder="Ej. clipboard" style={{ borderRadius: 8 }} />
-          </Form.Item>
-
-          <Form.Item
-            name="description"
-            label={<Text style={{ fontWeight: 500, fontSize: 13, color: '#344054' }}>Descripción</Text>}
-            style={{ marginBottom: 20 }}
-          >
-            <TextArea data-testid="input-description" placeholder="Describe brevemente el módulo..." rows={3} style={{ borderRadius: 8 }} />
-          </Form.Item>
+          <div style={{ display: 'flex', gap: 12, marginBottom: 16 }}>
+            <Form.Item
+              name="icon"
+              label={<Text style={{ fontWeight: 500, fontSize: 13, color: '#344054' }}>Icono</Text>}
+              style={{ marginBottom: 0, flex: '0 0 calc(33.33% - 4px)' }}
+            >
+              <Select
+                data-testid="select-icon"
+                placeholder="Seleccionar"
+                allowClear
+                style={{ borderRadius: 8, width: '100%' }}
+                optionLabelProp="label"
+                options={MODULE_ICON_OPTIONS.map(opt => ({
+                  value: opt.value,
+                  label: (
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <opt.icon size={14} strokeWidth={2} />
+                      <span>{opt.label}</span>
+                    </span>
+                  ),
+                }))}
+              />
+            </Form.Item>
+            <Form.Item
+              name="description"
+              label={<Text style={{ fontWeight: 500, fontSize: 13, color: '#344054' }}>Descripción</Text>}
+              style={{ marginBottom: 0, flex: 1 }}
+            >
+              <Input data-testid="input-description" placeholder="Describe brevemente el módulo..." style={{ borderRadius: 8 }} />
+            </Form.Item>
+          </div>
         </Form>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
