@@ -2092,7 +2092,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 key: 'unused',
                 label: (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <Text style={{ fontSize: 16, fontWeight: 600, color: '#667085' }}>Campos sin utilizar</Text>
+                    <Text style={{ fontSize: 16, fontWeight: 600, color: '#1D2939' }}>Campos sin utilizar</Text>
                     <Badge count={unusedFields.length} size="small" style={{ backgroundColor: unusedFields.length > 0 ? '#F59E0B' : '#D0D5DD' }} />
                   </div>
                 ),
@@ -2225,7 +2225,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         >
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-            <Text strong style={{ fontSize: 16, color: '#667085' }}>Formulario</Text>
+            <Text strong style={{ fontSize: 16, color: '#1D2939' }}>Formulario</Text>
             <Button onClick={() => setShowPreviewModal(true)}
               style={{ borderRadius: 8, fontSize: 13 }} data-testid="button-preview-form-canvas">
               Previsualizar
