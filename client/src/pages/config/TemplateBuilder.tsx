@@ -2034,7 +2034,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                     style={{
                       padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
                       cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5,
-                      background: atLimit ? '#F9FAFB' : '#fff', height: 34,
+                      background: atLimit ? '#F9FAFB' : '#fff', height: 40,
                       opacity: atLimit ? 0.5 : 1, transition: 'all 0.12s',
                     }}
                     onMouseEnter={e => { if (!atLimit) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
@@ -2546,7 +2546,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 style={{
                   padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
                   cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5,
-                  background: '#fff', height: 34, opacity: atLimit ? 0.5 : 1,
+                  background: '#fff', height: 40, opacity: atLimit ? 0.5 : 1,
                 }}
               >
                 <FieldIcon type={item.type} size={22} />
