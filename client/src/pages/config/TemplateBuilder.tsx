@@ -1977,7 +1977,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 />
               ) : (
                 <>
-                  <Text strong style={{ fontSize: 13, color: '#1D2939', flex: 1 }}>Campos del módulo</Text>
+                  <Text strong style={{ fontSize: 16, color: '#1D2939', flex: 1 }}>Campos del módulo</Text>
                   <button
                     data-testid="button-toggle-catalog-search"
                     onClick={() => setShowCatalogSearch(true)}
