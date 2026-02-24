@@ -415,7 +415,7 @@ function SortableSection({ section, selectedFieldId, allFields, showErrors, onSe
           {section.fields.length === 0 ? (
             <div style={{
               border: '2px dashed #E4E7EC', borderRadius: 10, padding: '24px 0',
-              textAlign: 'center', color: '#D0D5DD', fontSize: 13,
+              textAlign: 'center', color: '#D0D5DD', fontSize: 14,
             }}>
               Arrastra campos aquí
             </div>
