@@ -949,13 +949,6 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
           <Text style={{ fontSize: 14, color: '#344054' }}>Requerido</Text>
         </Checkbox>
 
-        <Tooltip title="Los campos encriptados no se pueden usar en búsquedas, filtros ni exportaciones.">
-          <Checkbox checked={!!settings.encrypt} onChange={e => onUpdateSettings({ encrypt: e.target.checked })}
-            data-testid="checkbox-encrypt">
-            <Text style={{ fontSize: 14, color: '#344054', borderBottom: '1px dashed #D0D5DD', cursor: 'help' }}>Encriptar campo</Text>
-          </Checkbox>
-        </Tooltip>
-
         {supportsNoDuplicates && (
           <Tooltip title={noDuplicatesDisabled ? 'Máximo 2 campos únicos por módulo.' : ''}>
             <Checkbox checked={!!field.noDuplicates} disabled={noDuplicatesDisabled}
