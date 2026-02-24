@@ -1941,8 +1941,8 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             {headerSubtitle && <Text style={{ fontSize: 12, color: '#667085' }}>{headerSubtitle}</Text>}
           </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <Text style={{ fontSize: 12, color: fieldCountColor, fontWeight: 500 }} data-testid="text-field-count">
               {fieldCount} / {MAX_FIELDS} campos
             </Text>
