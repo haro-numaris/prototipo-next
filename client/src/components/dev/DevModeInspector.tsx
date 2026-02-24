@@ -501,6 +501,9 @@ export const DevModeInspector: React.FC = () => {
     const handlePointerMove = (e: Event) => {
         if (e instanceof MouseEvent) {
              setMousePos({ x: e.clientX, y: e.clientY });
+             if (e.metaKey || e.ctrlKey) {
+               setHoveredRect(null); setHoveredEl(null); return;
+             }
         }
         const target = e.target as HTMLElement;
         if (target.closest('[data-dev-ignore="true"]') || target.closest('.ant-tooltip') || target.closest('.ant-popover') || target.closest('.ant-modal')) {
@@ -527,6 +530,9 @@ export const DevModeInspector: React.FC = () => {
 
         // Only trigger inspection on Left Click
         if (e.button !== 0) return;
+
+        // Allow navigation when Command/Ctrl is held
+        if (e.metaKey || e.ctrlKey) return;
 
         const target = e.target as HTMLElement;
         if (target.closest('[data-dev-ignore="true"]') || target.closest('.ant-tooltip') || target.closest('.ant-popover') || target.closest('.ant-modal')) return;
@@ -604,6 +610,9 @@ export const DevModeInspector: React.FC = () => {
          
          // Allow right clicks to pass through (so contextmenu fires)
          if (e instanceof MouseEvent && e.button === 2) return;
+
+         // Allow navigation when Command/Ctrl is held
+         if (e instanceof MouseEvent && (e.metaKey || e.ctrlKey)) return;
 
          if (!((e.target as HTMLElement).closest('[data-dev-ignore="true"]'))) {
              e.preventDefault(); e.stopPropagation();
