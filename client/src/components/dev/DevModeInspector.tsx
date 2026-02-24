@@ -610,6 +610,8 @@ export const DevModeInspector: React.FC = () => {
   
   // UI States
   const [stylesModalOpen, setStylesModalOpen] = useState(false);
+  const [editOnlyModalOpen, setEditOnlyModalOpen] = useState(false);
+  const [altHeld, setAltHeld] = useState(false);
   const [noteModalOpen, setNoteModalOpen] = useState(false);
   const [notes, setNotes] = useState<DevNote[]>([]);
   
@@ -651,7 +653,7 @@ export const DevModeInspector: React.FC = () => {
   } | null>(null);
 
   useEffect(() => {
-    if (!enabled || !hoveredEl || stylesModalOpen || noteModalOpen || guideMode) {
+    if (!enabled || !hoveredEl || stylesModalOpen || editOnlyModalOpen || noteModalOpen || guideMode) {
         setQuickLookVisible(false);
         return;
     }
@@ -675,7 +677,7 @@ export const DevModeInspector: React.FC = () => {
         clearTimeout(timer);
         setQuickLookVisible(false);
     };
-  }, [hoveredEl, enabled, stylesModalOpen, noteModalOpen, guideMode]);
+  }, [hoveredEl, enabled, stylesModalOpen, editOnlyModalOpen, noteModalOpen, guideMode]);
 
   // Initialize from LocalStorage
   useEffect(() => {
@@ -753,10 +755,37 @@ export const DevModeInspector: React.FC = () => {
 
   // --- Interaction Handlers ---
   
+  // Alt/Option key tracking for edit mode cursor
+  useEffect(() => {
+    if (!enabled) { setAltHeld(false); return; }
+    const onKeyDown = (e: KeyboardEvent) => { if (e.altKey) setAltHeld(true); };
+    const onKeyUp = (e: KeyboardEvent) => { if (!e.altKey) setAltHeld(false); };
+    const onBlur = () => setAltHeld(false);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+    };
+  }, [enabled]);
+
+  // Alt-held cursor style
+  useEffect(() => {
+    if (enabled && altHeld) {
+      document.body.style.cursor = 'crosshair';
+    } else {
+      document.body.style.cursor = '';
+    }
+    return () => { document.body.style.cursor = ''; };
+  }, [enabled, altHeld]);
+
   // Close modals and clear state when disabled
   useEffect(() => {
     if (!enabled) {
         setStylesModalOpen(false);
+        setEditOnlyModalOpen(false);
         setNoteModalOpen(false);
         setInspectData(null);
         setHoveredRect(null);
@@ -822,8 +851,12 @@ export const DevModeInspector: React.FC = () => {
         const info = getElementInfo(el);
         setInspectData(info);
         
-        // 3. Open Modal
-        setStylesModalOpen(true);
+        // 3. Alt/Option held → open edit-only modal, otherwise inspector
+        if (e.altKey) {
+            setEditOnlyModalOpen(true);
+        } else {
+            setStylesModalOpen(true);
+        }
     };
 
     const handleContextMenu = (e: MouseEvent) => {
@@ -1111,7 +1144,7 @@ export const DevModeInspector: React.FC = () => {
   };
 
   const renderHoverOverlay = () => {
-      if (!enabled || !hoveredEl || !hoveredRect || stylesModalOpen) return null; // Hide overlay if modal is open
+      if (!enabled || !hoveredEl || !hoveredRect || stylesModalOpen || editOnlyModalOpen) return null; // Hide overlay if modal is open
       
       const computed = window.getComputedStyle(hoveredEl);
       const p = (v: string) => parseFloat(v) || 0;
@@ -1637,6 +1670,46 @@ export const DevModeInspector: React.FC = () => {
                 { key: 'json', label: 'JSON', children: <TextArea readOnly value={JSON.stringify(inspectData, null, 2)} rows={15} style={{ background: '#111', color: '#ccc', fontFamily: 'monospace', fontSize: 11 }} /> }
               ]} />
             )}
+            </div>
+          </Modal>
+
+          {/* 3b) Edit-Only Modal (Option+Click, no overlay) */}
+          <Modal
+            title={
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Space>
+                      <CodeOutlined style={{ color: '#fa8c16' }} />
+                      <Text strong style={{ color: '#fff', fontSize: 14 }}>Editar Estilos</Text>
+                      {inspectData ? (
+                          <Text style={{ color: '#888', fontFamily: 'monospace', fontSize: 12 }}>
+                              {inspectData.tagName}{inspectData.id ? `#${inspectData.id}` : ''}
+                          </Text>
+                      ) : null}
+                  </Space>
+                  {inspectData && (
+                      <Tooltip title="Copiar Selector"><Button size="small" icon={<CopyOutlined />} onClick={() => { navigator.clipboard.writeText(`${inspectData.tagName}${inspectData.id ? `#${inspectData.id}` : ''}${inspectData.classes.length ? `.${inspectData.classes.join('.')}` : ''}`); showToast('Selector copiado', 'success'); }} /></Tooltip>
+                  )}
+              </div>
+            }
+            open={editOnlyModalOpen}
+            onCancel={() => setEditOnlyModalOpen(false)}
+            footer={null}
+            width={480}
+            mask={false}
+            data-dev-ignore="true"
+            zIndex={100002}
+            style={{ top: 80, right: 24, position: 'absolute', left: 'auto', margin: 0 }}
+            styles={{ body: { padding: '12px 16px' }, header: { borderBottom: '1px solid #222' } }}
+            className="dev-mode-modal-dark"
+          >
+            <div data-dev-ignore="true">
+              {inspectData && (
+                <EditStylesTab
+                    inspectData={inspectData}
+                    selectedElRef={selectedElRef}
+                    showToast={showToast}
+                />
+              )}
             </div>
           </Modal>
 
