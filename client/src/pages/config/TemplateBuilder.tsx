@@ -1936,7 +1936,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           </Button>
           {headerTitle && <Button onClick={handleCancelClick} style={{ borderRadius: 8 }}>Cancelar</Button>}
           <Button type="primary" onClick={handleSave}
-            style={{ background: '#2F54EB', borderRadius: 8, height: 36, fontWeight: 500 }} data-testid="button-save-template">
+            style={{ background: '#2F54EB', borderRadius: 8, fontWeight: 500 }} data-testid="button-save-template">
             {saveLabel}
           </Button>
         </div>
