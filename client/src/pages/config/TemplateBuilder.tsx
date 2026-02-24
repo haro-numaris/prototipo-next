@@ -1325,6 +1325,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   const [showCatalogSearch, setShowCatalogSearch] = useState(false);
   const [permissionsModalField, setPermissionsModalField] = useState<{ field: FieldDefinition; sectionId: string } | null>(null);
   const [showUnsavedModal, setShowUnsavedModal] = useState(false);
+  const [showSaveModal, setShowSaveModal] = useState(false);
   const [recentTypes] = useState<string[]>([]);
   const [showExploreModal, setShowExploreModal] = useState(false);
   const [exploreSearch, setExploreSearch] = useState('');
@@ -1792,12 +1793,8 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
 
   const [showAllErrors, setShowAllErrors] = useState(false);
 
-  const handleSave = () => {
+  const validateBeforeSave = (): string[] => {
     const validationErrors: string[] = [];
-
-    if (!name.trim()) {
-      validationErrors.push('El nombre de la plantilla es requerido');
-    }
 
     const fieldsWithoutLabel = allFields.filter(f => !f.label || !f.label.trim());
     if (fieldsWithoutLabel.length > 0) {
@@ -1837,6 +1834,12 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       validationErrors.push(`${incompleteRelatedLists.length} lista(s) relacionada(s) incompleta(s)`);
     }
 
+    return validationErrors;
+  };
+
+  const handleSave = () => {
+    const validationErrors = validateBeforeSave();
+
     if (validationErrors.length > 0) {
       setShowAllErrors(true);
       message.error({
@@ -1850,6 +1853,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         ),
         duration: 6,
       });
+      const fieldsWithoutLabel = allFields.filter(f => !f.label || !f.label.trim());
       if (fieldsWithoutLabel.length > 0) {
         const firstBad = fieldsWithoutLabel[0];
         const sec = sections.find(s => s.fields.some(f => f.id === firstBad.id));
@@ -1862,6 +1866,21 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       return;
     }
     setShowAllErrors(false);
+
+    if (headerTitle) {
+      const sectionsToSave = sections.map((s, i) => ({ ...s, order: i }));
+      onSave(sectionsToSave, name, description, relatedLists, initialVariant || 'Crear', unusedFields);
+    } else {
+      setShowSaveModal(true);
+    }
+  };
+
+  const handleConfirmSave = () => {
+    if (!name.trim()) {
+      message.error('El nombre de la plantilla es requerido');
+      return;
+    }
+    setShowSaveModal(false);
     const sectionsToSave = sections.map((s, i) => ({ ...s, order: i }));
     onSave(sectionsToSave, name, description, relatedLists, initialVariant || 'Crear', unusedFields);
   };
@@ -1911,22 +1930,12 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <Button icon={<ArrowLeftOutlined />} onClick={handleCancelClick} data-testid="button-builder-back"
             style={{ color: '#344054', borderRadius: 8, width: 36, height: 36, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }} />
-          {headerTitle ? (
-            <div>
-              <Text strong style={{ fontSize: 16, color: '#1D2939', display: 'block', lineHeight: 1.2 }}>{headerTitle}</Text>
-              {headerSubtitle && <Text style={{ fontSize: 12, color: '#667085' }}>{headerSubtitle}</Text>}
-            </div>
-          ) : (
-            <Input
-              value={name}
-              onChange={e => setName(e.target.value)}
-              variant="borderless"
-              status={showAllErrors && !name.trim() ? 'error' : undefined}
-              style={{ fontWeight: 600, fontSize: 16, padding: 0, color: '#1D2939' }}
-              placeholder="Nombre de la plantilla"
-              data-testid="input-template-name"
-            />
-          )}
+          <div>
+            <Text strong style={{ fontSize: 16, color: '#1D2939', display: 'block', lineHeight: 1.2 }}>
+              {headerTitle || 'Crear Plantilla'}
+            </Text>
+            {headerSubtitle && <Text style={{ fontSize: 12, color: '#667085' }}>{headerSubtitle}</Text>}
+          </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -1945,7 +1954,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             style={{ borderRadius: 8, fontSize: 13 }} data-testid="button-preview-form">
             Previsualizar
           </Button>
-          {headerTitle && <Button onClick={handleCancelClick} style={{ borderRadius: 8 }}>Cancelar</Button>}
+          <Button onClick={handleCancelClick} style={{ borderRadius: 8 }}>Cancelar</Button>
           <Button type="primary" onClick={handleSave}
             style={{ background: '#2F54EB', borderRadius: 8, fontWeight: 500 }} data-testid="button-save-template">
             {saveLabel}
@@ -2773,6 +2782,54 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         data-testid="modal-unsaved-changes"
       >
         <Text>Tienes cambios sin guardar. ¿Qué deseas hacer?</Text>
+      </Modal>
+
+      <Modal
+        open={showSaveModal}
+        title={null}
+        onCancel={() => setShowSaveModal(false)}
+        footer={null}
+        width={460}
+        closable={false}
+        destroyOnClose
+        data-testid="modal-save-template"
+        styles={{ body: { padding: '24px' } }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+          <Text strong style={{ fontSize: 16, color: '#1D2939' }}>Guardar plantilla</Text>
+          <CloseOutlined onClick={() => setShowSaveModal(false)} style={{ fontSize: 12, color: '#98A2B3', cursor: 'pointer' }} />
+        </div>
+        <div style={{ marginBottom: 16 }}>
+          <Text style={{ fontSize: 13, color: '#667085', display: 'block', marginBottom: 4 }}>
+            Nombre de la plantilla <span style={{ color: '#F04438' }}>*</span>
+          </Text>
+          <Input
+            value={name}
+            onChange={e => setName(e.target.value)}
+            placeholder="Ej. Plantilla principal"
+            style={{ borderRadius: 8 }}
+            data-testid="input-template-name"
+            autoFocus
+          />
+        </div>
+        <div style={{ marginBottom: 20 }}>
+          <Text style={{ fontSize: 13, color: '#667085', display: 'block', marginBottom: 4 }}>Descripción (opcional)</Text>
+          <Input.TextArea
+            value={description}
+            onChange={e => setDescription(e.target.value)}
+            placeholder="Describe el uso de esta plantilla"
+            rows={3}
+            style={{ borderRadius: 8 }}
+            data-testid="input-template-description"
+          />
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+          <Button onClick={() => setShowSaveModal(false)} style={{ borderRadius: 8 }}>Cancelar</Button>
+          <Button type="primary" onClick={handleConfirmSave}
+            style={{ borderRadius: 8, background: '#2F54EB' }} data-testid="button-confirm-save">
+            Guardar
+          </Button>
+        </div>
       </Modal>
     </div>
   );
