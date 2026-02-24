@@ -664,7 +664,7 @@ const CustomModuleDetail: React.FC = () => {
 
         <div style={sectionCardStyle}>
           <div style={{ padding: '20px 24px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                 <Text strong style={{ fontSize: 15, color: '#1D2939' }}>
                   Plantillas{' '}

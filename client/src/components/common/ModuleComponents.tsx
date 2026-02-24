@@ -253,7 +253,7 @@ export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, prima
       
       {/* Filters Area (below white header, above panel) */}
       {children && (
-        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', margin: 0 }}>
+        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 16 }}>
           {children}
         </div>
       )}
