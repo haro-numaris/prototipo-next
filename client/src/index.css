@@ -445,3 +445,11 @@ a:hover {
 .ant-select.template-header-select .ant-select-selector {
   border-radius: 10px !important;
 }
+
+button.ant-btn {
+  border-radius: 8px !important;
+}
+
+.ant-select .ant-select-selector {
+  border-radius: 8px !important;
+}
