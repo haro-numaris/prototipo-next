@@ -275,7 +275,7 @@ const CustomModuleForm: React.FC = () => {
   }
 
   return (
-    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: '#fff' }}>
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
       <div style={{
         padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         borderBottom: '1px solid #E4E7EC', flexShrink: 0,

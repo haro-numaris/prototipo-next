@@ -137,13 +137,11 @@ function App() {
               <Route path="plantillas/:id" element={<ReportTemplateDetail />} />
             </Route>
             
-            {/* Full Screen Template Builder */}
-            <Route path="/usuarios/modulos-personalizados/new" element={<CustomModuleForm />} />
-            <Route path="/usuarios/modulos-personalizados/:id/plantillas/:templateId" element={<CustomModuleTemplateEditor />} />
-            <Route path="/usuarios/modulos-personalizados/sistema/:id/plantillas/:templateId" element={<SystemModuleTemplateEditor />} />
-
             {/* Header Only Layout for Full Screen Forms */}
             <Route element={<HeaderOnlyLayout />}>
+              <Route path="/usuarios/modulos-personalizados/new" element={<CustomModuleForm />} />
+              <Route path="/usuarios/modulos-personalizados/:id/plantillas/:templateId" element={<CustomModuleTemplateEditor />} />
+              <Route path="/usuarios/modulos-personalizados/sistema/:id/plantillas/:templateId" element={<SystemModuleTemplateEditor />} />
               <Route path="/usuarios/alcance/new" element={<ScopeFormPage />} />
               <Route path="/usuarios/alcance/:id/editar" element={<ScopeFormPage />} />
               <Route path="/reglas/nueva" element={<RuleWizard />} />

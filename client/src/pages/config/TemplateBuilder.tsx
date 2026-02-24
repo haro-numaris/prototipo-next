@@ -1890,7 +1890,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   const fieldCountColor = atLimit ? '#F04438' : nearLimit ? '#F59E0B' : '#667085';
 
   return (
-    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: '#F9FAFB' }}>
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#F9FAFB' }}>
       <div style={{
         height: 56, padding: '0 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         background: '#fff', borderBottom: '1px solid #E4E7EC', flexShrink: 0,
