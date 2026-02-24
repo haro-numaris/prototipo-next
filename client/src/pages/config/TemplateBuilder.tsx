@@ -1984,7 +1984,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           transition: isResizingRef.current ? 'none' : 'width 0.15s ease',
         }}>
           <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: '16px 0' }}>
-            <div style={{ padding: '0 16px 8px', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ padding: '0 24px 8px', display: 'flex', alignItems: 'center', gap: 6 }}>
               {showCatalogSearch ? (
                 <Input
                   size="small"
@@ -2027,7 +2027,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               </button>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 8, padding: '0 16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 8, padding: '0 24px' }}>
               {filteredPanelCatalog.map((item, idx) => (
                 <Tooltip key={`flat-${item.type}-${idx}`} title={item.label} mouseEnterDelay={0.5}>
                   <div
@@ -2093,7 +2093,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             <Divider style={{ margin: '8px 0' }} />
 
             <div style={{
-              background: '#fff', flexShrink: 0,
+              background: '#fff', flexShrink: 0, padding: '0 8px',
               maxHeight: unusedFields.length > 4 ? 200 : 'auto', overflowY: unusedFields.length > 4 ? 'auto' : 'visible',
             }}>
             <Collapse
