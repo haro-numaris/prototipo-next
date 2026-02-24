@@ -1983,8 +1983,8 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           height: '100%', overflow: 'hidden', minHeight: 0,
           transition: isResizingRef.current ? 'none' : 'width 0.15s ease',
         }}>
-          <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: '10px 0' }}>
-            <div style={{ padding: '0 12px 8px', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: '16px 0' }}>
+            <div style={{ padding: '0 16px 8px', display: 'flex', alignItems: 'center', gap: 6 }}>
               {showCatalogSearch ? (
                 <Input
                   size="small"
@@ -2027,7 +2027,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               </button>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 8, padding: '0 12px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 8, padding: '0 16px' }}>
               {filteredPanelCatalog.map((item, idx) => (
                 <Tooltip key={`flat-${item.type}-${idx}`} title={item.label} mouseEnterDelay={0.5}>
                   <div
