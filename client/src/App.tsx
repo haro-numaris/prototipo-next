@@ -139,6 +139,7 @@ function App() {
             
             {/* Full Screen Template Builder */}
             <Route path="/usuarios/modulos-personalizados/:id/plantillas/:templateId" element={<CustomModuleTemplateEditor />} />
+            <Route path="/usuarios/modulos-personalizados/sistema/:id/plantillas/:templateId" element={<SystemModuleTemplateEditor />} />
 
             {/* Header Only Layout for Full Screen Forms */}
             <Route element={<HeaderOnlyLayout />}>
@@ -169,7 +170,6 @@ function App() {
                {/* Custom Modules Sub-routes */}
                <Route path="modulos-personalizados" element={<CustomModulesList />} />
                <Route path="modulos-personalizados/new" element={<CustomModuleForm />} />
-               <Route path="modulos-personalizados/sistema/:id/plantillas/:templateId" element={<SystemModuleTemplateEditor />} />
                <Route path="modulos-personalizados/sistema/:id" element={<SystemModuleDetail />} />
                <Route path="modulos-personalizados/:id" element={<CustomModuleDetail />} />
                
