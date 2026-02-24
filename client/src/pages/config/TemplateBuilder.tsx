@@ -4,7 +4,7 @@ import {
   DeleteOutlined, CopyOutlined, PlusOutlined, HolderOutlined,
   LockOutlined, SettingOutlined, ArrowLeftOutlined,
   CloseOutlined, CaretRightFilled, MoreOutlined, SearchOutlined,
-  ExclamationCircleOutlined, WarningOutlined, MenuOutlined
+  ExclamationCircleOutlined, WarningOutlined, MenuOutlined, EyeOutlined
 } from '@ant-design/icons';
 import {
   Type, AlignLeft, Hash, Calendar, Clock, CheckSquare,
@@ -276,15 +276,15 @@ function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick, on
   };
 
   const menuItems = field.locked ? [] : [
-    { key: 'edit', label: 'Editar propiedades' },
-    { key: 'duplicate', label: 'Duplicar' },
-    { key: 'toggleRequired', label: field.required ? 'Quitar requerido' : 'Marcar como requerido' },
+    { key: 'edit', label: 'Editar propiedades', icon: <SettingOutlined /> },
+    { key: 'duplicate', label: 'Duplicar', icon: <CopyOutlined /> },
+    { key: 'toggleRequired', label: field.required ? 'Quitar requerido' : 'Marcar como requerido', icon: <ExclamationCircleOutlined /> },
     ...(NO_DUPLICATES_TYPES.includes(field.type) ? [
-      { key: 'toggleNoDuplicates', label: field.noDuplicates ? 'Permitir duplicados' : 'Valor único (evita duplicados)' },
+      { key: 'toggleNoDuplicates', label: field.noDuplicates ? 'Permitir duplicados' : 'Valor único (evita duplicados)', icon: <LockOutlined /> },
     ] : []),
-    { key: 'visibility', label: 'Visibilidad por perfil' },
+    { key: 'visibility', label: 'Visibilidad por perfil', icon: <EyeOutlined /> },
     { type: 'divider' as const },
-    { key: 'remove', label: 'Remover campo', danger: true },
+    { key: 'remove', label: 'Remover campo', icon: <DeleteOutlined />, danger: true },
   ];
 
   return (
