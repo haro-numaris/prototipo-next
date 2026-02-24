@@ -1930,7 +1930,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               {fieldErrorCount} campo(s) con errores
             </Text>
           )}
-          <Button icon={<EyeOutlined />} onClick={() => setShowPreviewModal(true)}
+          <Button onClick={() => setShowPreviewModal(true)}
             style={{ borderRadius: 8, height: 36, fontSize: 13 }} data-testid="button-preview-form">
             Previsualizar
           </Button>
