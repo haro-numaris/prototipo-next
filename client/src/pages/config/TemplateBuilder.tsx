@@ -420,7 +420,7 @@ function SortableSection({ section, selectedFieldId, allFields, showErrors, onSe
               Arrastra campos aquí
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: cols === 1 ? '1fr' : '1fr 1fr', gap: 8 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: cols === 1 ? '1fr' : '1fr 1fr', gap: 16 }}>
               {section.fields.map(field => (
                 <div key={field.id} style={{ gridColumn: (cols === 2 && field.colSpan === 2) ? '1 / -1' : undefined }}>
                   <SortableFieldCard
