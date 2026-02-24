@@ -2624,7 +2624,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         data-testid="modal-preview-form"
         styles={{ body: { maxHeight: '75vh', overflowY: 'auto', padding: '24px' } }}
       >
-        {[...sections, SYSTEM_SECTION].map(section => {
+        {sections.map(section => {
           const visibleFields = section.fields.filter(f => f.label || f.id.startsWith('sys_'));
           if (visibleFields.length === 0) return null;
           return (
@@ -2652,10 +2652,10 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                     case 'url':
                     case 'long_number':
                     case 'autonumber_field':
-                      inputNode = <Input placeholder={ph} disabled style={{ borderRadius: 8 }} />;
+                      inputNode = <Input placeholder={ph} disabled style={{ borderRadius: 8 }} data-testid={`preview-input-${field.key}`} />;
                       break;
                     case 'textarea':
-                      inputNode = <Input.TextArea placeholder={ph} disabled rows={3} style={{ borderRadius: 8 }} />;
+                      inputNode = <Input.TextArea placeholder={ph} disabled rows={3} style={{ borderRadius: 8 }} data-testid={`preview-textarea-${field.key}`} />;
                       break;
                     case 'number':
                     case 'currency':
@@ -2669,43 +2669,44 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                           style={{ width: '100%', borderRadius: 8 }}
                           prefix={field.settings?.prefix || undefined}
                           suffix={field.settings?.suffix || field.settings?.unit || field.settings?.distanceUnit || undefined}
+                          data-testid={`preview-number-${field.key}`}
                         />
                       );
                       break;
                     case 'date':
-                      inputNode = <Input placeholder="dd/mm/aaaa" disabled style={{ borderRadius: 8 }} suffix={<Calendar size={14} color="#98A2B3" />} />;
+                      inputNode = <Input placeholder="dd/mm/aaaa" disabled style={{ borderRadius: 8 }} suffix={<Calendar size={14} color="#98A2B3" />} data-testid={`preview-date-${field.key}`} />;
                       break;
                     case 'datetime':
-                      inputNode = <Input placeholder="dd/mm/aaaa hh:mm" disabled style={{ borderRadius: 8 }} suffix={<Clock size={14} color="#98A2B3" />} />;
+                      inputNode = <Input placeholder="dd/mm/aaaa hh:mm" disabled style={{ borderRadius: 8 }} suffix={<Clock size={14} color="#98A2B3" />} data-testid={`preview-datetime-${field.key}`} />;
                       break;
                     case 'checkbox':
-                      inputNode = <Checkbox disabled>{field.label}</Checkbox>;
+                      inputNode = <Checkbox disabled data-testid={`preview-checkbox-${field.key}`} />;
                       break;
                     case 'select':
                     case 'radio':
                       if (field.settings?.render === 'radio') {
                         inputNode = (
-                          <Radio.Group disabled>
+                          <Radio.Group disabled data-testid={`preview-radio-${field.key}`}>
                             {(field.options || []).map(opt => <Radio key={opt} value={opt}>{opt}</Radio>)}
                             {(!field.options || field.options.length === 0) && <Text style={{ color: '#98A2B3', fontSize: 12 }}>Sin opciones</Text>}
                           </Radio.Group>
                         );
                       } else {
-                        inputNode = <Select placeholder={ph || 'Seleccionar'} disabled style={{ width: '100%' }} options={(field.options || []).map(o => ({ label: o, value: o }))} />;
+                        inputNode = <Select placeholder={ph || 'Seleccionar'} disabled style={{ width: '100%' }} options={(field.options || []).map(o => ({ label: o, value: o }))} data-testid={`preview-select-${field.key}`} />;
                       }
                       break;
                     case 'multiselect':
-                      inputNode = <Select mode="multiple" placeholder={ph || 'Seleccionar'} disabled style={{ width: '100%' }} options={(field.options || []).map(o => ({ label: o, value: o }))} />;
+                      inputNode = <Select mode="multiple" placeholder={ph || 'Seleccionar'} disabled style={{ width: '100%' }} options={(field.options || []).map(o => ({ label: o, value: o }))} data-testid={`preview-multiselect-${field.key}`} />;
                       break;
                     case 'phone':
-                      inputNode = <Input placeholder={ph || '+52 000 000 0000'} disabled style={{ borderRadius: 8 }} prefix={<Phone size={14} color="#98A2B3" />} />;
+                      inputNode = <Input placeholder={ph || '+52 000 000 0000'} disabled style={{ borderRadius: 8 }} prefix={<Phone size={14} color="#98A2B3" />} data-testid={`preview-phone-${field.key}`} />;
                       break;
                     case 'location':
-                      inputNode = <Input placeholder="Ubicación" disabled style={{ borderRadius: 8 }} prefix={<Navigation size={14} color="#98A2B3" />} />;
+                      inputNode = <Input placeholder="Ubicación" disabled style={{ borderRadius: 8 }} prefix={<Navigation size={14} color="#98A2B3" />} data-testid={`preview-location-${field.key}`} />;
                       break;
                     case 'file':
                       inputNode = (
-                        <div style={{ border: '1px dashed #D0D5DD', borderRadius: 8, padding: '16px', textAlign: 'center', color: '#98A2B3', fontSize: 13 }}>
+                        <div style={{ border: '1px dashed #D0D5DD', borderRadius: 8, padding: '16px', textAlign: 'center', color: '#98A2B3', fontSize: 13 }} data-testid={`preview-file-${field.key}`}>
                           <Paperclip size={18} style={{ marginBottom: 4 }} /><br />
                           Arrastra un archivo o haz clic para subir
                         </div>
@@ -2713,24 +2714,24 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                       break;
                     case 'image':
                       inputNode = (
-                        <div style={{ border: '1px dashed #D0D5DD', borderRadius: 8, padding: '16px', textAlign: 'center', color: '#98A2B3', fontSize: 13 }}>
+                        <div style={{ border: '1px dashed #D0D5DD', borderRadius: 8, padding: '16px', textAlign: 'center', color: '#98A2B3', fontSize: 13 }} data-testid={`preview-image-${field.key}`}>
                           <ImageIcon size={18} style={{ marginBottom: 4 }} /><br />
                           Arrastra una imagen o haz clic para subir
                         </div>
                       );
                       break;
                     case 'user_ref':
-                      inputNode = <Select placeholder="Buscar usuario..." disabled style={{ width: '100%' }} />;
+                      inputNode = <Select placeholder="Buscar usuario..." disabled style={{ width: '100%' }} data-testid={`preview-user-${field.key}`} />;
                       break;
                     case 'related_module':
-                      inputNode = <Select placeholder="Buscar registro..." disabled style={{ width: '100%' }} />;
+                      inputNode = <Select placeholder="Buscar registro..." disabled style={{ width: '100%' }} data-testid={`preview-related-${field.key}`} />;
                       break;
                     default:
-                      inputNode = <Input placeholder={ph} disabled style={{ borderRadius: 8 }} />;
+                      inputNode = <Input placeholder={ph} disabled style={{ borderRadius: 8 }} data-testid={`preview-default-${field.key}`} />;
                   }
                   return (
                     <div key={field.id} style={{ gridColumn: span }}>
-                      {field.type !== 'checkbox' && labelNode}
+                      {labelNode}
                       {inputNode}
                     </div>
                   );
