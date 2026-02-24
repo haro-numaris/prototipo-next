@@ -506,6 +506,7 @@ interface FieldSettingsPanelProps {
   allFields: FieldDefinition[];
   forceShowErrors?: boolean;
   uniqueFieldCount: number;
+  availableModules?: CustomModuleData[];
   onUpdate: (updates: Partial<FieldDefinition>) => void;
   onUpdateSettings: (updates: Partial<FieldSettings>) => void;
   onDuplicate: () => void;
@@ -513,7 +514,7 @@ interface FieldSettingsPanelProps {
   onClose: () => void;
 }
 
-function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCount, onUpdate, onUpdateSettings, onDuplicate, onDelete, onClose }: FieldSettingsPanelProps) {
+function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCount, availableModules, onUpdate, onUpdateSettings, onDuplicate, onDelete, onClose }: FieldSettingsPanelProps) {
   const settings = field.settings || {};
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [showHelp, setShowHelp] = useState(!!settings.helpText);
@@ -813,6 +814,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                   { label: 'Unidades', value: 'sys_units' },
                   { label: 'Dispositivos', value: 'sys_devices' },
                   { label: 'Zonas', value: 'sys_zones' },
+                  ...(availableModules || []).map(m => ({ label: m.moduleName, value: m.id })),
                 ]}
               />
             </SettingRow>
@@ -2050,7 +2052,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
 
             <div style={{ padding: '8px 12px 8px', display: 'flex', flexDirection: 'column', gap: 4 }}>
               <Button type="dashed" icon={<PlusOutlined />} block onClick={addSection}
-                data-testid="button-add-section" style={{ borderRadius: 6, height: 32, fontSize: 14 }}>
+                data-testid="button-add-section" style={{ borderRadius: 6, height: 40, fontSize: 14 }}>
                 Nueva sección
               </Button>
             </div>
@@ -2346,6 +2348,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             allFields={allFields}
             forceShowErrors={showAllErrors}
             uniqueFieldCount={uniqueFieldCount}
+            availableModules={availableModules}
             onUpdate={(updates) => updateField(selectedSectionId, selectedField.id, updates)}
             onUpdateSettings={(updates) => updateFieldSettings(selectedSectionId, selectedField.id, updates)}
             onDuplicate={() => duplicateField(selectedSectionId, selectedField.id)}
