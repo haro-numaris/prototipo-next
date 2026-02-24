@@ -464,7 +464,6 @@ const CustomModuleDetail: React.FC = () => {
       title: 'Nombre',
       dataIndex: 'name',
       key: 'name',
-      width: '40%',
       render: (text: string, record: ModuleTemplateData) => (
         <a
           data-testid={`link-template-${record.id}`}
