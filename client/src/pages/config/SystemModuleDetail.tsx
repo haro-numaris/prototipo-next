@@ -69,6 +69,7 @@ interface SystemField {
   type: string;
   isActive: boolean;
   usedInForms: boolean;
+  options?: string[];
 }
 
 const FIELD_TYPE_LABELS: Record<string, string> = {
@@ -108,15 +109,15 @@ const SYSTEM_MODULES: Record<string, SystemModuleConfig> = {
 const SYSTEM_MODULE_FIELDS: Record<string, SystemField[]> = {
   sys_units: [
     { key: 'name', label: 'Nombre', type: 'text', isActive: true, usedInForms: true },
-    { key: 'icon', label: 'Icono', type: 'select', isActive: true, usedInForms: true },
+    { key: 'icon', label: 'Icono', type: 'select', isActive: true, usedInForms: true, options: ['Automóvil', 'Camión', 'Camioneta', 'Motocicleta', 'Autobús', 'Maquinaria', 'Remolque', 'Embarcación', 'Otro'] },
     { key: 'description', label: 'Descripción', type: 'textarea', isActive: true, usedInForms: true },
     { key: 'plates', label: 'Placas', type: 'text', isActive: true, usedInForms: true },
     { key: 'vin', label: 'VIN', type: 'text', isActive: true, usedInForms: true },
-    { key: 'deviceId', label: 'Dispositivo asignado', type: 'select', isActive: true, usedInForms: true },
+    { key: 'deviceId', label: 'Dispositivo asignado', type: 'select', isActive: true, usedInForms: true, options: ['Sin asignar'] },
   ],
   sys_devices: [
-    { key: 'manufacturer', label: 'Fabricante', type: 'select', isActive: true, usedInForms: true },
-    { key: 'model', label: 'Modelo', type: 'select', isActive: true, usedInForms: true },
+    { key: 'manufacturer', label: 'Fabricante', type: 'select', isActive: true, usedInForms: true, options: ['Queclink', 'Teltonika', 'CalAmp', 'Ruptela', 'Concox', 'Meitrack', 'Suntech', 'Coban', 'Xirgo', 'Otro'] },
+    { key: 'model', label: 'Modelo', type: 'select', isActive: true, usedInForms: true, options: ['GV300', 'GV500', 'GV55', 'GL300', 'FMB920', 'FMB120', 'FMB140', 'FMC130', 'LMU-2630', 'Otro'] },
     { key: 'identifier', label: 'Identificador', type: 'text', isActive: true, usedInForms: true },
     { key: 'description', label: 'Descripción', type: 'textarea', isActive: true, usedInForms: true },
     { key: 'phone', label: 'Teléfono', type: 'phone', isActive: true, usedInForms: true },
@@ -124,7 +125,7 @@ const SYSTEM_MODULE_FIELDS: Record<string, SystemField[]> = {
   ],
   sys_zones: [
     { key: 'name', label: 'Nombre', type: 'text', isActive: true, usedInForms: true },
-    { key: 'icon', label: 'Icono', type: 'select', isActive: true, usedInForms: true },
+    { key: 'icon', label: 'Icono', type: 'select', isActive: true, usedInForms: true, options: ['Zona de carga', 'Zona de descarga', 'Oficina', 'Almacén', 'Estacionamiento', 'Área restringida', 'Punto de control', 'Otro'] },
     { key: 'description', label: 'Descripción', type: 'textarea', isActive: true, usedInForms: true },
   ],
 };
@@ -631,6 +632,7 @@ export const SystemModuleTemplateEditor: React.FC = () => {
       required: true,
       order: i,
       settings: {},
+      ...(f.options ? { options: f.options } : {}),
     })),
   }];
 
