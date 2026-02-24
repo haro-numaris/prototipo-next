@@ -115,6 +115,262 @@ const darkThemeConfig = {
     }
 };
 
+// --- Editable Style Properties ---
+
+const EDITABLE_STYLE_GROUPS: { label: string; props: { key: string; label: string; type: 'text' | 'number' | 'color' | 'select'; unit?: string; options?: string[] }[] }[] = [
+  {
+    label: 'Tipografía',
+    props: [
+      { key: 'font-size', label: 'Font Size', type: 'text' },
+      { key: 'font-weight', label: 'Font Weight', type: 'select', options: ['100', '200', '300', '400', '500', '600', '700', '800', '900'] },
+      { key: 'line-height', label: 'Line Height', type: 'text' },
+      { key: 'letter-spacing', label: 'Letter Spacing', type: 'text' },
+      { key: 'text-align', label: 'Text Align', type: 'select', options: ['left', 'center', 'right', 'justify'] },
+      { key: 'color', label: 'Color', type: 'color' },
+    ],
+  },
+  {
+    label: 'Dimensiones',
+    props: [
+      { key: 'width', label: 'Width', type: 'text' },
+      { key: 'height', label: 'Height', type: 'text' },
+      { key: 'min-width', label: 'Min Width', type: 'text' },
+      { key: 'max-width', label: 'Max Width', type: 'text' },
+    ],
+  },
+  {
+    label: 'Espaciado',
+    props: [
+      { key: 'padding', label: 'Padding', type: 'text' },
+      { key: 'padding-top', label: 'Padding Top', type: 'text' },
+      { key: 'padding-right', label: 'Padding Right', type: 'text' },
+      { key: 'padding-bottom', label: 'Padding Bottom', type: 'text' },
+      { key: 'padding-left', label: 'Padding Left', type: 'text' },
+      { key: 'margin', label: 'Margin', type: 'text' },
+      { key: 'margin-top', label: 'Margin Top', type: 'text' },
+      { key: 'margin-right', label: 'Margin Right', type: 'text' },
+      { key: 'margin-bottom', label: 'Margin Bottom', type: 'text' },
+      { key: 'margin-left', label: 'Margin Left', type: 'text' },
+      { key: 'gap', label: 'Gap', type: 'text' },
+    ],
+  },
+  {
+    label: 'Fondo y Bordes',
+    props: [
+      { key: 'background-color', label: 'Background', type: 'color' },
+      { key: 'border-radius', label: 'Border Radius', type: 'text' },
+      { key: 'border', label: 'Border', type: 'text' },
+      { key: 'box-shadow', label: 'Box Shadow', type: 'text' },
+      { key: 'opacity', label: 'Opacity', type: 'text' },
+    ],
+  },
+  {
+    label: 'Layout',
+    props: [
+      { key: 'display', label: 'Display', type: 'select', options: ['block', 'inline', 'inline-block', 'flex', 'inline-flex', 'grid', 'none'] },
+      { key: 'flex-direction', label: 'Flex Direction', type: 'select', options: ['row', 'row-reverse', 'column', 'column-reverse'] },
+      { key: 'align-items', label: 'Align Items', type: 'select', options: ['stretch', 'flex-start', 'flex-end', 'center', 'baseline'] },
+      { key: 'justify-content', label: 'Justify Content', type: 'select', options: ['flex-start', 'flex-end', 'center', 'space-between', 'space-around', 'space-evenly'] },
+    ],
+  },
+];
+
+interface EditStylesTabProps {
+  inspectData: InspectData | null;
+  selectedElRef: React.MutableRefObject<HTMLElement | null>;
+  showToast: (text: string, type: 'info' | 'success' | 'error' | 'guide', icon?: React.ReactNode) => void;
+}
+
+const EditStylesTab: React.FC<EditStylesTabProps> = ({ inspectData, selectedElRef, showToast }) => {
+  const [changes, setChanges] = useState<Record<string, { original: string; current: string }>>({});
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({ 'Tipografía': true });
+
+  useEffect(() => {
+    setChanges({});
+    setExpandedGroups({ 'Tipografía': true });
+  }, [inspectData?.nodeRefId]);
+
+  if (!inspectData) return null;
+
+  const el = selectedElRef.current;
+  const computed = el ? window.getComputedStyle(el) : null;
+
+  const getOriginalValue = (prop: string): string => {
+    return computed?.getPropertyValue(prop) || inspectData.styles?.[prop] || '';
+  };
+
+  const getCurrentValue = (prop: string): string => {
+    if (changes[prop]) return changes[prop].current;
+    return getOriginalValue(prop);
+  };
+
+  const applyChange = (prop: string, value: string) => {
+    if (!el) return;
+    const original = changes[prop]?.original ?? getOriginalValue(prop);
+    const camelProp = prop.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+    (el.style as any)[camelProp] = value;
+    if (value === original) {
+      setChanges(prev => {
+        const next = { ...prev };
+        delete next[prop];
+        return next;
+      });
+    } else {
+      setChanges(prev => ({ ...prev, [prop]: { original, current: value } }));
+    }
+  };
+
+  const revertChange = (prop: string) => {
+    if (!el || !changes[prop]) return;
+    const camelProp = prop.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+    (el.style as any)[camelProp] = '';
+    setChanges(prev => {
+      const next = { ...prev };
+      delete next[prop];
+      return next;
+    });
+  };
+
+  const revertAll = () => {
+    if (!el) return;
+    Object.keys(changes).forEach(prop => {
+      const camelProp = prop.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+      (el.style as any)[camelProp] = '';
+    });
+    setChanges({});
+    showToast('Todos los cambios revertidos', 'info');
+  };
+
+  const changesCount = Object.keys(changes).length;
+
+  const generatePrompt = () => {
+    if (changesCount === 0) return '';
+    const selector = inspectData.name
+      ? `[data-dev-name="${inspectData.name}"]`
+      : `${inspectData.tagName}${inspectData.id ? `#${inspectData.id}` : ''}${inspectData.classes.length ? `.${inspectData.classes.slice(0, 2).join('.')}` : ''}`;
+
+    const testId = inspectData.attributes?.['data-testid'];
+    const identifier = testId ? `data-testid="${testId}"` : selector;
+
+    let prompt = `Cambiar estilos del elemento ${identifier}:\n`;
+    Object.entries(changes).forEach(([prop, { original, current }]) => {
+      prompt += `- ${prop}: ${original} → ${current}\n`;
+    });
+    return prompt;
+  };
+
+  const copyPrompt = () => {
+    const prompt = generatePrompt();
+    if (!prompt) { showToast('No hay cambios para copiar', 'info'); return; }
+    navigator.clipboard.writeText(prompt);
+    showToast('Prompt copiado al portapapeles', 'success');
+  };
+
+  const toggleGroup = (label: string) => {
+    setExpandedGroups(prev => ({ ...prev, [label]: !prev[label] }));
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: 420 }}>
+      {changesCount > 0 && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 0', marginBottom: 8, borderBottom: '1px solid #222' }}>
+          <Space>
+            <Badge count={changesCount} style={{ backgroundColor: '#fa8c16' }} />
+            <Text style={{ color: '#ccc', fontSize: 12 }}>{changesCount} cambio{changesCount > 1 ? 's' : ''}</Text>
+          </Space>
+          <Space>
+            <Button size="small" onClick={revertAll} icon={<SyncOutlined />} style={{ fontSize: 11 }}>Revertir todo</Button>
+            <Button size="small" type="primary" onClick={copyPrompt} icon={<CopyOutlined />} style={{ fontSize: 11, background: '#fa8c16', borderColor: '#fa8c16' }}>Copiar como prompt</Button>
+          </Space>
+        </div>
+      )}
+      <div style={{ flex: 1, overflowY: 'auto' }}>
+        {EDITABLE_STYLE_GROUPS.map(group => {
+          const expanded = expandedGroups[group.label] ?? false;
+          const groupChanges = group.props.filter(p => changes[p.key]);
+          return (
+            <div key={group.label} style={{ marginBottom: 4 }}>
+              <div
+                onClick={() => toggleGroup(group.label)}
+                style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', padding: '6px 4px', borderBottom: '1px solid #222' }}
+              >
+                <Space>
+                  <Text strong style={{ color: '#aaa', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>{group.label}</Text>
+                  {groupChanges.length > 0 && <Badge count={groupChanges.length} style={{ backgroundColor: '#fa8c16' }} size="small" />}
+                </Space>
+                <span style={{ color: '#555', fontSize: 10 }}>{expanded ? '▼' : '▶'}</span>
+              </div>
+              {expanded && (
+                <div style={{ padding: '4px 0' }}>
+                  {group.props.map(prop => {
+                    const val = getCurrentValue(prop.key);
+                    const isChanged = !!changes[prop.key];
+                    return (
+                      <div key={prop.key} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 8px', borderBottom: '1px solid #1a1a1a' }}>
+                        <Text style={{ color: isChanged ? '#fa8c16' : '#888', fontSize: 11, width: 120, flexShrink: 0 }}>{prop.label}</Text>
+                        <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 4 }}>
+                          {prop.type === 'color' ? (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
+                              <input
+                                type="color"
+                                value={(() => {
+                                  const v = val;
+                                  if (v.startsWith('#')) return v.length <= 7 ? v : v.slice(0, 7);
+                                  const m = v.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+                                  if (m) return `#${[m[1], m[2], m[3]].map(n => parseInt(n).toString(16).padStart(2, '0')).join('')}`;
+                                  return '#000000';
+                                })()}
+                                onChange={e => applyChange(prop.key, e.target.value)}
+                                style={{ width: 28, height: 24, border: '1px solid #333', borderRadius: 4, background: 'transparent', cursor: 'pointer', padding: 0 }}
+                              />
+                              <Input
+                                size="small"
+                                value={val}
+                                onChange={e => applyChange(prop.key, e.target.value)}
+                                style={{ flex: 1, background: '#111', border: `1px solid ${isChanged ? '#fa8c16' : '#333'}`, color: '#fff', fontSize: 11, height: 24 }}
+                              />
+                            </div>
+                          ) : prop.type === 'select' ? (
+                            <select
+                              value={val}
+                              onChange={e => applyChange(prop.key, e.target.value)}
+                              style={{ flex: 1, background: '#111', border: `1px solid ${isChanged ? '#fa8c16' : '#333'}`, color: '#fff', fontSize: 11, height: 24, borderRadius: 4, padding: '0 4px' }}
+                            >
+                              {prop.options?.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                            </select>
+                          ) : (
+                            <Input
+                              size="small"
+                              value={val}
+                              onChange={e => applyChange(prop.key, e.target.value)}
+                              onPressEnter={e => (e.target as HTMLInputElement).blur()}
+                              style={{ flex: 1, background: '#111', border: `1px solid ${isChanged ? '#fa8c16' : '#333'}`, color: '#fff', fontSize: 11, height: 24 }}
+                            />
+                          )}
+                          {isChanged && (
+                            <Tooltip title="Revertir">
+                              <Button type="text" size="small" icon={<SyncOutlined style={{ color: '#fa8c16', fontSize: 10 }} />} onClick={() => revertChange(prop.key)} style={{ width: 20, height: 20, padding: 0 }} />
+                            </Tooltip>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {changesCount === 0 && (
+        <div style={{ textAlign: 'center', padding: '16px 0', color: '#555' }}>
+          <Text style={{ color: '#555', fontSize: 12 }}>Edita cualquier propiedad para ver cambios en vivo. Los cambios se pueden copiar como prompt.</Text>
+        </div>
+      )}
+    </div>
+  );
+};
+
 // --- Sub-components ---
 
 interface ComputedTabProps {
@@ -215,7 +471,7 @@ const ComputedTab: React.FC<ComputedTabProps> = ({
                                         type="text" 
                                         size="small" 
                                         icon={<CopyOutlined style={{ color: '#555' }} />} 
-                                        onClick={() => { navigator.clipboard.writeText(val as string); showToast('Valor copiado', 'success'); }} 
+                                        onClick={() => { navigator.clipboard.writeText(val as string); messageApi.success({ content: 'Valor copiado', duration: 2 }); }} 
                                       />
                                   </div>
                               </td>
@@ -568,7 +824,7 @@ export const DevModeInspector: React.FC = () => {
         e.stopImmediatePropagation();
 
         // Coordinates
-        setNoteCreationPos({ x: e.pageX, y: e.pageY });
+        setNoteCreationPos({ x: e.pageX, y: e.pageY, mode: 'absolute' });
 
         // Normalize target for note context
         let el = target;
@@ -1345,6 +1601,13 @@ export const DevModeInspector: React.FC = () => {
             {inspectData && (
               <Tabs items={[
                 { key: 'summary', label: 'Resumen', children: renderSummaryTab() },
+                { key: 'edit', label: '✏️ Editar', children: (
+                    <EditStylesTab
+                        inspectData={inspectData}
+                        selectedElRef={selectedElRef}
+                        showToast={showToast}
+                    />
+                ) },
                 { key: 'boxmodel', label: 'Box Model', children: renderBoxModelTab() },
                 { key: 'computed', label: 'Estilos Computados', children: (
                     <ComputedTab 
