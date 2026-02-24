@@ -1931,7 +1931,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             </Text>
           )}
           <Button onClick={() => setShowPreviewModal(true)}
-            style={{ borderRadius: 8, height: 36, fontSize: 13 }} data-testid="button-preview-form">
+            style={{ borderRadius: 8, fontSize: 13 }} data-testid="button-preview-form">
             Previsualizar
           </Button>
           {headerTitle && <Button onClick={handleCancelClick} style={{ borderRadius: 8 }}>Cancelar</Button>}
