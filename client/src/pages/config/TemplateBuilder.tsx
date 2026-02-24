@@ -535,14 +535,14 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
       case 'text':
         return (
           <>
-            <div style={{ marginBottom: 8 }}>
-              <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>
+            <div style={{ marginBottom: 12 }}>
+              <Text style={{ fontSize: 13, color: '#667085', display: 'block', marginBottom: 4 }}>
                 Número de caracteres permitido <span style={{ color: '#F04438' }}>*</span>
               </Text>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <InputNumber size="small" min={1} max={255} value={settings.maxLength ?? 120}
-                  onChange={v => onUpdateSettings({ maxLength: v ?? 120 })} style={{ flex: 1, borderRadius: 6 }} />
-                <Text style={{ fontSize: 11, color: '#98A2B3', whiteSpace: 'nowrap' }}>Max. 255 caracteres</Text>
+                <InputNumber min={1} max={255} value={settings.maxLength ?? 120}
+                  onChange={v => onUpdateSettings({ maxLength: v ?? 120 })} style={{ flex: 1, borderRadius: 8 }} />
+                <Text style={{ fontSize: 13, color: '#98A2B3', whiteSpace: 'nowrap' }}>Max. 255 caracteres</Text>
               </div>
             </div>
           </>
@@ -550,8 +550,8 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
       case 'textarea':
         return (
           <SettingRow label="Longitud máxima">
-            <InputNumber size="small" min={1} max={2000} value={settings.maxLength ?? 500}
-              onChange={v => onUpdateSettings({ maxLength: v ?? 500 })} style={{ width: '100%', borderRadius: 6 }} />
+            <InputNumber min={1} max={2000} value={settings.maxLength ?? 500}
+              onChange={v => onUpdateSettings({ maxLength: v ?? 500 })} style={{ width: '100%', borderRadius: 8 }} />
           </SettingRow>
         );
       case 'number': {
@@ -588,20 +588,20 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                 ]} />
             </SettingRow>
             {showPrefixSuffix && (
-              <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
+              <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
                 <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Prefijo:</Text>
-                  <Input size="small" value={settings.prefix ?? '$'} onChange={e => onUpdateSettings({ prefix: e.target.value })} style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
+                  <Text style={{ fontSize: 13, color: '#667085', display: 'block', marginBottom: 4 }}>Prefijo</Text>
+                  <Input value={settings.prefix ?? '$'} onChange={e => onUpdateSettings({ prefix: e.target.value })} style={{ borderRadius: 8, height: 36, fontSize: 14 }} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Sufijo:</Text>
-                  <Input size="small" value={settings.suffix ?? 'MXN'} onChange={e => onUpdateSettings({ suffix: e.target.value })} style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
+                  <Text style={{ fontSize: 13, color: '#667085', display: 'block', marginBottom: 4 }}>Sufijo</Text>
+                  <Input value={settings.suffix ?? 'MXN'} onChange={e => onUpdateSettings({ suffix: e.target.value })} style={{ borderRadius: 8, height: 36, fontSize: 14 }} />
                 </div>
               </div>
             )}
             {showUnit && (
               <SettingRow label="Unidad (sufijo)">
-                <Input size="small" value={settings.unit || ''} onChange={e => onUpdateSettings({ unit: e.target.value })} placeholder="Ej. kg, m, h" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
+                <Input value={settings.unit || ''} onChange={e => onUpdateSettings({ unit: e.target.value })} placeholder="Ej. kg, m, h" style={{ borderRadius: 8, height: 36, fontSize: 14 }} />
               </SettingRow>
             )}
             {showDistanceUnit && (
@@ -610,19 +610,19 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                   options={[{ value: 'km', label: 'Kilómetros (km)' }, { value: 'mi', label: 'Millas (mi)' }, { value: 'm', label: 'Metros (m)' }]} />
               </SettingRow>
             )}
-            <div style={{ marginBottom: 8 }}>
-              <div style={{ display: 'flex', gap: 6 }}>
+            <div style={{ marginBottom: 12 }}>
+              <div style={{ display: 'flex', gap: 8 }}>
                 <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Mínimo:</Text>
-                  <InputNumber size="small" value={settings.min}
+                  <Text style={{ fontSize: 13, color: '#667085', display: 'block', marginBottom: 4 }}>Mínimo</Text>
+                  <InputNumber value={settings.min}
                     status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
+                    onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Máximo:</Text>
-                  <InputNumber size="small" value={settings.max}
+                  <Text style={{ fontSize: 13, color: '#667085', display: 'block', marginBottom: 4 }}>Máximo</Text>
+                  <InputNumber value={settings.max}
                     status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
+                    onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
                 </div>
               </div>
               <ValidationMessage message={errors.minMaxValue} />
@@ -652,9 +652,9 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                   { value: 'radio', label: 'Radio buttons' },
                 ]} />
             </SettingRow>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
               <Switch size="small" checked={!!settings.alphabetical} onChange={v => onUpdateSettings({ alphabetical: v })} />
-              <Text style={{ fontSize: 11, color: '#667085' }}>Orden alfabético</Text>
+              <Text style={{ fontSize: 13, color: '#344054' }}>Orden alfabético</Text>
             </div>
           </>
         );
@@ -667,9 +667,9 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                 value={field.options || []} onChange={vals => onUpdate({ options: vals })} />
               <ValidationMessage message={errors.options} type="warning" />
             </SettingRow>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
               <Switch size="small" checked={!!settings.alphabetical} onChange={v => onUpdateSettings({ alphabetical: v })} />
-              <Text style={{ fontSize: 11, color: '#667085' }}>Orden alfabético</Text>
+              <Text style={{ fontSize: 13, color: '#344054' }}>Orden alfabético</Text>
             </div>
           </>
         );
@@ -691,9 +691,9 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                   { value: 'BR', label: '🇧🇷 Brasil (+55)' },
                 ]} />
             </SettingRow>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
               <Switch size="small" checked={!!settings.allowExtension} onChange={v => onUpdateSettings({ allowExtension: v })} />
-              <Text style={{ fontSize: 11, color: '#667085' }}>Permitir extensión</Text>
+              <Text style={{ fontSize: 13, color: '#344054' }}>Permitir extensión</Text>
             </div>
           </>
         );
@@ -701,8 +701,8 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         return (
           <>
             <SettingRow label="Longitud máxima">
-              <InputNumber size="small" min={1} max={450} value={settings.maxLength ?? 450}
-                onChange={v => onUpdateSettings({ maxLength: v ?? 450 })} style={{ width: '100%', borderRadius: 6 }} />
+              <InputNumber min={1} max={450} value={settings.maxLength ?? 450}
+                onChange={v => onUpdateSettings({ maxLength: v ?? 450 })} style={{ width: '100%', borderRadius: 8 }} />
             </SettingRow>
           </>
         );
@@ -711,28 +711,28 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         return null;
       case 'checkbox':
         return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <Switch size="small" checked={!!settings.defaultValue} onChange={v => onUpdateSettings({ defaultValue: v })} />
-            <Text style={{ fontSize: 11, color: '#667085' }}>Activado por defecto</Text>
+            <Text style={{ fontSize: 13, color: '#344054' }}>Activado por defecto</Text>
           </div>
         );
       case 'location':
         return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <Switch size="small" checked={!!settings.allowManualAddress} onChange={v => onUpdateSettings({ allowManualAddress: v })} />
-            <Text style={{ fontSize: 11, color: '#667085' }}>Permitir dirección manual</Text>
+            <Text style={{ fontSize: 13, color: '#344054' }}>Permitir dirección manual</Text>
           </div>
         );
       case 'file':
         return (
           <>
             <SettingRow label="Formatos aceptados">
-              <Select size="small" mode="tags" style={{ width: '100%' }} placeholder="Ej. pdf, docx, xlsx"
+              <Select mode="tags" style={{ width: '100%' }} placeholder="Ej. pdf, docx, xlsx"
                 value={settings.acceptedFormats || []} onChange={vals => onUpdateSettings({ acceptedFormats: vals })} />
             </SettingRow>
             <SettingRow label="Tamaño máximo (MB)">
-              <InputNumber size="small" min={1} max={100} value={settings.maxFileSize ?? 10}
-                onChange={v => onUpdateSettings({ maxFileSize: v ?? 10 })} style={{ width: '100%', borderRadius: 6 }} />
+              <InputNumber min={1} max={100} value={settings.maxFileSize ?? 10}
+                onChange={v => onUpdateSettings({ maxFileSize: v ?? 10 })} style={{ width: '100%', borderRadius: 8 }} />
             </SettingRow>
           </>
         );
@@ -740,12 +740,12 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         return (
           <>
             <SettingRow label="Formatos aceptados">
-              <Select size="small" mode="tags" style={{ width: '100%' }} placeholder="Ej. jpg, png, webp"
+              <Select mode="tags" style={{ width: '100%' }} placeholder="Ej. jpg, png, webp"
                 value={settings.acceptedFormats || ['jpg', 'png', 'webp']} onChange={vals => onUpdateSettings({ acceptedFormats: vals })} />
             </SettingRow>
             <SettingRow label="Tamaño máximo (MB)">
-              <InputNumber size="small" min={1} max={50} value={settings.maxFileSize ?? 5}
-                onChange={v => onUpdateSettings({ maxFileSize: v ?? 5 })} style={{ width: '100%', borderRadius: 6 }} />
+              <InputNumber min={1} max={50} value={settings.maxFileSize ?? 5}
+                onChange={v => onUpdateSettings({ maxFileSize: v ?? 5 })} style={{ width: '100%', borderRadius: 8 }} />
             </SettingRow>
           </>
         );
@@ -753,19 +753,19 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         return (
           <>
             <SettingRow label="Prefijo">
-              <Input size="small" value={settings.autoPrefix ?? ''} onChange={e => onUpdateSettings({ autoPrefix: e.target.value })}
-                placeholder="Ej. REG-" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
+              <Input value={settings.autoPrefix ?? ''} onChange={e => onUpdateSettings({ autoPrefix: e.target.value })}
+                placeholder="Ej. REG-" style={{ borderRadius: 8, height: 36, fontSize: 14 }} />
             </SettingRow>
             <SettingRow label="Sufijo">
-              <Input size="small" value={settings.autoSuffix ?? ''} onChange={e => onUpdateSettings({ autoSuffix: e.target.value })}
-                placeholder="Ej. -2026" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
+              <Input value={settings.autoSuffix ?? ''} onChange={e => onUpdateSettings({ autoSuffix: e.target.value })}
+                placeholder="Ej. -2026" style={{ borderRadius: 8, height: 36, fontSize: 14 }} />
             </SettingRow>
             <SettingRow label="Número inicial">
-              <InputNumber size="small" min={1} value={settings.autoStart ?? 1} onChange={v => onUpdateSettings({ autoStart: v ?? 1 })}
-                style={{ width: '100%', borderRadius: 6 }} />
+              <InputNumber min={1} value={settings.autoStart ?? 1} onChange={v => onUpdateSettings({ autoStart: v ?? 1 })}
+                style={{ width: '100%', borderRadius: 8 }} />
             </SettingRow>
-            <div style={{ background: '#F0F5FF', borderRadius: 6, padding: '6px 8px', marginBottom: 8 }}>
-              <Text style={{ fontSize: 10, color: '#1D4ED8' }}>
+            <div style={{ background: '#F0F5FF', borderRadius: 8, padding: '8px 12px', marginBottom: 12 }}>
+              <Text style={{ fontSize: 13, color: '#1D4ED8' }}>
                 Vista previa: {settings.autoPrefix || ''}{String(settings.autoStart ?? 1).padStart(4, '0')}{settings.autoSuffix || ''}
               </Text>
             </div>
@@ -774,20 +774,20 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
       case 'long_number':
         return (
           <>
-            <div style={{ background: '#F0F5FF', borderRadius: 6, padding: '6px 8px', marginBottom: 8 }}>
-              <Text style={{ fontSize: 10, color: '#1D4ED8' }}>
+            <div style={{ background: '#F0F5FF', borderRadius: 8, padding: '8px 12px', marginBottom: 12 }}>
+              <Text style={{ fontSize: 13, color: '#1D4ED8' }}>
                 Entero largo: soporta valores hasta 18 dígitos sin pérdida de precisión.
               </Text>
             </div>
-            <div style={{ marginBottom: 8 }}>
-              <div style={{ display: 'flex', gap: 6 }}>
+            <div style={{ marginBottom: 12 }}>
+              <div style={{ display: 'flex', gap: 8 }}>
                 <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Mínimo:</Text>
-                  <InputNumber size="small" value={settings.min} onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
+                  <Text style={{ fontSize: 13, color: '#667085', display: 'block', marginBottom: 4 }}>Mínimo</Text>
+                  <InputNumber value={settings.min} onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>Máximo:</Text>
-                  <InputNumber size="small" value={settings.max} onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 6 }} />
+                  <Text style={{ fontSize: 13, color: '#667085', display: 'block', marginBottom: 4 }}>Máximo</Text>
+                  <InputNumber value={settings.max} onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 8 }} />
                 </div>
               </div>
             </div>
@@ -795,9 +795,9 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         );
       case 'user_ref':
         return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <Switch size="small" checked={!!settings.multipleUsers} onChange={v => onUpdateSettings({ multipleUsers: v })} />
-            <Text style={{ fontSize: 11, color: '#667085' }}>Permitir múltiples usuarios</Text>
+            <Text style={{ fontSize: 13, color: '#344054' }}>Permitir múltiples usuarios</Text>
           </div>
         );
       case 'related_module':
@@ -836,10 +836,10 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           marginBottom: 8,
         }}>
-          <Text strong style={{ fontSize: 13, color: '#344054' }}>Nombre / ID</Text>
+          <Text strong style={{ fontSize: 16, color: '#1D2939' }}>Nombre / ID</Text>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Text style={{ fontSize: 11, color: '#98A2B3', fontWeight: 500 }}>Campo de sistema</Text>
-            <CloseOutlined onClick={onClose} style={{ fontSize: 11, color: '#98A2B3', cursor: 'pointer' }} />
+            <Text style={{ fontSize: 13, color: '#98A2B3', fontWeight: 500 }}>Campo de sistema</Text>
+            <CloseOutlined onClick={onClose} style={{ fontSize: 12, color: '#98A2B3', cursor: 'pointer' }} />
           </div>
         </div>
 
@@ -849,13 +849,13 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
             onChange={e => onUpdateSettings({ namingMode: e.target.value })}
             size="small"
             disabled={hasRecords}
-            style={{ display: 'flex', flexDirection: 'column', gap: 2 }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 6 }}
           >
-            <Radio value="manual" data-testid="radio-naming-manual" style={{ fontSize: 11, lineHeight: '22px' }}>
-              <span style={{ fontSize: 11 }}>Manual</span>
+            <Radio value="manual" data-testid="radio-naming-manual" style={{ fontSize: 14, lineHeight: '28px' }}>
+              <span style={{ fontSize: 14 }}>Manual</span>
             </Radio>
-            <Radio value="autonumber" data-testid="radio-naming-autonumber" style={{ fontSize: 11, lineHeight: '22px' }}>
-              <span style={{ fontSize: 11 }}>Autonumeración</span>
+            <Radio value="autonumber" data-testid="radio-naming-autonumber" style={{ fontSize: 14, lineHeight: '28px' }}>
+              <span style={{ fontSize: 14 }}>Autonumeración</span>
             </Radio>
           </Radio.Group>
         </SettingRow>
@@ -869,33 +869,33 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         {namingMode === 'autonumber' && (
           <>
             <SettingRow label="Prefijo">
-              <Input size="small" value={settings.autoPrefix ?? ''} onChange={e => onUpdateSettings({ autoPrefix: e.target.value })}
-                placeholder="Ej. REG-" style={{ borderRadius: 6, height: 28, fontSize: 12 }} disabled={hasRecords} />
+              <Input value={settings.autoPrefix ?? ''} onChange={e => onUpdateSettings({ autoPrefix: e.target.value })}
+                placeholder="Ej. REG-" style={{ borderRadius: 8, height: 36, fontSize: 14 }} disabled={hasRecords} />
             </SettingRow>
             <SettingRow label="Sufijo">
-              <Input size="small" value={settings.autoSuffix ?? ''} onChange={e => onUpdateSettings({ autoSuffix: e.target.value })}
-                placeholder="Ej. -2026" style={{ borderRadius: 6, height: 28, fontSize: 12 }} disabled={hasRecords} />
+              <Input value={settings.autoSuffix ?? ''} onChange={e => onUpdateSettings({ autoSuffix: e.target.value })}
+                placeholder="Ej. -2026" style={{ borderRadius: 8, height: 36, fontSize: 14 }} disabled={hasRecords} />
             </SettingRow>
             <SettingRow label="Número inicial">
-              <InputNumber size="small" min={1} value={settings.autoStart ?? 1} onChange={v => onUpdateSettings({ autoStart: v ?? 1 })}
-                style={{ width: '100%', borderRadius: 6 }} disabled={hasRecords} />
+              <InputNumber min={1} value={settings.autoStart ?? 1} onChange={v => onUpdateSettings({ autoStart: v ?? 1 })}
+                style={{ width: '100%', borderRadius: 8 }} disabled={hasRecords} />
             </SettingRow>
-            <div style={{ background: '#F0F5FF', borderRadius: 6, padding: '6px 8px', marginBottom: 8 }}>
-              <Text style={{ fontSize: 10, color: '#1D4ED8' }}>
+            <div style={{ background: '#F0F5FF', borderRadius: 8, padding: '8px 12px', marginBottom: 12 }}>
+              <Text style={{ fontSize: 13, color: '#1D4ED8' }}>
                 Vista previa: {settings.autoPrefix || ''}{String(settings.autoStart ?? 1).padStart(4, '0')}{settings.autoSuffix || ''}
               </Text>
             </div>
           </>
         )}
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
           <Switch size="small" checked={showHelp} onChange={v => { setShowHelp(v); if (!v) onUpdateSettings({ helpText: '' }); }} />
-          <Text style={{ fontSize: 11, color: '#667085' }}>Mostrar ayuda</Text>
+          <Text style={{ fontSize: 13, color: '#344054' }}>Mostrar ayuda</Text>
         </div>
         {showHelp && (
           <SettingRow label="Texto de ayuda">
-            <Input size="small" value={settings.helpText || ''} onChange={e => onUpdateSettings({ helpText: e.target.value })}
-              placeholder="Texto de ayuda para el usuario" style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
+            <Input value={settings.helpText || ''} onChange={e => onUpdateSettings({ helpText: e.target.value })}
+              placeholder="Texto de ayuda para el usuario" style={{ borderRadius: 8, height: 36, fontSize: 14 }} />
           </SettingRow>
         )}
       </div>
@@ -912,14 +912,14 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
     <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        marginBottom: 16,
+        marginBottom: 20,
       }}>
-        <Text strong style={{ fontSize: 14, color: '#1D2939' }}>Propiedades de Campo {fieldTypeLabel}</Text>
+        <Text strong style={{ fontSize: 16, color: '#1D2939' }}>{fieldTypeLabel}</Text>
         <CloseOutlined onClick={onClose} style={{ fontSize: 12, color: '#98A2B3', cursor: 'pointer' }} />
       </div>
 
       <SettingRow label="Nombre del Campo" required>
-        <Input size="small" value={field.label}
+        <Input value={field.label}
           maxLength={60}
           placeholder="Nombre del campo"
           status={showError('label') && errors.label ? 'error' : undefined}
@@ -932,22 +932,22 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
             onUpdate(updates);
           }}
           onBlur={() => markTouched('label')}
-          data-testid="input-field-label-setting" style={{ borderRadius: 8, height: 32, fontSize: 13 }} />
+          data-testid="input-field-label-setting" style={{ borderRadius: 8, height: 36, fontSize: 14 }} />
         {showError('label') && <ValidationMessage message={errors.label} />}
       </SettingRow>
 
       {renderTypeSpecificSettings()}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 4 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 8 }}>
         <Checkbox checked={field.required} onChange={e => onUpdate({ required: e.target.checked })} disabled={isDescriptionField}
           data-testid="checkbox-required">
-          <Text style={{ fontSize: 13, color: '#344054' }}>Requerido</Text>
+          <Text style={{ fontSize: 14, color: '#344054' }}>Requerido</Text>
         </Checkbox>
 
         <Tooltip title="Los campos encriptados no se pueden usar en búsquedas, filtros ni exportaciones.">
           <Checkbox checked={!!settings.encrypt} onChange={e => onUpdateSettings({ encrypt: e.target.checked })}
             data-testid="checkbox-encrypt">
-            <Text style={{ fontSize: 13, color: '#344054', borderBottom: '1px dashed #D0D5DD', cursor: 'help' }}>Encriptar campo</Text>
+            <Text style={{ fontSize: 14, color: '#344054', borderBottom: '1px dashed #D0D5DD', cursor: 'help' }}>Encriptar campo</Text>
           </Checkbox>
         </Tooltip>
 
@@ -956,29 +956,29 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
             <Checkbox checked={!!field.noDuplicates} disabled={noDuplicatesDisabled}
               onChange={e => onUpdate({ noDuplicates: e.target.checked })}
               data-testid="checkbox-no-duplicates">
-              <Text style={{ fontSize: 13, color: '#344054' }}>No permitir valores duplicados</Text>
+              <Text style={{ fontSize: 14, color: '#344054' }}>No permitir valores duplicados</Text>
             </Checkbox>
           </Tooltip>
         )}
 
         <Checkbox checked={showHelp} onChange={e => { setShowHelp(e.target.checked); if (!e.target.checked) onUpdateSettings({ helpText: '' }); }}
           data-testid="checkbox-show-help">
-          <Text style={{ fontSize: 13, color: '#344054' }}>Mostrar ayuda</Text>
+          <Text style={{ fontSize: 14, color: '#344054' }}>Mostrar ayuda</Text>
         </Checkbox>
       </div>
 
       {showHelp && (
         <div style={{ marginTop: 8 }}>
-          <Input size="small" value={settings.helpText || ''} onChange={e => onUpdateSettings({ helpText: e.target.value })}
-            placeholder="Texto de ayuda para el usuario" style={{ borderRadius: 8, height: 32, fontSize: 13 }} />
+          <Input value={settings.helpText || ''} onChange={e => onUpdateSettings({ helpText: e.target.value })}
+            placeholder="Texto de ayuda para el usuario" style={{ borderRadius: 8, height: 36, fontSize: 14 }} />
         </div>
       )}
 
-      <Divider style={{ margin: '16px 0 12px' }} />
+      <Divider style={{ margin: '20px 0 16px' }} />
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-        <Button onClick={onClose} style={{ borderRadius: 8, height: 34, fontSize: 13 }}>Cancelar</Button>
-        <Button type="primary" onClick={onClose} style={{ borderRadius: 8, height: 34, fontSize: 13, background: '#2F54EB' }}>Guardar</Button>
+        <Button onClick={onClose} style={{ borderRadius: 8, height: 36, fontSize: 14 }}>Cancelar</Button>
+        <Button type="primary" onClick={onClose} style={{ borderRadius: 8, height: 36, fontSize: 14, background: '#2F54EB' }}>Guardar</Button>
       </div>
     </div>
   );
@@ -986,8 +986,8 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
 
 function SettingRow({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
-    <div style={{ marginBottom: 8 }}>
-      <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginBottom: 2 }}>
+    <div style={{ marginBottom: 12 }}>
+      <Text style={{ fontSize: 13, color: '#667085', display: 'block', marginBottom: 4 }}>
         {label} {required && <span style={{ color: '#F04438' }}>*</span>}
       </Text>
       {children}
@@ -2340,7 +2340,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         width={360}
         destroyOnClose
         closable={false}
-        styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '12px 16px' }, header: { display: 'none' } }}
+        styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '20px 24px' }, header: { display: 'none' } }}
       >
         {selectedField && selectedSectionId && (
           <FieldSettingsPanel
@@ -2365,7 +2365,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         width={360}
         destroyOnClose
         closable={false}
-        styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '12px 16px' }, header: { display: 'none' } }}
+        styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '20px 24px' }, header: { display: 'none' } }}
       >
         {selectedRelatedList && (
           <RelatedListSettingsPanel
