@@ -1982,7 +1982,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                     data-testid="button-toggle-catalog-search"
                     onClick={() => setShowCatalogSearch(true)}
                     style={{
-                      width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center',
                       border: '1px solid #D0D5DD', borderRadius: 8, background: '#fff',
                       cursor: 'pointer', color: '#667085',
                     }}
@@ -1995,7 +1995,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 data-testid="button-explore-fields"
                 onClick={() => { setExploreSearch(''); setShowExploreModal(true); }}
                 style={{
-                  width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center',
                   border: '1px solid #D0D5DD', borderRadius: 8, background: '#fff',
                   cursor: 'pointer', color: '#667085', flexShrink: 0,
                 }}
