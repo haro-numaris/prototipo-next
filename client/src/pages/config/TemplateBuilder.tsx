@@ -1867,7 +1867,8 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     setSelectedRelatedListId(null);
   };
 
-  const sectionIds = sections.map(s => s.id);
+  const visibleSections = sections.filter(s => s.id !== 'section_system');
+  const sectionIds = visibleSections.map(s => s.id);
 
   const allCatalogItems = useMemo(() => EXPLORE_CATALOG.flatMap(cat => cat.items.map(item => ({ ...item, category: cat.name }))), []);
 
@@ -2208,7 +2209,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             onDragEnd={handleDragEnd}
           >
             <SortableContext items={sectionIds} strategy={verticalListSortingStrategy}>
-              {sections.map(section => {
+              {visibleSections.map(section => {
                 if (!sectionNameInputRefs.current[section.id]) {
                   sectionNameInputRefs.current[section.id] = React.createRef();
                 }
