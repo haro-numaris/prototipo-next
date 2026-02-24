@@ -2072,12 +2072,12 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 key: 'unused',
                 label: (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <Text style={{ fontSize: 11, fontWeight: 600, color: '#667085' }}>Campos sin utilizar</Text>
+                    <Text style={{ fontSize: 16, fontWeight: 600, color: '#667085' }}>Campos sin utilizar</Text>
                     <Badge count={unusedFields.length} size="small" style={{ backgroundColor: unusedFields.length > 0 ? '#F59E0B' : '#D0D5DD' }} />
                   </div>
                 ),
                 children: unusedFields.length === 0 ? (
-                  <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', padding: '4px 4px' }}>
+                  <Text style={{ fontSize: 13, color: '#98A2B3', display: 'block', padding: '4px 4px' }}>
                     Los campos removidos aparecerán aquí
                   </Text>
                 ) : (
@@ -2574,12 +2574,12 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               key: 'unused',
               label: (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Text style={{ fontSize: 11, fontWeight: 600, color: '#667085' }}>Campos sin utilizar</Text>
+                  <Text style={{ fontSize: 16, fontWeight: 600, color: '#667085' }}>Campos sin utilizar</Text>
                   <Badge count={unusedFields.length} size="small" style={{ backgroundColor: unusedFields.length > 0 ? '#F59E0B' : '#D0D5DD' }} />
                 </div>
               ),
               children: unusedFields.length === 0 ? (
-                <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', padding: '4px' }}>Los campos removidos aparecerán aquí</Text>
+                <Text style={{ fontSize: 13, color: '#98A2B3', display: 'block', padding: '4px' }}>Los campos removidos aparecerán aquí</Text>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '0 4px' }}>
                   {unusedFields.map(field => {
