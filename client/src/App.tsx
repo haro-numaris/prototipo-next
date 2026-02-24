@@ -113,6 +113,9 @@ function App() {
             itemSelectedBg: '#e6f7ff',
             itemSelectedColor: '#1867FF',
           },
+          Button: {
+            borderRadius: 8,
+          },
           Table: {
             headerBg: '#fafafa',
             rowHoverBg: '#fafafa',
