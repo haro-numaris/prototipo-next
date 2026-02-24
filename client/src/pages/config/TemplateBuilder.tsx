@@ -2041,7 +2041,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                     onMouseLeave={e => { e.currentTarget.style.background = atLimit ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
                   >
                     <FieldIcon type={item.type} size={22} />
-                    <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
+                    <Text style={{ fontSize: 14, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
                   </div>
                 </Tooltip>
               ))}
@@ -2550,7 +2550,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 }}
               >
                 <FieldIcon type={item.type} size={22} />
-                <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
+                <Text style={{ fontSize: 14, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
               </div>
             ))}
           </div>
