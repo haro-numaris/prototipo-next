@@ -1,14 +1,51 @@
-import React, { useState, useEffect } from 'react';
-import { Badge, Typography, Spin, Button, Empty, Table, Tag, Dropdown, message } from 'antd';
-import { ArrowLeftOutlined, PlusOutlined, MoreOutlined, EyeOutlined, CopyOutlined } from '@ant-design/icons';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Badge, Typography, Spin, Button, Empty, Table, Tag, Dropdown, message, Modal } from 'antd';
+import { ArrowLeftOutlined, PlusOutlined, MoreOutlined, EyeOutlined, CopyOutlined, DeleteOutlined, EditOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import '../../styles/moduleTable.css';
 import { useNavigate, useParams } from 'react-router-dom';
-import { SectionDefinition, FieldDefinition, FieldType } from '../../lib/customModulesStore';
+import { SectionDefinition, FieldDefinition, FieldType, RelatedListDefinition } from '../../lib/customModulesStore';
 import TemplateBuilder from './TemplateBuilder';
 import { ColumnCustomizer, ColumnConfig } from '../../components/common/ColumnCustomizer';
 import { TableConfigIcon } from '../../components/common/CustomIcons';
 
 const { Title, Text } = Typography;
+
+interface SystemTemplate {
+  id: string;
+  moduleId: string;
+  name: string;
+  isActive: boolean;
+  sections: SectionDefinition[];
+  relatedLists: RelatedListDefinition[];
+  createdBy: string;
+  createdAt: string;
+}
+
+const SYS_TEMPLATES_KEY = 'sysModuleTemplates';
+
+function getSystemTemplates(moduleId: string): SystemTemplate[] {
+  try {
+    const all = JSON.parse(localStorage.getItem(SYS_TEMPLATES_KEY) || '[]') as SystemTemplate[];
+    return all.filter(t => t.moduleId === moduleId);
+  } catch { return []; }
+}
+
+function saveSystemTemplate(template: SystemTemplate) {
+  try {
+    const all = JSON.parse(localStorage.getItem(SYS_TEMPLATES_KEY) || '[]') as SystemTemplate[];
+    const idx = all.findIndex(t => t.id === template.id);
+    if (idx >= 0) all[idx] = template;
+    else all.push(template);
+    localStorage.setItem(SYS_TEMPLATES_KEY, JSON.stringify(all));
+  } catch {}
+}
+
+function deleteSystemTemplate(templateId: string) {
+  try {
+    const all = JSON.parse(localStorage.getItem(SYS_TEMPLATES_KEY) || '[]') as SystemTemplate[];
+    localStorage.setItem(SYS_TEMPLATES_KEY, JSON.stringify(all.filter(t => t.id !== templateId)));
+  } catch {}
+}
 
 const sectionCardStyle: React.CSSProperties = {
   border: '1px solid #E4E7EC',
@@ -97,6 +134,11 @@ const SystemModuleDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const [loading, setLoading] = useState(true);
   const [recordCount, setRecordCount] = useState(0);
+  const [customTemplates, setCustomTemplates] = useState<SystemTemplate[]>([]);
+
+  const refreshTemplates = useCallback(() => {
+    if (id) setCustomTemplates(getSystemTemplates(id));
+  }, [id]);
   const [templateColConfig, setTemplateColConfig] = useState<ColumnConfig[]>([
     { key: 'name', title: 'Nombre', visible: true },
     { key: 'status', title: 'Estado', visible: true },
@@ -148,13 +190,45 @@ const SystemModuleDetail: React.FC = () => {
   useEffect(() => {
     if (!config || !id) return;
     setLoading(true);
+    refreshTemplates();
     Promise.all([
       fetch(config.apiEndpoint, { credentials: 'include' }),
       fetch('/api/custom-modules/stats', { credentials: 'include' }).then(r => r.json()).then(stats => {
         if (stats[id]) setRecordCount(stats[id].records || 0);
       }).catch(() => {}),
     ]).finally(() => setLoading(false));
-  }, [config?.apiEndpoint, id]);
+  }, [config?.apiEndpoint, id, refreshTemplates]);
+
+  const handleDeleteTemplate = (templateId: string, templateName: string) => {
+    Modal.confirm({
+      title: 'Eliminar plantilla',
+      icon: <ExclamationCircleOutlined />,
+      content: `¿Estás seguro de que quieres eliminar la plantilla "${templateName}"?`,
+      okText: 'Eliminar',
+      okType: 'danger',
+      cancelText: 'Cancelar',
+      onOk: () => {
+        deleteSystemTemplate(templateId);
+        refreshTemplates();
+        message.success('Plantilla eliminada');
+      },
+    });
+  };
+
+  const handleToggleActive = (templateId: string) => {
+    const all = JSON.parse(localStorage.getItem(SYS_TEMPLATES_KEY) || '[]') as SystemTemplate[];
+    const tpl = all.find(t => t.id === templateId);
+    if (tpl) {
+      tpl.isActive = !tpl.isActive;
+      localStorage.setItem(SYS_TEMPLATES_KEY, JSON.stringify(all));
+      refreshTemplates();
+      message.success(tpl.isActive ? 'Plantilla activada' : 'Plantilla desactivada');
+    }
+  };
+
+  const totalTemplateCount = 1 + customTemplates.length;
+  const activeTemplateCount = 1 + customTemplates.filter(t => t.isActive).length;
+  const canCreateTemplate = totalTemplateCount < 10;
 
   if (!config) {
     return (
@@ -358,7 +432,7 @@ const SystemModuleDetail: React.FC = () => {
                     data-testid="text-active-template-count"
                     style={{ fontSize: 13, fontWeight: 400, color: '#667085', marginLeft: 4 }}
                   >
-                    1/10
+                    {activeTemplateCount}/10
                   </span>
                 </Text>
               </div>
@@ -366,6 +440,8 @@ const SystemModuleDetail: React.FC = () => {
                 data-testid="button-new-template"
                 icon={<PlusOutlined />}
                 size="small"
+                disabled={!canCreateTemplate}
+                onClick={() => navigate(`/usuarios/modulos-personalizados/sistema/${id}/plantillas/nueva`)}
               >
                 Nueva plantilla
               </Button>
@@ -379,10 +455,10 @@ const SystemModuleDetail: React.FC = () => {
                   title: 'Nombre',
                   dataIndex: 'name',
                   key: 'name',
-                  render: (text: string) => (
+                  render: (text: string, record: any) => (
                     <a
-                      data-testid="link-template-default"
-                      onClick={(e) => { e.stopPropagation(); navigate(`/usuarios/modulos-personalizados/sistema/${id}/plantillas/default`); }}
+                      data-testid={`link-template-${record.key}`}
+                      onClick={(e) => { e.stopPropagation(); navigate(`/usuarios/modulos-personalizados/sistema/${id}/plantillas/${record.key}`); }}
                       style={{ color: '#1867FF', fontWeight: 500, cursor: 'pointer' }}
                     >
                       {text}
@@ -428,7 +504,29 @@ const SystemModuleDetail: React.FC = () => {
                   ),
                   key: 'config',
                   width: 48,
-                  render: () => null,
+                  render: (_: any, record: any) => record.key !== 'default' ? (
+                    <Dropdown
+                      menu={{
+                        items: [
+                          { key: 'edit', label: 'Editar', icon: <EditOutlined /> },
+                          { key: 'toggle', label: record.status ? 'Desactivar' : 'Activar', icon: <EyeOutlined /> },
+                          { type: 'divider' },
+                          { key: 'delete', label: 'Eliminar', icon: <DeleteOutlined />, danger: true },
+                        ],
+                        onClick: ({ key: action, domEvent }) => {
+                          domEvent.stopPropagation();
+                          if (action === 'edit') navigate(`/usuarios/modulos-personalizados/sistema/${id}/plantillas/${record.key}`);
+                          else if (action === 'toggle') handleToggleActive(record.key);
+                          else if (action === 'delete') handleDeleteTemplate(record.key, record.name);
+                        },
+                      }}
+                      trigger={['click']}
+                    >
+                      <div onClick={e => e.stopPropagation()} style={{ cursor: 'pointer', textAlign: 'right' }}>
+                        <MoreOutlined style={{ fontSize: 16 }} data-testid={`button-template-menu-${record.key}`} />
+                      </div>
+                    </Dropdown>
+                  ) : null,
                 },
               ].filter(col => {
                 if (col.key === 'config') return true;
@@ -437,12 +535,19 @@ const SystemModuleDetail: React.FC = () => {
               })}
               dataSource={[
                 { key: 'default', name: 'Predeterminada', status: true, records: recordCount, createdBy: 'Sistema' },
+                ...customTemplates.map(t => ({
+                  key: t.id,
+                  name: t.name,
+                  status: t.isActive,
+                  records: 0,
+                  createdBy: t.createdBy,
+                })),
               ]}
               rowKey="key"
               pagination={false}
               size="middle"
-              onRow={() => ({
-                onClick: () => navigate(`/usuarios/modulos-personalizados/sistema/${id}/plantillas/default`),
+              onRow={(record) => ({
+                onClick: () => navigate(`/usuarios/modulos-personalizados/sistema/${id}/plantillas/${record.key}`),
                 style: { cursor: 'pointer' },
               })}
             />
@@ -481,7 +586,7 @@ export default SystemModuleDetail;
 
 export const SystemModuleTemplateEditor: React.FC = () => {
   const navigate = useNavigate();
-  const { id } = useParams<{ id: string }>();
+  const { id, templateId } = useParams<{ id: string; templateId: string }>();
 
   const config = id ? SYSTEM_MODULES[id] : null;
   const systemFields = id ? SYSTEM_MODULE_FIELDS[id] || [] : [];
@@ -494,7 +599,26 @@ export const SystemModuleTemplateEditor: React.FC = () => {
     );
   }
 
-  const initialSections: SectionDefinition[] = [{
+  const isNew = templateId === 'nueva';
+  const isDefault = templateId === 'default';
+
+  let existingTemplate: SystemTemplate | null = null;
+  if (!isNew && !isDefault && templateId && id) {
+    const templates = getSystemTemplates(id);
+    existingTemplate = templates.find(t => t.id === templateId) || null;
+    if (!existingTemplate) {
+      return (
+        <div style={{ padding: 48, textAlign: 'center' }}>
+          <Text>Plantilla no encontrada</Text>
+          <div style={{ marginTop: 16 }}>
+            <Button onClick={() => navigate(`/usuarios/modulos-personalizados/sistema/${id}`)}>Volver al módulo</Button>
+          </div>
+        </div>
+      );
+    }
+  }
+
+  const defaultSections: SectionDefinition[] = [{
     id: 's_system_general',
     name: 'General',
     order: 0,
@@ -509,8 +633,54 @@ export const SystemModuleTemplateEditor: React.FC = () => {
     })),
   }];
 
-  const handleSave = async (_sections: SectionDefinition[], _name: string, _description: string, _relatedLists: any[], _variant?: string, _unusedFields?: FieldDefinition[]) => {
-    message.success('Plantilla del sistema actualizada');
+  const getDefaultTemplateSections = (): SectionDefinition[] => {
+    try {
+      const saved = localStorage.getItem(`sysDefaultTemplate_${id}`);
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return defaultSections;
+  };
+
+  const initialSections = isDefault
+    ? getDefaultTemplateSections()
+    : existingTemplate
+      ? existingTemplate.sections
+      : defaultSections;
+
+  const initialRelatedLists = isDefault
+    ? (() => { try { const s = localStorage.getItem(`sysDefaultTemplateRL_${id}`); return s ? JSON.parse(s) : []; } catch { return []; } })()
+    : existingTemplate?.relatedLists || [];
+  const initialName = isDefault ? 'Predeterminada' : existingTemplate?.name || '';
+
+  const handleSave = async (sections: SectionDefinition[], name: string, description: string, relatedLists: RelatedListDefinition[]) => {
+    if (isDefault) {
+      try {
+        localStorage.setItem(`sysDefaultTemplate_${id}`, JSON.stringify(sections));
+        localStorage.setItem(`sysDefaultTemplateRL_${id}`, JSON.stringify(relatedLists));
+      } catch {}
+      message.success('Plantilla del sistema actualizada');
+    } else if (isNew) {
+      const newTemplate: SystemTemplate = {
+        id: `systpl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        moduleId: id!,
+        name: name || 'Nueva plantilla',
+        isActive: true,
+        sections,
+        relatedLists,
+        createdBy: 'Admin',
+        createdAt: new Date().toISOString(),
+      };
+      saveSystemTemplate(newTemplate);
+      message.success('Plantilla creada exitosamente');
+    } else if (existingTemplate) {
+      saveSystemTemplate({
+        ...existingTemplate,
+        name: name || existingTemplate.name,
+        sections,
+        relatedLists,
+      });
+      message.success('Plantilla actualizada');
+    }
     navigate(`/usuarios/modulos-personalizados/sistema/${id}`);
   };
 
@@ -518,16 +688,22 @@ export const SystemModuleTemplateEditor: React.FC = () => {
     navigate(`/usuarios/modulos-personalizados/sistema/${id}`);
   };
 
+  const headerLabel = isNew
+    ? `Nueva plantilla — ${config.moduleName}`
+    : isDefault
+      ? `Editar plantilla — ${config.moduleName}`
+      : `Editar plantilla — ${config.moduleName}`;
+
   return (
     <TemplateBuilder
       initialSections={initialSections}
-      initialRelatedLists={[]}
-      templateName="Predeterminada"
+      initialRelatedLists={initialRelatedLists}
+      templateName={isNew ? '' : initialName}
       templateDescription=""
       onSave={handleSave}
       onCancel={handleCancel}
-      saveLabel="Guardar cambios"
-      headerTitle={`Editar plantilla — ${config.moduleName}`}
+      saveLabel={isNew ? 'Crear plantilla' : 'Guardar cambios'}
+      headerTitle={isNew ? undefined : headerLabel}
       currentModuleId={id}
     />
   );

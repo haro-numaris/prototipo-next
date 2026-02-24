@@ -80,6 +80,7 @@ attached_assets/  # Design specifications and prompts
     - No telemetry block or category (removed in V1)
   - Center: Canvas with sortable sections, 2-column grid layout, locked system section
   - Field settings in modal dialog (not sidebar)
+  - "Previsualizar" button in toolbar opens form preview modal (disabled inputs by type)
   - Uses @dnd-kit for reordering, HTML5 drag API for catalog-to-canvas
 - **Field Types**: 12 catalog types (text, textarea, number, date, datetime, checkbox, select, multiselect, email, phone, url, location) + 4 legacy types (currency, measure, distance, percentage) kept for backward compat
   - Number field: format property (entero/decimal/moneda/porcentaje/medida/distancia) replaces separate currency/percentage/measure/distance types
@@ -92,6 +93,13 @@ attached_assets/  # Design specifications and prompts
   - Blue background (#F0F5FF) and # icon to distinguish from regular fields
 - **Section-based Templates**: Templates store sections (SectionDefinition[]) with ordered fields, plus backward-compatible flat fields array
 - **Two-step Module Creation**: Step 1 (template builder for base form) → Step 2 (module identity: moduleName, recordName, icon, description with live preview)
+- **System Module Templates**: Create/edit/delete templates for system modules (Unidades, Dispositivos, Zonas)
+  - Default "Predeterminada" template always present (edits persisted in localStorage)
+  - Custom templates stored in localStorage (`sysModuleTemplates` key)
+  - Template actions: edit, activate/deactivate, delete (with confirmation)
+  - Max 10 templates per module, count shown in header
+  - SystemModuleTemplateEditor handles: new (`/nueva`), default (`/default`), custom (by template ID)
+  - Not-found guard for invalid template IDs
 - **Tag System**: Three-tier tags (required/default/additional) for record categorization
 - **Module Status Management**: ACTIVE/INACTIVE status (not ARCHIVED)
   - Deactivate: sets status=INACTIVE, hides from navigation and related lists
