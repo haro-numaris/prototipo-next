@@ -124,6 +124,7 @@ const ScopeDetail: React.FC = () => {
                      <Col span={24}>
                         {/* Información General */}
                         <ConfigCard 
+                          id="section-info"
                           title="Información General"
                           headStyle={{ borderBottom: 'none', marginBottom: 0, paddingBottom: 0 }}
                           bodyStyle={{ paddingTop: 0 }}
@@ -154,6 +155,7 @@ const ScopeDetail: React.FC = () => {
 
                         {/* Acceso */}
                         <ConfigCard 
+                          id="section-access"
                           title="Acceso"
                           headStyle={{ borderBottom: 'none', marginBottom: 0, paddingBottom: 0 }}
                           bodyStyle={{ paddingTop: 0 }}

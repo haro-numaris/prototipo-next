@@ -147,7 +147,7 @@ const ProfileDetail: React.FC = () => {
                 <div style={{ paddingTop: 16 }}>
                   <Row gutter={[24, 24]}>
                     <Col span={24}>
-                      <div style={{ background: '#fff', padding: 20, borderRadius: 12, border: '1px solid #d9d9d9' }}>
+                      <div id="section-info" style={{ background: '#fff', padding: 20, borderRadius: 12, border: '1px solid #d9d9d9' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
                           <Title level={5} style={{ margin: 0 }}>Información General</Title>
                         </div>
@@ -185,7 +185,7 @@ const ProfileDetail: React.FC = () => {
                     </Col>
 
                     <Col span={24}>
-                      <div style={{ background: '#fff', padding: 20, borderRadius: 12, border: '1px solid #d9d9d9' }}>
+                      <div id="section-permissions" style={{ background: '#fff', padding: 20, borderRadius: 12, border: '1px solid #d9d9d9' }}>
                         <ProfilePermissionsLayout 
                           permissions={permissions}
                           readOnly={true}

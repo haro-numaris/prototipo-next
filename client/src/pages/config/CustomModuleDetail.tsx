@@ -623,7 +623,7 @@ const CustomModuleDetail: React.FC = () => {
       </div>
 
       <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
-        <div style={sectionCardStyle}>
+        <div id="section-info" style={sectionCardStyle}>
           <div style={{ padding: '20px 24px' }}>
             <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Información general</Text>
           </div>
@@ -661,7 +661,7 @@ const CustomModuleDetail: React.FC = () => {
           </div>
         </div>
 
-        <div style={sectionCardStyle}>
+        <div id="section-templates" style={sectionCardStyle}>
           <div style={{ padding: '20px 24px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
@@ -719,7 +719,7 @@ const CustomModuleDetail: React.FC = () => {
           </div>
         </div>
 
-        <div style={{ ...sectionCardStyle, marginTop: 16 }}>
+        <div id="section-fields" style={{ ...sectionCardStyle, marginTop: 16 }}>
           <div style={{ padding: '20px 24px' }}>
             <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Campos del módulo</Text>
           </div>

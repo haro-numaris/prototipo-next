@@ -661,6 +661,7 @@ const isOwner = profile?.id === 'sys-owner';
         <Row gutter={[24, 24]}>
           <Col span={24}>
             <Card 
+              id="section-info"
               title="Información General" 
               bordered 
               style={{ height: '100%', borderColor: '#d9d9d9', borderRadius: 12, boxShadow: 'none' }}
@@ -739,6 +740,7 @@ const isOwner = profile?.id === 'sys-owner';
 
           <Col span={24}>
             <Card 
+              id="section-access"
               title="Acceso" 
               bordered 
               style={{ height: '100%', borderColor: '#d9d9d9', borderRadius: 12, boxShadow: 'none' }}

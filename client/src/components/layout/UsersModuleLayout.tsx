@@ -143,6 +143,17 @@ const UsersModuleLayout: React.FC = () => {
   // Check if we are in Organization Settings View
   const isOrganizationSettings = location.pathname === '/usuarios/organizacion';
 
+  // Check if we are in Custom Module Detail View
+  // Path: /usuarios/modulos-personalizados/:id (not /new, not /sistema/...)
+  const isCustomModuleDetail = pathParts.length === 3 && pathParts[0] === 'usuarios' && pathParts[1] === 'modulos-personalizados' &&
+                               !['new', 'sistema'].includes(pathParts[2]);
+
+  // Check if we are in System Module Detail View
+  // Path: /usuarios/modulos-personalizados/sistema/:id
+  const isSystemModuleDetail = pathParts.length === 4 && pathParts[0] === 'usuarios' && pathParts[1] === 'modulos-personalizados' && pathParts[2] === 'sistema';
+
+  const isModuleDetail = isCustomModuleDetail || isSystemModuleDetail;
+
   // Helper for scrolling
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
@@ -153,20 +164,27 @@ const UsersModuleLayout: React.FC = () => {
 
   // Sidebar items for User Detail Context
   const detailSidebarItems: SidebarEntry[] = [
-    { key: 'info', label: 'Información General', onClick: () => {} },
-    { key: 'access', label: 'Acceso', onClick: () => {} },
+    { key: 'section-info', label: 'Información General', onClick: () => scrollToSection('section-info') },
+    { key: 'section-access', label: 'Acceso', onClick: () => scrollToSection('section-access') },
   ];
 
   // Sidebar items for Profile Detail Context
   const profileDetailSidebarItems: SidebarEntry[] = [
-    { key: 'info', label: 'General', onClick: () => {} },
-    { key: 'permissions', label: 'Permisos', onClick: () => {} },
+    { key: 'section-info', label: 'General', onClick: () => scrollToSection('section-info') },
+    { key: 'section-permissions', label: 'Permisos', onClick: () => scrollToSection('section-permissions') },
   ];
 
   // Sidebar items for Scope Detail Context
   const scopeDetailSidebarItems: SidebarEntry[] = [
-    { key: 'info', label: 'Información General', onClick: () => {} },
-    { key: 'access', label: 'Acceso', onClick: () => {} },
+    { key: 'section-info', label: 'Información General', onClick: () => scrollToSection('section-info') },
+    { key: 'section-access', label: 'Acceso', onClick: () => scrollToSection('section-access') },
+  ];
+
+  // Sidebar items for Module Detail Context (Custom + System)
+  const moduleDetailSidebarItems: SidebarEntry[] = [
+    { key: 'section-info', label: 'Información general', onClick: () => scrollToSection('section-info') },
+    { key: 'section-templates', label: 'Plantillas', onClick: () => scrollToSection('section-templates') },
+    { key: 'section-fields', label: 'Campos del módulo', onClick: () => scrollToSection('section-fields') },
   ];
 
   // Sidebar items for Organization Settings Context
@@ -177,9 +195,9 @@ const UsersModuleLayout: React.FC = () => {
 
   // Sidebar items for Support Session Detail Context
   const supportSessionDetailSidebarItems: SidebarEntry[] = [
-    { key: 'summary', label: 'Resumen', onClick: () => {} },
-    { key: 'activity', label: 'Actividad', onClick: () => {} },
-    { key: 'changes', label: 'Cambios', onClick: () => {} },
+    { key: 'summary', label: 'Resumen', onClick: () => scrollToSection('summary') },
+    { key: 'activity', label: 'Actividad', onClick: () => scrollToSection('activity') },
+    { key: 'changes', label: 'Cambios', onClick: () => scrollToSection('changes') },
   ];
 
   const isTemplateDetail = pathParts[0] === 'usuarios' && pathParts[1] === 'plantillas';
@@ -191,19 +209,23 @@ const UsersModuleLayout: React.FC = () => {
 
   if (isUserDetail) {
     currentSidebarItems = detailSidebarItems;
-    currentActiveKey = 'info';
+    currentActiveKey = 'section-info';
     sidebarTitle = 'Contenido';
   } else if (isProfileDetail) {
     currentSidebarItems = profileDetailSidebarItems;
-    currentActiveKey = 'info';
+    currentActiveKey = 'section-info';
     sidebarTitle = 'Contenido';
   } else if (isScopeDetail) {
     currentSidebarItems = scopeDetailSidebarItems;
-    currentActiveKey = 'info';
+    currentActiveKey = 'section-info';
+    sidebarTitle = 'Contenido';
+  } else if (isModuleDetail) {
+    currentSidebarItems = moduleDetailSidebarItems;
+    currentActiveKey = 'section-info';
     sidebarTitle = 'Contenido';
   } else if (isOrganizationSettings) {
     currentSidebarItems = organizationSidebarItems;
-    currentActiveKey = 'identity'; // Default active
+    currentActiveKey = 'identity';
     sidebarTitle = 'Contenido';
   } else if (isSupportSessionDetail) {
     currentSidebarItems = supportSessionDetailSidebarItems;
