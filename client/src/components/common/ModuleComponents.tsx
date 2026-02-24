@@ -189,9 +189,10 @@ export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, prima
         display: 'flex', 
         justifyContent: 'space-between', 
         alignItems: 'center',
-        marginLeft: -24, // Negative margin to stretch to edges of content area
+        minHeight: 64,
+        marginLeft: -24,
         marginRight: -24,
-        marginTop: -24, // Negative margin to go to top
+        marginTop: -24,
         position: 'sticky',
         top: 0, 
         zIndex: 99
