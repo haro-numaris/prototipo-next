@@ -1327,6 +1327,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   const [showExploreModal, setShowExploreModal] = useState(false);
   const [exploreSearch, setExploreSearch] = useState('');
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [showPreviewModal, setShowPreviewModal] = useState(false);
   const isResizingRef = useRef(false);
   const resizeStartRef = useRef({ x: 0, width: 0 });
   const userResizedRef = useRef(hasCustomWidth());
@@ -1926,6 +1927,10 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               {fieldErrorCount} campo(s) con errores
             </Text>
           )}
+          <Button icon={<EyeOutlined />} onClick={() => setShowPreviewModal(true)}
+            style={{ borderRadius: 8, height: 36, fontSize: 13 }} data-testid="button-preview-form">
+            Previsualizar
+          </Button>
           {headerTitle && <Button onClick={handleCancelClick} style={{ borderRadius: 8 }}>Cancelar</Button>}
           <Button type="primary" onClick={handleSave}
             style={{ background: '#2F54EB', borderRadius: 8, height: 36, fontWeight: 500 }} data-testid="button-save-template">
@@ -2609,6 +2614,133 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           />
         </div>
       </Drawer>
+
+      <Modal
+        open={showPreviewModal}
+        onCancel={() => setShowPreviewModal(false)}
+        footer={null}
+        width={720}
+        title={<div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><EyeOutlined /> Previsualización del formulario</div>}
+        data-testid="modal-preview-form"
+        styles={{ body: { maxHeight: '75vh', overflowY: 'auto', padding: '24px' } }}
+      >
+        {[...sections, SYSTEM_SECTION].map(section => {
+          const visibleFields = section.fields.filter(f => f.label || f.id.startsWith('sys_'));
+          if (visibleFields.length === 0) return null;
+          return (
+            <div key={section.id} style={{ marginBottom: 24 }}>
+              <Text strong style={{ fontSize: 14, color: '#1D2939', display: 'block', marginBottom: 12 }}>{section.name}</Text>
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: (section.columns || 2) === 2 ? '1fr 1fr' : '1fr',
+                gap: '16px 20px',
+              }}>
+                {visibleFields.map(field => {
+                  const span = field.colSpan === 2 ? '1 / -1' : undefined;
+                  const labelNode = (
+                    <div style={{ marginBottom: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <FieldIcon type={field.type} size={20} />
+                      <Text style={{ fontSize: 13, fontWeight: 500, color: '#344054' }}>{field.label || '(sin nombre)'}</Text>
+                      {field.required && <Text style={{ color: '#F04438', fontSize: 13 }}>*</Text>}
+                    </div>
+                  );
+                  const ph = field.settings?.placeholder || '';
+                  let inputNode: React.ReactNode = null;
+                  switch (field.type) {
+                    case 'text':
+                    case 'email':
+                    case 'url':
+                    case 'long_number':
+                    case 'autonumber_field':
+                      inputNode = <Input placeholder={ph} disabled style={{ borderRadius: 8 }} />;
+                      break;
+                    case 'textarea':
+                      inputNode = <Input.TextArea placeholder={ph} disabled rows={3} style={{ borderRadius: 8 }} />;
+                      break;
+                    case 'number':
+                    case 'currency':
+                    case 'percentage':
+                    case 'measure':
+                    case 'distance':
+                      inputNode = (
+                        <InputNumber
+                          placeholder={ph}
+                          disabled
+                          style={{ width: '100%', borderRadius: 8 }}
+                          prefix={field.settings?.prefix || undefined}
+                          suffix={field.settings?.suffix || field.settings?.unit || field.settings?.distanceUnit || undefined}
+                        />
+                      );
+                      break;
+                    case 'date':
+                      inputNode = <Input placeholder="dd/mm/aaaa" disabled style={{ borderRadius: 8 }} suffix={<Calendar size={14} color="#98A2B3" />} />;
+                      break;
+                    case 'datetime':
+                      inputNode = <Input placeholder="dd/mm/aaaa hh:mm" disabled style={{ borderRadius: 8 }} suffix={<Clock size={14} color="#98A2B3" />} />;
+                      break;
+                    case 'checkbox':
+                      inputNode = <Checkbox disabled>{field.label}</Checkbox>;
+                      break;
+                    case 'select':
+                    case 'radio':
+                      if (field.settings?.render === 'radio') {
+                        inputNode = (
+                          <Radio.Group disabled>
+                            {(field.options || []).map(opt => <Radio key={opt} value={opt}>{opt}</Radio>)}
+                            {(!field.options || field.options.length === 0) && <Text style={{ color: '#98A2B3', fontSize: 12 }}>Sin opciones</Text>}
+                          </Radio.Group>
+                        );
+                      } else {
+                        inputNode = <Select placeholder={ph || 'Seleccionar'} disabled style={{ width: '100%' }} options={(field.options || []).map(o => ({ label: o, value: o }))} />;
+                      }
+                      break;
+                    case 'multiselect':
+                      inputNode = <Select mode="multiple" placeholder={ph || 'Seleccionar'} disabled style={{ width: '100%' }} options={(field.options || []).map(o => ({ label: o, value: o }))} />;
+                      break;
+                    case 'phone':
+                      inputNode = <Input placeholder={ph || '+52 000 000 0000'} disabled style={{ borderRadius: 8 }} prefix={<Phone size={14} color="#98A2B3" />} />;
+                      break;
+                    case 'location':
+                      inputNode = <Input placeholder="Ubicación" disabled style={{ borderRadius: 8 }} prefix={<Navigation size={14} color="#98A2B3" />} />;
+                      break;
+                    case 'file':
+                      inputNode = (
+                        <div style={{ border: '1px dashed #D0D5DD', borderRadius: 8, padding: '16px', textAlign: 'center', color: '#98A2B3', fontSize: 13 }}>
+                          <Paperclip size={18} style={{ marginBottom: 4 }} /><br />
+                          Arrastra un archivo o haz clic para subir
+                        </div>
+                      );
+                      break;
+                    case 'image':
+                      inputNode = (
+                        <div style={{ border: '1px dashed #D0D5DD', borderRadius: 8, padding: '16px', textAlign: 'center', color: '#98A2B3', fontSize: 13 }}>
+                          <ImageIcon size={18} style={{ marginBottom: 4 }} /><br />
+                          Arrastra una imagen o haz clic para subir
+                        </div>
+                      );
+                      break;
+                    case 'user_ref':
+                      inputNode = <Select placeholder="Buscar usuario..." disabled style={{ width: '100%' }} />;
+                      break;
+                    case 'related_module':
+                      inputNode = <Select placeholder="Buscar registro..." disabled style={{ width: '100%' }} />;
+                      break;
+                    default:
+                      inputNode = <Input placeholder={ph} disabled style={{ borderRadius: 8 }} />;
+                  }
+                  return (
+                    <div key={field.id} style={{ gridColumn: span }}>
+                      {field.type !== 'checkbox' && labelNode}
+                      {inputNode}
+                    </div>
+                  );
+                })}
+              </div>
+              <Divider style={{ margin: '16px 0 0' }} />
+            </div>
+          );
+        })}
+      </Modal>
 
       <Modal
         open={showUnsavedModal}
