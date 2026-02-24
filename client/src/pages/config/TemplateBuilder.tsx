@@ -1954,10 +1954,6 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               {fieldErrorCount} campo(s) con errores
             </Text>
           )}
-          <Button onClick={() => setShowPreviewModal(true)}
-            style={{ borderRadius: 8, fontSize: 13 }} data-testid="button-preview-form">
-            Previsualizar
-          </Button>
           <Button onClick={handleCancelClick} style={{ borderRadius: 8 }}>Cancelar</Button>
           <Button type="primary" onClick={handleSave}
             style={{ background: '#2F54EB', borderRadius: 8, fontWeight: 500 }} data-testid="button-save-template">
