@@ -220,7 +220,7 @@ const uid = () => `f_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 const suid = () => `s_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
 const FIELD_TYPE_LABELS: Record<string, string> = {
-  text: 'Texto', textarea: 'Texto multilínea', number: 'Número',
+  text: 'Línea de Texto', textarea: 'Texto Multilínea', number: 'Número',
   date: 'Fecha', datetime: 'Fecha y hora', checkbox: 'Checkbox',
   select: 'Selección única', radio: 'Selección única', multiselect: 'Selección múltiple',
   email: 'Email', phone: 'Teléfono', url: 'URL',
@@ -728,14 +728,14 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
       case 'text':
         return (
           <>
-            <div style={{ marginBottom: 12 }}>
-              <Text style={{ fontSize: 13, color: '#667085', display: 'block', marginBottom: 4 }}>
-                Número de caracteres permitido <span style={{ color: '#F04438' }}>*</span>
+            <div style={{ marginBottom: 16 }}>
+              <Text style={{ fontSize: 14, color: '#344054', display: 'block', marginBottom: 6 }}>
+                <span style={{ color: '#F04438', marginRight: 4 }}>*</span>Número de caracteres permitido
               </Text>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <InputNumber min={1} max={255} value={settings.maxLength ?? 120}
-                  onChange={v => onUpdateSettings({ maxLength: v ?? 120 })} style={{ flex: 1, borderRadius: 8 }} />
-                <Text style={{ fontSize: 13, color: '#98A2B3', whiteSpace: 'nowrap' }}>Max. 255 caracteres</Text>
+                  onChange={v => onUpdateSettings({ maxLength: v ?? 120 })} style={{ width: 200, borderRadius: 8 }} />
+                <Text style={{ fontSize: 14, color: '#667085', whiteSpace: 'nowrap' }}>Max. 255 caracteres</Text>
               </div>
             </div>
           </>
@@ -1207,8 +1207,8 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       }}>
-        <Text strong style={{ fontSize: 16, color: '#1D2939' }}>{fieldTypeLabel}</Text>
-        <CloseOutlined onClick={onClose} style={{ fontSize: 12, color: '#98A2B3', cursor: 'pointer' }} />
+        <Text strong style={{ fontSize: 16, color: '#1D2939' }}>Propiedades de Campo {fieldTypeLabel}</Text>
+        <CloseOutlined onClick={onClose} style={{ fontSize: 14, color: '#98A2B3', cursor: 'pointer' }} />
       </div>
       <Divider style={{ margin: '16px 0' }} />
 
@@ -1236,6 +1236,11 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         <Checkbox checked={field.required} onChange={e => onUpdate({ required: e.target.checked })} disabled={isDescriptionField}
           data-testid="checkbox-required">
           <Text style={{ fontSize: 14, color: '#344054' }}>Requerido</Text>
+        </Checkbox>
+
+        <Checkbox checked={!!settings.encrypted} onChange={e => onUpdateSettings({ encrypted: e.target.checked })}
+          data-testid="checkbox-encrypt">
+          <Text style={{ fontSize: 14, color: '#344054' }}>Encriptar campo</Text>
         </Checkbox>
 
         {supportsNoDuplicates && (
@@ -1274,8 +1279,8 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
 function SettingRow({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
     <div style={{ marginBottom: 16 }}>
-      <Text style={{ fontSize: 14, color: '#667085', display: 'block', marginBottom: 6 }}>
-        {label} {required && <span style={{ color: '#F04438' }}>*</span>}
+      <Text style={{ fontSize: 14, color: '#344054', display: 'block', marginBottom: 6 }}>
+        {required && <span style={{ color: '#F04438', marginRight: 4 }}>*</span>}{label}
       </Text>
       {children}
     </div>
@@ -2653,10 +2658,10 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         open={!!(selectedField && selectedSectionId)}
         onCancel={clearSelection}
         footer={null}
-        width={360}
+        width={440}
         destroyOnClose
         closable={false}
-        styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '20px 24px' }, header: { display: 'none' } }}
+        styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '24px 28px' }, header: { display: 'none' } }}
       >
         {selectedField && selectedSectionId && (
           <FieldSettingsPanel
@@ -2678,10 +2683,10 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         open={!!selectedRelatedList}
         onCancel={clearSelection}
         footer={null}
-        width={360}
+        width={440}
         destroyOnClose
         closable={false}
-        styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '20px 24px' }, header: { display: 'none' } }}
+        styles={{ body: { maxHeight: '70vh', overflowY: 'auto', padding: '24px 28px' }, header: { display: 'none' } }}
       >
         {selectedRelatedList && (
           <RelatedListSettingsPanel
