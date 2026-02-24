@@ -10,7 +10,9 @@ import {
   Type, AlignLeft, Hash, Calendar, Clock, CheckSquare,
   ChevronDown, CircleDot, ListChecks, Mail, Phone, Link2,
   DollarSign, Ruler, MapPin, Percent, Navigation,
-  FileText, Image as ImageIcon, ListOrdered, User, Users, Database, Paperclip, Grid2x2Plus
+  FileText, Image as ImageIcon, ListOrdered, User, Users, Database, Paperclip, Grid2x2Plus,
+  Clipboard, Truck, Package, Settings, Shield, Wrench, Tag, Bell, BarChart3,
+  Fuel, Route, Building2, CreditCard, AlertTriangle, Car, Gauge, ClipboardList
 } from 'lucide-react';
 import {
   DndContext, closestCenter, DragEndEvent, DragStartEvent, DragOverlay,
@@ -28,6 +30,38 @@ import { useCustomModulesStore } from '../../lib/customModulesStore';
 const { Text, Title } = Typography;
 
 const MAX_FIELDS = 200;
+
+const ICON_MAP: Record<string, { component: React.FC<any>; label: string }> = {
+  'clipboard': { component: Clipboard, label: 'Portapapeles' },
+  'clipboard-list': { component: ClipboardList, label: 'Lista' },
+  'truck': { component: Truck, label: 'Camión' },
+  'car': { component: Car, label: 'Auto' },
+  'map-pin': { component: MapPin, label: 'Ubicación' },
+  'users': { component: Users, label: 'Usuarios' },
+  'package': { component: Package, label: 'Paquete' },
+  'file-text': { component: FileText, label: 'Documento' },
+  'settings': { component: Settings, label: 'Configuración' },
+  'shield': { component: Shield, label: 'Seguridad' },
+  'wrench': { component: Wrench, label: 'Herramienta' },
+  'calendar': { component: Calendar, label: 'Calendario' },
+  'tag': { component: Tag, label: 'Etiqueta' },
+  'bell': { component: Bell, label: 'Notificación' },
+  'bar-chart': { component: BarChart3, label: 'Gráfica' },
+  'fuel': { component: Fuel, label: 'Combustible' },
+  'route': { component: Route, label: 'Ruta' },
+  'circle-dot': { component: CircleDot, label: 'Punto' },
+  'building': { component: Building2, label: 'Edificio' },
+  'credit-card': { component: CreditCard, label: 'Tarjeta' },
+  'alert-triangle': { component: AlertTriangle, label: 'Alerta' },
+  'gauge': { component: Gauge, label: 'Medidor' },
+  'hash': { component: Hash, label: 'Número' },
+  'mail': { component: Mail, label: 'Correo' },
+  'phone': { component: Phone, label: 'Teléfono' },
+  'link': { component: Link2, label: 'Enlace' },
+  'navigation': { component: Navigation, label: 'Navegación' },
+  'database': { component: Database, label: 'Base de datos' },
+  'user': { component: User, label: 'Usuario' },
+};
 const WARN_FIELDS = 160;
 const PROFILES = ['Administrador', 'Estándar'];
 
@@ -636,7 +670,69 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
       case 'percentage':
         return null;
       case 'select':
-      case 'radio':
+      case 'radio': {
+        const isIconField = field.key === 'icon';
+        if (isIconField) {
+          const allIconKeys = Object.keys(ICON_MAP);
+          const selectedIcons = (field.options || []).filter(o => ICON_MAP[o]);
+          return (
+            <>
+              <SettingRow label="Iconos seleccionados">
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
+                  {selectedIcons.map(key => {
+                    const iconInfo = ICON_MAP[key];
+                    if (!iconInfo) return null;
+                    const IconComp = iconInfo.component;
+                    return (
+                      <Tooltip key={key} title={iconInfo.label}>
+                        <div
+                          style={{
+                            width: 40, height: 40, borderRadius: 8,
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            background: '#EFF4FF', border: '2px solid #2F54EB', cursor: 'pointer',
+                          }}
+                          onClick={() => onUpdate({ options: selectedIcons.filter(k => k !== key) })}
+                          data-testid={`icon-selected-${key}`}
+                        >
+                          <IconComp size={20} color="#2F54EB" />
+                        </div>
+                      </Tooltip>
+                    );
+                  })}
+                  {selectedIcons.length === 0 && (
+                    <Text style={{ fontSize: 13, color: '#98A2B3' }}>Sin iconos seleccionados</Text>
+                  )}
+                </div>
+              </SettingRow>
+              <SettingRow label="Disponibles">
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, maxHeight: 200, overflowY: 'auto' }}>
+                  {allIconKeys.filter(k => !selectedIcons.includes(k)).map(key => {
+                    const iconInfo = ICON_MAP[key];
+                    const IconComp = iconInfo.component;
+                    return (
+                      <Tooltip key={key} title={iconInfo.label}>
+                        <div
+                          style={{
+                            width: 40, height: 40, borderRadius: 8,
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            background: '#F9FAFB', border: '1px solid #E5E7EB', cursor: 'pointer',
+                            transition: 'all 0.15s',
+                          }}
+                          onMouseEnter={e => { e.currentTarget.style.borderColor = '#2F54EB'; e.currentTarget.style.background = '#EFF4FF'; }}
+                          onMouseLeave={e => { e.currentTarget.style.borderColor = '#E5E7EB'; e.currentTarget.style.background = '#F9FAFB'; }}
+                          onClick={() => onUpdate({ options: [...selectedIcons, key] })}
+                          data-testid={`icon-available-${key}`}
+                        >
+                          <IconComp size={18} color="#667085" />
+                        </div>
+                      </Tooltip>
+                    );
+                  })}
+                </div>
+              </SettingRow>
+            </>
+          );
+        }
         return (
           <>
             <SettingRow label="Opciones">
@@ -658,6 +754,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
             </div>
           </>
         );
+      }
       case 'multiselect':
         return (
           <>

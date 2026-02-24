@@ -109,7 +109,7 @@ const SYSTEM_MODULES: Record<string, SystemModuleConfig> = {
 const SYSTEM_MODULE_FIELDS: Record<string, SystemField[]> = {
   sys_units: [
     { key: 'name', label: 'Nombre', type: 'text', isActive: true, usedInForms: true },
-    { key: 'icon', label: 'Icono', type: 'select', isActive: true, usedInForms: true, options: ['Automóvil', 'Camión', 'Camioneta', 'Motocicleta', 'Autobús', 'Maquinaria', 'Remolque', 'Embarcación', 'Otro'] },
+    { key: 'icon', label: 'Icono', type: 'select', isActive: true, usedInForms: true, options: ['truck', 'car', 'clipboard', 'package', 'route', 'fuel', 'gauge', 'wrench', 'circle-dot'] },
     { key: 'description', label: 'Descripción', type: 'textarea', isActive: true, usedInForms: true },
     { key: 'plates', label: 'Placas', type: 'text', isActive: true, usedInForms: true },
     { key: 'vin', label: 'VIN', type: 'text', isActive: true, usedInForms: true },
@@ -125,7 +125,7 @@ const SYSTEM_MODULE_FIELDS: Record<string, SystemField[]> = {
   ],
   sys_zones: [
     { key: 'name', label: 'Nombre', type: 'text', isActive: true, usedInForms: true },
-    { key: 'icon', label: 'Icono', type: 'select', isActive: true, usedInForms: true, options: ['Zona de carga', 'Zona de descarga', 'Oficina', 'Almacén', 'Estacionamiento', 'Área restringida', 'Punto de control', 'Otro'] },
+    { key: 'icon', label: 'Icono', type: 'select', isActive: true, usedInForms: true, options: ['map-pin', 'building', 'package', 'shield', 'alert-triangle', 'circle-dot', 'tag', 'settings'] },
     { key: 'description', label: 'Descripción', type: 'textarea', isActive: true, usedInForms: true },
   ],
 };
