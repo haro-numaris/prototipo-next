@@ -12,7 +12,19 @@ import {
   DollarSign, Ruler, MapPin, Percent, Navigation,
   FileText, Image as ImageIcon, ListOrdered, User, Users, Database, Paperclip, Grid2x2Plus,
   Clipboard, Truck, Package, Settings, Shield, Wrench, Tag, Bell, BarChart3,
-  Fuel, Route, Building2, CreditCard, AlertTriangle, Car, Gauge, ClipboardList
+  Fuel, Route, Building2, CreditCard, AlertTriangle, Car, Gauge, ClipboardList,
+  Bus, Bike, Ship, Plane, Container, Forklift,
+  Thermometer, Zap, Battery, Wifi, Signal, Radio as RadioIcon, Activity, TrendingUp,
+  UserCheck, UserX, UserPlus, UserCog, HardHat, Contact,
+  Map, Globe, Compass, Flag, Landmark, Home, Warehouse,
+  ShieldAlert, ShieldCheck, Siren, OctagonAlert, TriangleAlert, Eye, EyeOff, Lock, Unlock,
+  Box, Boxes, ScanBarcode, QrCode, ClipboardCheck, FileCheck, FilePlus, FolderOpen,
+  Star, Heart, Award, Trophy, Target, Crosshair, Search,
+  Droplets, Wind, Sun, CloudRain, Snowflake,
+  Timer, Hourglass, Watch, AlarmClock, CalendarCheck,
+  Receipt, Banknote, Coins, PiggyBank,
+  Hammer, Cog, SlidersHorizontal, PenTool, Pencil,
+  ArrowUpDown, ArrowLeftRight, MoveVertical, Maximize2, RotateCcw
 } from 'lucide-react';
 import {
   DndContext, closestCenter, DragEndEvent, DragStartEvent, DragOverlay,
@@ -31,37 +43,173 @@ const { Text, Title } = Typography;
 
 const MAX_FIELDS = 200;
 
-const ICON_MAP: Record<string, { component: React.FC<any>; label: string }> = {
-  'clipboard': { component: Clipboard, label: 'Portapapeles' },
-  'clipboard-list': { component: ClipboardList, label: 'Lista' },
-  'truck': { component: Truck, label: 'Camión' },
-  'car': { component: Car, label: 'Auto' },
-  'map-pin': { component: MapPin, label: 'Ubicación' },
-  'users': { component: Users, label: 'Usuarios' },
-  'package': { component: Package, label: 'Paquete' },
-  'file-text': { component: FileText, label: 'Documento' },
-  'settings': { component: Settings, label: 'Configuración' },
-  'shield': { component: Shield, label: 'Seguridad' },
-  'wrench': { component: Wrench, label: 'Herramienta' },
-  'calendar': { component: Calendar, label: 'Calendario' },
-  'tag': { component: Tag, label: 'Etiqueta' },
-  'bell': { component: Bell, label: 'Notificación' },
-  'bar-chart': { component: BarChart3, label: 'Gráfica' },
-  'fuel': { component: Fuel, label: 'Combustible' },
-  'route': { component: Route, label: 'Ruta' },
-  'circle-dot': { component: CircleDot, label: 'Punto' },
-  'building': { component: Building2, label: 'Edificio' },
-  'credit-card': { component: CreditCard, label: 'Tarjeta' },
-  'alert-triangle': { component: AlertTriangle, label: 'Alerta' },
-  'gauge': { component: Gauge, label: 'Medidor' },
-  'hash': { component: Hash, label: 'Número' },
-  'mail': { component: Mail, label: 'Correo' },
-  'phone': { component: Phone, label: 'Teléfono' },
-  'link': { component: Link2, label: 'Enlace' },
-  'navigation': { component: Navigation, label: 'Navegación' },
-  'database': { component: Database, label: 'Base de datos' },
-  'user': { component: User, label: 'Usuario' },
-};
+interface IconEntry { component: React.FC<any>; label: string }
+interface IconCategory { name: string; icons: Record<string, IconEntry> }
+
+const ICON_CATEGORIES: IconCategory[] = [
+  {
+    name: 'Vehículos',
+    icons: {
+      'truck': { component: Truck, label: 'Camión' },
+      'car': { component: Car, label: 'Auto' },
+      'bus': { component: Bus, label: 'Autobús' },
+      'bike': { component: Bike, label: 'Motocicleta' },
+      'ship': { component: Ship, label: 'Embarcación' },
+      'plane': { component: Plane, label: 'Avión' },
+      'container': { component: Container, label: 'Contenedor' },
+      'forklift': { component: Forklift, label: 'Montacargas' },
+      'route': { component: Route, label: 'Ruta' },
+      'navigation': { component: Navigation, label: 'Navegación' },
+      'fuel': { component: Fuel, label: 'Combustible' },
+      'gauge': { component: Gauge, label: 'Medidor' },
+    },
+  },
+  {
+    name: 'Telemetría',
+    icons: {
+      'activity': { component: Activity, label: 'Actividad' },
+      'thermometer': { component: Thermometer, label: 'Temperatura' },
+      'zap': { component: Zap, label: 'Energía' },
+      'battery': { component: Battery, label: 'Batería' },
+      'wifi': { component: Wifi, label: 'Conectividad' },
+      'signal': { component: Signal, label: 'Señal' },
+      'radio': { component: RadioIcon, label: 'Radio' },
+      'bar-chart': { component: BarChart3, label: 'Gráfica' },
+      'trending-up': { component: TrendingUp, label: 'Tendencia' },
+      'circle-dot': { component: CircleDot, label: 'Punto' },
+    },
+  },
+  {
+    name: 'Usuarios',
+    icons: {
+      'user': { component: User, label: 'Usuario' },
+      'users': { component: Users, label: 'Usuarios' },
+      'user-check': { component: UserCheck, label: 'Verificado' },
+      'user-x': { component: UserX, label: 'Inactivo' },
+      'user-plus': { component: UserPlus, label: 'Nuevo usuario' },
+      'user-cog': { component: UserCog, label: 'Config. usuario' },
+      'hard-hat': { component: HardHat, label: 'Operador' },
+      'contact': { component: Contact, label: 'Contacto' },
+    },
+  },
+  {
+    name: 'Zonas',
+    icons: {
+      'map-pin': { component: MapPin, label: 'Ubicación' },
+      'map': { component: Map, label: 'Mapa' },
+      'globe': { component: Globe, label: 'Global' },
+      'compass': { component: Compass, label: 'Brújula' },
+      'flag': { component: Flag, label: 'Bandera' },
+      'landmark': { component: Landmark, label: 'Punto clave' },
+      'home': { component: Home, label: 'Base' },
+      'building': { component: Building2, label: 'Edificio' },
+      'warehouse': { component: Warehouse, label: 'Almacén' },
+    },
+  },
+  {
+    name: 'Alertas',
+    icons: {
+      'alert-triangle': { component: AlertTriangle, label: 'Alerta' },
+      'triangle-alert': { component: TriangleAlert, label: 'Precaución' },
+      'shield-alert': { component: ShieldAlert, label: 'Alerta seguridad' },
+      'octagon-alert': { component: OctagonAlert, label: 'Peligro' },
+      'siren': { component: Siren, label: 'Sirena' },
+      'bell': { component: Bell, label: 'Notificación' },
+      'eye': { component: Eye, label: 'Visible' },
+      'eye-off': { component: EyeOff, label: 'Oculto' },
+    },
+  },
+  {
+    name: 'Seguridad',
+    icons: {
+      'shield': { component: Shield, label: 'Escudo' },
+      'shield-check': { component: ShieldCheck, label: 'Verificado' },
+      'lock': { component: Lock, label: 'Bloqueado' },
+      'unlock': { component: Unlock, label: 'Desbloqueado' },
+      'crosshair': { component: Crosshair, label: 'Objetivo' },
+      'target': { component: Target, label: 'Meta' },
+    },
+  },
+  {
+    name: 'Logística',
+    icons: {
+      'package': { component: Package, label: 'Paquete' },
+      'box': { component: Box, label: 'Caja' },
+      'boxes': { component: Boxes, label: 'Cajas' },
+      'scan-barcode': { component: ScanBarcode, label: 'Código barras' },
+      'qr-code': { component: QrCode, label: 'QR' },
+      'clipboard': { component: Clipboard, label: 'Portapapeles' },
+      'clipboard-list': { component: ClipboardList, label: 'Lista' },
+      'clipboard-check': { component: ClipboardCheck, label: 'Completado' },
+    },
+  },
+  {
+    name: 'Documentos',
+    icons: {
+      'file-text': { component: FileText, label: 'Documento' },
+      'file-check': { component: FileCheck, label: 'Aprobado' },
+      'file-plus': { component: FilePlus, label: 'Nuevo archivo' },
+      'folder-open': { component: FolderOpen, label: 'Carpeta' },
+      'receipt': { component: Receipt, label: 'Recibo' },
+      'credit-card': { component: CreditCard, label: 'Tarjeta' },
+      'banknote': { component: Banknote, label: 'Billete' },
+      'coins': { component: Coins, label: 'Monedas' },
+      'piggy-bank': { component: PiggyBank, label: 'Ahorro' },
+    },
+  },
+  {
+    name: 'Tiempo',
+    icons: {
+      'calendar': { component: Calendar, label: 'Calendario' },
+      'calendar-check': { component: CalendarCheck, label: 'Fecha cumplida' },
+      'clock': { component: Clock, label: 'Reloj' },
+      'timer': { component: Timer, label: 'Temporizador' },
+      'hourglass': { component: Hourglass, label: 'Reloj de arena' },
+      'watch': { component: Watch, label: 'Reloj pulsera' },
+      'alarm-clock': { component: AlarmClock, label: 'Alarma' },
+    },
+  },
+  {
+    name: 'Herramientas',
+    icons: {
+      'wrench': { component: Wrench, label: 'Llave' },
+      'hammer': { component: Hammer, label: 'Martillo' },
+      'cog': { component: Cog, label: 'Engranaje' },
+      'settings': { component: Settings, label: 'Configuración' },
+      'sliders': { component: SlidersHorizontal, label: 'Ajustes' },
+      'pencil': { component: Pencil, label: 'Editar' },
+      'search': { component: Search, label: 'Buscar' },
+    },
+  },
+  {
+    name: 'General',
+    icons: {
+      'star': { component: Star, label: 'Estrella' },
+      'heart': { component: Heart, label: 'Favorito' },
+      'award': { component: Award, label: 'Premio' },
+      'trophy': { component: Trophy, label: 'Trofeo' },
+      'tag': { component: Tag, label: 'Etiqueta' },
+      'hash': { component: Hash, label: 'Número' },
+      'mail': { component: Mail, label: 'Correo' },
+      'phone': { component: Phone, label: 'Teléfono' },
+      'link': { component: Link2, label: 'Enlace' },
+      'database': { component: Database, label: 'Base de datos' },
+    },
+  },
+  {
+    name: 'Ambiente',
+    icons: {
+      'droplets': { component: Droplets, label: 'Agua' },
+      'wind': { component: Wind, label: 'Viento' },
+      'sun': { component: Sun, label: 'Sol' },
+      'cloud-rain': { component: CloudRain, label: 'Lluvia' },
+      'snowflake': { component: Snowflake, label: 'Nieve' },
+    },
+  },
+];
+
+const ICON_MAP: Record<string, IconEntry> = {};
+ICON_CATEGORIES.forEach(cat => { Object.entries(cat.icons).forEach(([k, v]) => { ICON_MAP[k] = v; }); });
 const WARN_FIELDS = 160;
 const PROFILES = ['Administrador', 'Estándar'];
 
@@ -865,63 +1013,98 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
           </>
         );
       case 'icon_picker': {
-        const allIconKeys = Object.keys(ICON_MAP);
         const selectedIcons = (field.options || []).filter(o => ICON_MAP[o]);
         return (
           <>
-            <SettingRow label="Iconos seleccionados">
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
+            <SettingRow label={`Seleccionados (${selectedIcons.length})`}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 4 }}>
                 {selectedIcons.map(key => {
                   const iconInfo = ICON_MAP[key];
                   if (!iconInfo) return null;
                   const IconComp = iconInfo.component;
                   return (
-                    <Tooltip key={key} title={iconInfo.label}>
+                    <Tooltip key={key} title={`${iconInfo.label} — clic para quitar`}>
                       <div
                         style={{
-                          width: 40, height: 40, borderRadius: 8,
+                          width: 38, height: 38, borderRadius: 8,
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
                           background: '#EFF4FF', border: '2px solid #2F54EB', cursor: 'pointer',
                         }}
                         onClick={() => onUpdate({ options: selectedIcons.filter(k => k !== key) })}
                         data-testid={`icon-selected-${key}`}
                       >
-                        <IconComp size={20} color="#2F54EB" />
+                        <IconComp size={18} color="#2F54EB" />
                       </div>
                     </Tooltip>
                   );
                 })}
                 {selectedIcons.length === 0 && (
-                  <Text style={{ fontSize: 13, color: '#98A2B3' }}>Sin iconos seleccionados</Text>
+                  <Text style={{ fontSize: 13, color: '#98A2B3' }}>Selecciona iconos de las categorías</Text>
                 )}
               </div>
             </SettingRow>
-            <SettingRow label="Disponibles">
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, maxHeight: 200, overflowY: 'auto' }}>
-                {allIconKeys.filter(k => !selectedIcons.includes(k)).map(key => {
-                  const iconInfo = ICON_MAP[key];
-                  const IconComp = iconInfo.component;
-                  return (
-                    <Tooltip key={key} title={iconInfo.label}>
-                      <div
-                        style={{
-                          width: 40, height: 40, borderRadius: 8,
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          background: '#F9FAFB', border: '1px solid #E5E7EB', cursor: 'pointer',
-                          transition: 'all 0.15s',
-                        }}
-                        onMouseEnter={e => { e.currentTarget.style.borderColor = '#2F54EB'; e.currentTarget.style.background = '#EFF4FF'; }}
-                        onMouseLeave={e => { e.currentTarget.style.borderColor = '#E5E7EB'; e.currentTarget.style.background = '#F9FAFB'; }}
-                        onClick={() => onUpdate({ options: [...selectedIcons, key] })}
-                        data-testid={`icon-available-${key}`}
-                      >
-                        <IconComp size={18} color="#667085" />
-                      </div>
-                    </Tooltip>
-                  );
-                })}
-              </div>
-            </SettingRow>
+            <Divider style={{ margin: '8px 0 12px' }} />
+            <div style={{ maxHeight: 340, overflowY: 'auto', paddingRight: 4 }}>
+              {ICON_CATEGORIES.map(cat => {
+                const availableInCat = Object.entries(cat.icons).filter(([k]) => !selectedIcons.includes(k));
+                const selectedInCat = Object.entries(cat.icons).filter(([k]) => selectedIcons.includes(k));
+                return (
+                  <div key={cat.name} style={{ marginBottom: 14 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                      <Text style={{ fontSize: 12, fontWeight: 600, color: '#344054', textTransform: 'uppercase', letterSpacing: 0.5 }}>{cat.name}</Text>
+                      {availableInCat.length > 0 && (
+                        <Button
+                          type="link"
+                          size="small"
+                          style={{ fontSize: 11, padding: 0, height: 'auto', color: '#2F54EB' }}
+                          onClick={() => onUpdate({ options: [...selectedIcons, ...availableInCat.map(([k]) => k)] })}
+                        >
+                          Agregar todos
+                        </Button>
+                      )}
+                      {availableInCat.length === 0 && selectedInCat.length > 0 && (
+                        <Button
+                          type="link"
+                          size="small"
+                          style={{ fontSize: 11, padding: 0, height: 'auto', color: '#F04438' }}
+                          onClick={() => onUpdate({ options: selectedIcons.filter(k => !cat.icons[k]) })}
+                        >
+                          Quitar todos
+                        </Button>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+                      {Object.entries(cat.icons).map(([key, iconInfo]) => {
+                        const isSelected = selectedIcons.includes(key);
+                        const IconComp = iconInfo.component;
+                        return (
+                          <Tooltip key={key} title={iconInfo.label}>
+                            <div
+                              style={{
+                                width: 36, height: 36, borderRadius: 8,
+                                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                background: isSelected ? '#EFF4FF' : '#F9FAFB',
+                                border: isSelected ? '2px solid #2F54EB' : '1px solid #E5E7EB',
+                                cursor: 'pointer', transition: 'all 0.15s',
+                              }}
+                              onMouseEnter={e => { if (!isSelected) { e.currentTarget.style.borderColor = '#2F54EB'; e.currentTarget.style.background = '#EFF4FF'; } }}
+                              onMouseLeave={e => { if (!isSelected) { e.currentTarget.style.borderColor = '#E5E7EB'; e.currentTarget.style.background = '#F9FAFB'; } }}
+                              onClick={() => {
+                                if (isSelected) onUpdate({ options: selectedIcons.filter(k => k !== key) });
+                                else onUpdate({ options: [...selectedIcons, key] });
+                              }}
+                              data-testid={`icon-cat-${key}`}
+                            >
+                              <IconComp size={16} color={isSelected ? '#2F54EB' : '#667085'} />
+                            </div>
+                          </Tooltip>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </>
         );
       }
