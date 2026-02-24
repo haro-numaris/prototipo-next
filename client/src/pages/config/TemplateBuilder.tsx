@@ -2624,7 +2624,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         data-testid="modal-preview-form"
         styles={{ body: { maxHeight: '75vh', overflowY: 'auto', padding: '24px' } }}
       >
-        {sections.map(section => {
+        {sections.filter(s => s.id !== 'section_system').map(section => {
           const visibleFields = section.fields.filter(f => f.label || f.id.startsWith('sys_'));
           if (visibleFields.length === 0) return null;
           return (
