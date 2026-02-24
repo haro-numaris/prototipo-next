@@ -365,7 +365,6 @@ const CustomModulesList: React.FC = () => {
           primaryAction={{
             label: 'Nuevo módulo',
             onClick: handleNewModule,
-            icon: <PlusOutlined />,
             disabled: isAtModuleLimit,
             tooltip: isAtModuleLimit ? `Límite alcanzado (${MAX_CUSTOM_MODULES_BASIC} módulos personalizados).` : undefined,
           }}
