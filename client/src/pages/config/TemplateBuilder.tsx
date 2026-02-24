@@ -2040,7 +2040,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                     onMouseEnter={e => { if (!atLimit) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
                     onMouseLeave={e => { e.currentTarget.style.background = atLimit ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
                   >
-                    <FieldIcon type={item.type} size={22} />
+                    <FieldIcon type={item.type} size={24} />
                     <Text style={{ fontSize: 14, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
                   </div>
                 </Tooltip>
@@ -2549,7 +2549,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                   background: '#fff', height: 40, opacity: atLimit ? 0.5 : 1,
                 }}
               >
-                <FieldIcon type={item.type} size={22} />
+                <FieldIcon type={item.type} size={24} />
                 <Text style={{ fontSize: 14, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
               </div>
             ))}
