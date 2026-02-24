@@ -360,12 +360,24 @@ const CustomModuleDetail: React.FC = () => {
     }
   };
 
-  const fieldColumns = [
+  const fieldsInUse = useMemo(() => moduleFields.filter(f => {
+    const totalUsage = f.usage?.templates || 0;
+    return totalUsage > 0 || f.isSystem;
+  }), [moduleFields]);
+
+  const fieldsUnused = useMemo(() => moduleFields.filter(f => {
+    const totalUsage = f.usage?.templates || 0;
+    return totalUsage === 0 && !f.isSystem;
+  }), [moduleFields]);
+
+  const [fieldsTab, setFieldsTab] = useState<'in_use' | 'unused'>('in_use');
+
+  const fieldColumnsInUse = [
     {
       title: 'Nombre del campo',
       dataIndex: 'label',
       key: 'label',
-      width: '40%',
+      width: '45%',
       render: (label: string, record: ModuleFieldDefinitionData) => (
         <Text data-testid={`text-field-name-${record.id}`} style={{ fontWeight: 500, color: '#1D2939' }}>{label}</Text>
       ),
@@ -374,7 +386,7 @@ const CustomModuleDetail: React.FC = () => {
       title: 'Tipo',
       dataIndex: 'type',
       key: 'type',
-      width: '20%',
+      width: '25%',
       filters: fieldTypeOptions.map(o => ({ text: o.label, value: o.value })),
       onFilter: (value: any, record: ModuleFieldDefinitionData) => record.type === value,
       render: (type: string) => (
@@ -382,23 +394,9 @@ const CustomModuleDetail: React.FC = () => {
       ),
     },
     {
-      title: 'Estado',
-      key: 'status',
-      width: '15%',
-      filters: [
-        { text: 'En uso', value: 'En uso' },
-        { text: 'No usado', value: 'No usado' },
-      ],
-      onFilter: (value: any, record: ModuleFieldDefinitionData) => getFieldStatus(record).label === value,
-      render: (_: any, record: ModuleFieldDefinitionData) => {
-        const status = getFieldStatus(record);
-        return <Badge status={status.badgeStatus} text={status.label} />;
-      },
-    },
-    {
       title: 'Plantillas',
       key: 'templates',
-      width: '15%',
+      width: '30%',
       render: (_: any, record: ModuleFieldDefinitionData) => {
         const count = record.usage?.templates || 0;
         return count > 0 ? (
@@ -408,54 +406,62 @@ const CustomModuleDetail: React.FC = () => {
         );
       },
     },
+  ];
+
+  const fieldColumnsUnused = [
+    {
+      title: 'Nombre del campo',
+      dataIndex: 'label',
+      key: 'label',
+      width: '45%',
+      render: (label: string, record: ModuleFieldDefinitionData) => (
+        <Text data-testid={`text-field-name-${record.id}`} style={{ fontWeight: 500, color: '#1D2939' }}>{label}</Text>
+      ),
+    },
+    {
+      title: 'Tipo',
+      dataIndex: 'type',
+      key: 'type',
+      width: '25%',
+      filters: fieldTypeOptions.map(o => ({ text: o.label, value: o.value })),
+      onFilter: (value: any, record: ModuleFieldDefinitionData) => record.type === value,
+      render: (type: string) => (
+        <Tag style={{ borderRadius: 4, fontSize: 12, margin: 0 }}>{FIELD_TYPE_LABELS[type] || type}</Tag>
+      ),
+    },
+    {
+      title: 'Plantillas',
+      key: 'templates',
+      width: '20%',
+      render: () => (
+        <Text style={{ color: '#98A2B3' }}>0</Text>
+      ),
+    },
     {
       title: '',
       key: 'actions',
       width: 48,
       align: 'right' as const,
-      render: (_: any, record: ModuleFieldDefinitionData) => {
-        const totalUsage = (record.usage?.templates || 0);
-        const canDelete = !record.isSystem && totalUsage === 0;
-        const canEdit = !record.isSystem;
-        return (
-          <Dropdown
-            menu={{
-              items: [
-                {
-                  key: 'view',
-                  label: 'Ver uso',
-                  icon: <EyeOutlined />,
-                  onClick: () => handleViewUsage(record),
-                },
-                ...(canEdit ? [{
-                  key: 'edit',
-                  label: 'Editar campo',
-                  icon: <EditOutlined />,
-                  onClick: () => openEditField(record),
-                }] : []),
-                { type: 'divider' as const },
-                {
-                  key: 'delete',
-                  label: canDelete ? 'Eliminar' : (
-                    <Tooltip title="No puedes eliminar un campo en uso. Primero quítalo de las plantillas y reportes.">
-                      <span>Eliminar</span>
-                    </Tooltip>
-                  ),
-                  icon: <DeleteOutlined />,
-                  danger: true,
-                  disabled: !canDelete,
-                  onClick: canDelete ? () => setDeleteFieldModal({ open: true, field: record }) : undefined,
-                },
-              ],
-            }}
-            trigger={['click']}
-          >
-            <div style={{ cursor: 'pointer' }} data-testid={`button-field-actions-${record.id}`}>
-              <MoreOutlined />
-            </div>
-          </Dropdown>
-        );
-      },
+      render: (_: any, record: ModuleFieldDefinitionData) => (
+        <Dropdown
+          menu={{
+            items: [
+              {
+                key: 'delete',
+                label: 'Eliminar',
+                icon: <DeleteOutlined />,
+                danger: true,
+                onClick: () => setDeleteFieldModal({ open: true, field: record }),
+              },
+            ],
+          }}
+          trigger={['click']}
+        >
+          <div style={{ cursor: 'pointer' }} data-testid={`button-field-actions-${record.id}`}>
+            <MoreOutlined />
+          </div>
+        </Dropdown>
+      ),
     },
   ];
 
@@ -720,26 +726,76 @@ const CustomModuleDetail: React.FC = () => {
         </div>
 
         <div id="section-fields" style={{ ...sectionCardStyle, marginTop: 16 }}>
-          <div style={{ padding: '20px 24px' }}>
+          <div style={{ padding: '20px 24px 0' }}>
             <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Campos del módulo</Text>
+            <div style={{ display: 'flex', gap: 0, marginTop: 16, borderBottom: '1px solid #E4E7EC' }}>
+              <div
+                data-testid="tab-fields-in-use"
+                onClick={() => setFieldsTab('in_use')}
+                style={{
+                  padding: '8px 16px',
+                  cursor: 'pointer',
+                  fontSize: 14,
+                  fontWeight: fieldsTab === 'in_use' ? 600 : 400,
+                  color: fieldsTab === 'in_use' ? '#1867FF' : '#667085',
+                  borderBottom: fieldsTab === 'in_use' ? '2px solid #1867FF' : '2px solid transparent',
+                  marginBottom: -1,
+                }}
+              >
+                Campos en uso {fieldsInUse.length > 0 && <span style={{ color: '#98A2B3', fontWeight: 400 }}>({fieldsInUse.length})</span>}
+              </div>
+              <div
+                data-testid="tab-fields-unused"
+                onClick={() => setFieldsTab('unused')}
+                style={{
+                  padding: '8px 16px',
+                  cursor: 'pointer',
+                  fontSize: 14,
+                  fontWeight: fieldsTab === 'unused' ? 600 : 400,
+                  color: fieldsTab === 'unused' ? '#1867FF' : '#667085',
+                  borderBottom: fieldsTab === 'unused' ? '2px solid #1867FF' : '2px solid transparent',
+                  marginBottom: -1,
+                }}
+              >
+                Campos sin utilizar {fieldsUnused.length > 0 && <span style={{ color: '#98A2B3', fontWeight: 400 }}>({fieldsUnused.length})</span>}
+              </div>
+            </div>
           </div>
-          <div style={{ padding: '0 24px 24px' }}>
-            <Table
-              className="module-table"
-              columns={fieldColumns}
-              dataSource={moduleFields}
-              rowKey="id"
-              pagination={false}
-              size="middle"
-              locale={{
-                emptyText: (
-                  <div style={{ textAlign: 'center', padding: '32px 0' }} data-testid="text-empty-fields">
-                    <Empty description="No hay campos definidos" />
-                    <div style={{ color: '#98A2B3', fontSize: 13, marginTop: 8 }}>Los campos se crean automáticamente al guardar una plantilla</div>
-                  </div>
-                )
-              }}
-            />
+          <div style={{ padding: '16px 24px 24px' }}>
+            {fieldsTab === 'in_use' ? (
+              <Table
+                className="module-table"
+                columns={fieldColumnsInUse}
+                dataSource={fieldsInUse}
+                rowKey="id"
+                pagination={false}
+                size="middle"
+                locale={{
+                  emptyText: (
+                    <div style={{ textAlign: 'center', padding: '32px 0' }} data-testid="text-empty-fields-in-use">
+                      <Empty description="No hay campos en uso" />
+                      <div style={{ color: '#98A2B3', fontSize: 13, marginTop: 8 }}>Los campos se crean automáticamente al guardar una plantilla</div>
+                    </div>
+                  )
+                }}
+              />
+            ) : (
+              <Table
+                className="module-table"
+                columns={fieldColumnsUnused}
+                dataSource={fieldsUnused}
+                rowKey="id"
+                pagination={false}
+                size="middle"
+                locale={{
+                  emptyText: (
+                    <div style={{ textAlign: 'center', padding: '32px 0' }} data-testid="text-empty-fields-unused">
+                      <Empty description="No hay campos sin utilizar" />
+                    </div>
+                  )
+                }}
+              />
+            )}
           </div>
         </div>
       </div>

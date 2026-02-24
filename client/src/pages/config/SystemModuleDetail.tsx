@@ -148,6 +148,7 @@ const SystemModuleDetail: React.FC = () => {
     { key: 'createdBy', title: 'Creado por', visible: true },
   ]);
   const [templateColOpen, setTemplateColOpen] = useState(false);
+  const [sysFieldsTab, setSysFieldsTab] = useState<'in_use' | 'unused'>('in_use');
   const [fieldColConfig, setFieldColConfig] = useState<ColumnConfig[]>(() => {
     try {
       const saved = localStorage.getItem('sysModuleFieldCols');
@@ -242,11 +243,15 @@ const SystemModuleDetail: React.FC = () => {
 
   const uniqueFieldTypes = Array.from(new Set(systemFields.map(f => f.type)));
 
-  const allFieldColumns = [
+  const sysFieldsInUse = systemFields.filter(f => f.isActive);
+  const sysFieldsUnused = systemFields.filter(f => !f.isActive);
+
+  const sysFieldColumnsInUse = [
     {
       title: 'Nombre del campo',
       dataIndex: 'label',
       key: 'label',
+      width: '45%',
       render: (label: string) => (
         <Text style={{ fontWeight: 500, color: '#1D2939' }}>{label}</Text>
       ),
@@ -255,7 +260,7 @@ const SystemModuleDetail: React.FC = () => {
       title: 'Tipo',
       dataIndex: 'type',
       key: 'type',
-      width: 140,
+      width: '25%',
       filters: uniqueFieldTypes.map(t => ({ text: FIELD_TYPE_LABELS[t] || t, value: t })),
       onFilter: (value: any, record: SystemField) => record.type === value,
       render: (type: string) => (
@@ -263,66 +268,46 @@ const SystemModuleDetail: React.FC = () => {
       ),
     },
     {
-      title: 'Estado',
-      key: 'status',
-      width: 120,
-      filters: [
-        { text: 'En uso', value: 'En uso' },
-        { text: 'No usado', value: 'No usado' },
-      ],
-      onFilter: (value: any, record: SystemField) => (record.isActive ? 'En uso' : 'No usado') === value,
-      render: (_: any, record: SystemField) => (
-        <Badge status={record.isActive ? 'success' : 'default'} text={record.isActive ? 'En uso' : 'No usado'} />
+      title: 'Plantillas',
+      key: 'templates',
+      width: '30%',
+      render: () => (
+        <Text style={{ color: '#1867FF' }}>1</Text>
+      ),
+    },
+  ];
+
+  const sysFieldColumnsUnused = [
+    {
+      title: 'Nombre del campo',
+      dataIndex: 'label',
+      key: 'label',
+      width: '45%',
+      render: (label: string) => (
+        <Text style={{ fontWeight: 500, color: '#1D2939' }}>{label}</Text>
+      ),
+    },
+    {
+      title: 'Tipo',
+      dataIndex: 'type',
+      key: 'type',
+      width: '25%',
+      filters: uniqueFieldTypes.map(t => ({ text: FIELD_TYPE_LABELS[t] || t, value: t })),
+      onFilter: (value: any, record: SystemField) => record.type === value,
+      render: (type: string) => (
+        <Tag style={{ borderRadius: 4, fontSize: 12, margin: 0 }}>{FIELD_TYPE_LABELS[type] || type}</Tag>
       ),
     },
     {
       title: 'Plantillas',
       key: 'templates',
-      width: 100,
+      width: '20%',
       render: () => (
-        <Text style={{ color: '#1867FF' }}>1</Text>
+        <Text style={{ color: '#98A2B3' }}>0</Text>
       ),
     },
     {
-      title: (
-        <span title="Clave única del campo para integraciones y referencias internas.">
-          Identificador interno
-        </span>
-      ),
-      dataIndex: 'key',
-      key: 'identificationKey',
-      width: 200,
-      render: (key: string) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <Text
-            style={{
-              fontFamily: 'monospace', fontSize: 12, color: '#475467',
-              maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-            }}
-            title={key || ''}
-          >
-            {key || '—'}
-          </Text>
-          {key && (
-            <CopyOutlined
-              onClick={(e) => { e.stopPropagation(); copyIdentifier(key); }}
-              style={{ fontSize: 13, color: '#98A2B3', cursor: 'pointer' }}
-              data-testid={`button-copy-key-${key}`}
-            />
-          )}
-        </div>
-      ),
-    },
-    {
-      title: (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
-          <ColumnCustomizer open={fieldColOpen} onClose={() => setFieldColOpen(false)} columns={fieldColConfig} onApply={handleFieldColApply}>
-            <div onClick={(e: React.MouseEvent) => { e.stopPropagation(); setFieldColOpen(true); }} style={{ cursor: 'pointer' }} data-testid="button-field-col-customizer">
-              <TableConfigIcon style={{ fontSize: 16, color: '#bfbfbf' }} />
-            </div>
-          </ColumnCustomizer>
-        </div>
-      ),
+      title: '',
       key: 'actions',
       width: 48,
       align: 'right' as const,
@@ -331,11 +316,11 @@ const SystemModuleDetail: React.FC = () => {
           menu={{
             items: [
               {
-                key: 'copy_key',
-                label: record.key ? 'Copiar identificador' : 'No disponible',
-                icon: <CopyOutlined />,
-                disabled: !record.key,
-                onClick: () => record.key && copyIdentifier(record.key),
+                key: 'delete',
+                label: 'Eliminar',
+                icon: <DeleteOutlined />,
+                danger: true,
+                onClick: () => message.info(`Campo "${record.label}" marcado para eliminación`),
               },
             ],
           }}
@@ -348,12 +333,6 @@ const SystemModuleDetail: React.FC = () => {
       ),
     },
   ];
-
-  const fieldColumns = allFieldColumns.filter(col => {
-    if (col.key === 'actions') return true;
-    const cfg = fieldColConfig.find(c => c.key === col.key);
-    return cfg ? cfg.visible : true;
-  });
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
@@ -558,26 +537,75 @@ const SystemModuleDetail: React.FC = () => {
         </div>
 
         <div id="section-fields" style={{ ...sectionCardStyle, marginTop: 16 }}>
-          <div style={{ padding: '20px 24px' }}>
+          <div style={{ padding: '20px 24px 0' }}>
             <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Campos del módulo</Text>
+            <div style={{ display: 'flex', gap: 0, marginTop: 16, borderBottom: '1px solid #E4E7EC' }}>
+              <div
+                data-testid="tab-sys-fields-in-use"
+                onClick={() => setSysFieldsTab('in_use')}
+                style={{
+                  padding: '8px 16px',
+                  cursor: 'pointer',
+                  fontSize: 14,
+                  fontWeight: sysFieldsTab === 'in_use' ? 600 : 400,
+                  color: sysFieldsTab === 'in_use' ? '#1867FF' : '#667085',
+                  borderBottom: sysFieldsTab === 'in_use' ? '2px solid #1867FF' : '2px solid transparent',
+                  marginBottom: -1,
+                }}
+              >
+                Campos en uso {sysFieldsInUse.length > 0 && <span style={{ color: '#98A2B3', fontWeight: 400 }}>({sysFieldsInUse.length})</span>}
+              </div>
+              <div
+                data-testid="tab-sys-fields-unused"
+                onClick={() => setSysFieldsTab('unused')}
+                style={{
+                  padding: '8px 16px',
+                  cursor: 'pointer',
+                  fontSize: 14,
+                  fontWeight: sysFieldsTab === 'unused' ? 600 : 400,
+                  color: sysFieldsTab === 'unused' ? '#1867FF' : '#667085',
+                  borderBottom: sysFieldsTab === 'unused' ? '2px solid #1867FF' : '2px solid transparent',
+                  marginBottom: -1,
+                }}
+              >
+                Campos sin utilizar {sysFieldsUnused.length > 0 && <span style={{ color: '#98A2B3', fontWeight: 400 }}>({sysFieldsUnused.length})</span>}
+              </div>
+            </div>
           </div>
-          <div style={{ padding: '0 24px 24px' }}>
-            <Table
-              className="module-table"
-              columns={fieldColumns}
-              dataSource={systemFields}
-              rowKey="key"
-              pagination={false}
-              size="middle"
-              locale={{
-                emptyText: (
-                  <div style={{ textAlign: 'center', padding: '32px 0' }} data-testid="text-empty-fields">
-                    <Empty description="No hay campos definidos" />
-                    <div style={{ color: '#98A2B3', fontSize: 13, marginTop: 8 }}>Los campos se crean automáticamente al guardar una plantilla</div>
-                  </div>
-                )
-              }}
-            />
+          <div style={{ padding: '16px 24px 24px' }}>
+            {sysFieldsTab === 'in_use' ? (
+              <Table
+                className="module-table"
+                columns={sysFieldColumnsInUse}
+                dataSource={sysFieldsInUse}
+                rowKey="key"
+                pagination={false}
+                size="middle"
+                locale={{
+                  emptyText: (
+                    <div style={{ textAlign: 'center', padding: '32px 0' }} data-testid="text-empty-sys-fields-in-use">
+                      <Empty description="No hay campos en uso" />
+                    </div>
+                  )
+                }}
+              />
+            ) : (
+              <Table
+                className="module-table"
+                columns={sysFieldColumnsUnused}
+                dataSource={sysFieldsUnused}
+                rowKey="key"
+                pagination={false}
+                size="middle"
+                locale={{
+                  emptyText: (
+                    <div style={{ textAlign: 'center', padding: '32px 0' }} data-testid="text-empty-sys-fields-unused">
+                      <Empty description="No hay campos sin utilizar" />
+                    </div>
+                  )
+                }}
+              />
+            )}
           </div>
         </div>
       </div>
