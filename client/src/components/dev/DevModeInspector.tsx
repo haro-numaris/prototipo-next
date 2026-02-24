@@ -344,6 +344,19 @@ const EditStylesTab: React.FC<EditStylesTabProps> = ({ inspectData, selectedElRe
                               value={val}
                               onChange={e => applyChange(prop.key, e.target.value)}
                               onPressEnter={e => (e.target as HTMLInputElement).blur()}
+                              onKeyDown={e => {
+                                if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                                  const current = (e.target as HTMLInputElement).value;
+                                  const match = current.match(/^(-?\d+\.?\d*)(.*)/);
+                                  if (match) {
+                                    e.preventDefault();
+                                    const step = e.shiftKey ? 10 : 1;
+                                    const num = parseFloat(match[1]) + (e.key === 'ArrowUp' ? step : -step);
+                                    const rounded = Number.isInteger(parseFloat(match[1])) && !e.altKey ? Math.round(num) : parseFloat(num.toFixed(2));
+                                    applyChange(prop.key, `${rounded}${match[2]}`);
+                                  }
+                                }
+                              }}
                               style={{ flex: 1, background: '#111', border: `1px solid ${isChanged ? '#fa8c16' : '#333'}`, color: '#fff', fontSize: 11, height: 24 }}
                             />
                           )}
