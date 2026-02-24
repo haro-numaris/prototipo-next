@@ -694,6 +694,79 @@ function ValidationMessage({ message: msg, type = 'error' }: { message?: string;
   );
 }
 
+function IconCategoryPicker({ selectedIcons, onUpdate }: { selectedIcons: string[]; onUpdate: (updates: Partial<FieldDefinition>) => void }) {
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+
+  const toggle = (name: string) => setCollapsed(prev => ({ ...prev, [name]: !prev[name] }));
+
+  return (
+    <div style={{ maxHeight: 340, overflowY: 'auto', paddingRight: 4 }}>
+      {ICON_CATEGORIES.map(cat => {
+        const isCollapsed = !!collapsed[cat.name];
+        const availableInCat = Object.entries(cat.icons).filter(([k]) => !selectedIcons.includes(k));
+        const selectedInCat = Object.entries(cat.icons).filter(([k]) => selectedIcons.includes(k));
+        return (
+          <div key={cat.name} style={{ marginBottom: 10 }}>
+            <div
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: isCollapsed ? 0 : 6, cursor: 'pointer', userSelect: 'none' }}
+              onClick={() => toggle(cat.name)}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <ChevronDown size={14} color="#667085" style={{ transform: isCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
+                <Text style={{ fontSize: 12, fontWeight: 600, color: '#344054', textTransform: 'uppercase', letterSpacing: 0.5 }}>{cat.name}</Text>
+              </div>
+              <div onClick={e => e.stopPropagation()}>
+                {availableInCat.length > 0 && (
+                  <Button type="link" size="small" style={{ fontSize: 11, padding: 0, height: 'auto', color: '#2F54EB' }}
+                    onClick={() => onUpdate({ options: [...selectedIcons, ...availableInCat.map(([k]) => k)] })}>
+                    Agregar todos
+                  </Button>
+                )}
+                {availableInCat.length === 0 && selectedInCat.length > 0 && (
+                  <Button type="link" size="small" style={{ fontSize: 11, padding: 0, height: 'auto', color: '#F04438' }}
+                    onClick={() => onUpdate({ options: selectedIcons.filter(k => !cat.icons[k]) })}>
+                    Quitar todos
+                  </Button>
+                )}
+              </div>
+            </div>
+            {!isCollapsed && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+                {Object.entries(cat.icons).map(([key, iconInfo]) => {
+                  const isSelected = selectedIcons.includes(key);
+                  const IconComp = iconInfo.component;
+                  return (
+                    <Tooltip key={key} title={iconInfo.label}>
+                      <div
+                        style={{
+                          width: 36, height: 36, borderRadius: 8,
+                          display: 'flex', alignItems: 'center', justifyContent: 'center',
+                          background: isSelected ? '#EFF4FF' : '#F9FAFB',
+                          border: isSelected ? '2px solid #2F54EB' : '1px solid #E5E7EB',
+                          cursor: 'pointer', transition: 'all 0.15s',
+                        }}
+                        onMouseEnter={e => { if (!isSelected) { e.currentTarget.style.borderColor = '#2F54EB'; e.currentTarget.style.background = '#EFF4FF'; } }}
+                        onMouseLeave={e => { if (!isSelected) { e.currentTarget.style.borderColor = '#E5E7EB'; e.currentTarget.style.background = '#F9FAFB'; } }}
+                        onClick={() => {
+                          if (isSelected) onUpdate({ options: selectedIcons.filter(k => k !== key) });
+                          else onUpdate({ options: [...selectedIcons, key] });
+                        }}
+                        data-testid={`icon-cat-${key}`}
+                      >
+                        <IconComp size={16} color={isSelected ? '#2F54EB' : '#667085'} />
+                      </div>
+                    </Tooltip>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 interface FieldSettingsPanelProps {
   field: FieldDefinition;
   allFields: FieldDefinition[];
@@ -1044,67 +1117,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
               </div>
             </SettingRow>
             <Divider style={{ margin: '8px 0 12px' }} />
-            <div style={{ maxHeight: 340, overflowY: 'auto', paddingRight: 4 }}>
-              {ICON_CATEGORIES.map(cat => {
-                const availableInCat = Object.entries(cat.icons).filter(([k]) => !selectedIcons.includes(k));
-                const selectedInCat = Object.entries(cat.icons).filter(([k]) => selectedIcons.includes(k));
-                return (
-                  <div key={cat.name} style={{ marginBottom: 14 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                      <Text style={{ fontSize: 12, fontWeight: 600, color: '#344054', textTransform: 'uppercase', letterSpacing: 0.5 }}>{cat.name}</Text>
-                      {availableInCat.length > 0 && (
-                        <Button
-                          type="link"
-                          size="small"
-                          style={{ fontSize: 11, padding: 0, height: 'auto', color: '#2F54EB' }}
-                          onClick={() => onUpdate({ options: [...selectedIcons, ...availableInCat.map(([k]) => k)] })}
-                        >
-                          Agregar todos
-                        </Button>
-                      )}
-                      {availableInCat.length === 0 && selectedInCat.length > 0 && (
-                        <Button
-                          type="link"
-                          size="small"
-                          style={{ fontSize: 11, padding: 0, height: 'auto', color: '#F04438' }}
-                          onClick={() => onUpdate({ options: selectedIcons.filter(k => !cat.icons[k]) })}
-                        >
-                          Quitar todos
-                        </Button>
-                      )}
-                    </div>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                      {Object.entries(cat.icons).map(([key, iconInfo]) => {
-                        const isSelected = selectedIcons.includes(key);
-                        const IconComp = iconInfo.component;
-                        return (
-                          <Tooltip key={key} title={iconInfo.label}>
-                            <div
-                              style={{
-                                width: 36, height: 36, borderRadius: 8,
-                                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                background: isSelected ? '#EFF4FF' : '#F9FAFB',
-                                border: isSelected ? '2px solid #2F54EB' : '1px solid #E5E7EB',
-                                cursor: 'pointer', transition: 'all 0.15s',
-                              }}
-                              onMouseEnter={e => { if (!isSelected) { e.currentTarget.style.borderColor = '#2F54EB'; e.currentTarget.style.background = '#EFF4FF'; } }}
-                              onMouseLeave={e => { if (!isSelected) { e.currentTarget.style.borderColor = '#E5E7EB'; e.currentTarget.style.background = '#F9FAFB'; } }}
-                              onClick={() => {
-                                if (isSelected) onUpdate({ options: selectedIcons.filter(k => k !== key) });
-                                else onUpdate({ options: [...selectedIcons, key] });
-                              }}
-                              data-testid={`icon-cat-${key}`}
-                            >
-                              <IconComp size={16} color={isSelected ? '#2F54EB' : '#667085'} />
-                            </div>
-                          </Tooltip>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <IconCategoryPicker selectedIcons={selectedIcons} onUpdate={onUpdate} />
           </>
         );
       }
