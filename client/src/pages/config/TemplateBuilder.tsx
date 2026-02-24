@@ -80,6 +80,7 @@ const FIELD_TYPE_LABELS: Record<string, string> = {
   location: 'Ubicación',
   file: 'Archivo', image: 'Imagen', autonumber_field: 'Autonumeración',
   long_number: 'Entero largo', user_ref: 'Usuario(s)', related_module: 'Módulo relacionado',
+  icon_picker: 'Icono',
 };
 
 const FIELD_ICON_CONFIG: Record<string, { icon: React.ComponentType<any>; bg: string; color: string }> = {
@@ -106,6 +107,7 @@ const FIELD_ICON_CONFIG: Record<string, { icon: React.ComponentType<any>; bg: st
   long_number: { icon: Hash, bg: '#EFF4FF', color: '#3B82F6' },
   user_ref: { icon: Users, bg: '#F0EAFF', color: '#8B5CF6' },
   related_module: { icon: Database, bg: '#F0EAFF', color: '#8B5CF6' },
+  icon_picker: { icon: Grid2x2Plus, bg: '#FFF4E5', color: '#F59E0B' },
 };
 
 function FieldIcon({ type, size = 32 }: { type: string; size?: number }) {
@@ -178,6 +180,7 @@ const PANEL_CATALOG: CatalogItem[] = [
   { type: 'select', label: 'Selección', defaultSettings: { render: 'dropdown' } },
   { type: 'checkbox', label: 'Checkbox' },
   { type: 'file', label: 'Archivo' },
+  { type: 'icon_picker', label: 'Icono' },
   { type: 'related_module', label: 'Relación' },
 ];
 
@@ -207,6 +210,14 @@ const EXPLORE_CATALOG: CatalogCategory[] = [
       { type: 'email', label: 'Email' },
       { type: 'phone', label: 'Teléfono' },
       { type: 'url', label: 'URL' },
+    ],
+  },
+  {
+    name: 'Selección',
+    items: [
+      { type: 'select', label: 'Selección única', defaultSettings: { render: 'dropdown' } },
+      { type: 'multiselect', label: 'Selección múltiple' },
+      { type: 'icon_picker', label: 'Icono' },
     ],
   },
   {
@@ -670,69 +681,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
       case 'percentage':
         return null;
       case 'select':
-      case 'radio': {
-        const isIconField = field.key === 'icon';
-        if (isIconField) {
-          const allIconKeys = Object.keys(ICON_MAP);
-          const selectedIcons = (field.options || []).filter(o => ICON_MAP[o]);
-          return (
-            <>
-              <SettingRow label="Iconos seleccionados">
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
-                  {selectedIcons.map(key => {
-                    const iconInfo = ICON_MAP[key];
-                    if (!iconInfo) return null;
-                    const IconComp = iconInfo.component;
-                    return (
-                      <Tooltip key={key} title={iconInfo.label}>
-                        <div
-                          style={{
-                            width: 40, height: 40, borderRadius: 8,
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            background: '#EFF4FF', border: '2px solid #2F54EB', cursor: 'pointer',
-                          }}
-                          onClick={() => onUpdate({ options: selectedIcons.filter(k => k !== key) })}
-                          data-testid={`icon-selected-${key}`}
-                        >
-                          <IconComp size={20} color="#2F54EB" />
-                        </div>
-                      </Tooltip>
-                    );
-                  })}
-                  {selectedIcons.length === 0 && (
-                    <Text style={{ fontSize: 13, color: '#98A2B3' }}>Sin iconos seleccionados</Text>
-                  )}
-                </div>
-              </SettingRow>
-              <SettingRow label="Disponibles">
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, maxHeight: 200, overflowY: 'auto' }}>
-                  {allIconKeys.filter(k => !selectedIcons.includes(k)).map(key => {
-                    const iconInfo = ICON_MAP[key];
-                    const IconComp = iconInfo.component;
-                    return (
-                      <Tooltip key={key} title={iconInfo.label}>
-                        <div
-                          style={{
-                            width: 40, height: 40, borderRadius: 8,
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            background: '#F9FAFB', border: '1px solid #E5E7EB', cursor: 'pointer',
-                            transition: 'all 0.15s',
-                          }}
-                          onMouseEnter={e => { e.currentTarget.style.borderColor = '#2F54EB'; e.currentTarget.style.background = '#EFF4FF'; }}
-                          onMouseLeave={e => { e.currentTarget.style.borderColor = '#E5E7EB'; e.currentTarget.style.background = '#F9FAFB'; }}
-                          onClick={() => onUpdate({ options: [...selectedIcons, key] })}
-                          data-testid={`icon-available-${key}`}
-                        >
-                          <IconComp size={18} color="#667085" />
-                        </div>
-                      </Tooltip>
-                    );
-                  })}
-                </div>
-              </SettingRow>
-            </>
-          );
-        }
+      case 'radio':
         return (
           <>
             <SettingRow label="Opciones">
@@ -754,7 +703,6 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
             </div>
           </>
         );
-      }
       case 'multiselect':
         return (
           <>
@@ -916,6 +864,67 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
             </SettingRow>
           </>
         );
+      case 'icon_picker': {
+        const allIconKeys = Object.keys(ICON_MAP);
+        const selectedIcons = (field.options || []).filter(o => ICON_MAP[o]);
+        return (
+          <>
+            <SettingRow label="Iconos seleccionados">
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
+                {selectedIcons.map(key => {
+                  const iconInfo = ICON_MAP[key];
+                  if (!iconInfo) return null;
+                  const IconComp = iconInfo.component;
+                  return (
+                    <Tooltip key={key} title={iconInfo.label}>
+                      <div
+                        style={{
+                          width: 40, height: 40, borderRadius: 8,
+                          display: 'flex', alignItems: 'center', justifyContent: 'center',
+                          background: '#EFF4FF', border: '2px solid #2F54EB', cursor: 'pointer',
+                        }}
+                        onClick={() => onUpdate({ options: selectedIcons.filter(k => k !== key) })}
+                        data-testid={`icon-selected-${key}`}
+                      >
+                        <IconComp size={20} color="#2F54EB" />
+                      </div>
+                    </Tooltip>
+                  );
+                })}
+                {selectedIcons.length === 0 && (
+                  <Text style={{ fontSize: 13, color: '#98A2B3' }}>Sin iconos seleccionados</Text>
+                )}
+              </div>
+            </SettingRow>
+            <SettingRow label="Disponibles">
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, maxHeight: 200, overflowY: 'auto' }}>
+                {allIconKeys.filter(k => !selectedIcons.includes(k)).map(key => {
+                  const iconInfo = ICON_MAP[key];
+                  const IconComp = iconInfo.component;
+                  return (
+                    <Tooltip key={key} title={iconInfo.label}>
+                      <div
+                        style={{
+                          width: 40, height: 40, borderRadius: 8,
+                          display: 'flex', alignItems: 'center', justifyContent: 'center',
+                          background: '#F9FAFB', border: '1px solid #E5E7EB', cursor: 'pointer',
+                          transition: 'all 0.15s',
+                        }}
+                        onMouseEnter={e => { e.currentTarget.style.borderColor = '#2F54EB'; e.currentTarget.style.background = '#EFF4FF'; }}
+                        onMouseLeave={e => { e.currentTarget.style.borderColor = '#E5E7EB'; e.currentTarget.style.background = '#F9FAFB'; }}
+                        onClick={() => onUpdate({ options: [...selectedIcons, key] })}
+                        data-testid={`icon-available-${key}`}
+                      >
+                        <IconComp size={18} color="#667085" />
+                      </div>
+                    </Tooltip>
+                  );
+                })}
+              </div>
+            </SettingRow>
+          </>
+        );
+      }
       default:
         return null;
     }

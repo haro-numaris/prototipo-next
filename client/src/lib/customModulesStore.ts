@@ -31,7 +31,8 @@ export type FieldType =
   | 'email' | 'phone' | 'url'
   | 'currency' | 'measure' | 'distance' | 'percentage'
   | 'location'
-  | 'file' | 'image' | 'autonumber_field' | 'long_number' | 'user_ref' | 'related_module';
+  | 'file' | 'image' | 'autonumber_field' | 'long_number' | 'user_ref' | 'related_module'
+  | 'icon_picker';
 
 export interface FieldSettings {
   placeholder?: string;
