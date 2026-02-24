@@ -2997,11 +2997,15 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                   let inputNode: React.ReactNode = null;
                   switch (field.type) {
                     case 'text':
-                    case 'email':
-                    case 'url':
                     case 'long_number':
                     case 'autonumber_field':
                       inputNode = <Input placeholder={ph} disabled style={{ borderRadius: 8 }} data-testid={`preview-input-${field.key}`} />;
+                      break;
+                    case 'email':
+                      inputNode = <Input placeholder={ph || 'correo@ejemplo.com'} disabled style={{ borderRadius: 8 }} prefix={<Mail size={14} color="#98A2B3" />} data-testid={`preview-email-${field.key}`} />;
+                      break;
+                    case 'url':
+                      inputNode = <Input placeholder={ph || 'https://'} disabled style={{ borderRadius: 8 }} prefix={<Link2 size={14} color="#98A2B3" />} data-testid={`preview-url-${field.key}`} />;
                       break;
                     case 'textarea':
                       inputNode = <Input.TextArea placeholder={ph} disabled rows={3} style={{ borderRadius: 8 }} data-testid={`preview-textarea-${field.key}`} />;
@@ -3075,6 +3079,32 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                     case 'related_module':
                       inputNode = <Select placeholder="Buscar registro..." disabled style={{ width: '100%' }} data-testid={`preview-related-${field.key}`} />;
                       break;
+                    case 'icon_picker': {
+                      const previewIcons = (field.options || []).filter(k => ICON_MAP[k]).slice(0, 12);
+                      inputNode = previewIcons.length > 0 ? (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }} data-testid={`preview-icon-picker-${field.key}`}>
+                          {previewIcons.map(key => {
+                            const iconInfo = ICON_MAP[key];
+                            const IC = iconInfo.component;
+                            return (
+                              <div key={key} style={{ width: 36, height: 36, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F9FAFB', border: '1px solid #E5E7EB' }}>
+                                <IC size={16} color="#667085" />
+                              </div>
+                            );
+                          })}
+                          {(field.options || []).length > 12 && (
+                            <div style={{ width: 36, height: 36, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F9FAFB', border: '1px solid #E5E7EB' }}>
+                              <Text style={{ fontSize: 11, color: '#667085' }}>+{(field.options || []).length - 12}</Text>
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <div style={{ border: '1px dashed #D0D5DD', borderRadius: 8, padding: '12px', textAlign: 'center', color: '#98A2B3', fontSize: 13 }}>
+                          Sin iconos configurados
+                        </div>
+                      );
+                      break;
+                    }
                     default:
                       inputNode = <Input placeholder={ph} disabled style={{ borderRadius: 8 }} data-testid={`preview-default-${field.key}`} />;
                   }
