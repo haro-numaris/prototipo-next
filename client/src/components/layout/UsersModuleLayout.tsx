@@ -200,11 +200,15 @@ const UsersModuleLayout: React.FC = () => {
     { key: 'changes', label: 'Cambios', onClick: () => scrollToSection('changes') },
   ];
 
-  const isTemplateDetail = pathParts[0] === 'usuarios' && pathParts[1] === 'plantillas';
+  const isTemplateDetail = pathParts[0] === 'usuarios' && pathParts[1] === 'plantillas' && pathParts.length === 3;
+
+  const templateDetailSidebarItems: SidebarEntry[] = [
+    { key: 'section-info', label: 'Información General', onClick: () => scrollToSection('section-info') },
+  ];
 
   // Choose sidebar items based on context
   let currentSidebarItems = sidebarItems;
-  let currentActiveKey = isTemplateDetail ? '/usuarios/plantillas-email' : activeKey;
+  let currentActiveKey = (pathParts[0] === 'usuarios' && pathParts[1] === 'plantillas') ? '/usuarios/plantillas-email' : activeKey;
   let sidebarTitle = 'Configuración';
 
   if (isUserDetail) {
@@ -231,6 +235,10 @@ const UsersModuleLayout: React.FC = () => {
     currentSidebarItems = supportSessionDetailSidebarItems;
     currentActiveKey = 'summary';
     sidebarTitle = 'Detalles del Ticket';
+  } else if (isTemplateDetail) {
+    currentSidebarItems = templateDetailSidebarItems;
+    currentActiveKey = 'section-info';
+    sidebarTitle = 'Contenido';
   }
 
   // Check if current page should be full width (no sidebar)

@@ -52,8 +52,8 @@ const channelConfig: Record<string, { label: string; icon: React.ReactNode }> = 
   in_app: { label: 'Notificación web', icon: <DesktopOutlined style={{ color: '#722ed1' }} /> },
 };
 
-const SectionCard: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div style={{ border: '1px solid #d9d9d9', borderRadius: 12, overflow: 'hidden', marginBottom: 24, boxShadow: 'none' }}>
+const SectionCard: React.FC<{ id?: string; title: string; children: React.ReactNode }> = ({ id, title, children }) => (
+  <div id={id} style={{ border: '1px solid #d9d9d9', borderRadius: 12, overflow: 'hidden', marginBottom: 24, boxShadow: 'none' }}>
     <div style={{ padding: '16px 24px 0 24px' }}>
       <Text strong style={{ fontSize: 15, color: '#1D2939' }}>{title}</Text>
     </div>
@@ -203,7 +203,7 @@ const TemplateDetail: React.FC = () => {
       {/* Content */}
       <div style={{ flex: 1, overflow: 'auto', padding: '0 24px 24px 24px' }}>
         <div style={{ width: '100%' }}>
-          <SectionCard title="Información General">
+          <SectionCard id="section-info" title="Información General">
             {/* Row: Name + Subject */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 4 }}>
               <FieldBlock label="Nombre de la plantilla">
