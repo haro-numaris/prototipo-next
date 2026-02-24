@@ -70,6 +70,23 @@ const ModuleRecordForm: React.FC = () => {
     }
   }, [isEdit, selectedTemplateId, activeTemplates]);
 
+  useEffect(() => {
+    if (selectedTemplate) {
+      const allFields = selectedTemplate.sections && selectedTemplate.sections.length > 0
+        ? selectedTemplate.sections.flatMap(s => s.fields)
+        : (selectedTemplate.fields || []);
+      const linkedModuleIds = new Set<string>();
+      for (const f of allFields) {
+        if (f.type === 'related_module' && f.settings?.linkedModule) {
+          linkedModuleIds.add(f.settings.linkedModule);
+        }
+      }
+      linkedModuleIds.forEach(id => {
+        fetchRecords(id);
+      });
+    }
+  }, [selectedTemplate]);
+
   const handleFieldChange = (fieldKey: string, value: any) => {
     setValues(prev => ({ ...prev, [fieldKey]: value }));
   };
@@ -295,6 +312,70 @@ const ModuleRecordForm: React.FC = () => {
             data-testid={`input-field-${field.key}`}
           />
         );
+      case 'long_number':
+        return (
+          <Input
+            value={value || ''}
+            onChange={e => handleFieldChange(field.key, e.target.value)}
+            placeholder={settings.placeholder || 'Número largo'}
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+      case 'autonumber_field':
+        return (
+          <Input
+            value={value || '(Auto)'}
+            disabled
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+      case 'file':
+      case 'image':
+        return (
+          <Input
+            value={value || ''}
+            onChange={e => handleFieldChange(field.key, e.target.value)}
+            placeholder="URL del archivo..."
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+      case 'user_ref':
+        return (
+          <Select
+            mode={settings.multipleUsers ? 'multiple' : undefined}
+            value={value || (settings.multipleUsers ? [] : undefined)}
+            onChange={v => handleFieldChange(field.key, v)}
+            style={{ width: '100%' }}
+            placeholder="Seleccionar usuario..."
+            options={[
+              { label: 'Administrador', value: 'admin' },
+              { label: 'Usuario estándar', value: 'standard' },
+            ]}
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+      case 'related_module': {
+        const linkedModuleId = settings.linkedModule;
+        const linkedMod = modules.find(m => m.id === linkedModuleId);
+        const linkedRecords = linkedModuleId ? (records[linkedModuleId] || []) : [];
+        return (
+          <Select
+            value={value || undefined}
+            onChange={v => handleFieldChange(field.key, v)}
+            style={{ width: '100%' }}
+            placeholder={linkedMod ? `Seleccionar ${linkedMod.recordName || 'registro'}...` : 'Seleccionar...'}
+            showSearch
+            filterOption={(input, option) =>
+              String(option?.label || '').toLowerCase().includes(input.toLowerCase())
+            }
+            options={linkedRecords.map(r => ({
+              label: r.values?.['sys_name_id'] || r.values?.['nombre'] || r.id,
+              value: r.id,
+            }))}
+            data-testid={`input-field-${field.key}`}
+          />
+        );
+      }
       default:
         return (
           <Input

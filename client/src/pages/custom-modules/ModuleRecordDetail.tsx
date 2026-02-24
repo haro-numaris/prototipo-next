@@ -4,7 +4,7 @@ import { ArrowLeftOutlined, EditOutlined, DeleteOutlined, MoreOutlined, Exclamat
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCustomModulesStore, RelatedListDefinition, ModuleRecordData } from '../../lib/customModulesStore';
-import { RelatedListSection } from '../../components/common/RelatedListSection';
+import { RelatedListSection, AutoRelatedLists } from '../../components/common/RelatedListSection';
 
 const { Title, Text } = Typography;
 
@@ -58,6 +58,24 @@ const ModuleRecordDetail: React.FC = () => {
   const moduleTags = moduleId ? (tags[moduleId] || []) : [];
   const record = moduleRecords.find(r => r.id === recordId);
   const template = record ? moduleTemplates.find(t => t.id === record.templateId) : null;
+
+  useEffect(() => {
+    if (template) {
+      const allFields = template.sections && template.sections.length > 0
+        ? template.sections.flatMap(s => s.fields)
+        : (template.fields || []);
+      const linkedModuleIds = new Set<string>();
+      for (const f of allFields) {
+        if (f.type === 'related_module' && f.settings?.linkedModule) {
+          linkedModuleIds.add(f.settings.linkedModule);
+        }
+      }
+      linkedModuleIds.forEach(id => {
+        fetchRecords(id);
+        fetchTemplates(id);
+      });
+    }
+  }, [template]);
 
   const sections = useMemo(() => {
     if (!template) return [];
@@ -134,10 +152,19 @@ const ModuleRecordDetail: React.FC = () => {
     });
   };
 
-  const getFieldDisplayValue = (fieldKey: string, value: any) => {
+  const getFieldDisplayValue = (fieldKey: string, value: any, fieldDef?: any) => {
     if (value === null || value === undefined || value === '') return '-';
     if (typeof value === 'boolean') return value ? 'Sí' : 'No';
     if (Array.isArray(value)) return value.join(', ');
+    if (fieldDef?.type === 'related_module' && fieldDef?.settings?.linkedModule) {
+      const linkedModuleId = fieldDef.settings.linkedModule;
+      const linkedRecords = records[linkedModuleId] || [];
+      const linkedRecord = linkedRecords.find(r => r.id === value);
+      if (linkedRecord) {
+        return linkedRecord.values?.['sys_name_id'] || linkedRecord.values?.['nombre'] || String(value).substring(0, 8);
+      }
+      return String(value).substring(0, 8);
+    }
     return String(value);
   };
 
@@ -217,7 +244,7 @@ const ModuleRecordDetail: React.FC = () => {
             <div key={field.id} style={{ gridColumn: field.type === 'textarea' ? '1 / -1' : undefined }}>
               <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
               <Text data-testid={`text-field-${field.key}`} style={{ fontWeight: 500 }}>
-                {getFieldDisplayValue(field.key, record.values?.[field.key])}
+                {getFieldDisplayValue(field.key, record.values?.[field.key], field)}
               </Text>
             </div>
           ))}
@@ -332,6 +359,14 @@ const ModuleRecordDetail: React.FC = () => {
                 <RelatedListSection key={rl.id} rl={rl} currentRecordId={record.id} />
               ))}
           </>
+        )}
+
+        {moduleId && record && (
+          <AutoRelatedLists
+            targetModuleId={moduleId}
+            currentRecordId={record.id}
+            excludeRelatedListIds={(template?.relatedLists || []).filter(rl => rl.isActive).map(rl => rl.id)}
+          />
         )}
       </div>
     </div>

@@ -155,9 +155,10 @@ export function RelatedListSection({ rl, currentRecordId }: RelatedListSectionPr
 interface AutoRelatedListsProps {
   targetModuleId: string;
   currentRecordId: string;
+  excludeRelatedListIds?: string[];
 }
 
-export function AutoRelatedLists({ targetModuleId, currentRecordId }: AutoRelatedListsProps) {
+export function AutoRelatedLists({ targetModuleId, currentRecordId, excludeRelatedListIds }: AutoRelatedListsProps) {
   const { modules, fetchModules, templates, fetchTemplates } = useCustomModulesStore();
 
   useEffect(() => {
@@ -173,6 +174,7 @@ export function AutoRelatedLists({ targetModuleId, currentRecordId }: AutoRelate
   }, [modules]);
 
   const relatedLists = useMemo(() => {
+    const excluded = new Set(excludeRelatedListIds || []);
     const results: RelatedListDefinition[] = [];
     for (const mod of modules) {
       const modTemplates = templates[mod.id] || [];
@@ -180,7 +182,7 @@ export function AutoRelatedLists({ targetModuleId, currentRecordId }: AutoRelate
         if (!tmpl.isActive) continue;
         const rls = (tmpl.relatedLists || []) as RelatedListDefinition[];
         for (const rl of rls) {
-          if (rl.isActive && rl.sourceModuleId === targetModuleId) {
+          if (rl.isActive && rl.sourceModuleId === targetModuleId && !excluded.has(rl.id)) {
             results.push(rl);
           }
         }
@@ -190,7 +192,7 @@ export function AutoRelatedLists({ targetModuleId, currentRecordId }: AutoRelate
           : (tmpl.fields || []);
 
         for (const field of allFields) {
-          if (field.type === 'select' && field.properties?.linkedModule === targetModuleId) {
+          if (field.type === 'related_module' && field.settings?.linkedModule === targetModuleId) {
             const existsAlready = results.some(r => r.sourceModuleId === mod.id && r.sourceFieldKey === field.key);
             if (!existsAlready) {
               results.push({
@@ -209,7 +211,7 @@ export function AutoRelatedLists({ targetModuleId, currentRecordId }: AutoRelate
       }
     }
     return results.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-  }, [modules, templates, targetModuleId]);
+  }, [modules, templates, targetModuleId, excludeRelatedListIds]);
 
   if (relatedLists.length === 0) return null;
 
