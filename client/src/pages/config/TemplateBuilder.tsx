@@ -2075,6 +2075,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                   padding: '4px 6px', borderRadius: 6, border: '1px dashed #D0D5DD',
                   cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5,
                   background: '#fff', height: 40, transition: 'all 0.12s',
+                  gridColumn: '1 / -1',
                 }}
                 onMouseEnter={e => { e.currentTarget.style.background = '#F9FAFB'; e.currentTarget.style.borderColor = '#98A2B3'; }}
                 onMouseLeave={e => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.borderColor = '#D0D5DD'; }}
@@ -2604,6 +2605,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 padding: '4px 6px', borderRadius: 6, border: '1px dashed #D0D5DD',
                 cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5,
                 background: '#fff', height: 40, transition: 'all 0.12s',
+                gridColumn: '1 / -1',
               }}
             >
               <div style={{
