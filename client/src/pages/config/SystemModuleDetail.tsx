@@ -442,6 +442,7 @@ const SystemModuleDetail: React.FC = () => {
                 size="small"
                 disabled={!canCreateTemplate}
                 onClick={() => navigate(`/usuarios/modulos-personalizados/sistema/${id}/plantillas/nueva`)}
+                style={{ color: '#2F54EB', borderColor: '#2F54EB' }}
               >
                 Nueva plantilla
               </Button>
