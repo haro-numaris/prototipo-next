@@ -1444,7 +1444,11 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
 
   const addSection = useCallback(() => {
     const systemIdx = sections.findIndex(s => s.locked);
-    const newSec: SectionDefinition = { id: suid(), name: 'Nueva sección', order: systemIdx >= 0 ? systemIdx : sections.length, fields: [], columns: 2 };
+    const newId = suid();
+    const newSec: SectionDefinition = { id: newId, name: 'Nueva sección', order: systemIdx >= 0 ? systemIdx : sections.length, fields: [], columns: 2 };
+    if (!sectionNameInputRefs.current[newId]) {
+      sectionNameInputRefs.current[newId] = React.createRef();
+    }
     setSections(prev => {
       const idx = prev.findIndex(s => s.locked);
       if (idx >= 0) {
@@ -1454,6 +1458,13 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       }
       return [...prev, newSec];
     });
+    setTimeout(() => {
+      const input = sectionNameInputRefs.current[newId]?.current;
+      if (input) {
+        input.focus();
+        input.select();
+      }
+    }, 150);
   }, [sections]);
 
   const addFieldToSection = useCallback((sectionId: string, catalogItem: CatalogItem) => {
