@@ -277,6 +277,7 @@ function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick, on
 
   const menuItems = field.locked ? [] : [
     { key: 'edit', label: 'Editar propiedades' },
+    { key: 'duplicate', label: 'Duplicar' },
     { key: 'toggleRequired', label: field.required ? 'Quitar requerido' : 'Marcar como requerido' },
     ...(NO_DUPLICATES_TYPES.includes(field.type) ? [
       { key: 'toggleNoDuplicates', label: field.noDuplicates ? 'Permitir duplicados' : 'Valor único (evita duplicados)' },
@@ -977,13 +978,6 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         <Button onClick={onClose} style={{ borderRadius: 8, height: 34, fontSize: 13 }}>Cancelar</Button>
         <Button type="primary" onClick={onClose} style={{ borderRadius: 8, height: 34, fontSize: 13, background: '#2F54EB' }}>Guardar</Button>
       </div>
-
-      <Divider style={{ margin: '12px 0 8px' }} />
-
-      <div style={{ display: 'flex', gap: 8 }}>
-        <Button size="small" icon={<CopyOutlined />} onClick={onDuplicate} style={{ flex: 1, borderRadius: 8, height: 32, fontSize: 12 }}>Duplicar</Button>
-        <Button size="small" danger icon={<DeleteOutlined />} onClick={onDelete} style={{ flex: 1, borderRadius: 8, height: 32, fontSize: 12 }}>Remover</Button>
-      </div>
     </div>
   );
 }
@@ -1642,6 +1636,9 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         setSelectedSectionId(sectionId);
         setSelectedRelatedListId(null);
         break;
+      case 'duplicate':
+        duplicateField(sectionId, fieldId);
+        break;
       case 'toggleRequired': {
         const sec = sections.find(s => s.id === sectionId);
         const field = sec?.fields.find(f => f.id === fieldId);
@@ -1664,7 +1661,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         removeFieldToUnused(sectionId, fieldId);
         break;
     }
-  }, [sections, updateField, removeFieldToUnused]);
+  }, [sections, updateField, removeFieldToUnused, duplicateField]);
 
   const handleSectionMenuAction = useCallback((sectionId: string, action: string) => {
     switch (action) {
