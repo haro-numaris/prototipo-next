@@ -563,7 +563,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         return (
           <>
             <SettingRow label="Formato">
-              <Select size="small" value={fmt} onChange={v => onUpdateSettings({ format: v as any })} style={{ width: '100%' }}
+              <Select value={fmt} onChange={v => onUpdateSettings({ format: v as any })} style={{ width: '100%' }}
                 options={[
                   { value: 'entero', label: 'Entero' },
                   { value: 'decimal', label: 'Decimal' },
@@ -575,11 +575,11 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
             </SettingRow>
             {showDecimals && (
               <SettingRow label="Decimales">
-                <InputNumber size="small" min={0} max={10} value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v ?? 2 })} style={{ width: '100%', borderRadius: 6 }} />
+                <InputNumber min={0} max={10} value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v ?? 2 })} style={{ width: '100%', borderRadius: 8 }} />
               </SettingRow>
             )}
             <SettingRow label="Redondeo">
-              <Select size="small" value={settings.rounding || 'normal'} onChange={v => onUpdateSettings({ rounding: v })} style={{ width: '100%' }}
+              <Select value={settings.rounding || 'normal'} onChange={v => onUpdateSettings({ rounding: v })} style={{ width: '100%' }}
                 options={[
                   { value: 'normal', label: 'Normal' },
                   { value: 'none', label: 'Sin redondeo' },
@@ -606,7 +606,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
             )}
             {showDistanceUnit && (
               <SettingRow label="Unidad (sufijo)">
-                <Select size="small" value={settings.distanceUnit || 'km'} onChange={v => onUpdateSettings({ distanceUnit: v })} style={{ width: '100%' }}
+                <Select value={settings.distanceUnit || 'km'} onChange={v => onUpdateSettings({ distanceUnit: v })} style={{ width: '100%' }}
                   options={[{ value: 'km', label: 'Kilómetros (km)' }, { value: 'mi', label: 'Millas (mi)' }, { value: 'm', label: 'Metros (m)' }]} />
               </SettingRow>
             )}
@@ -640,13 +640,13 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         return (
           <>
             <SettingRow label="Opciones">
-              <Select size="small" mode="tags" style={{ width: '100%' }} placeholder="Enter para agregar"
+              <Select mode="tags" style={{ width: '100%' }} placeholder="Enter para agregar"
                 status={errors.options ? 'warning' : undefined}
                 value={field.options || []} onChange={vals => onUpdate({ options: vals })} />
               <ValidationMessage message={errors.options} type="warning" />
             </SettingRow>
             <SettingRow label="Mostrar como">
-              <Select size="small" value={settings.render || 'dropdown'} onChange={v => onUpdateSettings({ render: v as any })} style={{ width: '100%' }}
+              <Select value={settings.render || 'dropdown'} onChange={v => onUpdateSettings({ render: v as any })} style={{ width: '100%' }}
                 options={[
                   { value: 'dropdown', label: 'Desplegable' },
                   { value: 'radio', label: 'Radio buttons' },
@@ -662,7 +662,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         return (
           <>
             <SettingRow label="Opciones">
-              <Select size="small" mode="tags" style={{ width: '100%' }} placeholder="Enter para agregar"
+              <Select mode="tags" style={{ width: '100%' }} placeholder="Enter para agregar"
                 status={errors.options ? 'warning' : undefined}
                 value={field.options || []} onChange={vals => onUpdate({ options: vals })} />
               <ValidationMessage message={errors.options} type="warning" />
@@ -679,7 +679,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         return (
           <>
             <SettingRow label="País por defecto">
-              <Select size="small" value={settings.countryDefault || 'MX'} onChange={v => onUpdateSettings({ countryDefault: v })} style={{ width: '100%' }}
+              <Select value={settings.countryDefault || 'MX'} onChange={v => onUpdateSettings({ countryDefault: v })} style={{ width: '100%' }}
                 options={[
                   { value: 'MX', label: '🇲🇽 México (+52)' },
                   { value: 'US', label: '🇺🇸 Estados Unidos (+1)' },
@@ -805,7 +805,6 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
           <>
             <SettingRow label="Módulo relacionado" required>
               <Select
-                size="small"
                 style={{ width: '100%' }}
                 value={settings.linkedModule || undefined}
                 onChange={v => onUpdateSettings({ linkedModule: v })}
@@ -992,8 +991,8 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
 
 function SettingRow({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
-    <div style={{ marginBottom: 12 }}>
-      <Text style={{ fontSize: 13, color: '#667085', display: 'block', marginBottom: 4 }}>
+    <div style={{ marginBottom: 16 }}>
+      <Text style={{ fontSize: 14, color: '#667085', display: 'block', marginBottom: 6 }}>
         {label} {required && <span style={{ color: '#F04438' }}>*</span>}
       </Text>
       {children}
@@ -1045,17 +1044,16 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
       <Divider style={{ margin: '16px 0' }} />
 
       <SettingRow label="Título" required>
-        <Input size="small" value={relatedList.title}
+        <Input value={relatedList.title}
           status={forceShowErrors && !relatedList.title?.trim() ? 'error' : undefined}
           onChange={e => onUpdate({ title: e.target.value })}
           data-testid="input-related-list-title"
-          style={{ borderRadius: 6, height: 28, fontSize: 12 }} />
+          style={{ borderRadius: 8, height: 36, fontSize: 14 }} />
         {forceShowErrors && !relatedList.title?.trim() && <ValidationMessage message="El título es obligatorio" />}
       </SettingRow>
 
       <SettingRow label="Módulo origen" required>
         <Select
-          size="small"
           style={{ width: '100%' }}
           status={forceShowErrors && !relatedList.sourceModuleId ? 'error' : undefined}
           value={relatedList.sourceModuleId || undefined}
@@ -1071,7 +1069,6 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
         <>
           <SettingRow label="Campo de búsqueda (lookup)" required>
             <Select
-              size="small"
               style={{ width: '100%' }}
               status={forceShowErrors && !relatedList.sourceFieldKey ? 'error' : undefined}
               value={relatedList.sourceFieldKey || undefined}
@@ -1086,7 +1083,6 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
 
           <SettingRow label="Columnas a mostrar">
             <Select
-              size="small"
               mode="multiple"
               style={{ width: '100%' }}
               value={relatedList.displayColumns}
@@ -1099,7 +1095,6 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
 
           <SettingRow label="Ordenar por">
             <Select
-              size="small"
               allowClear
               style={{ width: '100%' }}
               value={relatedList.sortBy || undefined}
@@ -1112,7 +1107,6 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
           {relatedList.sortBy && (
             <SettingRow label="Dirección">
               <Select
-                size="small"
                 style={{ width: '100%' }}
                 value={relatedList.sortDir || 'asc'}
                 onChange={v => onUpdate({ sortDir: v })}
@@ -1123,18 +1117,17 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
 
           <SettingRow label="Registros por página">
             <InputNumber
-              size="small"
               min={5}
               max={50}
               value={relatedList.pageSize}
               onChange={v => onUpdate({ pageSize: v ?? 10 })}
-              style={{ width: '100%', borderRadius: 6 }}
+              style={{ width: '100%', borderRadius: 8 }}
             />
           </SettingRow>
         </>
       )}
 
-      <Button size="small" danger icon={<DeleteOutlined />} block onClick={onDelete} style={{ borderRadius: 6, height: 28, fontSize: 11, marginTop: 8 }}>
+      <Button danger icon={<DeleteOutlined />} block onClick={onDelete} style={{ borderRadius: 8, height: 36, fontSize: 14, marginTop: 8 }}>
         Eliminar lista relacionada
       </Button>
 
