@@ -834,7 +834,6 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
       <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
         <div style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          marginBottom: 8,
         }}>
           <Text strong style={{ fontSize: 16, color: '#1D2939' }}>Nombre / ID</Text>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -842,6 +841,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
             <CloseOutlined onClick={onClose} style={{ fontSize: 12, color: '#98A2B3', cursor: 'pointer' }} />
           </div>
         </div>
+        <Divider style={{ margin: '16px 0' }} />
 
         <SettingRow label="Modo de identificación">
           <Radio.Group
@@ -898,6 +898,12 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
               placeholder="Texto de ayuda para el usuario" style={{ borderRadius: 8, height: 36, fontSize: 14 }} />
           </SettingRow>
         )}
+
+        <Divider style={{ margin: '20px 0 16px' }} />
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+          <Button onClick={onClose} style={{ borderRadius: 8, height: 36, fontSize: 14 }}>Cancelar</Button>
+          <Button type="primary" onClick={onClose} style={{ borderRadius: 8, height: 36, fontSize: 14, background: '#2F54EB' }}>Guardar</Button>
+        </div>
       </div>
     );
   }
@@ -912,11 +918,11 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
     <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        marginBottom: 20,
       }}>
         <Text strong style={{ fontSize: 16, color: '#1D2939' }}>{fieldTypeLabel}</Text>
         <CloseOutlined onClick={onClose} style={{ fontSize: 12, color: '#98A2B3', cursor: 'pointer' }} />
       </div>
+      <Divider style={{ margin: '16px 0' }} />
 
       <SettingRow label="Nombre del Campo" required>
         <Input value={field.label}
@@ -1032,17 +1038,11 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
     <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        marginBottom: 8,
       }}>
-        <Text strong style={{ fontSize: 13, color: '#344054' }}>Lista relacionada</Text>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div style={{
-            width: 24, height: 24, borderRadius: 6, background: '#F5F3FF',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14,
-          }}>🔗</div>
-          <CloseOutlined onClick={onClose} style={{ fontSize: 11, color: '#98A2B3', cursor: 'pointer' }} />
-        </div>
+        <Text strong style={{ fontSize: 16, color: '#1D2939' }}>Lista relacionada</Text>
+        <CloseOutlined onClick={onClose} style={{ fontSize: 12, color: '#98A2B3', cursor: 'pointer' }} />
       </div>
+      <Divider style={{ margin: '16px 0' }} />
 
       <SettingRow label="Título" required>
         <Input size="small" value={relatedList.title}
@@ -1134,11 +1134,15 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
         </>
       )}
 
-      <Divider style={{ margin: '8px 0 12px' }} />
-
-      <Button size="small" danger icon={<DeleteOutlined />} block onClick={onDelete} style={{ borderRadius: 6, height: 28, fontSize: 11 }}>
+      <Button size="small" danger icon={<DeleteOutlined />} block onClick={onDelete} style={{ borderRadius: 6, height: 28, fontSize: 11, marginTop: 8 }}>
         Eliminar lista relacionada
       </Button>
+
+      <Divider style={{ margin: '20px 0 16px' }} />
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+        <Button onClick={onClose} style={{ borderRadius: 8, height: 36, fontSize: 14 }}>Cancelar</Button>
+        <Button type="primary" onClick={onClose} style={{ borderRadius: 8, height: 36, fontSize: 14, background: '#2F54EB' }}>Guardar</Button>
+      </div>
     </div>
   );
 }
