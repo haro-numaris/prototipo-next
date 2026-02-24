@@ -259,11 +259,11 @@ const EditStylesTab: React.FC<EditStylesTabProps> = ({ inspectData, selectedElRe
     return prompt;
   };
 
-  const copyPrompt = () => {
+  const applyChanges = () => {
     const prompt = generatePrompt();
-    if (!prompt) { showToast('No hay cambios para copiar', 'info'); return; }
+    if (!prompt) { showToast('No hay cambios para aplicar', 'info'); return; }
     navigator.clipboard.writeText(prompt);
-    showToast('Prompt copiado al portapapeles', 'success');
+    showToast('Prompt copiado — pégalo en el chat para aplicar', 'success');
   };
 
   const toggleGroup = (label: string) => {
@@ -280,7 +280,7 @@ const EditStylesTab: React.FC<EditStylesTabProps> = ({ inspectData, selectedElRe
           </Space>
           <Space>
             <Button size="small" onClick={revertAll} icon={<SyncOutlined />} style={{ fontSize: 11 }}>Revertir todo</Button>
-            <Button size="small" type="primary" onClick={copyPrompt} icon={<CopyOutlined />} style={{ fontSize: 11, background: '#fa8c16', borderColor: '#fa8c16' }}>Copiar como prompt</Button>
+            <Button size="small" type="primary" onClick={applyChanges} icon={<CheckOutlined />} style={{ fontSize: 11, background: '#fa8c16', borderColor: '#fa8c16' }}>Aplicar cambio</Button>
           </Space>
         </div>
       )}
@@ -1554,6 +1554,45 @@ export const DevModeInspector: React.FC = () => {
 
       {/* 2) Hover Overlay */}
       {renderHoverOverlay()}
+
+      {/* 2b) Selected Element Marker (for edit-only modal) */}
+      {editOnlyModalOpen && selectedElRef.current && (() => {
+        const el = selectedElRef.current!;
+        const rect = el.getBoundingClientRect();
+        return (
+          <div style={{
+            position: 'fixed',
+            top: rect.top - 2,
+            left: rect.left - 2,
+            width: rect.width + 4,
+            height: rect.height + 4,
+            border: '2px solid #fa8c16',
+            borderRadius: 4,
+            pointerEvents: 'none',
+            zIndex: 99999,
+            boxShadow: '0 0 0 4px rgba(250, 140, 22, 0.15)',
+          }}>
+            <div style={{
+              position: 'absolute',
+              top: -22,
+              left: 0,
+              background: '#fa8c16',
+              color: '#fff',
+              fontSize: 10,
+              fontWeight: 600,
+              padding: '2px 8px',
+              borderRadius: '4px 4px 0 0',
+              whiteSpace: 'nowrap',
+              fontFamily: 'monospace',
+            }}>
+              {el.tagName.toLowerCase()}
+              {el.id ? `#${el.id}` : ''}
+              {el.getAttribute('data-testid') ? ` [${el.getAttribute('data-testid')}]` : ''}
+              <span style={{ opacity: 0.7, marginLeft: 6 }}>{Math.round(rect.width)}×{Math.round(rect.height)}</span>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Quick Look Popover */}
       {quickLookVisible && quickLookData && (
