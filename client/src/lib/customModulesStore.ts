@@ -71,6 +71,9 @@ export interface FieldSettings {
   acceptedFormats?: string[];
   maxFileSize?: number;
   linkedModule?: string;
+  recordFilter?: 'all' | 'custom';
+  specificRecords?: string[];
+  filterByTags?: string[];
   multipleUsers?: boolean;
 }
 

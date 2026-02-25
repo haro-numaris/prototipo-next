@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
-import { Button, Input, Switch, Typography, Collapse, Tooltip, Select, InputNumber, Divider, message, Dropdown, Modal, Radio, Badge, Drawer, Checkbox } from 'antd';
+import { Button, Input, Switch, Typography, Collapse, Tooltip, Select, InputNumber, Divider, message, Dropdown, Modal, Radio, Badge, Drawer, Checkbox, Transfer } from 'antd';
 import {
   DeleteOutlined, CopyOutlined, PlusOutlined, HolderOutlined,
   LockOutlined, SettingOutlined, ArrowLeftOutlined,
@@ -767,6 +767,149 @@ function IconCategoryPicker({ selectedIcons, onUpdate }: { selectedIcons: string
   );
 }
 
+function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }: {
+  settings: FieldSettings;
+  availableModules?: CustomModuleData[];
+  onUpdateSettings: (updates: Partial<FieldSettings>) => void;
+}) {
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [linkedRecords, setLinkedRecords] = useState<{ key: string; title: string }[]>([]);
+  const [loadingRecords, setLoadingRecords] = useState(false);
+
+  const recordFilter = settings.recordFilter || 'all';
+  const selectedKeys = settings.specificRecords || [];
+
+  const fetchLinkedRecords = useCallback(async (moduleId: string) => {
+    setLoadingRecords(true);
+    try {
+      let url = '';
+      if (moduleId === 'sys_units') url = '/api/units';
+      else if (moduleId === 'sys_devices') url = '/api/devices';
+      else if (moduleId === 'sys_zones') url = '/api/zones';
+      else url = `/api/custom-modules/${moduleId}/records`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        const mapped = data.map((r: any) => ({
+          key: r.id,
+          title: r.name || r.values?.sys_name_id || r.values?.nombre || r.id,
+        }));
+        setLinkedRecords(mapped);
+      }
+    } catch {
+    } finally {
+      setLoadingRecords(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (settings.linkedModule && recordFilter === 'custom') {
+      fetchLinkedRecords(settings.linkedModule);
+    }
+  }, [settings.linkedModule, recordFilter, fetchLinkedRecords]);
+
+  const moduleOptions = [
+    { label: 'Unidades', value: 'sys_units' },
+    { label: 'Dispositivos', value: 'sys_devices' },
+    { label: 'Zonas', value: 'sys_zones' },
+    ...(availableModules || []).map(m => ({ label: m.moduleName, value: m.id })),
+  ];
+
+  const tagOptions = settings.linkedModule === 'sys_units'
+    ? ['Zona Norte', 'Zona Sur', 'Zona Centro', 'Flota Premium', 'Cadena de frío', 'Refrigerado', 'Carga']
+    : settings.linkedModule === 'sys_devices'
+    ? ['Activo', 'Inactivo', 'En mantenimiento']
+    : settings.linkedModule === 'sys_zones'
+    ? ['Operativa', 'Restringida', 'Almacén']
+    : [];
+
+  return (
+    <>
+      <SettingRow label="Módulo relacionado" required>
+        <Select
+          style={{ width: '100%' }}
+          value={settings.linkedModule || undefined}
+          onChange={v => onUpdateSettings({ linkedModule: v, recordFilter: 'all', specificRecords: [], filterByTags: [] })}
+          placeholder="Seleccionar módulo..."
+          options={moduleOptions}
+          data-testid="select-linked-module"
+        />
+      </SettingRow>
+
+      {settings.linkedModule && (
+        <SettingRow label="Registros">
+          <Select
+            style={{ width: '100%' }}
+            value={recordFilter}
+            onChange={v => onUpdateSettings({ recordFilter: v, specificRecords: [], filterByTags: [] })}
+            data-testid="select-record-filter"
+            options={[
+              { label: 'Todos los registros', value: 'all' },
+              { label: 'Personalizado', value: 'custom' },
+            ]}
+          />
+        </SettingRow>
+      )}
+
+      {settings.linkedModule && recordFilter === 'custom' && (
+        <>
+          <SettingRow label="Registros específicos">
+            <Button
+              block
+              onClick={() => {
+                if (!linkedRecords.length) fetchLinkedRecords(settings.linkedModule!);
+                setTransferOpen(true);
+              }}
+              style={{ borderRadius: 8, height: 36, fontSize: 13, textAlign: 'left' }}
+              data-testid="button-open-transfer"
+            >
+              {selectedKeys.length > 0
+                ? `${selectedKeys.length} registro(s) seleccionado(s)`
+                : 'Seleccionar registros...'}
+            </Button>
+          </SettingRow>
+
+          <SettingRow label="Registros con etiqueta">
+            <Select
+              mode="multiple"
+              style={{ width: '100%' }}
+              value={settings.filterByTags || []}
+              onChange={v => onUpdateSettings({ filterByTags: v })}
+              placeholder="Seleccionar etiquetas..."
+              data-testid="select-filter-tags"
+              options={tagOptions.map(t => ({ label: t, value: t }))}
+              allowClear
+            />
+          </SettingRow>
+
+          <Modal
+            title="Seleccionar registros"
+            open={transferOpen}
+            onCancel={() => setTransferOpen(false)}
+            onOk={() => setTransferOpen(false)}
+            width={620}
+            okText="Confirmar"
+            cancelText="Cancelar"
+            data-testid="modal-record-transfer"
+          >
+            <Transfer
+              dataSource={linkedRecords}
+              targetKeys={selectedKeys}
+              onChange={nextKeys => onUpdateSettings({ specificRecords: nextKeys as string[] })}
+              render={item => item.title}
+              showSearch
+              searchPlaceholder="Buscar registro..."
+              titles={['Disponibles', 'Seleccionados']}
+              listStyle={{ width: 250, height: 320 }}
+              locale={{ itemUnit: 'registro', itemsUnit: 'registros', searchPlaceholder: 'Buscar...' }}
+            />
+          </Modal>
+        </>
+      )}
+    </>
+  );
+}
+
 interface FieldSettingsPanelProps {
   field: FieldDefinition;
   allFields: FieldDefinition[];
@@ -1068,22 +1211,11 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         );
       case 'related_module':
         return (
-          <>
-            <SettingRow label="Módulo relacionado" required>
-              <Select
-                style={{ width: '100%' }}
-                value={settings.linkedModule || undefined}
-                onChange={v => onUpdateSettings({ linkedModule: v })}
-                placeholder="Seleccionar módulo..."
-                options={[
-                  { label: 'Unidades', value: 'sys_units' },
-                  { label: 'Dispositivos', value: 'sys_devices' },
-                  { label: 'Zonas', value: 'sys_zones' },
-                  ...(availableModules || []).map(m => ({ label: m.moduleName, value: m.id })),
-                ]}
-              />
-            </SettingRow>
-          </>
+          <RelatedModuleSettings
+            settings={settings}
+            availableModules={availableModules}
+            onUpdateSettings={onUpdateSettings}
+          />
         );
       case 'icon_picker': {
         const selectedIcons = (field.options || []).filter(o => ICON_MAP[o]);
