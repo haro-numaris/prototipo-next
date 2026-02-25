@@ -1417,30 +1417,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         </div>
       )}
 
-      <Divider style={{ margin: '20px 0 12px' }} />
-      <Collapse ghost size="small" items={[{
-        key: 'advanced',
-        label: <Text style={{ fontSize: 13, color: '#667085', fontWeight: 600 }}>Avanzado</Text>,
-        children: (
-          <div>
-            <Text style={{ fontSize: 12, color: '#98A2B3', display: 'block', marginBottom: 6 }}>Clave de identificación</Text>
-            <Input
-              value={field.key}
-              onChange={e => {
-                const cleaned = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '');
-                onUpdate({ key: cleaned });
-              }}
-              data-testid="input-field-key-advanced"
-              style={{ borderRadius: 8, height: 36, fontSize: 13, fontFamily: 'monospace' }}
-            />
-            <Text style={{ fontSize: 11, color: '#98A2B3', marginTop: 4, display: 'block' }}>
-              Se genera automáticamente. Editar solo si es necesario.
-            </Text>
-          </div>
-        ),
-      }]} />
-
-      <Divider style={{ margin: '12px 0 16px' }} />
+      <Divider style={{ margin: '20px 0 16px' }} />
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
         <Button onClick={onClose} style={{ borderRadius: 8, height: 36, fontSize: 14 }}>Cancelar</Button>
