@@ -454,10 +454,14 @@ button.ant-btn {
   border-radius: 8px !important;
 }
 
-.field-settings-modal,
-.field-settings-modal > div,
-.field-settings-modal .ant-modal,
-.field-settings-modal .ant-modal-content,
-.field-settings-modal .ant-modal-body {
+.field-settings-modal {
+  padding: 0 !important;
+}
+
+.field-settings-modal > div {
+  padding: 0 !important;
+}
+
+.field-settings-modal > div > div {
   padding: 0 !important;
 }
