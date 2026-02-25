@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Form, Input, message, Modal, Typography, Row, Col, Switch, Button, Select, Tag as AntTag } from 'antd';
+import { Form, Input, message, Modal, Typography, Row, Col, Switch, Button, Select, Checkbox, Tag as AntTag } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ExclamationCircleOutlined, CloseOutlined, AppstoreOutlined } from '@ant-design/icons';
 import {
@@ -63,23 +63,43 @@ const CustomModuleForm: React.FC = () => {
   const [wizardState, setWizardState] = useState<WizardState | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const [selectedProfileIds, setSelectedProfileIds] = useState<string[]>([]);
-
+  const ALL_PROFILES_VALUE = '__all__';
   const ADMIN_PROFILE_ID = 'sys-admin';
 
-  const nonAdminProfiles = useMemo(() =>
-    profiles.filter(p => p.status === 'active' && p.id !== ADMIN_PROFILE_ID),
+  const [selectedProfileIds, setSelectedProfileIds] = useState<string[]>([ALL_PROFILES_VALUE]);
+
+  const activeProfiles = useMemo(() =>
+    profiles.filter(p => p.status === 'active'),
     [profiles]
   );
 
-  const multiSelectOptions = useMemo(() =>
-    nonAdminProfiles.map(p => ({ label: p.name, value: p.id })),
-    [nonAdminProfiles]
+  const nonAdminProfiles = useMemo(() =>
+    activeProfiles.filter(p => p.id !== ADMIN_PROFILE_ID),
+    [activeProfiles]
   );
 
+  const isAllSelected = selectedProfileIds.includes(ALL_PROFILES_VALUE);
+
+  const handleVisibilityChange = (value: string[]) => {
+    const hadAll = selectedProfileIds.includes(ALL_PROFILES_VALUE);
+    const hasAll = value.includes(ALL_PROFILES_VALUE);
+    if (!hadAll && hasAll) {
+      setSelectedProfileIds([ALL_PROFILES_VALUE]);
+    } else if (hadAll && value.length > 1) {
+      setSelectedProfileIds(value.filter(v => v !== ALL_PROFILES_VALUE));
+    } else {
+      setSelectedProfileIds(value);
+    }
+  };
+
+  const selectOptions = useMemo(() => [
+    { label: 'Todos los perfiles', value: ALL_PROFILES_VALUE },
+    ...nonAdminProfiles.map(p => ({ label: p.name, value: p.id })),
+  ], [nonAdminProfiles]);
+
   const getVisibilitySummary = (): string => {
+    if (isAllSelected) return 'Todos los perfiles';
     if (selectedProfileIds.length === 0) return 'Solo Administradores';
-    if (selectedProfileIds.length === nonAdminProfiles.length) return 'Administrador + todos los perfiles';
     return `Administrador + ${selectedProfileIds.length} perfil${selectedProfileIds.length !== 1 ? 'es' : ''}`;
   };
 
@@ -101,7 +121,7 @@ const CustomModuleForm: React.FC = () => {
 
   useEffect(() => {
     if (!showModuleModal) {
-      setSelectedProfileIds([]);
+      setSelectedProfileIds([ALL_PROFILES_VALUE]);
     }
   }, [showModuleModal]);
 
@@ -360,10 +380,10 @@ const CustomModuleForm: React.FC = () => {
           <Select
             mode="multiple"
             value={selectedProfileIds}
-            onChange={setSelectedProfileIds}
+            onChange={handleVisibilityChange}
             placeholder="Selecciona perfiles…"
             style={{ width: '100%' }}
-            options={multiSelectOptions}
+            options={selectOptions}
             filterOption={(input, option) =>
               (option?.label as string ?? '').toLowerCase().includes(input.toLowerCase())
             }
@@ -381,19 +401,29 @@ const CustomModuleForm: React.FC = () => {
             }}
             dropdownRender={(menu) => (
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 12px', borderBottom: '1px solid #F0F0F0' }}>
-                  <a
-                    style={{ fontSize: 12, color: '#2F54EB' }}
-                    onClick={() => setSelectedProfileIds(nonAdminProfiles.map(p => p.id))}
-                    data-testid="link-select-all"
-                  >Seleccionar todos</a>
-                  <a
-                    style={{ fontSize: 12, color: '#667085' }}
-                    onClick={() => setSelectedProfileIds([])}
-                    data-testid="link-clear-all"
-                  >Limpiar</a>
-                </div>
                 {menu}
+                <div style={{ borderTop: '1px solid #F0F0F0', padding: '8px 12px 4px' }}>
+                  <Text style={{ fontSize: 12, fontWeight: 600, color: '#344054', display: 'block', marginBottom: 6 }}>Perfiles</Text>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0', opacity: 0.7 }}>
+                    <Checkbox checked disabled />
+                    <Text style={{ fontSize: 13, color: '#344054' }}>Administrador</Text>
+                  </div>
+                  {nonAdminProfiles.map(p => (
+                    <div
+                      key={p.id}
+                      style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0', cursor: 'pointer' }}
+                      onClick={() => {
+                        if (isAllSelected) return;
+                        setSelectedProfileIds(prev =>
+                          prev.includes(p.id) ? prev.filter(x => x !== p.id) : [...prev, p.id]
+                        );
+                      }}
+                    >
+                      <Checkbox checked={isAllSelected || selectedProfileIds.includes(p.id)} disabled={isAllSelected} />
+                      <Text style={{ fontSize: 13, color: '#344054' }}>{p.name}</Text>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
             data-testid="select-profiles-multi"
