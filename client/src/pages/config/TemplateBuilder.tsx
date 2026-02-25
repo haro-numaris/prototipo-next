@@ -2311,6 +2311,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         }}>
           <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: '16px 0' }}>
             <div style={{ padding: '0 16px 8px', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Text strong style={{ fontSize: 16, color: '#1D2939', whiteSpace: 'nowrap' }}>Campos</Text>
               {showCatalogSearch ? (
                 <Input
                   size="small"
@@ -2326,7 +2327,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 />
               ) : (
                 <>
-                  <Text strong style={{ fontSize: 16, color: '#1D2939', flex: 1 }}>Campos del módulo</Text>
+                  <div style={{ flex: 1 }} />
                   <button
                     data-testid="button-toggle-catalog-search"
                     onClick={() => setShowCatalogSearch(true)}
