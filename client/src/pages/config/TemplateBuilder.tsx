@@ -1229,7 +1229,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
     const title = isNameIdField ? 'Nombre / ID' : `Propiedades de ${fieldTypeLabel}`;
     return (
       <div style={{ flexShrink: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px 0' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <Text strong style={{ fontSize: 18, color: '#1D2939' }}>{title}</Text>
             {isSystemField && (
@@ -1461,7 +1461,7 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div style={{ flexShrink: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px 0' }}>
           <Text strong style={{ fontSize: 18, color: '#1D2939' }}>Lista relacionada</Text>
           <CloseOutlined onClick={onClose} style={{ fontSize: 14, color: '#667085', cursor: 'pointer', padding: 4 }} />
         </div>
@@ -2858,7 +2858,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         destroyOnClose
         closable={false}
         centered
-        styles={{ body: { padding: '20px 0 0', maxHeight: '85vh', display: 'flex', flexDirection: 'column' }, header: { display: 'none' }, content: { maxWidth: '90vw', borderRadius: 12, overflow: 'hidden', padding: 0 } }}
+        styles={{ body: { padding: 0, maxHeight: '85vh', display: 'flex', flexDirection: 'column' }, header: { display: 'none' }, content: { maxWidth: '90vw', borderRadius: 12, overflow: 'hidden', padding: 0 } }}
       >
         {selectedField && selectedSectionId && (
           <FieldSettingsPanel
@@ -2884,7 +2884,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         destroyOnClose
         closable={false}
         centered
-        styles={{ body: { padding: '20px 0 0', maxHeight: '85vh', display: 'flex', flexDirection: 'column' }, header: { display: 'none' }, content: { maxWidth: '90vw', borderRadius: 12, overflow: 'hidden', padding: 0 } }}
+        styles={{ body: { padding: 0, maxHeight: '85vh', display: 'flex', flexDirection: 'column' }, header: { display: 'none' }, content: { maxWidth: '90vw', borderRadius: 12, overflow: 'hidden', padding: 0 } }}
       >
         {selectedRelatedList && (
           <RelatedListSettingsPanel
