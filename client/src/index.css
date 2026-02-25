@@ -453,3 +453,11 @@ button.ant-btn {
 .ant-select .ant-select-selector {
   border-radius: 8px !important;
 }
+
+.field-settings-modal .ant-modal-content {
+  padding: 0 !important;
+}
+
+.field-settings-modal .ant-modal-body {
+  padding: 0 !important;
+}

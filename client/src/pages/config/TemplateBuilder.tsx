@@ -2855,6 +2855,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         destroyOnClose
         closable={false}
         centered
+        className="field-settings-modal"
         styles={{ body: { padding: 0, maxHeight: '85vh', display: 'flex', flexDirection: 'column' }, header: { display: 'none' }, content: { maxWidth: '90vw', borderRadius: 12, overflow: 'hidden', padding: 0 } }}
       >
         {selectedField && selectedSectionId && (
@@ -2881,6 +2882,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         destroyOnClose
         closable={false}
         centered
+        className="field-settings-modal"
         styles={{ body: { padding: 0, maxHeight: '85vh', display: 'flex', flexDirection: 'column' }, header: { display: 'none' }, content: { maxWidth: '90vw', borderRadius: 12, overflow: 'hidden', padding: 0 } }}
       >
         {selectedRelatedList && (
