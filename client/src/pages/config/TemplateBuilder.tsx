@@ -1368,7 +1368,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
               onUpdate(updates);
             }}
             onBlur={() => markTouched('label')}
-            data-testid="input-field-label-setting" style={{ borderRadius: 8, height: 44, fontSize: 14 }} />
+            data-testid="input-field-label-setting" style={{ borderRadius: 8, height: 40, fontSize: 14 }} />
           {showError('label') && <ValidationMessage message={errors.label} />}
         </SettingRow>
 
