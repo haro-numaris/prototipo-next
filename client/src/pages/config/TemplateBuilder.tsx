@@ -1228,8 +1228,8 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
   const renderHeader = () => {
     const title = isNameIdField ? 'Nombre / ID' : `Propiedades de ${fieldTypeLabel}`;
     return (
-      <div style={{ padding: '20px 24px 0', flexShrink: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div style={{ flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <Text strong style={{ fontSize: 18, color: '#1D2939' }}>{title}</Text>
             {isSystemField && (
@@ -1244,11 +1244,11 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
   };
 
   const renderFooter = () => (
-    <div style={{ padding: '0 24px 20px', flexShrink: 0 }}>
-      <Divider style={{ margin: '0 0 16px' }} />
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-        <Button onClick={onClose} style={{ borderRadius: 8, height: 44, fontSize: 14, padding: '0 24px' }} data-testid="btn-cancel-field">Cancelar</Button>
-        <Button type="primary" onClick={onClose} style={{ borderRadius: 8, height: 44, fontSize: 14, padding: '0 24px', background: '#2F54EB' }} data-testid="btn-save-field">Guardar</Button>
+    <div style={{ flexShrink: 0 }}>
+      <Divider style={{ margin: '0' }} />
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 24px' }}>
+        <Button onClick={onClose} style={{ borderRadius: 6, height: 32, fontSize: 14 }} data-testid="btn-cancel-field">Cancelar</Button>
+        <Button type="primary" onClick={onClose} style={{ borderRadius: 6, height: 32, fontSize: 14, background: '#2F54EB' }} data-testid="btn-save-field">Guardar</Button>
       </div>
     </div>
   );
@@ -1463,8 +1463,8 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <div style={{ padding: '20px 24px 0', flexShrink: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div style={{ flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px' }}>
           <Text strong style={{ fontSize: 18, color: '#1D2939' }}>Lista relacionada</Text>
           <CloseOutlined onClick={onClose} style={{ fontSize: 14, color: '#667085', cursor: 'pointer', padding: 4 }} />
         </div>
@@ -1556,16 +1556,16 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
           </>
         )}
 
-        <Button danger icon={<DeleteOutlined />} block onClick={onDelete} style={{ borderRadius: 8, height: 44, fontSize: 14, marginTop: 8 }}>
+        <Button danger icon={<DeleteOutlined />} block onClick={onDelete} style={{ borderRadius: 6, height: 32, fontSize: 14, marginTop: 8 }}>
           Eliminar lista relacionada
         </Button>
       </div>
 
-      <div style={{ padding: '0 24px 20px', flexShrink: 0 }}>
-        <Divider style={{ margin: '0 0 16px' }} />
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-          <Button onClick={onClose} style={{ borderRadius: 8, height: 44, fontSize: 14, padding: '0 24px' }}>Cancelar</Button>
-          <Button type="primary" onClick={onClose} style={{ borderRadius: 8, height: 44, fontSize: 14, padding: '0 24px', background: '#2F54EB' }}>Guardar</Button>
+      <div style={{ flexShrink: 0 }}>
+        <Divider style={{ margin: '0' }} />
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 24px' }}>
+          <Button onClick={onClose} style={{ borderRadius: 6, height: 32, fontSize: 14 }}>Cancelar</Button>
+          <Button type="primary" onClick={onClose} style={{ borderRadius: 6, height: 32, fontSize: 14, background: '#2F54EB' }}>Guardar</Button>
         </div>
       </div>
     </div>
@@ -2861,7 +2861,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         destroyOnClose
         closable={false}
         centered
-        styles={{ body: { padding: 0, maxHeight: '85vh', display: 'flex', flexDirection: 'column' }, header: { display: 'none' }, content: { maxWidth: '90vw', borderRadius: 12, overflow: 'hidden' } }}
+        styles={{ body: { padding: '20px 0 0', maxHeight: '85vh', display: 'flex', flexDirection: 'column' }, header: { display: 'none' }, content: { maxWidth: '90vw', borderRadius: 12, overflow: 'hidden', padding: 0 } }}
       >
         {selectedField && selectedSectionId && (
           <FieldSettingsPanel
@@ -2887,7 +2887,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         destroyOnClose
         closable={false}
         centered
-        styles={{ body: { padding: 0, maxHeight: '85vh', display: 'flex', flexDirection: 'column' }, header: { display: 'none' }, content: { maxWidth: '90vw', borderRadius: 12, overflow: 'hidden' } }}
+        styles={{ body: { padding: '20px 0 0', maxHeight: '85vh', display: 'flex', flexDirection: 'column' }, header: { display: 'none' }, content: { maxWidth: '90vw', borderRadius: 12, overflow: 'hidden', padding: 0 } }}
       >
         {selectedRelatedList && (
           <RelatedListSettingsPanel
