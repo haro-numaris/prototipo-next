@@ -1271,7 +1271,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
               <Radio value="autonumber" data-testid="radio-naming-autonumber" style={{ fontSize: 14 }}>
                 <span style={{ fontSize: 14 }}>Autonumeración</span>
               </Radio>
-              <div style={{ fontSize: 12, color: '#667085', fontWeight: 400, lineHeight: '18px', paddingLeft: 22, marginTop: -4 }}>El ID numérico se asignará automáticamente y permanecerá oculto.</div>
+              <div style={{ fontSize: 12, color: '#667085', fontWeight: 400, lineHeight: '18px', paddingLeft: 22, marginTop: -4 }}>El ID numérico se asignará automáticamente y permanecerá oculto en el formulario de nuevo registro.</div>
             </Radio.Group>
           </SettingRow>
 
