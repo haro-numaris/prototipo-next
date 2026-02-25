@@ -846,7 +846,7 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
     <>
       <SettingRow label="Módulo relacionado" required>
         <Select
-          style={{ width: '100%' }}
+          style={{ width: '100%', height: 40 }}
           value={settings.linkedModule || undefined}
           onChange={v => onUpdateSettings({ linkedModule: v, recordFilter: 'all', specificRecords: [], filterByTags: [] })}
           placeholder="Seleccionar módulo..."
