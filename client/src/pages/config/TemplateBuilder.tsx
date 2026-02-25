@@ -1378,7 +1378,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         {renderTypeSpecificSettings()}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 8 }}>
-          <Checkbox checked={field.required} onChange={e => onUpdate({ required: e.target.checked })} disabled={isDescriptionField}
+          <Checkbox checked={field.required} onChange={e => onUpdate({ required: e.target.checked })}
             data-testid="checkbox-required">
             <Text style={{ fontSize: 14, color: '#344054' }}>Requerido</Text>
           </Checkbox>
