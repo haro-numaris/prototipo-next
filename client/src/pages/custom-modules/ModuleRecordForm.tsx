@@ -392,21 +392,31 @@ const ModuleRecordForm: React.FC = () => {
       return template.sections
         .filter(s => !s.locked)
         .map(section => {
-          const visibleFields = section.fields.filter(f => !f.locked);
+          const visibleFields = section.fields.filter(f => {
+            if (f.id === 'sys_name_id') {
+              return f.settings?.namingMode !== 'autonumber';
+            }
+            return !f.locked;
+          });
           if (visibleFields.length === 0) return null;
           return (
             <ConfigCard key={section.id}>
               <Title level={5} style={{ margin: '0 0 16px 0', fontWeight: 600 }}>{section.name}</Title>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
-                {visibleFields.map(field => (
-                  <div key={field.id} style={{ gridColumn: (field.colSpan === 2 || field.type === 'textarea') ? '1 / -1' : undefined }}>
-                    <FormLabel label={field.label} required={field.required} />
-                    {field.settings?.helpText && (
-                      <Text style={{ fontSize: 12, color: '#999', display: 'block', marginBottom: 4 }}>{field.settings.helpText}</Text>
-                    )}
-                    {renderField(field)}
-                  </div>
-                ))}
+                {visibleFields.map(field => {
+                  const displayLabel = field.id === 'sys_name_id' && field.settings?.nameFieldLabel
+                    ? field.settings.nameFieldLabel
+                    : field.label;
+                  return (
+                    <div key={field.id} style={{ gridColumn: (field.colSpan === 2 || field.type === 'textarea') ? '1 / -1' : undefined }}>
+                      <FormLabel label={displayLabel} required={field.required} />
+                      {field.settings?.helpText && (
+                        <Text style={{ fontSize: 12, color: '#999', display: 'block', marginBottom: 4 }}>{field.settings.helpText}</Text>
+                      )}
+                      {renderField(field)}
+                    </div>
+                  );
+                })}
               </div>
             </ConfigCard>
           );

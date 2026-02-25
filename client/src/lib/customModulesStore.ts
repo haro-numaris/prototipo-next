@@ -59,6 +59,8 @@ export interface FieldSettings {
   lng?: number;
   allowManualAddress?: boolean;
   namingMode?: 'manual' | 'autonumber';
+  nameFieldLabel?: string;
+  allowDuplicates?: boolean;
   autoPrefix?: string;
   autoSuffix?: string;
   autoStart?: number;

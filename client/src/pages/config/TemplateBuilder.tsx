@@ -496,7 +496,7 @@ function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick, on
       {field.id === 'sys_name_id' && <span style={{ color: '#1D4ED8', fontSize: 14, display: 'flex' }}>#</span>}
       <FieldIcon type={field.type} size={28} />
       <Text style={{ flex: 1, fontSize: 13, color: field.id === 'sys_name_id' ? '#1D4ED8' : field.locked ? '#98A2B3' : '#344054', fontWeight: 500 }}>
-        {field.label || <span style={{ color: hasError ? '#F04438' : '#D0D5DD', fontStyle: 'italic' }}>{hasError ? 'Campo sin título' : 'Sin nombre'}</span>}
+        {field.id === 'sys_name_id' && field.settings?.nameFieldLabel ? field.settings.nameFieldLabel : (field.label || <span style={{ color: hasError ? '#F04438' : '#D0D5DD', fontStyle: 'italic' }}>{hasError ? 'Campo sin título' : 'Sin nombre'}</span>)}
       </Text>
       {hasRestrictedPermissions(field) && <LockOutlined style={{ color: '#F59E0B', fontSize: 11 }} />}
       {field.noDuplicates && <span style={{ color: '#8B5CF6', fontSize: 10, fontWeight: 600 }} title="No permite duplicados">⊘</span>}
@@ -1153,7 +1153,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
             style={{ display: 'flex', flexDirection: 'column', gap: 6 }}
           >
             <Radio value="manual" data-testid="radio-naming-manual" style={{ fontSize: 14, lineHeight: '28px' }}>
-              <span style={{ fontSize: 14 }}>Manual</span>
+              <span style={{ fontSize: 14 }}>Por nombre</span>
             </Radio>
             <Radio value="autonumber" data-testid="radio-naming-autonumber" style={{ fontSize: 14, lineHeight: '28px' }}>
               <span style={{ fontSize: 14 }}>Autonumeración</span>
@@ -1165,6 +1165,34 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
           <div style={{ background: '#FFF7ED', border: '1px solid #FED7AA', borderRadius: 6, padding: '6px 8px', marginBottom: 8 }}>
             <Text style={{ fontSize: 10, color: '#C2410C' }}>No se puede cambiar el modo porque ya existen registros.</Text>
           </div>
+        )}
+
+        {namingMode === 'manual' && (
+          <>
+            <SettingRow label="Nombre del campo">
+              <Input
+                value={settings.nameFieldLabel ?? 'Nombre'}
+                onChange={e => onUpdateSettings({ nameFieldLabel: e.target.value })}
+                placeholder="Ej. Nombre, Título, Razón social"
+                style={{ borderRadius: 8, height: 36, fontSize: 14 }}
+                data-testid="input-name-field-label"
+              />
+            </SettingRow>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+              <Checkbox
+                checked={!!settings.allowDuplicates}
+                onChange={e => onUpdateSettings({ allowDuplicates: e.target.checked })}
+                data-testid="checkbox-allow-duplicates"
+              >
+                <Text style={{ fontSize: 13, color: '#344054' }}>Permitir nombres duplicados</Text>
+              </Checkbox>
+            </div>
+            <div style={{ background: '#F0F5FF', borderRadius: 8, padding: '8px 12px', marginBottom: 12 }}>
+              <Text style={{ fontSize: 12, color: '#475467' }}>
+                El ID numérico se asignará automáticamente y permanecerá oculto.
+              </Text>
+            </div>
+          </>
         )}
 
         {namingMode === 'autonumber' && (
@@ -1184,6 +1212,11 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
             <div style={{ background: '#F0F5FF', borderRadius: 8, padding: '8px 12px', marginBottom: 12 }}>
               <Text style={{ fontSize: 13, color: '#1D4ED8' }}>
                 Vista previa: {settings.autoPrefix || ''}{String(settings.autoStart ?? 1).padStart(4, '0')}{settings.autoSuffix || ''}
+              </Text>
+            </div>
+            <div style={{ background: '#F0F5FF', borderRadius: 8, padding: '8px 12px', marginBottom: 12 }}>
+              <Text style={{ fontSize: 12, color: '#475467' }}>
+                Este campo se generará automáticamente y no se mostrará en el formulario.
               </Text>
             </div>
           </>
@@ -2974,7 +3007,10 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         styles={{ body: { maxHeight: '75vh', overflowY: 'auto', padding: '24px' } }}
       >
         {sections.filter(s => s.id !== 'section_system').map(section => {
-          const visibleFields = section.fields.filter(f => f.label || f.id.startsWith('sys_'));
+          const visibleFields = section.fields.filter(f => {
+            if (f.id === 'sys_name_id' && f.settings?.namingMode === 'autonumber') return false;
+            return f.label || f.id.startsWith('sys_');
+          });
           if (visibleFields.length === 0) return null;
           return (
             <div key={section.id} style={{ marginBottom: 24 }}>
@@ -2989,7 +3025,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                   const labelNode = (
                     <div style={{ marginBottom: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
                       <FieldIcon type={field.type} size={20} />
-                      <Text style={{ fontSize: 13, fontWeight: 500, color: '#344054' }}>{field.label || '(sin nombre)'}</Text>
+                      <Text style={{ fontSize: 13, fontWeight: 500, color: '#344054' }}>{field.id === 'sys_name_id' && field.settings?.nameFieldLabel ? field.settings.nameFieldLabel : (field.label || '(sin nombre)')}</Text>
                       {field.required && <Text style={{ color: '#F04438', fontSize: 13 }}>*</Text>}
                     </div>
                   );
