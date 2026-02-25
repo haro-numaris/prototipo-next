@@ -1226,7 +1226,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
   const fieldTypeLabel = FIELD_TYPE_LABELS[field.type] || field.type;
 
   const renderHeader = () => {
-    const title = isNameIdField ? 'Nombre / ID' : `Propiedades de ${fieldTypeLabel}`;
+    const title = isNameIdField ? 'Nombre / ID' : 'Propiedades del campo';
     return (
       <div style={{ flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px 0' }}>
