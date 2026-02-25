@@ -547,22 +547,6 @@ const SystemModuleDetail: React.FC = () => {
           <div style={{ padding: '20px 24px 0' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Campos del módulo</Text>
-              <Dropdown
-                menu={{
-                  items: [
-                    {
-                      key: 'toggle-key',
-                      label: showKeyColumn ? 'Ocultar clave de identificación' : 'Mostrar clave de identificación',
-                      onClick: () => setShowKeyColumn(!showKeyColumn),
-                    },
-                  ],
-                }}
-                trigger={['click']}
-              >
-                <Button size="small" type="text" icon={<SettingOutlined />} data-testid="button-customize-sys-field-columns">
-                  Personalizar columnas
-                </Button>
-              </Dropdown>
             </div>
             <div style={{ display: 'flex', gap: 0, marginTop: 16, borderBottom: '1px solid #E4E7EC' }}>
               <div
