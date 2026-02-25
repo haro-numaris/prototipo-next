@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Form, Input, message, Modal, Typography, Row, Col, Switch, Button, Select, Checkbox, Tag as AntTag } from 'antd';
+import { Form, Input, message, Modal, Typography, Row, Col, Switch, Button, Select, Tag as AntTag } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ExclamationCircleOutlined, CloseOutlined, AppstoreOutlined } from '@ant-design/icons';
 import {
@@ -92,10 +92,16 @@ const CustomModuleForm: React.FC = () => {
     }
   };
 
+  const adminProfile = useMemo(() =>
+    activeProfiles.find(p => p.id === ADMIN_PROFILE_ID),
+    [activeProfiles]
+  );
+
   const selectOptions = useMemo(() => [
     { label: 'Todos los perfiles', value: ALL_PROFILES_VALUE },
+    { label: `${adminProfile?.name || 'Administrador'} (siempre visible)`, value: ADMIN_PROFILE_ID, disabled: true },
     ...nonAdminProfiles.map(p => ({ label: p.name, value: p.id })),
-  ], [nonAdminProfiles]);
+  ], [nonAdminProfiles, adminProfile]);
 
   const getVisibilitySummary = (): string => {
     if (isAllSelected) return 'Todos los perfiles';
@@ -402,28 +408,6 @@ const CustomModuleForm: React.FC = () => {
             dropdownRender={(menu) => (
               <div>
                 {menu}
-                <div style={{ borderTop: '1px solid #F0F0F0', padding: '8px 12px 4px' }}>
-                  <Text style={{ fontSize: 12, fontWeight: 600, color: '#344054', display: 'block', marginBottom: 6 }}>Perfiles</Text>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0', opacity: 0.7 }}>
-                    <Checkbox checked disabled />
-                    <Text style={{ fontSize: 13, color: '#344054' }}>Administrador</Text>
-                  </div>
-                  {nonAdminProfiles.map(p => (
-                    <div
-                      key={p.id}
-                      style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0', cursor: 'pointer' }}
-                      onClick={() => {
-                        if (isAllSelected) return;
-                        setSelectedProfileIds(prev =>
-                          prev.includes(p.id) ? prev.filter(x => x !== p.id) : [...prev, p.id]
-                        );
-                      }}
-                    >
-                      <Checkbox checked={isAllSelected || selectedProfileIds.includes(p.id)} disabled={isAllSelected} />
-                      <Text style={{ fontSize: 13, color: '#344054' }}>{p.name}</Text>
-                    </div>
-                  ))}
-                </div>
               </div>
             )}
             data-testid="select-profiles-multi"
