@@ -2647,20 +2647,6 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           </div>
           </div>
 
-          <div
-            data-testid="panel-resize-handle"
-            onMouseDown={handleResizeStart}
-            style={{
-              position: 'absolute', top: 0, right: -3, bottom: 0, width: 6,
-              cursor: 'col-resize', zIndex: 10,
-            }}
-          >
-            <div style={{
-              position: 'absolute', top: '50%', right: 1, transform: 'translateY(-50%)',
-              width: 4, height: 32, borderRadius: 2, background: '#D0D5DD', opacity: 0.6,
-              transition: 'opacity 0.15s',
-            }} />
-          </div>
         </div>
         )}
 
