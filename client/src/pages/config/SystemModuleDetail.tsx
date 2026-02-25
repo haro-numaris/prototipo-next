@@ -77,7 +77,7 @@ const FIELD_TYPE_LABELS: Record<string, string> = {
   checkbox: 'Casilla', select: 'Selección', radio: 'Radio', multiselect: 'Multiselección',
   email: 'Email', phone: 'Teléfono', url: 'URL', currency: 'Moneda', measure: 'Medida',
   distance: 'Distancia', percentage: 'Porcentaje', tags: 'Etiquetas',
-  icon_picker: 'Icono',
+  icon_picker: 'Icono', related_module: 'Relación',
 };
 
 const SYSTEM_MODULES: Record<string, SystemModuleConfig> = {
@@ -114,7 +114,7 @@ const SYSTEM_MODULE_FIELDS: Record<string, SystemField[]> = {
     { key: 'description', label: 'Descripción', type: 'textarea', isActive: true, usedInForms: true },
     { key: 'plates', label: 'Placas', type: 'text', isActive: true, usedInForms: true },
     { key: 'vin', label: 'VIN', type: 'text', isActive: true, usedInForms: true },
-    { key: 'deviceId', label: 'Dispositivo asignado', type: 'select', isActive: true, usedInForms: true, options: ['Sin asignar'] },
+    { key: 'deviceId', label: 'Dispositivo asignado', type: 'related_module', isActive: true, usedInForms: true },
   ],
   sys_devices: [
     { key: 'manufacturer', label: 'Fabricante', type: 'select', isActive: true, usedInForms: true, options: ['Queclink', 'Teltonika', 'CalAmp', 'Ruptela', 'Concox', 'Meitrack', 'Suntech', 'Coban', 'Xirgo', 'Otro'] },
