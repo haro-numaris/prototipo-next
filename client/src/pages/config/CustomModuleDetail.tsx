@@ -688,7 +688,6 @@ const CustomModuleDetail: React.FC = () => {
               </div>
               <Button
                 data-testid="button-new-template"
-                icon={<PlusOutlined />}
                 size="small"
                 onClick={handleNewTemplate}
                 style={{ color: '#1867FF', borderColor: '#1867FF' }}

@@ -419,7 +419,6 @@ const SystemModuleDetail: React.FC = () => {
               </div>
               <Button
                 data-testid="button-new-template"
-                icon={<PlusOutlined />}
                 size="small"
                 disabled={!canCreateTemplate}
                 onClick={() => navigate(`/usuarios/modulos-personalizados/sistema/${id}/plantillas/nueva`)}
