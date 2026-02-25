@@ -840,7 +840,7 @@ export const DevModeInspector: React.FC = () => {
              }
         }
         const target = e.target as HTMLElement;
-        if (target.closest('[data-dev-ignore="true"]') || target.closest('.ant-tooltip') || target.closest('.ant-popover') || target.closest('.ant-modal')) {
+        if (target.closest('[data-dev-ignore="true"]') || target.closest('.ant-tooltip') || target.closest('.ant-popover') || target.closest('.ant-modal.dev-mode-modal')) {
              setHoveredRect(null); setHoveredEl(null); return; 
         }
 
@@ -869,7 +869,7 @@ export const DevModeInspector: React.FC = () => {
         if (e.metaKey || e.ctrlKey) return;
 
         const target = e.target as HTMLElement;
-        if (target.closest('[data-dev-ignore="true"]') || target.closest('.ant-tooltip') || target.closest('.ant-popover') || target.closest('.ant-modal')) return;
+        if (target.closest('[data-dev-ignore="true"]') || target.closest('.ant-tooltip') || target.closest('.ant-popover') || target.closest('.ant-modal.dev-mode-modal')) return;
 
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
 
@@ -898,7 +898,7 @@ export const DevModeInspector: React.FC = () => {
     const handleContextMenu = (e: MouseEvent) => {
         const target = e.target as HTMLElement;
         // Check if we are clicking on the DevTools UI itself (like the toggle or modal)
-        if (target.closest('[data-dev-ignore="true"]') || target.closest('.ant-tooltip') || target.closest('.ant-popover') || target.closest('.ant-modal')) return;
+        if (target.closest('[data-dev-ignore="true"]') || target.closest('.ant-tooltip') || target.closest('.ant-popover') || target.closest('.ant-modal.dev-mode-modal')) return;
 
         // Force prevent default immediately to stop browser menu
         e.preventDefault(); 
@@ -1686,6 +1686,7 @@ export const DevModeInspector: React.FC = () => {
       <ConfigProvider theme={darkThemeConfig}>
           {/* 3) Inspector Modal */}
           <Modal
+            className="dev-mode-modal"
             title={
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingRight: 32 }}>
                   <Space>
@@ -1750,6 +1751,7 @@ export const DevModeInspector: React.FC = () => {
 
           {/* 3b) Edit-Only Modal (Option+Click, no overlay) */}
           <Modal
+            className="dev-mode-modal"
             title={
               <div
                 style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'grab', userSelect: 'none' }}
@@ -1825,6 +1827,7 @@ export const DevModeInspector: React.FC = () => {
 
           {/* 4) Note Modal */}
           <Modal
+            className="dev-mode-modal"
             title="Nueva Nota"
             open={noteModalOpen}
             onCancel={() => setNoteModalOpen(false)}
