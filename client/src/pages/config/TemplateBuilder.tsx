@@ -1232,9 +1232,6 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px 0' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <Text strong style={{ fontSize: 18, color: '#1D2939' }}>{title}</Text>
-            {isSystemField && (
-              <Text style={{ fontSize: 12, color: '#667085', background: '#F2F4F7', borderRadius: 4, padding: '2px 8px' }}>Campo de sistema</Text>
-            )}
           </div>
           <CloseOutlined onClick={onClose} style={{ fontSize: 14, color: '#667085', cursor: 'pointer', padding: 4 }} data-testid="btn-close-field-settings" />
         </div>
