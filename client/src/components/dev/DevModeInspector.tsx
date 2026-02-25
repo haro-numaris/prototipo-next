@@ -611,6 +611,8 @@ export const DevModeInspector: React.FC = () => {
   // UI States
   const [stylesModalOpen, setStylesModalOpen] = useState(false);
   const [editOnlyModalOpen, setEditOnlyModalOpen] = useState(false);
+  const [editModalPos, setEditModalPos] = useState<{ x: number; y: number }>({ x: -1, y: -1 });
+  const editModalDragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
   const [altHeld, setAltHeld] = useState(false);
   const [noteModalOpen, setNoteModalOpen] = useState(false);
   const [notes, setNotes] = useState<DevNote[]>([]);
@@ -1715,7 +1717,30 @@ export const DevModeInspector: React.FC = () => {
           {/* 3b) Edit-Only Modal (Option+Click, no overlay) */}
           <Modal
             title={
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div
+                style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'grab', userSelect: 'none' }}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  const modalEl = (e.target as HTMLElement).closest('.ant-modal') as HTMLElement | null;
+                  const rect = modalEl?.getBoundingClientRect();
+                  const curX = editModalPos.x >= 0 ? editModalPos.x : (rect?.left ?? window.innerWidth - 480 - 24);
+                  const curY = editModalPos.y >= 0 ? editModalPos.y : (rect?.top ?? 80);
+                  editModalDragRef.current = { startX: e.clientX, startY: e.clientY, origX: curX, origY: curY };
+                  const onMove = (ev: MouseEvent) => {
+                    if (!editModalDragRef.current) return;
+                    const dx = ev.clientX - editModalDragRef.current.startX;
+                    const dy = ev.clientY - editModalDragRef.current.startY;
+                    setEditModalPos({ x: editModalDragRef.current.origX + dx, y: editModalDragRef.current.origY + dy });
+                  };
+                  const onUp = () => {
+                    editModalDragRef.current = null;
+                    document.removeEventListener('mousemove', onMove);
+                    document.removeEventListener('mouseup', onUp);
+                  };
+                  document.addEventListener('mousemove', onMove);
+                  document.addEventListener('mouseup', onUp);
+                }}
+              >
                   <Space>
                       <CodeOutlined style={{ color: '#fa8c16' }} />
                       <Text strong style={{ color: '#fff', fontSize: 14 }}>Editar Estilos</Text>
@@ -1731,13 +1756,13 @@ export const DevModeInspector: React.FC = () => {
               </div>
             }
             open={editOnlyModalOpen}
-            onCancel={() => setEditOnlyModalOpen(false)}
+            onCancel={() => { setEditOnlyModalOpen(false); setEditModalPos({ x: -1, y: -1 }); }}
             footer={null}
             width={480}
             mask={false}
             data-dev-ignore="true"
             zIndex={100002}
-            style={{ top: 80, right: 24, position: 'absolute', left: 'auto', margin: 0 }}
+            style={editModalPos.x >= 0 ? { top: editModalPos.y, left: editModalPos.x, position: 'fixed', margin: 0 } : { top: 80, right: 24, position: 'absolute', left: 'auto', margin: 0 }}
             styles={{ body: { padding: '12px 16px' }, header: { borderBottom: '1px solid #222' } }}
             className="dev-mode-modal-dark"
           >
