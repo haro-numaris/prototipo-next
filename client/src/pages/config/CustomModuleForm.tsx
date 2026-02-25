@@ -382,7 +382,7 @@ const CustomModuleForm: React.FC = () => {
 
         <div style={{ marginBottom: 16 }}>
           <Text style={{ fontWeight: 500, fontSize: 13, color: '#344054', display: 'block', marginBottom: 4 }}>
-            Visibilidad del módulo
+            Acceso al módulo
           </Text>
           <Select
             mode="multiple"
