@@ -2417,10 +2417,10 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               </div>
             </div>
 
-            <Divider style={{ margin: '8px 0' }} />
+            <Divider style={{ margin: '8px 16px', width: 'auto' }} />
 
             <div style={{
-              background: '#fff', flexShrink: 0,
+              background: '#fff', flexShrink: 0, padding: '0 16px',
               maxHeight: unusedFields.length > 4 ? 200 : 'auto', overflowY: unusedFields.length > 4 ? 'auto' : 'visible',
             }}>
             <Collapse
