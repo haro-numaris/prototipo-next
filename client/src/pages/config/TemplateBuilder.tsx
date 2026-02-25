@@ -497,11 +497,11 @@ function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick, on
       <FieldIcon type={field.type} size={28} />
       <Text style={{ flex: 1, fontSize: 13, color: field.id === 'sys_name_id' ? '#1D4ED8' : field.locked ? '#98A2B3' : '#344054', fontWeight: 500 }}>
         {field.id === 'sys_name_id' && field.settings?.nameFieldLabel ? field.settings.nameFieldLabel : (field.label || <span style={{ color: hasError ? '#F04438' : '#D0D5DD', fontStyle: 'italic' }}>{hasError ? 'Campo sin título' : 'Sin nombre'}</span>)}
+        {field.required && <span style={{ color: '#F04438', fontWeight: 600, fontSize: 14, marginLeft: 2 }}>*</span>}
       </Text>
       {hasRestrictedPermissions(field) && <LockOutlined style={{ color: '#F59E0B', fontSize: 11 }} />}
       {field.noDuplicates && <span style={{ color: '#8B5CF6', fontSize: 10, fontWeight: 600 }} title="No permite duplicados">⊘</span>}
       {hasError && <span style={{ color: '#F04438', fontSize: 12 }} title="Este campo tiene errores de validación">⚠</span>}
-      {field.required && <span style={{ color: '#F04438', fontWeight: 600, fontSize: 14 }}>*</span>}
       {!field.locked && (
         <Dropdown
           menu={{ items: menuItems, onClick: ({ key, domEvent }) => { domEvent.stopPropagation(); onMenuAction(key); } }}
