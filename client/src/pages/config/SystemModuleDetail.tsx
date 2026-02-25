@@ -405,7 +405,7 @@ const SystemModuleDetail: React.FC = () => {
 
         <div id="section-templates" style={sectionCardStyle}>
           <div style={{ padding: '20px 24px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                 <Text strong style={{ fontSize: 15, color: '#1D2939' }}>
                   Plantillas{' '}
@@ -419,10 +419,9 @@ const SystemModuleDetail: React.FC = () => {
               </div>
               <Button
                 data-testid="button-new-template"
-                size="small"
                 disabled={!canCreateTemplate}
                 onClick={() => navigate(`/usuarios/modulos-personalizados/sistema/${id}/plantillas/nueva`)}
-                style={{ color: '#2F54EB', borderColor: '#2F54EB' }}
+                style={{ color: '#2F54EB', borderColor: '#2F54EB', height: 32, width: 120, fontWeight: 500, padding: 0 }}
               >
                 Nueva plantilla
               </Button>
