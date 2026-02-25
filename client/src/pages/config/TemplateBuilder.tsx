@@ -24,7 +24,7 @@ import {
   Timer, Hourglass, Watch, AlarmClock, CalendarCheck,
   Receipt, Banknote, Coins, PiggyBank,
   Hammer, Cog, SlidersHorizontal, PenTool, Pencil,
-  ArrowUpDown, ArrowLeftRight, MoveVertical, Maximize2, RotateCcw
+  ArrowUpDown, ArrowLeftRight, MoveVertical, Maximize2, RotateCcw, Columns2, Square
 } from 'lucide-react';
 import {
   DndContext, closestCenter, DragEndEvent, DragStartEvent, DragOverlay,
@@ -601,10 +601,7 @@ function SortableSection({ section, selectedFieldId, allFields, showErrors, onSe
                   width: 24, height: 24, padding: 0,
                 }}
               >
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                  <rect x="1" y="2" width={cols === 1 ? 12 : 5} height="10" rx="1.5" stroke="currentColor" strokeWidth="1.2" />
-                  {cols === 2 && <rect x="8" y="2" width="5" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.2" />}
-                </svg>
+                {cols === 1 ? <Square size={14} /> : <Columns2 size={14} />}
               </button>
             </Tooltip>
             <Dropdown
