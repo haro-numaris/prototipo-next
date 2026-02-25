@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { message } from 'antd';
+import { message, Modal, Input } from 'antd';
+import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { useCustomModulesStore, SectionDefinition, ModuleTemplateData, RelatedListDefinition } from '../../lib/customModulesStore';
 import TemplateBuilder from './TemplateBuilder';
 
@@ -9,7 +10,7 @@ const CustomModuleTemplateEditor: React.FC = () => {
   const { id: moduleId, templateId } = useParams<{ id: string; templateId: string }>();
   const isNew = templateId === 'new';
 
-  const { createTemplate, updateTemplate, getTemplate } = useCustomModulesStore();
+  const { createTemplate, updateTemplate, deleteTemplate, getTemplate } = useCustomModulesStore();
 
   const [initialSections, setInitialSections] = useState<SectionDefinition[] | undefined>(undefined);
   const [initialRelatedLists, setInitialRelatedLists] = useState<RelatedListDefinition[] | undefined>(undefined);
@@ -17,6 +18,8 @@ const CustomModuleTemplateEditor: React.FC = () => {
   const [initialDescription, setInitialDescription] = useState('');
   const [loaded, setLoaded] = useState(isNew);
   const existingTemplateRef = useRef<ModuleTemplateData | null>(null);
+  const [renameModal, setRenameModal] = useState(false);
+  const [renameValue, setRenameValue] = useState('');
 
   useEffect(() => {
     if (!isNew && templateId) {
@@ -80,20 +83,105 @@ const CustomModuleTemplateEditor: React.FC = () => {
     navigate(`/usuarios/modulos-personalizados/${moduleId}`);
   };
 
+  const handleRenameOpen = () => {
+    setRenameValue(initialName);
+    setRenameModal(true);
+  };
+
+  const handleRenameConfirm = async () => {
+    if (!renameValue.trim() || !templateId) return;
+    try {
+      await updateTemplate(templateId, { name: renameValue.trim() });
+      setInitialName(renameValue.trim());
+      if (existingTemplateRef.current) {
+        existingTemplateRef.current = { ...existingTemplateRef.current, name: renameValue.trim() };
+      }
+      message.success('Plantilla renombrada');
+      setRenameModal(false);
+    } catch {
+      message.error('Error al renombrar');
+    }
+  };
+
+  const handleDeactivate = () => {
+    const existing = existingTemplateRef.current;
+    if (!existing || !templateId) return;
+    Modal.confirm({
+      title: 'Desactivar plantilla',
+      icon: <ExclamationCircleOutlined />,
+      content: `¿Deseas desactivar la plantilla "${initialName}"?`,
+      okText: 'Desactivar',
+      cancelText: 'Cancelar',
+      onOk: async () => {
+        try {
+          await updateTemplate(templateId, { isActive: false });
+          message.success('Plantilla desactivada');
+          navigate(`/usuarios/modulos-personalizados/${moduleId}`);
+        } catch {
+          message.error('Error al desactivar');
+        }
+      },
+    });
+  };
+
+  const handleDelete = () => {
+    if (!templateId) return;
+    Modal.confirm({
+      title: 'Eliminar plantilla',
+      icon: <ExclamationCircleOutlined />,
+      content: `¿Estás seguro de eliminar la plantilla "${initialName}"? Esta acción no se puede deshacer.`,
+      okText: 'Eliminar',
+      okButtonProps: { danger: true },
+      cancelText: 'Cancelar',
+      onOk: async () => {
+        try {
+          await deleteTemplate(templateId, moduleId || '');
+          message.success('Plantilla eliminada');
+          navigate(`/usuarios/modulos-personalizados/${moduleId}`);
+        } catch {
+          message.error('Error al eliminar');
+        }
+      },
+    });
+  };
+
   if (!loaded) return null;
 
   return (
-    <TemplateBuilder
-      initialSections={initialSections}
-      initialRelatedLists={initialRelatedLists}
-      templateName={initialName}
-      templateDescription={initialDescription}
-      onSave={handleSave}
-      onCancel={handleCancel}
-      saveLabel={isNew ? 'Crear plantilla' : 'Guardar cambios'}
-      headerTitle={isNew ? 'Crear plantilla' : 'Editar plantilla'}
-      currentModuleId={moduleId}
-    />
+    <>
+      <TemplateBuilder
+        initialSections={initialSections}
+        initialRelatedLists={initialRelatedLists}
+        templateName={initialName}
+        templateDescription={initialDescription}
+        onSave={handleSave}
+        onCancel={handleCancel}
+        saveLabel={isNew ? 'Crear plantilla' : 'Guardar cambios'}
+        headerTitle={isNew ? 'Crear plantilla' : 'Editar plantilla'}
+        currentModuleId={moduleId}
+        isEditing={!isNew}
+        onRename={!isNew ? handleRenameOpen : undefined}
+        onDeactivate={!isNew ? handleDeactivate : undefined}
+        onDelete={!isNew ? handleDelete : undefined}
+      />
+      <Modal
+        title="Renombrar plantilla"
+        open={renameModal}
+        onOk={handleRenameConfirm}
+        onCancel={() => setRenameModal(false)}
+        okText="Guardar"
+        cancelText="Cancelar"
+        width={400}
+      >
+        <Input
+          value={renameValue}
+          onChange={(e) => setRenameValue(e.target.value)}
+          placeholder="Nombre de la plantilla"
+          data-testid="input-rename-template"
+          style={{ marginTop: 8 }}
+        />
+      </Modal>
+    </>
   );
 };
 

@@ -5,7 +5,7 @@ import {
 import {
   EditOutlined, DeleteOutlined, PlusOutlined, MoreOutlined, ArrowLeftOutlined, ExclamationCircleOutlined,
   StopOutlined, CheckCircleOutlined, UnorderedListOutlined, InfoCircleOutlined, SettingOutlined, TagOutlined,
-  EyeOutlined, CopyOutlined
+  EyeOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCustomModulesStore, TagDefinitionData, ModuleTemplateData, ModuleFieldDefinitionData, FieldUsageDetails } from '../../lib/customModulesStore';
@@ -536,10 +536,10 @@ const CustomModuleDetail: React.FC = () => {
                 onClick: () => navigate(`/usuarios/modulos-personalizados/${moduleId}/plantillas/${record.id}`)
               },
               {
-                key: 'duplicate',
-                label: 'Duplicar',
-                icon: <CopyOutlined />,
-                onClick: () => handleDuplicateTemplate(record),
+                key: 'toggle-active',
+                label: record.isActive ? 'Desactivar' : 'Activar',
+                icon: record.isActive ? <StopOutlined /> : <CheckCircleOutlined />,
+                onClick: () => handleToggleTemplateActive(record),
               },
               { type: 'divider' as const },
               {

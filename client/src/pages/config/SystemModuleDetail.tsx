@@ -752,6 +752,51 @@ export const SystemModuleTemplateEditor: React.FC = () => {
       ? `Editar plantilla — ${config.moduleName}`
       : `Editar plantilla — ${config.moduleName}`;
 
+  const isEditingCustom = !isNew && !isDefault && !!existingTemplate;
+
+  const handleEditorRename = () => {
+    if (!existingTemplate) return;
+    const newName = prompt('Nuevo nombre de la plantilla:', existingTemplate.name);
+    if (newName && newName.trim()) {
+      saveSystemTemplate({ ...existingTemplate, name: newName.trim() });
+      message.success('Plantilla renombrada');
+      navigate(`/usuarios/modulos-personalizados/sistema/${id}`);
+    }
+  };
+
+  const handleEditorDeactivate = () => {
+    if (!existingTemplate) return;
+    Modal.confirm({
+      title: 'Desactivar plantilla',
+      icon: <ExclamationCircleOutlined />,
+      content: `¿Deseas desactivar la plantilla "${existingTemplate.name}"?`,
+      okText: 'Desactivar',
+      cancelText: 'Cancelar',
+      onOk: () => {
+        saveSystemTemplate({ ...existingTemplate, isActive: false });
+        message.success('Plantilla desactivada');
+        navigate(`/usuarios/modulos-personalizados/sistema/${id}`);
+      },
+    });
+  };
+
+  const handleEditorDelete = () => {
+    if (!existingTemplate) return;
+    Modal.confirm({
+      title: 'Eliminar plantilla',
+      icon: <ExclamationCircleOutlined />,
+      content: `¿Estás seguro de eliminar la plantilla "${existingTemplate.name}"? Esta acción no se puede deshacer.`,
+      okText: 'Eliminar',
+      okButtonProps: { danger: true },
+      cancelText: 'Cancelar',
+      onOk: () => {
+        deleteSystemTemplate(existingTemplate.id);
+        message.success('Plantilla eliminada');
+        navigate(`/usuarios/modulos-personalizados/sistema/${id}`);
+      },
+    });
+  };
+
   return (
     <TemplateBuilder
       initialSections={initialSections}
@@ -763,6 +808,10 @@ export const SystemModuleTemplateEditor: React.FC = () => {
       saveLabel={isNew ? 'Crear plantilla' : 'Guardar cambios'}
       headerTitle={isNew ? undefined : headerLabel}
       currentModuleId={id}
+      isEditing={isEditingCustom}
+      onRename={isEditingCustom ? handleEditorRename : undefined}
+      onDeactivate={isEditingCustom ? handleEditorDeactivate : undefined}
+      onDelete={isEditingCustom ? handleEditorDelete : undefined}
     />
   );
 };

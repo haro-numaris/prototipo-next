@@ -4,7 +4,8 @@ import {
   DeleteOutlined, CopyOutlined, PlusOutlined, HolderOutlined,
   LockOutlined, SettingOutlined, ArrowLeftOutlined,
   CloseOutlined, CaretRightFilled, MoreOutlined, SearchOutlined,
-  ExclamationCircleOutlined, WarningOutlined, MenuOutlined, EyeOutlined
+  ExclamationCircleOutlined, WarningOutlined, MenuOutlined, EyeOutlined,
+  EditOutlined, StopOutlined
 } from '@ant-design/icons';
 import {
   Type, AlignLeft, Hash, Calendar, Clock, CheckSquare,
@@ -1753,6 +1754,10 @@ export interface TemplateBuilderProps {
   currentModuleId?: string;
   availableModules?: CustomModuleData[];
   initialVariant?: string;
+  onRename?: () => void;
+  onDeactivate?: () => void;
+  onDelete?: () => void;
+  isEditing?: boolean;
 }
 
 const rluid = () => `rl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -1770,6 +1775,10 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   currentModuleId,
   availableModules: availableModulesProp,
   initialVariant,
+  onRename,
+  onDeactivate,
+  onDelete,
+  isEditing,
 }) => {
   const { modules: storeModules, fetchModules } = useCustomModulesStore();
   const [relatedLists, setRelatedLists] = useState<RelatedListDefinition[]>(initialRelatedLists || []);
@@ -2448,6 +2457,43 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             style={{ background: '#2F54EB', borderRadius: 8, fontWeight: 500 }} data-testid="button-save-template">
             {saveLabel}
           </Button>
+          {isEditing && (onRename || onDeactivate || onDelete) && (
+            <Dropdown
+              menu={{
+                items: [
+                  ...(onRename ? [{
+                    key: 'rename',
+                    label: 'Renombrar',
+                    icon: <EditOutlined />,
+                    onClick: onRename,
+                  }] : []),
+                  ...(onDeactivate ? [{
+                    key: 'deactivate',
+                    label: 'Desactivar',
+                    icon: <StopOutlined />,
+                    onClick: onDeactivate,
+                  }] : []),
+                  ...(onDelete ? [
+                    { type: 'divider' as const },
+                    {
+                      key: 'delete',
+                      label: 'Eliminar',
+                      icon: <DeleteOutlined />,
+                      danger: true,
+                      onClick: onDelete,
+                    },
+                  ] : []),
+                ],
+              }}
+              trigger={['click']}
+            >
+              <Button
+                icon={<MoreOutlined />}
+                data-testid="button-template-more-actions"
+                style={{ borderRadius: 8, width: 36, height: 36, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              />
+            </Dropdown>
+          )}
         </div>
       </div>
 
