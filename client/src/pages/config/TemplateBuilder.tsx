@@ -589,8 +589,25 @@ function SortableSection({ section, selectedFieldId, allFields, showErrors, onSe
           />
         )}
         {!section.locked && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <Text style={{ fontSize: 11, color: '#98A2B3' }}>{cols === 1 ? '1 col' : '2 col'}</Text>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Tooltip title={cols === 1 ? 'Cambiar a 2 columnas' : 'Cambiar a 1 columna'}>
+              <button
+                onClick={() => onSectionMenuAction('toggleColumns')}
+                data-testid={`button-toggle-cols-${section.id}`}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 2, padding: '2px 6px',
+                  border: '1px solid #E4E7EC', borderRadius: 6, background: '#F9FAFB',
+                  cursor: 'pointer', color: '#667085', fontSize: 11, fontWeight: 500,
+                  height: 24, lineHeight: 1,
+                }}
+              >
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <rect x="1" y="2" width={cols === 1 ? 12 : 5} height="10" rx="1.5" stroke="currentColor" strokeWidth="1.2" />
+                  {cols === 2 && <rect x="8" y="2" width="5" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.2" />}
+                </svg>
+                <span>{cols}</span>
+              </button>
+            </Tooltip>
             <Dropdown
               menu={{ items: sectionMenuItems, onClick: ({ key }) => onSectionMenuAction(key) }}
               trigger={['click']}
