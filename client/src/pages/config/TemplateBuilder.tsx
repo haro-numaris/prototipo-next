@@ -1326,11 +1326,9 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                   Vista previa: {settings.autoPrefix || ''}{String(settings.autoStart ?? 1).padStart(4, '0')}{settings.autoSuffix || ''}
                 </Text>
               </div>
-              <div style={{ background: '#F0F5FF', borderRadius: 8, padding: '10px 14px', marginBottom: 16 }}>
-                <Text style={{ fontSize: 13, color: '#475467' }}>
-                  Este campo se generará automáticamente y no se mostrará en el formulario.
-                </Text>
-              </div>
+              <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 16 }}>
+                Este campo se generará automáticamente y no se mostrará en el formulario.
+              </Text>
             </>
           )}
 
