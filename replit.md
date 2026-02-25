@@ -117,6 +117,25 @@ attached_assets/  # Design specifications and prompts
   - CustomModuleTemplateEditor/CustomModuleForm: load/save relatedLists in template payloads
   - ModuleRecordDetail: RelatedListSection component renders related records in tables with pagination and navigation
   - V1 = lookup only (source field stores target record ID, matched by full ID equality)
+- **Demo Access Context** (`client/src/lib/demoAccessContext.tsx`):
+  - 3 demo profiles: Admin, Operador, ViewerUnidades
+  - Floating user selector (bottom-right FAB) to switch personas
+  - Demo Conductores records: Conductor A (General tag), Conductor B (VIP tag)
+  - Permission pipeline: module access → tag-based record filtering → field-level permissions
+  - Operador: can't see VIP-tagged records, telefono/email fields hidden
+  - ViewerUnidades: no access to Conductores module
+- **Field Permissions Matrix**: FieldVisibilityModal uses 3 profiles (Admin, Operador, ViewerUnidades)
+  - Per-field permissions: read_write, read_only, hidden per profile
+  - Visual indicator on restricted fields
+- **Identification Key**:
+  - Auto-generated from field label via `generateKey()`
+  - Editable in "Avanzado" collapsible section of field properties modal
+  - Key column toggleable in CustomModuleDetail and SystemModuleDetail via "Personalizar columnas" dropdown
+- **Related Views Permission Pipeline** (RelatedListSection):
+  - Step 1: Check if user profile has access to source module (hide section if not)
+  - Step 2: Filter records by tag-based access rules (hide VIP records for Operador)
+  - Step 3: Hide columns where field permission = 'hidden' for current profile
+  - If relationship field itself is hidden, entire section is hidden
 
 ## External Dependencies
 

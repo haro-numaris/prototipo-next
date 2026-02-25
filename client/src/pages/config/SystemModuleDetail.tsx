@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Badge, Typography, Spin, Button, Empty, Table, Tag, Dropdown, message, Modal } from 'antd';
-import { ArrowLeftOutlined, PlusOutlined, MoreOutlined, EyeOutlined, CopyOutlined, DeleteOutlined, EditOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, PlusOutlined, MoreOutlined, EyeOutlined, CopyOutlined, DeleteOutlined, EditOutlined, ExclamationCircleOutlined, SettingOutlined } from '@ant-design/icons';
 import '../../styles/moduleTable.css';
 import { useNavigate, useParams } from 'react-router-dom';
 import { SectionDefinition, FieldDefinition, FieldType, RelatedListDefinition } from '../../lib/customModulesStore';
@@ -149,6 +149,7 @@ const SystemModuleDetail: React.FC = () => {
   ]);
   const [templateColOpen, setTemplateColOpen] = useState(false);
   const [sysFieldsTab, setSysFieldsTab] = useState<'in_use' | 'unused'>('in_use');
+  const [showKeyColumn, setShowKeyColumn] = useState(false);
   const [fieldColConfig, setFieldColConfig] = useState<ColumnConfig[]>(() => {
     try {
       const saved = localStorage.getItem('sysModuleFieldCols');
@@ -251,11 +252,20 @@ const SystemModuleDetail: React.FC = () => {
       title: 'Nombre del campo',
       dataIndex: 'label',
       key: 'label',
-      width: '45%',
+      width: showKeyColumn ? '35%' : '45%',
       render: (label: string) => (
         <Text style={{ fontWeight: 500, color: '#1D2939' }}>{label}</Text>
       ),
     },
+    ...(showKeyColumn ? [{
+      title: 'Clave',
+      dataIndex: 'key',
+      key: 'fieldKey',
+      width: '20%',
+      render: (key: string) => (
+        <Text style={{ fontSize: 12, fontFamily: 'monospace', color: '#667085' }}>{key}</Text>
+      ),
+    }] : []),
     {
       title: 'Tipo',
       dataIndex: 'type',
@@ -270,7 +280,7 @@ const SystemModuleDetail: React.FC = () => {
     {
       title: 'Plantillas',
       key: 'templates',
-      width: '30%',
+      width: showKeyColumn ? '20%' : '30%',
       render: () => (
         <Text style={{ color: '#1867FF' }}>1</Text>
       ),
@@ -536,7 +546,25 @@ const SystemModuleDetail: React.FC = () => {
 
         <div id="section-fields" style={{ ...sectionCardStyle, marginTop: 16 }}>
           <div style={{ padding: '20px 24px 0' }}>
-            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Campos del módulo</Text>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Campos del módulo</Text>
+              <Dropdown
+                menu={{
+                  items: [
+                    {
+                      key: 'toggle-key',
+                      label: showKeyColumn ? 'Ocultar clave de identificación' : 'Mostrar clave de identificación',
+                      onClick: () => setShowKeyColumn(!showKeyColumn),
+                    },
+                  ],
+                }}
+                trigger={['click']}
+              >
+                <Button size="small" type="text" icon={<SettingOutlined />} data-testid="button-customize-sys-field-columns">
+                  Personalizar columnas
+                </Button>
+              </Dropdown>
+            </div>
             <div style={{ display: 'flex', gap: 0, marginTop: 16, borderBottom: '1px solid #E4E7EC' }}>
               <div
                 data-testid="tab-sys-fields-in-use"

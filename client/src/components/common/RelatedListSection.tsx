@@ -3,6 +3,7 @@ import { Typography, Button, Table, Empty, Pagination, Tag } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useCustomModulesStore, RelatedListDefinition, ModuleRecordData } from '../../lib/customModulesStore';
+import { useDemoAccess, DEMO_CONDUCTORES } from '../../lib/demoAccessContext';
 
 const { Text } = Typography;
 
@@ -21,6 +22,7 @@ interface RelatedListSectionProps {
 export function RelatedListSection({ rl, currentRecordId }: RelatedListSectionProps) {
   const navigate = useNavigate();
   const { records, fetchRecords, templates, fetchTemplates, modules } = useCustomModulesStore();
+  const { canAccessModule, getVisibleRecords, getFieldPermission, isFieldVisible } = useDemoAccess();
   const [page, setPage] = useState(1);
 
   const srcModule = modules.find(m => m.id === rl.sourceModuleId);
@@ -32,29 +34,46 @@ export function RelatedListSection({ rl, currentRecordId }: RelatedListSectionPr
     }
   }, [rl.sourceModuleId]);
 
+  if (rl.sourceModuleId && !canAccessModule(rl.sourceModuleId)) {
+    return null;
+  }
+
+  if (rl.sourceModuleId && rl.sourceFieldKey && !isFieldVisible(rl.sourceModuleId, rl.sourceFieldKey)) {
+    return null;
+  }
+
   const sourceRecords = rl.sourceModuleId ? (records[rl.sourceModuleId] || []) : [];
   const sourceTemplates = rl.sourceModuleId ? (templates[rl.sourceModuleId] || []) : [];
 
-  const sourceFields = useMemo(() => {
+  const sourceFields = (() => {
     if (sourceTemplates.length === 0) return [];
     const tmpl = sourceTemplates.find(t => t.isActive) || sourceTemplates[0];
     if (tmpl.sections && tmpl.sections.length > 0) {
       return tmpl.sections.flatMap((s: any) => s.fields.filter((f: any) => !f.locked));
     }
     return (tmpl.fields || []).filter((f: any) => !f.locked);
-  }, [sourceTemplates]);
+  })();
+
+  const allRecordsForModule = useMemo(() => {
+    if (!rl.sourceModuleId) return sourceRecords;
+    const demoRecords = DEMO_CONDUCTORES.filter(d => d.moduleId === rl.sourceModuleId);
+    if (demoRecords.length > 0) {
+      return getVisibleRecords(rl.sourceModuleId, demoRecords);
+    }
+    return sourceRecords;
+  }, [sourceRecords, rl.sourceModuleId, getVisibleRecords]);
 
   const filteredRecords = useMemo(() => {
     if (!rl.sourceFieldKey) return [];
-    return sourceRecords.filter(r => {
+    return allRecordsForModule.filter((r: any) => {
       const val = r.values?.[rl.sourceFieldKey];
       return val === currentRecordId;
     });
-  }, [sourceRecords, rl.sourceFieldKey, currentRecordId]);
+  }, [allRecordsForModule, rl.sourceFieldKey, currentRecordId]);
 
   const sortedRecords = useMemo(() => {
     if (!rl.sortBy) return filteredRecords;
-    return [...filteredRecords].sort((a, b) => {
+    return [...filteredRecords].sort((a: any, b: any) => {
       const aVal = a.values?.[rl.sortBy!] ?? '';
       const bVal = b.values?.[rl.sortBy!] ?? '';
       const cmp = String(aVal).localeCompare(String(bVal));
@@ -66,13 +85,17 @@ export function RelatedListSection({ rl, currentRecordId }: RelatedListSectionPr
     ? rl.displayColumns
     : sourceFields.slice(0, 4).map((f: any) => f.key);
 
-  const columns = displayCols.map(colKey => {
+  const visibleDisplayCols = displayCols.filter(colKey =>
+    isFieldVisible(rl.sourceModuleId, colKey)
+  );
+
+  const columns = visibleDisplayCols.map(colKey => {
     const fieldDef = sourceFields.find((f: any) => f.key === colKey);
     return {
       title: fieldDef?.label || colKey,
       dataIndex: colKey,
       key: colKey,
-      render: (_: any, rec: ModuleRecordData) => {
+      render: (_: any, rec: any) => {
         const val = rec.values?.[colKey];
         if (val === null || val === undefined || val === '') return <Text style={{ color: '#98A2B3' }}>—</Text>;
         if (typeof val === 'boolean') return val ? 'Sí' : 'No';
@@ -123,7 +146,7 @@ export function RelatedListSection({ rl, currentRecordId }: RelatedListSectionPr
               rowKey="id"
               size="middle"
               pagination={false}
-              onRow={(rec) => ({
+              onRow={(rec: any) => ({
                 style: { cursor: 'pointer' },
                 onClick: () => navigate(`/modulos/${rl.sourceModuleId}/registros/${rec.id}`),
               })}
@@ -160,6 +183,7 @@ interface AutoRelatedListsProps {
 
 export function AutoRelatedLists({ targetModuleId, currentRecordId, excludeRelatedListIds }: AutoRelatedListsProps) {
   const { modules, fetchModules, templates, fetchTemplates } = useCustomModulesStore();
+  const { canAccessModule } = useDemoAccess();
 
   useEffect(() => {
     fetchModules();
@@ -177,6 +201,7 @@ export function AutoRelatedLists({ targetModuleId, currentRecordId, excludeRelat
     const excluded = new Set(excludeRelatedListIds || []);
     const results: RelatedListDefinition[] = [];
     for (const mod of modules) {
+      if (!canAccessModule(mod.id)) continue;
       const modTemplates = templates[mod.id] || [];
       for (const tmpl of modTemplates) {
         if (!tmpl.isActive) continue;

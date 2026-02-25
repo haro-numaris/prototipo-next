@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ConfigProvider } from 'antd';
 import esES from 'antd/locale/es_ES';
@@ -68,6 +68,7 @@ import ModuleRecordDetail from '@/pages/custom-modules/ModuleRecordDetail';
 import NotFound from "@/pages/not-found";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "./lib/authContext";
+import { DemoAccessProvider, useDemoAccess, DEMO_PROFILES } from "./lib/demoAccessContext";
 import { DevModeInspector } from "./components/dev/DevModeInspector";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
@@ -86,6 +87,69 @@ function AppInitializer({ children }: { children: React.ReactNode }) {
   }, [fetchProfiles, fetchScopes, fetchUsers]);
   
   return <>{children}</>;
+}
+
+function DemoUserSelector() {
+  const { profileKey, setProfileKey, currentProfile } = useDemoAccess();
+
+  const [collapsed, setCollapsed] = useState(true);
+
+  return (
+    <div
+      data-testid="demo-user-selector"
+      style={{
+        position: 'fixed', bottom: 16, right: 16, zIndex: 9999,
+        display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6,
+      }}
+    >
+      {!collapsed && (
+        <div style={{
+          background: '#1D2939', borderRadius: 10, padding: '12px 16px',
+          boxShadow: '0 8px 24px rgba(0,0,0,0.25)', minWidth: 200,
+        }}>
+          <div style={{ color: '#D0D5DD', fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 }}>
+            Simular usuario
+          </div>
+          {Object.values(DEMO_PROFILES).map((p: any) => (
+            <div
+              key={p.key}
+              onClick={() => { setProfileKey(p.key); setCollapsed(true); }}
+              data-testid={`demo-profile-${p.key}`}
+              style={{
+                padding: '8px 10px', borderRadius: 6, cursor: 'pointer', marginBottom: 2,
+                background: profileKey === p.key ? '#2F54EB' : 'transparent',
+                color: profileKey === p.key ? '#fff' : '#E4E7EC',
+                fontSize: 13, fontWeight: 500,
+                transition: 'background 0.15s',
+              }}
+              onMouseEnter={e => { if (profileKey !== p.key) (e.target as any).style.background = '#344054'; }}
+              onMouseLeave={e => { if (profileKey !== p.key) (e.target as any).style.background = 'transparent'; }}
+            >
+              {p.label}
+              {profileKey === p.key && <span style={{ marginLeft: 8, fontSize: 11 }}>✓</span>}
+            </div>
+          ))}
+          <div style={{ borderTop: '1px solid #475467', marginTop: 8, paddingTop: 8 }}>
+            <div style={{ fontSize: 11, color: '#98A2B3' }}>
+              Módulos: {Object.entries(currentProfile.modules).filter(([, v]) => v).map(([k]) => k.replace('sys_', '')).join(', ')}
+            </div>
+          </div>
+        </div>
+      )}
+      <div
+        onClick={() => setCollapsed(!collapsed)}
+        style={{
+          width: 44, height: 44, borderRadius: '50%', background: '#2F54EB',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          cursor: 'pointer', boxShadow: '0 4px 12px rgba(47,84,235,0.4)',
+          color: '#fff', fontSize: 18, fontWeight: 700,
+        }}
+        data-testid="demo-user-toggle"
+      >
+        {currentProfile.label.charAt(0)}
+      </div>
+    </div>
+  );
 }
 
 function App() {
@@ -123,7 +187,9 @@ function App() {
       <BrowserRouter>
         <ABTestProvider>
         <AuthProvider>
+        <DemoAccessProvider>
           <AppInitializer>
+          <DemoUserSelector />
           <DevModeInspector />
           <Routes>
             <Route path="/login" element={<Login />} />
@@ -239,6 +305,7 @@ function App() {
           </Routes>
           <Toaster />
           </AppInitializer>
+        </DemoAccessProvider>
         </AuthProvider>
         </ABTestProvider>
       </BrowserRouter>

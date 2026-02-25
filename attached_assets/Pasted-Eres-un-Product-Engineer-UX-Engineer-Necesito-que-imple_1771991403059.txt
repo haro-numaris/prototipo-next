@@ -1,0 +1,197 @@
+Eres un Product Engineer/UX Engineer. Necesito que implementes/actualices el prototipo V1 del “Constructor de Plantillas/Formularios” (módulos personalizados) en NUMARIS, con foco en:
+- permisos por campo + reglas de acceso existentes
+- comportamiento de “vistas relacionadas”
+- casos borde para demostración
+
+========================
+1) ALCANCE (V1)
+========================
+A) Pantalla principal: Constructor de Plantilla/Formulario
+- Layout actual: panel lateral con tipos de campo (depurado) + canvas central (secciones y campos).
+- Botón/Modal “Explorar campos”: aquí vivirán campos avanzados y/o telemetría (si aplica).
+- Sección “Campos sin utilizar”: soft delete (campos removidos del formulario pero NO eliminados). Debe existir accesible desde el builder (puede ser colapsable o drawer).
+- Campos que NO se incluyen en V1: “Encriptar campo” (NO existe en V1; no mostrar toggles ni lógica de cifrado).
+
+B) Pantalla de tabla de campos del módulo (lista):
+- No crear pantalla de “detalle de campo” (V1). En su lugar:
+  - acciones desde menú (⋮): editar propiedades / permisos / eliminar (soft delete o hard delete según estado)
+  - el “Identification Key” se muestra en la tabla solo si el usuario activa una opción de “Personalización de columnas”.
+
+C) “Vistas relacionadas” (relaciones entre módulos)
+- Deben ser un tipo de campo agregable a una sección del formulario (no una sección obligatoria fija).
+- En el registro donde capturas el campo: se ve el selector del registro relacionado (o multiselección) como valor.
+- En el registro relacionado: se ve automáticamente una “lista relacionada” (vista) que muestra los registros que lo referencian (bidireccional), SUJETO a permisos y reglas de acceso.
+
+========================
+2) MODELO DE PERMISOS EXISTENTE (OBLIGATORIO)
+========================
+El acceso efectivo debe calcularse SIEMPRE como:
+Acceso efectivo = Perfil ∩ Regla de acceso ∩ Permisos por campo
+
+- Perfil: define módulos visibles + acciones permitidas.
+- Regla de acceso: define visibilidad de registros por módulo (por etiquetas/modos ver todos/ver solo/ocultar).
+- Permisos por campo: define visibilidad/edición del campo dentro de un registro (aunque el registro sea visible).
+
+Regla de oro:
+- Ante conflicto, gana el más restrictivo.
+- Nunca “bypassear” reglas de acceso por mostrar datos en una vista relacionada.
+
+========================
+3) COMPORTAMIENTO DE VISTAS RELACIONADAS
+========================
+Una vista relacionada es simplemente “una lista embebida” de registros del módulo destino. Por lo tanto:
+
+Pipeline para renderizar una lista relacionada dentro de un registro:
+1) Verificar Perfil: ¿el usuario puede ver el módulo destino?
+   - Si NO: ocultar completamente la vista relacionada (V1). Opcional: mostrar texto “No tienes acceso a este módulo” SIN datos.
+2) Verificar Regla de acceso del módulo destino: filtrar solo registros visibles.
+3) Verificar Permisos por campo:
+   - Columnas mostradas en la lista relacionada deben ocultar campos sin permiso.
+   - Si el usuario no puede ver el campo relación (en el módulo origen), la sección/campo NO aparece aunque tenga acceso al módulo destino.
+
+Registros relacionados no visibles:
+- V1: NO mostrar “+N ocultos” (para evitar filtración de existencia). Simplemente no aparecen.
+
+========================
+4) IDENTIFICATION KEY (FIELD KEY)
+========================
+Definición:
+- “Identification Key” es un identificador técnico estable del campo (para integraciones/API/exportaciones/automations/mapeo).
+- Se autogenera al crear el campo (slug del nombre) y debe ser único en el módulo.
+- Edición:
+  - V1: editable SOLO en modo avanzado dentro del modal de propiedades (sección “Avanzado”), con validación y advertencia.
+  - Si el campo ya está “En uso” por plantillas/registros, bloquear edición o mostrar advertencia fuerte (según facilidad del prototipo).
+Visualización:
+- La tabla de campos NO lo muestra por defecto.
+- Debe poderse mostrar como columna mediante “Personalizar columnas”.
+
+========================
+5) REQUERIMIENTOS DE UI (V1)
+========================
+A) Builder:
+- Panel lateral depurado (básicos/fechas/selección/contacto/ubicación + avanzados en “Explorar campos”).
+- Modal de propiedades por tipo de campo:
+  - Nombre del campo (obligatorio)
+  - Opciones específicas por tipo (ej. longitud, decimales, prefijo/sufijo, etc.)
+  - “Requerido” (cuando aplique)
+  - “No permitir duplicados” (cuando aplique; con tooltip aclarando límite y comportamiento)
+  - “Mostrar ayuda” (cuando aplique)
+  - NO mostrar “Encriptar campo” en V1
+
+B) Permisos por campo:
+- Modal “Configurar permisos” por campo:
+  - Matriz simple por perfil: {Lectura/Escritura, Lectura, No mostrar}
+  - Debe afectar:
+    - Formulario (mostrar/ocultar campo)
+    - Tablas (ocultar columna si no hay permiso)
+    - Vistas relacionadas (ocultar columnas/celdas)
+- Nota: esto NO reemplaza la regla de acceso; se intersecta.
+
+C) Campos sin utilizar (soft delete):
+- Al eliminar desde el builder, mover a “Campos sin utilizar”.
+- Desde ahí se puede:
+  - Restaurar al formulario
+  - Eliminar definitivamente (si no está en uso)
+- En lista de campos del módulo: mostrar estado (En uso / Sin utilizar).
+
+========================
+6) DATOS DE DEMO (MOCK)
+========================
+Crear datos mínimos para probar accesos:
+
+Módulos:
+- Unidades
+- Conductores
+
+Etiquetas:
+- Tag VIP (restringida)
+- Tag General (visible)
+
+Registros Conductores:
+- Conductor A: Tag General
+- Conductor B: Tag VIP
+
+Registros Unidades:
+- Unidad 1: relacionada con Conductor A y Conductor B
+
+Usuarios/perfiles:
+- Admin: ve todo, edita todo.
+- Operador: ve Unidades y Conductores, pero con restricciones:
+  - Regla de acceso Conductores: ocultar Tag VIP
+  - Permisos por campo en Conductores: ocultar “Teléfono” (solo lectura o no mostrar)
+- ViewerUnidades: ve Unidades, NO ve Conductores (perfil sin módulo Conductores).
+
+========================
+7) ESCENARIOS OBLIGATORIOS PARA PROTOTIPO + DEMO
+========================
+Implementa toggles o selector de “usuario actual” para simular cada escenario.
+
+Escenario 1 — Unidad visible + Conductores NO permitido por perfil
+- Usuario: ViewerUnidades
+- Esperado:
+  - Ve Unidad 1.
+  - NO ve sección/campo “Conductores relacionados” (o ve aviso sin datos, según implementación).
+  - No puede navegar a conductores.
+
+Escenario 2 — Unidad visible + Conductores permitido + regla de acceso oculta 1 conductor (VIP)
+- Usuario: Operador
+- Esperado:
+  - En Unidad 1, sección “Conductores relacionados” muestra SOLO Conductor A.
+  - Conductor B NO aparece (sin contador, sin placeholder).
+  - Si abre Conductor A, lo ve normal.
+
+Escenario 3 — Conductor visible pero campo sensible oculto por permisos de campo
+- Usuario: Operador
+- Config: en Conductores el campo “Teléfono” = “No mostrar”
+- Esperado:
+  - En detalle de Conductor A, no aparece “Teléfono”.
+  - Si una vista relacionada intenta mostrar “Teléfono” como columna, esa columna/celda no aparece o queda en blanco “Sin acceso”.
+
+Escenario 4 — Campo relación oculto por permisos de campo en Unidades
+- Usuario: Operador
+- Config: en Unidades, campo “Conductores relacionados” = “No mostrar”
+- Esperado:
+  - Aunque tenga acceso a Conductores, NO ve la sección/campo en Unidad.
+
+Escenario 5 — Permiso de campo vs Regla de acceso (conflicto)
+- Usuario: Operador
+- Caso: regla de acceso permite ver Conductor A, pero permiso de campo oculta “Email”
+- Esperado:
+  - El registro se ve, pero el dato Email NO.
+  - Debe quedar claro que el acceso es intersección y gana el más restrictivo.
+
+Escenario 6 — Soft delete de campo
+- Usuario: Admin
+- Acción: eliminar un campo del formulario
+- Esperado:
+  - Campo aparece en “Campos sin utilizar”
+  - Se puede restaurar
+  - En tabla de campos: estado “Sin utilizar”
+
+Escenario 7 — Identification Key
+- Usuario: Admin
+- Acción: crear campo “Número de póliza”
+- Esperado:
+  - En propiedades: se autogenera identificationKey: “numero_de_poliza” (ejemplo)
+  - No visible en tabla por defecto
+  - Al activar “Personalizar columnas > Identification Key”, aparece la columna.
+
+========================
+8) ENTREGABLES DEL PROTOTIPO
+========================
+- Builder funcional con drag/drop o simulación.
+- Modal “Explorar campos” con campos avanzados (incluye Telemetría si se decide).
+- Permisos por campo aplicados en UI (mostrar/ocultar).
+- Vistas relacionadas con filtrado por:
+  - Perfil del módulo destino
+  - Regla de acceso del módulo destino
+  - Permisos por campo del módulo destino (columnas)
+- Selector de usuario para demo.
+- Lista de campos del módulo SIN pantalla de detalle (todo por modales/acciones).
+
+IMPORTANTE:
+- V1 NO incluye encriptación de campo: eliminar toggles, textos y tooltips relacionados.
+- V1 NO muestra conteo de ocultos en vistas relacionadas.
+- Ante dudas, prioriza consistencia: “más restrictivo gana”.
+
+Ahora implementa estos cambios y deja listo el prototipo para demostración.

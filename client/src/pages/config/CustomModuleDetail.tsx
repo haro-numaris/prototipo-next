@@ -371,17 +371,27 @@ const CustomModuleDetail: React.FC = () => {
   }), [moduleFields]);
 
   const [fieldsTab, setFieldsTab] = useState<'in_use' | 'unused'>('in_use');
+  const [showKeyColumn, setShowKeyColumn] = useState(false);
 
   const fieldColumnsInUse = [
     {
       title: 'Nombre del campo',
       dataIndex: 'label',
       key: 'label',
-      width: '45%',
+      width: showKeyColumn ? '35%' : '45%',
       render: (label: string, record: ModuleFieldDefinitionData) => (
         <Text data-testid={`text-field-name-${record.id}`} style={{ fontWeight: 500, color: '#1D2939' }}>{label}</Text>
       ),
     },
+    ...(showKeyColumn ? [{
+      title: 'Clave',
+      dataIndex: 'key',
+      key: 'fieldKey',
+      width: '20%',
+      render: (key: string) => (
+        <Text style={{ fontSize: 12, fontFamily: 'monospace', color: '#667085' }}>{key}</Text>
+      ),
+    }] : []),
     {
       title: 'Tipo',
       dataIndex: 'type',
@@ -396,7 +406,7 @@ const CustomModuleDetail: React.FC = () => {
     {
       title: 'Plantillas',
       key: 'templates',
-      width: '30%',
+      width: showKeyColumn ? '20%' : '30%',
       render: (_: any, record: ModuleFieldDefinitionData) => {
         const count = record.usage?.templates || 0;
         return count > 0 ? (
@@ -725,7 +735,25 @@ const CustomModuleDetail: React.FC = () => {
 
         <div id="section-fields" style={{ ...sectionCardStyle, marginTop: 16 }}>
           <div style={{ padding: '20px 24px 0' }}>
-            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Campos del módulo</Text>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Campos del módulo</Text>
+              <Dropdown
+                menu={{
+                  items: [
+                    {
+                      key: 'toggle-key',
+                      label: showKeyColumn ? 'Ocultar clave de identificación' : 'Mostrar clave de identificación',
+                      onClick: () => setShowKeyColumn(!showKeyColumn),
+                    },
+                  ],
+                }}
+                trigger={['click']}
+              >
+                <Button size="small" type="text" icon={<SettingOutlined />} data-testid="button-customize-field-columns">
+                  Personalizar columnas
+                </Button>
+              </Dropdown>
+            </div>
             <div style={{ display: 'flex', gap: 0, marginTop: 16, borderBottom: '1px solid #E4E7EC' }}>
               <div
                 data-testid="tab-fields-in-use"
