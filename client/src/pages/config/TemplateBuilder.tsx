@@ -1758,7 +1758,15 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
 
   const [sections, setSections] = useState<SectionDefinition[]>(() => {
     let initial = initialSections && initialSections.length > 0
-      ? initialSections.filter(s => s.id !== 'section_system')
+      ? initialSections.filter(s => s.id !== 'section_system').map(s => ({
+          ...s,
+          id: s.id || uid(),
+          name: s.name || (s as any).title || 'General',
+          fields: s.fields.map((f, i) => ({
+            ...f,
+            id: f.id || `field_${f.key || i}_${uid()}`,
+          })),
+        }))
       : [];
     if (initial.length > 0) {
       const firstSection = initial[0];

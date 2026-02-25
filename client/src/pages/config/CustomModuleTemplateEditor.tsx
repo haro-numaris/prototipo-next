@@ -29,14 +29,28 @@ const CustomModuleTemplateEditor: React.FC = () => {
           setInitialName(tmpl.name);
           setInitialDescription('');
 
+          const ensureFieldIds = (fields: any[]) =>
+            fields.map((f, i) => ({
+              ...f,
+              id: f.id || `field_${f.key || i}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            }));
+
+          const ensureSectionIds = (sections: any[]) =>
+            sections.map((s, i) => ({
+              ...s,
+              id: s.id || `sec_${i}_${Date.now()}`,
+              name: s.name || s.title || 'General',
+              fields: ensureFieldIds(s.fields || []),
+            }));
+
           if (tmpl.sections && tmpl.sections.length > 0) {
-            setInitialSections(tmpl.sections);
+            setInitialSections(ensureSectionIds(tmpl.sections));
           } else if (tmpl.fields && tmpl.fields.length > 0) {
             const legacySection: SectionDefinition = {
               id: 's_legacy_general',
               name: 'General',
               order: 0,
-              fields: tmpl.fields.map(f => ({ ...f })),
+              fields: ensureFieldIds(tmpl.fields.map(f => ({ ...f }))),
             };
             setInitialSections([legacySection]);
           } else {
