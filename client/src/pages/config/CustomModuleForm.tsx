@@ -69,23 +69,41 @@ const CustomModuleForm: React.FC = () => {
   const [selectedProfileIds, setSelectedProfileIds] = useState<string[]>([]);
   const [profileSearch, setProfileSearch] = useState('');
 
+  const ADMIN_PROFILE_ID = 'sys-admin';
+
   const activeProfiles = useMemo(() =>
     profiles.filter(p => p.status === 'active'),
     [profiles]
   );
 
-  const filteredProfiles = useMemo(() => {
-    if (!profileSearch.trim()) return activeProfiles;
+  const adminProfile = useMemo(() =>
+    activeProfiles.find(p => p.id === ADMIN_PROFILE_ID),
+    [activeProfiles]
+  );
+
+  const nonAdminProfiles = useMemo(() =>
+    activeProfiles.filter(p => p.id !== ADMIN_PROFILE_ID),
+    [activeProfiles]
+  );
+
+  const filteredNonAdminProfiles = useMemo(() => {
+    if (!profileSearch.trim()) return nonAdminProfiles;
     const q = profileSearch.toLowerCase();
-    return activeProfiles.filter(p => p.name.toLowerCase().includes(q));
-  }, [activeProfiles, profileSearch]);
+    return nonAdminProfiles.filter(p => p.name.toLowerCase().includes(q));
+  }, [nonAdminProfiles, profileSearch]);
+
+  const showAdminInList = useMemo(() => {
+    if (!adminProfile) return false;
+    if (!profileSearch.trim()) return true;
+    return adminProfile.name.toLowerCase().includes(profileSearch.toLowerCase());
+  }, [adminProfile, profileSearch]);
 
   const visibilityValid = visibilityMode !== 'select_profiles' || selectedProfileIds.length > 0;
 
   const getVisibilitySummary = (): string => {
     if (visibilityMode === 'admin_only') return 'Solo Administradores';
-    if (visibilityMode === 'all_profiles') return 'Todos los perfiles';
-    return `${selectedProfileIds.length} perfil${selectedProfileIds.length !== 1 ? 'es' : ''}`;
+    if (visibilityMode === 'all_profiles') return 'Administrador + todos los perfiles';
+    return `Administrador + ${selectedProfileIds.length} perfil${selectedProfileIds.length !== 1 ? 'es' : ''}`;
   };
 
   useEffect(() => {
@@ -411,12 +429,27 @@ const CustomModuleForm: React.FC = () => {
                       maxHeight: 180, overflowY: 'auto',
                       border: '1px solid #E4E7EC', borderRadius: 8, padding: '4px 0',
                     }}>
-                      {filteredProfiles.length === 0 ? (
+                      {showAdminInList && adminProfile && (
+                        <div
+                          style={{
+                            display: 'flex', alignItems: 'center', gap: 8,
+                            padding: '6px 12px', background: '#F0F5FF', opacity: 0.8,
+                          }}
+                          data-testid={`checkbox-profile-${ADMIN_PROFILE_ID}`}
+                        >
+                          <Checkbox checked disabled />
+                          <div>
+                            <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500 }}>{adminProfile.name} (siempre visible)</Text>
+                            <Text style={{ fontSize: 11, color: '#98A2B3', marginLeft: 6 }}>Sistema</Text>
+                          </div>
+                        </div>
+                      )}
+                      {filteredNonAdminProfiles.length === 0 && !showAdminInList ? (
                         <div style={{ padding: '16px', textAlign: 'center' }}>
                           <Text style={{ color: '#98A2B3', fontSize: 13 }}>No hay perfiles que coincidan</Text>
                         </div>
                       ) : (
-                        filteredProfiles.map(p => (
+                        filteredNonAdminProfiles.map(p => (
                           <div
                             key={p.id}
                             style={{
