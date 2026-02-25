@@ -1778,15 +1778,27 @@ export const DevModeInspector: React.FC = () => {
                   <Space>
                       <CodeOutlined style={{ color: '#fa8c16' }} />
                       <Text strong style={{ color: '#fff', fontSize: 14 }}>Editar Estilos</Text>
-                      {inspectData ? (
-                          <Text style={{ color: '#888', fontFamily: 'monospace', fontSize: 12, maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'inline-block' }} title={buildElementIdentifier()}>
-                              {buildElementIdentifier()}
-                          </Text>
-                      ) : null}
+                      {inspectData ? (() => {
+                          const eid = inspectData.attributes?.['data-testid']
+                            ? `data-testid="${inspectData.attributes['data-testid']}"`
+                            : inspectData.id ? `${inspectData.tagName}#${inspectData.id}`
+                            : `${inspectData.tagName}${inspectData.classes.length ? `.${inspectData.classes.slice(0, 2).join('.')}` : ''}`;
+                          return (
+                            <Text style={{ color: '#888', fontFamily: 'monospace', fontSize: 12, maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'inline-block' }} title={eid}>
+                                {eid}
+                            </Text>
+                          );
+                      })() : null}
                   </Space>
-                  {inspectData && (
-                      <Tooltip title="Copiar Selector"><Button size="small" icon={<CopyOutlined />} onClick={() => { navigator.clipboard.writeText(buildElementIdentifier()); showToast('Selector copiado', 'success'); }} /></Tooltip>
-                  )}
+                  {inspectData && (() => {
+                      const eid = inspectData.attributes?.['data-testid']
+                        ? `data-testid="${inspectData.attributes['data-testid']}"`
+                        : inspectData.id ? `${inspectData.tagName}#${inspectData.id}`
+                        : `${inspectData.tagName}${inspectData.classes.length ? `.${inspectData.classes.slice(0, 2).join('.')}` : ''}`;
+                      return (
+                        <Tooltip title="Copiar Selector"><Button size="small" icon={<CopyOutlined />} onClick={() => { navigator.clipboard.writeText(eid); showToast('Selector copiado', 'success'); }} /></Tooltip>
+                      );
+                  })()}
               </div>
             }
             open={editOnlyModalOpen}
