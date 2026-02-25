@@ -175,20 +175,99 @@ const EDITABLE_STYLE_GROUPS: { label: string; props: { key: string; label: strin
   },
 ];
 
+interface ElementChangeEntry {
+  identifier: string;
+  changes: Record<string, { original: string; current: string }>;
+}
+
 interface EditStylesTabProps {
   inspectData: InspectData | null;
   selectedElRef: React.MutableRefObject<HTMLElement | null>;
   showToast: (text: string, type: 'info' | 'success' | 'error' | 'guide', icon?: React.ReactNode) => void;
+  globalChangesLog: ElementChangeEntry[];
+  setGlobalChangesLog: React.Dispatch<React.SetStateAction<ElementChangeEntry[]>>;
 }
 
-const EditStylesTab: React.FC<EditStylesTabProps> = ({ inspectData, selectedElRef, showToast }) => {
+const buildIdentifierForElement = (el: HTMLElement | null, inspectData: InspectData): string => {
+  const testId = inspectData.attributes?.['data-testid'];
+  if (testId) return `data-testid="${testId}"`;
+  if (inspectData.name) return `[data-dev-name="${inspectData.name}"]`;
+  if (inspectData.id) return `${inspectData.tagName}#${inspectData.id}`;
+
+  if (!el) {
+    return `${inspectData.tagName}${inspectData.classes.length ? `.${inspectData.classes.slice(0, 2).join('.')}` : ''}`;
+  }
+
+  const buildSelector = (node: HTMLElement): string => {
+    const tag = node.tagName.toLowerCase();
+    const tid = node.getAttribute('data-testid');
+    if (tid) return `[data-testid="${tid}"]`;
+    if (node.id) return `${tag}#${node.id}`;
+    const cls = Array.from(node.classList).filter(c => !c.startsWith('ant-') && c.length < 40).slice(0, 2);
+    if (cls.length) return `${tag}.${cls.join('.')}`;
+    return tag;
+  };
+
+  const parts: string[] = [buildSelector(el)];
+  let current: HTMLElement | null = el.parentElement;
+  let depth = 0;
+  while (current && depth < 4) {
+    const tid = current.getAttribute('data-testid');
+    const devName = current.getAttribute('data-dev-name');
+    if (tid) { parts.unshift(`[data-testid="${tid}"]`); break; }
+    if (devName) { parts.unshift(`[data-dev-name="${devName}"]`); break; }
+    if (current.id) { parts.unshift(`${current.tagName.toLowerCase()}#${current.id}`); break; }
+    const cls = Array.from(current.classList).filter(c => !c.startsWith('ant-') && c.length < 40).slice(0, 2);
+    if (cls.length) { parts.unshift(`${current.tagName.toLowerCase()}.${cls.join('.')}`); break; }
+    current = current.parentElement;
+    depth++;
+  }
+
+  return parts.join(' > ');
+};
+
+const syncToGlobalLog = (
+  identifier: string,
+  currentChanges: Record<string, { original: string; current: string }>,
+  setLog: React.Dispatch<React.SetStateAction<ElementChangeEntry[]>>
+) => {
+  const hasChanges = Object.keys(currentChanges).length > 0;
+  setLog(prev => {
+    const existing = prev.findIndex(e => e.identifier === identifier);
+    if (!hasChanges) {
+      return existing >= 0 ? prev.filter((_, i) => i !== existing) : prev;
+    }
+    const cleaned = Object.fromEntries(Object.entries(currentChanges).filter(([, v]) => v.original !== v.current));
+    if (Object.keys(cleaned).length === 0) {
+      return existing >= 0 ? prev.filter((_, i) => i !== existing) : prev;
+    }
+    if (existing >= 0) {
+      const next = [...prev];
+      next[existing] = { identifier, changes: cleaned };
+      return next;
+    }
+    return [...prev, { identifier, changes: cleaned }];
+  });
+};
+
+const EditStylesTab: React.FC<EditStylesTabProps> = ({ inspectData, selectedElRef, showToast, globalChangesLog, setGlobalChangesLog }) => {
   const [changes, setChanges] = useState<Record<string, { original: string; current: string }>>({});
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({ 'Tipografía': true });
+  const currentIdentifierRef = useRef<string>('');
 
   useEffect(() => {
+    if (inspectData && selectedElRef.current) {
+      currentIdentifierRef.current = buildIdentifierForElement(selectedElRef.current, inspectData);
+    }
     setChanges({});
     setExpandedGroups({ 'Tipografía': true });
   }, [inspectData?.nodeRefId]);
+
+  useEffect(() => {
+    if (currentIdentifierRef.current) {
+      syncToGlobalLog(currentIdentifierRef.current, changes, setGlobalChangesLog);
+    }
+  }, [changes]);
 
   if (!inspectData) return null;
 
@@ -238,67 +317,10 @@ const EditStylesTab: React.FC<EditStylesTabProps> = ({ inspectData, selectedElRe
       (el.style as any)[camelProp] = '';
     });
     setChanges({});
-    showToast('Todos los cambios revertidos', 'info');
+    showToast('Cambios del elemento revertidos', 'info');
   };
 
   const changesCount = Object.keys(changes).length;
-
-  const buildElementIdentifier = (): string => {
-    const testId = inspectData.attributes?.['data-testid'];
-    if (testId) return `data-testid="${testId}"`;
-    if (inspectData.name) return `[data-dev-name="${inspectData.name}"]`;
-    if (inspectData.id) return `${inspectData.tagName}#${inspectData.id}`;
-
-    const el = selectedElRef.current;
-    if (!el) {
-      return `${inspectData.tagName}${inspectData.classes.length ? `.${inspectData.classes.slice(0, 2).join('.')}` : ''}`;
-    }
-
-    const buildSelector = (node: HTMLElement): string => {
-      const tag = node.tagName.toLowerCase();
-      const tid = node.getAttribute('data-testid');
-      if (tid) return `[data-testid="${tid}"]`;
-      if (node.id) return `${tag}#${node.id}`;
-      const cls = Array.from(node.classList).filter(c => !c.startsWith('ant-') && c.length < 40).slice(0, 2);
-      if (cls.length) return `${tag}.${cls.join('.')}`;
-      return tag;
-    };
-
-    const parts: string[] = [buildSelector(el)];
-    let current: HTMLElement | null = el.parentElement;
-    let depth = 0;
-    while (current && depth < 4) {
-      const tid = current.getAttribute('data-testid');
-      const devName = current.getAttribute('data-dev-name');
-      if (tid) { parts.unshift(`[data-testid="${tid}"]`); break; }
-      if (devName) { parts.unshift(`[data-dev-name="${devName}"]`); break; }
-      if (current.id) { parts.unshift(`${current.tagName.toLowerCase()}#${current.id}`); break; }
-      const cls = Array.from(current.classList).filter(c => !c.startsWith('ant-') && c.length < 40).slice(0, 2);
-      if (cls.length) { parts.unshift(`${current.tagName.toLowerCase()}.${cls.join('.')}`); break; }
-      current = current.parentElement;
-      depth++;
-    }
-
-    return parts.join(' > ');
-  };
-
-  const generatePrompt = () => {
-    if (changesCount === 0) return '';
-    const identifier = buildElementIdentifier();
-
-    let prompt = `Cambiar estilos del elemento ${identifier}:\n`;
-    Object.entries(changes).forEach(([prop, { original, current }]) => {
-      prompt += `- ${prop}: ${original} → ${current}\n`;
-    });
-    return prompt;
-  };
-
-  const applyChanges = () => {
-    const prompt = generatePrompt();
-    if (!prompt) { showToast('No hay cambios para aplicar', 'info'); return; }
-    navigator.clipboard.writeText(prompt);
-    showToast('Prompt copiado — pégalo en el chat para aplicar', 'success');
-  };
 
   const toggleGroup = (label: string) => {
     setExpandedGroups(prev => ({ ...prev, [label]: !prev[label] }));
@@ -310,12 +332,9 @@ const EditStylesTab: React.FC<EditStylesTabProps> = ({ inspectData, selectedElRe
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 0', marginBottom: 8, borderBottom: '1px solid #222' }}>
           <Space>
             <Badge count={changesCount} style={{ backgroundColor: '#fa8c16' }} />
-            <Text style={{ color: '#ccc', fontSize: 12 }}>{changesCount} cambio{changesCount > 1 ? 's' : ''}</Text>
+            <Text style={{ color: '#ccc', fontSize: 12 }}>{changesCount} cambio{changesCount > 1 ? 's' : ''} en este elemento</Text>
           </Space>
-          <Space>
-            <Button size="small" onClick={revertAll} icon={<SyncOutlined />} style={{ fontSize: 11 }}>Revertir todo</Button>
-            <Button size="small" type="primary" onClick={applyChanges} icon={<CheckOutlined />} style={{ fontSize: 11, background: '#fa8c16', borderColor: '#fa8c16' }}>Aplicar cambio</Button>
-          </Space>
+          <Button size="small" onClick={revertAll} icon={<SyncOutlined />} style={{ fontSize: 11 }}>Revertir</Button>
         </div>
       )}
       <div style={{ flex: 1, overflowY: 'auto' }}>
@@ -409,11 +428,84 @@ const EditStylesTab: React.FC<EditStylesTabProps> = ({ inspectData, selectedElRe
           );
         })}
       </div>
-      {changesCount === 0 && (
+      {changesCount === 0 && globalChangesLog.length === 0 && (
         <div style={{ textAlign: 'center', padding: '16px 0', color: '#555' }}>
-          <Text style={{ color: '#555', fontSize: 12 }}>Edita cualquier propiedad para ver cambios en vivo. Los cambios se pueden copiar como prompt.</Text>
+          <Text style={{ color: '#555', fontSize: 12 }}>Edita cualquier propiedad para ver cambios en vivo. Los cambios se acumulan entre elementos.</Text>
         </div>
       )}
+    </div>
+  );
+};
+
+const ChangesLogPanel: React.FC<{
+  globalChangesLog: ElementChangeEntry[];
+  setGlobalChangesLog: React.Dispatch<React.SetStateAction<ElementChangeEntry[]>>;
+  showToast: (text: string, type: 'info' | 'success' | 'error' | 'guide', icon?: React.ReactNode) => void;
+}> = ({ globalChangesLog, setGlobalChangesLog, showToast }) => {
+  if (globalChangesLog.length === 0) return null;
+
+  const totalChanges = globalChangesLog.reduce((sum, e) => sum + Object.keys(e.changes).length, 0);
+
+  const generateFullPrompt = (): string => {
+    return globalChangesLog.map(entry => {
+      let prompt = `Cambiar estilos del elemento ${entry.identifier}:\n`;
+      Object.entries(entry.changes).forEach(([prop, { original, current }]) => {
+        prompt += `- ${prop}: ${original} → ${current}\n`;
+      });
+      return prompt;
+    }).join('\n');
+  };
+
+  const copyAll = () => {
+    const prompt = generateFullPrompt();
+    navigator.clipboard.writeText(prompt);
+    showToast('Todos los cambios copiados al portapapeles', 'success');
+  };
+
+  const removeEntry = (idx: number) => {
+    setGlobalChangesLog(prev => prev.filter((_, i) => i !== idx));
+  };
+
+  const clearAll = () => {
+    setGlobalChangesLog([]);
+    showToast('Registro de cambios limpiado', 'info');
+  };
+
+  return (
+    <div style={{ borderTop: '1px solid #333', marginTop: 8, paddingTop: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+        <Space>
+          <Badge count={totalChanges} style={{ backgroundColor: '#fa8c16' }} />
+          <Text strong style={{ color: '#fff', fontSize: 12 }}>Cambios acumulados ({globalChangesLog.length} elemento{globalChangesLog.length > 1 ? 's' : ''})</Text>
+        </Space>
+        <Space size={4}>
+          <Tooltip title="Limpiar todo">
+            <Button size="small" type="text" icon={<ClearOutlined style={{ color: '#888', fontSize: 12 }} />} onClick={clearAll} style={{ width: 24, height: 24, padding: 0 }} />
+          </Tooltip>
+          <Button size="small" type="primary" onClick={copyAll} icon={<CopyOutlined />} style={{ fontSize: 11, background: '#fa8c16', borderColor: '#fa8c16' }}>
+            Copiar todo
+          </Button>
+        </Space>
+      </div>
+      <div style={{ maxHeight: 200, overflowY: 'auto' }}>
+        {globalChangesLog.map((entry, idx) => (
+          <div key={idx} style={{ background: '#1a1a1a', borderRadius: 6, padding: '8px 10px', marginBottom: 6, border: '1px solid #2a2a2a' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+              <Text style={{ color: '#fa8c16', fontSize: 11, fontFamily: 'monospace', maxWidth: 340, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={entry.identifier}>
+                {entry.identifier}
+              </Text>
+              <Button type="text" size="small" icon={<DeleteOutlined style={{ color: '#666', fontSize: 10 }} />} onClick={() => removeEntry(idx)} style={{ width: 18, height: 18, padding: 0 }} />
+            </div>
+            {Object.entries(entry.changes).map(([prop, { original, current }]) => (
+              <div key={prop} style={{ fontSize: 10, color: '#999', paddingLeft: 4 }}>
+                <Text style={{ color: '#888', fontSize: 10 }}>{prop}:</Text>{' '}
+                <Text style={{ color: '#666', fontSize: 10, textDecoration: 'line-through' }}>{original}</Text>{' → '}
+                <Text style={{ color: '#52c41a', fontSize: 10 }}>{current}</Text>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
@@ -674,6 +766,9 @@ export const DevModeInspector: React.FC = () => {
   const [styleSearch, setStyleSearch] = useState('');
   const [onlyRelevant, setOnlyRelevant] = useState(true);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+
+  // Global Changes Log
+  const [globalChangesLog, setGlobalChangesLog] = useState<ElementChangeEntry[]>([]);
 
   // Quick Look State
   const [quickLookVisible, setQuickLookVisible] = useState(false);
@@ -1724,11 +1819,16 @@ export const DevModeInspector: React.FC = () => {
               <Tabs items={[
                 { key: 'summary', label: 'Resumen', children: renderSummaryTab() },
                 { key: 'edit', label: '✏️ Editar', children: (
+                    <>
                     <EditStylesTab
                         inspectData={inspectData}
                         selectedElRef={selectedElRef}
                         showToast={showToast}
+                        globalChangesLog={globalChangesLog}
+                        setGlobalChangesLog={setGlobalChangesLog}
                     />
+                    <ChangesLogPanel globalChangesLog={globalChangesLog} setGlobalChangesLog={setGlobalChangesLog} showToast={showToast} />
+                    </>
                 ) },
                 { key: 'boxmodel', label: 'Box Model', children: renderBoxModelTab() },
                 { key: 'computed', label: 'Estilos Computados', children: (
@@ -1820,8 +1920,11 @@ export const DevModeInspector: React.FC = () => {
                     inspectData={inspectData}
                     selectedElRef={selectedElRef}
                     showToast={showToast}
+                    globalChangesLog={globalChangesLog}
+                    setGlobalChangesLog={setGlobalChangesLog}
                 />
               )}
+              <ChangesLogPanel globalChangesLog={globalChangesLog} setGlobalChangesLog={setGlobalChangesLog} showToast={showToast} />
             </div>
           </Modal>
 
