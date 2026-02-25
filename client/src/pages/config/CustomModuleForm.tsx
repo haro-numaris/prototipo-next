@@ -66,7 +66,7 @@ const CustomModuleForm: React.FC = () => {
   const ALL_PROFILES_VALUE = '__all__';
   const ADMIN_PROFILE_ID = 'sys-admin';
 
-  const [selectedProfileIds, setSelectedProfileIds] = useState<string[]>([ALL_PROFILES_VALUE]);
+  const [selectedProfileIds, setSelectedProfileIds] = useState<string[]>([ALL_PROFILES_VALUE, ADMIN_PROFILE_ID]);
 
   const activeProfiles = useMemo(() =>
     profiles.filter(p => p.status === 'active'),
@@ -81,14 +81,15 @@ const CustomModuleForm: React.FC = () => {
   const isAllSelected = selectedProfileIds.includes(ALL_PROFILES_VALUE);
 
   const handleVisibilityChange = (value: string[]) => {
+    const ensureAdmin = (ids: string[]) => ids.includes(ADMIN_PROFILE_ID) ? ids : [ADMIN_PROFILE_ID, ...ids];
     const hadAll = selectedProfileIds.includes(ALL_PROFILES_VALUE);
     const hasAll = value.includes(ALL_PROFILES_VALUE);
     if (!hadAll && hasAll) {
-      setSelectedProfileIds([ALL_PROFILES_VALUE]);
+      setSelectedProfileIds([ALL_PROFILES_VALUE, ADMIN_PROFILE_ID]);
     } else if (hadAll && value.length > 1) {
-      setSelectedProfileIds(value.filter(v => v !== ALL_PROFILES_VALUE));
+      setSelectedProfileIds(ensureAdmin(value.filter(v => v !== ALL_PROFILES_VALUE)));
     } else {
-      setSelectedProfileIds(value);
+      setSelectedProfileIds(ensureAdmin(value));
     }
   };
 
@@ -99,7 +100,7 @@ const CustomModuleForm: React.FC = () => {
 
   const selectOptions = useMemo(() => [
     { label: 'Todos los perfiles', value: ALL_PROFILES_VALUE },
-    { label: `${adminProfile?.name || 'Administrador'} (siempre visible)`, value: ADMIN_PROFILE_ID, disabled: true },
+    { label: `${adminProfile?.name || 'Administrador'} (siempre visible)`, value: ADMIN_PROFILE_ID },
     ...nonAdminProfiles.map(p => ({ label: p.name, value: p.id })),
   ], [nonAdminProfiles, adminProfile]);
 
@@ -127,7 +128,7 @@ const CustomModuleForm: React.FC = () => {
 
   useEffect(() => {
     if (!showModuleModal) {
-      setSelectedProfileIds([ALL_PROFILES_VALUE]);
+      setSelectedProfileIds([ALL_PROFILES_VALUE, ADMIN_PROFILE_ID]);
     }
   }, [showModuleModal]);
 
@@ -394,11 +395,12 @@ const CustomModuleForm: React.FC = () => {
               (option?.label as string ?? '').toLowerCase().includes(input.toLowerCase())
             }
             tagRender={(props) => {
-              const { label, closable, onClose } = props;
+              const { label, value, closable, onClose } = props;
+              const isAdmin = value === ADMIN_PROFILE_ID;
               return (
                 <AntTag
-                  closable={closable}
-                  onClose={onClose}
+                  closable={isAdmin ? false : closable}
+                  onClose={isAdmin ? undefined : onClose}
                   style={{ display: 'flex', alignItems: 'center', borderRadius: 4, margin: '2px 4px 2px 0' }}
                 >
                   {label}
