@@ -395,7 +395,7 @@ const SupportSessionDetail: React.FC = () => {
                           }
                         }}
                       />
-                      <Button type="primary" icon={<SendOutlined />} style={{ height: 'auto' }} onClick={handleSendMessage}>
+                      <Button type="primary" style={{ height: 'auto' }} onClick={handleSendMessage}>
                         Enviar
                       </Button>
                     </Space.Compact>

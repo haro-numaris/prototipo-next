@@ -497,7 +497,6 @@ const ReportsList: React.FC = () => {
               </Select>
               <Button
                 type="primary"
-                icon={<PlusOutlined />}
                 data-testid="button-create-report"
                 onClick={() => setCreateModalOpen(true)}
               >

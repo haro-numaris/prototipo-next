@@ -483,7 +483,6 @@ const EventRulesPage: React.FC = () => {
         </div>
         <Button
           type="primary"
-          icon={<PlusOutlined />}
           onClick={handleCreate}
           data-testid="button-new-rule"
         >

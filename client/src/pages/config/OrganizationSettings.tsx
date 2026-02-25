@@ -164,7 +164,7 @@ const OrganizationSettings: React.FC = () => {
                     </Col>
                     
                     <Col span={24} style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
-                      <Button type="primary" htmlType="submit" icon={<SaveOutlined />} loading={loading} size="large">
+                      <Button type="primary" htmlType="submit" loading={loading} size="large">
                         Guardar Cambios
                       </Button>
                     </Col>

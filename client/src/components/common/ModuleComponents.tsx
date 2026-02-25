@@ -231,7 +231,6 @@ export const ModulePageHeader: React.FC<ModulePageHeaderProps> = ({ title, prima
                 <Button 
                   type="primary" 
                   onClick={primaryAction.onClick} 
-                  icon={primaryAction.icon}
                   disabled={primaryAction.disabled}
                   style={{ 
                     borderRadius: 4, 

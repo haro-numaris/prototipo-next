@@ -393,7 +393,6 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
               <Text style={{ display: 'block', marginBottom: 16 }}>No hay tickets abiertos</Text>
               <Button 
                 type="primary" 
-                icon={<PlusOutlined />}
                 onClick={() => {
                   setIsSupportModalOpen(false);
                   navigate('/usuarios/soporte/nueva');
