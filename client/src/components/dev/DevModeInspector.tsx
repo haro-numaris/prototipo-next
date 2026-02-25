@@ -243,14 +243,48 @@ const EditStylesTab: React.FC<EditStylesTabProps> = ({ inspectData, selectedElRe
 
   const changesCount = Object.keys(changes).length;
 
+  const buildElementIdentifier = (): string => {
+    const testId = inspectData.attributes?.['data-testid'];
+    if (testId) return `data-testid="${testId}"`;
+    if (inspectData.name) return `[data-dev-name="${inspectData.name}"]`;
+    if (inspectData.id) return `${inspectData.tagName}#${inspectData.id}`;
+
+    const el = selectedElRef.current;
+    if (!el) {
+      return `${inspectData.tagName}${inspectData.classes.length ? `.${inspectData.classes.slice(0, 2).join('.')}` : ''}`;
+    }
+
+    const buildSelector = (node: HTMLElement): string => {
+      const tag = node.tagName.toLowerCase();
+      const tid = node.getAttribute('data-testid');
+      if (tid) return `[data-testid="${tid}"]`;
+      if (node.id) return `${tag}#${node.id}`;
+      const cls = Array.from(node.classList).filter(c => !c.startsWith('ant-') && c.length < 40).slice(0, 2);
+      if (cls.length) return `${tag}.${cls.join('.')}`;
+      return tag;
+    };
+
+    const parts: string[] = [buildSelector(el)];
+    let current: HTMLElement | null = el.parentElement;
+    let depth = 0;
+    while (current && depth < 4) {
+      const tid = current.getAttribute('data-testid');
+      const devName = current.getAttribute('data-dev-name');
+      if (tid) { parts.unshift(`[data-testid="${tid}"]`); break; }
+      if (devName) { parts.unshift(`[data-dev-name="${devName}"]`); break; }
+      if (current.id) { parts.unshift(`${current.tagName.toLowerCase()}#${current.id}`); break; }
+      const cls = Array.from(current.classList).filter(c => !c.startsWith('ant-') && c.length < 40).slice(0, 2);
+      if (cls.length) { parts.unshift(`${current.tagName.toLowerCase()}.${cls.join('.')}`); break; }
+      current = current.parentElement;
+      depth++;
+    }
+
+    return parts.join(' > ');
+  };
+
   const generatePrompt = () => {
     if (changesCount === 0) return '';
-    const selector = inspectData.name
-      ? `[data-dev-name="${inspectData.name}"]`
-      : `${inspectData.tagName}${inspectData.id ? `#${inspectData.id}` : ''}${inspectData.classes.length ? `.${inspectData.classes.slice(0, 2).join('.')}` : ''}`;
-
-    const testId = inspectData.attributes?.['data-testid'];
-    const identifier = testId ? `data-testid="${testId}"` : selector;
+    const identifier = buildElementIdentifier();
 
     let prompt = `Cambiar estilos del elemento ${identifier}:\n`;
     Object.entries(changes).forEach(([prop, { original, current }]) => {
@@ -1745,13 +1779,13 @@ export const DevModeInspector: React.FC = () => {
                       <CodeOutlined style={{ color: '#fa8c16' }} />
                       <Text strong style={{ color: '#fff', fontSize: 14 }}>Editar Estilos</Text>
                       {inspectData ? (
-                          <Text style={{ color: '#888', fontFamily: 'monospace', fontSize: 12 }}>
-                              {inspectData.tagName}{inspectData.id ? `#${inspectData.id}` : ''}
+                          <Text style={{ color: '#888', fontFamily: 'monospace', fontSize: 12, maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'inline-block' }} title={buildElementIdentifier()}>
+                              {buildElementIdentifier()}
                           </Text>
                       ) : null}
                   </Space>
                   {inspectData && (
-                      <Tooltip title="Copiar Selector"><Button size="small" icon={<CopyOutlined />} onClick={() => { navigator.clipboard.writeText(`${inspectData.tagName}${inspectData.id ? `#${inspectData.id}` : ''}${inspectData.classes.length ? `.${inspectData.classes.join('.')}` : ''}`); showToast('Selector copiado', 'success'); }} /></Tooltip>
+                      <Tooltip title="Copiar Selector"><Button size="small" icon={<CopyOutlined />} onClick={() => { navigator.clipboard.writeText(buildElementIdentifier()); showToast('Selector copiado', 'success'); }} /></Tooltip>
                   )}
               </div>
             }
