@@ -605,7 +605,6 @@ function SortableSection({ section, selectedFieldId, allFields, showErrors, onSe
                   <rect x="1" y="2" width={cols === 1 ? 12 : 5} height="10" rx="1.5" stroke="currentColor" strokeWidth="1.2" />
                   {cols === 2 && <rect x="8" y="2" width="5" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.2" />}
                 </svg>
-                <span>{cols}</span>
               </button>
             </Tooltip>
             <Dropdown
