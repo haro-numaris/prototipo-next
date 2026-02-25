@@ -1320,15 +1320,15 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
               <SettingRow label="Número inicial" required>
                 <InputNumber min={1} value={settings.autoStart ?? 1} onChange={v => onUpdateSettings({ autoStart: v ?? 1 })}
                   style={{ width: '100%', borderRadius: 8, height: 44 }} disabled={hasRecords} />
+                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginTop: 6 }}>
+                  Este campo se generará automáticamente y no se mostrará en el formulario.
+                </Text>
               </SettingRow>
               <div style={{ background: '#F0F5FF', borderRadius: 8, padding: '10px 14px', marginBottom: 16 }}>
                 <Text style={{ fontSize: 13, color: '#1D4ED8' }}>
                   Vista previa: {settings.autoPrefix || ''}{String(settings.autoStart ?? 1).padStart(4, '0')}{settings.autoSuffix || ''}
                 </Text>
               </div>
-              <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 16 }}>
-                Este campo se generará automáticamente y no se mostrará en el formulario.
-              </Text>
             </>
           )}
 
