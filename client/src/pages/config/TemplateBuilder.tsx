@@ -1295,14 +1295,15 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                   data-testid="input-name-field-label"
                 />
               </SettingRow>
-              <Checkbox
-                checked={!!settings.allowDuplicates}
-                onChange={e => onUpdateSettings({ allowDuplicates: e.target.checked })}
-                data-testid="checkbox-allow-duplicates"
-                style={{ marginBottom: 16 }}
-              >
-                <Text style={{ fontSize: 14, color: '#344054' }}>Permitir nombres duplicados</Text>
-              </Checkbox>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
+                <Checkbox
+                  checked={!!settings.allowDuplicates}
+                  onChange={e => onUpdateSettings({ allowDuplicates: e.target.checked })}
+                  data-testid="checkbox-allow-duplicates"
+                >
+                  <Text style={{ fontSize: 14, color: '#344054' }}>Permitir nombres duplicados</Text>
+                </Checkbox>
+              </div>
             </>
           )}
 
@@ -1333,10 +1334,12 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
             </>
           )}
 
-          <Checkbox checked={showHelp} onChange={e => { setShowHelp(e.target.checked); if (!e.target.checked) onUpdateSettings({ helpText: '' }); }}
-            data-testid="checkbox-show-help" style={{ marginBottom: showHelp ? 12 : 0 }}>
-            <Text style={{ fontSize: 14, color: '#344054' }}>Mostrar ayuda</Text>
-          </Checkbox>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <Checkbox checked={showHelp} onChange={e => { setShowHelp(e.target.checked); if (!e.target.checked) onUpdateSettings({ helpText: '' }); }}
+              data-testid="checkbox-show-help">
+              <Text style={{ fontSize: 14, color: '#344054' }}>Mostrar ayuda</Text>
+            </Checkbox>
+          </div>
           {showHelp && (
             <div style={{ marginTop: 8 }}>
               <Input value={settings.helpText || ''} onChange={e => onUpdateSettings({ helpText: e.target.value })}
