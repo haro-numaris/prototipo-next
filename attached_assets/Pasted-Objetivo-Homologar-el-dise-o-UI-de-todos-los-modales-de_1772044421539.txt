@@ -1,0 +1,107 @@
+Objetivo
+Homologar el diseño (UI) de todos los modales de “Propiedades de campo” del prototipo de creación de Módulo/Plantilla para que se vean y se sientan como los modales actuales de la plataforma (referencia: modal “Cambiar contraseña”). 
+NO cambiar la lógica del producto, solo el look & feel, layout y consistencia visual.
+Aplicar a TODOS los modales de propiedades (Texto, Texto multilínea, Email, Teléfono, URL, Selección única/múltiple, Checkbox, Fecha, Fecha/Hora, Número, Número largo, Decimal, Moneda/Divisa, Porcentaje, Autonumeración, Ubicación, Imagen, Subir archivo, Usuarios, Módulo relacionado, etc.).
+
+Estándar visual (como el modal actual)
+1) Overlay
+- Fondo oscuro gris con opacidad ~60–70%.
+- Modal centrado.
+
+2) Contenedor modal
+- Fondo blanco.
+- Bordes redondeados (similar al modal actual; mantener radio consistente).
+- Sombra suave (elevación clara).
+- Ancho: fijo cómodo (aprox 640–720px) y responsivo:
+  - Max-width: 90vw
+  - En pantallas pequeñas: ocupar casi todo el ancho con márgenes laterales, y altura con scroll interno.
+- Alto: max-height 80–85vh con scroll interno SOLO en el body (header y footer fijos).
+
+3) Header
+- Título grande, alineado a la izquierda (ej. “Propiedades de Email”, “Propiedades de Número”, “Nombre / ID”).
+- Botón “X” de cerrar alineado a la derecha.
+- Divider horizontal debajo del header (línea gris clara).
+- Si el campo es de sistema: mostrar una etiqueta/leyenda sutil junto al título (ej. “Campo de sistema”) sin robar atención. No usar estilo distinto al modal actual; que parezca un texto auxiliar o badge discreto.
+
+4) Descripción opcional
+- Debajo del header (antes del primer campo) puede existir un texto corto (como en “Cambiar contraseña”) cuando aplique.
+- Tipografía secundaria, gris, 1–2 líneas máximo.
+
+5) Body (formulario)
+- Todo en una sola columna.
+- Espaciados amplios y consistentes (similar al modal actual).
+- Labels arriba del input (no inline).
+- Labels con asterisco rojo (*) para obligatorios.
+- Inputs de alto estándar (similar a contraseña): altura ~44px, borde gris claro, radius consistente, placeholder gris.
+- Íconos dentro del input cuando aplique (ej. ojo para contraseña o acciones puntuales), alineados a la derecha dentro del campo.
+- En selects: misma altura que inputs, flecha/chevron a la derecha, borde igual.
+- Helper text: texto pequeño gris debajo del input cuando sea necesario (no usar placeholders tipo “This is a caption…”; todo en español).
+- Tooltips: ícono “?” pequeño junto a la etiqueta o junto al checkbox; tooltip negro con texto blanco (como el prototipo ya tiene), pero alineado y sin invadir botones.
+
+6) Controles booleanos
+- Usar CHECKBOXES (no switches) para mantener consistencia con el estilo del modal actual y el resto de propiedades.
+- Ejemplos: “Requerido”, “No permitir valores duplicados”, “Mostrar con separador de número”, “Mostrar ayuda”, “Subir múltiples archivos”, etc.
+- Si hay una sección condicional (p.ej. “Permitir accesibilidad del registro”): al activarla, mostrar un bloque interno con fondo gris muy claro (o borde sutil) y padding, manteniendo el mismo lenguaje visual (sin colores fuertes).
+
+7) Footer
+- Footer fijo al fondo con divider superior.
+- Botones alineados a la derecha:
+  - Secundario: “Cancelar”
+  - Primario: “Guardar”
+- Botón primario azul (como plataforma), secundario blanco con borde.
+- Altura de botón consistente (~44px), padding amplio.
+- Respetar estados: disabled cuando falten requeridos.
+
+Consistencia de contenido (reglas V1 a respetar)
+- NO mostrar “IP name / identification key” en ningún modal de propiedades (eso se gestiona en otra sección).
+- Para V1 NO existe la opción “Encriptar campo”: eliminar esa opción de todos los modales donde aparezca.
+- Mantener “Requerido” y “Mostrar ayuda” como opciones estándar (según aplique).
+- “No permitir valores duplicados”:
+  - Mantener la opción con tooltip explicando el impacto.
+  - Mantener la regla existente: “Un módulo puede tener máximo 2 campos con valor único”.
+
+Limpieza de errores visuales en modales (del prototipo actual)
+- Quitar textos de relleno en inglés (“This is a caption…”).
+- Evitar checkboxes duplicados sin label (ej. en Porcentaje/Decimal aparecen “Checkbox” repetidos).
+- Asegurar que cada checkbox tenga label claro.
+- Ajustar labels incorrectos (ej. en Teléfono aparece “Nombre del Select”): corregir a un label coherente con el campo (p.ej. “Longitud máxima” si aplica, o eliminar si no aplica).
+- Unificar el patrón de “Nombre del campo”:
+  - Siempre como primer input del modal (obligatorio).
+  - Placeholder “Nombre del campo”.
+
+Casos demo que deben quedar listos en prototipo (para la demo)
+A) Modal simple (Texto)
+- Nombre del campo (obligatorio)
+- Número de caracteres permitido + helper “Máx. 255 caracteres”
+- Checkboxes: Requerido, No permitir duplicados (con tooltip), Mostrar ayuda
+
+B) Modal con lista (Selección múltiple)
+- Nombre del campo (obligatorio)
+- Bloque “Opciones de lista” con filas editables (input por opción + botones +/−)
+- Checkbox “Orden alfabético”
+- Checkbox Requerido
+- Checkbox Mostrar ayuda
+
+C) Modal complejo (Autonumeración)
+- Nombre del campo (obligatorio)
+- Tipo (Texto / Autonumérico) con radios (si aplica)
+- Prefijo, Número inicial (obligatorio), Sufijo
+- Vista previa dinámica (texto simple)
+- Checkbox “Actualizar registros existentes” que al activarse muestre un warning estilo banner suave (amarillo claro) dentro del body.
+- Checkbox Mostrar ayuda
+
+D) Modal relación (Módulo relacionado)
+- Nombre del campo (obligatorio)
+- Select “Módulo relacionado”
+- Input “Título de lista relacionada”
+- Checkbox Requerido
+- Checkbox “Filtrar registros relacionados” (si no existe en V1, dejarlo pero deshabilitado y con tooltip “Disponible próximamente”, o eliminar según definición del prototipo actual)
+- Checkbox Mostrar ayuda
+
+Entregable esperado
+- Un componente/patrón de modal unificado (“ModalBase”) aplicado a todos los modales de propiedades del builder.
+- Todos los modales con el mismo header/footer, tipografía, espaciados, controles y estilos (como el modal actual de plataforma).
+- Responsive: en pantallas pequeñas, modal con scroll interno sin cortar botones.
+
+Importante
+- Esto es únicamente ajuste de diseño/maquetación visual. No modificar navegación, permisos, lógica de guardado ni reglas de negocio (salvo eliminar “Encriptar campo” y ocultar “IP name”, que sí son reglas V1).
