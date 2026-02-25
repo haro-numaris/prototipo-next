@@ -596,8 +596,8 @@ function SortableSection({ section, selectedFieldId, allFields, showErrors, onSe
                 data-testid={`button-toggle-cols-${section.id}`}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 2, padding: '2px 6px',
-                  border: '1px solid #E4E7EC', borderRadius: 6, background: '#F9FAFB',
-                  cursor: 'pointer', color: '#667085', fontSize: 11, fontWeight: 500,
+                  border: '1px solid #D0D5DD', borderRadius: 6, background: '#F2F4F7',
+                  cursor: 'pointer', color: '#475467', fontSize: 11, fontWeight: 500,
                   height: 24, lineHeight: 1,
                 }}
               >
