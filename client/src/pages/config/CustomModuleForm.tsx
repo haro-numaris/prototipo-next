@@ -416,7 +416,7 @@ const CustomModuleForm: React.FC = () => {
             notFoundContent={<Text style={{ color: '#98A2B3', fontSize: 13, padding: 8 }}>No hay perfiles</Text>}
           />
           <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginTop: 4 }}>
-            Administrador siempre tendrá acceso.
+            Al dar acceso a un perfil se le darán todos los permisos del módulo.
           </Text>
         </div>
 
