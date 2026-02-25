@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { Form, Input, message, Modal, Typography, Row, Col, Switch, Button, Select } from 'antd';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Form, Input, message, Modal, Typography, Row, Col, Switch, Button, Select, Collapse, Radio, Checkbox } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ExclamationCircleOutlined, CloseOutlined, AppstoreOutlined } from '@ant-design/icons';
+import { ExclamationCircleOutlined, CloseOutlined, AppstoreOutlined, SearchOutlined } from '@ant-design/icons';
 import {
   Clipboard, Truck, MapPin, Users, Package, FileText, Settings, Shield,
   Wrench, Calendar, Tag, Bell, BarChart3, Fuel, Route, CircleDot,
@@ -35,10 +35,13 @@ const MODULE_ICON_OPTIONS = [
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
 import { ConfigCard, FormLabel } from '../../components/common/ConfigComponents';
 import { useCustomModulesStore, SectionDefinition, RelatedListDefinition, FieldDefinition } from '../../lib/customModulesStore';
+import { useProfileStore } from '../../lib/profileStore';
 import TemplateBuilder from './TemplateBuilder';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
+
+type VisibilityMode = 'admin_only' | 'all_profiles' | 'select_profiles';
 
 interface WizardState {
   sections: SectionDefinition[];
@@ -54,12 +57,36 @@ const CustomModuleForm: React.FC = () => {
   const isEditing = Boolean(id && id !== 'new');
 
   const { modules, fetchModules, createModule, updateModule, createTemplate } = useCustomModulesStore();
+  const { profiles } = useProfileStore();
   const existingModule = isEditing ? modules.find(m => m.id === id) : null;
 
   const [form] = Form.useForm();
   const [showModuleModal, setShowModuleModal] = useState(false);
   const [wizardState, setWizardState] = useState<WizardState | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const [visibilityMode, setVisibilityMode] = useState<VisibilityMode>('admin_only');
+  const [selectedProfileIds, setSelectedProfileIds] = useState<string[]>([]);
+  const [profileSearch, setProfileSearch] = useState('');
+
+  const activeProfiles = useMemo(() =>
+    profiles.filter(p => p.status === 'active'),
+    [profiles]
+  );
+
+  const filteredProfiles = useMemo(() => {
+    if (!profileSearch.trim()) return activeProfiles;
+    const q = profileSearch.toLowerCase();
+    return activeProfiles.filter(p => p.name.toLowerCase().includes(q));
+  }, [activeProfiles, profileSearch]);
+
+  const visibilityValid = visibilityMode !== 'select_profiles' || selectedProfileIds.length > 0;
+
+  const getVisibilitySummary = (): string => {
+    if (visibilityMode === 'admin_only') return 'Solo Administradores';
+    if (visibilityMode === 'all_profiles') return 'Todos los perfiles';
+    return `${selectedProfileIds.length} perfil${selectedProfileIds.length !== 1 ? 'es' : ''}`;
+  };
 
   useEffect(() => {
     if (!modules.length) fetchModules();
@@ -77,6 +104,14 @@ const CustomModuleForm: React.FC = () => {
     }
   }, [existingModule, form]);
 
+  useEffect(() => {
+    if (!showModuleModal) {
+      setVisibilityMode('admin_only');
+      setSelectedProfileIds([]);
+      setProfileSearch('');
+    }
+  }, [showModuleModal]);
+
   const handleBuilderSave = (sections: SectionDefinition[], templateName: string, templateDescription: string, relatedLists: RelatedListDefinition[], _variant?: string, unusedFields?: FieldDefinition[]) => {
     setWizardState({ sections, templateName, templateDescription, relatedLists, unusedFields });
     form.resetFields();
@@ -88,6 +123,7 @@ const CustomModuleForm: React.FC = () => {
   };
 
   const handleCreateModule = async () => {
+    if (!visibilityValid) return;
     try {
       const values = await form.validateFields();
       if (!wizardState) return;
@@ -114,7 +150,8 @@ const CustomModuleForm: React.FC = () => {
         relatedLists: wizardState.relatedLists || [],
       });
 
-      message.success('Módulo creado correctamente');
+      const summary = getVisibilitySummary();
+      message.success(`Módulo creado. Visibilidad aplicada a: ${summary}`);
       setShowModuleModal(false);
       navigate(`/usuarios/modulos-personalizados/${newModule.id}`);
     } catch (err: any) {
@@ -324,9 +361,103 @@ const CustomModuleForm: React.FC = () => {
           </div>
         </Form>
 
+        <Collapse
+          ghost
+          size="small"
+          style={{ marginBottom: 16, background: '#F9FAFB', borderRadius: 8 }}
+          items={[{
+            key: 'visibility',
+            label: <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500 }}>Visibilidad del módulo (opcional)</Text>,
+            children: (
+              <div>
+                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 12 }}>
+                  Define qué perfiles verán el módulo al crearlo. Podrás cambiarlo después en Configuración → Perfiles.
+                </Text>
+                <Radio.Group
+                  value={visibilityMode}
+                  onChange={e => {
+                    setVisibilityMode(e.target.value);
+                    if (e.target.value !== 'select_profiles') {
+                      setSelectedProfileIds([]);
+                      setProfileSearch('');
+                    }
+                  }}
+                  style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+                  data-testid="radio-visibility-mode"
+                >
+                  <Radio value="admin_only" data-testid="radio-admin-only">
+                    <Text style={{ fontSize: 13, color: '#344054' }}>Solo Administradores</Text>
+                  </Radio>
+                  <Radio value="all_profiles" data-testid="radio-all-profiles">
+                    <Text style={{ fontSize: 13, color: '#344054' }}>Todos los perfiles</Text>
+                  </Radio>
+                  <Radio value="select_profiles" data-testid="radio-select-profiles">
+                    <Text style={{ fontSize: 13, color: '#344054' }}>Seleccionar perfiles…</Text>
+                  </Radio>
+                </Radio.Group>
+
+                {visibilityMode === 'select_profiles' && (
+                  <div style={{ marginTop: 12 }}>
+                    <Input
+                      prefix={<SearchOutlined style={{ color: '#98A2B3' }} />}
+                      placeholder="Buscar perfil…"
+                      value={profileSearch}
+                      onChange={e => setProfileSearch(e.target.value)}
+                      style={{ borderRadius: 8, marginBottom: 8 }}
+                      data-testid="input-search-profile"
+                      allowClear
+                    />
+                    <div style={{
+                      maxHeight: 180, overflowY: 'auto',
+                      border: '1px solid #E4E7EC', borderRadius: 8, padding: '4px 0',
+                    }}>
+                      {filteredProfiles.length === 0 ? (
+                        <div style={{ padding: '16px', textAlign: 'center' }}>
+                          <Text style={{ color: '#98A2B3', fontSize: 13 }}>No hay perfiles que coincidan</Text>
+                        </div>
+                      ) : (
+                        filteredProfiles.map(p => (
+                          <div
+                            key={p.id}
+                            style={{
+                              display: 'flex', alignItems: 'center', gap: 8,
+                              padding: '6px 12px', cursor: 'pointer',
+                              background: selectedProfileIds.includes(p.id) ? '#F0F5FF' : 'transparent',
+                            }}
+                            onClick={() => {
+                              setSelectedProfileIds(prev =>
+                                prev.includes(p.id) ? prev.filter(x => x !== p.id) : [...prev, p.id]
+                              );
+                            }}
+                            data-testid={`checkbox-profile-${p.id}`}
+                          >
+                            <Checkbox checked={selectedProfileIds.includes(p.id)} />
+                            <div>
+                              <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500 }}>{p.name}</Text>
+                              {p.type === 'system' && (
+                                <Text style={{ fontSize: 11, color: '#98A2B3', marginLeft: 6 }}>Sistema</Text>
+                              )}
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                    {!visibilityValid && (
+                      <Text style={{ fontSize: 12, color: '#F04438', display: 'block', marginTop: 6 }} data-testid="text-visibility-error">
+                        Selecciona al menos un perfil o elige otra opción.
+                      </Text>
+                    )}
+                  </div>
+                )}
+              </div>
+            ),
+          }]}
+        />
+
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
           <Button onClick={() => setShowModuleModal(false)} style={{ borderRadius: 8 }}>Cancelar</Button>
           <Button type="primary" onClick={handleCreateModule} loading={saving}
+            disabled={!visibilityValid}
             style={{ borderRadius: 8, background: '#2F54EB' }} data-testid="button-create-module">
             Crear módulo
           </Button>
