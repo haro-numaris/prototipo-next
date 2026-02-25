@@ -450,23 +450,26 @@ function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick, on
     id: field.id,
     data: { type: 'field', sectionId },
   });
+  const [isHovered, setIsHovered] = useState(false);
 
-  const borderColor = isSelected ? '#1867FF' : hasError ? '#F04438' : '#C8CCD4';
+  const isInteractive = !field.locked || field.id === 'sys_name_id';
+  const borderColor = isSelected ? '#1867FF' : hasError ? '#F04438' : isHovered && isInteractive ? '#91A7FF' : '#C8CCD4';
   const borderWidth = isSelected || hasError ? 2 : 1;
 
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
-    transition,
+    transition: transition || 'border-color 0.15s, box-shadow 0.15s, background 0.15s',
     opacity: isDragging ? 0.4 : 1,
     border: `${borderWidth}px solid ${borderColor}`,
     borderRadius: 10,
     padding: '10px 12px',
-    background: field.id === 'sys_name_id' ? '#F0F5FF' : field.locked ? '#F9FAFB' : hasError ? '#FFF5F5' : '#fff',
-    cursor: (field.locked && field.id !== 'sys_name_id') ? 'default' : 'pointer',
+    background: field.id === 'sys_name_id' ? '#F0F5FF' : field.locked ? '#F9FAFB' : hasError ? '#FFF5F5' : isHovered ? '#FAFBFF' : '#fff',
+    cursor: isInteractive ? 'pointer' : 'default',
     display: 'flex',
     alignItems: 'center',
     gap: 10,
     minHeight: 44,
+    boxShadow: isHovered && isInteractive ? '0 1px 4px rgba(47, 84, 235, 0.08)' : 'none',
   };
 
   const menuItems = field.locked ? [] : [
@@ -486,6 +489,8 @@ function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick, on
       ref={setNodeRef}
       style={style}
       onClick={onClick}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
       data-testid={`builder-field-${field.id}`}
     >
       {!field.locked && (
