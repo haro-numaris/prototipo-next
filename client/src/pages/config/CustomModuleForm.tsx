@@ -399,11 +399,6 @@ const CustomModuleForm: React.FC = () => {
             data-testid="select-profiles-multi"
             notFoundContent={<Text style={{ color: '#98A2B3', fontSize: 13, padding: 8 }}>No hay perfiles</Text>}
           />
-          <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <AntTag color="blue" style={{ borderRadius: 4, margin: 0, cursor: 'default' }}>
-              Administrador (siempre visible)
-            </AntTag>
-          </div>
           <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginTop: 4 }}>
             Administrador siempre tendrá acceso.
           </Text>
