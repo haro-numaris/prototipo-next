@@ -465,3 +465,7 @@ button.ant-btn {
 .field-settings-modal > div > div {
   padding: 0 !important;
 }
+
+[data-testid="select-linked-module"] .ant-select-selector {
+  border-radius: 8px !important;
+}
