@@ -858,7 +858,7 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
       {settings.linkedModule && (
         <SettingRow label="Registros">
           <Select
-            style={{ width: '100%' }}
+            style={{ width: '100%', height: 40 }}
             value={recordFilter}
             onChange={v => onUpdateSettings({ recordFilter: v, specificRecords: [], filterByTags: [] })}
             data-testid="select-record-filter"
@@ -874,7 +874,7 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
         <SettingRow label="Registros con etiqueta">
           <Select
             mode="multiple"
-            style={{ width: '100%' }}
+            style={{ width: '100%', minHeight: 40 }}
             value={settings.filterByTags || []}
             onChange={v => onUpdateSettings({ filterByTags: v })}
             placeholder="Seleccionar etiquetas..."
