@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Form, Input, message, Modal, Typography, Row, Col, Switch, Button, Select, Collapse, Radio, Checkbox } from 'antd';
+import { Form, Input, message, Modal, Typography, Row, Col, Switch, Button, Select, Collapse, Radio, Tag as AntTag } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ExclamationCircleOutlined, CloseOutlined, AppstoreOutlined, SearchOutlined } from '@ant-design/icons';
+import { ExclamationCircleOutlined, CloseOutlined, AppstoreOutlined } from '@ant-design/icons';
 import {
   Clipboard, Truck, MapPin, Users, Package, FileText, Settings, Shield,
   Wrench, Calendar, Tag, Bell, BarChart3, Fuel, Route, CircleDot,
@@ -67,36 +67,18 @@ const CustomModuleForm: React.FC = () => {
 
   const [visibilityMode, setVisibilityMode] = useState<VisibilityMode>('admin_only');
   const [selectedProfileIds, setSelectedProfileIds] = useState<string[]>([]);
-  const [profileSearch, setProfileSearch] = useState('');
 
   const ADMIN_PROFILE_ID = 'sys-admin';
 
-  const activeProfiles = useMemo(() =>
-    profiles.filter(p => p.status === 'active'),
+  const nonAdminProfiles = useMemo(() =>
+    profiles.filter(p => p.status === 'active' && p.id !== ADMIN_PROFILE_ID),
     [profiles]
   );
 
-  const adminProfile = useMemo(() =>
-    activeProfiles.find(p => p.id === ADMIN_PROFILE_ID),
-    [activeProfiles]
+  const multiSelectOptions = useMemo(() =>
+    nonAdminProfiles.map(p => ({ label: p.name, value: p.id })),
+    [nonAdminProfiles]
   );
-
-  const nonAdminProfiles = useMemo(() =>
-    activeProfiles.filter(p => p.id !== ADMIN_PROFILE_ID),
-    [activeProfiles]
-  );
-
-  const filteredNonAdminProfiles = useMemo(() => {
-    if (!profileSearch.trim()) return nonAdminProfiles;
-    const q = profileSearch.toLowerCase();
-    return nonAdminProfiles.filter(p => p.name.toLowerCase().includes(q));
-  }, [nonAdminProfiles, profileSearch]);
-
-  const showAdminInList = useMemo(() => {
-    if (!adminProfile) return false;
-    if (!profileSearch.trim()) return true;
-    return adminProfile.name.toLowerCase().includes(profileSearch.toLowerCase());
-  }, [adminProfile, profileSearch]);
 
   const visibilityValid = visibilityMode !== 'select_profiles' || selectedProfileIds.length > 0;
 
@@ -126,7 +108,6 @@ const CustomModuleForm: React.FC = () => {
     if (!showModuleModal) {
       setVisibilityMode('admin_only');
       setSelectedProfileIds([]);
-      setProfileSearch('');
     }
   }, [showModuleModal]);
 
@@ -397,7 +378,6 @@ const CustomModuleForm: React.FC = () => {
                     setVisibilityMode(e.target.value);
                     if (e.target.value !== 'select_profiles') {
                       setSelectedProfileIds([]);
-                      setProfileSearch('');
                     }
                   }}
                   style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
@@ -416,65 +396,59 @@ const CustomModuleForm: React.FC = () => {
 
                 {visibilityMode === 'select_profiles' && (
                   <div style={{ marginTop: 12 }}>
-                    <Input
-                      prefix={<SearchOutlined style={{ color: '#98A2B3' }} />}
-                      placeholder="Buscar perfil…"
-                      value={profileSearch}
-                      onChange={e => setProfileSearch(e.target.value)}
-                      style={{ borderRadius: 8, marginBottom: 8 }}
-                      data-testid="input-search-profile"
-                      allowClear
-                    />
-                    <div style={{
-                      maxHeight: 180, overflowY: 'auto',
-                      border: '1px solid #E4E7EC', borderRadius: 8, padding: '4px 0',
-                    }}>
-                      {showAdminInList && adminProfile && (
-                        <div
-                          style={{
-                            display: 'flex', alignItems: 'center', gap: 8,
-                            padding: '6px 12px', background: '#F0F5FF', opacity: 0.8,
-                          }}
-                          data-testid={`checkbox-profile-${ADMIN_PROFILE_ID}`}
-                        >
-                          <Checkbox checked disabled />
-                          <div>
-                            <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500 }}>{adminProfile.name} (siempre visible)</Text>
-                            <Text style={{ fontSize: 11, color: '#98A2B3', marginLeft: 6 }}>Sistema</Text>
-                          </div>
-                        </div>
-                      )}
-                      {filteredNonAdminProfiles.length === 0 && !showAdminInList ? (
-                        <div style={{ padding: '16px', textAlign: 'center' }}>
-                          <Text style={{ color: '#98A2B3', fontSize: 13 }}>No hay perfiles que coincidan</Text>
-                        </div>
-                      ) : (
-                        filteredNonAdminProfiles.map(p => (
-                          <div
-                            key={p.id}
-                            style={{
-                              display: 'flex', alignItems: 'center', gap: 8,
-                              padding: '6px 12px', cursor: 'pointer',
-                              background: selectedProfileIds.includes(p.id) ? '#F0F5FF' : 'transparent',
-                            }}
-                            onClick={() => {
-                              setSelectedProfileIds(prev =>
-                                prev.includes(p.id) ? prev.filter(x => x !== p.id) : [...prev, p.id]
-                              );
-                            }}
-                            data-testid={`checkbox-profile-${p.id}`}
+                    <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, display: 'block', marginBottom: 4 }}>
+                      Perfiles con acceso
+                    </Text>
+                    <Select
+                      mode="multiple"
+                      value={selectedProfileIds}
+                      onChange={setSelectedProfileIds}
+                      placeholder="Selecciona perfiles…"
+                      style={{ width: '100%' }}
+                      options={multiSelectOptions}
+                      filterOption={(input, option) =>
+                        (option?.label as string ?? '').toLowerCase().includes(input.toLowerCase())
+                      }
+                      tagRender={(props) => {
+                        const { label, closable, onClose } = props;
+                        return (
+                          <AntTag
+                            closable={closable}
+                            onClose={onClose}
+                            style={{ display: 'flex', alignItems: 'center', borderRadius: 4, margin: '2px 4px 2px 0' }}
                           >
-                            <Checkbox checked={selectedProfileIds.includes(p.id)} />
-                            <div>
-                              <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500 }}>{p.name}</Text>
-                              {p.type === 'system' && (
-                                <Text style={{ fontSize: 11, color: '#98A2B3', marginLeft: 6 }}>Sistema</Text>
-                              )}
-                            </div>
+                            {label}
+                          </AntTag>
+                        );
+                      }}
+                      dropdownRender={(menu) => (
+                        <div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 12px', borderBottom: '1px solid #F0F0F0' }}>
+                            <a
+                              style={{ fontSize: 12, color: '#2F54EB' }}
+                              onClick={() => setSelectedProfileIds(nonAdminProfiles.map(p => p.id))}
+                              data-testid="link-select-all"
+                            >Seleccionar todos</a>
+                            <a
+                              style={{ fontSize: 12, color: '#667085' }}
+                              onClick={() => setSelectedProfileIds([])}
+                              data-testid="link-clear-all"
+                            >Limpiar</a>
                           </div>
-                        ))
+                          {menu}
+                        </div>
                       )}
+                      data-testid="select-profiles-multi"
+                      notFoundContent={<Text style={{ color: '#98A2B3', fontSize: 13, padding: 8 }}>No hay perfiles</Text>}
+                    />
+                    <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <AntTag color="blue" style={{ borderRadius: 4, margin: 0, cursor: 'default' }}>
+                        Administrador (siempre visible)
+                      </AntTag>
                     </div>
+                    <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginTop: 4 }}>
+                      Administrador siempre tendrá acceso.
+                    </Text>
                     {!visibilityValid && (
                       <Text style={{ fontSize: 12, color: '#F04438', display: 'block', marginTop: 6 }} data-testid="text-visibility-error">
                         Selecciona al menos un perfil o elige otra opción.
