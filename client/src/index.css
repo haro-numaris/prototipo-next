@@ -461,3 +461,7 @@ button.ant-btn {
 .field-settings-modal .ant-modal-body {
   padding: 0 !important;
 }
+
+.field-settings-modal > div {
+  padding: 0 !important;
+}
