@@ -1275,6 +1275,11 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                 <span style={{ fontSize: 14 }}>Autonumeración</span>
               </Radio>
             </Radio.Group>
+            <div style={{ background: '#F0F5FF', borderRadius: 8, padding: '10px 14px', marginTop: 12 }}>
+              <Text style={{ fontSize: 13, color: '#475467' }}>
+                El ID numérico se asignará automáticamente y permanecerá oculto.
+              </Text>
+            </div>
           </SettingRow>
 
           {hasRecords && (
@@ -1302,11 +1307,6 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
               >
                 <Text style={{ fontSize: 14, color: '#344054' }}>Permitir nombres duplicados</Text>
               </Checkbox>
-              <div style={{ background: '#F0F5FF', borderRadius: 8, padding: '10px 14px', marginBottom: 16 }}>
-                <Text style={{ fontSize: 13, color: '#475467' }}>
-                  El ID numérico se asignará automáticamente y permanecerá oculto.
-                </Text>
-              </div>
             </>
           )}
 
