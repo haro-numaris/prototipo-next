@@ -465,29 +465,3 @@ button.ant-btn {
 .field-settings-modal > div > div {
   padding: 0 !important;
 }
-
-.field-settings-modal ::-webkit-scrollbar {
-  width: 6px;
-}
-
-.field-settings-modal ::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.field-settings-modal ::-webkit-scrollbar-thumb {
-  background: transparent;
-  border-radius: 3px;
-}
-
-.field-settings-modal :hover::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
-}
-
-.field-settings-modal {
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-}
-
-.field-settings-modal:hover {
-  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
-}
