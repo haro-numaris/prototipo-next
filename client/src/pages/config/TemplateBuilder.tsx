@@ -866,59 +866,18 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
       )}
 
       {settings.linkedModule && recordFilter === 'custom' && (
-        <>
-          <SettingRow label="Registros específicos">
-            <Button
-              block
-              onClick={() => {
-                if (!linkedRecords.length) fetchLinkedRecords(settings.linkedModule!);
-                setTransferOpen(true);
-              }}
-              style={{ borderRadius: 8, height: 36, fontSize: 13, textAlign: 'left' }}
-              data-testid="button-open-transfer"
-            >
-              {selectedKeys.length > 0
-                ? `${selectedKeys.length} registro(s) seleccionado(s)`
-                : 'Seleccionar registros...'}
-            </Button>
-          </SettingRow>
-
-          <SettingRow label="Registros con etiqueta">
-            <Select
-              mode="multiple"
-              style={{ width: '100%' }}
-              value={settings.filterByTags || []}
-              onChange={v => onUpdateSettings({ filterByTags: v })}
-              placeholder="Seleccionar etiquetas..."
-              data-testid="select-filter-tags"
-              options={tagOptions.map(t => ({ label: t, value: t }))}
-              allowClear
-            />
-          </SettingRow>
-
-          <Modal
-            title="Seleccionar registros"
-            open={transferOpen}
-            onCancel={() => setTransferOpen(false)}
-            onOk={() => setTransferOpen(false)}
-            width={620}
-            okText="Confirmar"
-            cancelText="Cancelar"
-            data-testid="modal-record-transfer"
-          >
-            <Transfer
-              dataSource={linkedRecords}
-              targetKeys={selectedKeys}
-              onChange={nextKeys => onUpdateSettings({ specificRecords: nextKeys as string[] })}
-              render={item => item.title}
-              showSearch
-              searchPlaceholder="Buscar registro..."
-              titles={['Disponibles', 'Seleccionados']}
-              listStyle={{ width: 250, height: 320 }}
-              locale={{ itemUnit: 'registro', itemsUnit: 'registros', searchPlaceholder: 'Buscar...' }}
-            />
-          </Modal>
-        </>
+        <SettingRow label="Registros con etiqueta">
+          <Select
+            mode="multiple"
+            style={{ width: '100%' }}
+            value={settings.filterByTags || []}
+            onChange={v => onUpdateSettings({ filterByTags: v })}
+            placeholder="Seleccionar etiquetas..."
+            data-testid="select-filter-tags"
+            options={tagOptions.map(t => ({ label: t, value: t }))}
+            allowClear
+          />
+        </SettingRow>
       )}
     </>
   );
