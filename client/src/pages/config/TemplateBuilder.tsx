@@ -595,10 +595,10 @@ function SortableSection({ section, selectedFieldId, allFields, showErrors, onSe
                 onClick={() => onSectionMenuAction('toggleColumns')}
                 data-testid={`button-toggle-cols-${section.id}`}
                 style={{
-                  display: 'flex', alignItems: 'center', gap: 2, padding: '2px 6px',
-                  border: '1px solid #D0D5DD', borderRadius: 6, background: '#F2F4F7',
-                  cursor: 'pointer', color: '#475467', fontSize: 11, fontWeight: 500,
-                  height: 24, lineHeight: 1,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  border: 'none', borderRadius: 4, background: 'transparent',
+                  cursor: 'pointer', color: '#667085',
+                  width: 24, height: 24, padding: 0,
                 }}
               >
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
