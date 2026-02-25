@@ -354,6 +354,20 @@ const ModuleRecordForm: React.FC = () => {
             data-testid={`input-field-${field.key}`}
           />
         );
+      case 'icon_picker':
+        return (
+          <Select
+            value={value || undefined}
+            onChange={v => handleFieldChange(field.key, v)}
+            style={{ width: '100%' }}
+            placeholder="Seleccionar icono..."
+            options={(field.options || []).map(key => ({
+              label: key.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+              value: key,
+            }))}
+            data-testid={`input-field-${field.key}`}
+          />
+        );
       case 'related_module': {
         const linkedModuleId = settings.linkedModule;
         const linkedMod = modules.find(m => m.id === linkedModuleId);

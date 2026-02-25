@@ -3257,24 +3257,27 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                       inputNode = <Select placeholder="Buscar registro..." disabled style={{ width: '100%' }} data-testid={`preview-related-${field.key}`} />;
                       break;
                     case 'icon_picker': {
-                      const previewIcons = (field.options || []).filter(k => ICON_MAP[k]).slice(0, 12);
+                      const previewIcons = (field.options || []).filter(k => ICON_MAP[k]);
                       inputNode = previewIcons.length > 0 ? (
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }} data-testid={`preview-icon-picker-${field.key}`}>
-                          {previewIcons.map(key => {
+                        <Select
+                          disabled
+                          placeholder="Seleccionar icono..."
+                          style={{ width: '100%' }}
+                          data-testid={`preview-icon-picker-${field.key}`}
+                          options={previewIcons.map(key => {
                             const iconInfo = ICON_MAP[key];
                             const IC = iconInfo.component;
-                            return (
-                              <div key={key} style={{ width: 36, height: 36, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F9FAFB', border: '1px solid #E5E7EB' }}>
-                                <IC size={16} color="#667085" />
-                              </div>
-                            );
+                            return {
+                              label: (
+                                <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                  <IC size={16} color="#667085" />
+                                  <span>{iconInfo.label}</span>
+                                </span>
+                              ),
+                              value: key,
+                            };
                           })}
-                          {(field.options || []).length > 12 && (
-                            <div style={{ width: 36, height: 36, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F9FAFB', border: '1px solid #E5E7EB' }}>
-                              <Text style={{ fontSize: 11, color: '#667085' }}>+{(field.options || []).length - 12}</Text>
-                            </div>
-                          )}
-                        </div>
+                        />
                       ) : (
                         <div style={{ border: '1px dashed #D0D5DD', borderRadius: 8, padding: '12px', textAlign: 'center', color: '#98A2B3', fontSize: 13 }}>
                           Sin iconos configurados
