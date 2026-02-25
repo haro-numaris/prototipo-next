@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Form, Input, message, Modal, Typography, Row, Col, Switch, Button, Select, Collapse, Radio, Tag as AntTag } from 'antd';
+import { Form, Input, message, Modal, Typography, Row, Col, Switch, Button, Select, Tag as AntTag } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ExclamationCircleOutlined, CloseOutlined, AppstoreOutlined } from '@ant-design/icons';
 import {
@@ -41,8 +41,6 @@ import TemplateBuilder from './TemplateBuilder';
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 
-type VisibilityMode = 'admin_only' | 'all_profiles' | 'select_profiles';
-
 interface WizardState {
   sections: SectionDefinition[];
   templateName: string;
@@ -65,7 +63,6 @@ const CustomModuleForm: React.FC = () => {
   const [wizardState, setWizardState] = useState<WizardState | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const [visibilityMode, setVisibilityMode] = useState<VisibilityMode>('admin_only');
   const [selectedProfileIds, setSelectedProfileIds] = useState<string[]>([]);
 
   const ADMIN_PROFILE_ID = 'sys-admin';
@@ -80,11 +77,9 @@ const CustomModuleForm: React.FC = () => {
     [nonAdminProfiles]
   );
 
-  const visibilityValid = visibilityMode !== 'select_profiles' || selectedProfileIds.length > 0;
-
   const getVisibilitySummary = (): string => {
-    if (visibilityMode === 'admin_only') return 'Solo Administradores';
-    if (visibilityMode === 'all_profiles') return 'Administrador + todos los perfiles';
+    if (selectedProfileIds.length === 0) return 'Solo Administradores';
+    if (selectedProfileIds.length === nonAdminProfiles.length) return 'Administrador + todos los perfiles';
     return `Administrador + ${selectedProfileIds.length} perfil${selectedProfileIds.length !== 1 ? 'es' : ''}`;
   };
 
@@ -106,7 +101,6 @@ const CustomModuleForm: React.FC = () => {
 
   useEffect(() => {
     if (!showModuleModal) {
-      setVisibilityMode('admin_only');
       setSelectedProfileIds([]);
     }
   }, [showModuleModal]);
@@ -122,7 +116,6 @@ const CustomModuleForm: React.FC = () => {
   };
 
   const handleCreateModule = async () => {
-    if (!visibilityValid) return;
     try {
       const values = await form.validateFields();
       if (!wizardState) return;
@@ -360,111 +353,65 @@ const CustomModuleForm: React.FC = () => {
           </div>
         </Form>
 
-        <Collapse
-          ghost
-          size="small"
-          style={{ marginBottom: 16, background: '#F9FAFB', borderRadius: 8 }}
-          items={[{
-            key: 'visibility',
-            label: <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500 }}>Visibilidad del módulo (opcional)</Text>,
-            children: (
-              <div>
-                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginBottom: 12 }}>
-                  Define qué perfiles verán el módulo al crearlo. Podrás cambiarlo después en Configuración → Perfiles.
-                </Text>
-                <Radio.Group
-                  value={visibilityMode}
-                  onChange={e => {
-                    setVisibilityMode(e.target.value);
-                    if (e.target.value !== 'select_profiles') {
-                      setSelectedProfileIds([]);
-                    }
-                  }}
-                  style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
-                  data-testid="radio-visibility-mode"
+        <div style={{ marginBottom: 16 }}>
+          <Text style={{ fontWeight: 500, fontSize: 13, color: '#344054', display: 'block', marginBottom: 4 }}>
+            Visibilidad del módulo
+          </Text>
+          <Select
+            mode="multiple"
+            value={selectedProfileIds}
+            onChange={setSelectedProfileIds}
+            placeholder="Selecciona perfiles…"
+            style={{ width: '100%' }}
+            options={multiSelectOptions}
+            filterOption={(input, option) =>
+              (option?.label as string ?? '').toLowerCase().includes(input.toLowerCase())
+            }
+            tagRender={(props) => {
+              const { label, closable, onClose } = props;
+              return (
+                <AntTag
+                  closable={closable}
+                  onClose={onClose}
+                  style={{ display: 'flex', alignItems: 'center', borderRadius: 4, margin: '2px 4px 2px 0' }}
                 >
-                  <Radio value="admin_only" data-testid="radio-admin-only">
-                    <Text style={{ fontSize: 13, color: '#344054' }}>Solo Administradores</Text>
-                  </Radio>
-                  <Radio value="all_profiles" data-testid="radio-all-profiles">
-                    <Text style={{ fontSize: 13, color: '#344054' }}>Todos los perfiles</Text>
-                  </Radio>
-                  <Radio value="select_profiles" data-testid="radio-select-profiles">
-                    <Text style={{ fontSize: 13, color: '#344054' }}>Seleccionar perfiles…</Text>
-                  </Radio>
-                </Radio.Group>
-
-                {visibilityMode === 'select_profiles' && (
-                  <div style={{ marginTop: 12 }}>
-                    <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, display: 'block', marginBottom: 4 }}>
-                      Perfiles con acceso
-                    </Text>
-                    <Select
-                      mode="multiple"
-                      value={selectedProfileIds}
-                      onChange={setSelectedProfileIds}
-                      placeholder="Selecciona perfiles…"
-                      style={{ width: '100%' }}
-                      options={multiSelectOptions}
-                      filterOption={(input, option) =>
-                        (option?.label as string ?? '').toLowerCase().includes(input.toLowerCase())
-                      }
-                      tagRender={(props) => {
-                        const { label, closable, onClose } = props;
-                        return (
-                          <AntTag
-                            closable={closable}
-                            onClose={onClose}
-                            style={{ display: 'flex', alignItems: 'center', borderRadius: 4, margin: '2px 4px 2px 0' }}
-                          >
-                            {label}
-                          </AntTag>
-                        );
-                      }}
-                      dropdownRender={(menu) => (
-                        <div>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 12px', borderBottom: '1px solid #F0F0F0' }}>
-                            <a
-                              style={{ fontSize: 12, color: '#2F54EB' }}
-                              onClick={() => setSelectedProfileIds(nonAdminProfiles.map(p => p.id))}
-                              data-testid="link-select-all"
-                            >Seleccionar todos</a>
-                            <a
-                              style={{ fontSize: 12, color: '#667085' }}
-                              onClick={() => setSelectedProfileIds([])}
-                              data-testid="link-clear-all"
-                            >Limpiar</a>
-                          </div>
-                          {menu}
-                        </div>
-                      )}
-                      data-testid="select-profiles-multi"
-                      notFoundContent={<Text style={{ color: '#98A2B3', fontSize: 13, padding: 8 }}>No hay perfiles</Text>}
-                    />
-                    <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <AntTag color="blue" style={{ borderRadius: 4, margin: 0, cursor: 'default' }}>
-                        Administrador (siempre visible)
-                      </AntTag>
-                    </div>
-                    <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginTop: 4 }}>
-                      Administrador siempre tendrá acceso.
-                    </Text>
-                    {!visibilityValid && (
-                      <Text style={{ fontSize: 12, color: '#F04438', display: 'block', marginTop: 6 }} data-testid="text-visibility-error">
-                        Selecciona al menos un perfil o elige otra opción.
-                      </Text>
-                    )}
-                  </div>
-                )}
+                  {label}
+                </AntTag>
+              );
+            }}
+            dropdownRender={(menu) => (
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 12px', borderBottom: '1px solid #F0F0F0' }}>
+                  <a
+                    style={{ fontSize: 12, color: '#2F54EB' }}
+                    onClick={() => setSelectedProfileIds(nonAdminProfiles.map(p => p.id))}
+                    data-testid="link-select-all"
+                  >Seleccionar todos</a>
+                  <a
+                    style={{ fontSize: 12, color: '#667085' }}
+                    onClick={() => setSelectedProfileIds([])}
+                    data-testid="link-clear-all"
+                  >Limpiar</a>
+                </div>
+                {menu}
               </div>
-            ),
-          }]}
-        />
+            )}
+            data-testid="select-profiles-multi"
+            notFoundContent={<Text style={{ color: '#98A2B3', fontSize: 13, padding: 8 }}>No hay perfiles</Text>}
+          />
+          <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <AntTag color="blue" style={{ borderRadius: 4, margin: 0, cursor: 'default' }}>
+              Administrador (siempre visible)
+            </AntTag>
+          </div>
+          <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginTop: 4 }}>
+            Administrador siempre tendrá acceso.
+          </Text>
+        </div>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
           <Button onClick={() => setShowModuleModal(false)} style={{ borderRadius: 8 }}>Cancelar</Button>
           <Button type="primary" onClick={handleCreateModule} loading={saving}
-            disabled={!visibilityValid}
             style={{ borderRadius: 8, background: '#2F54EB' }} data-testid="button-create-module">
             Crear módulo
           </Button>
