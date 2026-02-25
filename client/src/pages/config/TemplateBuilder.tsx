@@ -1271,10 +1271,10 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
               <Radio value="manual" data-testid="radio-naming-manual" style={{ fontSize: 14, lineHeight: '28px' }}>
                 <span style={{ fontSize: 14 }}>Por nombre</span>
               </Radio>
-              <Radio value="autonumber" data-testid="radio-naming-autonumber" style={{ fontSize: 14, lineHeight: '28px' }}>
-                <div>
-                  <span style={{ fontSize: 14 }}>Autonumeración</span>
-                  <div style={{ fontSize: 12, color: '#667085', marginTop: 2, fontWeight: 400 }}>El ID numérico se asignará automáticamente y permanecerá oculto.</div>
+              <Radio value="autonumber" data-testid="radio-naming-autonumber" style={{ fontSize: 14, alignItems: 'flex-start' }}>
+                <div style={{ paddingTop: 1 }}>
+                  <span style={{ fontSize: 14, lineHeight: '22px' }}>Autonumeración</span>
+                  <div style={{ fontSize: 12, color: '#667085', marginTop: 2, fontWeight: 400, lineHeight: '18px' }}>El ID numérico se asignará automáticamente y permanecerá oculto.</div>
                 </div>
               </Radio>
             </Radio.Group>
