@@ -451,7 +451,7 @@ function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick, on
     data: { type: 'field', sectionId },
   });
 
-  const borderColor = isSelected ? '#1867FF' : hasError ? '#F04438' : '#E4E7EC';
+  const borderColor = isSelected ? '#1867FF' : hasError ? '#F04438' : '#C8CCD4';
   const borderWidth = isSelected || hasError ? 2 : 1;
 
   const style: React.CSSProperties = {
@@ -489,14 +489,14 @@ function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick, on
       data-testid={`builder-field-${field.id}`}
     >
       {!field.locked && (
-        <span {...attributes} {...listeners} style={{ cursor: 'grab', color: '#D0D5DD', display: 'flex' }}>
+        <span {...attributes} {...listeners} style={{ cursor: 'grab', color: '#98A2B3', display: 'flex' }}>
           <HolderOutlined />
         </span>
       )}
       {field.locked && field.id !== 'sys_name_id' && <LockOutlined style={{ color: '#D0D5DD', fontSize: 12 }} />}
       {field.id === 'sys_name_id' && <span style={{ color: '#1D4ED8', fontSize: 14, display: 'flex' }}>#</span>}
       <FieldIcon type={field.type} size={28} />
-      <Text style={{ flex: 1, fontSize: 13, color: field.id === 'sys_name_id' ? '#1D4ED8' : field.locked ? '#98A2B3' : '#344054', fontWeight: 500 }}>
+      <Text style={{ flex: 1, fontSize: 13, color: field.id === 'sys_name_id' ? '#1D4ED8' : field.locked ? '#98A2B3' : '#1D2939', fontWeight: 500 }}>
         {field.id === 'sys_name_id' && field.settings?.nameFieldLabel ? field.settings.nameFieldLabel : (field.label || <span style={{ color: hasError ? '#F04438' : '#D0D5DD', fontStyle: 'italic' }}>{hasError ? 'Campo sin título' : 'Sin nombre'}</span>)}
         {field.required && <span style={{ color: '#F04438', fontWeight: 600, fontSize: 14, marginLeft: 2 }}>*</span>}
       </Text>
@@ -513,7 +513,7 @@ function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick, on
             size="small"
             icon={<MoreOutlined />}
             onClick={e => e.stopPropagation()}
-            style={{ color: '#667085', minWidth: 24, width: 24, height: 24, padding: 0 }}
+            style={{ color: '#475467', minWidth: 24, width: 24, height: 24, padding: 0 }}
             data-testid={`field-menu-${field.id}`}
           />
         </Dropdown>
