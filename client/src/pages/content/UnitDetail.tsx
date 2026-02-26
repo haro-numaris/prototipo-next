@@ -334,7 +334,6 @@ const UnitDetail: React.FC = () => {
               return (
                 <div key={section.id} style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
-                    <LinkOutlined style={{ color: '#8c8c8c' }} />
                     <Title level={5} style={{ margin: 0, fontWeight: 600 }}>{section.name}</Title>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
