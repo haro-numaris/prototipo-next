@@ -259,9 +259,9 @@ const FIELD_ICON_CONFIG: Record<string, { icon: React.ComponentType<any>; bg: st
   icon_picker: { icon: Grid2x2Plus, bg: '#FFF4E5', color: '#F59E0B' },
 };
 
-function FieldIcon({ type, size = 32 }: { type: string; size?: number }) {
+function FieldIcon({ type, size = 32, iconOverride }: { type: string; size?: number; iconOverride?: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }> }) {
   const config = FIELD_ICON_CONFIG[type] || { icon: Hash, bg: '#f0f0f0', color: '#999' };
-  const IconComp = config.icon;
+  const IconComp = iconOverride || config.icon;
   const iconSize = Math.round(size * 0.5);
   return (
     <div style={{
@@ -281,6 +281,7 @@ interface CatalogItem {
   defaultLabel?: string;
   defaultKey?: string;
   colSpan?: 1 | 2;
+  iconOverride?: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 }
 
 interface CatalogCategory {
@@ -349,7 +350,7 @@ const EXPLORE_CATALOG: CatalogCategory[] = [
       { type: 'long_number', label: 'Entero largo', defaultSettings: { numberType: 'entero_largo' } },
       { type: 'number', label: 'Decimal', defaultSettings: { format: 'decimal', decimals: 2 } },
       { type: 'number', label: 'Moneda', defaultSettings: { format: 'moneda', decimals: 2, prefix: '$', suffix: 'MXN' } },
-      { type: 'number', label: 'Porcentaje', defaultSettings: { format: 'porcentaje', decimals: 2 } },
+      { type: 'number', label: 'Porcentaje', defaultSettings: { format: 'porcentaje', decimals: 2 }, iconOverride: Percent },
       { type: 'number', label: 'Distancia', defaultSettings: { format: 'distancia', distanceUnit: 'km' } },
     ],
   },
@@ -2539,7 +2540,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                     onMouseEnter={e => { if (!atLimit) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
                     onMouseLeave={e => { e.currentTarget.style.background = atLimit ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
                   >
-                    <FieldIcon type={item.type} size={24} />
+                    <FieldIcon type={item.type} size={24} iconOverride={item.iconOverride} />
                     <Text style={{ fontSize: 14, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
                   </div>
                 </Tooltip>
@@ -2963,7 +2964,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                     onMouseEnter={e => { if (!atLimit) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
                     onMouseLeave={e => { e.currentTarget.style.background = atLimit ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
                   >
-                    <FieldIcon type={item.type} size={28} />
+                    <FieldIcon type={item.type} size={28} iconOverride={item.iconOverride} />
                     <div>
                       <Text style={{ fontSize: 12, color: '#344054', fontWeight: 500, display: 'block' }}>{item.label}</Text>
                     </div>
@@ -3060,7 +3061,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                   background: '#fff', height: 40, opacity: atLimit ? 0.5 : 1,
                 }}
               >
-                <FieldIcon type={item.type} size={24} />
+                <FieldIcon type={item.type} size={24} iconOverride={item.iconOverride} />
                 <Text style={{ fontSize: 14, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
               </div>
             ))}
