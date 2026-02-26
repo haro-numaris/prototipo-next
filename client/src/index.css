@@ -466,6 +466,8 @@ button.ant-btn {
   padding: 0 !important;
 }
 
-.select-rounded-8 .ant-select-selector {
+.select-rounded-8.ant-select .ant-select-selector,
+.select-rounded-8 .ant-select-selector,
+.select-rounded-8.ant-select {
   border-radius: 8px !important;
 }
