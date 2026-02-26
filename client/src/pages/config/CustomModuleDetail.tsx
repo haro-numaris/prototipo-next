@@ -78,6 +78,7 @@ const CustomModuleDetail: React.FC = () => {
   const [editFieldModal, setEditFieldModal] = useState<{ open: boolean; field: ModuleFieldDefinitionData | null }>({ open: false, field: null });
   const [editFieldLabel, setEditFieldLabel] = useState('');
   const [editFieldSettings, setEditFieldSettings] = useState<any>({});
+  const [deactivateModalOpen, setDeactivateModalOpen] = useState(false);
 
   useEffect(() => {
     if (!modules.length) fetchModules();
@@ -265,16 +266,27 @@ const CustomModuleDetail: React.FC = () => {
 
   const handleToggleModule = async () => {
     if (!moduleId || !module) return;
-    try {
-      if (module.status === 'INACTIVE') {
+    if (module.status === 'INACTIVE') {
+      try {
         await activateModule(moduleId);
         message.success('Módulo activado');
-      } else {
-        await deactivateModule(moduleId);
-        message.success('Módulo desactivado');
+      } catch {
+        message.error('Error al cambiar el estado del módulo');
       }
+    } else {
+      setDeactivateModalOpen(true);
+    }
+  };
+
+  const handleConfirmDeactivate = async () => {
+    if (!moduleId) return;
+    try {
+      await deactivateModule(moduleId);
+      message.success('Módulo desactivado');
+      setDeactivateModalOpen(false);
     } catch {
-      message.error('Error al cambiar el estado del módulo');
+      message.error('Error al desactivar el módulo');
+      setDeactivateModalOpen(false);
     }
   };
 
@@ -870,6 +882,48 @@ const CustomModuleDetail: React.FC = () => {
         cancelText="Cancelar"
       >
         <p>¿Estás seguro que deseas eliminar la plantilla <strong>{deleteTemplateModal.template?.name}</strong>?</p>
+      </Modal>
+
+      <Modal
+        open={deactivateModalOpen}
+        onCancel={() => setDeactivateModalOpen(false)}
+        closable={true}
+        footer={null}
+        width={480}
+      >
+        <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
+          <div style={{ 
+            width: 40, height: 40, borderRadius: '50%', background: '#FFF7E6', 
+            display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          }}>
+            <ExclamationCircleOutlined style={{ fontSize: 20, color: '#FA8C16' }} />
+          </div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 8, color: '#262626' }}>
+              Desactivar módulo
+            </div>
+            <div style={{ color: '#595959', fontSize: 14, marginBottom: 16 }}>
+              ¿Estás seguro que deseas desactivar <strong>{module?.moduleName}</strong>?
+            </div>
+            <div style={{ color: '#595959', fontSize: 13, marginBottom: 8 }}>
+              Al desactivar este módulo:
+            </div>
+            <ul style={{ color: '#595959', fontSize: 13, marginBottom: 20, paddingLeft: 20 }}>
+              <li>Los registros existentes se conservan y no se eliminan.</li>
+              <li>El módulo dejará de aparecer en la navegación.</li>
+              <li>No estará disponible como módulo relacionado en otros módulos.</li>
+              <li>Podrás reactivarlo en cualquier momento.</li>
+            </ul>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+              <Button onClick={() => setDeactivateModalOpen(false)}>
+                Cancelar
+              </Button>
+              <Button type="primary" danger onClick={handleConfirmDeactivate} data-testid="button-confirm-deactivate">
+                Desactivar
+              </Button>
+            </div>
+          </div>
+        </div>
       </Modal>
 
       <Modal
