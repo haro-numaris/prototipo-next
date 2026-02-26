@@ -410,6 +410,16 @@ const SYSTEM_SECTION: SectionDefinition = {
   fields: SYSTEM_FIELDS,
 };
 
+const DEVICE_MANUFACTURER_FIELD: FieldDefinition = {
+  id: 'sys_manufacturer', label: 'Fabricante', key: 'manufacturer', type: 'select', required: true, locked: true,
+  settings: {},
+};
+
+const DEVICE_MODEL_FIELD: FieldDefinition = {
+  id: 'sys_model', label: 'Modelo', key: 'model', type: 'select', required: true, locked: true,
+  settings: {},
+};
+
 function createFieldFromCatalog(item: CatalogItem): FieldDefinition {
   return {
     id: uid(),
@@ -1905,8 +1915,30 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       if (!hasNameId) {
         initial = [{ ...firstSection, fields: [{ ...NAME_ID_FIELD, settings: { ...NAME_ID_FIELD.settings } }, ...firstSection.fields] }, ...initial.slice(1)];
       }
+      if (currentModuleId === 'sys_devices') {
+        const fs = initial[0];
+        const hasMfr = fs.fields.some(f => f.id === 'sys_manufacturer' || f.key === 'manufacturer');
+        const hasModel = fs.fields.some(f => f.id === 'sys_model' || f.key === 'model');
+        if (!hasMfr || !hasModel) {
+          const nameIdx = fs.fields.findIndex(f => f.id === 'sys_name_id');
+          const insertAt = nameIdx >= 0 ? nameIdx + 1 : 0;
+          const toInsert: FieldDefinition[] = [];
+          if (!hasMfr) toInsert.push({ ...DEVICE_MANUFACTURER_FIELD });
+          if (!hasModel) toInsert.push({ ...DEVICE_MODEL_FIELD });
+          fs.fields.splice(insertAt, 0, ...toInsert);
+        } else {
+          fs.fields = fs.fields.map(f =>
+            (f.id === 'sys_manufacturer' || f.key === 'manufacturer') ? { ...f, locked: true } :
+            (f.id === 'sys_model' || f.key === 'model') ? { ...f, locked: true } : f
+          );
+        }
+      }
     } else {
-      initial = [{ id: uid(), name: 'Información general', order: 0, fields: [{ ...NAME_ID_FIELD, settings: { ...NAME_ID_FIELD.settings } }, { ...DESCRIPTION_FIELD, settings: { ...DESCRIPTION_FIELD.settings } }], columns: 2 }];
+      if (currentModuleId === 'sys_devices') {
+        initial = [{ id: uid(), name: 'General', order: 0, fields: [{ ...NAME_ID_FIELD, settings: { ...NAME_ID_FIELD.settings } }, { ...DEVICE_MANUFACTURER_FIELD }, { ...DEVICE_MODEL_FIELD }, { ...DESCRIPTION_FIELD, settings: { ...DESCRIPTION_FIELD.settings } }], columns: 2 }];
+      } else {
+        initial = [{ id: uid(), name: 'Información general', order: 0, fields: [{ ...NAME_ID_FIELD, settings: { ...NAME_ID_FIELD.settings } }, { ...DESCRIPTION_FIELD, settings: { ...DESCRIPTION_FIELD.settings } }], columns: 2 }];
+      }
     }
     return [...initial, { ...SYSTEM_SECTION, fields: [...SYSTEM_SECTION.fields] }];
   });

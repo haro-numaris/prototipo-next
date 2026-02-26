@@ -72,7 +72,24 @@ const DeviceForm: React.FC = () => {
   const [existingDevice, setExistingDevice] = useState<DeviceData | null>(null);
   const [loading, setLoading] = useState(isEdit);
 
-  const templateSections = useMemo(() => loadTemplateSections('sys_devices', DEFAULT_SECTIONS), []);
+  const templateSections = useMemo(() => {
+    const sections = loadTemplateSections('sys_devices', DEFAULT_SECTIONS);
+    const firstSection = sections.find(s => s.id !== 'section_system');
+    if (firstSection) {
+      const hasMfr = firstSection.fields.some(f => f.key === 'manufacturer');
+      const hasModel = firstSection.fields.some(f => f.key === 'model');
+      const nameIdx = firstSection.fields.findIndex(f => f.id === 'sys_name_id');
+      const insertAt = nameIdx >= 0 ? nameIdx + 1 : 0;
+      if (!hasMfr) {
+        firstSection.fields.splice(insertAt, 0, { id: 'sys_field_manufacturer', label: 'Fabricante', key: 'manufacturer', type: 'select' as FieldType, required: true, settings: {} });
+      }
+      if (!hasModel) {
+        const mfrIdx = firstSection.fields.findIndex(f => f.key === 'manufacturer');
+        firstSection.fields.splice(mfrIdx + 1, 0, { id: 'sys_field_model', label: 'Modelo', key: 'model', type: 'select' as FieldType, required: true, settings: {} });
+      }
+    }
+    return sections;
+  }, []);
 
   const [formValues, setFormValues] = useState<Record<string, any>>({});
   const [confirmCloseModalOpen, setConfirmCloseModalOpen] = useState(false);
