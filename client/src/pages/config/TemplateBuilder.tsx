@@ -2542,86 +2542,71 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
 
             <Divider style={{ margin: '8px 16px', width: 'auto' }} />
 
-            <div style={{
-              background: '#fff', flexShrink: 0, padding: '0 16px',
-              maxHeight: unusedFields.length > 4 ? 200 : 'auto', overflowY: unusedFields.length > 4 ? 'auto' : 'visible',
-            }}>
-            <Collapse
-              ghost
-              size="small"
-              expandIconPosition="end"
-              expandIcon={({ isActive }) => <CaretRightFilled rotate={isActive ? 90 : 0} style={{ fontSize: 10, color: '#98A2B3' }} />}
-              items={[{
-                key: 'unused',
-                label: (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <Text style={{ fontSize: 16, fontWeight: 600, color: '#1D2939' }}>Campos sin utilizar</Text>
-                    <Badge count={unusedFields.length} size="small" style={{ backgroundColor: unusedFields.length > 0 ? '#F59E0B' : '#D0D5DD' }} />
-                  </div>
-                ),
-                children: unusedFields.length === 0 ? (
-                  <Text style={{ fontSize: 13, color: '#98A2B3', display: 'block', padding: '4px 4px' }}>
-                    Los campos removidos aparecerán aquí
-                  </Text>
-                ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '0 4px' }}>
-                    {unusedFields.map(field => {
-                      const nonLockedSections = sections.filter(s => !s.locked);
-                      const unusedMenuItems = [
-                        ...(nonLockedSections.length > 0 ? [{ key: 'restore', label: 'Restaurar' }] : []),
-                        { type: 'divider' as const },
-                        { key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true },
-                      ];
-                      return (
-                        <div
-                          key={field.id}
-                          data-testid={`unused-field-${field.id}`}
-                          draggable
-                          onDragStart={(e) => {
-                            e.dataTransfer.setData('application/unused-field', field.id);
-                            e.dataTransfer.effectAllowed = 'copy';
+            <div style={{ background: '#fff', flexShrink: 0, padding: '0 16px' }}>
+              <Text style={{ fontSize: 14, fontWeight: 600, color: '#667085', display: 'block', marginBottom: 8 }}>
+                Campos sin utilizar {unusedFields.length > 0 && <span style={{ fontWeight: 400, fontSize: 13 }}>({unusedFields.length})</span>}
+              </Text>
+              {unusedFields.length === 0 ? (
+                <Text style={{ fontSize: 13, color: '#98A2B3', display: 'block', padding: '4px 0' }}>
+                  Los campos removidos aparecerán aquí
+                </Text>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: unusedFields.length > 4 ? 200 : 'auto', overflowY: unusedFields.length > 4 ? 'auto' : 'visible' }}>
+                  {unusedFields.map(field => {
+                    const nonLockedSections = sections.filter(s => !s.locked);
+                    const unusedMenuItems = [
+                      ...(nonLockedSections.length > 0 ? [{ key: 'restore', label: 'Restaurar' }] : []),
+                      { type: 'divider' as const },
+                      { key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true },
+                    ];
+                    return (
+                      <div
+                        key={field.id}
+                        data-testid={`unused-field-${field.id}`}
+                        draggable
+                        onDragStart={(e) => {
+                          e.dataTransfer.setData('application/unused-field', field.id);
+                          e.dataTransfer.effectAllowed = 'copy';
+                        }}
+                        style={{
+                          padding: '10px 12px', borderRadius: 10, border: '1px solid #C8CCD4',
+                          cursor: 'grab', display: 'flex', alignItems: 'center', gap: 10,
+                          background: '#FFFBEB', minHeight: 44,
+                        }}
+                      >
+                        <FieldIcon type={field.type} size={28} />
+                        <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {field.label || field.key || 'Sin nombre'}
+                        </Text>
+                        <Dropdown
+                          menu={{
+                            items: unusedMenuItems,
+                            onClick: ({ key, domEvent }) => {
+                              domEvent.stopPropagation();
+                              if (key === 'restore' && nonLockedSections.length > 0) {
+                                restoreFieldFromUnused(field.id, nonLockedSections[0].id);
+                              } else if (key === 'permanent-delete') {
+                                permanentDeleteField(field.id);
+                              }
+                            },
                           }}
-                          style={{
-                            padding: '3px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
-                            cursor: 'grab', display: 'flex', alignItems: 'center', gap: 5,
-                            background: '#FFFBEB', height: 30,
-                          }}
+                          trigger={['click']}
                         >
-                          <FieldIcon type={field.type} size={18} />
-                          <Text style={{ fontSize: 11, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {field.label || field.key || 'Sin nombre'}
-                          </Text>
-                          <Dropdown
-                            menu={{
-                              items: unusedMenuItems,
-                              onClick: ({ key, domEvent }) => {
-                                domEvent.stopPropagation();
-                                if (key === 'restore' && nonLockedSections.length > 0) {
-                                  restoreFieldFromUnused(field.id, nonLockedSections[0].id);
-                                } else if (key === 'permanent-delete') {
-                                  permanentDeleteField(field.id);
-                                }
-                              },
-                            }}
-                            trigger={['click']}
-                          >
-                            <Button
-                              type="text"
-                              size="small"
-                              icon={<MoreOutlined style={{ fontSize: 10 }} />}
-                              onClick={e => e.stopPropagation()}
-                              style={{ minWidth: 18, width: 18, height: 18, padding: 0, color: '#667085' }}
-                              data-testid={`unused-menu-${field.id}`}
-                            />
-                          </Dropdown>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ),
-              }]}
-            />
-          </div>
+                          <Button
+                            type="text"
+                            size="small"
+                            icon={<MoreOutlined style={{ fontSize: 12 }} />}
+                            onClick={e => e.stopPropagation()}
+                            style={{ minWidth: 24, width: 24, height: 24, padding: 0, color: '#667085' }}
+                            data-testid={`unused-menu-${field.id}`}
+                          />
+                        </Dropdown>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
 
         </div>
