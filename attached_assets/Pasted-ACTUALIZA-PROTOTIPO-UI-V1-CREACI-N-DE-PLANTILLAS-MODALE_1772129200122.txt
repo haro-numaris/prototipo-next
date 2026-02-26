@@ -1,0 +1,215 @@
+ACTUALIZA PROTOTIPO / UI (V1) — CREACIÓN DE PLANTILLAS + MODALES DE CAMPOS
+
+Contexto:
+- Estamos en la pantalla de creación/edición de Plantillas de un Módulo (formularios personalizados).
+- No se modifican pantallas de listado de módulos ni detalle de módulo; solo creación/edición de plantillas y creación de campos dentro del builder.
+- Para V1 NO existirá “Encriptar campo”.
+- NO mostrar IP name / identification key en el formulario ni en el módulo (eso se gestiona en otra sección).
+- Catálogo V1 simplificado: NO habrá campos “específicos de unidades”; se usarán campos genéricos.
+- Se separan tipos: Número, Moneda, Porcentaje.
+- Agregar opción: “Permitir números negativos” en campos numéricos (Número y Moneda).
+- El panel lateral debe ser más limpio: eliminar redundancias (decimal, distancia, número largo, etc. se absorben en Número).
+
+Objetivo:
+1) Depurar el listado de “Nuevos campos” y su categorización para V1.
+2) Ajustar TODOS los modales de propiedades de campo del prototipo para que se vean como el modal actual de plataforma (ref: modal “Cambiar contraseña”):
+   - encabezado con título grande alineado a la izquierda
+   - botón “X” arriba derecha
+   - descripción breve opcional debajo del título (si aplica)
+   - labels arriba del input
+   - inputs full-width con esquinas redondeadas estilo plataforma
+   - separación clara entre secciones
+   - acciones abajo derecha: botón secundario “Cancelar” + primario “Guardar”
+   - padding amplio (similar al modal actual)
+3) Implementar reglas V1 de eliminación/desactivación de campos (soft delete) con mensajes y casos.
+
+A) CATÁLOGO V1 (panel “Nuevos campos”)
+Mostrar solo estos tipos (tarjetas):
+- Texto (una línea)
+- Texto multilínea
+- Número
+- Moneda
+- Porcentaje
+- Checkbox
+- Fecha
+- Fecha y hora
+- Selección única
+- Selección múltiple
+- Email
+- Teléfono
+- URL
+- Ubicación
+- Imagen
+- Subir archivo
+- Usuario / Múltiples usuarios (si ya existe en prototipo)
+- Módulo relacionado (relación a otro módulo) (si ya existe en prototipo)
+- Nueva sección (para agrupar)
+
+Eliminar del panel lateral:
+- Distancia (se resuelve con Número + título “Distancia (km)”)
+- Decimal (se resuelve con Número en modo decimal)
+- Número largo (se resuelve con Número + máx. dígitos)
+- Autonumeración como campo genérico (solo debe existir dentro del campo de sistema “Nombre/ID”)
+
+Categorías sugeridas (colapsables):
+- Básicos: Texto, Texto multilínea, Número, Checkbox
+- Números: Moneda, Porcentaje
+- Fechas: Fecha, Fecha y hora
+- Selección: Selección única, Selección múltiple
+- Contacto: Email, Teléfono, URL
+- Multimedia: Imagen, Subir archivo
+- Relación: Usuario(s), Módulo relacionado
+- Ubicación: Ubicación
+- Estructura: Nueva sección
+
+Agregar buscador en el panel lateral y/o botón “Explorar campos”:
+- “Explorar campos” abre modal/panel con el MISMO catálogo pero con búsqueda + filtros por categoría.
+- Telemetría (si existe como set de campos) debe vivir SOLO dentro de “Explorar campos” como grupo opcional (no en el panel principal), para no saturar V1.
+
+B) PROPIEDADES (MODALES) — ESTILO UNIFICADO
+Regla general:
+- Todos los modales de propiedades deben usar el mismo layout/estilo del modal actual de plataforma.
+- Mantener microcopy claro y mínimo.
+- No incluir “Encriptar campo” en ningún modal (V1).
+
+B1) Modal: Propiedades de Número (V1)
+Campos:
+- Nombre del campo (requerido)
+- Tipo de número: [Entero | Decimal] (radio o select)
+- Máx. dígitos (input numérico, default 9, helper “Dígitos”)
+- Si Tipo = Decimal: “Número de decimales” (select, default 2)
+- NUEVO checkbox: “Permitir números negativos” (default OFF)
+- Checkbox: “Requerido”
+- Checkbox: “No permitir valores duplicados” (con ícono info)
+  - Tooltip: “Evita registros duplicados. Nota: un módulo puede tener máximo 2 campos con valor único.”
+- Checkbox (opcional): “Mostrar con separador de número” (si se conserva)
+  - Tooltip: “El formato (separadores) puede variar según preferencias del sistema.”
+- Toggle/checkbox: “Mostrar ayuda” (si se usa en prototipo)
+
+Validaciones:
+- Nombre requerido.
+- Máx. dígitos requerido y >0.
+- Si “Permitir números negativos” = OFF, validar min >= 0.
+- Si “No permitir duplicados” excede límite de 2 únicos por módulo: mostrar error inline.
+
+B2) Modal: Propiedades de Moneda (V1)
+Campos:
+- Nombre del campo (requerido)
+- Máx. dígitos (default 16)
+- Número de decimales (default 2)
+- Redondeo (select): Normal | Sin redondeo | Redondeo arriba | Redondeo abajo (si se mantiene en prototipo)
+- NUEVO checkbox: “Permitir números negativos” (default OFF)
+- Checkbox: Requerido
+- Checkbox: Mostrar ayuda
+
+Notas:
+- La divisa (MXN/USD) se asume desde preferencias del sistema (no pedirlo aquí).
+
+B3) Modal: Propiedades de Porcentaje (V1)
+Campos:
+- Nombre del campo (requerido)
+- Número de decimales (default 0 o 2 según prototipo)
+- (Opcional si no complica V1) Rango fijo 0–100 (no editable) como texto helper:
+  - “Rango: 0–100”
+- Checkbox: Requerido
+- Checkbox: Mostrar ayuda
+NO incluir “Permitir números negativos” en porcentaje para V1 (mantener simple).
+
+B4) Modal: Campo de sistema “Nombre/ID”
+- Debe verse con el mismo estilo de modal plataforma.
+- Mantener “Modo de identificación: Por nombre | Autonumeración”
+- Permitir nombres duplicados (checkbox)
+- Mensaje informativo: “El ID numérico se asignará automáticamente y permanecerá oculto.”
+- Mostrar ayuda (toggle)
+
+C) VISTAS RELACIONADAS (RELACIÓN ENTRE MÓDULOS) — DEFINICIÓN V1
+- La relación se agrega como un CAMPO dentro de una sección del formulario (no como sección independiente obligatoria).
+- Comportamiento:
+  1) En el registro A donde se captura el campo relación: se muestra el selector (uno o múltiples) y se guarda referencia.
+  2) En el registro B (módulo relacionado): se muestra una “Vista relacionada” (listado) con los registros A que apuntan a ese B.
+- Respeta permisos y reglas de acceso:
+  - Visibilidad efectiva = Perfil ∩ Regla de acceso.
+  - Si el usuario puede ver el módulo A pero no puede ver ciertos registros del módulo B por etiquetas/reglas, entonces:
+    - En el selector de relación: solo aparecen registros B permitidos.
+    - En la vista relacionada en B: solo se listan registros A permitidos.
+  - Si el formulario/campo intenta mostrar info que la regla de acceso no permite, se oculta y/o se muestra “No tienes acceso a este registro”.
+
+D) SOFT DELETE / ELIMINAR CAMPOS — REGLAS Y MENSAJES (V1)
+Agregar sección “Campos sin utilizar” (colapsable) debajo del builder:
+- Un campo removido del formulario NO se elimina inmediatamente: pasa a “Campos sin utilizar” (soft delete).
+- Desde ahí se puede:
+  - “Restaurar al formulario”
+  - “Eliminar permanentemente”
+
+Casos y mensajes:
+
+D1) Desactivar (quitar del formulario) un campo SIN registros existentes:
+- Acción: “Quitar del formulario”
+- Resultado: mover a “Campos sin utilizar”
+- Mensaje toast: “Campo movido a Campos sin utilizar.”
+
+D2) Desactivar un campo CON registros existentes:
+- Acción: “Quitar del formulario”
+- Confirm modal:
+  - Título: “Quitar campo del formulario”
+  - Texto: “El campo dejará de mostrarse en el formulario, pero sus datos permanecerán guardados. Puedes restaurarlo desde Campos sin utilizar.”
+  - Botones: Cancelar | Quitar
+- Resultado: mover a “Campos sin utilizar”
+- Toast: “Campo oculto. Sus datos se conservaron.”
+
+D3) Eliminar permanentemente un campo SIN registros:
+- Confirm modal:
+  - Título: “Eliminar campo permanentemente”
+  - Texto: “Esta acción eliminará el campo. No se puede deshacer.”
+  - Botones: Cancelar | Eliminar
+- Toast: “Campo eliminado permanentemente.”
+
+D4) Eliminar permanentemente un campo CON registros:
+- Confirm modal más fuerte:
+  - Título: “Eliminar campo y datos”
+  - Texto: “Se eliminará el campo y todos sus datos capturados en los registros. Esta acción no se puede deshacer.”
+  - Requerir confirmación extra (checkbox “Entiendo que esta acción es irreversible” o escribir ELIMINAR).
+  - Botones: Cancelar | Eliminar
+- Toast: “Campo y datos eliminados.”
+
+D5) Si el campo es RELACIÓN con otro módulo:
+- Al quitar del formulario: mismo comportamiento soft delete, conservar referencias.
+- Al eliminar permanentemente:
+  - Confirm modal:
+    - Texto adicional: “Se eliminarán las referencias a registros relacionados. Los registros del módulo relacionado NO se eliminarán.”
+  - Si existe “vista relacionada” dependiente, también desaparece.
+- Si hay integridad/restricciones:
+  - Si el campo relación es usado por reglas/automatizaciones/reportes (si aplica): mostrar warning
+    - “Este campo se usa en: [X]. Elimínalo solo si estás seguro.”
+
+E) CREAR MÓDULO — VISIBILIDAD POR PERFIL (en el modal Crear módulo)
+- Mantener que “Administrador (siempre visible)” esté siempre activo y no editable.
+- Simplificar UI: en lugar de listado con checkboxes grande:
+  - Opción 1: Radio:
+    - “Solo Administradores”
+    - “Todos los perfiles”
+    - “Seleccionar perfiles”
+  - Si “Seleccionar perfiles”: mostrar un solo campo multiselect con búsqueda:
+    - placeholder: “Selecciona perfiles…”
+    - chips con perfiles seleccionados
+    - helper: “Podrás cambiarlo después en Configuración → Perfiles.”
+  - Validación: si “Seleccionar perfiles” y vacío → error: “Selecciona al menos un perfil o elige otra opción.”
+
+F) CASOS PARA LA DEMO (agregar al prototipo)
+1) Crear campo Número “Capacidad (kg)”:
+   - Entero, máx dígitos 6, negativos OFF, requerido ON.
+2) Crear campo Moneda “Costo de mantenimiento”:
+   - decimales 2, negativos ON (para ajustes), requerido OFF.
+3) Crear campo Porcentaje “Merma estimada (%)”:
+   - decimales 0, rango 0–100.
+4) Relación Unidades → Conductores:
+   - En selector: no aparecen conductores con etiqueta no visible.
+   - En vista relacionada: solo lista registros permitidos.
+5) Soft delete:
+   - Quitar un campo con datos → se va a “Campos sin utilizar” y se puede restaurar.
+   - Eliminar permanentemente campo con datos → confirmación irreversible.
+6) Crear módulo con “Seleccionar perfiles”:
+   - Admin siempre visible, multiselect con 2 perfiles, validación si vacío.
+
+Entregable esperado:
+- Prototipo actualizado con catálogo V1 depurado, modales unificados al estilo plataforma, nuevo checkbox “Permitir números negativos” en Número y Moneda, reglas de soft delete y casos demo implementados.

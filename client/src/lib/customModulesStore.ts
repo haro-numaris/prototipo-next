@@ -68,6 +68,12 @@ export interface FieldSettings {
   allowExtension?: boolean;
   encrypt?: boolean;
   numberType?: 'entero' | 'entero_largo';
+  maxDigits?: number;
+  allowNegative?: boolean;
+  showSeparator?: boolean;
+  singleLine?: boolean;
+  showCharCount?: boolean;
+  allowMultiple?: boolean;
   acceptedFormats?: string[];
   maxFileSize?: number;
   linkedModule?: string;

@@ -221,13 +221,14 @@ const uid = () => `f_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 const suid = () => `s_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
 const FIELD_TYPE_LABELS: Record<string, string> = {
-  text: 'Línea de Texto', textarea: 'Texto Multilínea', number: 'Número',
+  text: 'Texto', textarea: 'Texto multilínea', number: 'Número',
   date: 'Fecha', datetime: 'Fecha y hora', checkbox: 'Checkbox',
   select: 'Selección única', radio: 'Selección única', multiselect: 'Selección múltiple',
   email: 'Email', phone: 'Teléfono', url: 'URL',
-  currency: 'Número', measure: 'Número', distance: 'Número', percentage: 'Número',
+  currency: 'Moneda', percentage: 'Porcentaje',
+  measure: 'Número', distance: 'Número',
   location: 'Ubicación',
-  file: 'Archivo', image: 'Imagen', autonumber_field: 'Autonumeración',
+  file: 'Subir archivo', image: 'Imagen', autonumber_field: 'Autonumeración',
   long_number: 'Entero largo', user_ref: 'Usuario(s)', related_module: 'Módulo relacionado',
   icon_picker: 'Icono',
 };
@@ -325,22 +326,33 @@ function addToRecents(type: string) {
 
 const EXPLORE_CATALOG: CatalogCategory[] = [
   {
-    name: 'Texto',
+    name: 'Básicos',
     items: [
       { type: 'text', label: 'Texto' },
-      { type: 'textarea', label: 'Texto multilínea', colSpan: 2 },
-      { type: 'autonumber_field', label: 'Autonumeración' },
+      { type: 'textarea', label: 'Texto multilínea' },
+      { type: 'number', label: 'Número', defaultSettings: { format: 'entero' } },
+      { type: 'checkbox', label: 'Checkbox' },
     ],
   },
   {
     name: 'Números',
     items: [
-      { type: 'number', label: 'Entero', defaultSettings: { format: 'entero', numberType: 'entero' } },
-      { type: 'long_number', label: 'Entero largo', defaultSettings: { numberType: 'entero_largo' } },
-      { type: 'number', label: 'Decimal', defaultSettings: { format: 'decimal', decimals: 2 } },
-      { type: 'number', label: 'Moneda', defaultSettings: { format: 'moneda', decimals: 2, prefix: '$', suffix: 'MXN' }, iconOverride: DollarSign },
-      { type: 'number', label: 'Porcentaje', defaultSettings: { format: 'porcentaje', decimals: 2 }, iconOverride: Percent },
-      { type: 'number', label: 'Distancia', defaultSettings: { format: 'distancia', distanceUnit: 'km' } },
+      { type: 'currency', label: 'Moneda', defaultSettings: { decimals: 2, maxDigits: 16 } },
+      { type: 'percentage', label: 'Porcentaje', defaultSettings: { decimals: 0 } },
+    ],
+  },
+  {
+    name: 'Fechas',
+    items: [
+      { type: 'date', label: 'Fecha' },
+      { type: 'datetime', label: 'Fecha y hora' },
+    ],
+  },
+  {
+    name: 'Selección',
+    items: [
+      { type: 'select', label: 'Selección única', defaultSettings: { render: 'dropdown' } },
+      { type: 'multiselect', label: 'Selección múltiple' },
     ],
   },
   {
@@ -352,15 +364,14 @@ const EXPLORE_CATALOG: CatalogCategory[] = [
     ],
   },
   {
-    name: 'Selección',
+    name: 'Multimedia',
     items: [
-      { type: 'select', label: 'Selección única', defaultSettings: { render: 'dropdown' } },
-      { type: 'multiselect', label: 'Selección múltiple' },
-      { type: 'icon_picker', label: 'Icono' },
+      { type: 'image', label: 'Imagen' },
+      { type: 'file', label: 'Subir archivo' },
     ],
   },
   {
-    name: 'Relaciones',
+    name: 'Relación',
     items: [
       { type: 'user_ref', label: 'Usuario(s)' },
       { type: 'related_module', label: 'Módulo relacionado' },
@@ -370,13 +381,6 @@ const EXPLORE_CATALOG: CatalogCategory[] = [
     name: 'Ubicación',
     items: [
       { type: 'location', label: 'Ubicación' },
-    ],
-  },
-  {
-    name: 'Archivos',
-    items: [
-      { type: 'file', label: 'Archivo' },
-      { type: 'image', label: 'Imagen' },
     ],
   },
 ];
@@ -424,7 +428,7 @@ function hasRestrictedPermissions(field: FieldDefinition): boolean {
   return Object.values(field.permissions).some(v => v !== 'read_write');
 }
 
-const NO_DUPLICATES_TYPES: FieldType[] = ['text', 'email', 'phone', 'url', 'number', 'long_number'];
+const NO_DUPLICATES_TYPES: FieldType[] = ['text', 'email', 'phone', 'url', 'number', 'currency', 'long_number'];
 
 interface SortableFieldCardProps {
   field: FieldDefinition;
@@ -1066,28 +1070,56 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         );
       case 'number': {
         const fmt = settings.format || 'entero';
-        const showDecimals = fmt !== 'entero';
-        const showPrefixSuffix = fmt === 'moneda';
-        const showUnit = fmt === 'medida';
-        const showDistanceUnit = fmt === 'distancia';
         return (
           <>
-            <SettingRow label="Formato">
-              <Select value={fmt} onChange={v => onUpdateSettings({ format: v as any })} style={{ width: '100%' }}
-                options={[
-                  { value: 'entero', label: 'Entero' },
-                  { value: 'decimal', label: 'Decimal' },
-                  { value: 'moneda', label: 'Divisa' },
-                  { value: 'porcentaje', label: 'Porcentaje' },
-                  { value: 'distancia', label: 'Distancia' },
-                  { value: 'medida', label: 'Medida' },
-                ]} />
+            <SettingRow label="Tipo de número">
+              <Radio.Group value={fmt === 'decimal' ? 'decimal' : 'entero'} onChange={e => onUpdateSettings({ format: e.target.value })}
+                style={{ display: 'flex', gap: 16 }}>
+                <Radio value="entero" style={{ fontSize: 14 }}>Entero</Radio>
+                <Radio value="decimal" style={{ fontSize: 14 }}>Decimal</Radio>
+              </Radio.Group>
             </SettingRow>
-            {showDecimals && (
-              <SettingRow label="Decimales">
-                <InputNumber min={0} max={10} value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v ?? 2 })} style={{ width: '100%', borderRadius: 8, height: 44 }} />
+            <SettingRow label="Máx. dígitos" helper="Dígitos">
+              <InputNumber min={1} max={18} value={settings.maxDigits ?? 9} onChange={v => onUpdateSettings({ maxDigits: v ?? 9 })}
+                style={{ width: '100%', borderRadius: 8, height: 44 }} />
+            </SettingRow>
+            {fmt === 'decimal' && (
+              <SettingRow label="Número de decimales">
+                <Select value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v })} style={{ width: '100%' }}
+                  options={[
+                    { value: 0, label: '0' }, { value: 1, label: '1' }, { value: 2, label: '2' },
+                    { value: 3, label: '3' }, { value: 4, label: '4' },
+                  ]} />
               </SettingRow>
             )}
+            <Checkbox checked={!!settings.allowNegative} onChange={e => onUpdateSettings({ allowNegative: e.target.checked })}
+              style={{ marginBottom: 16 }} data-testid="checkbox-allow-negative">
+              <Text style={{ fontSize: 14, color: '#344054' }}>Permitir números negativos</Text>
+            </Checkbox>
+            <Checkbox checked={!!settings.showSeparator} onChange={e => onUpdateSettings({ showSeparator: e.target.checked })}
+              style={{ marginBottom: 16 }} data-testid="checkbox-show-separator">
+              <Text style={{ fontSize: 14, color: '#344054' }}>Mostrar con separador de miles</Text>
+              <Tooltip title="El formato (separadores) puede variar según preferencias del sistema.">
+                <span style={{ marginLeft: 4, color: '#98A2B3', cursor: 'help' }}><QuestionCircleOutlined style={{ fontSize: 14 }} /></span>
+              </Tooltip>
+            </Checkbox>
+          </>
+        );
+      }
+      case 'currency':
+        return (
+          <>
+            <SettingRow label="Máx. dígitos">
+              <InputNumber min={1} max={18} value={settings.maxDigits ?? 16} onChange={v => onUpdateSettings({ maxDigits: v ?? 16 })}
+                style={{ width: '100%', borderRadius: 8, height: 44 }} />
+            </SettingRow>
+            <SettingRow label="Número de decimales">
+              <Select value={settings.decimals ?? 2} onChange={v => onUpdateSettings({ decimals: v })} style={{ width: '100%' }}
+                options={[
+                  { value: 0, label: '0' }, { value: 1, label: '1' }, { value: 2, label: '2' },
+                  { value: 3, label: '3' }, { value: 4, label: '4' },
+                ]} />
+            </SettingRow>
             <SettingRow label="Redondeo">
               <Select value={settings.rounding || 'normal'} onChange={v => onUpdateSettings({ rounding: v })} style={{ width: '100%' }}
                 options={[
@@ -1097,53 +1129,29 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                   { value: 'down', label: 'Redondeo abajo' },
                 ]} />
             </SettingRow>
-            {showPrefixSuffix && (
-              <div style={{ display: 'flex', gap: 12, marginBottom: 20 }}>
-                <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 14, fontWeight: 500, color: '#344054', display: 'block', marginBottom: 8 }}>Prefijo</Text>
-                  <Input value={settings.prefix ?? '$'} onChange={e => onUpdateSettings({ prefix: e.target.value })} style={{ borderRadius: 8, height: 44, fontSize: 14 }} />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 14, fontWeight: 500, color: '#344054', display: 'block', marginBottom: 8 }}>Sufijo</Text>
-                  <Input value={settings.suffix ?? 'MXN'} onChange={e => onUpdateSettings({ suffix: e.target.value })} style={{ borderRadius: 8, height: 44, fontSize: 14 }} />
-                </div>
-              </div>
-            )}
-            {showUnit && (
-              <SettingRow label="Unidad (sufijo)">
-                <Input value={settings.unit || ''} onChange={e => onUpdateSettings({ unit: e.target.value })} placeholder="Ej. kg, m, h" style={{ borderRadius: 8, height: 44, fontSize: 14 }} />
-              </SettingRow>
-            )}
-            {showDistanceUnit && (
-              <SettingRow label="Unidad (sufijo)">
-                <Select value={settings.distanceUnit || 'km'} onChange={v => onUpdateSettings({ distanceUnit: v })} style={{ width: '100%' }}
-                  options={[{ value: 'km', label: 'Kilómetros (km)' }, { value: 'mi', label: 'Millas (mi)' }, { value: 'm', label: 'Metros (m)' }]} />
-              </SettingRow>
-            )}
-            <div style={{ marginBottom: 20 }}>
-              <div style={{ display: 'flex', gap: 12 }}>
-                <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 14, fontWeight: 500, color: '#344054', display: 'block', marginBottom: 8 }}>Mínimo</Text>
-                  <InputNumber value={settings.min}
-                    status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ min: v ?? undefined })} style={{ width: '100%', borderRadius: 8, height: 44 }} />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 14, fontWeight: 500, color: '#344054', display: 'block', marginBottom: 8 }}>Máximo</Text>
-                  <InputNumber value={settings.max}
-                    status={errors.minMaxValue ? 'error' : undefined}
-                    onChange={v => onUpdateSettings({ max: v ?? undefined })} style={{ width: '100%', borderRadius: 8, height: 44 }} />
-                </div>
-              </div>
-              <ValidationMessage message={errors.minMaxValue} />
+            <Checkbox checked={!!settings.allowNegative} onChange={e => onUpdateSettings({ allowNegative: e.target.checked })}
+              style={{ marginBottom: 16 }} data-testid="checkbox-currency-allow-negative">
+              <Text style={{ fontSize: 14, color: '#344054' }}>Permitir números negativos</Text>
+            </Checkbox>
+          </>
+        );
+      case 'percentage':
+        return (
+          <>
+            <SettingRow label="Número de decimales">
+              <Select value={settings.decimals ?? 0} onChange={v => onUpdateSettings({ decimals: v })} style={{ width: '100%' }}
+                options={[
+                  { value: 0, label: '0' }, { value: 1, label: '1' }, { value: 2, label: '2' },
+                  { value: 3, label: '3' }, { value: 4, label: '4' },
+                ]} />
+            </SettingRow>
+            <div style={{ background: '#F0F5FF', borderRadius: 8, padding: '10px 14px', marginBottom: 16 }}>
+              <Text style={{ fontSize: 13, color: '#1D4ED8' }}>Rango: 0–100</Text>
             </div>
           </>
         );
-      }
-      case 'currency':
       case 'measure':
       case 'distance':
-      case 'percentage':
         return null;
       case 'select':
       case 'radio':
@@ -1445,7 +1453,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
     );
   }
 
-  const supportsNoDuplicates = ['text', 'number', 'email', 'phone', 'url', 'long_number'].includes(field.type);
+  const supportsNoDuplicates = ['text', 'number', 'currency', 'email', 'phone', 'url', 'long_number'].includes(field.type);
   const noDuplicatesDisabled = !field.noDuplicates && uniqueFieldCount >= 2;
 
   return (
@@ -2100,7 +2108,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       message.info({
         content: (
           <span>
-            Campo enviado a "Campos sin utilizar"
+            Campo movido a Campos sin utilizar.
             <Button type="link" size="small" style={{ padding: '0 4px', fontSize: 12, height: 'auto' }}
               onClick={() => {
                 setUnusedFields(prev => {
@@ -2135,18 +2143,52 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   const permanentDeleteField = useCallback((fieldId: string) => {
     const field = unusedFields.find(f => f.id === fieldId);
     if (!field) return;
-    Modal.confirm({
-      title: 'Eliminar campo definitivamente',
-      icon: <ExclamationCircleOutlined />,
-      content: 'Esta acción no se puede deshacer. Se perderá la configuración del campo.',
-      okText: 'Eliminar',
-      cancelText: 'Cancelar',
-      okButtonProps: { danger: true },
-      onOk: () => {
-        setUnusedFields(prev => prev.filter(f => f.id !== fieldId));
-        message.success('Campo eliminado definitivamente');
-      },
-    });
+    const hasData = !!(field.key && field.label);
+    const isRelation = field.type === 'related_module';
+    if (hasData) {
+      let content = 'Se eliminará el campo y todos sus datos capturados en los registros. Esta acción no se puede deshacer.';
+      if (isRelation) {
+        content += ' Se eliminarán las referencias a registros relacionados. Los registros del módulo relacionado NO se eliminarán.';
+      }
+      Modal.confirm({
+        title: 'Eliminar campo y datos',
+        icon: <ExclamationCircleOutlined style={{ color: '#F04438' }} />,
+        content: (
+          <div>
+            <p style={{ marginBottom: 12 }}>{content}</p>
+            <Checkbox
+              data-testid="checkbox-confirm-delete"
+              onChange={(e) => {
+                const btn = document.querySelector('.ant-modal-confirm-btns .ant-btn-dangerous') as HTMLButtonElement;
+                if (btn) btn.disabled = !e.target.checked;
+              }}
+            >
+              <Text style={{ fontSize: 13, color: '#344054' }}>Entiendo que esta acción es irreversible</Text>
+            </Checkbox>
+          </div>
+        ),
+        okText: 'Eliminar',
+        cancelText: 'Cancelar',
+        okButtonProps: { danger: true, disabled: true },
+        onOk: () => {
+          setUnusedFields(prev => prev.filter(f => f.id !== fieldId));
+          message.success('Campo y datos eliminados.');
+        },
+      });
+    } else {
+      Modal.confirm({
+        title: 'Eliminar campo permanentemente',
+        icon: <ExclamationCircleOutlined />,
+        content: 'Esta acción eliminará el campo. No se puede deshacer.',
+        okText: 'Eliminar',
+        cancelText: 'Cancelar',
+        okButtonProps: { danger: true },
+        onOk: () => {
+          setUnusedFields(prev => prev.filter(f => f.id !== fieldId));
+          message.success('Campo eliminado permanentemente.');
+        },
+      });
+    }
   }, [unusedFields]);
 
   const deleteSection = useCallback((sectionId: string) => {

@@ -82,10 +82,26 @@ attached_assets/  # Design specifications and prompts
   - Field settings in modal dialog (not sidebar)
   - "Previsualizar" button in toolbar opens form preview modal (disabled inputs by type)
   - Uses @dnd-kit for reordering, HTML5 drag API for catalog-to-canvas
-- **Field Types**: 12 catalog types (text, textarea, number, date, datetime, checkbox, select, multiselect, email, phone, url, location) + 4 legacy types (currency, measure, distance, percentage) kept for backward compat
-  - Number field: format property (entero/decimal/moneda/porcentaje/medida/distancia) replaces separate currency/percentage/measure/distance types
-  - Select field: render property (dropdown/radio) replaces separate radio type in catalog
+- **Field Types V1 Catalog**: Organized in categories (Básicos, Números, Fechas, Selección, Contacto, Multimedia, Relación, Ubicación)
+  - Básicos: text, textarea, number, checkbox
+  - Números: currency (Moneda), percentage (Porcentaje) — separated from number type
+  - Fechas: date, datetime
+  - Selección: select, multiselect
+  - Contacto: email, phone, url
+  - Multimedia: image, file
+  - Relación: user_ref, related_module
+  - Ubicación: location
+  - Number field: type (entero/decimal), maxDigits, allowNegative, showSeparator
+  - Currency field: maxDigits, decimals, rounding, allowNegative
+  - Percentage field: decimals, range 0-100 (fixed)
+  - Removed from catalog: Distancia, Decimal, Entero largo, Autonumeración (kept as legacy types)
+  - Select field: render property (dropdown/radio) replaces separate radio type
   - Location field: lat/lng coordinates with optional manual address
+- **Soft Delete Fields**: Fields removed from form go to "Campos sin utilizar" (collapsible section)
+  - Restore: return field to form
+  - Permanent delete without data: simple confirmation
+  - Permanent delete with data: strong confirmation with irreversibility checkbox
+  - Related module fields: extra warning about reference deletion
 - **Nombre/ID System Field**: Auto-injected as first field in first section (sys_name_id), locked but clickable for settings
   - Manual mode: user enters name/ID manually
   - Autonumeración mode: auto-generates IDs with configurable prefix, suffix, and starting number (e.g. REG-0001-2026)
