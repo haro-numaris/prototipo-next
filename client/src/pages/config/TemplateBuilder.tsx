@@ -1268,9 +1268,6 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                   { value: 3, label: '3' }, { value: 4, label: '4' },
                 ]} />
             </SettingRow>
-            <div style={{ background: '#F0F5FF', borderRadius: 8, padding: '10px 14px', marginBottom: 16 }}>
-              <Text style={{ fontSize: 13, color: '#1D4ED8' }}>Rango: 0–100</Text>
-            </div>
           </>
         );
       case 'measure':
