@@ -2528,21 +2528,21 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 data-testid="catalog-item-new-section"
                 onClick={addSection}
                 style={{
-                  padding: '4px 6px', borderRadius: 6, border: '1px dashed #D0D5DD',
-                  cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5,
-                  background: '#fff', height: 40, transition: 'all 0.12s',
+                  padding: '10px 12px', borderRadius: 10, border: '1px dashed #D0D5DD',
+                  cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10,
+                  background: '#fff', minHeight: 44, transition: 'all 0.12s',
                   gridColumn: '1 / -1',
                 }}
                 onMouseEnter={e => { e.currentTarget.style.background = '#F9FAFB'; e.currentTarget.style.borderColor = '#98A2B3'; }}
                 onMouseLeave={e => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.borderColor = '#D0D5DD'; }}
               >
                 <div style={{
-                  width: 24, height: 24, borderRadius: 8, background: '#F2F4F7',
+                  width: 28, height: 28, borderRadius: 8, background: '#F2F4F7',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
                 }}>
-                  <PlusOutlined style={{ fontSize: 12, color: '#667085' }} />
+                  <PlusOutlined style={{ fontSize: 14, color: '#667085' }} />
                 </div>
-                <Text style={{ fontSize: 14, color: '#667085', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>Nueva sección</Text>
+                <Text style={{ fontSize: 13, color: '#667085', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>Nueva sección</Text>
               </div>
             </div>
 
@@ -3039,19 +3039,19 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               data-testid="drawer-catalog-item-new-section"
               onClick={() => { addSection(); setMobileDrawerOpen(false); }}
               style={{
-                padding: '4px 6px', borderRadius: 6, border: '1px dashed #D0D5DD',
-                cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5,
-                background: '#fff', height: 40, transition: 'all 0.12s',
+                padding: '10px 12px', borderRadius: 10, border: '1px dashed #D0D5DD',
+                cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10,
+                background: '#fff', minHeight: 44, transition: 'all 0.12s',
                 gridColumn: '1 / -1',
               }}
             >
               <div style={{
-                width: 24, height: 24, borderRadius: 8, background: '#F2F4F7',
+                width: 28, height: 28, borderRadius: 8, background: '#F2F4F7',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
               }}>
-                <PlusOutlined style={{ fontSize: 12, color: '#667085' }} />
+                <PlusOutlined style={{ fontSize: 14, color: '#667085' }} />
               </div>
-              <Text style={{ fontSize: 14, color: '#667085', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>Nueva sección</Text>
+              <Text style={{ fontSize: 13, color: '#667085', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>Nueva sección</Text>
             </div>
           </div>
         </div>
