@@ -5,7 +5,7 @@ import {
   LockOutlined, SettingOutlined, ArrowLeftOutlined,
   CloseOutlined, CaretRightFilled, MoreOutlined, SearchOutlined,
   ExclamationCircleOutlined, WarningOutlined, MenuOutlined, EyeOutlined,
-  EditOutlined, StopOutlined
+  EditOutlined, StopOutlined, QuestionCircleOutlined
 } from '@ant-design/icons';
 import {
   Type, AlignLeft, Hash, Calendar, Clock, CheckSquare,
@@ -1097,30 +1097,16 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
           </Checkbox>
         );
       case 'file':
-        return (
-          <>
-            <SettingRow label="Formatos aceptados">
-              <Select mode="tags" style={{ width: '100%' }} placeholder="Ej. pdf, docx, xlsx"
-                value={settings.acceptedFormats || []} onChange={vals => onUpdateSettings({ acceptedFormats: vals })} />
-            </SettingRow>
-            <SettingRow label="Tamaño máximo (MB)">
-              <InputNumber min={1} max={100} value={settings.maxFileSize ?? 10}
-                onChange={v => onUpdateSettings({ maxFileSize: v ?? 10 })} style={{ width: '100%', borderRadius: 8, height: 44 }} />
-            </SettingRow>
-          </>
-        );
       case 'image':
         return (
-          <>
-            <SettingRow label="Formatos aceptados">
-              <Select mode="tags" style={{ width: '100%' }} placeholder="Ej. jpg, png, webp"
-                value={settings.acceptedFormats || ['jpg', 'png', 'webp']} onChange={vals => onUpdateSettings({ acceptedFormats: vals })} />
-            </SettingRow>
-            <SettingRow label="Tamaño máximo (MB)">
-              <InputNumber min={1} max={50} value={settings.maxFileSize ?? 5}
-                onChange={v => onUpdateSettings({ maxFileSize: v ?? 5 })} style={{ width: '100%', borderRadius: 8, height: 44 }} />
-            </SettingRow>
-          </>
+          <Checkbox checked={!!settings.allowMultiple} onChange={e => onUpdateSettings({ allowMultiple: e.target.checked })} style={{ marginBottom: 0 }}>
+            <span style={{ fontSize: 14, color: '#344054' }}>Subir múltiples archivos (Max. 5 Archivos)</span>
+            <Tooltip title="El límite total de peso es 20 MB por archivo">
+              <span style={{ marginLeft: 4, color: '#98A2B3', cursor: 'help' }}>
+                <QuestionCircleOutlined style={{ fontSize: 14 }} />
+              </span>
+            </Tooltip>
+          </Checkbox>
         );
       case 'autonumber_field':
         return (
