@@ -859,6 +859,7 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
       {settings.linkedModule && (
         <SettingRow label="Registros">
           <Select
+            className="select-rounded-8"
             style={{ width: '100%', height: 40 }}
             value={recordFilter}
             onChange={v => onUpdateSettings({ recordFilter: v, specificRecords: [], filterByTags: [] })}
@@ -874,6 +875,7 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
       {settings.linkedModule && recordFilter === 'custom' && (
         <SettingRow label="Registros con etiqueta">
           <Select
+            className="select-rounded-8"
             mode="multiple"
             style={{ width: '100%', minHeight: 40 }}
             value={settings.filterByTags || []}
