@@ -471,3 +471,27 @@ button.ant-btn {
 .select-rounded-8.ant-select {
   border-radius: 8px !important;
 }
+
+.field-settings-modal .ant-select {
+  height: 40px !important;
+  min-height: 40px !important;
+}
+
+.field-settings-modal .ant-select .ant-select-selector {
+  border-radius: 8px !important;
+}
+
+.field-settings-modal .ant-select-multiple {
+  height: auto !important;
+  min-height: 40px !important;
+}
+
+.field-settings-modal .ant-input-number {
+  height: 40px !important;
+  border-radius: 8px !important;
+}
+
+.field-settings-modal .ant-input {
+  height: 40px !important;
+  border-radius: 8px !important;
+}
