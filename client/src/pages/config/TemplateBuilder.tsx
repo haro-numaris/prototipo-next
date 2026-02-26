@@ -1046,6 +1046,116 @@ interface FieldSettingsPanelProps {
   onClose: () => void;
 }
 
+function SortableOptionItem({ id, value, onRemove, onEdit }: { id: string; value: string; onRemove: () => void; onEdit: (val: string) => void }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
+  const [editing, setEditing] = useState(false);
+  const [editVal, setEditVal] = useState(value);
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition,
+        opacity: isDragging ? 0.4 : 1,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 8,
+        padding: '6px 8px',
+        border: '1px solid #E4E7EC',
+        borderRadius: 8,
+        background: '#fff',
+        marginBottom: 4,
+      }}
+    >
+      <span {...attributes} {...listeners} style={{ cursor: 'grab', color: '#98A2B3', display: 'flex', flexShrink: 0 }}>
+        <HolderOutlined />
+      </span>
+      {editing ? (
+        <Input
+          size="small"
+          value={editVal}
+          onChange={e => setEditVal(e.target.value)}
+          onBlur={() => { if (editVal.trim()) onEdit(editVal.trim()); setEditing(false); }}
+          onPressEnter={() => { if (editVal.trim()) onEdit(editVal.trim()); setEditing(false); }}
+          autoFocus
+          style={{ flex: 1, borderRadius: 6 }}
+        />
+      ) : (
+        <Text
+          style={{ flex: 1, fontSize: 13, color: '#344054', cursor: 'pointer' }}
+          onDoubleClick={() => { setEditVal(value); setEditing(true); }}
+        >{value}</Text>
+      )}
+      <CloseOutlined
+        onClick={onRemove}
+        style={{ fontSize: 11, color: '#98A2B3', cursor: 'pointer', flexShrink: 0 }}
+      />
+    </div>
+  );
+}
+
+function SortableOptionsList({ options, onChange }: { options: string[]; onChange: (opts: string[]) => void }) {
+  const [newOption, setNewOption] = useState('');
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 3 } }));
+  const ids = options.map((_, i) => `opt-${i}`);
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (over && active.id !== over.id) {
+      const oldIndex = ids.indexOf(active.id as string);
+      const newIndex = ids.indexOf(over.id as string);
+      onChange(arrayMove(options, oldIndex, newIndex));
+    }
+  };
+
+  const handleAdd = () => {
+    const val = newOption.trim();
+    if (!val) return;
+    if (options.includes(val)) return;
+    onChange([...options, val]);
+    setNewOption('');
+  };
+
+  return (
+    <div>
+      <div style={{ maxHeight: 200, overflowY: 'auto', marginBottom: 8 }}>
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+          <SortableContext items={ids} strategy={verticalListSortingStrategy}>
+            {options.map((opt, i) => (
+              <SortableOptionItem
+                key={ids[i]}
+                id={ids[i]}
+                value={opt}
+                onRemove={() => onChange(options.filter((_, j) => j !== i))}
+                onEdit={(val) => { const next = [...options]; next[i] = val; onChange(next); }}
+              />
+            ))}
+          </SortableContext>
+        </DndContext>
+        {options.length === 0 && (
+          <Text style={{ fontSize: 12, color: '#98A2B3', display: 'block', padding: '4px 0' }}>Sin opciones</Text>
+        )}
+      </div>
+      <Input
+        size="small"
+        placeholder="Agregar opción y presionar Enter"
+        value={newOption}
+        onChange={e => setNewOption(e.target.value)}
+        onPressEnter={handleAdd}
+        suffix={
+          <PlusOutlined
+            onClick={handleAdd}
+            style={{ color: newOption.trim() ? '#1867FF' : '#D0D5DD', cursor: newOption.trim() ? 'pointer' : 'default' }}
+          />
+        }
+        style={{ borderRadius: 8 }}
+        data-testid="input-add-option"
+      />
+    </div>
+  );
+}
+
 function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCount, availableModules, onUpdate, onUpdateSettings, onDuplicate, onDelete, onClose }: FieldSettingsPanelProps) {
   const settings = field.settings || {};
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -1168,9 +1278,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         return (
           <>
             <SettingRow label="Opciones">
-              <Select mode="tags" style={{ width: '100%', minHeight: 40, borderRadius: 8 }} placeholder="Enter para agregar"
-                status={errors.options ? 'warning' : undefined}
-                value={field.options || []} onChange={vals => onUpdate({ options: vals })} />
+              <SortableOptionsList options={field.options || []} onChange={vals => onUpdate({ options: vals })} />
               <ValidationMessage message={errors.options} type="warning" />
             </SettingRow>
             <SettingRow label="Mostrar como">
@@ -1185,9 +1293,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
       case 'multiselect':
         return (
           <SettingRow label="Opciones">
-            <Select mode="tags" style={{ width: '100%', minHeight: 40, borderRadius: 8 }} placeholder="Enter para agregar"
-              status={errors.options ? 'warning' : undefined}
-              value={field.options || []} onChange={vals => onUpdate({ options: vals })} />
+            <SortableOptionsList options={field.options || []} onChange={vals => onUpdate({ options: vals })} />
             <ValidationMessage message={errors.options} type="warning" />
           </SettingRow>
         );

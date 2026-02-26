@@ -1,0 +1,98 @@
+Necesito que trabajes en el prototipo de “Módulos personalizados / Formularios” con la siguiente regla estricta:
+Primero comprueba si ya está funcionando el soft delete y las validaciones como se describe. Solo si NO funciona, impleméntalo.
+
+Guardrails (críticos)
+
+NO cambies UI: no modifiques layout, CSS, tamaños, posiciones, estructura de componentes, ni copies visibles.
+
+NO agregues pantallas nuevas.
+
+Si necesitas confirmaciones/modales y ya existen componentes de modal, reutilízalos sin cambiar su diseño (solo conecta lógica y textos si ya estaban previstos).
+
+Cambios permitidos: solo lógica/estado, handlers, validaciones, y datos mock.
+
+Si el comportamiento ya existe, NO cambies nada y documenta cómo lo verificaste.
+
+Parte A — Verificación antes de tocar código
+
+Identifica dónde se guarda el estado de: módulos, campos, plantillas y contadores (registrosConDatoCount, relacionesCount, plantillasCount, etc.).
+
+Ejecuta pruebas rápidas en el prototipo (manual o con logs) y confirma estos criterios:
+
+Campos
+
+Desactivar: ACTIVO → DESACTIVADO, desaparece del builder, aparece en “Campos sin usar”, conserva metadata.
+
+Eliminar definitivo: prohibido si ACTIVO; permitido solo si DESACTIVADO y registrosConDatoCount=0 y si es relación relacionesCount=0 y plantillasCount=0.
+
+Reactivar: DESACTIVADO → ACTIVO y regresa al builder.
+
+Módulos
+
+Desactivar: ACTIVO → DESACTIVADO, se oculta para no-admin, Admin siempre lo ve, bloquea creación de registros (lógico).
+
+Eliminar definitivo: solo si DESACTIVADO y registrosCount=0 y sin relaciones y plantillasCount=0.
+
+Módulos sistema (Zonas/Dispositivos): en V1 no se pueden desactivar/eliminar.
+
+Si todo pasa: responde “✅ Ya funciona, no se requieren cambios”, y lista brevemente qué probaste. Detente ahí.
+
+Parte B — Implementación mínima (solo si falla algo)
+
+Implementa soft delete y validaciones con el mínimo cambio posible:
+
+Modelo (si no existe)
+
+Campo: estado = ACTIVO | DESACTIVADO | ELIMINADO, contadores de uso, esSistema, esIdentificador (para Nombre/ID), y si relación relacionesCount.
+
+Módulo: estado = ACTIVO | DESACTIVADO | ELIMINADO, contadores, esSistema, visibilidad por perfiles (Admin siempre visible).
+
+Reglas
+
+Campos
+
+Desactivar permitido si esSistema=false y esIdentificador=false.
+
+Eliminar definitivo SOLO si estado=DESACTIVADO y contadores en 0 (datos/relaciones/plantillas).
+
+Reactivar permitido si estado=DESACTIVADO y esSistema=false.
+
+Módulos
+
+Desactivar permitido si esSistema=false.
+
+Eliminar definitivo SOLO si estado=DESACTIVADO y registrosCount=0 y relaciones=0 y plantillasCount=0.
+
+Admin siempre ve todos los módulos (aunque estén desactivados para otros).
+
+UI (sin modificar diseño)
+
+Conecta los botones/acciones existentes (“Desactivar”, “Eliminar definitivamente”, “Reactivar”) a la lógica nueva.
+
+Si una acción está bloqueada, solo muestra el mensaje de bloqueo usando el mismo patrón existente (toast/alert/modal ya existente).
+
+No toques CSS ni layout.
+
+Datos para demo (si faltan)
+
+Precarga ejemplos:
+
+Campo activo con datos (registrosConDatoCount>0) → se puede desactivar, no eliminar definitivo.
+
+Campo desactivado sin datos (0) → se puede eliminar definitivo.
+
+Campo relación con relacionesCount>0 → desactivar sí, eliminar definitivo no.
+
+Campo identificador (Nombre/ID) → no se puede desactivar.
+
+Módulo con registros > 0 → desactivar sí (warning), eliminar definitivo no.
+
+Módulo desactivado sin registros ni relaciones → eliminar definitivo sí.
+
+Zonas/Dispositivos como sistema → bloquear desactivar/eliminar (V1).
+
+Entrega
+
+Si implementaste: resume qué fallaba y exactamente qué cambiaste (archivos/funciones) sin mencionar cambios de UI.
+
+Asegura que las pruebas de Parte A ahora pasan.
