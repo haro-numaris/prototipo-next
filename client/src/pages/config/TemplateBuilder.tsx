@@ -2928,7 +2928,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             </div>
           </div>
 
-          <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: '12px 0', maxHeight: '50vh' }}>
+          <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: '12px 0' }}>
             {catalogSearch.trim() ? (
               <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 8, padding: '0 16px' }}>
                 {filteredPanelCatalog.map((item, idx) => (
@@ -3044,8 +3044,9 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>Nueva sección</Text>
               </div>
             </div>
+          </div>
 
-            <div style={{ borderTop: '1px solid #F2F4F7' }}>
+          <div style={{ flex: 1, borderTop: '1px solid #F2F4F7', display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
               <div
                 data-testid="toggle-unused-fields"
                 onClick={() => setUnusedCollapsed(prev => !prev)}
@@ -3060,13 +3061,13 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 </Text>
               </div>
               {!unusedCollapsed && (
-                <div style={{ padding: '0 16px 12px' }}>
+                <div style={{ padding: '0 16px 12px', flex: 1, overflowY: 'auto', minHeight: 0 }}>
                   {unusedFields.length === 0 ? (
                     <Text style={{ fontSize: 13, color: '#98A2B3', display: 'block', padding: '4px 0' }}>
                       Los campos removidos aparecerán aquí
                     </Text>
                   ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 200, overflowY: 'auto' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, overflowY: 'auto', flex: 1 }}>
                       {unusedFields.map(field => {
                         const nonLockedSections = sections.filter(s => !s.locked);
                         const deleteBlockReasons = getFieldDeleteBlockReasons(field);
@@ -3135,9 +3136,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                   )}
                 </div>
               )}
-            </div>
           </div>
-
         </div>
         )}
 
