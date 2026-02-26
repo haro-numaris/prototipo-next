@@ -2986,8 +2986,6 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 </div>
               </div>
             )}
-
-            <div style={{ height: 16 }} />
           </div>
 
           <div style={{
