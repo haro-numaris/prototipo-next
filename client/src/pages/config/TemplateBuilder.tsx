@@ -2225,6 +2225,12 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     ].map(row => ({ ...row, used: countType(row.types) }));
   }, [allFields, unusedFields]);
 
+  const isTypeAtLimit = useCallback((fieldType: string): boolean => {
+    const limitRow = FIELD_LIMITS.find(row => row.types.includes(fieldType));
+    if (!limitRow) return false;
+    return limitRow.used >= limitRow.limit;
+  }, [FIELD_LIMITS]);
+
   const addSection = useCallback(() => {
     const systemIdx = sections.findIndex(s => s.locked);
     const newId = suid();
@@ -2916,18 +2922,22 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: '12px 0' }}>
             {catalogSearch.trim() ? (
               <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 8, padding: '0 16px' }}>
-                {filteredPanelCatalog.map((item, idx) => (
-                  <Tooltip key={`flat-${item.type}-${idx}`} title={item.label} mouseEnterDelay={0.5}>
+                {filteredPanelCatalog.map((item, idx) => {
+                  const typeDisabled = atLimit || isTypeAtLimit(item.type);
+                  const tooltipText = isTypeAtLimit(item.type) ? 'Límite alcanzado para este tipo de campo' : item.label;
+                  return (
+                  <Tooltip key={`flat-${item.type}-${idx}`} title={tooltipText} mouseEnterDelay={0.5}>
                     <div
                       data-testid={`catalog-item-${item.type}-${idx}`}
-                      draggable
+                      draggable={!typeDisabled}
                       onDragStart={(e) => {
+                        if (typeDisabled) { e.preventDefault(); return; }
                         e.dataTransfer.setData('application/json', JSON.stringify(item));
                         e.dataTransfer.effectAllowed = 'copy';
                         trackRecent(item.type);
                       }}
                       onClick={() => {
-                        if (atLimit) { message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`); return; }
+                        if (typeDisabled) { message.warning(isTypeAtLimit(item.type) ? 'Límite alcanzado para este tipo de campo' : `Límite de ${MAX_FIELDS} campos alcanzado`); return; }
                         trackRecent(item.type);
                         const nonLockedSections = sections.filter(s => !s.locked);
                         if (nonLockedSections.length === 0) {
@@ -2944,34 +2954,39 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                       }}
                       style={{
                         padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
-                        cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5,
-                        background: atLimit ? '#F9FAFB' : '#fff', height: 40,
-                        opacity: atLimit ? 0.5 : 1, transition: 'all 0.12s',
+                        cursor: typeDisabled ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5,
+                        background: typeDisabled ? '#F9FAFB' : '#fff', height: 40,
+                        opacity: typeDisabled ? 0.5 : 1, transition: 'all 0.12s',
                       }}
-                      onMouseEnter={e => { if (!atLimit) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
-                      onMouseLeave={e => { e.currentTarget.style.background = atLimit ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
+                      onMouseEnter={e => { if (!typeDisabled) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
+                      onMouseLeave={e => { e.currentTarget.style.background = typeDisabled ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
                     >
                       <FieldIcon type={item.type} size={24} iconOverride={item.iconOverride} />
                       <Text style={{ fontSize: 14, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
                     </div>
                   </Tooltip>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <div style={{ padding: '0 16px' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 6 }}>
-                  {allPanelItems.map((item, idx) => (
-                    <Tooltip key={`flat-all-${item.type}-${idx}`} title={item.label} mouseEnterDelay={0.5}>
+                  {allPanelItems.map((item, idx) => {
+                    const typeDisabled = atLimit || isTypeAtLimit(item.type);
+                    const tooltipText = isTypeAtLimit(item.type) ? 'Límite alcanzado para este tipo de campo' : item.label;
+                    return (
+                    <Tooltip key={`flat-all-${item.type}-${idx}`} title={tooltipText} mouseEnterDelay={0.5}>
                       <div
                         data-testid={`catalog-item-${item.type}-${idx}`}
-                        draggable
+                        draggable={!typeDisabled}
                         onDragStart={(e) => {
+                          if (typeDisabled) { e.preventDefault(); return; }
                           e.dataTransfer.setData('application/json', JSON.stringify(item));
                           e.dataTransfer.effectAllowed = 'copy';
                           trackRecent(item.type);
                         }}
                         onClick={() => {
-                          if (atLimit) { message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`); return; }
+                          if (typeDisabled) { message.warning(isTypeAtLimit(item.type) ? 'Límite alcanzado para este tipo de campo' : `Límite de ${MAX_FIELDS} campos alcanzado`); return; }
                           trackRecent(item.type);
                           const nonLockedSections = sections.filter(s => !s.locked);
                           if (nonLockedSections.length === 0) {
@@ -2988,18 +3003,19 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                         }}
                         style={{
                           padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
-                          cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5,
-                          background: atLimit ? '#F9FAFB' : '#fff', height: 40,
-                          opacity: atLimit ? 0.5 : 1, transition: 'all 0.12s',
-                            }}
-                            onMouseEnter={e => { if (!atLimit) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
-                            onMouseLeave={e => { e.currentTarget.style.background = atLimit ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
-                          >
-                            <FieldIcon type={item.type} size={24} iconOverride={item.iconOverride} />
-                            <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
+                          cursor: typeDisabled ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5,
+                          background: typeDisabled ? '#F9FAFB' : '#fff', height: 40,
+                          opacity: typeDisabled ? 0.5 : 1, transition: 'all 0.12s',
+                        }}
+                        onMouseEnter={e => { if (!typeDisabled) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
+                        onMouseLeave={e => { e.currentTarget.style.background = typeDisabled ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
+                      >
+                        <FieldIcon type={item.type} size={24} iconOverride={item.iconOverride} />
+                        <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
                       </div>
                     </Tooltip>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -3142,11 +3158,11 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             }
             const json = e.dataTransfer.getData('application/json');
             if (!json) return;
-            if (atLimit) {
-              message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`);
+            const item = JSON.parse(json) as CatalogItem;
+            if (atLimit || isTypeAtLimit(item.type)) {
+              message.warning(isTypeAtLimit(item.type) ? 'Límite alcanzado para este tipo de campo' : `Límite de ${MAX_FIELDS} campos alcanzado`);
               return;
             }
-            const item = JSON.parse(json) as CatalogItem;
             trackRecent(item.type);
             const nonLockedSections = sections.filter(s => !s.locked);
             if (nonLockedSections.length === 0) {
@@ -3210,11 +3226,11 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                       }
                       const json = e.dataTransfer.getData('application/json');
                       if (!json) return;
-                      if (atLimit) {
-                        message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`);
+                      const item = JSON.parse(json) as CatalogItem;
+                      if (atLimit || isTypeAtLimit(item.type)) {
+                        message.warning(isTypeAtLimit(item.type) ? 'Límite alcanzado para este tipo de campo' : `Límite de ${MAX_FIELDS} campos alcanzado`);
                         return;
                       }
-                      const item = JSON.parse(json) as CatalogItem;
                       addFieldToSection(section.id, item);
                     }}
                   >
@@ -3428,12 +3444,14 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           </div>
           {catalogSearch.trim() ? (
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, padding: '0 12px' }}>
-              {filteredPanelCatalog.map((item, idx) => (
+              {filteredPanelCatalog.map((item, idx) => {
+                const typeDisabled = atLimit || isTypeAtLimit(item.type);
+                return (
+                <Tooltip key={`drawer-flat-${item.type}-${idx}`} title={isTypeAtLimit(item.type) ? 'Límite alcanzado para este tipo de campo' : ''} mouseEnterDelay={0.3}>
                 <div
-                  key={`drawer-flat-${item.type}-${idx}`}
                   data-testid={`drawer-catalog-item-${item.type}-${idx}`}
                   onClick={() => {
-                    if (atLimit) { message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`); return; }
+                    if (typeDisabled) { message.warning(isTypeAtLimit(item.type) ? 'Límite alcanzado para este tipo de campo' : `Límite de ${MAX_FIELDS} campos alcanzado`); return; }
                     trackRecent(item.type);
                     const nonLockedSections = sections.filter(s => !s.locked);
                     if (nonLockedSections.length === 0) {
@@ -3451,24 +3469,28 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                   }}
                   style={{
                     padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
-                    cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5,
-                    background: '#fff', height: 40, opacity: atLimit ? 0.5 : 1,
+                    cursor: typeDisabled ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5,
+                    background: typeDisabled ? '#F9FAFB' : '#fff', height: 40, opacity: typeDisabled ? 0.5 : 1,
                   }}
                 >
                   <FieldIcon type={item.type} size={24} iconOverride={item.iconOverride} />
                   <Text style={{ fontSize: 14, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
                 </div>
-              ))}
+                </Tooltip>
+                );
+              })}
             </div>
           ) : (
             <div style={{ padding: '0 12px' }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-                {allPanelItems.map((item, idx) => (
+                {allPanelItems.map((item, idx) => {
+                  const typeDisabled = atLimit || isTypeAtLimit(item.type);
+                  return (
+                  <Tooltip key={`drawer-flat-all-${item.type}-${idx}`} title={isTypeAtLimit(item.type) ? 'Límite alcanzado para este tipo de campo' : ''} mouseEnterDelay={0.3}>
                   <div
-                    key={`drawer-flat-all-${item.type}-${idx}`}
                     data-testid={`drawer-catalog-item-${item.type}-${idx}`}
                     onClick={() => {
-                      if (atLimit) { message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`); return; }
+                      if (typeDisabled) { message.warning(isTypeAtLimit(item.type) ? 'Límite alcanzado para este tipo de campo' : `Límite de ${MAX_FIELDS} campos alcanzado`); return; }
                       trackRecent(item.type);
                       const nonLockedSections = sections.filter(s => !s.locked);
                       if (nonLockedSections.length === 0) {
@@ -3486,14 +3508,16 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                     }}
                     style={{
                       padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
-                      cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5,
-                      background: '#fff', height: 40, opacity: atLimit ? 0.5 : 1,
+                      cursor: typeDisabled ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5,
+                      background: typeDisabled ? '#F9FAFB' : '#fff', height: 40, opacity: typeDisabled ? 0.5 : 1,
                     }}
                   >
                     <FieldIcon type={item.type} size={24} iconOverride={item.iconOverride} />
                     <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
                   </div>
-                ))}
+                  </Tooltip>
+                  );
+                })}
               </div>
             </div>
           )}
