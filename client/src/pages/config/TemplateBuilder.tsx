@@ -2942,53 +2942,48 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               </div>
             ) : (
               <div style={{ padding: '0 16px' }}>
-                {EXPLORE_CATALOG.map((cat, catIdx) => (
-                  <div key={cat.name} style={{ marginBottom: catIdx < EXPLORE_CATALOG.length - 1 ? 12 : 0 }}>
-                    <Text style={{ fontSize: 11, fontWeight: 600, color: '#98A2B3', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', marginBottom: 6 }}>{cat.name}</Text>
-                    <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 6 }}>
-                      {cat.items.map((item, idx) => (
-                        <Tooltip key={`cat-${cat.name}-${item.type}-${idx}`} title={item.label} mouseEnterDelay={0.5}>
-                          <div
-                            data-testid={`catalog-item-${item.type}-${idx}`}
-                            draggable
-                            onDragStart={(e) => {
-                              e.dataTransfer.setData('application/json', JSON.stringify(item));
-                              e.dataTransfer.effectAllowed = 'copy';
-                              trackRecent(item.type);
-                            }}
-                            onClick={() => {
-                              if (atLimit) { message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`); return; }
-                              trackRecent(item.type);
-                              const nonLockedSections = sections.filter(s => !s.locked);
-                              if (nonLockedSections.length === 0) {
-                                const newSec: SectionDefinition = { id: suid(), name: 'General', order: 0, fields: [], columns: 2 };
-                                const newField = createFieldFromCatalog(item);
-                                newSec.fields.push(newField);
-                                setSections(prev => { const si = prev.findIndex(s => s.locked); const c = [...prev]; c.splice(si >= 0 ? si : c.length, 0, newSec); return c; });
-                                setSelectedFieldId(newField.id);
-                                setSelectedSectionId(newSec.id);
-                              } else {
-                                const target = nonLockedSections[nonLockedSections.length - 1];
-                                addFieldToSection(target.id, item);
-                              }
-                            }}
-                            style={{
-                              padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
-                              cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5,
-                              background: atLimit ? '#F9FAFB' : '#fff', height: 40,
-                              opacity: atLimit ? 0.5 : 1, transition: 'all 0.12s',
+                <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 6 }}>
+                  {allPanelItems.map((item, idx) => (
+                    <Tooltip key={`flat-all-${item.type}-${idx}`} title={item.label} mouseEnterDelay={0.5}>
+                      <div
+                        data-testid={`catalog-item-${item.type}-${idx}`}
+                        draggable
+                        onDragStart={(e) => {
+                          e.dataTransfer.setData('application/json', JSON.stringify(item));
+                          e.dataTransfer.effectAllowed = 'copy';
+                          trackRecent(item.type);
+                        }}
+                        onClick={() => {
+                          if (atLimit) { message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`); return; }
+                          trackRecent(item.type);
+                          const nonLockedSections = sections.filter(s => !s.locked);
+                          if (nonLockedSections.length === 0) {
+                            const newSec: SectionDefinition = { id: suid(), name: 'General', order: 0, fields: [], columns: 2 };
+                            const newField = createFieldFromCatalog(item);
+                            newSec.fields.push(newField);
+                            setSections(prev => { const si = prev.findIndex(s => s.locked); const c = [...prev]; c.splice(si >= 0 ? si : c.length, 0, newSec); return c; });
+                            setSelectedFieldId(newField.id);
+                            setSelectedSectionId(newSec.id);
+                          } else {
+                            const target = nonLockedSections[nonLockedSections.length - 1];
+                            addFieldToSection(target.id, item);
+                          }
+                        }}
+                        style={{
+                          padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
+                          cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5,
+                          background: atLimit ? '#F9FAFB' : '#fff', height: 40,
+                          opacity: atLimit ? 0.5 : 1, transition: 'all 0.12s',
                             }}
                             onMouseEnter={e => { if (!atLimit) { e.currentTarget.style.background = '#F0F5FF'; e.currentTarget.style.borderColor = '#B4D0FF'; } }}
                             onMouseLeave={e => { e.currentTarget.style.background = atLimit ? '#F9FAFB' : '#fff'; e.currentTarget.style.borderColor = '#E4E7EC'; }}
                           >
                             <FieldIcon type={item.type} size={24} iconOverride={item.iconOverride} />
                             <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
-                          </div>
-                        </Tooltip>
-                      ))}
-                    </div>
-                  </div>
-                ))}
+                      </div>
+                    </Tooltip>
+                  ))}
+                </div>
               </div>
             )}
 
@@ -3450,44 +3445,39 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             </div>
           ) : (
             <div style={{ padding: '0 12px' }}>
-              {EXPLORE_CATALOG.map((cat, catIdx) => (
-                <div key={cat.name} style={{ marginBottom: catIdx < EXPLORE_CATALOG.length - 1 ? 12 : 0 }}>
-                  <Text style={{ fontSize: 11, fontWeight: 600, color: '#98A2B3', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', marginBottom: 6 }}>{cat.name}</Text>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-                    {cat.items.map((item, idx) => (
-                      <div
-                        key={`drawer-cat-${cat.name}-${item.type}-${idx}`}
-                        data-testid={`drawer-catalog-item-${item.type}-${idx}`}
-                        onClick={() => {
-                          if (atLimit) { message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`); return; }
-                          trackRecent(item.type);
-                          const nonLockedSections = sections.filter(s => !s.locked);
-                          if (nonLockedSections.length === 0) {
-                            const newSec: SectionDefinition = { id: suid(), name: 'General', order: 0, fields: [], columns: 2 };
-                            const newField = createFieldFromCatalog(item);
-                            newSec.fields.push(newField);
-                            setSections(prev => { const si = prev.findIndex(s => s.locked); const c = [...prev]; c.splice(si >= 0 ? si : c.length, 0, newSec); return c; });
-                            setSelectedFieldId(newField.id);
-                            setSelectedSectionId(newSec.id);
-                          } else {
-                            const target = nonLockedSections[nonLockedSections.length - 1];
-                            addFieldToSection(target.id, item);
-                          }
-                          setMobileDrawerOpen(false);
-                        }}
-                        style={{
-                          padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
-                          cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5,
-                          background: '#fff', height: 40, opacity: atLimit ? 0.5 : 1,
-                        }}
-                      >
-                        <FieldIcon type={item.type} size={24} iconOverride={item.iconOverride} />
-                        <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
-                      </div>
-                    ))}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+                {allPanelItems.map((item, idx) => (
+                  <div
+                    key={`drawer-flat-all-${item.type}-${idx}`}
+                    data-testid={`drawer-catalog-item-${item.type}-${idx}`}
+                    onClick={() => {
+                      if (atLimit) { message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`); return; }
+                      trackRecent(item.type);
+                      const nonLockedSections = sections.filter(s => !s.locked);
+                      if (nonLockedSections.length === 0) {
+                        const newSec: SectionDefinition = { id: suid(), name: 'General', order: 0, fields: [], columns: 2 };
+                        const newField = createFieldFromCatalog(item);
+                        newSec.fields.push(newField);
+                        setSections(prev => { const si = prev.findIndex(s => s.locked); const c = [...prev]; c.splice(si >= 0 ? si : c.length, 0, newSec); return c; });
+                        setSelectedFieldId(newField.id);
+                        setSelectedSectionId(newSec.id);
+                      } else {
+                        const target = nonLockedSections[nonLockedSections.length - 1];
+                        addFieldToSection(target.id, item);
+                      }
+                      setMobileDrawerOpen(false);
+                    }}
+                    style={{
+                      padding: '4px 6px', borderRadius: 6, border: '1px solid #E4E7EC',
+                      cursor: atLimit ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 5,
+                      background: '#fff', height: 40, opacity: atLimit ? 0.5 : 1,
+                    }}
+                  >
+                    <FieldIcon type={item.type} size={24} iconOverride={item.iconOverride} />
+                    <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, lineHeight: 1.2 }}>{item.label}</Text>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           )}
         </div>
