@@ -1627,13 +1627,6 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
           )}
 
           {field.type === 'textarea' && (
-            <Checkbox checked={!!settings.singleLine} onChange={e => onUpdateSettings({ singleLine: e.target.checked })}
-              style={{ marginBottom: 0 }} data-testid="checkbox-single-line">
-              <Text style={{ fontSize: 14, color: '#344054' }}>Mostrar en una línea</Text>
-            </Checkbox>
-          )}
-
-          {field.type === 'textarea' && (
             <Checkbox checked={!!settings.showCharCount} onChange={e => onUpdateSettings({ showCharCount: e.target.checked })}
               style={{ marginBottom: 0 }} data-testid="checkbox-show-char-count">
               <Text style={{ fontSize: 14, color: '#344054' }}>Mostrar contador de caracteres</Text>
