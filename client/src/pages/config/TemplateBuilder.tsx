@@ -3128,7 +3128,6 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                   const span = field.colSpan === 2 ? '1 / -1' : undefined;
                   const labelNode = (
                     <div style={{ marginBottom: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <FieldIcon type={field.type} size={20} />
                       <Text style={{ fontSize: 13, fontWeight: 500, color: '#344054' }}>{field.id === 'sys_name_id' && field.settings?.nameFieldLabel ? field.settings.nameFieldLabel : (field.label || '(sin nombre)')}</Text>
                       {field.required && <Text style={{ color: '#F04438', fontSize: 13 }}>*</Text>}
                     </div>
