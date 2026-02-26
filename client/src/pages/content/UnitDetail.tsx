@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { 
   Typography, Button, Tabs, Dropdown, Input, Select, Avatar, Tag, Table, 
   Modal, Popover, message, Checkbox, Radio 
@@ -13,6 +13,8 @@ import { DatePicker } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 import { CustomPagination } from '../../components/common/CustomPagination';
 import { AutoRelatedLists } from '../../components/common/RelatedListSection';
+import { loadTemplateSections } from '../../components/common/DynamicTemplateSections';
+import type { SectionDefinition, FieldType } from '../../lib/customModulesStore';
 
 const { Title, Text } = Typography;
 
@@ -109,6 +111,18 @@ const mockUnits: Record<string, UnitData> = {
   }
 };
 
+const UNIT_DEFAULT_SECTIONS: SectionDefinition[] = [{
+  id: 's_system_general',
+  name: 'Información general',
+  order: 0,
+  fields: [
+    { id: 'sys_field_icon', label: 'Icono', key: 'icon', type: 'icon_picker' as FieldType, required: true, settings: {} },
+    { id: 'sys_field_description', label: 'Descripción', key: 'description', type: 'textarea' as FieldType, required: false, settings: {} },
+    { id: 'sys_field_plates', label: 'Placas', key: 'plates', type: 'text' as FieldType, required: true, settings: {} },
+    { id: 'sys_field_vin', label: 'VIN', key: 'vin', type: 'text' as FieldType, required: true, settings: {} },
+  ],
+}];
+
 const UnitDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
@@ -131,6 +145,16 @@ const UnitDetail: React.FC = () => {
   const [distanceType, setDistanceType] = useState('linear');
 
   const unit = mockUnits[id || '1'] || mockUnits['1'];
+  const templateSections = useMemo(() => loadTemplateSections('sys_units', UNIT_DEFAULT_SECTIONS), []);
+
+  const unitValues: Record<string, any> = {
+    name: unit.name,
+    icon: unit.icon,
+    description: unit.description,
+    plates: unit.plates,
+    vin: unit.vin,
+    assignedDevice: unit.assignedDevice,
+  };
 
   const menuItems = [
     { key: 'share', label: 'Compartir ubicación', icon: <ShareAltOutlined /> },
@@ -303,53 +327,80 @@ const UnitDetail: React.FC = () => {
       <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
         {activeTab === 'general' ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            <div id="section-info" style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
-                <LinkOutlined style={{ color: '#8c8c8c' }} />
-                <Title level={5} style={{ margin: 0, fontWeight: 600 }}>Información general</Title>
-              </div>
-              
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
-                <div>
-                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre:</Text>
-                  <Text style={{ fontWeight: 500 }}>{unit.name}</Text>
-                </div>
-                <div>
-                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Ícono:</Text>
-                  <CarOutlined style={{ fontSize: 20 }} />
-                </div>
-                <div>
-                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Descripción:</Text>
-                  <Text>{unit.description}</Text>
-                </div>
-                <div>
-                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Placas:</Text>
-                  <Text>{unit.plates}</Text>
-                </div>
-                <div style={{ gridColumn: '1 / -1' }}>
-                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>VIN:</Text>
-                  <Text>{unit.vin}</Text>
-                </div>
-                <div style={{ gridColumn: '1 / -1' }}>
-                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Dispositivo asignado:</Text>
-                  {unit.assignedDevice !== '-' ? (
-                    <a style={{ color: '#1867FF' }}>{unit.assignedDevice}</a>
-                  ) : (
-                    <Text>{unit.assignedDevice}</Text>
+            {templateSections.map((section) => {
+              const isSystem = section.id === 'section_system';
+              const hasNameField = section.fields.some(f => f.id === 'sys_name_id' || f.key === 'name');
+              const otherFields = section.fields.filter(f => f.id !== 'sys_name_id' && f.key !== 'name');
+              return (
+                <div key={section.id} style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
+                    <LinkOutlined style={{ color: '#8c8c8c' }} />
+                    <Title level={5} style={{ margin: 0, fontWeight: 600 }}>{section.name}</Title>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+                    {hasNameField && (
+                      <div>
+                        <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre:</Text>
+                        <Text style={{ fontWeight: 500 }}>{unit.name}</Text>
+                      </div>
+                    )}
+                    {isSystem ? (
+                      otherFields.map(field => (
+                        <div key={field.id}>
+                          <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
+                          {unitValues.assignedDevice && unitValues.assignedDevice !== '-' ? (
+                            <a style={{ color: '#1867FF' }}>{unitValues.assignedDevice}</a>
+                          ) : (
+                            <Text>-</Text>
+                          )}
+                        </div>
+                      ))
+                    ) : (
+                      otherFields.map(field => {
+                        const val = unitValues[field.key];
+                        const displayVal = val && val !== '-' ? val : '-';
+                        if (field.key === 'icon') {
+                          return (
+                            <div key={field.id}>
+                              <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
+                              <CarOutlined style={{ fontSize: 20 }} />
+                            </div>
+                          );
+                        }
+                        if (field.type === 'checkbox') {
+                          return (
+                            <div key={field.id}>
+                              <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
+                              <Text>{val ? 'Sí' : 'No'}</Text>
+                            </div>
+                          );
+                        }
+                        return (
+                          <div key={field.id}>
+                            <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
+                            <Text>{displayVal}</Text>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                  {section === templateSections[templateSections.length - 1] && (
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginTop: 24, borderTop: '1px solid #f0f0f0', paddingTop: 24 }}>
+                      <div>
+                        <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Creado por:</Text>
+                        <a style={{ color: '#1867FF' }}>{unit.createdBy}</a>
+                        <Text style={{ color: '#8c8c8c', marginLeft: 8 }}>{unit.createdAt}</Text>
+                      </div>
+                      <div>
+                        <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Modificado por:</Text>
+                        <a style={{ color: '#1867FF' }}>{unit.modifiedBy}</a>
+                        <Text style={{ color: '#8c8c8c', marginLeft: 8 }}>{unit.modifiedAt}</Text>
+                      </div>
+                    </div>
                   )}
                 </div>
-                <div>
-                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Creado por:</Text>
-                  <a style={{ color: '#1867FF' }}>{unit.createdBy}</a>
-                  <Text style={{ color: '#8c8c8c', marginLeft: 8 }}>{unit.createdAt}</Text>
-                </div>
-                <div>
-                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Modificado por:</Text>
-                  <a style={{ color: '#1867FF' }}>{unit.modifiedBy}</a>
-                  <Text style={{ color: '#8c8c8c', marginLeft: 8 }}>{unit.modifiedAt}</Text>
-                </div>
-              </div>
-            </div>
+              );
+            })}
 
             <div id="section-odometer" style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: '16px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
