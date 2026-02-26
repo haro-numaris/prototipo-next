@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
-import { Button, Input, Typography, Collapse, Tooltip, Select, InputNumber, Divider, message, Dropdown, Modal, Radio, Badge, Drawer, Checkbox, Transfer } from 'antd';
+import { Button, Input, Typography, Collapse, Tooltip, Select, InputNumber, Divider, message, Dropdown, Modal, Radio, Badge, Drawer, Checkbox, Transfer, Table } from 'antd';
 import {
   DeleteOutlined, CopyOutlined, PlusOutlined, HolderOutlined,
   LockOutlined, SettingOutlined, ArrowLeftOutlined,
@@ -3783,35 +3783,48 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             Los límites aplican por módulo e incluyen campos en uso y campos desactivados (Campos sin utilizar).
           </Text>
         </div>
-        <Divider style={{ margin: 0 }} />
-        <div style={{ padding: '0 24px', maxHeight: '55vh', overflowY: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr style={{ borderBottom: '1px solid #F2F4F7' }}>
-                <th style={{ textAlign: 'left', padding: '12px 0', fontSize: 12, fontWeight: 600, color: '#667085', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Tipo de campo</th>
-                <th style={{ textAlign: 'center', padding: '12px 0', fontSize: 12, fontWeight: 600, color: '#667085', textTransform: 'uppercase', letterSpacing: '0.5px', width: 80 }}>Límite</th>
-                <th style={{ textAlign: 'center', padding: '12px 0', fontSize: 12, fontWeight: 600, color: '#667085', textTransform: 'uppercase', letterSpacing: '0.5px', width: 80 }}>Usados</th>
-              </tr>
-            </thead>
-            <tbody>
-              {FIELD_LIMITS.map((row, i) => (
-                <React.Fragment key={i}>
-                  <tr style={{ borderBottom: '1px solid #F9FAFB' }}>
-                    <td style={{ padding: '10px 0', fontSize: 13, color: '#344054', fontWeight: 500 }}>{row.label}</td>
-                    <td style={{ textAlign: 'center', padding: '10px 0', fontSize: 13, color: '#667085' }}>{row.limit}</td>
-                    <td style={{ textAlign: 'center', padding: '10px 0', fontSize: 13, fontWeight: 500, color: row.used >= row.limit ? '#F04438' : row.used > 0 ? '#1867FF' : '#98A2B3' }}>{row.used}</td>
-                  </tr>
-                  {'notes' in row && (row as any).notes?.map((note: string, j: number) => (
-                    <tr key={`note-${i}-${j}`}>
-                      <td colSpan={3} style={{ padding: '0 0 6px 16px', fontSize: 11, color: '#98A2B3', fontStyle: 'italic' }}>{note}</td>
-                    </tr>
-                  ))}
-                </React.Fragment>
-              ))}
-            </tbody>
-          </table>
+        <div style={{ padding: '0 24px 20px', maxHeight: '55vh', overflowY: 'auto' }}>
+          <Table
+            dataSource={FIELD_LIMITS.map((row, i) => ({ ...row, key: i }))}
+            columns={[
+              {
+                title: 'Tipo de campo',
+                dataIndex: 'label',
+                key: 'label',
+                render: (text: string, record: any) => (
+                  <div>
+                    <span style={{ fontWeight: 500, color: '#344054' }}>{text}</span>
+                    {'notes' in record && record.notes?.map((note: string, j: number) => (
+                      <div key={j} style={{ fontSize: 11, color: '#98A2B3', fontStyle: 'italic', marginTop: 2 }}>{note}</div>
+                    ))}
+                  </div>
+                ),
+              },
+              {
+                title: 'Límite',
+                dataIndex: 'limit',
+                key: 'limit',
+                width: 80,
+                align: 'center' as const,
+                render: (val: number) => <span style={{ color: '#667085' }}>{val}</span>,
+              },
+              {
+                title: 'Usados',
+                dataIndex: 'used',
+                key: 'used',
+                width: 80,
+                align: 'center' as const,
+                render: (val: number, record: any) => (
+                  <span style={{ fontWeight: 500, color: val >= record.limit ? '#F04438' : val > 0 ? '#1867FF' : '#98A2B3' }}>{val}</span>
+                ),
+              },
+            ]}
+            pagination={false}
+            size="small"
+            bordered
+            style={{ fontSize: 13 }}
+          />
         </div>
-        <div style={{ padding: '12px 24px 20px' }} />
       </Modal>
 
       <Modal
