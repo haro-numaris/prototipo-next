@@ -3120,10 +3120,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         styles={{ body: { padding: 0 }, content: { borderRadius: 12, padding: 0 } }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px 16px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <EyeOutlined />
-            <Text strong style={{ fontSize: 16 }}>Previsualización del formulario</Text>
-          </div>
+          <Text strong style={{ fontSize: 16 }}>Previsualización del formulario</Text>
           <CloseOutlined onClick={() => setShowPreviewModal(false)} style={{ cursor: 'pointer', color: '#98A2B3', fontSize: 14 }} />
         </div>
         <Divider style={{ margin: 0 }} />
