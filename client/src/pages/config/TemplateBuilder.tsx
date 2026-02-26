@@ -2770,10 +2770,21 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <Button icon={<ArrowLeftOutlined />} onClick={handleCancelClick} data-testid="button-builder-back"
             style={{ color: '#344054', borderRadius: 8, width: 36, height: 36, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }} />
-          <div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <Text strong style={{ fontSize: 16, color: '#1D2939', display: 'block', lineHeight: 1.2 }}>
               {headerTitle || 'Crear Plantilla'}
             </Text>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <Input
+                value={name}
+                onChange={e => setName(e.target.value)}
+                placeholder="Nombre de la plantilla"
+                variant="borderless"
+                data-testid="input-template-name-header"
+                style={{ fontSize: 13, color: '#667085', padding: '0 4px', height: 22, maxWidth: 260 }}
+              />
+              <EditOutlined style={{ fontSize: 11, color: '#98A2B3', flexShrink: 0 }} />
+            </div>
             {headerSubtitle && <Text style={{ fontSize: 12, color: '#667085' }}>{headerSubtitle}</Text>}
           </div>
         </div>
