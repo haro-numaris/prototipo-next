@@ -3395,7 +3395,6 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                   );
                 })}
               </div>
-              <Divider style={{ margin: '16px 0 0' }} />
             </div>
           );
         })}
