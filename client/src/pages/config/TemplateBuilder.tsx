@@ -212,7 +212,7 @@ const ICON_CATEGORIES: IconCategory[] = [
 const ICON_MAP: Record<string, IconEntry> = {};
 ICON_CATEGORIES.forEach(cat => { Object.entries(cat.icons).forEach(([k, v]) => { ICON_MAP[k] = v; }); });
 const WARN_FIELDS = 160;
-const PROFILES = ['Admin', 'Operador', 'ViewerUnidades'];
+const PROFILES = ['Administrador', 'Configurador', 'Operador', 'Auditor'];
 
 const generateKey = (label: string) =>
   label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
@@ -1579,7 +1579,7 @@ function FieldVisibilityModal({
 
   const setAllTo = (value: 'read_write' | 'read_only' | 'hidden') => {
     const updated: Record<string, 'read_write' | 'read_only' | 'hidden'> = {};
-    PROFILES.forEach(p => { updated[p] = p === 'Admin' ? 'read_write' : value; });
+    PROFILES.forEach(p => { updated[p] = p === 'Administrador' ? 'read_write' : value; });
     setPerms(updated);
   };
 
@@ -1624,7 +1624,7 @@ function FieldVisibilityModal({
           </div>
 
           {PROFILES.map(profile => {
-            const isAdmin = profile === 'Admin';
+            const isAdmin = profile === 'Administrador';
             return (
               <div key={profile} style={{
                 display: 'grid', gridTemplateColumns: '120px 1fr 1fr 1fr',
