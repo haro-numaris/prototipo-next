@@ -3,6 +3,13 @@ import { Typography, Button, Input, Select, message, Checkbox } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 import { loadTemplateSections } from '../../components/common/DynamicTemplateSections';
 import type { SectionDefinition, FieldDefinition, FieldType } from '../../lib/customModulesStore';
+import { MapPin, Building, Package, Shield, AlertTriangle, CircleDot, Tag, Settings, Truck, Car, Clipboard, Route, Fuel, Gauge, Wrench } from 'lucide-react';
+
+const LUCIDE_ICON_MAP: Record<string, React.FC<{ size?: number }>> = {
+  'map-pin': MapPin, building: Building, package: Package, shield: Shield,
+  'alert-triangle': AlertTriangle, 'circle-dot': CircleDot, tag: Tag, settings: Settings,
+  truck: Truck, car: Car, clipboard: Clipboard, route: Route, fuel: Fuel, gauge: Gauge, wrench: Wrench,
+};
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -210,13 +217,24 @@ function renderZoneField(field: FieldDefinition, value: any, onChange: (key: str
         />
       );
     case 'icon_picker': {
-      const options = field.options?.map(o => ({ value: o, label: o })) || [];
+      const iconOptions = (field.options || []).map(o => {
+        const IconComp = LUCIDE_ICON_MAP[o];
+        return {
+          value: o,
+          label: (
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              {IconComp ? <IconComp size={16} /> : null}
+              {o}
+            </span>
+          ),
+        };
+      });
       return (
         <Select 
-          value={value || options[0]?.value}
+          value={value || iconOptions[0]?.value}
           onChange={(v) => onChange(key, v)}
           style={{ width: '100%' }}
-          options={options}
+          options={iconOptions}
           data-testid={`select-zone-${key}`}
         />
       );
