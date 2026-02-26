@@ -1035,7 +1035,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                   { value: 'radio', label: 'Radio buttons' },
                 ]} />
             </SettingRow>
-            <Checkbox checked={!!settings.alphabetical} onChange={e => onUpdateSettings({ alphabetical: e.target.checked })} style={{ marginBottom: 16 }}>
+            <Checkbox checked={!!settings.alphabetical} onChange={e => onUpdateSettings({ alphabetical: e.target.checked })} style={{ marginBottom: 0 }}>
               <Text style={{ fontSize: 14, color: '#344054' }}>Orden alfabético</Text>
             </Checkbox>
           </>
@@ -1049,7 +1049,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                 value={field.options || []} onChange={vals => onUpdate({ options: vals })} />
               <ValidationMessage message={errors.options} type="warning" />
             </SettingRow>
-            <Checkbox checked={!!settings.alphabetical} onChange={e => onUpdateSettings({ alphabetical: e.target.checked })} style={{ marginBottom: 16 }}>
+            <Checkbox checked={!!settings.alphabetical} onChange={e => onUpdateSettings({ alphabetical: e.target.checked })} style={{ marginBottom: 0 }}>
               <Text style={{ fontSize: 14, color: '#344054' }}>Orden alfabético</Text>
             </Checkbox>
           </>
@@ -1072,7 +1072,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                   { value: 'BR', label: '🇧🇷 Brasil (+55)' },
                 ]} />
             </SettingRow>
-            <Checkbox checked={!!settings.allowExtension} onChange={e => onUpdateSettings({ allowExtension: e.target.checked })} style={{ marginBottom: 16 }}>
+            <Checkbox checked={!!settings.allowExtension} onChange={e => onUpdateSettings({ allowExtension: e.target.checked })} style={{ marginBottom: 0 }}>
               <Text style={{ fontSize: 14, color: '#344054' }}>Permitir extensión</Text>
             </Checkbox>
           </>
@@ -1089,13 +1089,13 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         return null;
       case 'checkbox':
         return (
-          <Checkbox checked={!!settings.defaultValue} onChange={e => onUpdateSettings({ defaultValue: e.target.checked })} style={{ marginBottom: 16 }}>
+          <Checkbox checked={!!settings.defaultValue} onChange={e => onUpdateSettings({ defaultValue: e.target.checked })} style={{ marginBottom: 0 }}>
             <Text style={{ fontSize: 14, color: '#344054' }}>Activado por defecto</Text>
           </Checkbox>
         );
       case 'location':
         return (
-          <Checkbox checked={!!settings.allowManualAddress} onChange={e => onUpdateSettings({ allowManualAddress: e.target.checked })} style={{ marginBottom: 16 }}>
+          <Checkbox checked={!!settings.allowManualAddress} onChange={e => onUpdateSettings({ allowManualAddress: e.target.checked })} style={{ marginBottom: 0 }}>
             <Text style={{ fontSize: 14, color: '#344054' }}>Permitir dirección manual</Text>
           </Checkbox>
         );
@@ -1171,7 +1171,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         );
       case 'user_ref':
         return (
-          <Checkbox checked={!!settings.multipleUsers} onChange={e => onUpdateSettings({ multipleUsers: e.target.checked })} style={{ marginBottom: 16 }}>
+          <Checkbox checked={!!settings.multipleUsers} onChange={e => onUpdateSettings({ multipleUsers: e.target.checked })} style={{ marginBottom: 0 }}>
             <Text style={{ fontSize: 14, color: '#344054' }}>Permitir múltiples usuarios</Text>
           </Checkbox>
         );
