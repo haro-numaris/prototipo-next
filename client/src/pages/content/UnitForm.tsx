@@ -233,7 +233,8 @@ const UnitForm: React.FC = () => {
       <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
         <div style={{ margin: '0 auto' }}>
           <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
-            {templateSections.filter(s => s.id !== 'section_system').map((section, sIdx) => {
+            {templateSections.map((section, sIdx) => {
+              const isSystem = section.id === 'section_system';
               const hasNameField = section.fields.some(f => f.id === 'sys_name_id' || f.key === 'name');
               const otherFields = section.fields.filter(f => f.id !== 'sys_name_id' && f.key !== 'name');
               return (
@@ -255,59 +256,60 @@ const UnitForm: React.FC = () => {
                         />
                       </div>
                     )}
-                    {otherFields.map(field => (
-                      <div key={field.id}>
-                        <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
-                          {field.required ? '* ' : ''}{field.label}
-                        </Text>
-                        {renderFieldForForm(field, formValues[field.key], handleFieldChange)}
-                      </div>
-                    ))}
+                    {isSystem ? (
+                      otherFields.map(field => (
+                        <div key={field.id}>
+                          <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
+                            {field.label}
+                          </Text>
+                          <Select
+                            style={{ width: '100%' }}
+                            value={assignedDevice || undefined}
+                            onChange={setAssignedDevice}
+                            placeholder="Seleccionar Dispositivo"
+                            allowClear
+                            suffixIcon={<LinkOutlined style={{ color: '#8c8c8c' }} />}
+                            data-testid="select-unit-device"
+                            dropdownRender={(menu) => (
+                              <>
+                                {menu}
+                                <Divider style={{ margin: '8px 0' }} />
+                                <div 
+                                  style={{ 
+                                    padding: '8px 12px', 
+                                    cursor: 'pointer',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: 8,
+                                    color: '#1867FF'
+                                  }}
+                                  onMouseDown={(e) => e.preventDefault()}
+                                  onClick={() => setCreateDeviceModalOpen(true)}
+                                  data-testid="button-create-device"
+                                >
+                                  <PlusOutlined />
+                                  Crear Dispositivo
+                                </div>
+                              </>
+                            )}
+                            options={devices}
+                          />
+                        </div>
+                      ))
+                    ) : (
+                      otherFields.map(field => (
+                        <div key={field.id}>
+                          <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
+                            {field.required ? '* ' : ''}{field.label}
+                          </Text>
+                          {renderFieldForForm(field, formValues[field.key], handleFieldChange)}
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
               );
             })}
-
-            <div style={{ borderTop: '1px solid #f0f0f0', marginTop: 24, paddingTop: 24 }}>
-              <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>Información de sistema</Title>
-              <div>
-                <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
-                  Dispositivo asignado
-                </Text>
-                <Select
-                  style={{ width: 'calc(50% - 12px)' }}
-                  value={assignedDevice || undefined}
-                  onChange={setAssignedDevice}
-                  placeholder="Seleccionar Dispositivo"
-                  allowClear
-                  suffixIcon={<LinkOutlined style={{ color: '#8c8c8c' }} />}
-                  data-testid="select-unit-device"
-                  dropdownRender={(menu) => (
-                    <>
-                      {menu}
-                      <Divider style={{ margin: '8px 0' }} />
-                      <div 
-                        style={{ 
-                          padding: '8px 12px', 
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 8,
-                          color: '#1867FF'
-                        }}
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => setCreateDeviceModalOpen(true)}
-                        data-testid="button-create-device"
-                      >
-                        <PlusOutlined />
-                        Crear Dispositivo
-                      </div>
-                    </>
-                  )}
-                  options={devices}
-                />
-              </div>
-            </div>
           </div>
         </div>
       </div>
