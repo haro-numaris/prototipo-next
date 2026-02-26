@@ -767,7 +767,7 @@ function IconTransferPicker({ selectedIcons, onUpdate }: { selectedIcons: string
       titles={['Disponibles', 'Seleccionados']}
       showSearch
       filterOption={(input, item) => item.title.toLowerCase().includes(input.toLowerCase())}
-      listStyle={{ width: 220, height: 320 }}
+      listStyle={{ width: 260, height: 360 }}
       locale={{ itemUnit: 'icono', itemsUnit: 'iconos', searchPlaceholder: 'Buscar...' }}
     />
   );
@@ -1375,28 +1375,34 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         return (
           <>
             <SettingRow label="Iconos">
-              <Radio.Group
+              <Select
                 value={iconMode}
-                onChange={e => {
-                  const mode = e.target.value;
+                onChange={(mode: string) => {
                   onUpdateSettings({ iconMode: mode });
                   if (mode === 'all') {
                     onUpdate({ options: [...ALL_ICON_KEYS] });
                   }
                 }}
-                style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
-              >
-                <Radio value="all">Todos</Radio>
-                <Radio value="custom">Personalizado</Radio>
-              </Radio.Group>
+                style={{ width: '100%' }}
+                options={[
+                  { value: 'all', label: 'Todos' },
+                  { value: 'custom', label: 'Personalizado' },
+                ]}
+              />
             </SettingRow>
             {iconMode === 'custom' && (
-              <>
-                <Divider style={{ margin: '8px 0 12px' }} />
-                <SettingRow label={`Seleccionar iconos (${selectedIcons.length})`}>
-                  <IconTransferPicker selectedIcons={selectedIcons} onUpdate={onUpdate} />
-                </SettingRow>
-              </>
+              <SettingRow label={`Seleccionados: ${selectedIcons.length}`}>
+                <Button
+                  onClick={() => {
+                    setIconTransferTempKeys([...selectedIcons]);
+                    setShowIconTransferModal(true);
+                  }}
+                  style={{ width: '100%', borderRadius: 8 }}
+                  data-testid="button-open-icon-transfer"
+                >
+                  Seleccionar iconos...
+                </Button>
+              </SettingRow>
             )}
           </>
         );
@@ -2040,6 +2046,8 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   const [unusedCollapsed, setUnusedCollapsed] = useState(true);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [showLimitsModal, setShowLimitsModal] = useState(false);
+  const [showIconTransferModal, setShowIconTransferModal] = useState(false);
+  const [iconTransferTempKeys, setIconTransferTempKeys] = useState<string[]>([]);
   const isResizingRef = useRef(false);
   const resizeStartRef = useRef({ x: 0, width: 0 });
   const userResizedRef = useRef(hasCustomWidth());
@@ -3718,6 +3726,48 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             </div>
           );
         })}
+        </div>
+      </Modal>
+
+      <Modal
+        open={showIconTransferModal}
+        onCancel={() => setShowIconTransferModal(false)}
+        title={null}
+        closable={false}
+        width={640}
+        centered
+        data-testid="modal-icon-transfer"
+        styles={{ body: { padding: 0 }, content: { borderRadius: 12, padding: 0 }, footer: { borderTop: '1px solid #F0F0F0' } }}
+        footer={[
+          <div key="footer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+            <Text style={{ fontSize: 13, color: '#667085' }}>Iconos seleccionados: {iconTransferTempKeys.length}</Text>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <Button onClick={() => setShowIconTransferModal(false)}>Cancelar</Button>
+              <Button type="primary" style={{ background: '#2F54EB', borderRadius: 8 }} onClick={() => {
+                if (selectedField && selectedSectionId) {
+                  updateField(selectedSectionId, selectedField.id, { options: [...iconTransferTempKeys] });
+                }
+                setShowIconTransferModal(false);
+              }}>Guardar</Button>
+            </div>
+          </div>
+        ]}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px 12px' }}>
+          <Text strong style={{ fontSize: 16 }}>Seleccionar iconos</Text>
+          <CloseOutlined onClick={() => setShowIconTransferModal(false)} style={{ cursor: 'pointer', color: '#98A2B3', fontSize: 14 }} />
+        </div>
+        <div style={{ padding: '0 24px 8px' }}>
+          <Text style={{ fontSize: 13, color: '#667085' }}>Selecciona los iconos que estarán disponibles en este campo.</Text>
+        </div>
+        <Divider style={{ margin: 0 }} />
+        <div style={{ padding: '16px 24px 20px', display: 'flex', justifyContent: 'center' }}>
+          <IconTransferPicker
+            selectedIcons={iconTransferTempKeys}
+            onUpdate={(updates) => {
+              if (updates.options) setIconTransferTempKeys(updates.options as string[]);
+            }}
+          />
         </div>
       </Modal>
 
