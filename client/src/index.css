@@ -491,7 +491,17 @@ button.ant-btn {
   border-radius: 8px !important;
 }
 
+.field-settings-modal .ant-input-number-input {
+  height: 38px !important;
+  border-radius: 8px !important;
+}
+
 .field-settings-modal .ant-input {
   height: 40px !important;
   border-radius: 8px !important;
+}
+
+.field-settings-modal textarea.ant-input {
+  height: auto !important;
+  min-height: 40px !important;
 }
