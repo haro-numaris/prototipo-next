@@ -1023,13 +1023,13 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         return (
           <>
             <SettingRow label="Opciones">
-              <Select mode="tags" style={{ width: '100%' }} placeholder="Enter para agregar"
+              <Select mode="tags" className="select-rounded-8" style={{ width: '100%', minHeight: 40 }} placeholder="Enter para agregar"
                 status={errors.options ? 'warning' : undefined}
                 value={field.options || []} onChange={vals => onUpdate({ options: vals })} />
               <ValidationMessage message={errors.options} type="warning" />
             </SettingRow>
             <SettingRow label="Mostrar como">
-              <Select value={settings.render || 'dropdown'} onChange={v => onUpdateSettings({ render: v as any })} style={{ width: '100%' }}
+              <Select className="select-rounded-8" value={settings.render || 'dropdown'} onChange={v => onUpdateSettings({ render: v as any })} style={{ width: '100%', height: 40 }}
                 options={[
                   { value: 'dropdown', label: 'Desplegable' },
                   { value: 'radio', label: 'Radio buttons' },
@@ -1044,7 +1044,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         return (
           <>
             <SettingRow label="Opciones">
-              <Select mode="tags" style={{ width: '100%' }} placeholder="Enter para agregar"
+              <Select mode="tags" className="select-rounded-8" style={{ width: '100%', minHeight: 40 }} placeholder="Enter para agregar"
                 status={errors.options ? 'warning' : undefined}
                 value={field.options || []} onChange={vals => onUpdate({ options: vals })} />
               <ValidationMessage message={errors.options} type="warning" />
