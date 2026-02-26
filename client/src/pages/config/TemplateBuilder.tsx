@@ -36,6 +36,7 @@ import {
   arrayMove
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { useBlocker } from 'react-router-dom';
 import type { FieldDefinition, FieldType, SectionDefinition, FieldSettings } from '../../lib/customModulesStore';
 import type { RelatedListDefinition, CustomModuleData } from '../../lib/customModulesStore';
 import { useCustomModulesStore } from '../../lib/customModulesStore';
@@ -2030,21 +2031,13 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     return () => window.removeEventListener('beforeunload', handler);
   }, [hasUnsavedChanges]);
 
+  const blocker = useBlocker(hasUnsavedChanges);
+
   useEffect(() => {
-    if (!hasUnsavedChanges) return;
-    const handleClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      const link = target.closest('a[href], [data-nav-link]');
-      if (!link) return;
-      const isInsideBuilder = target.closest('[data-builder-root]');
-      if (isInsideBuilder) return;
-      e.preventDefault();
-      e.stopPropagation();
+    if (blocker.state === 'blocked') {
       setShowUnsavedModal(true);
-    };
-    document.addEventListener('click', handleClick, true);
-    return () => document.removeEventListener('click', handleClick, true);
-  }, [hasUnsavedChanges]);
+    }
+  }, [blocker.state]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
@@ -3536,12 +3529,19 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       <Modal
         open={showUnsavedModal}
         title="Cambios sin guardar"
-        onCancel={() => setShowUnsavedModal(false)}
+        onCancel={() => { setShowUnsavedModal(false); if (blocker.state === 'blocked') blocker.reset?.(); }}
         footer={[
-          <Button key="stay" onClick={() => setShowUnsavedModal(false)}>
+          <Button key="stay" onClick={() => { setShowUnsavedModal(false); if (blocker.state === 'blocked') blocker.reset?.(); }}>
             Permanecer aquí
           </Button>,
-          <Button key="leave" type="primary" danger onClick={() => { setShowUnsavedModal(false); onCancel(); }}>
+          <Button key="leave" type="primary" danger onClick={() => {
+            setShowUnsavedModal(false);
+            if (blocker.state === 'blocked') {
+              blocker.proceed?.();
+            } else {
+              onCancel();
+            }
+          }}>
             Sí, salir de la página
           </Button>,
         ]}
