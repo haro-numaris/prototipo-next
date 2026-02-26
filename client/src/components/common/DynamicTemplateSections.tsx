@@ -1,6 +1,7 @@
 import React from 'react';
 import { Typography, Input, Select, Checkbox, DatePicker, InputNumber } from 'antd';
 import type { SectionDefinition, FieldDefinition } from '../../lib/customModulesStore';
+import LocationPicker from './LocationPicker';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -175,6 +176,15 @@ function renderField(
         />
       );
 
+    case 'location':
+      return (
+        <LocationPicker
+          value={value || null}
+          onChange={(v) => onChange(key, v)}
+          required={field.required}
+        />
+      );
+
     case 'text':
     default:
       return (
@@ -225,7 +235,7 @@ const DynamicTemplateSections: React.FC<DynamicTemplateSectionsProps> = ({
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
               {fields.map(field => {
                 const isRequired = field.required;
-                const isFullWidth = field.type === 'textarea' && fields.length > 1 ? false : false;
+                const isFullWidth = field.type === 'location' || (field.colSpan === 2);
 
                 return (
                   <div key={field.id} style={isFullWidth ? { gridColumn: '1 / -1' } : undefined}>

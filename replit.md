@@ -96,7 +96,13 @@ attached_assets/  # Design specifications and prompts
   - Percentage field: decimals, range 0-100 (fixed)
   - Removed from catalog: Distancia, Decimal, Entero largo, Autonumeración (kept as legacy types)
   - Select field: render property (dropdown/radio) replaces separate radio type
-  - Location field: lat/lng coordinates with optional manual address
+  - Location field: interactive map picker (react-leaflet + OpenStreetMap)
+    - LocationPicker component (`client/src/components/common/LocationPicker.tsx`)
+    - Nominatim geocoding with debounce, reverse geocode on click/drag
+    - Value stored as `{address, lat, lng}` object
+    - Draggable marker, click-to-place, "Ubicación actual" and "Limpiar" buttons
+    - Responsive map height: clamp(200px, 30vw, 240px)
+    - Full-width in form grid (gridColumn: 1 / -1)
 - **Soft Delete Fields**: Fields removed from form go to "Campos sin utilizar" (collapsible section)
   - Restore: return field to form
   - Permanent delete without data: simple confirmation
