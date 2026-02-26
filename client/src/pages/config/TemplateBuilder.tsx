@@ -1591,66 +1591,77 @@ function FieldVisibilityModal({
       footer={null}
       width={560}
       closable={false}
+      centered
       destroyOnClose
+      className="field-settings-modal"
+      rootClassName="field-settings-modal"
       data-testid="modal-field-visibility"
-      styles={{ body: { padding: '16px 20px' } }}
+      styles={{ body: { padding: 0 }, content: { borderRadius: 12, overflow: 'hidden', padding: 0 }, header: { display: 'none' } }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-        <Text strong style={{ fontSize: 15, color: '#1D2939' }}>
-          Configurar permisos — {field.label || 'Campo'}
-        </Text>
-        <CloseOutlined onClick={onClose} style={{ fontSize: 12, color: '#98A2B3', cursor: 'pointer' }} />
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr 1fr 1fr', gap: 0, marginBottom: 4 }}>
-        <div />
-        <div style={{ textAlign: 'center', padding: '4px 0' }}>
-          <Text style={{ fontSize: 11, color: '#667085', fontWeight: 600 }}>Lectura/Escritura</Text>
-          <div><Button type="link" size="small" style={{ fontSize: 10, padding: 0, height: 'auto', color: '#1867FF' }}
-            onClick={() => setAllTo('read_write')}>Todos</Button></div>
-        </div>
-        <div style={{ textAlign: 'center', padding: '4px 0' }}>
-          <Text style={{ fontSize: 11, color: '#667085', fontWeight: 600 }}>Lectura</Text>
-          <div><Button type="link" size="small" style={{ fontSize: 10, padding: 0, height: 'auto', color: '#1867FF' }}
-            onClick={() => setAllTo('read_only')}>Todos</Button></div>
-        </div>
-        <div style={{ textAlign: 'center', padding: '4px 0' }}>
-          <Text style={{ fontSize: 11, color: '#667085', fontWeight: 600 }}>No mostrar</Text>
-          <div><Button type="link" size="small" style={{ fontSize: 10, padding: 0, height: 'auto', color: '#1867FF' }}
-            onClick={() => setAllTo('hidden')}>Todos</Button></div>
-        </div>
-      </div>
-
-      {PROFILES.map(profile => (
-        <div key={profile} style={{
-          display: 'grid', gridTemplateColumns: '120px 1fr 1fr 1fr',
-          alignItems: 'center', padding: '10px 0', borderBottom: '1px solid #F2F4F7',
-        }}>
-          <Text strong style={{ fontSize: 13, color: '#344054' }}>{profile}</Text>
-          <div style={{ textAlign: 'center' }}>
-            <Radio checked={perms[profile] === 'read_write'}
-              onChange={() => setPerms(prev => ({ ...prev, [profile]: 'read_write' }))} />
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        <div style={{ padding: '20px 24px 0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+            <Text strong style={{ fontSize: 16, color: '#1D2939' }}>
+              Configurar permisos — {field.label || 'Campo'}
+            </Text>
+            <CloseOutlined onClick={onClose} style={{ fontSize: 14, color: '#98A2B3', cursor: 'pointer' }} />
           </div>
-          <div style={{ textAlign: 'center' }}>
-            <Radio checked={perms[profile] === 'read_only'}
-              onChange={() => setPerms(prev => ({ ...prev, [profile]: 'read_only' }))} />
+          <Divider style={{ margin: 0 }} />
+        </div>
+
+        <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr 1fr 1fr', gap: 0, marginBottom: 4 }}>
+            <div />
+            <div style={{ textAlign: 'center', padding: '4px 0' }}>
+              <Text style={{ fontSize: 11, color: '#667085', fontWeight: 600 }}>Lectura/Escritura</Text>
+              <div><Button type="link" size="small" style={{ fontSize: 10, padding: 0, height: 'auto', color: '#1867FF' }}
+                onClick={() => setAllTo('read_write')}>Todos</Button></div>
+            </div>
+            <div style={{ textAlign: 'center', padding: '4px 0' }}>
+              <Text style={{ fontSize: 11, color: '#667085', fontWeight: 600 }}>Lectura</Text>
+              <div><Button type="link" size="small" style={{ fontSize: 10, padding: 0, height: 'auto', color: '#1867FF' }}
+                onClick={() => setAllTo('read_only')}>Todos</Button></div>
+            </div>
+            <div style={{ textAlign: 'center', padding: '4px 0' }}>
+              <Text style={{ fontSize: 11, color: '#667085', fontWeight: 600 }}>No mostrar</Text>
+              <div><Button type="link" size="small" style={{ fontSize: 10, padding: 0, height: 'auto', color: '#1867FF' }}
+                onClick={() => setAllTo('hidden')}>Todos</Button></div>
+            </div>
           </div>
-          <div style={{ textAlign: 'center' }}>
-            <Radio checked={perms[profile] === 'hidden'}
-              onChange={() => setPerms(prev => ({ ...prev, [profile]: 'hidden' }))} />
+
+          {PROFILES.map(profile => (
+            <div key={profile} style={{
+              display: 'grid', gridTemplateColumns: '120px 1fr 1fr 1fr',
+              alignItems: 'center', padding: '10px 0', borderBottom: '1px solid #F2F4F7',
+            }}>
+              <Text strong style={{ fontSize: 13, color: '#344054' }}>{profile}</Text>
+              <div style={{ textAlign: 'center' }}>
+                <Radio checked={perms[profile] === 'read_write'}
+                  onChange={() => setPerms(prev => ({ ...prev, [profile]: 'read_write' }))} />
+              </div>
+              <div style={{ textAlign: 'center' }}>
+                <Radio checked={perms[profile] === 'read_only'}
+                  onChange={() => setPerms(prev => ({ ...prev, [profile]: 'read_only' }))} />
+              </div>
+              <div style={{ textAlign: 'center' }}>
+                <Radio checked={perms[profile] === 'hidden'}
+                  onChange={() => setPerms(prev => ({ ...prev, [profile]: 'hidden' }))} />
+              </div>
+            </div>
+          ))}
+
+          <div style={{ background: '#F9FAFB', borderRadius: 8, padding: '10px 12px', marginTop: 16 }}>
+            <Text style={{ fontSize: 12, color: '#667085' }}>
+              Estos permisos controlan la visibilidad y edición del campo por perfil. No afectan la visibilidad de registros del módulo.
+            </Text>
           </div>
         </div>
-      ))}
 
-      <div style={{ background: '#F9FAFB', borderRadius: 6, padding: '8px 10px', marginTop: 12 }}>
-        <Text style={{ fontSize: 10, color: '#667085' }}>
-          Estos permisos controlan la visibilidad y edición del campo por perfil. No afectan la visibilidad de registros del módulo.
-        </Text>
-      </div>
-
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
-        <Button onClick={onClose} style={{ borderRadius: 8 }}>Cancelar</Button>
-        <Button type="primary" onClick={() => onSave(perms)} style={{ borderRadius: 8, background: '#2F54EB' }}>Guardar</Button>
+        <Divider style={{ margin: 0 }} />
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 24px' }}>
+          <Button onClick={onClose} style={{ borderRadius: 8 }}>Cancelar</Button>
+          <Button type="primary" onClick={() => onSave(perms)} style={{ borderRadius: 8, background: '#2F54EB' }}>Guardar</Button>
+        </div>
       </div>
     </Modal>
   );
