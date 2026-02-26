@@ -3816,12 +3816,12 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           <Text strong style={{ fontSize: 16 }}>Límites de campos del módulo</Text>
           <CloseOutlined onClick={() => setShowLimitsModal(false)} style={{ cursor: 'pointer', color: '#98A2B3', fontSize: 14 }} />
         </div>
-        <div style={{ padding: '0 24px 12px' }}>
+        <Divider style={{ margin: 0 }} />
+        <div style={{ padding: '12px 24px 0' }}>
           <Text style={{ fontSize: 13, color: '#667085' }}>
             Los límites aplican por módulo e incluyen campos en uso y campos desactivados (Campos sin utilizar).
           </Text>
         </div>
-        <Divider style={{ margin: 0 }} />
         <div style={{ padding: '16px 24px 20px', maxHeight: '55vh', overflowY: 'auto' }}>
           <Table
             dataSource={FIELD_LIMITS.map((row, i) => ({ ...row, key: i }))}
