@@ -1912,7 +1912,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     if (initial.length > 0) {
       const firstSection = initial[0];
       if (currentModuleId === 'sys_devices') {
-        firstSection.fields = firstSection.fields.filter(f => f.id !== 'sys_name_id');
+        initial.forEach(s => { s.fields = s.fields.filter(f => f.id !== 'sys_name_id'); });
         firstSection.fields = firstSection.fields.map(f =>
           (f.id === 'sys_manufacturer' || f.key === 'manufacturer') ? { ...f, id: 'sys_manufacturer', locked: true } :
           (f.id === 'sys_model' || f.key === 'model') ? { ...f, id: 'sys_model', locked: true } : f
