@@ -476,8 +476,8 @@ button.ant-btn {
 
 .field-settings-modal .ant-select .ant-select-selector,
 .ant-modal.field-settings-modal .ant-select .ant-select-selector {
-  height: 40px !important;
-  min-height: 40px !important;
+  height: 32px !important;
+  min-height: 32px !important;
   border-radius: 8px !important;
 }
 
