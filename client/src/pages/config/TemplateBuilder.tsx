@@ -3199,16 +3199,16 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                       break;
                     case 'file':
                       inputNode = (
-                        <div style={{ border: '1px dashed #D0D5DD', borderRadius: 8, padding: '16px', textAlign: 'center', color: '#98A2B3', fontSize: 13 }} data-testid={`preview-file-${field.key}`}>
-                          <Paperclip size={18} style={{ marginBottom: 4 }} /><br />
+                        <div style={{ border: '1px dashed #D0D5DD', borderRadius: 8, padding: '16px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#98A2B3', fontSize: 13 }} data-testid={`preview-file-${field.key}`}>
+                          <Paperclip size={18} style={{ marginBottom: 4 }} />
                           Arrastra un archivo o haz clic para subir
                         </div>
                       );
                       break;
                     case 'image':
                       inputNode = (
-                        <div style={{ border: '1px dashed #D0D5DD', borderRadius: 8, padding: '16px', textAlign: 'center', color: '#98A2B3', fontSize: 13 }} data-testid={`preview-image-${field.key}`}>
-                          <ImageIcon size={18} style={{ marginBottom: 4 }} /><br />
+                        <div style={{ border: '1px dashed #D0D5DD', borderRadius: 8, padding: '16px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#98A2B3', fontSize: 13 }} data-testid={`preview-image-${field.key}`}>
+                          <ImageIcon size={18} style={{ marginBottom: 4 }} />
                           Arrastra una imagen o haz clic para subir
                         </div>
                       );
