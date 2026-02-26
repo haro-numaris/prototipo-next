@@ -1335,6 +1335,16 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
         {renderHeader()}
         <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px' }}>
+          <SettingRow label="Nombre del campo" required>
+            <Input
+              value={settings.nameFieldLabel ?? 'Nombre'}
+              onChange={e => onUpdateSettings({ nameFieldLabel: e.target.value })}
+              placeholder="Ej. Nombre, Título, Razón social"
+              style={{ borderRadius: 8, height: 44, fontSize: 14 }}
+              data-testid="input-name-field-label"
+            />
+          </SettingRow>
+
           <SettingRow label="Modo de identificación">
             <Radio.Group
               value={namingMode}
@@ -1361,14 +1371,15 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
 
           {namingMode === 'manual' && (
             <>
-              <SettingRow label="Nombre del campo">
-                <Input
-                  value={settings.nameFieldLabel ?? 'Nombre'}
-                  onChange={e => onUpdateSettings({ nameFieldLabel: e.target.value })}
-                  placeholder="Ej. Nombre, Título, Razón social"
-                  style={{ borderRadius: 8, height: 44, fontSize: 14 }}
-                  data-testid="input-name-field-label"
+              <SettingRow label="Longitud máxima">
+                <InputNumber
+                  min={1} max={2000}
+                  value={settings.maxLength ?? 500}
+                  onChange={v => onUpdateSettings({ maxLength: v ?? 500 })}
+                  style={{ width: '100%', borderRadius: 8, height: 44 }}
+                  data-testid="input-name-max-length"
                 />
+                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginTop: 4 }}>Máx. 2000 caracteres</Text>
               </SettingRow>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
                 <Checkbox
