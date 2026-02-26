@@ -2547,7 +2547,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 }}>
                   <PlusOutlined style={{ fontSize: 14, color: '#667085' }} />
                 </div>
-                <Text style={{ fontSize: 13, color: '#667085', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>Nueva sección</Text>
+                <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>Nueva sección</Text>
               </div>
             </div>
 
@@ -3056,7 +3056,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
               }}>
                 <PlusOutlined style={{ fontSize: 14, color: '#667085' }} />
               </div>
-              <Text style={{ fontSize: 13, color: '#667085', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>Nueva sección</Text>
+              <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>Nueva sección</Text>
             </div>
           </div>
         </div>
