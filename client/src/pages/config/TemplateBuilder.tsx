@@ -25,7 +25,7 @@ import {
   Timer, Hourglass, Watch, AlarmClock, CalendarCheck,
   Receipt, Banknote, Coins, PiggyBank,
   Hammer, Cog, SlidersHorizontal, PenTool, Pencil,
-  ArrowUpDown, ArrowLeftRight, MoveVertical, Maximize2, RotateCcw, Columns2, Square
+  ArrowUpDown, ArrowLeftRight, MoveVertical, Maximize2, RotateCcw, Columns2, Square, GripVertical
 } from 'lucide-react';
 import {
   DndContext, closestCenter, DragEndEvent, DragStartEvent, DragOverlay,
@@ -885,6 +885,124 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
           />
         </SettingRow>
       )}
+
+      {settings.linkedModule && recordFilter === 'by_field' && (() => {
+        const fieldConditions: Array<{ field: string; operator: string; value: string }> = settings.fieldConditions || [{ field: '', operator: '', value: '' }];
+        const matchMode = settings.fieldConditionMatch || 'all';
+
+        const fieldOptions = settings.linkedModule === 'sys_units'
+          ? [{ label: 'Nombre', value: 'name' }, { label: 'Placa', value: 'plate' }, { label: 'Tipo', value: 'type' }, { label: 'Estado', value: 'status' }, { label: 'Marca', value: 'brand' }, { label: 'Modelo', value: 'model' }]
+          : settings.linkedModule === 'sys_devices'
+          ? [{ label: 'Nombre', value: 'name' }, { label: 'Tipo', value: 'type' }, { label: 'Estado', value: 'status' }, { label: 'Serial', value: 'serial' }]
+          : settings.linkedModule === 'sys_zones'
+          ? [{ label: 'Nombre', value: 'name' }, { label: 'Tipo', value: 'type' }, { label: 'Estado', value: 'status' }]
+          : [];
+
+        const updateCondition = (idx: number, key: string, val: string) => {
+          const updated = [...fieldConditions];
+          updated[idx] = { ...updated[idx], [key]: val };
+          onUpdateSettings({ fieldConditions: updated });
+        };
+        const removeCondition = (idx: number) => {
+          const updated = fieldConditions.filter((_, i) => i !== idx);
+          onUpdateSettings({ fieldConditions: updated.length ? updated : [{ field: '', operator: '', value: '' }] });
+        };
+        const addCondition = () => {
+          if (fieldConditions.length < 3) {
+            onUpdateSettings({ fieldConditions: [...fieldConditions, { field: '', operator: '', value: '' }] });
+          }
+        };
+
+        return (
+          <div style={{ marginTop: 4 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+              <Text style={{ fontSize: 13, fontWeight: 600, color: '#344054' }}>Grupo 1</Text>
+              <div style={{ display: 'flex', borderRadius: 6, overflow: 'hidden', border: '1px solid #D0D5DD' }}>
+                <div
+                  onClick={() => onUpdateSettings({ fieldConditionMatch: 'all' })}
+                  style={{
+                    padding: '4px 12px', fontSize: 12, fontWeight: 500, cursor: 'pointer',
+                    background: matchMode === 'all' ? '#EFF4FF' : '#fff',
+                    color: matchMode === 'all' ? '#3B82F6' : '#667085',
+                  }}
+                  data-testid="btn-match-all"
+                >Todas</div>
+                <div
+                  onClick={() => onUpdateSettings({ fieldConditionMatch: 'any' })}
+                  style={{
+                    padding: '4px 12px', fontSize: 12, fontWeight: 500, cursor: 'pointer',
+                    background: matchMode === 'any' ? '#EFF4FF' : '#fff',
+                    color: matchMode === 'any' ? '#3B82F6' : '#667085',
+                    borderLeft: '1px solid #D0D5DD',
+                  }}
+                  data-testid="btn-match-any"
+                >Cualquiera</div>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {fieldConditions.map((cond, idx) => (
+                <div key={idx} style={{ border: '1px solid #E4E7EC', borderRadius: 8, padding: '12px', background: '#FAFBFC' }} data-testid={`field-condition-${idx}`}>
+                  <div style={{ display: 'grid', gridTemplateColumns: fieldConditions.length > 1 ? '24px 1fr 1fr 1fr 28px' : '24px 1fr 1fr 1fr', gap: 8, alignItems: 'end' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', paddingBottom: 4, color: '#D0D5DD', cursor: 'grab' }}>
+                      <GripVertical size={14} />
+                    </div>
+                    <div>
+                      <Text style={{ fontSize: 11, color: '#667085', fontWeight: 600, marginBottom: 4, display: 'block' }}>Campo</Text>
+                      <Select
+                        style={{ width: '100%' }}
+                        size="small"
+                        value={cond.field || undefined}
+                        onChange={v => updateCondition(idx, 'field', v)}
+                        placeholder="Seleccionar campo"
+                        options={fieldOptions}
+                        data-testid={`select-condition-field-${idx}`}
+                      />
+                    </div>
+                    <div>
+                      <Text style={{ fontSize: 11, color: '#667085', fontWeight: 600, marginBottom: 4, display: 'block' }}>Operador</Text>
+                      <Select
+                        style={{ width: '100%' }}
+                        size="small"
+                        value={cond.operator || undefined}
+                        onChange={v => updateCondition(idx, 'operator', v)}
+                        placeholder="Seleccionar operador"
+                        options={[
+                          { label: 'Igual a', value: 'equals' },
+                          { label: 'Distinto de', value: 'not_equals' },
+                        ]}
+                        data-testid={`select-condition-operator-${idx}`}
+                      />
+                    </div>
+                    <div>
+                      <Text style={{ fontSize: 11, color: '#667085', fontWeight: 600, marginBottom: 4, display: 'block' }}>Valor</Text>
+                      <Input
+                        size="small"
+                        value={cond.value}
+                        onChange={e => updateCondition(idx, 'value', e.target.value)}
+                        placeholder="Valor"
+                        style={{ borderRadius: 6 }}
+                        data-testid={`input-condition-value-${idx}`}
+                      />
+                    </div>
+                    {fieldConditions.length > 1 && (
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', paddingBottom: 4 }}>
+                        <CloseOutlined onClick={() => removeCondition(idx)} style={{ fontSize: 12, color: '#98A2B3', cursor: 'pointer' }} data-testid={`btn-remove-condition-${idx}`} />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {fieldConditions.length < 3 && (
+              <Button type="link" size="small" onClick={addCondition} style={{ padding: 0, marginTop: 8, fontSize: 12 }} data-testid="btn-add-condition">
+                + Agregar condición
+              </Button>
+            )}
+          </div>
+        );
+      })()}
     </>
   );
 }
