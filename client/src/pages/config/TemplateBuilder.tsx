@@ -5,7 +5,7 @@ import {
   LockOutlined, SettingOutlined, ArrowLeftOutlined,
   CloseOutlined, CaretRightFilled, MoreOutlined, SearchOutlined,
   ExclamationCircleOutlined, WarningOutlined, MenuOutlined, EyeOutlined,
-  EditOutlined, StopOutlined, QuestionCircleOutlined
+  EditOutlined, StopOutlined, QuestionCircleOutlined, RightOutlined
 } from '@ant-design/icons';
 import {
   Type, AlignLeft, Hash, Calendar, Clock, CheckSquare,
@@ -1917,6 +1917,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [recentTypes] = useState<string[]>([]);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [unusedCollapsed, setUnusedCollapsed] = useState(true);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const isResizingRef = useRef(false);
   const resizeStartRef = useRef({ x: 0, width: 0 });
@@ -2717,111 +2718,125 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             )}
 
             <div style={{ height: 16 }} />
-
-            <Divider style={{ margin: '0 16px 8px', width: 'auto' }} />
-
-            <div style={{ background: '#fff', flexShrink: 0, padding: '4px 16px 0' }}>
-              <Text style={{ fontSize: 14, fontWeight: 600, color: '#344054', display: 'block', marginBottom: 8 }}>
-                Campos sin utilizar {unusedFields.length > 0 && <span style={{ fontWeight: 400, fontSize: 13 }}>({unusedFields.length})</span>}
-              </Text>
-              {unusedFields.length === 0 ? (
-                <Text style={{ fontSize: 13, color: '#98A2B3', display: 'block', padding: '4px 0' }}>
-                  Los campos removidos aparecerán aquí
-                </Text>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: unusedFields.length > 4 ? 200 : 'auto', overflowY: unusedFields.length > 4 ? 'auto' : 'visible' }}>
-                  {unusedFields.map(field => {
-                    const nonLockedSections = sections.filter(s => !s.locked);
-                    const inUseElsewhere = !!(field.key && field.label);
-                    const unusedMenuItems = [
-                      ...(nonLockedSections.length > 0 ? [{ key: 'restore', label: 'Restaurar' }] : []),
-                      { type: 'divider' as const },
-                      ...(inUseElsewhere
-                        ? [{ key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true, disabled: true }]
-                        : [{ key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true }]
-                      ),
-                    ];
-                    return (
-                      <div
-                        key={field.id}
-                        data-testid={`unused-field-${field.id}`}
-                        draggable
-                        onDragStart={(e) => {
-                          e.dataTransfer.setData('application/unused-field', field.id);
-                          e.dataTransfer.effectAllowed = 'copy';
-                        }}
-                        style={{
-                          padding: '10px 12px', borderRadius: 10, border: '1px solid #C8CCD4',
-                          cursor: 'grab', display: 'flex', alignItems: 'center', gap: 10,
-                          background: '#fff', minHeight: 44,
-                        }}
-                      >
-                        <FieldIcon type={field.type} size={28} />
-                        <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {field.label || field.key || 'Sin nombre'}
-                        </Text>
-                        {inUseElsewhere && (
-                          <Tooltip title="Este campo está en uso en otro formulario">
-                            <span style={{ fontSize: 10, color: '#3B82F6', fontWeight: 600, background: '#EFF4FF', padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap' }}>En uso</span>
-                          </Tooltip>
-                        )}
-                        <Dropdown
-                          menu={{
-                            items: unusedMenuItems,
-                            onClick: ({ key, domEvent }) => {
-                              domEvent.stopPropagation();
-                              if (key === 'restore' && nonLockedSections.length > 0) {
-                                restoreFieldFromUnused(field.id, nonLockedSections[0].id);
-                              } else if (key === 'permanent-delete') {
-                                permanentDeleteField(field.id);
-                              }
-                            },
-                          }}
-                          trigger={['click']}
-                        >
-                          <Button
-                            type="text"
-                            size="small"
-                            icon={<MoreOutlined style={{ fontSize: 12 }} />}
-                            onClick={e => e.stopPropagation()}
-                            style={{ minWidth: 24, width: 24, height: 24, padding: 0, color: '#667085' }}
-                            data-testid={`unused-menu-${field.id}`}
-                          />
-                        </Dropdown>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-              {unusedFields.length > 0 && unusedFields.some(f => f.key && f.label) && (
-                <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginTop: 8 }}>
-                  Los campos marcados como "En uso" permanecen porque están referenciados en otro formulario.
-                </Text>
-              )}
-            </div>
           </div>
 
           <div style={{
-            flexShrink: 0, padding: '12px 16px', borderTop: '1px solid #E4E7EC', background: '#fff',
+            flexShrink: 0, borderTop: '1px solid #E4E7EC', background: '#fff',
           }}>
-            <div
-              data-testid="catalog-item-new-section"
-              onClick={addSection}
-              style={{
-                padding: '10px 12px', borderRadius: 10, border: '1px dashed #D0D5DD',
-                cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10,
-                background: '#fff', minHeight: 44, transition: 'all 0.12s',
-              }}
-              onMouseEnter={e => { e.currentTarget.style.background = '#F9FAFB'; e.currentTarget.style.borderColor = '#98A2B3'; }}
-              onMouseLeave={e => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.borderColor = '#D0D5DD'; }}
-            >
-              <div style={{
-                width: 28, height: 28, borderRadius: 8, background: '#F2F4F7',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-              }}>
-                <PlusOutlined style={{ fontSize: 14, color: '#667085' }} />
+            <div style={{ padding: '12px 16px' }}>
+              <div
+                data-testid="catalog-item-new-section"
+                onClick={addSection}
+                style={{
+                  padding: '10px 12px', borderRadius: 10, border: '1px dashed #D0D5DD',
+                  cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10,
+                  background: '#fff', minHeight: 44, transition: 'all 0.12s',
+                }}
+                onMouseEnter={e => { e.currentTarget.style.background = '#F9FAFB'; e.currentTarget.style.borderColor = '#98A2B3'; }}
+                onMouseLeave={e => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.borderColor = '#D0D5DD'; }}
+              >
+                <div style={{
+                  width: 28, height: 28, borderRadius: 8, background: '#F2F4F7',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+                }}>
+                  <PlusOutlined style={{ fontSize: 14, color: '#667085' }} />
+                </div>
+                <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>Nueva sección</Text>
               </div>
-              <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>Nueva sección</Text>
+            </div>
+
+            <div style={{ borderTop: '1px solid #F2F4F7' }}>
+              <div
+                data-testid="toggle-unused-fields"
+                onClick={() => setUnusedCollapsed(prev => !prev)}
+                style={{
+                  padding: '10px 16px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8,
+                  userSelect: 'none',
+                }}
+              >
+                <RightOutlined style={{ fontSize: 10, color: '#98A2B3', transition: 'transform 0.2s', transform: unusedCollapsed ? 'rotate(0deg)' : 'rotate(90deg)' }} />
+                <Text style={{ fontSize: 13, fontWeight: 600, color: '#344054', flex: 1 }}>
+                  Campos sin utilizar {unusedFields.length > 0 && <span style={{ fontWeight: 400, fontSize: 12, color: '#98A2B3' }}>({unusedFields.length})</span>}
+                </Text>
+              </div>
+              {!unusedCollapsed && (
+                <div style={{ padding: '0 16px 12px' }}>
+                  {unusedFields.length === 0 ? (
+                    <Text style={{ fontSize: 13, color: '#98A2B3', display: 'block', padding: '4px 0' }}>
+                      Los campos removidos aparecerán aquí
+                    </Text>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 200, overflowY: 'auto' }}>
+                      {unusedFields.map(field => {
+                        const nonLockedSections = sections.filter(s => !s.locked);
+                        const inUseElsewhere = !!(field.key && field.label);
+                        const unusedMenuItems = [
+                          ...(nonLockedSections.length > 0 ? [{ key: 'restore', label: 'Restaurar' }] : []),
+                          { type: 'divider' as const },
+                          ...(inUseElsewhere
+                            ? [{ key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true, disabled: true }]
+                            : [{ key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true }]
+                          ),
+                        ];
+                        return (
+                          <div
+                            key={field.id}
+                            data-testid={`unused-field-${field.id}`}
+                            draggable
+                            onDragStart={(e) => {
+                              e.dataTransfer.setData('application/unused-field', field.id);
+                              e.dataTransfer.effectAllowed = 'copy';
+                            }}
+                            style={{
+                              padding: '10px 12px', borderRadius: 10, border: '1px solid #C8CCD4',
+                              cursor: 'grab', display: 'flex', alignItems: 'center', gap: 10,
+                              background: '#fff', minHeight: 44,
+                            }}
+                          >
+                            <FieldIcon type={field.type} size={28} />
+                            <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {field.label || field.key || 'Sin nombre'}
+                            </Text>
+                            {inUseElsewhere && (
+                              <Tooltip title="Este campo está en uso en otro formulario">
+                                <span style={{ fontSize: 10, color: '#3B82F6', fontWeight: 600, background: '#EFF4FF', padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap' }}>En uso</span>
+                              </Tooltip>
+                            )}
+                            <Dropdown
+                              menu={{
+                                items: unusedMenuItems,
+                                onClick: ({ key, domEvent }) => {
+                                  domEvent.stopPropagation();
+                                  if (key === 'restore' && nonLockedSections.length > 0) {
+                                    restoreFieldFromUnused(field.id, nonLockedSections[0].id);
+                                  } else if (key === 'permanent-delete') {
+                                    permanentDeleteField(field.id);
+                                  }
+                                },
+                              }}
+                              trigger={['click']}
+                            >
+                              <Button
+                                type="text"
+                                size="small"
+                                icon={<MoreOutlined style={{ fontSize: 12 }} />}
+                                onClick={e => e.stopPropagation()}
+                                style={{ minWidth: 24, width: 24, height: 24, padding: 0, color: '#667085' }}
+                                data-testid={`unused-menu-${field.id}`}
+                              />
+                            </Dropdown>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                  {unusedFields.length > 0 && unusedFields.some(f => f.key && f.label) && (
+                    <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginTop: 8 }}>
+                      Los campos marcados como "En uso" permanecen porque están referenciados en otro formulario.
+                    </Text>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
