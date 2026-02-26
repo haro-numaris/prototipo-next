@@ -1361,9 +1361,9 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
 
         {renderTypeSpecificSettings()}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 8 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 8 }}>
           <Checkbox checked={field.required} onChange={e => onUpdate({ required: e.target.checked })}
-            data-testid="checkbox-required">
+            style={{ marginBottom: 0 }} data-testid="checkbox-required">
             <Text style={{ fontSize: 14, color: '#344054' }}>Requerido</Text>
           </Checkbox>
 
@@ -1371,14 +1371,14 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
             <Tooltip title={noDuplicatesDisabled ? 'Máximo 2 campos únicos por módulo.' : ''}>
               <Checkbox checked={!!field.noDuplicates} disabled={noDuplicatesDisabled}
                 onChange={e => onUpdate({ noDuplicates: e.target.checked })}
-                data-testid="checkbox-no-duplicates">
+                style={{ marginBottom: 0 }} data-testid="checkbox-no-duplicates">
                 <Text style={{ fontSize: 14, color: '#344054' }}>No permitir valores duplicados</Text>
               </Checkbox>
             </Tooltip>
           )}
 
           <Checkbox checked={showHelp} onChange={e => { setShowHelp(e.target.checked); if (!e.target.checked) onUpdateSettings({ helpText: '' }); }}
-            data-testid="checkbox-show-help">
+            style={{ marginBottom: 0 }} data-testid="checkbox-show-help">
             <Text style={{ fontSize: 14, color: '#344054' }}>Mostrar ayuda</Text>
           </Checkbox>
         </div>
