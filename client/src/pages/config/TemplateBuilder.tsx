@@ -423,7 +423,7 @@ const DEVICE_MODEL_FIELD: FieldDefinition = {
 
 const DEVICE_IDENTIFIER_FIELD: FieldDefinition = {
   id: 'sys_identifier', label: 'Identificador', key: 'identifier', type: 'text', required: true,
-  semiLocked: 'no-remove', settings: {},
+  locked: true, settings: {},
 };
 
 const DEVICE_PHONE_FIELD: FieldDefinition = {
@@ -2019,7 +2019,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           s.fields = s.fields.map(f =>
             (f.id === 'sys_manufacturer' || f.key === 'manufacturer') ? { ...f, id: 'sys_manufacturer', locked: true } :
             (f.id === 'sys_model' || f.key === 'model') ? { ...f, id: 'sys_model', locked: true } :
-            (f.id === 'sys_identifier' || f.key === 'identifier') ? { ...f, id: 'sys_identifier', semiLocked: 'no-remove' as const } :
+            (f.id === 'sys_identifier' || f.key === 'identifier') ? { ...f, id: 'sys_identifier', locked: true } :
             (f.id === 'sys_phone' || f.key === 'phone') ? { ...f, id: 'sys_phone', semiLocked: 'toggle-required-only' as const } :
             (f.id === 'sys_password' || f.key === 'password') ? { ...f, id: 'sys_password', semiLocked: 'toggle-required-only' as const } : f
           );
