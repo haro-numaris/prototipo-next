@@ -2793,13 +2793,6 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Text style={{ fontSize: 12, color: fieldCountColor, fontWeight: 500 }} data-testid="text-field-count">
-              {fieldCount} / {MAX_FIELDS} campos
-            </Text>
-            {nearLimit && !atLimit && <WarningOutlined style={{ color: '#F59E0B', fontSize: 14 }} />}
-            {atLimit && <ExclamationCircleOutlined style={{ color: '#F04438', fontSize: 14 }} />}
-          </div>
           {showAllErrors && fieldErrorCount > 0 && (
             <Text style={{ fontSize: 12, color: '#F04438', fontWeight: 500 }}>
               {fieldErrorCount} campo(s) con errores
@@ -2874,6 +2867,11 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           <div style={{ flexShrink: 0, padding: '16px 16px 8px', background: '#fff', borderBottom: '1px solid #F2F4F7' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <Text strong style={{ fontSize: 16, color: '#1D2939', whiteSpace: 'nowrap' }}>Campos</Text>
+              <Text style={{ fontSize: 13, color: fieldCountColor, fontWeight: 500, whiteSpace: 'nowrap' }} data-testid="text-field-count">
+                {fieldCount}/{MAX_FIELDS}
+              </Text>
+              {nearLimit && !atLimit && <WarningOutlined style={{ color: '#F59E0B', fontSize: 13 }} />}
+              {atLimit && <ExclamationCircleOutlined style={{ color: '#F04438', fontSize: 13 }} />}
               <Tooltip title="Ver límites de campos">
                 <button
                   aria-label="Ver límites de campos"
