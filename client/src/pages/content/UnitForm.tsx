@@ -299,9 +299,11 @@ const UnitForm: React.FC = () => {
                       );
                       return (
                         <div key={field.id}>
-                          <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
-                            {field.required ? '* ' : ''}{field.label}
-                          </Text>
+                          {field.type !== 'checkbox' && (
+                            <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
+                              {field.required ? '* ' : ''}{field.label}
+                            </Text>
+                          )}
                           {renderFieldForForm(field, formValues[field.key], handleFieldChange)}
                         </div>
                       );

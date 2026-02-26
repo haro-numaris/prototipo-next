@@ -207,9 +207,11 @@ const DeviceForm: React.FC = () => {
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
                     {fields.map(field => (
                       <div key={field.id}>
-                        <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
-                          {field.required ? '* ' : ''}{field.label}
-                        </Text>
+                        {field.type !== 'checkbox' && (
+                          <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
+                            {field.required ? '* ' : ''}{field.label}
+                          </Text>
+                        )}
                         {renderDeviceField(field, formValues, handleFieldChange, validationErrors)}
                         {validationErrors[field.key] && (
                           <Text style={{ color: '#ff4d4f', fontSize: 12 }}>{validationErrors[field.key]}</Text>

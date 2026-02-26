@@ -96,10 +96,12 @@ const ZoneForm: React.FC = () => {
 
               {section.fields.filter(f => !['sys_name_id', 'sys_created_by', 'sys_modified_by', 'sys_created_at', 'sys_modified_at'].includes(f.id) && f.key !== 'name').map(field => (
                 <div key={field.id} style={{ marginBottom: 16 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 8 }}>
-                    {field.required && <Text style={{ color: '#ff4d4f' }}>*</Text>}
-                    <Text style={{ fontWeight: 500 }}>{field.label}</Text>
-                  </div>
+                  {field.type !== 'checkbox' && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 8 }}>
+                      {field.required && <Text style={{ color: '#ff4d4f' }}>*</Text>}
+                      <Text style={{ fontWeight: 500 }}>{field.label}</Text>
+                    </div>
+                  )}
                   {renderZoneField(field, formValues[field.key], handleFieldChange)}
                 </div>
               ))}
