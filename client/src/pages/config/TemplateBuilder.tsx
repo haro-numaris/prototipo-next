@@ -2732,10 +2732,14 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: unusedFields.length > 4 ? 200 : 'auto', overflowY: unusedFields.length > 4 ? 'auto' : 'visible' }}>
                   {unusedFields.map(field => {
                     const nonLockedSections = sections.filter(s => !s.locked);
+                    const inUseElsewhere = !!(field.key && field.label);
                     const unusedMenuItems = [
                       ...(nonLockedSections.length > 0 ? [{ key: 'restore', label: 'Restaurar' }] : []),
                       { type: 'divider' as const },
-                      { key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true },
+                      ...(inUseElsewhere
+                        ? [{ key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true, disabled: true }]
+                        : [{ key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true }]
+                      ),
                     ];
                     return (
                       <div
@@ -2756,6 +2760,11 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                         <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {field.label || field.key || 'Sin nombre'}
                         </Text>
+                        {inUseElsewhere && (
+                          <Tooltip title="Este campo está en uso en otro formulario">
+                            <span style={{ fontSize: 10, color: '#3B82F6', fontWeight: 600, background: '#EFF4FF', padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap' }}>En uso</span>
+                          </Tooltip>
+                        )}
                         <Dropdown
                           menu={{
                             items: unusedMenuItems,
@@ -2783,6 +2792,11 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                     );
                   })}
                 </div>
+              )}
+              {unusedFields.length > 0 && unusedFields.some(f => f.key && f.label) && (
+                <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginTop: 8 }}>
+                  Los campos marcados como "En uso" permanecen porque están referenciados en otro formulario.
+                </Text>
               )}
             </div>
           </div>
@@ -3237,10 +3251,14 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: unusedFields.length > 4 ? 200 : 'auto', overflowY: unusedFields.length > 4 ? 'auto' : 'visible' }}>
               {unusedFields.map(field => {
                 const nls = sections.filter(s => !s.locked);
+                const inUseElsewhere = !!(field.key && field.label);
                 const drawerUnusedMenuItems = [
                   ...(nls.length > 0 ? [{ key: 'restore', label: 'Restaurar' }] : []),
                   { type: 'divider' as const },
-                  { key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true },
+                  ...(inUseElsewhere
+                    ? [{ key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true, disabled: true }]
+                    : [{ key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true }]
+                  ),
                 ];
                 return (
                   <div key={field.id} data-testid={`drawer-unused-field-${field.id}`} style={{
@@ -3249,6 +3267,11 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                   }}>
                     <FieldIcon type={field.type} size={28} />
                     <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{field.label || field.key || 'Sin nombre'}</Text>
+                    {inUseElsewhere && (
+                      <Tooltip title="Este campo está en uso en otro formulario">
+                        <span style={{ fontSize: 10, color: '#3B82F6', fontWeight: 600, background: '#EFF4FF', padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap' }}>En uso</span>
+                      </Tooltip>
+                    )}
                     <Dropdown
                       menu={{
                         items: drawerUnusedMenuItems,
