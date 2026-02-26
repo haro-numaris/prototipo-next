@@ -1911,31 +1911,28 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       : [];
     if (initial.length > 0) {
       const firstSection = initial[0];
-      const hasNameId = firstSection.fields.some(f => f.id === 'sys_name_id');
-      if (!hasNameId) {
-        initial = [{ ...firstSection, fields: [{ ...NAME_ID_FIELD, settings: { ...NAME_ID_FIELD.settings } }, ...firstSection.fields] }, ...initial.slice(1)];
-      }
       if (currentModuleId === 'sys_devices') {
-        const fs = initial[0];
-        const hasMfr = fs.fields.some(f => f.id === 'sys_manufacturer' || f.key === 'manufacturer');
-        const hasModel = fs.fields.some(f => f.id === 'sys_model' || f.key === 'model');
-        if (!hasMfr || !hasModel) {
-          const nameIdx = fs.fields.findIndex(f => f.id === 'sys_name_id');
-          const insertAt = nameIdx >= 0 ? nameIdx + 1 : 0;
-          const toInsert: FieldDefinition[] = [];
-          if (!hasMfr) toInsert.push({ ...DEVICE_MANUFACTURER_FIELD });
-          if (!hasModel) toInsert.push({ ...DEVICE_MODEL_FIELD });
-          fs.fields.splice(insertAt, 0, ...toInsert);
-        } else {
-          fs.fields = fs.fields.map(f =>
-            (f.id === 'sys_manufacturer' || f.key === 'manufacturer') ? { ...f, locked: true } :
-            (f.id === 'sys_model' || f.key === 'model') ? { ...f, locked: true } : f
-          );
+        firstSection.fields = firstSection.fields.filter(f => f.id !== 'sys_name_id');
+        firstSection.fields = firstSection.fields.map(f =>
+          (f.id === 'sys_manufacturer' || f.key === 'manufacturer') ? { ...f, id: 'sys_manufacturer', locked: true } :
+          (f.id === 'sys_model' || f.key === 'model') ? { ...f, id: 'sys_model', locked: true } : f
+        );
+        const hasMfr = firstSection.fields.some(f => f.id === 'sys_manufacturer');
+        const hasModel = firstSection.fields.some(f => f.id === 'sys_model');
+        if (!hasMfr) firstSection.fields.unshift({ ...DEVICE_MANUFACTURER_FIELD });
+        if (!hasModel) {
+          const mfrIdx = firstSection.fields.findIndex(f => f.id === 'sys_manufacturer');
+          firstSection.fields.splice(mfrIdx + 1, 0, { ...DEVICE_MODEL_FIELD });
+        }
+      } else {
+        const hasNameId = firstSection.fields.some(f => f.id === 'sys_name_id');
+        if (!hasNameId) {
+          initial = [{ ...firstSection, fields: [{ ...NAME_ID_FIELD, settings: { ...NAME_ID_FIELD.settings } }, ...firstSection.fields] }, ...initial.slice(1)];
         }
       }
     } else {
       if (currentModuleId === 'sys_devices') {
-        initial = [{ id: uid(), name: 'General', order: 0, fields: [{ ...NAME_ID_FIELD, settings: { ...NAME_ID_FIELD.settings } }, { ...DEVICE_MANUFACTURER_FIELD }, { ...DEVICE_MODEL_FIELD }, { ...DESCRIPTION_FIELD, settings: { ...DESCRIPTION_FIELD.settings } }], columns: 2 }];
+        initial = [{ id: uid(), name: 'General', order: 0, fields: [{ ...DEVICE_MANUFACTURER_FIELD }, { ...DEVICE_MODEL_FIELD }, { ...DESCRIPTION_FIELD, settings: { ...DESCRIPTION_FIELD.settings } }], columns: 2 }];
       } else {
         initial = [{ id: uid(), name: 'Información general', order: 0, fields: [{ ...NAME_ID_FIELD, settings: { ...NAME_ID_FIELD.settings } }, { ...DESCRIPTION_FIELD, settings: { ...DESCRIPTION_FIELD.settings } }], columns: 2 }];
       }
@@ -2524,7 +2521,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   };
 
   const handleSave = () => {
-    const emptySections = sections.filter(s => s.id !== 'section_system' && s.fields.filter(f => !f.locked).length === 0 && !s.fields.some(f => f.id === 'sys_name_id'));
+    const emptySections = sections.filter(s => s.id !== 'section_system' && s.fields.filter(f => !f.locked).length === 0 && !s.fields.some(f => f.id === 'sys_name_id' || f.id === 'sys_manufacturer' || f.id === 'sys_model'));
     if (emptySections.length > 0) {
       setSections(prev => prev.filter(s => !emptySections.some(e => e.id === s.id)));
       message.info(`${emptySections.length} sección(es) vacía(s) eliminada(s)`);
@@ -2542,7 +2539,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     }
     setShowAllErrors(false);
 
-    const filteredSections = sections.filter(s => s.id === 'section_system' || s.fields.some(f => f.id === 'sys_name_id') || s.fields.filter(f => !f.locked).length > 0);
+    const filteredSections = sections.filter(s => s.id === 'section_system' || s.fields.some(f => f.id === 'sys_name_id' || f.id === 'sys_manufacturer' || f.id === 'sys_model') || s.fields.filter(f => !f.locked).length > 0);
     if (headerTitle) {
       const sectionsToSave = filteredSections.map((s, i) => ({ ...s, order: i }));
       onSave(sectionsToSave, name, description, relatedLists, initialVariant || 'Crear', unusedFields);
@@ -2557,7 +2554,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       return;
     }
     setShowSaveModal(false);
-    const filteredSections = sections.filter(s => s.id === 'section_system' || s.fields.some(f => f.id === 'sys_name_id') || s.fields.filter(f => !f.locked).length > 0);
+    const filteredSections = sections.filter(s => s.id === 'section_system' || s.fields.some(f => f.id === 'sys_name_id' || f.id === 'sys_manufacturer' || f.id === 'sys_model') || s.fields.filter(f => !f.locked).length > 0);
     const sectionsToSave = filteredSections.map((s, i) => ({ ...s, order: i }));
     onSave(sectionsToSave, name, description, relatedLists, initialVariant || 'Crear', unusedFields);
   };
