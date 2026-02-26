@@ -6,7 +6,7 @@ import {
   CloseOutlined, CaretRightFilled, MoreOutlined, SearchOutlined,
   ExclamationCircleOutlined, WarningOutlined, MenuOutlined, EyeOutlined,
   EditOutlined, StopOutlined, QuestionCircleOutlined, RightOutlined,
-  InfoCircleOutlined
+  InfoCircleOutlined, ColumnWidthOutlined
 } from '@ant-design/icons';
 import {
   Type, AlignLeft, Hash, Calendar, Clock, CheckSquare,
@@ -501,6 +501,7 @@ function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick, on
     ...(NO_DUPLICATES_TYPES.includes(field.type) ? [
       { key: 'toggleNoDuplicates', label: field.noDuplicates ? 'Permitir duplicados' : 'Valor único (evita duplicados)', icon: <LockOutlined /> },
     ] : []),
+    { key: 'toggleColSpan', label: field.colSpan === 2 ? 'Ancho normal' : 'Ancho completo', icon: <ColumnWidthOutlined /> },
     { key: 'visibility', label: 'Visibilidad por perfil', icon: <EyeOutlined /> },
     ...(!field.semiLocked ? [
       { type: 'divider' as const },
@@ -2543,6 +2544,12 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         const sec = sections.find(s => s.id === sectionId);
         const field = sec?.fields.find(f => f.id === fieldId);
         if (field) setPermissionsModalField({ field, sectionId });
+        break;
+      }
+      case 'toggleColSpan': {
+        const sec = sections.find(s => s.id === sectionId);
+        const field = sec?.fields.find(f => f.id === fieldId);
+        if (field) updateField(sectionId, fieldId, { colSpan: field.colSpan === 2 ? 1 : 2 });
         break;
       }
       case 'remove':
