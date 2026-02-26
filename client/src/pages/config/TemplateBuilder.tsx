@@ -1579,7 +1579,7 @@ function FieldVisibilityModal({
 
   const setAllTo = (value: 'read_write' | 'read_only' | 'hidden') => {
     const updated: Record<string, 'read_write' | 'read_only' | 'hidden'> = {};
-    PROFILES.forEach(p => { updated[p] = value; });
+    PROFILES.forEach(p => { updated[p] = p === 'Admin' ? 'read_write' : value; });
     setPerms(updated);
   };
 
@@ -1629,26 +1629,29 @@ function FieldVisibilityModal({
             </div>
           </div>
 
-          {PROFILES.map(profile => (
-            <div key={profile} style={{
-              display: 'grid', gridTemplateColumns: '120px 1fr 1fr 1fr',
-              alignItems: 'center', padding: '10px 0', borderBottom: '1px solid #F2F4F7',
-            }}>
-              <Text strong style={{ fontSize: 13, color: '#344054' }}>{profile}</Text>
-              <div style={{ textAlign: 'center' }}>
-                <Radio checked={perms[profile] === 'read_write'}
-                  onChange={() => setPerms(prev => ({ ...prev, [profile]: 'read_write' }))} />
+          {PROFILES.map(profile => {
+            const isAdmin = profile === 'Admin';
+            return (
+              <div key={profile} style={{
+                display: 'grid', gridTemplateColumns: '120px 1fr 1fr 1fr',
+                alignItems: 'center', padding: '10px 0', borderBottom: '1px solid #F2F4F7',
+              }}>
+                <Text strong style={{ fontSize: 13, color: '#344054' }}>{profile}</Text>
+                <div style={{ textAlign: 'center' }}>
+                  <Radio checked={isAdmin || perms[profile] === 'read_write'} disabled={isAdmin}
+                    onChange={() => setPerms(prev => ({ ...prev, [profile]: 'read_write' }))} />
+                </div>
+                <div style={{ textAlign: 'center' }}>
+                  <Radio checked={!isAdmin && perms[profile] === 'read_only'} disabled={isAdmin}
+                    onChange={() => setPerms(prev => ({ ...prev, [profile]: 'read_only' }))} />
+                </div>
+                <div style={{ textAlign: 'center' }}>
+                  <Radio checked={!isAdmin && perms[profile] === 'hidden'} disabled={isAdmin}
+                    onChange={() => setPerms(prev => ({ ...prev, [profile]: 'hidden' }))} />
+                </div>
               </div>
-              <div style={{ textAlign: 'center' }}>
-                <Radio checked={perms[profile] === 'read_only'}
-                  onChange={() => setPerms(prev => ({ ...prev, [profile]: 'read_only' }))} />
-              </div>
-              <div style={{ textAlign: 'center' }}>
-                <Radio checked={perms[profile] === 'hidden'}
-                  onChange={() => setPerms(prev => ({ ...prev, [profile]: 'hidden' }))} />
-              </div>
-            </div>
-          ))}
+            );
+          })}
 
           <div style={{ background: '#F9FAFB', borderRadius: 8, padding: '10px 12px', marginTop: 16 }}>
             <Text style={{ fontSize: 12, color: '#667085' }}>
