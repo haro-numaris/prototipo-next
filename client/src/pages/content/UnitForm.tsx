@@ -233,11 +233,11 @@ const UnitForm: React.FC = () => {
       <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
         <div style={{ margin: '0 auto' }}>
           <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
-            {templateSections.map((section, sIdx) => {
-              const isSystem = section.id === 'section_system';
+            {templateSections.filter(s => s.id !== 'section_system').map((section, sIdx) => {
               const hasNameField = section.fields.some(f => f.id === 'sys_name_id' || f.key === 'name');
               const SYS_META = ['sys_name_id', 'sys_created_by', 'sys_modified_by', 'sys_created_at', 'sys_modified_at'];
               const otherFields = section.fields.filter(f => !SYS_META.includes(f.id) && f.key !== 'name');
+              if (!hasNameField && otherFields.length === 0) return null;
               return (
                 <div key={section.id} style={sIdx > 0 ? { borderTop: '1px solid #f0f0f0', marginTop: 24, paddingTop: 24 } : undefined}>
                   <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>
@@ -257,8 +257,8 @@ const UnitForm: React.FC = () => {
                         />
                       </div>
                     )}
-                    {isSystem ? (
-                      otherFields.map(field => (
+                    {otherFields.map(field => {
+                      if (field.key === 'assignedDevice' || field.type === 'related_module') return (
                         <div key={field.id}>
                           <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
                             {field.label}
@@ -296,17 +296,16 @@ const UnitForm: React.FC = () => {
                             options={devices}
                           />
                         </div>
-                      ))
-                    ) : (
-                      otherFields.map(field => (
+                      );
+                      return (
                         <div key={field.id}>
                           <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
                             {field.required ? '* ' : ''}{field.label}
                           </Text>
                           {renderFieldForForm(field, formValues[field.key], handleFieldChange)}
                         </div>
-                      ))
-                    )}
+                      );
+                    })}
                   </div>
                 </div>
               );
