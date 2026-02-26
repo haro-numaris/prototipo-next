@@ -2585,8 +2585,8 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           height: '100%', overflow: 'hidden', minHeight: 0,
           transition: isResizingRef.current ? 'none' : 'width 0.15s ease',
         }}>
-          <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: '16px 0' }}>
-            <div style={{ padding: '0 16px 8px', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ flexShrink: 0, padding: '16px 16px 8px', background: '#fff', borderBottom: '1px solid #F2F4F7' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <Text strong style={{ fontSize: 16, color: '#1D2939', whiteSpace: 'nowrap' }}>Campos</Text>
               {showCatalogSearch ? (
                 <Input
@@ -2618,7 +2618,9 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 </>
               )}
             </div>
+          </div>
 
+          <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: '12px 0' }}>
             {catalogSearch.trim() ? (
               <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 8, padding: '0 16px' }}>
                 {filteredPanelCatalog.map((item, idx) => (
