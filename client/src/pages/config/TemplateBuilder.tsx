@@ -3111,10 +3111,23 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         onCancel={() => setShowPreviewModal(false)}
         footer={null}
         width={720}
-        title={<div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><EyeOutlined /> Previsualización del formulario</div>}
+        title={null}
+        closable={false}
         data-testid="modal-preview-form"
-        styles={{ body: { maxHeight: '75vh', overflowY: 'auto', padding: '24px' } }}
+        className="field-settings-modal"
+        rootClassName="field-settings-modal"
+        centered
+        styles={{ body: { padding: 0 }, content: { borderRadius: 12, padding: 0 } }}
       >
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px 16px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <EyeOutlined />
+            <Text strong style={{ fontSize: 16 }}>Previsualización del formulario</Text>
+          </div>
+          <CloseOutlined onClick={() => setShowPreviewModal(false)} style={{ cursor: 'pointer', color: '#98A2B3', fontSize: 14 }} />
+        </div>
+        <Divider style={{ margin: 0 }} />
+        <div style={{ maxHeight: '75vh', overflowY: 'auto', padding: '24px' }}>
         {sections.filter(s => s.id !== 'section_system').map(section => {
           const visibleFields = section.fields.filter(f => {
             if (f.id === 'sys_name_id' && f.settings?.namingMode === 'autonumber') return false;
@@ -3267,6 +3280,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             </div>
           );
         })}
+        </div>
       </Modal>
 
       <Modal
