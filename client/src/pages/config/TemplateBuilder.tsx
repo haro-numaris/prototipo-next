@@ -2716,7 +2716,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             </div>
           </div>
 
-          <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: '12px 0' }}>
+          <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: '12px 0', maxHeight: '50vh' }}>
             {catalogSearch.trim() ? (
               <div style={{ display: 'grid', gridTemplateColumns: effectivePanelWidth >= 320 ? '1fr 1fr' : '1fr', gap: 8, padding: '0 16px' }}>
                 {filteredPanelCatalog.map((item, idx) => (
