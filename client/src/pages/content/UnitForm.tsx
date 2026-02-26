@@ -233,54 +233,40 @@ const UnitForm: React.FC = () => {
       <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
         <div style={{ margin: '0 auto' }}>
           <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
-            {templateSections.length > 0 && templateSections[0] && (
-              <>
-                <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>
-                  {templateSections[0].name || 'Información general'}
-                </Title>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
-                  {templateSections[0].fields.filter(f => f.id === 'sys_name_id' || f.key === 'name').length > 0 && (
-                    <div>
-                      <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
-                        * Nombre
-                      </Text>
-                      <Input 
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder=""
-                        data-testid="input-unit-name"
-                      />
-                    </div>
-                  )}
-                  {templateSections[0].fields.filter(f => f.id !== 'sys_name_id' && f.key !== 'name').map(field => (
-                    <div key={field.id}>
-                      <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
-                        {field.required ? '* ' : ''}{field.label}
-                      </Text>
-                      {renderFieldForForm(field, formValues[field.key], handleFieldChange)}
-                    </div>
-                  ))}
+            {templateSections.filter(s => s.id !== 'section_system').map((section, sIdx) => {
+              const hasNameField = section.fields.some(f => f.id === 'sys_name_id' || f.key === 'name');
+              const otherFields = section.fields.filter(f => f.id !== 'sys_name_id' && f.key !== 'name');
+              return (
+                <div key={section.id} style={sIdx > 0 ? { borderTop: '1px solid #f0f0f0', marginTop: 24, paddingTop: 24 } : undefined}>
+                  <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>
+                    {section.name || 'Información general'}
+                  </Title>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+                    {hasNameField && (
+                      <div>
+                        <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
+                          * Nombre
+                        </Text>
+                        <Input 
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder=""
+                          data-testid="input-unit-name"
+                        />
+                      </div>
+                    )}
+                    {otherFields.map(field => (
+                      <div key={field.id}>
+                        <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
+                          {field.required ? '* ' : ''}{field.label}
+                        </Text>
+                        {renderFieldForForm(field, formValues[field.key], handleFieldChange)}
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </>
-            )}
-
-            {templateSections.slice(1).filter(s => s.id !== 'section_system').map(section => (
-              <div key={section.id} style={{ borderTop: '1px solid #f0f0f0', marginTop: 24, paddingTop: 24 }}>
-                <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>
-                  {section.name}
-                </Title>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
-                  {section.fields.filter(f => f.id !== 'sys_name_id').map(field => (
-                    <div key={field.id}>
-                      <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
-                        {field.required ? '* ' : ''}{field.label}
-                      </Text>
-                      {renderFieldForForm(field, formValues[field.key], handleFieldChange)}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
+              );
+            })}
 
             <div style={{ borderTop: '1px solid #f0f0f0', marginTop: 24, paddingTop: 24 }}>
               <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>Información de sistema</Title>
