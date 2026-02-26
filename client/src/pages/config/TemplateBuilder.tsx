@@ -2020,6 +2020,32 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     return currentState !== initialStateRef.current;
   }, [sections, name, description, relatedLists, unusedFields]);
 
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [hasUnsavedChanges]);
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const handleClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      const link = target.closest('a[href], [data-nav-link]');
+      if (!link) return;
+      const isInsideBuilder = target.closest('[data-builder-root]');
+      if (isInsideBuilder) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setShowUnsavedModal(true);
+    };
+    document.addEventListener('click', handleClick, true);
+    return () => document.removeEventListener('click', handleClick, true);
+  }, [hasUnsavedChanges]);
+
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
   );
@@ -2534,7 +2560,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   const fieldCountColor = atLimit ? '#F04438' : nearLimit ? '#F59E0B' : '#667085';
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
+    <div data-builder-root style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
       <div style={{
         minHeight: 64, padding: '0 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         background: '#fff', borderBottom: '1px solid #E4E7EC', flexShrink: 0,
