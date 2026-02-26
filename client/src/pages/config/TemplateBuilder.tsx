@@ -391,7 +391,7 @@ const NAME_ID_FIELD: FieldDefinition = {
 };
 
 const DESCRIPTION_FIELD: FieldDefinition = {
-  id: 'sys_description', label: 'Descripción', key: 'sys_description', type: 'textarea', required: false, locked: false,
+  id: 'sys_description', label: 'Descripción', key: 'sys_description', type: 'text', required: false, locked: false,
   settings: {},
 };
 
