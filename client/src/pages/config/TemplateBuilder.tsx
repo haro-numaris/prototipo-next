@@ -864,13 +864,14 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
             data-testid="select-record-filter"
             options={[
               { label: 'Todos los registros', value: 'all' },
-              { label: 'Personalizado', value: 'custom' },
+              { label: 'Registros filtrados por etiqueta', value: 'by_tag' },
+              { label: 'Registros filtrados por campo', value: 'by_field' },
             ]}
           />
         </SettingRow>
       )}
 
-      {settings.linkedModule && recordFilter === 'custom' && (
+      {settings.linkedModule && recordFilter === 'by_tag' && (
         <SettingRow label="Registros con etiqueta">
           <Select
             mode="multiple"
