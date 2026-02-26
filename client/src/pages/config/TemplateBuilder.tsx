@@ -1216,7 +1216,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <Checkbox checked={!!settings.allowNegative} onChange={e => onUpdateSettings({ allowNegative: e.target.checked })}
                 style={{ marginBottom: 0 }} data-testid="checkbox-allow-negative">
-                <Text style={{ fontSize: 14, color: '#344054' }}>Permitir números negativos</Text>
+                <Text style={{ fontSize: 14, color: '#344054' }}>No permitir números negativos</Text>
               </Checkbox>
               <Checkbox checked={!!settings.showSeparator} onChange={e => onUpdateSettings({ showSeparator: e.target.checked })}
                 style={{ marginBottom: 0 }} data-testid="checkbox-show-separator">
@@ -1254,7 +1254,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
             </SettingRow>
             <Checkbox checked={!!settings.allowNegative} onChange={e => onUpdateSettings({ allowNegative: e.target.checked })}
               style={{ marginBottom: 0 }} data-testid="checkbox-currency-allow-negative">
-              <Text style={{ fontSize: 14, color: '#344054' }}>Permitir números negativos</Text>
+              <Text style={{ fontSize: 14, color: '#344054' }}>No permitir números negativos</Text>
             </Checkbox>
           </>
         );
