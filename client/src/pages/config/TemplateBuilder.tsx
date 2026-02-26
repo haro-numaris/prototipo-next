@@ -1871,16 +1871,8 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     if (initial.length > 0) {
       const firstSection = initial[0];
       const hasNameId = firstSection.fields.some(f => f.id === 'sys_name_id');
-      const hasDescription = initial.some(s => s.fields.some(f => f.id === 'sys_description'));
       if (!hasNameId) {
-        const injected = [{ ...NAME_ID_FIELD, settings: { ...NAME_ID_FIELD.settings } }];
-        if (!hasDescription) injected.push({ ...DESCRIPTION_FIELD, settings: { ...DESCRIPTION_FIELD.settings } });
-        initial = [{ ...firstSection, fields: [...injected, ...firstSection.fields] }, ...initial.slice(1)];
-      } else if (!hasDescription) {
-        const nameIdx = firstSection.fields.findIndex(f => f.id === 'sys_name_id');
-        const updatedFields = [...firstSection.fields];
-        updatedFields.splice(nameIdx + 1, 0, { ...DESCRIPTION_FIELD, settings: { ...DESCRIPTION_FIELD.settings } });
-        initial = [{ ...firstSection, fields: updatedFields }, ...initial.slice(1)];
+        initial = [{ ...firstSection, fields: [{ ...NAME_ID_FIELD, settings: { ...NAME_ID_FIELD.settings } }, ...firstSection.fields] }, ...initial.slice(1)];
       }
     } else {
       initial = [{ id: uid(), name: 'Información general', order: 0, fields: [{ ...NAME_ID_FIELD, settings: { ...NAME_ID_FIELD.settings } }, { ...DESCRIPTION_FIELD, settings: { ...DESCRIPTION_FIELD.settings } }], columns: 2 }];
