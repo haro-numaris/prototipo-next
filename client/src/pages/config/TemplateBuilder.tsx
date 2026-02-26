@@ -3810,7 +3810,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         data-testid="modal-field-limits"
         className="field-settings-modal"
         rootClassName="field-settings-modal"
-        styles={{ body: { padding: 0 }, content: { borderRadius: 12, padding: 0 }, footer: { borderTop: '1px solid #F0F0F0' } }}
+        styles={{ body: { padding: 0 }, content: { borderRadius: 12, padding: 0 }, footer: { borderTop: '1px solid #F0F0F0', padding: '12px 24px' } }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px 12px' }}>
           <Text strong style={{ fontSize: 16 }}>Límites de campos del módulo</Text>
