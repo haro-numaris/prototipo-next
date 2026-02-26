@@ -470,6 +470,7 @@ button.ant-btn {
 .select-rounded-8 .ant-select-selector,
 .select-rounded-8.ant-select {
   border-radius: 8px !important;
+  min-height: 40px !important;
 }
 
 .field-settings-modal .ant-select,
