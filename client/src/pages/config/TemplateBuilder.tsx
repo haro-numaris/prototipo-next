@@ -2286,15 +2286,8 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     if (validationErrors.length > 0) {
       setShowAllErrors(true);
       message.error({
-        content: (
-          <div>
-            <div style={{ fontWeight: 600, marginBottom: 4 }}>No se puede guardar. Corrige los errores:</div>
-            <ul style={{ margin: 0, paddingLeft: 16 }}>
-              {validationErrors.map((e, i) => <li key={i} style={{ fontSize: 12 }}>{e}</li>)}
-            </ul>
-          </div>
-        ),
-        duration: 6,
+        content: 'No se puede guardar. Corrige los errores.',
+        duration: 4,
       });
       return;
     }
