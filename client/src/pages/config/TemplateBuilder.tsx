@@ -1284,13 +1284,6 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
               <SortableOptionsList options={field.options || []} onChange={vals => onUpdate({ options: vals })} />
               <ValidationMessage message={errors.options} type="warning" />
             </SettingRow>
-            <SettingRow label="Mostrar como">
-              <Select value={settings.render || 'dropdown'} onChange={v => onUpdateSettings({ render: v as any })} style={{ width: '100%', height: 40, borderRadius: 8 }}
-                options={[
-                  { value: 'dropdown', label: 'Desplegable' },
-                  { value: 'radio', label: 'Radio buttons' },
-                ]} />
-            </SettingRow>
           </>
         );
       case 'multiselect':
