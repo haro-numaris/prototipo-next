@@ -1,19 +1,46 @@
-import React, { useState } from 'react';
-import { Typography, Button, Input, Select, message } from 'antd';
+import React, { useState, useMemo } from 'react';
+import { Typography, Button, Input, Select, message, Checkbox } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
+import { loadTemplateSections } from '../../components/common/DynamicTemplateSections';
+import type { SectionDefinition, FieldDefinition, FieldType } from '../../lib/customModulesStore';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
+
+const SYSTEM_MODULE_FIELDS = [
+  { key: 'icon', label: 'Icono', type: 'icon_picker' as FieldType, options: ['map-pin', 'building', 'package', 'shield', 'alert-triangle', 'circle-dot', 'tag', 'settings'] },
+  { key: 'description', label: 'Descripción', type: 'textarea' as FieldType },
+];
+
+const DEFAULT_SECTIONS: SectionDefinition[] = [{
+  id: 's_system_general',
+  name: 'Información general',
+  order: 0,
+  fields: SYSTEM_MODULE_FIELDS.map((f) => ({
+    id: `sys_field_${f.key}`,
+    label: f.label,
+    key: f.key,
+    type: f.type,
+    required: f.key !== 'description',
+    settings: {},
+    ...(f.options ? { options: f.options } : {}),
+  })),
+}];
 
 const ZoneForm: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id?: string }>();
   const isEditing = Boolean(id);
-  
+
+  const templateSections = useMemo(() => loadTemplateSections('sys_zones', DEFAULT_SECTIONS), []);
+
   const [name, setName] = useState(isEditing ? 'test' : '');
-  const [icon, setIcon] = useState('📍');
-  const [description, setDescription] = useState('');
+  const [formValues, setFormValues] = useState<Record<string, any>>({ icon: 'map-pin' });
   const [radius, setRadius] = useState('300');
+
+  const handleFieldChange = (key: string, value: any) => {
+    setFormValues(prev => ({ ...prev, [key]: value }));
+  };
 
   const handleSave = () => {
     if (!name.trim()) {
@@ -48,53 +75,36 @@ const ZoneForm: React.FC = () => {
       
       <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
         <div style={{ width: 280, borderRight: '1px solid #f0f0f0', padding: 24, overflow: 'auto' }}>
-          <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>Información general</Title>
-          
-          <div style={{ marginBottom: 16 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 8 }}>
-              <Text style={{ color: '#ff4d4f' }}>*</Text>
-              <Text style={{ fontWeight: 500 }}>Nombre</Text>
+          {templateSections.filter(s => s.id !== 'section_system').map((section, sIdx) => (
+            <div key={section.id} style={sIdx > 0 ? { borderTop: '1px solid #f0f0f0', marginTop: 20, paddingTop: 20 } : undefined}>
+              <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>{section.name}</Title>
+              
+              {section.fields.filter(f => f.id === 'sys_name_id' || f.key === 'name').length > 0 && (
+                <div style={{ marginBottom: 16 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 8 }}>
+                    <Text style={{ color: '#ff4d4f' }}>*</Text>
+                    <Text style={{ fontWeight: 500 }}>Nombre</Text>
+                  </div>
+                  <Input 
+                    placeholder="Agregar nombre"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    data-testid="input-zone-name"
+                  />
+                </div>
+              )}
+
+              {section.fields.filter(f => f.id !== 'sys_name_id' && f.key !== 'name').map(field => (
+                <div key={field.id} style={{ marginBottom: 16 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 8 }}>
+                    {field.required && <Text style={{ color: '#ff4d4f' }}>*</Text>}
+                    <Text style={{ fontWeight: 500 }}>{field.label}</Text>
+                  </div>
+                  {renderZoneField(field, formValues[field.key], handleFieldChange)}
+                </div>
+              ))}
             </div>
-            <Input 
-              placeholder="Agregar nombre"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              data-testid="input-zone-name"
-            />
-          </div>
-          
-          <div style={{ marginBottom: 16 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 8 }}>
-              <Text style={{ color: '#ff4d4f' }}>*</Text>
-              <Text style={{ fontWeight: 500 }}>Ícono</Text>
-            </div>
-            <Select 
-              value={icon}
-              onChange={setIcon}
-              style={{ width: '100%' }}
-              options={[
-                { value: '📍', label: '📍 Pin' },
-                { value: '🏢', label: '🏢 Edificio' },
-                { value: '🏠', label: '🏠 Casa' },
-                { value: '🏭', label: '🏭 Fábrica' },
-                { value: '⭐', label: '⭐ Estrella' },
-              ]}
-              data-testid="select-zone-icon"
-            />
-          </div>
-          
-          <div>
-            <Text style={{ fontWeight: 500, display: 'block', marginBottom: 8 }}>Descripción</Text>
-            <TextArea 
-              placeholder="Agregar descripción"
-              rows={4}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              showCount
-              maxLength={350}
-              data-testid="input-zone-description"
-            />
-          </div>
+          ))}
         </div>
         
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
@@ -181,5 +191,68 @@ const ZoneForm: React.FC = () => {
     </div>
   );
 };
+
+function renderZoneField(field: FieldDefinition, value: any, onChange: (key: string, val: any) => void) {
+  const key = field.key;
+  switch (field.type) {
+    case 'textarea':
+      return (
+        <TextArea 
+          placeholder={field.settings?.placeholder || `Agregar ${field.label.toLowerCase()}`}
+          rows={4}
+          value={value || ''}
+          onChange={(e) => onChange(key, e.target.value)}
+          showCount
+          maxLength={field.settings?.maxLength || 350}
+          data-testid={`input-zone-${key}`}
+        />
+      );
+    case 'icon_picker': {
+      const options = field.options?.map(o => ({ value: o, label: o })) || [];
+      return (
+        <Select 
+          value={value || options[0]?.value}
+          onChange={(v) => onChange(key, v)}
+          style={{ width: '100%' }}
+          options={options}
+          data-testid={`select-zone-${key}`}
+        />
+      );
+    }
+    case 'select': {
+      const options = field.options?.map(o => ({ value: o, label: o })) || [];
+      return (
+        <Select
+          style={{ width: '100%' }}
+          value={value || undefined}
+          onChange={(v) => onChange(key, v)}
+          placeholder={`Seleccionar ${field.label.toLowerCase()}`}
+          options={options}
+          data-testid={`select-zone-${key}`}
+        />
+      );
+    }
+    case 'checkbox':
+      return (
+        <Checkbox
+          checked={!!value}
+          onChange={(e: any) => onChange(key, e.target.checked)}
+          data-testid={`checkbox-zone-${key}`}
+        >
+          {field.label}
+        </Checkbox>
+      );
+    case 'text':
+    default:
+      return (
+        <Input 
+          placeholder={field.settings?.placeholder || ''}
+          value={value || ''}
+          onChange={(e) => onChange(key, e.target.value)}
+          data-testid={`input-zone-${key}`}
+        />
+      );
+  }
+}
 
 export default ZoneForm;

@@ -1,10 +1,34 @@
-import React, { useState } from 'react';
-import { Typography, Button, Input, Select, Dropdown, message, Modal, Divider } from 'antd';
+import React, { useState, useMemo } from 'react';
+import { Typography, Button, Input, Select, Dropdown, message, Modal, Divider, Checkbox } from 'antd';
 import { CarOutlined, LinkOutlined, DownOutlined, CheckOutlined, PlusOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
+import { loadTemplateSections } from '../../components/common/DynamicTemplateSections';
+import type { SectionDefinition, FieldDefinition, FieldType } from '../../lib/customModulesStore';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
+
+const SYSTEM_MODULE_FIELDS = [
+  { key: 'icon', label: 'Icono', type: 'icon_picker' as FieldType, options: ['truck', 'car', 'clipboard', 'package', 'route', 'fuel', 'gauge', 'wrench', 'circle-dot'] },
+  { key: 'description', label: 'Descripción', type: 'textarea' as FieldType },
+  { key: 'plates', label: 'Placas', type: 'text' as FieldType },
+  { key: 'vin', label: 'VIN', type: 'text' as FieldType },
+];
+
+const DEFAULT_SECTIONS: SectionDefinition[] = [{
+  id: 's_system_general',
+  name: 'Información general',
+  order: 0,
+  fields: SYSTEM_MODULE_FIELDS.map((f) => ({
+    id: `sys_field_${f.key}`,
+    label: f.label,
+    key: f.key,
+    type: f.type,
+    required: f.key !== 'description',
+    settings: {},
+    ...(f.options ? { options: f.options } : {}),
+  })),
+}];
 
 const mockUnits: Record<string, any> = {
   '1': { id: '1', name: 'Uniadad de prueba 123', description: '', plates: '', vin: '', assignedDevice: '' },
@@ -46,12 +70,22 @@ const UnitForm: React.FC = () => {
   const isEdit = !!id;
   
   const existingUnit = id ? mockUnits[id] : null;
-  
+
+  const templateSections = useMemo(() => loadTemplateSections('sys_units', DEFAULT_SECTIONS), []);
+
   const [template, setTemplate] = useState('vehicle');
   const [name, setName] = useState(existingUnit?.name || '');
-  const [description, setDescription] = useState(existingUnit?.description || '');
-  const [plates, setPlates] = useState(existingUnit?.plates || '');
-  const [vin, setVin] = useState(existingUnit?.vin || '');
+  const [formValues, setFormValues] = useState<Record<string, any>>(() => {
+    if (existingUnit) {
+      return {
+        description: existingUnit.description || '',
+        plates: existingUnit.plates || '',
+        vin: existingUnit.vin || '',
+        icon: 'car',
+      };
+    }
+    return { icon: 'car' };
+  });
   const [assignedDevice, setAssignedDevice] = useState(existingUnit?.assignedDevice || '');
   const [devices, setDevices] = useState(mockDevices);
 
@@ -63,6 +97,10 @@ const UnitForm: React.FC = () => {
   const [newDeviceDescription, setNewDeviceDescription] = useState('');
   const [newDevicePhone, setNewDevicePhone] = useState('');
   const [newDevicePassword, setNewDevicePassword] = useState('');
+
+  const handleFieldChange = (key: string, value: any) => {
+    setFormValues(prev => ({ ...prev, [key]: value }));
+  };
 
   const hasDeviceFormChanges = () => {
     return newDeviceManufacturer || newDeviceModel || newDeviceIdentifier || 
@@ -195,78 +233,57 @@ const UnitForm: React.FC = () => {
       <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
         <div style={{ margin: '0 auto' }}>
           <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
-            <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>Información general</Title>
-            
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
-              <div>
-                <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
-                  * Nombre
-                </Text>
-                <Input 
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder=""
-                  data-testid="input-unit-name"
-                />
+            {templateSections.length > 0 && templateSections[0] && (
+              <>
+                <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>
+                  {templateSections[0].name || 'Información general'}
+                </Title>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+                  {templateSections[0].fields.filter(f => f.id === 'sys_name_id' || f.key === 'name').length > 0 && (
+                    <div>
+                      <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
+                        * Nombre
+                      </Text>
+                      <Input 
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder=""
+                        data-testid="input-unit-name"
+                      />
+                    </div>
+                  )}
+                  {templateSections[0].fields.filter(f => f.id !== 'sys_name_id' && f.key !== 'name').map(field => (
+                    <div key={field.id}>
+                      <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
+                        {field.required ? '* ' : ''}{field.label}
+                      </Text>
+                      {renderFieldForForm(field, formValues[field.key], handleFieldChange)}
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {templateSections.slice(1).filter(s => s.id !== 'section_system').map(section => (
+              <div key={section.id} style={{ borderTop: '1px solid #f0f0f0', marginTop: 24, paddingTop: 24 }}>
+                <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>
+                  {section.name}
+                </Title>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+                  {section.fields.filter(f => f.id !== 'sys_name_id').map(field => (
+                    <div key={field.id}>
+                      <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
+                        {field.required ? '* ' : ''}{field.label}
+                      </Text>
+                      {renderFieldForForm(field, formValues[field.key], handleFieldChange)}
+                    </div>
+                  ))}
+                </div>
               </div>
-              
-              <div>
-                <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
-                  * Ícono
-                </Text>
-                <Select
-                  style={{ width: '100%' }}
-                  defaultValue="car"
-                  data-testid="select-unit-icon"
-                  options={[
-                    { value: 'car', label: <span><CarOutlined style={{ marginRight: 8 }} /></span> }
-                  ]}
-                />
-              </div>
-              
-              <div>
-                <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
-                  Descripción
-                </Text>
-                <TextArea
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  rows={3}
-                  maxLength={350}
-                  showCount
-                  placeholder=""
-                  data-testid="input-unit-description"
-                />
-              </div>
-              
-              <div>
-                <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
-                  Placas
-                </Text>
-                <Input 
-                  value={plates}
-                  onChange={(e) => setPlates(e.target.value)}
-                  placeholder=""
-                  data-testid="input-unit-plates"
-                />
-              </div>
-              
-              <div style={{ gridColumn: '1 / 2' }}>
-                <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
-                  VIN
-                </Text>
-                <Input 
-                  value={vin}
-                  onChange={(e) => setVin(e.target.value)}
-                  placeholder=""
-                  data-testid="input-unit-vin"
-                />
-              </div>
-            </div>
-            
+            ))}
+
             <div style={{ borderTop: '1px solid #f0f0f0', marginTop: 24, paddingTop: 24 }}>
               <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>Información de sistema</Title>
-              
               <div>
                 <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
                   Dispositivo asignado
@@ -463,5 +480,85 @@ const UnitForm: React.FC = () => {
     </div>
   );
 };
+
+function renderFieldForForm(field: FieldDefinition, value: any, onChange: (key: string, val: any) => void) {
+  const key = field.key;
+  switch (field.type) {
+    case 'textarea':
+      return (
+        <TextArea
+          value={value || ''}
+          onChange={(e) => onChange(key, e.target.value)}
+          rows={3}
+          maxLength={field.settings?.maxLength || 350}
+          showCount
+          placeholder={field.settings?.placeholder || ''}
+          data-testid={`input-unit-${key}`}
+        />
+      );
+    case 'icon_picker': {
+      const options = field.options?.map(o => ({ value: o, label: o })) || [];
+      return (
+        <Select
+          style={{ width: '100%' }}
+          value={value || options[0]?.value}
+          onChange={(v) => onChange(key, v)}
+          options={options}
+          data-testid={`select-unit-${key}`}
+        />
+      );
+    }
+    case 'select': {
+      const options = field.options?.map(o => ({ value: o, label: o })) || [];
+      return (
+        <Select
+          style={{ width: '100%' }}
+          value={value || undefined}
+          onChange={(v) => onChange(key, v)}
+          placeholder={`Seleccionar ${field.label.toLowerCase()}`}
+          options={options}
+          data-testid={`select-unit-${key}`}
+        />
+      );
+    }
+    case 'checkbox':
+      return (
+        <Checkbox
+          checked={!!value}
+          onChange={(e: any) => onChange(key, e.target.checked)}
+          data-testid={`checkbox-unit-${key}`}
+        >
+          {field.label}
+        </Checkbox>
+      );
+    case 'number':
+    case 'currency':
+    case 'percentage':
+      return (
+        <Input
+          type="number"
+          value={value || ''}
+          onChange={(e) => onChange(key, e.target.value)}
+          placeholder={field.settings?.placeholder || ''}
+          data-testid={`input-unit-${key}`}
+        />
+      );
+    case 'date':
+    case 'datetime':
+    case 'email':
+    case 'phone':
+    case 'url':
+    case 'text':
+    default:
+      return (
+        <Input
+          value={value || ''}
+          onChange={(e) => onChange(key, e.target.value)}
+          placeholder={field.settings?.placeholder || ''}
+          data-testid={`input-unit-${key}`}
+        />
+      );
+  }
+}
 
 export default UnitForm;

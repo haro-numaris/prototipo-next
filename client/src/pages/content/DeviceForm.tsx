@@ -1,10 +1,36 @@
-import React, { useState, useEffect } from 'react';
-import { Typography, Button, Input, Select, message, Modal, Spin } from 'antd';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Typography, Button, Input, Select, message, Modal, Spin, Checkbox } from 'antd';
 import { LinkOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
+import { loadTemplateSections } from '../../components/common/DynamicTemplateSections';
+import type { SectionDefinition, FieldDefinition, FieldType } from '../../lib/customModulesStore';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
+
+const SYSTEM_MODULE_FIELDS = [
+  { key: 'manufacturer', label: 'Fabricante', type: 'select' as FieldType, options: ['Queclink', 'Teltonika', 'CalAmp', 'Ruptela', 'Concox', 'Meitrack', 'Suntech', 'Coban', 'Xirgo', 'Otro'] },
+  { key: 'model', label: 'Modelo', type: 'select' as FieldType, options: ['GV300', 'GV500', 'GV55', 'GL300', 'FMB920', 'FMB120', 'FMB140', 'FMC130', 'LMU-2630', 'Otro'] },
+  { key: 'identifier', label: 'Identificador', type: 'text' as FieldType },
+  { key: 'description', label: 'Descripción', type: 'textarea' as FieldType },
+  { key: 'phone', label: 'Teléfono', type: 'phone' as FieldType },
+  { key: 'password', label: 'Contraseña', type: 'text' as FieldType },
+];
+
+const DEFAULT_SECTIONS: SectionDefinition[] = [{
+  id: 's_system_general',
+  name: 'Información general',
+  order: 0,
+  fields: SYSTEM_MODULE_FIELDS.map((f) => ({
+    id: `sys_field_${f.key}`,
+    label: f.label,
+    key: f.key,
+    type: f.type,
+    required: !['description', 'phone', 'password'].includes(f.key),
+    settings: {},
+    ...(f.options ? { options: f.options } : {}),
+  })),
+}];
 
 const mockManufacturers = [
   { value: 'ruptela', label: 'Ruptela' },
@@ -45,14 +71,10 @@ const DeviceForm: React.FC = () => {
   
   const [existingDevice, setExistingDevice] = useState<DeviceData | null>(null);
   const [loading, setLoading] = useState(isEdit);
-  
-  const [manufacturer, setManufacturer] = useState('');
-  const [model, setModel] = useState('');
-  const [identifier, setIdentifier] = useState('');
-  const [description, setDescription] = useState('');
-  const [phone, setPhone] = useState('');
-  const [password, setPassword] = useState('');
-  
+
+  const templateSections = useMemo(() => loadTemplateSections('sys_devices', DEFAULT_SECTIONS), []);
+
+  const [formValues, setFormValues] = useState<Record<string, any>>({});
   const [confirmCloseModalOpen, setConfirmCloseModalOpen] = useState(false);
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
 
@@ -63,35 +85,53 @@ const DeviceForm: React.FC = () => {
         .then(data => {
           if (data) {
             setExistingDevice(data);
-            setManufacturer(data.manufacturer?.toLowerCase() || '');
-            setModel(data.model?.toLowerCase() || '');
-            setIdentifier(data.identifier || '');
-            setDescription(data.description === '-' ? '' : data.description || '');
-            setPhone(data.phone === '-' ? '' : data.phone || '');
-            setPassword(data.password === '-' ? '' : data.password || '');
+            setFormValues({
+              manufacturer: data.manufacturer?.toLowerCase() || '',
+              model: data.model?.toLowerCase() || '',
+              identifier: data.identifier || '',
+              description: data.description === '-' ? '' : data.description || '',
+              phone: data.phone === '-' ? '' : data.phone || '',
+              password: data.password === '-' ? '' : data.password || '',
+            });
           }
         })
         .finally(() => setLoading(false));
     }
   }, [id, isEdit]);
 
+  const handleFieldChange = (key: string, value: any) => {
+    setFormValues(prev => {
+      const next = { ...prev, [key]: value };
+      if (key === 'manufacturer') {
+        next.model = '';
+      }
+      return next;
+    });
+    if (validationErrors[key]) {
+      setValidationErrors(prev => ({ ...prev, [key]: '' }));
+    }
+  };
+
   const hasFormChanges = () => {
     if (isEdit) {
-      return manufacturer !== (existingDevice?.manufacturer.toLowerCase() || '') ||
-             model !== (existingDevice?.model.toLowerCase() || '') ||
-             identifier !== (existingDevice?.identifier || '') ||
-             description !== (existingDevice?.description === '-' ? '' : existingDevice?.description || '') ||
-             phone !== (existingDevice?.phone === '-' ? '' : existingDevice?.phone || '') ||
-             password !== (existingDevice?.password === '-' ? '' : existingDevice?.password || '');
+      return formValues.manufacturer !== (existingDevice?.manufacturer.toLowerCase() || '') ||
+             formValues.model !== (existingDevice?.model.toLowerCase() || '') ||
+             formValues.identifier !== (existingDevice?.identifier || '') ||
+             formValues.description !== (existingDevice?.description === '-' ? '' : existingDevice?.description || '') ||
+             formValues.phone !== (existingDevice?.phone === '-' ? '' : existingDevice?.phone || '') ||
+             formValues.password !== (existingDevice?.password === '-' ? '' : existingDevice?.password || '');
     }
-    return manufacturer || model || identifier || description || phone || password;
+    return Object.values(formValues).some(v => v);
   };
 
   const handleSave = () => {
     const errors: Record<string, string> = {};
-    if (!manufacturer) errors.manufacturer = 'Fabricante es un campo obligatorio';
-    if (!model) errors.model = 'Modelo es un campo obligatorio';
-    if (!identifier) errors.identifier = 'Identificador es un campo obligatorio';
+    const allFields = templateSections.flatMap(s => s.fields);
+    allFields.forEach(f => {
+      if (f.required && !formValues[f.key]) {
+        errors[f.key] = `${f.label} es un campo obligatorio`;
+      }
+    });
     
     if (Object.keys(errors).length > 0) {
       setValidationErrors(errors);
@@ -139,113 +179,29 @@ const DeviceForm: React.FC = () => {
       <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
         <div style={{ margin: '0 auto' }}>
           <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
-            <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>Información general</Title>
-            
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
-              <div>
-                <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
-                  * Fabricante
-                </Text>
-                <Select
-                  style={{ width: '100%' }}
-                  value={manufacturer || undefined}
-                  onChange={(value) => {
-                    setManufacturer(value);
-                    setModel('');
-                    setValidationErrors({ ...validationErrors, manufacturer: '' });
-                  }}
-                  placeholder="Seleccionar fabricante"
-                  suffixIcon={<LinkOutlined style={{ color: '#8c8c8c' }} />}
-                  options={mockManufacturers}
-                  status={validationErrors.manufacturer ? 'error' : undefined}
-                  data-testid="select-manufacturer"
-                />
-                {validationErrors.manufacturer && (
-                  <Text style={{ color: '#ff4d4f', fontSize: 12 }}>{validationErrors.manufacturer}</Text>
-                )}
-              </div>
-              
-              <div>
-                <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
-                  * Modelo
-                </Text>
-                <Select
-                  style={{ width: '100%' }}
-                  value={model || undefined}
-                  onChange={(value) => {
-                    setModel(value);
-                    setValidationErrors({ ...validationErrors, model: '' });
-                  }}
-                  placeholder="Seleccionar modelo"
-                  suffixIcon={<LinkOutlined style={{ color: '#8c8c8c' }} />}
-                  options={manufacturer ? mockModels[manufacturer] || [] : []}
-                  disabled={!manufacturer}
-                  status={validationErrors.model ? 'error' : undefined}
-                  data-testid="select-model"
-                />
-                {validationErrors.model && (
-                  <Text style={{ color: '#ff4d4f', fontSize: 12 }}>{validationErrors.model}</Text>
-                )}
-              </div>
-              
-              <div>
-                <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
-                  * Identificador
-                </Text>
-                <Input
-                  value={identifier}
-                  onChange={(e) => {
-                    setIdentifier(e.target.value);
-                    setValidationErrors({ ...validationErrors, identifier: '' });
-                  }}
-                  placeholder=""
-                  status={validationErrors.identifier ? 'error' : undefined}
-                  data-testid="input-identifier"
-                />
-                {validationErrors.identifier && (
-                  <Text style={{ color: '#ff4d4f', fontSize: 12 }}>{validationErrors.identifier}</Text>
-                )}
-              </div>
-              
-              <div>
-                <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
-                  Descripción
-                </Text>
-                <TextArea
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  rows={3}
-                  maxLength={350}
-                  showCount
-                  placeholder=""
-                  data-testid="input-description"
-                />
-              </div>
-              
-              <div>
-                <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
-                  Teléfono
-                </Text>
-                <Input
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder=""
-                  data-testid="input-phone"
-                />
-              </div>
-              
-              <div>
-                <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
-                  Contraseña
-                </Text>
-                <Input
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder=""
-                  data-testid="input-password"
-                />
-              </div>
-            </div>
+            {templateSections.filter(s => s.id !== 'section_system').map((section, sIdx) => {
+              const fields = section.fields.filter(f => f.id !== 'sys_name_id');
+              return (
+                <div key={section.id} style={sIdx > 0 ? { borderTop: '1px solid #f0f0f0', marginTop: 24, paddingTop: 24 } : undefined}>
+                  <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>
+                    {section.name}
+                  </Title>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+                    {fields.map(field => (
+                      <div key={field.id}>
+                        <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
+                          {field.required ? '* ' : ''}{field.label}
+                        </Text>
+                        {renderDeviceField(field, formValues, handleFieldChange, validationErrors)}
+                        {validationErrors[field.key] && (
+                          <Text style={{ color: '#ff4d4f', fontSize: 12 }}>{validationErrors[field.key]}</Text>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -291,5 +247,97 @@ const DeviceForm: React.FC = () => {
     </div>
   );
 };
+
+function renderDeviceField(
+  field: FieldDefinition,
+  formValues: Record<string, any>,
+  onChange: (key: string, val: any) => void,
+  errors: Record<string, string>,
+) {
+  const key = field.key;
+  const value = formValues[key];
+
+  if (key === 'manufacturer') {
+    return (
+      <Select
+        style={{ width: '100%' }}
+        value={value || undefined}
+        onChange={(v) => onChange(key, v)}
+        placeholder="Seleccionar fabricante"
+        suffixIcon={<LinkOutlined style={{ color: '#8c8c8c' }} />}
+        options={mockManufacturers}
+        status={errors[key] ? 'error' : undefined}
+        data-testid="select-manufacturer"
+      />
+    );
+  }
+
+  if (key === 'model') {
+    const mfr = formValues.manufacturer;
+    return (
+      <Select
+        style={{ width: '100%' }}
+        value={value || undefined}
+        onChange={(v) => onChange(key, v)}
+        placeholder="Seleccionar modelo"
+        suffixIcon={<LinkOutlined style={{ color: '#8c8c8c' }} />}
+        options={mfr ? mockModels[mfr] || [] : []}
+        disabled={!mfr}
+        status={errors[key] ? 'error' : undefined}
+        data-testid="select-model"
+      />
+    );
+  }
+
+  switch (field.type) {
+    case 'textarea':
+      return (
+        <TextArea
+          value={value || ''}
+          onChange={(e) => onChange(key, e.target.value)}
+          rows={3}
+          maxLength={field.settings?.maxLength || 350}
+          showCount
+          placeholder={field.settings?.placeholder || ''}
+          data-testid={`input-${key}`}
+        />
+      );
+    case 'select': {
+      const options = field.options?.map(o => ({ value: o, label: o })) || [];
+      return (
+        <Select
+          style={{ width: '100%' }}
+          value={value || undefined}
+          onChange={(v) => onChange(key, v)}
+          placeholder={`Seleccionar ${field.label.toLowerCase()}`}
+          options={options}
+          status={errors[key] ? 'error' : undefined}
+          data-testid={`select-${key}`}
+        />
+      );
+    }
+    case 'checkbox':
+      return (
+        <Checkbox
+          checked={!!value}
+          onChange={(e: any) => onChange(key, e.target.checked)}
+          data-testid={`checkbox-${key}`}
+        >
+          {field.label}
+        </Checkbox>
+      );
+    case 'text':
+    default:
+      return (
+        <Input
+          value={value || ''}
+          onChange={(e) => onChange(key, e.target.value)}
+          placeholder={field.settings?.placeholder || ''}
+          status={errors[key] ? 'error' : undefined}
+          data-testid={`input-${key}`}
+        />
+      );
+  }
+}
 
 export default DeviceForm;
