@@ -2296,16 +2296,6 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         ),
         duration: 6,
       });
-      const fieldsWithoutLabel = allFields.filter(f => !f.label || !f.label.trim());
-      if (fieldsWithoutLabel.length > 0) {
-        const firstBad = fieldsWithoutLabel[0];
-        const sec = sections.find(s => s.fields.some(f => f.id === firstBad.id));
-        if (sec) {
-          setSelectedFieldId(firstBad.id);
-          setSelectedSectionId(sec.id);
-          setSelectedRelatedListId(null);
-        }
-      }
       return;
     }
     setShowAllErrors(false);
