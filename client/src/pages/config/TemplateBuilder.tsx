@@ -1599,15 +1599,15 @@ function FieldVisibilityModal({
       styles={{ body: { padding: 0 }, content: { borderRadius: 12, overflow: 'hidden', padding: 0 }, header: { display: 'none' } }}
     >
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-        <div style={{ padding: '20px 24px 0' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+        <div style={{ padding: '20px 24px 16px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <Text strong style={{ fontSize: 16, color: '#1D2939' }}>
               Configurar permisos — {field.label || 'Campo'}
             </Text>
             <CloseOutlined onClick={onClose} style={{ fontSize: 14, color: '#98A2B3', cursor: 'pointer' }} />
           </div>
-          <Divider style={{ margin: 0 }} />
         </div>
+        <Divider style={{ margin: 0 }} />
 
         <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr 1fr 1fr', gap: 0, marginBottom: 4 }}>
