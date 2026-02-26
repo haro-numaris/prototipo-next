@@ -327,10 +327,10 @@ const UnitDetail: React.FC = () => {
       <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
         {activeTab === 'general' ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            {templateSections.map((section) => {
-              const isSystem = section.id === 'section_system';
+            {templateSections.filter(s => s.id !== 'section_system').map((section, idx) => {
               const hasNameField = section.fields.some(f => f.id === 'sys_name_id' || f.key === 'name');
               const otherFields = section.fields.filter(f => f.id !== 'sys_name_id' && f.key !== 'name');
+              const isFirst = idx === 0;
               return (
                 <div key={section.id} style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
@@ -343,47 +343,34 @@ const UnitDetail: React.FC = () => {
                         <Text style={{ fontWeight: 500 }}>{unit.name}</Text>
                       </div>
                     )}
-                    {isSystem ? (
-                      otherFields.map(field => (
-                        <div key={field.id}>
-                          <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
-                          {unitValues.assignedDevice && unitValues.assignedDevice !== '-' ? (
-                            <a style={{ color: '#1867FF' }}>{unitValues.assignedDevice}</a>
-                          ) : (
-                            <Text>-</Text>
-                          )}
-                        </div>
-                      ))
-                    ) : (
-                      otherFields.map(field => {
-                        const val = unitValues[field.key];
-                        const displayVal = val && val !== '-' ? val : '-';
-                        if (field.key === 'icon') {
-                          return (
-                            <div key={field.id}>
-                              <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
-                              <CarOutlined style={{ fontSize: 20 }} />
-                            </div>
-                          );
-                        }
-                        if (field.type === 'checkbox') {
-                          return (
-                            <div key={field.id}>
-                              <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
-                              <Text>{val ? 'Sí' : 'No'}</Text>
-                            </div>
-                          );
-                        }
+                    {otherFields.map(field => {
+                      const val = unitValues[field.key];
+                      const displayVal = val && val !== '-' ? val : '-';
+                      if (field.key === 'icon') {
                         return (
                           <div key={field.id}>
                             <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
-                            <Text>{displayVal}</Text>
+                            <CarOutlined style={{ fontSize: 20 }} />
                           </div>
                         );
-                      })
-                    )}
+                      }
+                      if (field.type === 'checkbox') {
+                        return (
+                          <div key={field.id}>
+                            <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
+                            <Text>{val ? 'Sí' : 'No'}</Text>
+                          </div>
+                        );
+                      }
+                      return (
+                        <div key={field.id}>
+                          <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
+                          <Text>{displayVal}</Text>
+                        </div>
+                      );
+                    })}
                   </div>
-                  {section === templateSections[templateSections.length - 1] && (
+                  {isFirst && (
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginTop: 24, borderTop: '1px solid #f0f0f0', paddingTop: 24 }}>
                       <div>
                         <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Creado por:</Text>
