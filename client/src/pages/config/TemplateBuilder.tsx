@@ -3772,18 +3772,19 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         data-testid="modal-field-limits"
         className="field-settings-modal"
         rootClassName="field-settings-modal"
-        styles={{ body: { padding: 0 }, content: { borderRadius: 12, padding: 0 } }}
+        styles={{ body: { padding: 0 }, content: { borderRadius: 12, padding: 0 }, footer: { borderTop: '1px solid #F0F0F0' } }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px 12px' }}>
           <Text strong style={{ fontSize: 16 }}>Límites de campos del módulo</Text>
           <CloseOutlined onClick={() => setShowLimitsModal(false)} style={{ cursor: 'pointer', color: '#98A2B3', fontSize: 14 }} />
         </div>
-        <div style={{ padding: '0 24px 8px' }}>
+        <div style={{ padding: '0 24px 12px' }}>
           <Text style={{ fontSize: 13, color: '#667085' }}>
             Los límites aplican por módulo e incluyen campos en uso y campos desactivados (Campos sin utilizar).
           </Text>
         </div>
-        <div style={{ padding: '0 24px 20px', maxHeight: '55vh', overflowY: 'auto' }}>
+        <Divider style={{ margin: 0 }} />
+        <div style={{ padding: '16px 24px 20px', maxHeight: '55vh', overflowY: 'auto' }}>
           <Table
             dataSource={FIELD_LIMITS.map((row, i) => ({ ...row, key: i }))}
             columns={[
