@@ -658,21 +658,21 @@ export const SystemModuleTemplateEditor: React.FC = () => {
     }
   }
 
-  const filteredFields = systemFields.filter(f => !['name', 'description'].includes(f.key));
+  const fieldsWithoutName = systemFields.filter(f => f.key !== 'name');
+  const sectionFields: FieldDefinition[] = fieldsWithoutName.map((f) => ({
+    id: `sys_field_${f.key}`,
+    label: f.label,
+    key: f.key,
+    type: f.type as FieldType,
+    required: f.key !== 'description',
+    settings: {},
+    ...(f.options ? { options: f.options } : {}),
+  }));
   const defaultSections: SectionDefinition[] = [{
     id: 's_system_general',
-    name: 'General',
+    name: 'Información general',
     order: 0,
-    fields: filteredFields.map((f, i) => ({
-      id: `sys_field_${f.key}`,
-      label: f.label,
-      key: f.key,
-      type: f.type as FieldType,
-      required: true,
-      order: i,
-      settings: {},
-      ...(f.options ? { options: f.options } : {}),
-    })),
+    fields: sectionFields,
   }];
 
   const getDefaultTemplateSections = (): SectionDefinition[] => {
