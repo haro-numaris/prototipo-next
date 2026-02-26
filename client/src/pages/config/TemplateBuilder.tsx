@@ -2901,12 +2901,15 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
 
       <Modal
         open={showExploreModal}
-        title="Explorar campos"
+        title={<div style={{ padding: '20px 24px 0' }}><span style={{ fontSize: 18, fontWeight: 600 }}>Explorar campos</span></div>}
         onCancel={() => setShowExploreModal(false)}
         footer={null}
         width={520}
+        centered
+        closable
         data-testid="modal-explore-fields"
-        styles={{ body: { maxHeight: 480, overflowY: 'auto', padding: '12px 0' } }}
+        className="field-settings-modal"
+        styles={{ body: { maxHeight: 480, overflowY: 'auto', padding: '12px 0' }, content: { maxWidth: '90vw', borderRadius: 12, overflow: 'hidden', padding: 0 }, header: { borderBottom: 'none', padding: '0', marginBottom: 0 } }}
       >
         <div style={{ padding: '0 20px 12px' }}>
           <Input
