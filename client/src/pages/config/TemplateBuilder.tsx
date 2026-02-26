@@ -1032,24 +1032,16 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                   { value: 'radio', label: 'Radio buttons' },
                 ]} />
             </SettingRow>
-            <Checkbox checked={!!settings.alphabetical} onChange={e => onUpdateSettings({ alphabetical: e.target.checked })} style={{ marginBottom: 0 }}>
-              <Text style={{ fontSize: 14, color: '#344054' }}>Orden alfabético</Text>
-            </Checkbox>
           </>
         );
       case 'multiselect':
         return (
-          <>
-            <SettingRow label="Opciones">
-              <Select mode="tags" style={{ width: '100%', minHeight: 40, borderRadius: 8 }} placeholder="Enter para agregar"
-                status={errors.options ? 'warning' : undefined}
-                value={field.options || []} onChange={vals => onUpdate({ options: vals })} />
-              <ValidationMessage message={errors.options} type="warning" />
-            </SettingRow>
-            <Checkbox checked={!!settings.alphabetical} onChange={e => onUpdateSettings({ alphabetical: e.target.checked })} style={{ marginBottom: 0 }}>
-              <Text style={{ fontSize: 14, color: '#344054' }}>Orden alfabético</Text>
-            </Checkbox>
-          </>
+          <SettingRow label="Opciones">
+            <Select mode="tags" style={{ width: '100%', minHeight: 40, borderRadius: 8 }} placeholder="Enter para agregar"
+              status={errors.options ? 'warning' : undefined}
+              value={field.options || []} onChange={vals => onUpdate({ options: vals })} />
+            <ValidationMessage message={errors.options} type="warning" />
+          </SettingRow>
         );
       case 'email':
         return null;
@@ -1362,6 +1354,13 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         {renderTypeSpecificSettings()}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 8 }}>
+          {(field.type === 'select' || field.type === 'radio' || field.type === 'multiselect') && (
+            <Checkbox checked={!!settings.alphabetical} onChange={e => onUpdateSettings({ alphabetical: e.target.checked })}
+              style={{ marginBottom: 0 }} data-testid="checkbox-alphabetical">
+              <Text style={{ fontSize: 14, color: '#344054' }}>Orden alfabético</Text>
+            </Checkbox>
+          )}
+
           <Checkbox checked={field.required} onChange={e => onUpdate({ required: e.target.checked })}
             style={{ marginBottom: 0 }} data-testid="checkbox-required">
             <Text style={{ fontSize: 14, color: '#344054' }}>Requerido</Text>
