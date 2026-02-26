@@ -349,7 +349,7 @@ const EXPLORE_CATALOG: CatalogCategory[] = [
       { type: 'number', label: 'Entero', defaultSettings: { format: 'entero', numberType: 'entero' } },
       { type: 'long_number', label: 'Entero largo', defaultSettings: { numberType: 'entero_largo' } },
       { type: 'number', label: 'Decimal', defaultSettings: { format: 'decimal', decimals: 2 } },
-      { type: 'number', label: 'Moneda', defaultSettings: { format: 'moneda', decimals: 2, prefix: '$', suffix: 'MXN' } },
+      { type: 'number', label: 'Moneda', defaultSettings: { format: 'moneda', decimals: 2, prefix: '$', suffix: 'MXN' }, iconOverride: DollarSign },
       { type: 'number', label: 'Porcentaje', defaultSettings: { format: 'porcentaje', decimals: 2 }, iconOverride: Percent },
       { type: 'number', label: 'Distancia', defaultSettings: { format: 'distancia', distanceUnit: 'km' } },
     ],
