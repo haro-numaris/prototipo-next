@@ -1212,17 +1212,19 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                   ]} />
               </SettingRow>
             )}
-            <Checkbox checked={!!settings.allowNegative} onChange={e => onUpdateSettings({ allowNegative: e.target.checked })}
-              style={{ marginBottom: 16 }} data-testid="checkbox-allow-negative">
-              <Text style={{ fontSize: 14, color: '#344054' }}>Permitir números negativos</Text>
-            </Checkbox>
-            <Checkbox checked={!!settings.showSeparator} onChange={e => onUpdateSettings({ showSeparator: e.target.checked })}
-              style={{ marginBottom: 16 }} data-testid="checkbox-show-separator">
-              <Text style={{ fontSize: 14, color: '#344054' }}>Mostrar con separador de miles</Text>
-              <Tooltip title="El formato (separadores) puede variar según preferencias del sistema.">
-                <span style={{ marginLeft: 4, color: '#98A2B3', cursor: 'help' }}><QuestionCircleOutlined style={{ fontSize: 14 }} /></span>
-              </Tooltip>
-            </Checkbox>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <Checkbox checked={!!settings.allowNegative} onChange={e => onUpdateSettings({ allowNegative: e.target.checked })}
+                style={{ marginBottom: 0 }} data-testid="checkbox-allow-negative">
+                <Text style={{ fontSize: 14, color: '#344054' }}>Permitir números negativos</Text>
+              </Checkbox>
+              <Checkbox checked={!!settings.showSeparator} onChange={e => onUpdateSettings({ showSeparator: e.target.checked })}
+                style={{ marginBottom: 0 }} data-testid="checkbox-show-separator">
+                <Text style={{ fontSize: 14, color: '#344054' }}>Mostrar con separador de miles</Text>
+                <Tooltip title="El formato (separadores) puede variar según preferencias del sistema.">
+                  <span style={{ marginLeft: 4, color: '#98A2B3', cursor: 'help' }}><QuestionCircleOutlined style={{ fontSize: 14 }} /></span>
+                </Tooltip>
+              </Checkbox>
+            </div>
           </>
         );
       }
@@ -1250,7 +1252,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                 ]} />
             </SettingRow>
             <Checkbox checked={!!settings.allowNegative} onChange={e => onUpdateSettings({ allowNegative: e.target.checked })}
-              style={{ marginBottom: 16 }} data-testid="checkbox-currency-allow-negative">
+              style={{ marginBottom: 0 }} data-testid="checkbox-currency-allow-negative">
               <Text style={{ fontSize: 14, color: '#344054' }}>Permitir números negativos</Text>
             </Checkbox>
           </>
