@@ -2672,7 +2672,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
 
             <Divider style={{ margin: '8px 16px', width: 'auto' }} />
 
-            <div style={{ background: '#fff', flexShrink: 0, padding: '0 16px' }}>
+            <div style={{ background: '#fff', flexShrink: 0, padding: '12px 16px 0' }}>
               <Text style={{ fontSize: 14, fontWeight: 600, color: '#344054', display: 'block', marginBottom: 8 }}>
                 Campos sin utilizar {unusedFields.length > 0 && <span style={{ fontWeight: 400, fontSize: 13 }}>({unusedFields.length})</span>}
               </Text>
