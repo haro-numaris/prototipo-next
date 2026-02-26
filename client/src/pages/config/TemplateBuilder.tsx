@@ -36,7 +36,6 @@ import {
   arrayMove
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { useBlocker } from 'react-router-dom';
 import type { FieldDefinition, FieldType, SectionDefinition, FieldSettings } from '../../lib/customModulesStore';
 import type { RelatedListDefinition, CustomModuleData } from '../../lib/customModulesStore';
 import { useCustomModulesStore } from '../../lib/customModulesStore';
@@ -1064,9 +1063,9 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         );
       case 'textarea':
         return (
-          <SettingRow label="Longitud máxima" helper="Máx. 2000 caracteres">
-            <InputNumber min={1} max={2000} value={settings.maxLength ?? 500}
-              onChange={v => onUpdateSettings({ maxLength: v ?? 500 })} style={{ width: '100%', borderRadius: 8, height: 44 }} />
+          <SettingRow label="Longitud máxima" helper="Máx. 255 caracteres.">
+            <InputNumber min={1} max={255} value={settings.maxLength ?? 120}
+              onChange={v => onUpdateSettings({ maxLength: v ?? 120 })} style={{ width: '100%', borderRadius: 8, height: 44 }} />
           </SettingRow>
         );
       case 'number': {
@@ -1394,13 +1393,13 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
             <>
               <SettingRow label="Longitud máxima">
                 <InputNumber
-                  min={1} max={2000}
-                  value={settings.maxLength ?? 500}
-                  onChange={v => onUpdateSettings({ maxLength: v ?? 500 })}
+                  min={1} max={255}
+                  value={settings.maxLength ?? 120}
+                  onChange={v => onUpdateSettings({ maxLength: v ?? 120 })}
                   style={{ width: '100%', borderRadius: 8, height: 44 }}
                   data-testid="input-name-max-length"
                 />
-                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginTop: 4 }}>Máx. 2000 caracteres</Text>
+                <Text style={{ fontSize: 12, color: '#667085', display: 'block', marginTop: 4 }}>Máx. 255 caracteres.</Text>
               </SettingRow>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
                 <Checkbox
@@ -2031,13 +2030,19 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     return () => window.removeEventListener('beforeunload', handler);
   }, [hasUnsavedChanges]);
 
-  const blocker = useBlocker(hasUnsavedChanges);
-
   useEffect(() => {
-    if (blocker.state === 'blocked') {
-      setShowUnsavedModal(true);
+    if (hasUnsavedChanges) {
+      (window as any).__templateBuilderUnsaved = true;
+      (window as any).__templateBuilderShowModal = () => setShowUnsavedModal(true);
+    } else {
+      delete (window as any).__templateBuilderUnsaved;
+      delete (window as any).__templateBuilderShowModal;
     }
-  }, [blocker.state]);
+    return () => {
+      delete (window as any).__templateBuilderUnsaved;
+      delete (window as any).__templateBuilderShowModal;
+    };
+  }, [hasUnsavedChanges]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
@@ -3406,7 +3411,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                             : <Input.TextArea placeholder={ph} disabled rows={3} style={{ borderRadius: 8 }} data-testid={`preview-textarea-${field.key}`} />
                           }
                           {field.settings?.showCharCount && (
-                            <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', textAlign: 'right', marginTop: 2 }}>0 / {field.settings?.maxLength ?? 500}</Text>
+                            <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', textAlign: 'right', marginTop: 2 }}>0 / {field.settings?.maxLength ?? 120}</Text>
                           )}
                         </div>
                       );
@@ -3529,15 +3534,19 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       <Modal
         open={showUnsavedModal}
         title="Cambios sin guardar"
-        onCancel={() => { setShowUnsavedModal(false); if (blocker.state === 'blocked') blocker.reset?.(); }}
+        onCancel={() => { setShowUnsavedModal(false); delete (window as any).__templateBuilderPendingRoute; }}
         footer={[
-          <Button key="stay" onClick={() => { setShowUnsavedModal(false); if (blocker.state === 'blocked') blocker.reset?.(); }}>
+          <Button key="stay" onClick={() => { setShowUnsavedModal(false); delete (window as any).__templateBuilderPendingRoute; }}>
             Permanecer aquí
           </Button>,
           <Button key="leave" type="primary" danger onClick={() => {
             setShowUnsavedModal(false);
-            if (blocker.state === 'blocked') {
-              blocker.proceed?.();
+            const pendingRoute = (window as any).__templateBuilderPendingRoute;
+            delete (window as any).__templateBuilderPendingRoute;
+            delete (window as any).__templateBuilderUnsaved;
+            delete (window as any).__templateBuilderShowModal;
+            if (pendingRoute) {
+              window.location.href = pendingRoute;
             } else {
               onCancel();
             }

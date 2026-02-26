@@ -57,8 +57,17 @@ const formatRelativeTime = (dateStr: string): string => {
 };
 
 const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
-  const navigate = useNavigate();
+  const rawNavigate = useNavigate();
   const location = useLocation();
+
+  const navigate = useCallback((to: string) => {
+    if ((window as any).__templateBuilderUnsaved) {
+      (window as any).__templateBuilderPendingRoute = to;
+      (window as any).__templateBuilderShowModal?.();
+      return;
+    }
+    rawNavigate(to);
+  }, [rawNavigate]);
   const {
     token: { colorBgContainer },
   } = theme.useToken();
