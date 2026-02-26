@@ -472,56 +472,67 @@ button.ant-btn {
   border-radius: 8px !important;
 }
 
-.field-settings-modal .ant-select {
+.field-settings-modal .ant-select,
+.ant-modal.field-settings-modal .ant-select {
   height: 40px !important;
   min-height: 40px !important;
 }
 
-.field-settings-modal .ant-select .ant-select-selector {
+.field-settings-modal .ant-select .ant-select-selector,
+.ant-modal.field-settings-modal .ant-select .ant-select-selector {
   border-radius: 8px !important;
 }
 
-.field-settings-modal .ant-select-multiple {
+.field-settings-modal .ant-select-multiple,
+.ant-modal.field-settings-modal .ant-select-multiple {
   height: auto !important;
   min-height: 40px !important;
 }
 
-.field-settings-modal .ant-select-multiple .ant-select-selector {
+.field-settings-modal .ant-select-multiple .ant-select-selector,
+.ant-modal.field-settings-modal .ant-select-multiple .ant-select-selector {
   min-height: 40px !important;
   display: flex !important;
   align-items: center !important;
   flex-wrap: wrap !important;
 }
 
-.field-settings-modal .ant-select-multiple .ant-select-selection-search {
+.field-settings-modal .ant-select-multiple .ant-select-selection-search,
+.ant-modal.field-settings-modal .ant-select-multiple .ant-select-selection-search {
   height: 36px !important;
   line-height: 36px !important;
 }
 
-.field-settings-modal .ant-select-multiple .ant-select-selection-search-input {
+.field-settings-modal .ant-select-multiple .ant-select-selection-search-input,
+.ant-modal.field-settings-modal .ant-select-multiple .ant-select-selection-search-input {
   height: 36px !important;
 }
 
-.field-settings-modal .ant-select-multiple .ant-select-selection-placeholder {
+.field-settings-modal .ant-select-multiple .ant-select-selection-placeholder,
+.ant-modal.field-settings-modal .ant-select-multiple .ant-select-selection-placeholder {
   line-height: 36px !important;
 }
 
-.field-settings-modal .ant-input-number {
+.field-settings-modal .ant-input-number,
+.ant-modal.field-settings-modal .ant-input-number {
   height: 40px !important;
   border-radius: 8px !important;
 }
 
-.field-settings-modal .ant-input-number-input {
+.field-settings-modal .ant-input-number-input,
+.ant-modal.field-settings-modal .ant-input-number-input {
   height: 38px !important;
   border-radius: 8px !important;
 }
 
-.field-settings-modal .ant-input {
+.field-settings-modal .ant-input,
+.ant-modal.field-settings-modal .ant-input {
   height: 40px !important;
   border-radius: 8px !important;
 }
 
-.field-settings-modal textarea.ant-input {
+.field-settings-modal textarea.ant-input,
+.ant-modal.field-settings-modal textarea.ant-input {
   height: auto !important;
   min-height: 40px !important;
 }
