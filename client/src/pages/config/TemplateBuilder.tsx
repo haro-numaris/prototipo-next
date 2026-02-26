@@ -255,7 +255,7 @@ const FIELD_ICON_CONFIG: Record<string, { icon: React.ComponentType<any>; bg: st
   autonumber_field: { icon: ListOrdered, bg: '#EFF4FF', color: '#3B82F6' },
   long_number: { icon: Hash, bg: '#EFF4FF', color: '#3B82F6' },
   user_ref: { icon: Users, bg: '#F0EAFF', color: '#8B5CF6' },
-  related_module: { icon: Database, bg: '#F0EAFF', color: '#8B5CF6' },
+  related_module: { icon: Link2, bg: '#F0EAFF', color: '#8B5CF6' },
   icon_picker: { icon: Grid2x2Plus, bg: '#FFF4E5', color: '#F59E0B' },
 };
 
