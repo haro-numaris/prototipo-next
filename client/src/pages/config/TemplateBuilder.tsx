@@ -2418,6 +2418,12 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   };
 
   const handleSave = () => {
+    const emptySections = sections.filter(s => s.id !== 'section_system' && s.fields.filter(f => !f.locked).length === 0 && !s.fields.some(f => f.id === 'sys_name_id'));
+    if (emptySections.length > 0) {
+      setSections(prev => prev.filter(s => !emptySections.some(e => e.id === s.id)));
+      message.info(`${emptySections.length} sección(es) vacía(s) eliminada(s)`);
+    }
+
     const validationErrors = validateBeforeSave();
 
     if (validationErrors.length > 0) {
@@ -2430,8 +2436,9 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     }
     setShowAllErrors(false);
 
+    const filteredSections = sections.filter(s => s.id === 'section_system' || s.fields.some(f => f.id === 'sys_name_id') || s.fields.filter(f => !f.locked).length > 0);
     if (headerTitle) {
-      const sectionsToSave = sections.map((s, i) => ({ ...s, order: i }));
+      const sectionsToSave = filteredSections.map((s, i) => ({ ...s, order: i }));
       onSave(sectionsToSave, name, description, relatedLists, initialVariant || 'Crear', unusedFields);
     } else {
       setShowSaveModal(true);
@@ -2444,7 +2451,8 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       return;
     }
     setShowSaveModal(false);
-    const sectionsToSave = sections.map((s, i) => ({ ...s, order: i }));
+    const filteredSections = sections.filter(s => s.id === 'section_system' || s.fields.some(f => f.id === 'sys_name_id') || s.fields.filter(f => !f.locked).length > 0);
+    const sectionsToSave = filteredSections.map((s, i) => ({ ...s, order: i }));
     onSave(sectionsToSave, name, description, relatedLists, initialVariant || 'Crear', unusedFields);
   };
 
