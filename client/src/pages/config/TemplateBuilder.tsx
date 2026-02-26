@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
-import { Button, Input, Typography, Collapse, Tooltip, Select, InputNumber, Divider, message, Dropdown, Modal, Radio, Badge, Drawer, Checkbox, Transfer, Table } from 'antd';
+import { Button, Input, Typography, Collapse, Tooltip, Select, InputNumber, Divider, message, Dropdown, Modal, Radio, Badge, Drawer, Checkbox, Transfer, Table, Tag as AntTag } from 'antd';
 import {
   DeleteOutlined, CopyOutlined, PlusOutlined, HolderOutlined,
   LockOutlined, SettingOutlined, ArrowLeftOutlined,
@@ -1391,18 +1391,42 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
               />
             </SettingRow>
             {iconMode === 'custom' && (
-              <SettingRow label={`Seleccionados: ${selectedIcons.length}`}>
-                <Button
-                  onClick={() => {
-                    setIconTransferTempKeys([...selectedIcons]);
-                    setShowIconTransferModal(true);
-                  }}
-                  style={{ width: '100%', borderRadius: 8 }}
-                  data-testid="button-open-icon-transfer"
-                >
-                  Seleccionar iconos...
-                </Button>
-              </SettingRow>
+              <>
+                <SettingRow label="Seleccionar iconos">
+                  <div
+                    onClick={() => {
+                      setIconTransferTempKeys([...selectedIcons]);
+                      setShowIconTransferModal(true);
+                    }}
+                    data-testid="button-open-icon-transfer"
+                    style={{
+                      width: '100%', minHeight: 36, padding: '4px 11px', borderRadius: 8,
+                      border: '1px solid #d9d9d9', cursor: 'pointer', display: 'flex',
+                      alignItems: 'center', background: '#fff', color: '#bfbfbf', fontSize: 13,
+                      transition: 'border-color 0.2s',
+                    }}
+                    onMouseEnter={e => { e.currentTarget.style.borderColor = '#2F54EB'; }}
+                    onMouseLeave={e => { e.currentTarget.style.borderColor = '#d9d9d9'; }}
+                  >
+                    {selectedIcons.length > 0 ? `${selectedIcons.length} iconos seleccionados` : 'Seleccionar iconos...'}
+                  </div>
+                </SettingRow>
+                {selectedIcons.length > 0 && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
+                    {selectedIcons.map(key => {
+                      const iconInfo = ICON_MAP[key];
+                      if (!iconInfo) return null;
+                      const IconComp = iconInfo.component;
+                      return (
+                        <AntTag key={key} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, borderRadius: 6, padding: '2px 8px' }}>
+                          <IconComp size={12} color="#667085" />
+                          <span style={{ fontSize: 12 }}>{iconInfo.label}</span>
+                        </AntTag>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
             )}
           </>
         );
