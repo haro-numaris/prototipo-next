@@ -1076,29 +1076,10 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
       case 'datetime':
         return null;
       case 'checkbox':
-        return (
-          <Checkbox checked={!!settings.defaultValue} onChange={e => onUpdateSettings({ defaultValue: e.target.checked })} style={{ marginBottom: 0 }}>
-            <Text style={{ fontSize: 14, color: '#344054' }}>Activado por defecto</Text>
-          </Checkbox>
-        );
       case 'location':
-        return (
-          <Checkbox checked={!!settings.allowManualAddress} onChange={e => onUpdateSettings({ allowManualAddress: e.target.checked })} style={{ marginBottom: 0 }}>
-            <Text style={{ fontSize: 14, color: '#344054' }}>Permitir dirección manual</Text>
-          </Checkbox>
-        );
       case 'file':
       case 'image':
-        return (
-          <Checkbox checked={!!settings.allowMultiple} onChange={e => onUpdateSettings({ allowMultiple: e.target.checked })} style={{ marginBottom: 0 }}>
-            <span style={{ fontSize: 14, color: '#344054' }}>Subir múltiples archivos (Max. 5 Archivos)</span>
-            <Tooltip title="El límite total de peso es 20 MB por archivo">
-              <span style={{ marginLeft: 4, color: '#98A2B3', cursor: 'help' }}>
-                <QuestionCircleOutlined style={{ fontSize: 14 }} />
-              </span>
-            </Tooltip>
-          </Checkbox>
-        );
+        return null;
       case 'autonumber_field':
         return (
           <>
@@ -1353,6 +1334,32 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         {renderTypeSpecificSettings()}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 8 }}>
+          {field.type === 'checkbox' && (
+            <Checkbox checked={!!settings.defaultValue} onChange={e => onUpdateSettings({ defaultValue: e.target.checked })}
+              style={{ marginBottom: 0 }} data-testid="checkbox-default-value">
+              <Text style={{ fontSize: 14, color: '#344054' }}>Activado por defecto</Text>
+            </Checkbox>
+          )}
+
+          {field.type === 'location' && (
+            <Checkbox checked={!!settings.allowManualAddress} onChange={e => onUpdateSettings({ allowManualAddress: e.target.checked })}
+              style={{ marginBottom: 0 }} data-testid="checkbox-manual-address">
+              <Text style={{ fontSize: 14, color: '#344054' }}>Permitir dirección manual</Text>
+            </Checkbox>
+          )}
+
+          {(field.type === 'file' || field.type === 'image') && (
+            <Checkbox checked={!!settings.allowMultiple} onChange={e => onUpdateSettings({ allowMultiple: e.target.checked })}
+              style={{ marginBottom: 0 }} data-testid="checkbox-allow-multiple">
+              <span style={{ fontSize: 14, color: '#344054' }}>Subir múltiples archivos (Max. 5 Archivos)</span>
+              <Tooltip title="El límite total de peso es 20 MB por archivo">
+                <span style={{ marginLeft: 4, color: '#98A2B3', cursor: 'help' }}>
+                  <QuestionCircleOutlined style={{ fontSize: 14 }} />
+                </span>
+              </Tooltip>
+            </Checkbox>
+          )}
+
           {(field.type === 'select' || field.type === 'radio' || field.type === 'multiselect') && (
             <Checkbox checked={!!settings.alphabetical} onChange={e => onUpdateSettings({ alphabetical: e.target.checked })}
               style={{ marginBottom: 0 }} data-testid="checkbox-alphabetical">
