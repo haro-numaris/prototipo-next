@@ -1490,6 +1490,20 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
             </Checkbox>
           )}
 
+          {field.type === 'textarea' && (
+            <Checkbox checked={!!settings.singleLine} onChange={e => onUpdateSettings({ singleLine: e.target.checked })}
+              style={{ marginBottom: 0 }} data-testid="checkbox-single-line">
+              <Text style={{ fontSize: 14, color: '#344054' }}>Mostrar en una línea</Text>
+            </Checkbox>
+          )}
+
+          {field.type === 'textarea' && (
+            <Checkbox checked={!!settings.showCharCount} onChange={e => onUpdateSettings({ showCharCount: e.target.checked })}
+              style={{ marginBottom: 0 }} data-testid="checkbox-show-char-count">
+              <Text style={{ fontSize: 14, color: '#344054' }}>Mostrar contador de caracteres</Text>
+            </Checkbox>
+          )}
+
           {(field.type === 'select' || field.type === 'radio' || field.type === 'multiselect') && (
             <Checkbox checked={!!settings.alphabetical} onChange={e => onUpdateSettings({ alphabetical: e.target.checked })}
               style={{ marginBottom: 0 }} data-testid="checkbox-alphabetical">
@@ -3284,7 +3298,17 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                       inputNode = <Input placeholder={ph || 'https://'} disabled style={{ borderRadius: 8 }} prefix={<Link2 size={14} color="#98A2B3" />} data-testid={`preview-url-${field.key}`} />;
                       break;
                     case 'textarea':
-                      inputNode = <Input.TextArea placeholder={ph} disabled rows={3} style={{ borderRadius: 8 }} data-testid={`preview-textarea-${field.key}`} />;
+                      inputNode = (
+                        <div>
+                          {field.settings?.singleLine
+                            ? <Input placeholder={ph} disabled style={{ borderRadius: 8 }} data-testid={`preview-textarea-${field.key}`} />
+                            : <Input.TextArea placeholder={ph} disabled rows={3} style={{ borderRadius: 8 }} data-testid={`preview-textarea-${field.key}`} />
+                          }
+                          {field.settings?.showCharCount && (
+                            <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', textAlign: 'right', marginTop: 2 }}>0 / {field.settings?.maxLength ?? 500}</Text>
+                          )}
+                        </div>
+                      );
                       break;
                     case 'number':
                     case 'currency':
