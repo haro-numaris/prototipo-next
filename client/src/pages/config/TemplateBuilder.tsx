@@ -1614,18 +1614,12 @@ function FieldVisibilityModal({
             <div />
             <div style={{ textAlign: 'center', padding: '4px 0' }}>
               <Text style={{ fontSize: 11, color: '#667085', fontWeight: 600 }}>Lectura/Escritura</Text>
-              <div><Button type="link" size="small" style={{ fontSize: 10, padding: 0, height: 'auto', color: '#1867FF' }}
-                onClick={() => setAllTo('read_write')}>Todos</Button></div>
             </div>
             <div style={{ textAlign: 'center', padding: '4px 0' }}>
               <Text style={{ fontSize: 11, color: '#667085', fontWeight: 600 }}>Lectura</Text>
-              <div><Button type="link" size="small" style={{ fontSize: 10, padding: 0, height: 'auto', color: '#1867FF' }}
-                onClick={() => setAllTo('read_only')}>Todos</Button></div>
             </div>
             <div style={{ textAlign: 'center', padding: '4px 0' }}>
               <Text style={{ fontSize: 11, color: '#667085', fontWeight: 600 }}>No mostrar</Text>
-              <div><Button type="link" size="small" style={{ fontSize: 10, padding: 0, height: 'auto', color: '#1867FF' }}
-                onClick={() => setAllTo('hidden')}>Todos</Button></div>
             </div>
           </div>
 
