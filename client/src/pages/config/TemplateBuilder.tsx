@@ -847,8 +847,7 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
     <>
       <SettingRow label="Módulo relacionado" required>
         <Select
-          className="select-rounded-8"
-          style={{ width: '100%', height: 40 }}
+          style={{ width: '100%', height: 40, borderRadius: 8 }}
           value={settings.linkedModule || undefined}
           onChange={v => onUpdateSettings({ linkedModule: v, recordFilter: 'all', specificRecords: [], filterByTags: [] })}
           placeholder="Seleccionar módulo..."
@@ -860,8 +859,7 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
       {settings.linkedModule && (
         <SettingRow label="Registros">
           <Select
-            className="select-rounded-8"
-            style={{ width: '100%', height: 40 }}
+            style={{ width: '100%', height: 40, borderRadius: 8 }}
             value={recordFilter}
             onChange={v => onUpdateSettings({ recordFilter: v, specificRecords: [], filterByTags: [] })}
             data-testid="select-record-filter"
@@ -876,9 +874,8 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
       {settings.linkedModule && recordFilter === 'custom' && (
         <SettingRow label="Registros con etiqueta">
           <Select
-            className="select-rounded-8"
             mode="multiple"
-            style={{ width: '100%', minHeight: 40 }}
+            style={{ width: '100%', minHeight: 40, borderRadius: 8 }}
             value={settings.filterByTags || []}
             onChange={v => onUpdateSettings({ filterByTags: v })}
             placeholder="Seleccionar etiquetas..."
@@ -1023,13 +1020,13 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         return (
           <>
             <SettingRow label="Opciones">
-              <Select mode="tags" className="select-rounded-8" style={{ width: '100%', minHeight: 40 }} placeholder="Enter para agregar"
+              <Select mode="tags" style={{ width: '100%', minHeight: 40, borderRadius: 8 }} placeholder="Enter para agregar"
                 status={errors.options ? 'warning' : undefined}
                 value={field.options || []} onChange={vals => onUpdate({ options: vals })} />
               <ValidationMessage message={errors.options} type="warning" />
             </SettingRow>
             <SettingRow label="Mostrar como">
-              <Select className="select-rounded-8" value={settings.render || 'dropdown'} onChange={v => onUpdateSettings({ render: v as any })} style={{ width: '100%', height: 40 }}
+              <Select value={settings.render || 'dropdown'} onChange={v => onUpdateSettings({ render: v as any })} style={{ width: '100%', height: 40, borderRadius: 8 }}
                 options={[
                   { value: 'dropdown', label: 'Desplegable' },
                   { value: 'radio', label: 'Radio buttons' },
@@ -1044,7 +1041,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         return (
           <>
             <SettingRow label="Opciones">
-              <Select mode="tags" className="select-rounded-8" style={{ width: '100%', minHeight: 40 }} placeholder="Enter para agregar"
+              <Select mode="tags" style={{ width: '100%', minHeight: 40, borderRadius: 8 }} placeholder="Enter para agregar"
                 status={errors.options ? 'warning' : undefined}
                 value={field.options || []} onChange={vals => onUpdate({ options: vals })} />
               <ValidationMessage message={errors.options} type="warning" />
