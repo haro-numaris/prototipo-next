@@ -2250,8 +2250,20 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       const sec = prev.find(s => s.id === sectionId);
       const field = sec?.fields.find(f => f.id === fieldId);
       if (field) {
-        removedRef.current = { ...field };
-        setUnusedFields(uf => [...uf, field]);
+        const fieldWithMockCounters = { ...field };
+        if (field.key && field.label) {
+          fieldWithMockCounters._mockRecordsWithData = Math.floor(Math.random() * 8);
+          if (field.type === 'related_module') {
+            fieldWithMockCounters._mockRelationsCount = Math.floor(Math.random() * 5) + 1;
+          }
+          fieldWithMockCounters._mockTemplatesCount = Math.random() > 0.5 ? 1 : 0;
+        } else {
+          fieldWithMockCounters._mockRecordsWithData = 0;
+          fieldWithMockCounters._mockRelationsCount = 0;
+          fieldWithMockCounters._mockTemplatesCount = 0;
+        }
+        removedRef.current = fieldWithMockCounters;
+        setUnusedFields(uf => [...uf, fieldWithMockCounters]);
       }
       return prev.map(s =>
         s.id === sectionId ? { ...s, fields: s.fields.filter(f => f.id !== fieldId) } : s
@@ -2299,9 +2311,45 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     message.success('Campo restaurado al formulario');
   }, [unusedFields]);
 
+  const getFieldDeleteBlockReasons = useCallback((field: FieldDefinition): string[] => {
+    const reasons: string[] = [];
+    if ((field._mockRecordsWithData ?? 0) > 0) {
+      reasons.push(`${field._mockRecordsWithData} registro(s) contienen datos de este campo`);
+    }
+    if (field.type === 'related_module' && (field._mockRelationsCount ?? 0) > 0) {
+      reasons.push(`${field._mockRelationsCount} relación(es) activa(s) dependen de este campo`);
+    }
+    if ((field._mockTemplatesCount ?? 0) > 0) {
+      reasons.push(`${field._mockTemplatesCount} plantilla(s) utilizan este campo`);
+    }
+    return reasons;
+  }, []);
+
   const permanentDeleteField = useCallback((fieldId: string) => {
     const field = unusedFields.find(f => f.id === fieldId);
     if (!field) return;
+
+    const blockReasons = getFieldDeleteBlockReasons(field);
+    if (blockReasons.length > 0) {
+      Modal.warning({
+        title: 'No se puede eliminar este campo',
+        icon: <ExclamationCircleOutlined style={{ color: '#faad14' }} />,
+        content: (
+          <div>
+            <p style={{ marginBottom: 8 }}>El campo no puede eliminarse definitivamente porque:</p>
+            <ul style={{ margin: 0, paddingLeft: 20, color: '#667085' }}>
+              {blockReasons.map((r, i) => <li key={i}>{r}</li>)}
+            </ul>
+            <p style={{ marginTop: 12, fontSize: 13, color: '#98A2B3' }}>
+              Elimina las dependencias antes de eliminar el campo.
+            </p>
+          </div>
+        ),
+        okText: 'Entendido',
+      });
+      return;
+    }
+
     const hasData = !!(field.key && field.label);
     const isRelation = field.type === 'related_module';
     if (hasData) {
@@ -2348,7 +2396,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         },
       });
     }
-  }, [unusedFields]);
+  }, [unusedFields, getFieldDeleteBlockReasons]);
 
   const deleteSection = useCallback((sectionId: string) => {
     const sec = sections.find(s => s.id === sectionId);
@@ -2970,14 +3018,12 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 200, overflowY: 'auto' }}>
                       {unusedFields.map(field => {
                         const nonLockedSections = sections.filter(s => !s.locked);
-                        const inUseElsewhere = !!(field.key && field.label);
+                        const deleteBlockReasons = getFieldDeleteBlockReasons(field);
+                        const isDeleteBlocked = deleteBlockReasons.length > 0;
                         const unusedMenuItems = [
                           ...(nonLockedSections.length > 0 ? [{ key: 'restore', label: 'Restaurar' }] : []),
                           { type: 'divider' as const },
-                          ...(inUseElsewhere
-                            ? [{ key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true, disabled: true }]
-                            : [{ key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true }]
-                          ),
+                          { key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true as const, disabled: isDeleteBlocked },
                         ];
                         return (
                           <div
@@ -2998,9 +3044,9 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                             <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                               {field.label || field.key || 'Sin nombre'}
                             </Text>
-                            {inUseElsewhere && (
-                              <Tooltip title="Este campo está en uso en otro formulario">
-                                <span style={{ fontSize: 10, color: '#3B82F6', fontWeight: 600, background: '#EFF4FF', padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap' }}>En uso</span>
+                            {isDeleteBlocked && (
+                              <Tooltip title={deleteBlockReasons.join('. ')}>
+                                <span style={{ fontSize: 10, color: '#D97706', fontWeight: 600, background: '#FFFBEB', padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap' }}>En uso</span>
                               </Tooltip>
                             )}
                             <Dropdown
@@ -3031,9 +3077,9 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                       })}
                     </div>
                   )}
-                  {unusedFields.length > 0 && unusedFields.some(f => f.key && f.label) && (
+                  {unusedFields.length > 0 && unusedFields.some(f => getFieldDeleteBlockReasons(f).length > 0) && (
                     <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginTop: 8 }}>
-                      Los campos marcados como "En uso" permanecen porque están referenciados en otro formulario.
+                      Los campos marcados como "En uso" no pueden eliminarse hasta resolver sus dependencias.
                     </Text>
                   )}
                 </div>
@@ -3438,14 +3484,12 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: unusedFields.length > 4 ? 200 : 'auto', overflowY: unusedFields.length > 4 ? 'auto' : 'visible' }}>
               {unusedFields.map(field => {
                 const nls = sections.filter(s => !s.locked);
-                const inUseElsewhere = !!(field.key && field.label);
+                const drawerDeleteBlockReasons = getFieldDeleteBlockReasons(field);
+                const drawerIsDeleteBlocked = drawerDeleteBlockReasons.length > 0;
                 const drawerUnusedMenuItems = [
                   ...(nls.length > 0 ? [{ key: 'restore', label: 'Restaurar' }] : []),
                   { type: 'divider' as const },
-                  ...(inUseElsewhere
-                    ? [{ key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true, disabled: true }]
-                    : [{ key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true }]
-                  ),
+                  { key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true as const, disabled: drawerIsDeleteBlocked },
                 ];
                 return (
                   <div key={field.id} data-testid={`drawer-unused-field-${field.id}`} style={{
@@ -3454,9 +3498,9 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                   }}>
                     <FieldIcon type={field.type} size={28} />
                     <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{field.label || field.key || 'Sin nombre'}</Text>
-                    {inUseElsewhere && (
-                      <Tooltip title="Este campo está en uso en otro formulario">
-                        <span style={{ fontSize: 10, color: '#3B82F6', fontWeight: 600, background: '#EFF4FF', padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap' }}>En uso</span>
+                    {drawerIsDeleteBlocked && (
+                      <Tooltip title={drawerDeleteBlockReasons.join('. ')}>
+                        <span style={{ fontSize: 10, color: '#D97706', fontWeight: 600, background: '#FFFBEB', padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap' }}>En uso</span>
                       </Tooltip>
                     )}
                     <Dropdown

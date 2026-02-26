@@ -1,0 +1,139 @@
+Implementa un ícono de información (ⓘ) junto al título “Campos” en el panel lateral (builder de formulario/plantilla). Al hacer clic, debe abrirse un modal/overlay tipo “info” (no navegación a otra pantalla) que muestre los límites máximos de campos permitidos por tipo para el módulo actual.
+
+1) Alcance / No tocar
+
+No modificar pantallas de listado de módulos ni detalle de módulo.
+
+No cambiar layout/estilos del resto del prototipo; solo:
+
+agregar el ícono ⓘ junto al título “Campos”
+
+implementar el modal de límites
+
+(si hace falta) la lógica de conteo para mostrar “Usados”
+
+Mantener el panel de campos como está (categorías: Básicos, Números, Fechas, Selección, Contacto).
+
+2) UI del ícono
+
+En el header del panel:
+
+Texto: Campos
+
+A la derecha del texto, colocar ícono ⓘ (tooltip: “Ver límites de campos”).
+
+El ícono debe ser accesible:
+
+aria-label="Ver límites de campos"
+
+Se puede abrir con Enter/Space si está enfocado.
+
+3) Modal / overlay de límites
+
+Al hacer clic en ⓘ, abrir un modal centrado con:
+
+Título: “Límites de campos del módulo”
+
+Descripción corta: “Los límites aplican por módulo e incluyen campos en uso y campos desactivados (Campos sin utilizar).”
+
+Una tabla/lista con columnas:
+
+Tipo de campo
+
+Límite
+
+Usados (conteo actual)
+
+Botón primario: Cerrar
+
+Cerrar con ESC y clic fuera (backdrop).
+
+Mantener el estilo del modal consistente con la plataforma (fondo oscuro/backdrop + tarjeta blanca con sombra y X arriba derecha).
+
+4) Límites a mostrar (exactos)
+
+Mostrar en el modal estos renglones (en este orden) con su límite:
+
+Texto (incluye: Texto, Selección, Selección múltiple, Email, Teléfono, Área de texto, URL y Autonumeración) — 200
+
+Nota en texto pequeño debajo: “Área de texto: máximo 10”
+
+Nota: “Autonumeración: máximo 1 (incluida dentro de Texto)”
+
+Número (entero) — 40
+
+Decimal / Porcentaje / Moneda — 40
+
+Fecha — 50
+
+Fecha y hora — 50
+
+Checkbox — 80
+
+Número largo — 35
+
+Relación (Lookup) — 5
+
+Fórmula — 15
+
+Ubicación — 1
+
+Importante: Aunque en V1 no usemos algunos tipos, igual deben mostrarse aquí para referencia si existen en límites base.
+
+5) Conteo “Usados” (regla crítica)
+
+El conteo Usados debe incluir:
+
+campos activos en el formulario
+
+campos desactivados (los que están en “Campos sin utilizar”)
+
+campos de sistema si existen en el módulo (ej. “Creado por”, etc.) solo si el prototipo ya los modela como campos contabilizables; si no están en el modelo, no inventarlos.
+
+No contar:
+
+secciones (Nueva sección)
+
+elementos de UI que no sean campos reales
+
+6) Verificación antes de cambiar lógica
+
+Antes de implementar cambios de lógica:
+
+Agrega un bloque de verificación (modo dev/log) que imprima en consola o en un “debug panel” oculto:
+
+totalCamposActivos
+
+totalCamposDesactivados
+
+totalPorTipo
+
+Si ya existe un conteo correcto (activos + desactivados) y coincide con el modelo actual, no lo cambies.
+
+Solo corrige si detectas que:
+
+Usados solo cuenta activos, o
+
+Usados cambia al desactivar (debería seguir contando).
+
+7) Bloqueo al llegar al límite (solo si ya existe lógica)
+
+Si el prototipo ya tiene lógica para bloquear agregar campos por límite, no la modifiques.
+
+Si no existe, NO agregues bloqueo nuevo en esta tarea; solo mostrar límites y el conteo.
+
+8) Casos de prueba (deben quedar funcionando)
+
+Caso A: Agregar un campo de Texto, luego desactivarlo → “Texto / Usados” debe seguir incrementado.
+
+Caso B: Desactivar un campo sin registros → aparece en “Campos sin utilizar”; “Usados” no baja.
+
+Caso C: El modal abre/cierra correctamente (ESC, click fuera, botón cerrar).
+
+Caso D: El ícono ⓘ no rompe el layout del header.
+
+Entrega:
+
+Cambios implementados en el prototipo con el ícono ⓘ y el modal funcionando.
+
+Sin cambios colaterales en otras pantallas/estilos.

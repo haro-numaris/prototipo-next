@@ -332,7 +332,8 @@ const CustomModulesList: React.FC = () => {
 
   const deleteModuleStats = deleteModal.module ? stats[deleteModal.module.id] : null;
   const deleteNameMatches = deleteConfirmName === deleteModal.module?.moduleName;
-  const canDelete = deleteNameMatches && deleteConfirmCheck;
+  const hasBlockingDeps = deleteModuleStats ? (deleteModuleStats.records > 0 || deleteModuleStats.templates > 0) : false;
+  const canDelete = deleteNameMatches && deleteConfirmCheck && !hasBlockingDeps;
 
   return (
     <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -486,12 +487,22 @@ const CustomModulesList: React.FC = () => {
         cancelText="Cancelar"
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {deleteModuleStats && (
+          {hasBlockingDeps && deleteModuleStats && (
+            <div style={{ background: '#fffbe6', border: '1px solid #ffe58f', borderRadius: 8, padding: '12px 16px' }}>
+              <p style={{ margin: '0 0 8px 0', fontWeight: 500, color: '#d48806' }}>No se puede eliminar este módulo:</p>
+              <ul style={{ margin: 0, paddingLeft: 20, color: '#d48806' }}>
+                {deleteModuleStats.records > 0 && <li>{deleteModuleStats.records} registro(s) existentes</li>}
+                {deleteModuleStats.templates > 0 && <li>{deleteModuleStats.templates} plantilla(s) asociada(s)</li>}
+              </ul>
+              <p style={{ margin: '8px 0 0 0', fontSize: 13, color: '#8c6e00' }}>
+                Elimina todos los registros y plantillas antes de poder eliminar el módulo.
+              </p>
+            </div>
+          )}
+          {!hasBlockingDeps && deleteModuleStats && (
             <div style={{ background: '#fff1f0', border: '1px solid #ffa39e', borderRadius: 8, padding: '12px 16px' }}>
               <p style={{ margin: '0 0 8px 0', fontWeight: 500, color: '#cf1322' }}>Se eliminarán:</p>
               <ul style={{ margin: 0, paddingLeft: 20, color: '#cf1322' }}>
-                <li>{deleteModuleStats.templates} plantilla(s)</li>
-                <li>{deleteModuleStats.records} registro(s)</li>
                 <li>Etiquetas, permisos y reglas de acceso asociadas</li>
               </ul>
             </div>
@@ -511,6 +522,7 @@ const CustomModulesList: React.FC = () => {
               onChange={e => setDeleteConfirmName(e.target.value)}
               placeholder={deleteModal.module?.moduleName || ''}
               status={deleteConfirmName && !deleteNameMatches ? 'error' : undefined}
+              disabled={hasBlockingDeps}
             />
           </div>
 
@@ -518,6 +530,7 @@ const CustomModulesList: React.FC = () => {
             data-testid="checkbox-delete-confirm"
             checked={deleteConfirmCheck}
             onChange={e => setDeleteConfirmCheck(e.target.checked)}
+            disabled={hasBlockingDeps}
           >
             <span style={{ color: '#434343', fontSize: 13 }}>Entiendo que esta acción es irreversible</span>
           </Checkbox>
