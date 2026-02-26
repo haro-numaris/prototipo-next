@@ -859,19 +859,24 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
         <SettingRow label="Registros">
           <Select
             style={{ width: '100%', height: 40, borderRadius: 8 }}
-            value={recordFilter}
-            onChange={v => onUpdateSettings({ recordFilter: v, specificRecords: [], filterByTags: [] })}
+            value={recordFilter === 'by_tag' || recordFilter === 'by_field' ? 'custom' : recordFilter}
+            onChange={v => {
+              if (v === 'custom') {
+                onUpdateSettings({ recordFilter: 'by_tag', specificRecords: [], filterByTags: [] });
+              } else {
+                onUpdateSettings({ recordFilter: v, specificRecords: [], filterByTags: [], advancedFilters: false, fieldConditions: undefined });
+              }
+            }}
             data-testid="select-record-filter"
             options={[
               { label: 'Todos los registros', value: 'all' },
-              { label: 'Registros filtrados por etiqueta', value: 'by_tag' },
-              { label: 'Registros filtrados por campo', value: 'by_field' },
+              { label: 'Personalizado', value: 'custom' },
             ]}
           />
         </SettingRow>
       )}
 
-      {settings.linkedModule && recordFilter === 'by_tag' && (
+      {settings.linkedModule && (recordFilter === 'by_tag' || recordFilter === 'by_field' || recordFilter === 'custom') && (
         <SettingRow label="Registros con etiqueta">
           <Select
             mode="multiple"
@@ -884,6 +889,24 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
             allowClear
           />
         </SettingRow>
+      )}
+
+      {settings.linkedModule && (recordFilter === 'by_tag' || recordFilter === 'by_field' || recordFilter === 'custom') && (
+        <div style={{ marginBottom: 16 }}>
+          <Checkbox
+            checked={recordFilter === 'by_field' || !!settings.advancedFilters}
+            onChange={e => {
+              if (e.target.checked) {
+                onUpdateSettings({ recordFilter: 'by_field', advancedFilters: true, fieldConditions: settings.fieldConditions || [{ field: '', operator: '', value: '' }] });
+              } else {
+                onUpdateSettings({ recordFilter: 'by_tag', advancedFilters: false, fieldConditions: undefined });
+              }
+            }}
+            data-testid="checkbox-advanced-filters"
+          >
+            <Text style={{ fontSize: 14, color: '#344054' }}>Filtros avanzados</Text>
+          </Checkbox>
+        </div>
       )}
 
       {settings.linkedModule && recordFilter === 'by_field' && (() => {
