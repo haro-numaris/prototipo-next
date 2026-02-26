@@ -687,11 +687,11 @@ export const SystemModuleTemplateEditor: React.FC = () => {
     ? getDefaultTemplateSections()
     : existingTemplate
       ? existingTemplate.sections
-      : defaultSections;
+      : getDefaultTemplateSections();
 
   const initialRelatedLists = isDefault
     ? (() => { try { const s = localStorage.getItem(`sysDefaultTemplateRL_${id}`); return s ? JSON.parse(s) : []; } catch { return []; } })()
-    : existingTemplate?.relatedLists || [];
+    : existingTemplate?.relatedLists || (() => { try { const s = localStorage.getItem(`sysDefaultTemplateRL_${id}`); return s ? JSON.parse(s) : []; } catch { return []; } })();
   const initialName = isDefault ? 'Predeterminada' : existingTemplate?.name || '';
 
   const handleSave = async (sections: SectionDefinition[], name: string, description: string, relatedLists: RelatedListDefinition[]) => {

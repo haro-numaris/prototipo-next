@@ -10,38 +10,60 @@ const CustomModuleTemplateEditor: React.FC = () => {
   const { id: moduleId, templateId } = useParams<{ id: string; templateId: string }>();
   const isNew = templateId === 'new';
 
-  const { createTemplate, updateTemplate, deleteTemplate, getTemplate } = useCustomModulesStore();
+  const { createTemplate, updateTemplate, deleteTemplate, getTemplate, fetchTemplates } = useCustomModulesStore();
 
   const [initialSections, setInitialSections] = useState<SectionDefinition[] | undefined>(undefined);
   const [initialRelatedLists, setInitialRelatedLists] = useState<RelatedListDefinition[] | undefined>(undefined);
   const [initialName, setInitialName] = useState(isNew ? 'Estándar' : '');
   const [initialDescription, setInitialDescription] = useState('');
-  const [loaded, setLoaded] = useState(isNew);
+  const [loaded, setLoaded] = useState(false);
   const existingTemplateRef = useRef<ModuleTemplateData | null>(null);
   const [renameModal, setRenameModal] = useState(false);
   const [renameValue, setRenameValue] = useState('');
 
+  const ensureFieldIds = (fields: any[]) =>
+    fields.map((f, i) => ({
+      ...f,
+      id: f.id || `field_${f.key || i}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    }));
+
+  const ensureSectionIds = (sections: any[]) =>
+    sections.map((s, i) => ({
+      ...s,
+      id: s.id || `sec_${i}_${Date.now()}`,
+      name: s.name || s.title || 'General',
+      fields: ensureFieldIds(s.fields || []),
+    }));
+
   useEffect(() => {
-    if (!isNew && templateId) {
+    if (isNew && moduleId) {
+      fetchTemplates(moduleId).then(() => {
+        const allTemplates = useCustomModulesStore.getState().templates;
+        const defaultTmpl = allTemplates.find(t => (t as any).isDefault || t.name === 'Predeterminada') || allTemplates[0];
+        if (defaultTmpl) {
+          if (defaultTmpl.sections && defaultTmpl.sections.length > 0) {
+            setInitialSections(ensureSectionIds(defaultTmpl.sections));
+          } else if (defaultTmpl.fields && defaultTmpl.fields.length > 0) {
+            const legacySection: SectionDefinition = {
+              id: 's_legacy_general',
+              name: 'General',
+              order: 0,
+              fields: ensureFieldIds(defaultTmpl.fields.map(f => ({ ...f }))),
+            };
+            setInitialSections([legacySection]);
+          } else {
+            setInitialSections(undefined);
+          }
+          setInitialRelatedLists(defaultTmpl.relatedLists || []);
+        }
+        setLoaded(true);
+      });
+    } else if (!isNew && templateId) {
       getTemplate(templateId).then(tmpl => {
         if (tmpl) {
           existingTemplateRef.current = tmpl;
           setInitialName(tmpl.name);
           setInitialDescription('');
-
-          const ensureFieldIds = (fields: any[]) =>
-            fields.map((f, i) => ({
-              ...f,
-              id: f.id || `field_${f.key || i}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            }));
-
-          const ensureSectionIds = (sections: any[]) =>
-            sections.map((s, i) => ({
-              ...s,
-              id: s.id || `sec_${i}_${Date.now()}`,
-              name: s.name || s.title || 'General',
-              fields: ensureFieldIds(s.fields || []),
-            }));
 
           if (tmpl.sections && tmpl.sections.length > 0) {
             setInitialSections(ensureSectionIds(tmpl.sections));
@@ -62,7 +84,7 @@ const CustomModuleTemplateEditor: React.FC = () => {
         }
       });
     }
-  }, [templateId, isNew, getTemplate]);
+  }, [templateId, isNew, moduleId, getTemplate, fetchTemplates]);
 
   const handleSave = async (sections: SectionDefinition[], name: string, _description: string, relatedLists: RelatedListDefinition[], _variant?: string, _unusedFields?: any[]) => {
     try {
