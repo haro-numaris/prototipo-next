@@ -479,6 +479,8 @@ button.ant-btn {
   height: 32px !important;
   min-height: 32px !important;
   border-radius: 8px !important;
+  display: flex !important;
+  align-items: center !important;
 }
 
 .field-settings-modal .ant-select-multiple,
