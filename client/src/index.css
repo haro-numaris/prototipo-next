@@ -466,26 +466,18 @@ button.ant-btn {
   padding: 0 !important;
 }
 
-.select-rounded-8.ant-select .ant-select-selector,
-.select-rounded-8 .ant-select-selector,
-.select-rounded-8.ant-select {
-  border-radius: 8px !important;
-  height: 40px !important;
-  min-height: 40px !important;
-}
-
-.select-rounded-8.ant-select {
-  height: 40px !important;
-}
-
 .field-settings-modal .ant-select,
-.ant-modal.field-settings-modal .ant-select {
+.ant-modal.field-settings-modal .ant-select,
+.field-settings-modal .ant-select.ant-select-single,
+.ant-modal.field-settings-modal .ant-select.ant-select-single {
   height: 40px !important;
   min-height: 40px !important;
 }
 
 .field-settings-modal .ant-select .ant-select-selector,
 .ant-modal.field-settings-modal .ant-select .ant-select-selector {
+  height: 40px !important;
+  min-height: 40px !important;
   border-radius: 8px !important;
 }
 
@@ -498,9 +490,11 @@ button.ant-btn {
 .field-settings-modal .ant-select-multiple .ant-select-selector,
 .ant-modal.field-settings-modal .ant-select-multiple .ant-select-selector {
   min-height: 40px !important;
+  height: auto !important;
   display: flex !important;
   align-items: center !important;
   flex-wrap: wrap !important;
+  border-radius: 8px !important;
 }
 
 .field-settings-modal .ant-select-multiple .ant-select-selection-search,

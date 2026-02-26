@@ -2826,6 +2826,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         closable={false}
         centered
         className="field-settings-modal"
+        rootClassName="field-settings-modal"
         styles={{ body: { padding: 0, maxHeight: '85vh', display: 'flex', flexDirection: 'column' }, header: { display: 'none' }, content: { maxWidth: '90vw', borderRadius: 12, overflow: 'hidden', padding: 0 } }}
       >
         {selectedField && selectedSectionId && (
@@ -2853,6 +2854,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         closable={false}
         centered
         className="field-settings-modal"
+        rootClassName="field-settings-modal"
         styles={{ body: { padding: 0, maxHeight: '85vh', display: 'flex', flexDirection: 'column' }, header: { display: 'none' }, content: { maxWidth: '90vw', borderRadius: 12, overflow: 'hidden', padding: 0 } }}
       >
         {selectedRelatedList && (
@@ -2889,6 +2891,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         closable
         data-testid="modal-explore-fields"
         className="field-settings-modal"
+        rootClassName="field-settings-modal"
         styles={{ body: { maxHeight: 480, overflowY: 'auto', padding: '12px 0' }, content: { maxWidth: '90vw', borderRadius: 12, overflow: 'hidden', padding: 0 }, header: { borderBottom: '1px solid #E4E7EC', padding: '0', marginBottom: 0 } }}
       >
         <div style={{ padding: '0 20px 12px' }}>
