@@ -5,7 +5,8 @@ import {
   LockOutlined, SettingOutlined, ArrowLeftOutlined,
   CloseOutlined, CaretRightFilled, MoreOutlined, SearchOutlined,
   ExclamationCircleOutlined, WarningOutlined, MenuOutlined, EyeOutlined,
-  EditOutlined, StopOutlined, QuestionCircleOutlined, RightOutlined
+  EditOutlined, StopOutlined, QuestionCircleOutlined, RightOutlined,
+  InfoCircleOutlined
 } from '@ant-design/icons';
 import {
   Type, AlignLeft, Hash, Calendar, Clock, CheckSquare,
@@ -2064,6 +2065,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [unusedCollapsed, setUnusedCollapsed] = useState(true);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
+  const [showLimitsModal, setShowLimitsModal] = useState(false);
   const isResizingRef = useRef(false);
   const resizeStartRef = useRef({ x: 0, width: 0 });
   const userResizedRef = useRef(hasCustomWidth());
@@ -2199,6 +2201,23 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   const atLimit = fieldCount >= MAX_FIELDS;
   const nearLimit = fieldCount >= WARN_FIELDS;
   const uniqueFieldCount = useMemo(() => allFields.filter(f => f.noDuplicates).length, [allFields]);
+
+  const FIELD_LIMITS = useMemo(() => {
+    const allCountable = [...allFields, ...unusedFields];
+    const countType = (types: string[]) => allCountable.filter(f => types.includes(f.type)).length;
+    return [
+      { label: 'Texto', types: ['text', 'select', 'radio', 'multiselect', 'email', 'phone', 'textarea', 'url', 'autonumber_field'], limit: 200, notes: ['Área de texto: máximo 10', 'Autonumeración: máximo 1 (incluida dentro de Texto)'] },
+      { label: 'Número (entero)', types: ['number'], limit: 40 },
+      { label: 'Decimal / Porcentaje / Moneda', types: ['currency', 'percentage'], limit: 40 },
+      { label: 'Fecha', types: ['date'], limit: 50 },
+      { label: 'Fecha y hora', types: ['datetime'], limit: 50 },
+      { label: 'Checkbox', types: ['checkbox'], limit: 80 },
+      { label: 'Número largo', types: ['long_number'], limit: 35 },
+      { label: 'Relación (Lookup)', types: ['related_module'], limit: 5 },
+      { label: 'Fórmula', types: ['formula'], limit: 15 },
+      { label: 'Ubicación', types: ['location'], limit: 1 },
+    ].map(row => ({ ...row, used: countType(row.types) }));
+  }, [allFields, unusedFields]);
 
   const addSection = useCallback(() => {
     const systemIdx = sections.findIndex(s => s.locked);
@@ -2840,6 +2859,17 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           <div style={{ flexShrink: 0, padding: '16px 16px 8px', background: '#fff', borderBottom: '1px solid #F2F4F7' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <Text strong style={{ fontSize: 16, color: '#1D2939', whiteSpace: 'nowrap' }}>Campos</Text>
+              <Tooltip title="Ver límites de campos">
+                <button
+                  aria-label="Ver límites de campos"
+                  onClick={() => setShowLimitsModal(true)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowLimitsModal(true); } }}
+                  data-testid="button-field-limits-info"
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', color: '#98A2B3', flexShrink: 0 }}
+                >
+                  <InfoCircleOutlined style={{ fontSize: 15 }} />
+                </button>
+              </Tooltip>
               {showCatalogSearch ? (
                 <Input
                   size="small"
@@ -3366,6 +3396,16 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             ) : (
               <>
                 <Text strong style={{ fontSize: 13, color: '#1D2939', flex: 1 }}>Campos</Text>
+                <Tooltip title="Ver límites de campos">
+                  <button
+                    aria-label="Ver límites de campos"
+                    onClick={() => setShowLimitsModal(true)}
+                    data-testid="button-drawer-field-limits-info"
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', color: '#98A2B3', marginRight: 4 }}
+                  >
+                    <InfoCircleOutlined style={{ fontSize: 14 }} />
+                  </button>
+                </Tooltip>
                 <button
                   data-testid="button-drawer-toggle-search"
                   onClick={() => setShowCatalogSearch(true)}
@@ -3710,6 +3750,63 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           );
         })}
         </div>
+      </Modal>
+
+      <Modal
+        open={showLimitsModal}
+        onCancel={() => setShowLimitsModal(false)}
+        footer={[
+          <Button key="close" type="primary" onClick={() => setShowLimitsModal(false)} data-testid="button-close-limits">
+            Cerrar
+          </Button>
+        ]}
+        title={null}
+        closable={false}
+        width={560}
+        centered
+        data-testid="modal-field-limits"
+        className="field-settings-modal"
+        rootClassName="field-settings-modal"
+        styles={{ body: { padding: 0 }, content: { borderRadius: 12, padding: 0 } }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px 12px' }}>
+          <Text strong style={{ fontSize: 16 }}>Límites de campos del módulo</Text>
+          <CloseOutlined onClick={() => setShowLimitsModal(false)} style={{ cursor: 'pointer', color: '#98A2B3', fontSize: 14 }} />
+        </div>
+        <div style={{ padding: '0 24px 8px' }}>
+          <Text style={{ fontSize: 13, color: '#667085' }}>
+            Los límites aplican por módulo e incluyen campos en uso y campos desactivados (Campos sin utilizar).
+          </Text>
+        </div>
+        <Divider style={{ margin: 0 }} />
+        <div style={{ padding: '0 24px', maxHeight: '55vh', overflowY: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead>
+              <tr style={{ borderBottom: '1px solid #F2F4F7' }}>
+                <th style={{ textAlign: 'left', padding: '12px 0', fontSize: 12, fontWeight: 600, color: '#667085', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Tipo de campo</th>
+                <th style={{ textAlign: 'center', padding: '12px 0', fontSize: 12, fontWeight: 600, color: '#667085', textTransform: 'uppercase', letterSpacing: '0.5px', width: 80 }}>Límite</th>
+                <th style={{ textAlign: 'center', padding: '12px 0', fontSize: 12, fontWeight: 600, color: '#667085', textTransform: 'uppercase', letterSpacing: '0.5px', width: 80 }}>Usados</th>
+              </tr>
+            </thead>
+            <tbody>
+              {FIELD_LIMITS.map((row, i) => (
+                <React.Fragment key={i}>
+                  <tr style={{ borderBottom: '1px solid #F9FAFB' }}>
+                    <td style={{ padding: '10px 0', fontSize: 13, color: '#344054', fontWeight: 500 }}>{row.label}</td>
+                    <td style={{ textAlign: 'center', padding: '10px 0', fontSize: 13, color: '#667085' }}>{row.limit}</td>
+                    <td style={{ textAlign: 'center', padding: '10px 0', fontSize: 13, fontWeight: 500, color: row.used >= row.limit ? '#F04438' : row.used > 0 ? '#1867FF' : '#98A2B3' }}>{row.used}</td>
+                  </tr>
+                  {'notes' in row && (row as any).notes?.map((note: string, j: number) => (
+                    <tr key={`note-${i}-${j}`}>
+                      <td colSpan={3} style={{ padding: '0 0 6px 16px', fontSize: 11, color: '#98A2B3', fontStyle: 'italic' }}>{note}</td>
+                    </tr>
+                  ))}
+                </React.Fragment>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div style={{ padding: '12px 24px 20px' }} />
       </Modal>
 
       <Modal
