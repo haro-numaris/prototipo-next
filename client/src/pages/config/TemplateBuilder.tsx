@@ -2571,7 +2571,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                         style={{
                           padding: '10px 12px', borderRadius: 10, border: '1px solid #C8CCD4',
                           cursor: 'grab', display: 'flex', alignItems: 'center', gap: 10,
-                          background: '#FFFBEB', minHeight: 44,
+                          background: '#fff', minHeight: 44,
                         }}
                       >
                         <FieldIcon type={field.type} size={28} />
