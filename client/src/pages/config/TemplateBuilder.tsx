@@ -1660,11 +1660,9 @@ function FieldVisibilityModal({
             })}
           </div>
 
-          <div style={{ background: '#F9FAFB', borderRadius: 8, padding: '10px 12px', marginTop: 16 }}>
-            <Text style={{ fontSize: 12, color: '#667085' }}>
-              Estos permisos controlan la visibilidad y edición del campo por perfil. No afectan la visibilidad de registros del módulo.
-            </Text>
-          </div>
+          <Text style={{ fontSize: 12, color: '#98A2B3', marginTop: 12, display: 'block' }}>
+            Estos permisos controlan la visibilidad y edición del campo por perfil. No afectan la visibilidad de registros del módulo.
+          </Text>
         </div>
 
         <Divider style={{ margin: 0 }} />
