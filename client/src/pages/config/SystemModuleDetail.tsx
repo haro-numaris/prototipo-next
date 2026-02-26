@@ -731,10 +731,8 @@ export const SystemModuleTemplateEditor: React.FC = () => {
   };
 
   const headerLabel = isNew
-    ? `Nueva plantilla — ${config.moduleName}`
-    : isDefault
-      ? `Editar plantilla — ${config.moduleName}`
-      : `Editar plantilla — ${config.moduleName}`;
+    ? `${config.moduleName} — Nueva plantilla`
+    : `${config.moduleName} — Editar plantilla`;
 
   const isEditingCustom = !isNew && !isDefault && !!existingTemplate;
 
