@@ -1200,7 +1200,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                 <Radio value="decimal" style={{ fontSize: 14 }}>Decimal</Radio>
               </Radio.Group>
             </SettingRow>
-            <SettingRow label="Máx. dígitos" helper="Dígitos">
+            <SettingRow label="Máx. dígitos" helper="Dígitos incluyendo decimales">
               <InputNumber min={1} max={18} value={settings.maxDigits ?? 9} onChange={v => onUpdateSettings({ maxDigits: v ?? 9 })}
                 style={{ width: '100%', borderRadius: 8, height: 44 }} />
             </SettingRow>
