@@ -706,10 +706,9 @@ function hasFieldErrors(field: FieldDefinition, allFields: FieldDefinition[]): b
 function ValidationMessage({ message: msg, type = 'error' }: { message?: string; type?: 'error' | 'warning' }) {
   if (!msg) return null;
   const color = type === 'error' ? '#F04438' : '#F59E0B';
-  const icon = type === 'error' ? '⚠' : '⚠';
   return (
     <div style={{ fontSize: 11, color, marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
-      <span>{icon}</span> {msg}
+      <TriangleAlert size={12} style={{ color, flexShrink: 0 }} /> {msg}
     </div>
   );
 }
