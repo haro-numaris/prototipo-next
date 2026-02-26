@@ -474,13 +474,24 @@ button.ant-btn {
   min-height: 40px !important;
 }
 
-.field-settings-modal .ant-select .ant-select-selector,
-.ant-modal.field-settings-modal .ant-select .ant-select-selector {
-  height: 32px !important;
-  min-height: 32px !important;
+.field-settings-modal .ant-select-single .ant-select-selector,
+.ant-modal.field-settings-modal .ant-select-single .ant-select-selector {
+  height: 40px !important;
+  min-height: 40px !important;
   border-radius: 8px !important;
   display: flex !important;
   align-items: center !important;
+}
+
+.field-settings-modal .ant-select-multiple .ant-select-selector,
+.ant-modal.field-settings-modal .ant-select-multiple .ant-select-selector {
+  min-height: 40px !important;
+  border-radius: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
 }
 
 .field-settings-modal .ant-select-multiple,
@@ -489,30 +500,20 @@ button.ant-btn {
   min-height: 40px !important;
 }
 
-.field-settings-modal .ant-select-multiple .ant-select-selector,
-.ant-modal.field-settings-modal .ant-select-multiple .ant-select-selector {
-  min-height: 40px !important;
-  height: auto !important;
-  display: flex !important;
-  align-items: center !important;
-  flex-wrap: wrap !important;
-  border-radius: 8px !important;
-}
-
 .field-settings-modal .ant-select-multiple .ant-select-selection-search,
 .ant-modal.field-settings-modal .ant-select-multiple .ant-select-selection-search {
-  height: 36px !important;
-  line-height: 36px !important;
+  height: 32px !important;
+  line-height: 32px !important;
 }
 
 .field-settings-modal .ant-select-multiple .ant-select-selection-search-input,
 .ant-modal.field-settings-modal .ant-select-multiple .ant-select-selection-search-input {
-  height: 36px !important;
+  height: 32px !important;
 }
 
 .field-settings-modal .ant-select-multiple .ant-select-selection-placeholder,
 .ant-modal.field-settings-modal .ant-select-multiple .ant-select-selection-placeholder {
-  line-height: 36px !important;
+  line-height: 32px !important;
 }
 
 .field-settings-modal .ant-input-number,
