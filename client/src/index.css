@@ -486,6 +486,14 @@ button.ant-btn {
   min-height: 40px !important;
 }
 
+.field-settings-modal .ant-select-multiple .ant-select-selector {
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+  display: flex !important;
+  align-items: center !important;
+  min-height: 40px !important;
+}
+
 .field-settings-modal .ant-input-number {
   height: 40px !important;
   border-radius: 8px !important;
