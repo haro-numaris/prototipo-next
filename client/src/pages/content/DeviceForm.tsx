@@ -197,7 +197,8 @@ const DeviceForm: React.FC = () => {
         <div style={{ margin: '0 auto' }}>
           <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
             {templateSections.filter(s => s.id !== 'section_system').map((section, sIdx) => {
-              const fields = section.fields.filter(f => f.id !== 'sys_name_id');
+              const SYSTEM_META_IDS = ['sys_name_id', 'sys_created_by', 'sys_modified_by', 'sys_created_at', 'sys_modified_at'];
+              const fields = section.fields.filter(f => !SYSTEM_META_IDS.includes(f.id));
               return (
                 <div key={section.id} style={sIdx > 0 ? { borderTop: '1px solid #f0f0f0', marginTop: 24, paddingTop: 24 } : undefined}>
                   <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>

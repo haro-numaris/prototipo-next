@@ -236,7 +236,8 @@ const UnitForm: React.FC = () => {
             {templateSections.map((section, sIdx) => {
               const isSystem = section.id === 'section_system';
               const hasNameField = section.fields.some(f => f.id === 'sys_name_id' || f.key === 'name');
-              const otherFields = section.fields.filter(f => f.id !== 'sys_name_id' && f.key !== 'name');
+              const SYS_META = ['sys_name_id', 'sys_created_by', 'sys_modified_by', 'sys_created_at', 'sys_modified_at'];
+              const otherFields = section.fields.filter(f => !SYS_META.includes(f.id) && f.key !== 'name');
               return (
                 <div key={section.id} style={sIdx > 0 ? { borderTop: '1px solid #f0f0f0', marginTop: 24, paddingTop: 24 } : undefined}>
                   <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>
