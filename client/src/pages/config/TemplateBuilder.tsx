@@ -421,6 +421,21 @@ const DEVICE_MODEL_FIELD: FieldDefinition = {
   settings: {},
 };
 
+const DEVICE_IDENTIFIER_FIELD: FieldDefinition = {
+  id: 'sys_identifier', label: 'Identificador', key: 'identifier', type: 'text', required: true,
+  semiLocked: 'no-remove', settings: {},
+};
+
+const DEVICE_PHONE_FIELD: FieldDefinition = {
+  id: 'sys_phone', label: 'Teléfono', key: 'phone', type: 'phone', required: true,
+  semiLocked: 'toggle-required-only', settings: {},
+};
+
+const DEVICE_PASSWORD_FIELD: FieldDefinition = {
+  id: 'sys_password', label: 'Contraseña', key: 'password', type: 'text', required: true,
+  semiLocked: 'toggle-required-only', settings: {},
+};
+
 function createFieldFromCatalog(item: CatalogItem): FieldDefinition {
   return {
     id: uid(),
@@ -477,7 +492,9 @@ function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick, on
     boxShadow: isHovered && isInteractive ? '0 1px 4px rgba(47, 84, 235, 0.08)' : 'none',
   };
 
-  const menuItems = field.locked ? [] : [
+  const menuItems = field.locked ? [] : field.semiLocked === 'toggle-required-only' ? [
+    { key: 'toggleRequired', label: field.required ? 'Quitar requerido' : 'Marcar como requerido', icon: <ExclamationCircleOutlined /> },
+  ] : [
     { key: 'edit', label: 'Editar propiedades', icon: <SettingOutlined /> },
     { key: 'duplicate', label: 'Duplicar', icon: <CopyOutlined /> },
     { key: 'toggleRequired', label: field.required ? 'Quitar requerido' : 'Marcar como requerido', icon: <ExclamationCircleOutlined /> },
@@ -485,8 +502,10 @@ function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick, on
       { key: 'toggleNoDuplicates', label: field.noDuplicates ? 'Permitir duplicados' : 'Valor único (evita duplicados)', icon: <LockOutlined /> },
     ] : []),
     { key: 'visibility', label: 'Visibilidad por perfil', icon: <EyeOutlined /> },
-    { type: 'divider' as const },
-    { key: 'remove', label: 'Remover campo', icon: <DeleteOutlined />, danger: true },
+    ...(!field.semiLocked ? [
+      { type: 'divider' as const },
+      { key: 'remove', label: 'Remover campo', icon: <DeleteOutlined />, danger: true },
+    ] : []),
   ];
 
   return (
@@ -2005,17 +2024,29 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       const firstSection = initial[0];
       if (currentModuleId === 'sys_devices') {
         initial.forEach(s => { s.fields = s.fields.filter(f => f.id !== 'sys_name_id'); });
-        firstSection.fields = firstSection.fields.map(f =>
-          (f.id === 'sys_manufacturer' || f.key === 'manufacturer') ? { ...f, id: 'sys_manufacturer', locked: true } :
-          (f.id === 'sys_model' || f.key === 'model') ? { ...f, id: 'sys_model', locked: true } : f
-        );
-        const hasMfr = firstSection.fields.some(f => f.id === 'sys_manufacturer');
-        const hasModel = firstSection.fields.some(f => f.id === 'sys_model');
+        const allFields = initial.flatMap(s => s.fields);
+        initial.forEach(s => {
+          s.fields = s.fields.map(f =>
+            (f.id === 'sys_manufacturer' || f.key === 'manufacturer') ? { ...f, id: 'sys_manufacturer', locked: true } :
+            (f.id === 'sys_model' || f.key === 'model') ? { ...f, id: 'sys_model', locked: true } :
+            (f.id === 'sys_identifier' || f.key === 'identifier') ? { ...f, id: 'sys_identifier', semiLocked: 'no-remove' as const } :
+            (f.id === 'sys_phone' || f.key === 'phone') ? { ...f, id: 'sys_phone', semiLocked: 'toggle-required-only' as const } :
+            (f.id === 'sys_password' || f.key === 'password') ? { ...f, id: 'sys_password', semiLocked: 'toggle-required-only' as const } : f
+          );
+        });
+        const hasMfr = allFields.some(f => f.id === 'sys_manufacturer' || f.key === 'manufacturer');
+        const hasModel = allFields.some(f => f.id === 'sys_model' || f.key === 'model');
+        const hasIdentifier = allFields.some(f => f.id === 'sys_identifier' || f.key === 'identifier');
+        const hasPhone = allFields.some(f => f.id === 'sys_phone' || f.key === 'phone');
+        const hasPassword = allFields.some(f => f.id === 'sys_password' || f.key === 'password');
         if (!hasMfr) firstSection.fields.unshift({ ...DEVICE_MANUFACTURER_FIELD });
         if (!hasModel) {
           const mfrIdx = firstSection.fields.findIndex(f => f.id === 'sys_manufacturer');
           firstSection.fields.splice(mfrIdx + 1, 0, { ...DEVICE_MODEL_FIELD });
         }
+        if (!hasIdentifier) firstSection.fields.push({ ...DEVICE_IDENTIFIER_FIELD });
+        if (!hasPhone) firstSection.fields.push({ ...DEVICE_PHONE_FIELD });
+        if (!hasPassword) firstSection.fields.push({ ...DEVICE_PASSWORD_FIELD });
       } else {
         const hasNameId = firstSection.fields.some(f => f.id === 'sys_name_id');
         if (!hasNameId) {
@@ -2024,7 +2055,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       }
     } else {
       if (currentModuleId === 'sys_devices') {
-        initial = [{ id: uid(), name: 'General', order: 0, fields: [{ ...DEVICE_MANUFACTURER_FIELD }, { ...DEVICE_MODEL_FIELD }, { ...DESCRIPTION_FIELD, settings: { ...DESCRIPTION_FIELD.settings } }], columns: 2 }];
+        initial = [{ id: uid(), name: 'General', order: 0, fields: [{ ...DEVICE_MANUFACTURER_FIELD }, { ...DEVICE_MODEL_FIELD }, { ...DEVICE_IDENTIFIER_FIELD }, { ...DESCRIPTION_FIELD, settings: { ...DESCRIPTION_FIELD.settings } }, { ...DEVICE_PHONE_FIELD }, { ...DEVICE_PASSWORD_FIELD }], columns: 2 }];
       } else {
         initial = [{ id: uid(), name: 'Información general', order: 0, fields: [{ ...NAME_ID_FIELD, settings: { ...NAME_ID_FIELD.settings } }, { ...DESCRIPTION_FIELD, settings: { ...DESCRIPTION_FIELD.settings } }], columns: 2 }];
       }
@@ -2253,6 +2284,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     setSections(prev => {
       const sec = prev.find(s => s.id === sectionId);
       const field = sec?.fields.find(f => f.id === fieldId);
+      if (field?.locked || field?.semiLocked) return prev;
       if (field) {
         const fieldWithMockCounters = { ...field };
         if (field.key && field.label) {
@@ -3208,6 +3240,9 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                       allFields={allFields}
                       showErrors={showAllErrors}
                       onSelectField={(fieldId, sectionId) => {
+                        const sec = sections.find(s => s.id === sectionId);
+                        const field = sec?.fields.find(f => f.id === fieldId);
+                        if (field?.semiLocked === 'toggle-required-only') return;
                         setSelectedFieldId(fieldId);
                         setSelectedSectionId(sectionId);
                         setSelectedRelatedListId(null);

@@ -92,6 +92,7 @@ export interface FieldDefinition {
   options?: string[];
   settings?: FieldSettings;
   locked?: boolean;
+  semiLocked?: 'no-remove' | 'toggle-required-only';
   colSpan?: 1 | 2;
   noDuplicates?: boolean;
   permissions?: Record<string, 'read_write' | 'read_only' | 'hidden'>;
