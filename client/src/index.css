@@ -541,3 +541,14 @@ button.ant-btn {
   height: auto !important;
   min-height: 40px !important;
 }
+
+
+.compact-dragger .ant-upload-dragger {
+  padding: 12px 16px !important;
+}
+.compact-dragger .ant-upload-drag-container {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 0 !important;
+}

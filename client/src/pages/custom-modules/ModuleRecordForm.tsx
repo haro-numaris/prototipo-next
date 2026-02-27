@@ -123,26 +123,21 @@ const ImageUploadField: React.FC<{
   }
 
   return (
-    <Dragger
-      beforeUpload={handleBeforeUpload as any}
-      showUploadList={false}
-      accept="image/*"
-      multiple={multiple}
-      data-testid={testId}
-      style={{ borderRadius: 8, padding: 0 }}
-      height={120}
-    >
-      <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+    <div data-testid={testId}>
+      <Dragger
+        beforeUpload={handleBeforeUpload as any}
+        showUploadList={false}
+        accept="image/*"
+        multiple={multiple}
+        style={{ borderRadius: 8 }}
+        rootClassName="compact-dragger"
+      >
         <PictureOutlined style={{ fontSize: 28, color: '#8c8c8c' }} />
-        <span style={{ fontSize: 13, color: '#595959' }}>
-          Arrastra y suelta una imagen aquí
-        </span>
-        <span style={{ fontSize: 13, color: '#1867FF' }}>
-          o seleccionar imagen
-        </span>
-        <span style={{ fontSize: 11, color: '#8c8c8c' }}>Máx. 20 MB</span>
-      </div>
-    </Dragger>
+        <p className="ant-upload-text" style={{ margin: '6px 0 2px', fontSize: 13 }}>Arrastra y suelta una imagen aquí</p>
+        <p className="ant-upload-hint" style={{ margin: 0, fontSize: 13, color: '#1867FF' }}>o seleccionar imagen</p>
+        <p className="ant-upload-hint" style={{ margin: '2px 0 0', fontSize: 11, color: '#8c8c8c' }}>Máx. 20 MB</p>
+      </Dragger>
+    </div>
   );
 };
 
@@ -233,27 +228,22 @@ const FileUploadField: React.FC<{
   }
 
   return (
-    <Dragger
-      beforeUpload={handleBeforeUpload as any}
-      showUploadList={false}
-      multiple={multiple}
-      data-testid={testId}
-      style={{ borderRadius: 8, padding: 0 }}
-      height={120}
-    >
-      <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+    <div data-testid={testId}>
+      <Dragger
+        beforeUpload={handleBeforeUpload as any}
+        showUploadList={false}
+        multiple={multiple}
+        style={{ borderRadius: 8 }}
+        rootClassName="compact-dragger"
+      >
         <InboxOutlined style={{ fontSize: 28, color: '#8c8c8c' }} />
-        <span style={{ fontSize: 13, color: '#595959' }}>
-          Arrastra y suelta un archivo aquí
-        </span>
-        <span style={{ fontSize: 13, color: '#1867FF' }}>
-          o seleccionar archivo
-        </span>
-        <span style={{ fontSize: 11, color: '#8c8c8c' }}>
+        <p className="ant-upload-text" style={{ margin: '6px 0 2px', fontSize: 13 }}>Arrastra y suelta un archivo aquí</p>
+        <p className="ant-upload-hint" style={{ margin: 0, fontSize: 13, color: '#1867FF' }}>o seleccionar archivo</p>
+        <p className="ant-upload-hint" style={{ margin: '2px 0 0', fontSize: 11, color: '#8c8c8c' }}>
           Máx. 20 MB{multiple ? ` por archivo · Máx. ${MAX_FILES} archivos` : ''}
-        </span>
-      </div>
-    </Dragger>
+        </p>
+      </Dragger>
+    </div>
   );
 };
 
