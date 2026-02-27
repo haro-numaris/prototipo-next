@@ -761,8 +761,12 @@ export const SystemModuleTemplateEditor: React.FC = () => {
     ? (() => {
         try {
           const s = localStorage.getItem(`sysDefaultTemplateUF_${id}`);
-          const parsed = s ? JSON.parse(s) : [];
-          if (id === 'sys_units' && (!parsed || parsed.length === 0)) return DEMO_UNUSED_FIELDS;
+          const parsed: FieldDefinition[] = s ? JSON.parse(s) : [];
+          if (id === 'sys_units') {
+            const existingIds = new Set(parsed.map((f: any) => f.id));
+            const missing = DEMO_UNUSED_FIELDS.filter(d => !existingIds.has(d.id));
+            if (missing.length > 0) return [...missing, ...parsed];
+          }
           return parsed;
         } catch { return id === 'sys_units' ? DEMO_UNUSED_FIELDS : []; }
       })()
