@@ -185,7 +185,7 @@ const ModuleRecordDetail: React.FC = () => {
     const fieldVal = record.values?.[field.key];
     if (field.type === 'location' && fieldVal && typeof fieldVal === 'object' && fieldVal.lat != null) {
       return (
-        <div key={field.id} style={{ gridColumn: '1 / -1' }}>
+        <div key={field.id} style={{ gridColumn: field.colSpan === 2 ? '1 / -1' : undefined }}>
           <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 4 }}>{field.label}</Text>
           <LocationDisplay value={fieldVal as LocationValue} />
         </div>

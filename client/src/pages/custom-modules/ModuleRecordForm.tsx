@@ -702,16 +702,16 @@ const ModuleRecordForm: React.FC = () => {
 
   const renderSections = (template: ModuleTemplateData) => {
     const renderSectionFields = (fields: FieldDefinition[]) => {
-      const visibleFields = fields.filter(f => {
-        if (f.id === 'sys_name_id') return f.settings?.namingMode !== 'autonumber';
-        return !f.locked;
-      });
-      return visibleFields.map(field => {
+      return fields.filter(f => !f.locked || f.id === 'sys_name_id').map(field => {
+        if (field.id === 'sys_name_id' && field.settings?.namingMode === 'autonumber') {
+          return <div key={field.id} style={{ display: 'none' }} />;
+        }
         const displayLabel = field.id === 'sys_name_id' && field.settings?.nameFieldLabel
           ? field.settings.nameFieldLabel
           : field.label;
+        const isFullWidth = field.colSpan === 2 || field.type === 'textarea';
         return (
-          <div key={field.id} style={{ gridColumn: (field.colSpan === 2 || field.type === 'textarea' || field.type === 'location') ? '1 / -1' : undefined }}>
+          <div key={field.id} style={{ gridColumn: isFullWidth ? '1 / -1' : undefined }}>
             <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
               {field.required && <span style={{ color: '#ff4d4f' }}>* </span>}
               {displayLabel}
@@ -737,8 +737,9 @@ const ModuleRecordForm: React.FC = () => {
         .filter(s => {
           const resolved = resolveFields(s.fields);
           const visibleFields = resolved.filter(f => {
-            if (f.id === 'sys_name_id') return f.settings?.namingMode !== 'autonumber';
-            return !f.locked;
+            if (f.locked && f.id !== 'sys_name_id') return false;
+            if (f.id === 'sys_name_id' && f.settings?.namingMode === 'autonumber') return false;
+            return true;
           });
           return visibleFields.length > 0;
         });
