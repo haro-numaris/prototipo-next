@@ -129,18 +129,19 @@ const ImageUploadField: React.FC<{
       accept="image/*"
       multiple={multiple}
       data-testid={testId}
-      style={{ borderRadius: 8 }}
+      style={{ borderRadius: 8, padding: 0 }}
+      height={120}
     >
-      <p style={{ margin: 0 }}>
-        <PictureOutlined style={{ fontSize: 32, color: '#8c8c8c' }} />
-      </p>
-      <p style={{ margin: '8px 0 4px', fontSize: 14, color: '#595959' }}>
-        Arrastra y suelta una imagen aquí
-      </p>
-      <p style={{ margin: 0, fontSize: 13, color: '#1867FF', cursor: 'pointer' }}>
-        o seleccionar imagen
-      </p>
-      <p style={{ margin: '4px 0 0', fontSize: 12, color: '#8c8c8c' }}>Máx. 20 MB</p>
+      <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+        <PictureOutlined style={{ fontSize: 28, color: '#8c8c8c' }} />
+        <span style={{ fontSize: 13, color: '#595959' }}>
+          Arrastra y suelta una imagen aquí
+        </span>
+        <span style={{ fontSize: 13, color: '#1867FF' }}>
+          o seleccionar imagen
+        </span>
+        <span style={{ fontSize: 11, color: '#8c8c8c' }}>Máx. 20 MB</span>
+      </div>
     </Dragger>
   );
 };
@@ -237,20 +238,21 @@ const FileUploadField: React.FC<{
       showUploadList={false}
       multiple={multiple}
       data-testid={testId}
-      style={{ borderRadius: 8 }}
+      style={{ borderRadius: 8, padding: 0 }}
+      height={120}
     >
-      <p style={{ margin: 0 }}>
-        <InboxOutlined style={{ fontSize: 32, color: '#8c8c8c' }} />
-      </p>
-      <p style={{ margin: '8px 0 4px', fontSize: 14, color: '#595959' }}>
-        Arrastra y suelta un archivo aquí
-      </p>
-      <p style={{ margin: 0, fontSize: 13, color: '#1867FF', cursor: 'pointer' }}>
-        o seleccionar archivo
-      </p>
-      <p style={{ margin: '4px 0 0', fontSize: 12, color: '#8c8c8c' }}>
-        Máx. 20 MB{multiple ? ` por archivo · Máx. ${MAX_FILES} archivos` : ''}
-      </p>
+      <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+        <InboxOutlined style={{ fontSize: 28, color: '#8c8c8c' }} />
+        <span style={{ fontSize: 13, color: '#595959' }}>
+          Arrastra y suelta un archivo aquí
+        </span>
+        <span style={{ fontSize: 13, color: '#1867FF' }}>
+          o seleccionar archivo
+        </span>
+        <span style={{ fontSize: 11, color: '#8c8c8c' }}>
+          Máx. 20 MB{multiple ? ` por archivo · Máx. ${MAX_FILES} archivos` : ''}
+        </span>
+      </div>
     </Dragger>
   );
 };
@@ -774,7 +776,7 @@ const ModuleRecordForm: React.FC = () => {
         </div>
       </div>
 
-      <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
+      <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: 24, background: '#fff' }}>
         <div style={{ margin: '0 auto' }}>
           {!isEdit && activeTemplates.length === 0 && (
             <div
