@@ -1400,32 +1400,32 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                     }}
                     data-testid="button-open-icon-transfer"
                     style={{
-                      width: '100%', minHeight: 36, padding: '4px 11px', borderRadius: 8,
+                      width: '100%', minHeight: 36, padding: '4px 8px', borderRadius: 8,
                       border: '1px solid #d9d9d9', cursor: 'pointer', display: 'flex',
-                      alignItems: 'center', background: '#fff', color: '#bfbfbf', fontSize: 13,
+                      flexWrap: 'wrap', alignItems: 'center', gap: 4,
+                      background: '#fff', fontSize: 13,
                       transition: 'border-color 0.2s',
                     }}
                     onMouseEnter={e => { e.currentTarget.style.borderColor = '#2F54EB'; }}
                     onMouseLeave={e => { e.currentTarget.style.borderColor = '#d9d9d9'; }}
                   >
-                    {selectedIcons.length > 0 ? `${selectedIcons.length} iconos seleccionados` : 'Seleccionar iconos...'}
+                    {selectedIcons.length > 0 ? (
+                      selectedIcons.map(key => {
+                        const iconInfo = ICON_MAP[key];
+                        if (!iconInfo) return null;
+                        const IconComp = iconInfo.component;
+                        return (
+                          <AntTag key={key} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, borderRadius: 5, padding: '1px 6px', margin: 0, fontSize: 11, lineHeight: '20px' }}>
+                            <IconComp size={11} color="#667085" />
+                            {iconInfo.label}
+                          </AntTag>
+                        );
+                      })
+                    ) : (
+                      <span style={{ color: '#bfbfbf' }}>Seleccionar iconos...</span>
+                    )}
                   </div>
                 </SettingRow>
-                {selectedIcons.length > 0 && (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
-                    {selectedIcons.map(key => {
-                      const iconInfo = ICON_MAP[key];
-                      if (!iconInfo) return null;
-                      const IconComp = iconInfo.component;
-                      return (
-                        <AntTag key={key} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, borderRadius: 6, padding: '2px 8px' }}>
-                          <IconComp size={12} color="#667085" />
-                          <span style={{ fontSize: 12 }}>{iconInfo.label}</span>
-                        </AntTag>
-                      );
-                    })}
-                  </div>
-                )}
               </>
             )}
           </>
