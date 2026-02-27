@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Typography, Button, Tag, Modal, message, Dropdown, Table, Empty, Pagination } from 'antd';
-import { ArrowLeftOutlined, EditOutlined, DeleteOutlined, MoreOutlined, ExclamationCircleOutlined, SettingOutlined, InfoCircleOutlined, FileOutlined, PictureOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, EditOutlined, DeleteOutlined, MoreOutlined, ExclamationCircleOutlined, SettingOutlined, InfoCircleOutlined, PaperClipOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCustomModulesStore, RelatedListDefinition, ModuleRecordData } from '../../lib/customModulesStore';
 import { RelatedListSection, AutoRelatedLists } from '../../components/common/RelatedListSection';
@@ -156,38 +156,26 @@ const ModuleRecordDetail: React.FC = () => {
     },
   ];
 
-  const renderFilePreview = (files: any[], type: 'image' | 'file') => {
+  const [previewFile, setPreviewFile] = useState<{ url: string; name: string; type: string } | null>(null);
+
+  const isImageFile = (name: string) => /\.(jpg|jpeg|png|gif|webp|svg|bmp)$/i.test(name);
+
+  const renderFileLinks = (files: any[]) => {
     if (!Array.isArray(files) || files.length === 0) return <Text style={{ color: '#8c8c8c' }}>-</Text>;
-    if (type === 'image') {
-      return (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-          {files.map((f: any, i: number) => (
-            <a key={f.uid || i} href={f.url} target="_blank" rel="noopener noreferrer" style={{ display: 'block' }}>
-              <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 6, textAlign: 'center' }}>
-                <img src={f.url} alt={f.name} style={{ width: 100, height: 75, objectFit: 'cover', borderRadius: 6, display: 'block' }} />
-                <Text style={{ fontSize: 11, color: '#595959', display: 'block', marginTop: 4 }}>
-                  {f.name?.length > 16 ? f.name.slice(0, 13) + '...' : f.name}
-                </Text>
-              </div>
-            </a>
-          ))}
-        </div>
-      );
-    }
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         {files.map((f: any, i: number) => (
-          <a key={f.uid || i} href={f.url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', border: '1px solid #f0f0f0', borderRadius: 8, background: '#fafafa' }}>
-              <FileOutlined style={{ fontSize: 16, color: '#8c8c8c' }} />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <Text style={{ fontSize: 13, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#1867FF' }}>
-                  {f.name}
-                </Text>
-                {f.size && <Text style={{ fontSize: 11, color: '#8c8c8c' }}>{(f.size / 1024).toFixed(1)} KB</Text>}
-              </div>
-            </div>
-          </a>
+          <div key={f.uid || i} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <PaperClipOutlined style={{ fontSize: 13, color: '#8c8c8c' }} />
+            <a
+              href="#"
+              onClick={(e) => { e.preventDefault(); setPreviewFile({ url: f.url, name: f.name, type: f.type || '' }); }}
+              style={{ fontSize: 13, color: '#1867FF' }}
+              data-testid={`link-file-${f.name}`}
+            >
+              {f.name}
+            </a>
+          </div>
         ))}
       </div>
     );
@@ -208,7 +196,7 @@ const ModuleRecordDetail: React.FC = () => {
       return (
         <div key={field.id} style={{ gridColumn: field.colSpan === 2 ? '1 / -1' : undefined }}>
           <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 4 }}>{field.label}</Text>
-          {renderFilePreview(files, field.type)}
+          {renderFileLinks(files)}
         </div>
       );
     }
@@ -390,6 +378,34 @@ const ModuleRecordDetail: React.FC = () => {
           Versión B
         </div>
       </div>
+
+      <Modal
+        open={!!previewFile}
+        onCancel={() => setPreviewFile(null)}
+        footer={null}
+        title={previewFile?.name}
+        centered
+        width={720}
+        styles={{ body: { padding: '16px 24px', textAlign: 'center' } }}
+      >
+        {previewFile && isImageFile(previewFile.name) ? (
+          <img
+            src={previewFile.url}
+            alt={previewFile.name}
+            style={{ maxWidth: '100%', maxHeight: '70vh', objectFit: 'contain', borderRadius: 8 }}
+          />
+        ) : previewFile ? (
+          <div style={{ padding: 32, textAlign: 'center' }}>
+            <PaperClipOutlined style={{ fontSize: 48, color: '#8c8c8c', marginBottom: 16 }} />
+            <div>
+              <Text style={{ fontSize: 15, display: 'block', marginBottom: 12 }}>{previewFile.name}</Text>
+              <Button type="primary" href={previewFile.url} target="_blank" rel="noopener noreferrer">
+                Descargar archivo
+              </Button>
+            </div>
+          </div>
+        ) : null}
+      </Modal>
     </div>
   );
 };
