@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Input, Select, DatePicker, Checkbox, InputNumber, Tag, message, Typography } from 'antd';
+import { Input, Select, DatePicker, Checkbox, InputNumber, Tag, Button, message, Typography } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCustomModulesStore, FieldDefinition, ModuleTemplateData, SectionDefinition } from '../../lib/customModulesStore';
-import { ModuleFormPage } from '../../components/common/ModuleComponents';
 import LocationPicker from '../../components/common/LocationPicker';
 
 const { Text, Title } = Typography;
@@ -474,110 +473,131 @@ const ModuleRecordForm: React.FC = () => {
   const availableTags = moduleTags.filter(t => !autoTagIds.includes(t.id) && !selectedTags.includes(t.id) && t.isActive);
 
   return (
-    <ModuleFormPage
-      title={isEdit ? 'Editar registro' : `Crear ${module?.recordName || 'registro'}`}
-      secondaryTitle={activeTemplates.length > 1 ? (
-        <Select
-          value={selectedTemplateId || undefined}
-          onChange={v => {
-            setSelectedTemplateId(v);
-            setValues({});
-            setSelectedTags([]);
-            setRemovedDefaultTags([]);
-          }}
-          style={{ minWidth: 160 }}
-          variant="outlined"
-          placeholder="Plantilla..."
-          disabled={isEdit}
-          options={activeTemplates.map(t => ({ label: t.name, value: t.id }))}
-          data-testid="select-template"
-          className="template-header-select"
-        />
-      ) : undefined}
-      onCancel={handleCancel}
-      onSave={handleSave}
-    >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        {!isEdit && activeTemplates.length === 0 && (
-          <div
-            data-testid="text-no-active-templates"
-            style={{
-              textAlign: 'center',
-              padding: '48px 24px',
-              color: '#8c8c8c',
-              fontSize: 14,
-            }}
-          >
-            No hay plantillas activas en este módulo.
-          </div>
-        )}
-
-        {selectedTemplate && renderSections(selectedTemplate)}
-
-        {selectedTemplate && isEdit && (
-          <div style={{ borderTop: '1px solid #f0f0f0', marginTop: 24, paddingTop: 24 }}>
-            <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>Etiquetas</Title>
-
-            {requiredTagIds.length > 0 && (
-              <div style={{ marginBottom: 16 }}>
-                <Text style={{ display: 'block', marginBottom: 8, color: '#8c8c8c', fontSize: 13 }}>
-                  Etiquetas requeridas (no se pueden remover)
-                </Text>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  {requiredTagIds.map(tagId => {
-                    const tagData = moduleTags.find(t => t.id === tagId);
-                    return tagData ? (
-                      <Tag key={tagId} color={tagData.color || '#1890ff'} style={{ borderRadius: 4 }}>
-                        {tagData.name}
-                      </Tag>
-                    ) : null;
-                  })}
-                </div>
-              </div>
-            )}
-
-            {defaultTagIds.length > 0 && (
-              <div style={{ marginBottom: 16 }}>
-                <Text style={{ display: 'block', marginBottom: 8, color: '#8c8c8c', fontSize: 13 }}>
-                  Etiquetas predeterminadas
-                </Text>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  {defaultTagIds.filter(t => !removedDefaultTags.includes(t)).map(tagId => {
-                    const tagData = moduleTags.find(t => t.id === tagId);
-                    return tagData ? (
-                      <Tag
-                        key={tagId}
-                        color={tagData.color || '#1890ff'}
-                        closable
-                        onClose={() => setRemovedDefaultTags(prev => [...prev, tagId])}
-                        style={{ borderRadius: 4 }}
-                      >
-                        {tagData.name}
-                      </Tag>
-                    ) : null;
-                  })}
-                </div>
-              </div>
-            )}
-
-            <div>
-              <Text style={{ display: 'block', marginBottom: 8, color: '#8c8c8c', fontSize: 13 }}>
-                Etiquetas adicionales
-              </Text>
-              <Select
-                mode="multiple"
-                value={selectedTags}
-                onChange={setSelectedTags}
-                style={{ width: '100%', maxWidth: 400 }}
-                placeholder="Seleccionar etiquetas adicionales..."
-                options={availableTags.map(t => ({ label: t.name, value: t.id }))}
-                data-testid="select-additional-tags"
-              />
-            </div>
-          </div>
-        )}
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div style={{ 
+        background: '#fff', 
+        padding: '16px 24px', 
+        borderBottom: '1px solid #f0f0f0',
+        display: 'flex', 
+        justifyContent: 'space-between', 
+        alignItems: 'center',
+        flexShrink: 0
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <Title level={4} style={{ margin: 0, fontWeight: 600, fontSize: 18 }}>
+            {isEdit ? 'Editar registro' : `Crear ${module?.recordName || 'registro'}`}
+          </Title>
+          {activeTemplates.length > 1 && (
+            <Select
+              value={selectedTemplateId || undefined}
+              onChange={v => {
+                setSelectedTemplateId(v);
+                setValues({});
+                setSelectedTags([]);
+                setRemovedDefaultTags([]);
+              }}
+              style={{ minWidth: 160 }}
+              variant="outlined"
+              placeholder="Plantilla..."
+              disabled={isEdit}
+              options={activeTemplates.map(t => ({ label: t.name, value: t.id }))}
+              data-testid="select-template"
+            />
+          )}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Button onClick={handleCancel}>Cancelar</Button>
+          <Button type="primary" onClick={handleSave}>Guardar</Button>
+        </div>
       </div>
-    </ModuleFormPage>
+
+      <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
+        <div style={{ margin: '0 auto' }}>
+          {!isEdit && activeTemplates.length === 0 && (
+            <div
+              data-testid="text-no-active-templates"
+              style={{
+                textAlign: 'center',
+                padding: '48px 24px',
+                color: '#8c8c8c',
+                fontSize: 14,
+              }}
+            >
+              No hay plantillas activas en este módulo.
+            </div>
+          )}
+
+          {selectedTemplate && (
+            <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
+              {renderSections(selectedTemplate)}
+
+              {isEdit && (
+                <div style={{ borderTop: '1px solid #f0f0f0', marginTop: 24, paddingTop: 24 }}>
+                  <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>Etiquetas</Title>
+
+                  {requiredTagIds.length > 0 && (
+                    <div style={{ marginBottom: 16 }}>
+                      <Text style={{ display: 'block', marginBottom: 8, color: '#8c8c8c', fontSize: 13 }}>
+                        Etiquetas requeridas (no se pueden remover)
+                      </Text>
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                        {requiredTagIds.map(tagId => {
+                          const tagData = moduleTags.find(t => t.id === tagId);
+                          return tagData ? (
+                            <Tag key={tagId} color={tagData.color || '#1890ff'} style={{ borderRadius: 4 }}>
+                              {tagData.name}
+                            </Tag>
+                          ) : null;
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {defaultTagIds.length > 0 && (
+                    <div style={{ marginBottom: 16 }}>
+                      <Text style={{ display: 'block', marginBottom: 8, color: '#8c8c8c', fontSize: 13 }}>
+                        Etiquetas predeterminadas
+                      </Text>
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                        {defaultTagIds.filter(t => !removedDefaultTags.includes(t)).map(tagId => {
+                          const tagData = moduleTags.find(t => t.id === tagId);
+                          return tagData ? (
+                            <Tag
+                              key={tagId}
+                              color={tagData.color || '#1890ff'}
+                              closable
+                              onClose={() => setRemovedDefaultTags(prev => [...prev, tagId])}
+                              style={{ borderRadius: 4 }}
+                            >
+                              {tagData.name}
+                            </Tag>
+                          ) : null;
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  <div>
+                    <Text style={{ display: 'block', marginBottom: 8, color: '#8c8c8c', fontSize: 13 }}>
+                      Etiquetas adicionales
+                    </Text>
+                    <Select
+                      mode="multiple"
+                      value={selectedTags}
+                      onChange={setSelectedTags}
+                      style={{ width: '100%', maxWidth: 400 }}
+                      placeholder="Seleccionar etiquetas adicionales..."
+                      options={availableTags.map(t => ({ label: t.name, value: t.id }))}
+                      data-testid="select-additional-tags"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 };
 
