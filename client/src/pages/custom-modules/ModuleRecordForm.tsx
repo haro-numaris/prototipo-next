@@ -431,7 +431,7 @@ const ModuleRecordForm: React.FC = () => {
                     ? field.settings.nameFieldLabel
                     : field.label;
                   return (
-                    <div key={field.id} style={{ gridColumn: (field.colSpan === 2 || field.type === 'textarea' || field.type === 'location') ? '1 / -1' : undefined }}>
+                    <div key={field.id} style={{ gridColumn: (field.colSpan === 2 || field.type === 'textarea') ? '1 / -1' : undefined }}>
                       <FormLabel label={displayLabel} required={field.required} />
                       {field.settings?.helpText && (
                         <Text style={{ fontSize: 12, color: '#999', display: 'block', marginBottom: 4 }}>{field.settings.helpText}</Text>
@@ -452,7 +452,7 @@ const ModuleRecordForm: React.FC = () => {
           <Title level={5} style={{ margin: '0 0 16px 0', fontWeight: 600 }}>Campos del formulario</Title>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
             {template.fields.map(field => (
-              <div key={field.id} style={{ gridColumn: (field.colSpan === 2 || field.type === 'textarea' || field.type === 'location') ? '1 / -1' : undefined }}>
+              <div key={field.id} style={{ gridColumn: (field.colSpan === 2 || field.type === 'textarea') ? '1 / -1' : undefined }}>
                 <FormLabel label={field.label} required={field.required} />
                 {renderField(field)}
               </div>

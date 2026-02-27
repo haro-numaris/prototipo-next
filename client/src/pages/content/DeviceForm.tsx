@@ -207,7 +207,7 @@ const DeviceForm: React.FC = () => {
                   </Title>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
                     {fields.map(field => (
-                      <div key={field.id} style={{ gridColumn: (field.type === 'location' || field.type === 'textarea' || field.colSpan === 2) ? '1 / -1' : undefined }}>
+                      <div key={field.id} style={{ gridColumn: (field.colSpan === 2 || field.type === 'textarea') ? '1 / -1' : undefined }}>
                         {field.type !== 'checkbox' && (
                           <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
                             {field.required ? '* ' : ''}{field.label}

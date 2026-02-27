@@ -235,7 +235,7 @@ const DynamicTemplateSections: React.FC<DynamicTemplateSectionsProps> = ({
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
               {fields.map(field => {
                 const isRequired = field.required;
-                const isFullWidth = field.type === 'location' || (field.colSpan === 2);
+                const isFullWidth = field.colSpan === 2;
 
                 return (
                   <div key={field.id} style={isFullWidth ? { gridColumn: '1 / -1' } : undefined}>
