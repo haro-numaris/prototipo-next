@@ -1,12 +1,12 @@
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
-import { Button, Input, Typography, Collapse, Tooltip, Select, InputNumber, Divider, message, Dropdown, Modal, Radio, Badge, Drawer, Checkbox, Transfer, Table, Tag as AntTag } from 'antd';
+import { Button, Input, Typography, Collapse, Tooltip, Select, InputNumber, Divider, message, Dropdown, Modal, Radio, Badge, Drawer, Checkbox, Transfer, Table, Tag as AntTag, Popover } from 'antd';
 import {
   DeleteOutlined, CopyOutlined, PlusOutlined, HolderOutlined,
   LockOutlined, SettingOutlined, ArrowLeftOutlined,
   CloseOutlined, CaretRightFilled, MoreOutlined, SearchOutlined,
   ExclamationCircleOutlined, WarningOutlined, MenuOutlined, EyeOutlined,
   EditOutlined, StopOutlined, QuestionCircleOutlined, RightOutlined,
-  InfoCircleOutlined, ColumnWidthOutlined
+  InfoCircleOutlined, ColumnWidthOutlined, CheckCircleOutlined
 } from '@ant-design/icons';
 import {
   Type, AlignLeft, Hash, Calendar, Clock, CheckSquare,
@@ -776,6 +776,120 @@ function IconTransferPicker({ selectedIcons, onUpdate }: { selectedIcons: string
   );
 }
 
+const getTagColor = (tag: string) => {
+  const colors = [
+    { bg: '#e6f7ff', text: '#096dd9', border: '#91d5ff' },
+    { bg: '#e6fffb', text: '#08979c', border: '#87e8de' },
+    { bg: '#fffbe6', text: '#d48806', border: '#ffe58f' },
+    { bg: '#f6ffed', text: '#389e0d', border: '#b7eb8f' },
+    { bg: '#fff0f6', text: '#c41d7f', border: '#ffadd2' },
+    { bg: '#fff7e6', text: '#d46b08', border: '#ffd591' },
+    { bg: '#f9f0ff', text: '#722ed1', border: '#d3adf7' },
+    { bg: '#fff1f0', text: '#cf1322', border: '#ffa39e' },
+    { bg: '#fff2e8', text: '#d4380d', border: '#ffbb96' },
+    { bg: '#f0f5ff', text: '#1d39c4', border: '#adc6ff' },
+  ];
+  let hash = 0;
+  for (let i = 0; i < tag.length; i++) {
+    hash = tag.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return colors[Math.abs(hash) % colors.length];
+};
+
+function FieldTagSelector({ value = [], onChange, options, placeholder = 'Seleccionar etiquetas...' }: {
+  value: string[];
+  onChange: (value: string[]) => void;
+  options: string[];
+  placeholder?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [searchText, setSearchText] = useState('');
+
+  const filteredOptions = options.filter(opt =>
+    opt.toLowerCase().includes(searchText.toLowerCase())
+  );
+
+  const handleToggleTag = (tag: string) => {
+    const newValue = value.includes(tag) ? value.filter(t => t !== tag) : [...value, tag];
+    onChange(newValue);
+  };
+
+  const content = (
+    <div style={{ width: 300, padding: '8px 0' }}>
+      <div style={{ padding: '0 12px 8px' }}>
+        <Input
+          prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+          placeholder="Buscar etiquetas..."
+          value={searchText}
+          onChange={e => setSearchText(e.target.value)}
+          style={{ borderRadius: 6 }}
+          size="small"
+          allowClear
+        />
+      </div>
+      <Divider style={{ margin: '0 0 4px' }} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '0 8px', maxHeight: 220, overflowY: 'auto' }}>
+        {filteredOptions.length > 0 ? filteredOptions.map(tag => {
+          const isSelected = value.includes(tag);
+          const color = getTagColor(tag);
+          return (
+            <div
+              key={tag}
+              onClick={() => handleToggleTag(tag)}
+              style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                padding: '6px 10px', cursor: 'pointer', borderRadius: 6,
+                background: isSelected ? '#F0F5FF' : 'transparent', transition: 'background 0.15s',
+              }}
+              onMouseEnter={e => { if (!isSelected) e.currentTarget.style.background = '#F9FAFB'; }}
+              onMouseLeave={e => { if (!isSelected) e.currentTarget.style.background = 'transparent'; }}
+            >
+              <AntTag style={{ margin: 0, backgroundColor: color.bg, color: color.text, borderColor: color.border, fontSize: 13 }}>{tag}</AntTag>
+              {isSelected && <CheckCircleOutlined style={{ color: '#2F54EB', fontSize: 14 }} />}
+            </div>
+          );
+        }) : (
+          <Text type="secondary" style={{ fontSize: 12, padding: 8 }}>No se encontraron etiquetas</Text>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <Popover content={content} trigger="click" open={open} onOpenChange={setOpen} placement="bottomLeft" overlayInnerStyle={{ padding: 0 }}>
+      <div
+        style={{
+          border: open ? '1px solid #2F54EB' : '1px solid #d9d9d9', borderRadius: 8,
+          padding: '4px 12px', minHeight: 40, cursor: 'pointer', background: '#fff',
+          display: 'flex', flexWrap: 'wrap', gap: 4, alignItems: 'center',
+          boxShadow: open ? '0 0 0 2px rgba(47, 84, 235, 0.15)' : 'none',
+          transition: 'border-color 0.2s, box-shadow 0.2s',
+        }}
+        onMouseEnter={e => { if (!open) e.currentTarget.style.borderColor = '#2F54EB'; }}
+        onMouseLeave={e => { if (!open) e.currentTarget.style.borderColor = open ? '#2F54EB' : '#d9d9d9'; }}
+        data-testid="tag-selector-trigger"
+      >
+        {value.length === 0 && (
+          <span style={{ color: '#bfbfbf', fontSize: 14, whiteSpace: 'nowrap' }}>{placeholder}</span>
+        )}
+        {value.slice(0, 3).map(tag => {
+          const color = getTagColor(tag);
+          return (
+            <AntTag
+              key={tag}
+              closable
+              onClose={e => { e.stopPropagation(); handleToggleTag(tag); }}
+              style={{ margin: 0, backgroundColor: color.bg, color: color.text, borderColor: color.border, flexShrink: 0, fontSize: 13 }}
+            >{tag}</AntTag>
+          );
+        })}
+        {value.length > 3 && <AntTag style={{ margin: 0 }}>+{value.length - 3}</AntTag>}
+        <ChevronDown size={14} style={{ marginLeft: 'auto', color: '#98A2B3', flexShrink: 0 }} />
+      </div>
+    </Popover>
+  );
+}
+
 function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }: {
   settings: FieldSettings;
   availableModules?: CustomModuleData[];
@@ -868,15 +982,11 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
 
       {settings.linkedModule && (recordFilter === 'by_tag' || recordFilter === 'by_field' || recordFilter === 'custom') && (
         <SettingRow label="Registros con etiqueta">
-          <Select
-            mode="multiple"
-            style={{ width: '100%', minHeight: 40, borderRadius: 8 }}
+          <FieldTagSelector
             value={settings.filterByTags || []}
             onChange={v => onUpdateSettings({ filterByTags: v })}
+            options={tagOptions}
             placeholder="Seleccionar etiquetas..."
-            data-testid="select-filter-tags"
-            options={tagOptions.map(t => ({ label: t, value: t }))}
-            allowClear
           />
         </SettingRow>
       )}
