@@ -3270,13 +3270,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                       <Text style={{ fontSize: 12, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {field.label || field.key || 'Sin nombre'}
                       </Text>
-                      {hasDeps ? (
-                        <Tooltip title={deleteBlockReasons.join('. ')}>
-                          <span style={{ fontSize: 10, color: '#D97706', fontWeight: 600, background: '#FFFBEB', padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap' }}>Con dependencias</span>
-                        </Tooltip>
-                      ) : (
-                        <span style={{ fontSize: 10, color: '#52c41a', fontWeight: 600, background: '#F6FFED', padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap' }}>Sin uso</span>
-                      )}
+                      
                       <Dropdown
                         menu={{
                           items: unusedMenuItems,
@@ -3780,13 +3774,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 }}>
                   <FieldIcon type={field.type} size={28} />
                   <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{field.label || field.key || 'Sin nombre'}</Text>
-                  {hasDeps ? (
-                    <Tooltip title={reasons.join('. ')}>
-                      <span style={{ fontSize: 10, color: '#D97706', fontWeight: 600, background: '#FFFBEB', padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap' }}>Con dependencias</span>
-                    </Tooltip>
-                  ) : (
-                    <span style={{ fontSize: 10, color: '#52c41a', fontWeight: 600, background: '#F6FFED', padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap' }}>Sin uso</span>
-                  )}
+                  
                   <Dropdown
                     menu={{
                       items: menuItems,
