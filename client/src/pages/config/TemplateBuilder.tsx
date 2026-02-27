@@ -1400,28 +1400,40 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                     }}
                     data-testid="button-open-icon-transfer"
                     style={{
-                      width: '100%', minHeight: 36, padding: '4px 8px', borderRadius: 8,
+                      width: '100%', height: 36, padding: '4px 8px', borderRadius: 8,
                       border: '1px solid #d9d9d9', cursor: 'pointer', display: 'flex',
-                      flexWrap: 'wrap', alignItems: 'center', gap: 4,
+                      alignItems: 'center', gap: 4, overflow: 'hidden',
                       background: '#fff', fontSize: 13,
                       transition: 'border-color 0.2s',
                     }}
                     onMouseEnter={e => { e.currentTarget.style.borderColor = '#2F54EB'; }}
                     onMouseLeave={e => { e.currentTarget.style.borderColor = '#d9d9d9'; }}
                   >
-                    {selectedIcons.length > 0 ? (
-                      selectedIcons.map(key => {
-                        const iconInfo = ICON_MAP[key];
-                        if (!iconInfo) return null;
-                        const IconComp = iconInfo.component;
-                        return (
-                          <AntTag key={key} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, borderRadius: 5, padding: '1px 6px', margin: 0, fontSize: 11, lineHeight: '20px' }}>
-                            <IconComp size={11} color="#667085" />
-                            {iconInfo.label}
-                          </AntTag>
-                        );
-                      })
-                    ) : (
+                    {selectedIcons.length > 0 ? (() => {
+                      const maxVisible = 4;
+                      const visible = selectedIcons.slice(0, maxVisible);
+                      const remaining = selectedIcons.length - maxVisible;
+                      return (
+                        <>
+                          {visible.map(key => {
+                            const iconInfo = ICON_MAP[key];
+                            if (!iconInfo) return null;
+                            const IconComp = iconInfo.component;
+                            return (
+                              <AntTag key={key} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, borderRadius: 5, padding: '1px 6px', margin: 0, fontSize: 11, lineHeight: '20px', flexShrink: 0 }}>
+                                <IconComp size={11} color="#667085" />
+                                {iconInfo.label}
+                              </AntTag>
+                            );
+                          })}
+                          {remaining > 0 && (
+                            <AntTag style={{ borderRadius: 5, padding: '1px 6px', margin: 0, fontSize: 11, lineHeight: '20px', flexShrink: 0, background: '#F2F4F7', color: '#475467' }}>
+                              +{remaining}
+                            </AntTag>
+                          )}
+                        </>
+                      );
+                    })() : (
                       <span style={{ color: '#bfbfbf' }}>Seleccionar iconos...</span>
                     )}
                   </div>
