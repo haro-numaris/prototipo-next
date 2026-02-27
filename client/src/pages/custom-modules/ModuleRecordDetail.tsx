@@ -1,7 +1,6 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Typography, Button, Tag, Modal, message, Dropdown, Table, Empty, Pagination } from 'antd';
 import { ArrowLeftOutlined, EditOutlined, DeleteOutlined, MoreOutlined, ExclamationCircleOutlined, SettingOutlined, InfoCircleOutlined } from '@ant-design/icons';
-import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCustomModulesStore, RelatedListDefinition, ModuleRecordData } from '../../lib/customModulesStore';
 import { RelatedListSection, AutoRelatedLists } from '../../components/common/RelatedListSection';
@@ -35,7 +34,6 @@ const sectionHeaderStyle: React.CSSProperties = {
 const ModuleRecordDetail: React.FC = () => {
   const navigate = useNavigate();
   const { moduleId, recordId } = useParams<{ moduleId: string; recordId: string }>();
-  const [expandedPanels, setExpandedPanels] = useState<string[]>([]);
 
   const {
     modules, fetchModules,
@@ -90,11 +88,6 @@ const ModuleRecordDetail: React.FC = () => {
     return [];
   }, [template]);
 
-  const sectionKeys = useMemo(() => {
-    const keys = ['detalles'];
-    sections.forEach(s => keys.push(`section-${s.id}`));
-    return keys;
-  }, [sections]);
 
   const handleDelete = () => {
     Modal.confirm({
@@ -118,22 +111,6 @@ const ModuleRecordDetail: React.FC = () => {
     });
   };
 
-  const toggleAllPanels = () => {
-    if (expandedPanels.length === sectionKeys.length) {
-      setExpandedPanels([]);
-    } else {
-      setExpandedPanels([...sectionKeys]);
-    }
-  };
-
-  const togglePanel = (key: string) => {
-    setExpandedPanels(prev =>
-      prev.includes(key)
-        ? prev.filter(k => k !== key)
-        : [...prev, key]
-    );
-  };
-
   if (!record) {
     return (
       <div style={{ padding: 48, textAlign: 'center' }}>
@@ -141,8 +118,6 @@ const ModuleRecordDetail: React.FC = () => {
       </div>
     );
   }
-
-  const allExpanded = expandedPanels.length === sectionKeys.length;
 
   const formatDate = (dateStr: string) => {
     return new Date(dateStr).toLocaleDateString('es-MX', {
@@ -181,102 +156,27 @@ const ModuleRecordDetail: React.FC = () => {
     },
   ];
 
-  const renderDetallesContent = () => (
-    <div style={{ padding: 24 }}>
-      <div style={innerCardStyle}>
-        <div style={sectionHeaderStyle}>
-          <InfoCircleOutlined style={{ color: '#8c8c8c' }} />
-          <Text strong>Datos del registro</Text>
+  const renderFieldValue = (field: any) => {
+    const fieldVal = record.values?.[field.key];
+    if (field.type === 'location' && fieldVal && typeof fieldVal === 'object' && fieldVal.lat != null) {
+      return (
+        <div key={field.id} style={{ gridColumn: '1 / -1' }}>
+          <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 4 }}>{field.label}</Text>
+          <LocationDisplay value={fieldVal as LocationValue} />
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
-          <div>
-            <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Plantilla:</Text>
-            <Text style={{ fontWeight: 500 }}>{template?.name || record.templateId.substring(0, 8)}</Text>
-          </div>
-          <div>
-            <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>ID:</Text>
-            <Text style={{ fontFamily: 'monospace' }}>{record.id.substring(0, 8)}</Text>
-          </div>
-          <div>
-            <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Creado por:</Text>
-            <Text>{record.createdBy}</Text>
-          </div>
-          <div>
-            <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Fecha de creación:</Text>
-            <Text>{formatDate(record.createdAt)}</Text>
-          </div>
-          {record.updatedBy && (
-            <div>
-              <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Actualizado por:</Text>
-              <Text>{record.updatedBy}</Text>
-            </div>
-          )}
-          <div>
-            <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Última actualización:</Text>
-            <Text>{formatDate(record.updatedAt)}</Text>
-          </div>
-        </div>
+      );
+    }
+    return (
+      <div key={field.id} style={{ gridColumn: field.type === 'textarea' ? '1 / -1' : undefined }}>
+        <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 4 }}>{field.label}</Text>
+        <Text data-testid={`text-field-${field.key}`} style={{ fontWeight: 500 }}>
+          {getFieldDisplayValue(field.key, fieldVal, field)}
+        </Text>
       </div>
+    );
+  };
 
-      <div style={{ ...innerCardStyle, marginBottom: 0 }}>
-        <div style={sectionHeaderStyle}>
-          <SettingOutlined style={{ color: '#8c8c8c' }} />
-          <Text strong>Etiquetas</Text>
-        </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {(record.tags || []).length === 0 && <Text style={{ color: '#8c8c8c' }}>Sin etiquetas</Text>}
-          {(record.tags || []).map(tagId => {
-            const tagData = moduleTags.find(t => t.id === tagId);
-            return tagData ? (
-              <Tag key={tagId} color={tagData.color || '#1890ff'} style={{ borderRadius: 4 }}>
-                {tagData.name}
-              </Tag>
-            ) : null;
-          })}
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderSectionContent = (section: { id: string; title: string; fields: any[] }) => () => (
-    <div style={{ padding: 24 }}>
-      <div style={{ ...innerCardStyle, marginBottom: 0 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
-          {section.fields.filter(f => !f.locked).map(field => {
-            const fieldVal = record.values?.[field.key];
-            if (field.type === 'location' && fieldVal && typeof fieldVal === 'object' && fieldVal.lat != null) {
-              return (
-                <div key={field.id} style={{ gridColumn: '1 / -1' }}>
-                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
-                  <LocationDisplay value={fieldVal as LocationValue} />
-                </div>
-              );
-            }
-            return (
-              <div key={field.id} style={{ gridColumn: field.type === 'textarea' ? '1 / -1' : undefined }}>
-                <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
-                <Text data-testid={`text-field-${field.key}`} style={{ fontWeight: 500 }}>
-                  {getFieldDisplayValue(field.key, fieldVal, field)}
-                </Text>
-              </div>
-            );
-          })}
-          {section.fields.filter(f => !f.locked).length === 0 && (
-            <Text style={{ color: '#8c8c8c' }}>Sin campos en esta sección</Text>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-
-  const accordionSections = [
-    { key: 'detalles', label: 'Detalles del registro', content: renderDetallesContent },
-    ...sections.map(s => ({
-      key: `section-${s.id}`,
-      label: s.title,
-      content: renderSectionContent(s),
-    })),
-  ];
+  const recordTitle = record.values?.['sys_name_id'] || record.values?.['nombre'] || `${module?.recordName || 'Registro'} — ${record.id.substring(0, 8)}`;
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
@@ -297,8 +197,20 @@ const ModuleRecordDetail: React.FC = () => {
             data-testid="button-back"
           />
           <Title level={4} style={{ margin: 0, fontWeight: 600, fontSize: 18 }}>
-            {module?.recordName || 'Registro'} — {record.id.substring(0, 8)}
+            {recordTitle}
           </Title>
+          {(record.tags || []).length > 0 && (
+            <div style={{ display: 'flex', gap: 4 }}>
+              {(record.tags || []).map(tagId => {
+                const tagData = moduleTags.find(t => t.id === tagId);
+                return tagData ? (
+                  <Tag key={tagId} color={tagData.color || '#1890ff'} style={{ borderRadius: 4, margin: 0 }}>
+                    {tagData.name}
+                  </Tag>
+                ) : null;
+              })}
+            </div>
+          )}
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -315,51 +227,57 @@ const ModuleRecordDetail: React.FC = () => {
         </div>
       </div>
 
-      <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
-        <div style={sectionCardStyle}>
-          <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Información general</Text>
-            <Button
-              type="link"
-              onClick={toggleAllPanels}
-              style={{ color: '#1867FF', padding: 0, height: 'auto', display: 'flex', alignItems: 'center', gap: 4 }}
-              data-testid="button-toggle-all"
-            >
-              {allExpanded ? 'Cerrar todo' : 'Abrir todo'}
-              {allExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-            </Button>
-          </div>
-
-          <div style={{ padding: '0 24px 24px' }}>
-            {accordionSections.map((section) => {
-              const isExpanded = expandedPanels.includes(section.key);
-              return (
-                <div key={section.key} style={{ marginBottom: 12 }}>
-                  <div
-                    onClick={() => togglePanel(section.key)}
-                    style={{
-                      background: '#F5F5F5',
-                      borderRadius: 12,
-                      padding: '14px 20px',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      cursor: 'pointer',
-                      transition: 'background 0.2s',
-                    }}
-                    data-testid={`panel-header-${section.key}`}
-                  >
-                    <Text strong style={{ fontSize: 14, color: '#1D2939' }}>{section.label}</Text>
-                    {isExpanded ? <ChevronUp size={16} color="#667085" /> : <ChevronDown size={16} color="#667085" />}
-                  </div>
-                  {isExpanded && (
-                    <div style={{ background: '#fff', borderRadius: '0 0 12px 12px' }} data-testid={`panel-content-${section.key}`}>
-                      {section.content()}
-                    </div>
-                  )}
+      <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fafafa' }}>
+        {sections.map(section => {
+          const visibleFields = section.fields.filter(f => !f.locked);
+          if (visibleFields.length === 0) return null;
+          return (
+            <div key={section.id} style={sectionCardStyle}>
+              <div style={{ padding: '16px 24px', borderBottom: '1px solid #f0f0f0' }}>
+                <Text strong style={{ fontSize: 15, color: '#1D2939' }}>{section.title}</Text>
+              </div>
+              <div style={{ padding: 24 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+                  {visibleFields.map(field => renderFieldValue(field))}
                 </div>
-              );
-            })}
+              </div>
+            </div>
+          );
+        })}
+
+        <div style={sectionCardStyle}>
+          <div style={{ padding: '16px 24px', borderBottom: '1px solid #f0f0f0' }}>
+            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Información de sistema</Text>
+          </div>
+          <div style={{ padding: 24 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+              <div>
+                <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 4 }}>Plantilla</Text>
+                <Text style={{ fontWeight: 500 }}>{template?.name || record.templateId.substring(0, 8)}</Text>
+              </div>
+              <div>
+                <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 4 }}>ID</Text>
+                <Text style={{ fontFamily: 'monospace' }}>{record.id.substring(0, 8)}</Text>
+              </div>
+              <div>
+                <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 4 }}>Creado por</Text>
+                <Text>{record.createdBy}</Text>
+              </div>
+              <div>
+                <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 4 }}>Fecha de creación</Text>
+                <Text>{formatDate(record.createdAt)}</Text>
+              </div>
+              {record.updatedBy && (
+                <div>
+                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 4 }}>Actualizado por</Text>
+                  <Text>{record.updatedBy}</Text>
+                </div>
+              )}
+              <div>
+                <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 4 }}>Última actualización</Text>
+                <Text>{formatDate(record.updatedAt)}</Text>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -381,6 +299,50 @@ const ModuleRecordDetail: React.FC = () => {
             excludeRelatedListIds={(template?.relatedLists || []).filter(rl => rl.isActive).map(rl => rl.id)}
           />
         )}
+      </div>
+
+      <div
+        data-testid="ab-test-button"
+        style={{
+          position: 'fixed',
+          bottom: 24,
+          left: 24,
+          zIndex: 1000,
+          background: '#1a1a1a',
+          borderRadius: 20,
+          padding: '4px',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
+          userSelect: 'none',
+          display: 'flex',
+          alignItems: 'center',
+        }}
+      >
+        <div
+          style={{
+            padding: '6px 16px',
+            borderRadius: 20,
+            fontSize: 13,
+            fontWeight: 500,
+            cursor: 'default',
+            color: '#1a1a1a',
+            background: '#fff',
+          }}
+        >
+          Versión A
+        </div>
+        <div
+          style={{
+            padding: '6px 16px',
+            borderRadius: 20,
+            fontSize: 13,
+            fontWeight: 500,
+            cursor: 'pointer',
+            color: '#999',
+            background: 'transparent',
+          }}
+        >
+          Versión B
+        </div>
       </div>
     </div>
   );
