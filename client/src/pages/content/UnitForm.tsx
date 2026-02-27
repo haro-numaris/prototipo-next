@@ -3,6 +3,7 @@ import { Typography, Button, Input, Select, Dropdown, message, Modal, Divider, C
 import { CarOutlined, LinkOutlined, DownOutlined, CheckOutlined, PlusOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { loadTemplateSections } from '../../components/common/DynamicTemplateSections';
+import LocationPicker from '../../components/common/LocationPicker';
 import type { SectionDefinition, FieldDefinition, FieldType } from '../../lib/customModulesStore';
 import { MapPin, Building, Package, Shield, AlertTriangle, CircleDot, Tag, Settings, Truck, Car, Clipboard, Route, Fuel, Gauge, Wrench } from 'lucide-react';
 
@@ -305,7 +306,7 @@ const UnitForm: React.FC = () => {
                         </div>
                       );
                       return (
-                        <div key={field.id}>
+                        <div key={field.id} style={{ gridColumn: (field.type === 'location' || field.type === 'textarea' || field.colSpan === 2) ? '1 / -1' : undefined }}>
                           {field.type !== 'checkbox' && (
                             <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
                               {field.required ? '* ' : ''}{field.label}
@@ -548,6 +549,14 @@ function renderFieldForForm(field: FieldDefinition, value: any, onChange: (key: 
           value={value || ''}
           onChange={(e) => onChange(key, e.target.value)}
           placeholder={field.settings?.placeholder || ''}
+          data-testid={`input-unit-${key}`}
+        />
+      );
+    case 'location':
+      return (
+        <LocationPicker
+          value={value || null}
+          onChange={(v) => onChange(key, v)}
           data-testid={`input-unit-${key}`}
         />
       );

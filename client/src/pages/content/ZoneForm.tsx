@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Typography, Button, Input, Select, message, Checkbox } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 import { loadTemplateSections } from '../../components/common/DynamicTemplateSections';
+import LocationPicker from '../../components/common/LocationPicker';
 import type { SectionDefinition, FieldDefinition, FieldType } from '../../lib/customModulesStore';
 import { MapPin, Building, Package, Shield, AlertTriangle, CircleDot, Tag, Settings, Truck, Car, Clipboard, Route, Fuel, Gauge, Wrench } from 'lucide-react';
 
@@ -261,6 +262,14 @@ function renderZoneField(field: FieldDefinition, value: any, onChange: (key: str
         >
           {field.label}
         </Checkbox>
+      );
+    case 'location':
+      return (
+        <LocationPicker
+          value={value || null}
+          onChange={(v) => onChange(key, v)}
+          data-testid={`input-zone-${key}`}
+        />
       );
     case 'text':
     default:

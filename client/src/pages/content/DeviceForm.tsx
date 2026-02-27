@@ -3,6 +3,7 @@ import { Typography, Button, Input, Select, message, Modal, Spin, Checkbox } fro
 import { LinkOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { loadTemplateSections } from '../../components/common/DynamicTemplateSections';
+import LocationPicker from '../../components/common/LocationPicker';
 import type { SectionDefinition, FieldDefinition, FieldType } from '../../lib/customModulesStore';
 
 const { Title, Text } = Typography;
@@ -206,7 +207,7 @@ const DeviceForm: React.FC = () => {
                   </Title>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
                     {fields.map(field => (
-                      <div key={field.id}>
+                      <div key={field.id} style={{ gridColumn: (field.type === 'location' || field.type === 'textarea' || field.colSpan === 2) ? '1 / -1' : undefined }}>
                         {field.type !== 'checkbox' && (
                           <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
                             {field.required ? '* ' : ''}{field.label}
@@ -345,6 +346,14 @@ function renderDeviceField(
         >
           {field.label}
         </Checkbox>
+      );
+    case 'location':
+      return (
+        <LocationPicker
+          value={value || null}
+          onChange={(v) => onChange(key, v)}
+          data-testid={`input-${key}`}
+        />
       );
     case 'text':
     default:

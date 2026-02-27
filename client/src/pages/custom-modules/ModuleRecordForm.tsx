@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useCustomModulesStore, FieldDefinition, ModuleTemplateData, SectionDefinition } from '../../lib/customModulesStore';
 import { ModuleFormPage } from '../../components/common/ModuleComponents';
 import { ConfigCard, FormLabel } from '../../components/common/ConfigComponents';
+import LocationPicker from '../../components/common/LocationPicker';
 
 const { Text, Title } = Typography;
 const { TextArea } = Input;
@@ -368,6 +369,14 @@ const ModuleRecordForm: React.FC = () => {
             data-testid={`input-field-${field.key}`}
           />
         );
+      case 'location':
+        return (
+          <LocationPicker
+            value={value || null}
+            onChange={(v) => handleFieldChange(field.key, v)}
+            data-testid={`input-field-${field.key}`}
+          />
+        );
       case 'related_module': {
         const linkedModuleId = settings.linkedModule;
         const linkedMod = modules.find(m => m.id === linkedModuleId);
@@ -422,7 +431,7 @@ const ModuleRecordForm: React.FC = () => {
                     ? field.settings.nameFieldLabel
                     : field.label;
                   return (
-                    <div key={field.id} style={{ gridColumn: (field.colSpan === 2 || field.type === 'textarea') ? '1 / -1' : undefined }}>
+                    <div key={field.id} style={{ gridColumn: (field.colSpan === 2 || field.type === 'textarea' || field.type === 'location') ? '1 / -1' : undefined }}>
                       <FormLabel label={displayLabel} required={field.required} />
                       {field.settings?.helpText && (
                         <Text style={{ fontSize: 12, color: '#999', display: 'block', marginBottom: 4 }}>{field.settings.helpText}</Text>
@@ -443,7 +452,7 @@ const ModuleRecordForm: React.FC = () => {
           <Title level={5} style={{ margin: '0 0 16px 0', fontWeight: 600 }}>Campos del formulario</Title>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
             {template.fields.map(field => (
-              <div key={field.id} style={{ gridColumn: (field.colSpan === 2 || field.type === 'textarea') ? '1 / -1' : undefined }}>
+              <div key={field.id} style={{ gridColumn: (field.colSpan === 2 || field.type === 'textarea' || field.type === 'location') ? '1 / -1' : undefined }}>
                 <FormLabel label={field.label} required={field.required} />
                 {renderField(field)}
               </div>
