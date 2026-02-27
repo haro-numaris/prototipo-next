@@ -131,7 +131,7 @@ export function getABVariant(): ABVariant {
   return (localStorage.getItem('unitDetailABVariant') as ABVariant) || 'A';
 }
 
-function renderField(field: any, unitValues: Record<string, any>, unit: UnitData) {
+function renderField(field: any, unitValues: Record<string, any>, unit: UnitData, variant?: ABVariant) {
   const val = unitValues[field.key];
   const displayVal = val && val !== '-' ? val : '-';
   if (field.key === 'icon') {
@@ -151,6 +151,17 @@ function renderField(field: any, unitValues: Record<string, any>, unit: UnitData
     );
   }
   if (field.type === 'location' && val && typeof val === 'object' && val.lat != null) {
+    if (variant === 'B') {
+      const mapsUrl = `https://www.google.com/maps?q=${val.lat},${val.lng}`;
+      return (
+        <div key={field.id} style={{ gridColumn: field.colSpan === 2 ? '1 / -1' : undefined }}>
+          <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
+          <a href={mapsUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#1867FF', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            {val.address || `${val.lat}, ${val.lng}`}
+          </a>
+        </div>
+      );
+    }
     return (
       <div key={field.id} style={{ gridColumn: field.colSpan === 2 ? '1 / -1' : undefined }}>
         <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
@@ -422,7 +433,7 @@ const UnitDetailAB: React.FC = () => {
                             <Text style={{ fontWeight: 500 }}>{unit.name}</Text>
                           </div>
                         )}
-                        {otherFields.map(field => renderField(field, unitValues, unit))}
+                        {otherFields.map(field => renderField(field, unitValues, unit, 'A'))}
                       </div>
                       {isFirst && renderCreatedModified(unit)}
                     </div>
@@ -448,7 +459,7 @@ const UnitDetailAB: React.FC = () => {
                             <Text style={{ fontWeight: 500 }}>{unit.name}</Text>
                           </div>
                         )}
-                        {otherFields.map(field => renderField(field, unitValues, unit))}
+                        {otherFields.map(field => renderField(field, unitValues, unit, 'B'))}
                       </div>
                       {isFirst && renderCreatedModified(unit)}
                       {!isLast && (
