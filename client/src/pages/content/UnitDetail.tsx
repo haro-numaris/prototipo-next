@@ -129,6 +129,7 @@ const UnitDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [activeTab, setActiveTab] = useState('general');
+  const [abExpanded, setAbExpanded] = useState(false);
   const [odometerPopoverOpen, setOdometerPopoverOpen] = useState(false);
   const [odometerValue, setOdometerValue] = useState('');
   const [createTagModalOpen, setCreateTagModalOpen] = useState(false);
@@ -892,7 +893,6 @@ const UnitDetail: React.FC = () => {
       </Modal>
 
       <div
-        onClick={() => navigate(`/contenido/unidades/${id}/ab`)}
         data-testid="ab-test-button"
         style={{
           position: 'fixed',
@@ -900,9 +900,8 @@ const UnitDetail: React.FC = () => {
           left: 24,
           zIndex: 1000,
           background: '#1a1a1a',
-          color: '#fff',
           borderRadius: 20,
-          padding: '8px 18px',
+          padding: abExpanded ? '4px' : '8px 18px',
           fontSize: 13,
           fontWeight: 500,
           cursor: 'pointer',
@@ -910,10 +909,38 @@ const UnitDetail: React.FC = () => {
           userSelect: 'none',
           display: 'flex',
           alignItems: 'center',
-          gap: 6,
+          gap: 0,
+          transition: 'all 0.2s ease',
         }}
       >
-        A/B
+        {!abExpanded ? (
+          <span onClick={() => setAbExpanded(true)} style={{ color: '#fff' }}>A/B</span>
+        ) : (
+          <>
+            {(['A', 'B'] as const).map(v => (
+              <div
+                key={v}
+                data-testid={`ab-toggle-${v}`}
+                onClick={() => {
+                  localStorage.setItem('unitDetailABVariant', v);
+                  navigate(`/contenido/unidades/${id}/ab`);
+                }}
+                style={{
+                  padding: '6px 16px',
+                  borderRadius: 20,
+                  fontSize: 13,
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                  color: '#999',
+                  background: 'transparent',
+                  transition: 'all 0.2s ease',
+                }}
+              >
+                Versión {v}
+              </div>
+            ))}
+          </>
+        )}
       </div>
     </div>
   );
