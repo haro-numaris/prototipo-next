@@ -80,6 +80,7 @@ export async function autoSeed() {
       await seedRulesIfEmpty();
       await seedUnitsDevicesZonesIfEmpty();
       await seedNotificationDataIfEmpty();
+      await seedCustomModulesIfEmpty();
       return;
     }
 
@@ -301,6 +302,8 @@ export async function autoSeed() {
         }
       }
     }
+
+    await seedCustomModulesIfEmpty();
 
     console.log('✅ Auto-seed completed!');
   } catch (error) {
@@ -1197,6 +1200,143 @@ async function seedUnitsDevicesZonesIfEmpty() {
     console.error('  ❌ Units/Devices/Zones seed error:', error);
   }
 }
+
+async function seedCustomModulesIfEmpty() {
+  try {
+    const existingModules = await storage.listCustomModules();
+    if (existingModules.length > 0) {
+      console.log('  ✅ Custom modules data already exists');
+      return;
+    }
+
+    console.log('  🌱 Seeding custom modules...');
+
+    const conductoresModule = await storage.createCustomModule({
+      moduleName: 'Conductores',
+      recordName: 'Conductor',
+      icon: 'Users',
+      description: 'Gestión de conductores de la flota vehicular',
+      active: true,
+      status: 'ACTIVE',
+      createdBy: 'ana.lopez@empresa.com',
+    });
+    console.log(`    ✓ Created module: Conductores (${conductoresModule.id})`);
+
+    for (const tag of CONDUCTORES_TAGS) {
+      try {
+        await storage.createTagDefinition({ ...tag, moduleId: conductoresModule.id });
+        console.log(`    ✓ Created tag: ${tag.name}`);
+      } catch (error) {
+        console.error(`    ✗ Error creating tag ${tag.name}:`, error);
+      }
+    }
+
+    const template = await storage.createModuleTemplate({
+      moduleId: conductoresModule.id,
+      name: 'Predeterminada',
+      isActive: true,
+      fields: CONDUCTORES_FIELDS,
+      sections: [{
+        id: 'section-info-general',
+        title: 'Información general',
+        order: 0,
+        fields: CONDUCTORES_FIELDS.map(f => f.id),
+      }],
+      createdBy: 'ana.lopez@empresa.com',
+    });
+    console.log(`    ✓ Created template: Predeterminada (${template.id})`);
+
+    for (const record of CONDUCTORES_RECORDS) {
+      try {
+        await storage.createModuleRecord({
+          moduleId: conductoresModule.id,
+          templateId: template.id,
+          values: record.values,
+          tags: record.tags,
+          createdBy: 'ana.lopez@empresa.com',
+        });
+        console.log(`    ✓ Created record: ${record.values.sys_name_id}`);
+      } catch (error) {
+        console.error(`    ✗ Error creating record:`, error);
+      }
+    }
+
+    console.log('  ✅ Custom modules seed completed!');
+  } catch (error) {
+    console.error('  ❌ Custom modules seed error:', error);
+  }
+}
+
+const CONDUCTORES_TAGS = [
+  { name: 'General', color: '#1890ff', isActive: true },
+  { name: 'VIP', color: '#722ed1', isActive: true },
+];
+
+const CONDUCTORES_FIELDS = [
+  { id: 'field-nombre', label: 'Nombre completo', key: 'nombre', type: 'text', required: true, settings: {} },
+  { id: 'field-telefono', label: 'Teléfono', key: 'telefono', type: 'phone', required: false, settings: {} },
+  { id: 'field-email', label: 'Email', key: 'email', type: 'email', required: false, settings: {} },
+  { id: 'field-licencia', label: 'Licencia', key: 'licencia', type: 'text', required: true, settings: {} },
+  { id: 'field-tipo-licencia', label: 'Tipo de licencia', key: 'tipo_licencia', type: 'select', required: false, settings: { options: ['Federal', 'Estatal', 'Internacional'] } },
+];
+
+const CONDUCTORES_RECORDS = [
+  {
+    values: {
+      sys_name_id: 'Carlos Méndez',
+      nombre: 'Carlos Méndez',
+      telefono: '+52 55 1234 5678',
+      email: 'carlos.mendez@empresa.com',
+      licencia: 'LIC-2024-001',
+      tipo_licencia: 'Federal',
+    },
+    tags: ['General'],
+  },
+  {
+    values: {
+      sys_name_id: 'Ana Rivera',
+      nombre: 'Ana Rivera',
+      telefono: '+52 55 9876 5432',
+      email: 'ana.rivera@empresa.com',
+      licencia: 'LIC-2024-002',
+      tipo_licencia: 'Federal',
+    },
+    tags: ['VIP'],
+  },
+  {
+    values: {
+      sys_name_id: 'Roberto Hernández',
+      nombre: 'Roberto Hernández',
+      telefono: '+52 55 5555 1234',
+      email: 'roberto.hernandez@empresa.com',
+      licencia: 'LIC-2024-003',
+      tipo_licencia: 'Estatal',
+    },
+    tags: ['General'],
+  },
+  {
+    values: {
+      sys_name_id: 'Laura Domínguez',
+      nombre: 'Laura Domínguez',
+      telefono: '+52 55 4444 5678',
+      email: 'laura.dominguez@empresa.com',
+      licencia: 'LIC-2024-004',
+      tipo_licencia: 'Federal',
+    },
+    tags: ['General'],
+  },
+  {
+    values: {
+      sys_name_id: 'Miguel Ángel Torres',
+      nombre: 'Miguel Ángel Torres',
+      telefono: '+52 55 3333 9012',
+      email: 'miguel.torres@empresa.com',
+      licencia: 'LIC-2024-005',
+      tipo_licencia: 'Internacional',
+    },
+    tags: ['VIP'],
+  },
+];
 
 async function seedRulesIfEmpty() {
   try {
