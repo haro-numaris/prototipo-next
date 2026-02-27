@@ -72,7 +72,7 @@ const ImageUploadField: React.FC<{
   if (value.length > 0) {
     return (
       <div data-testid={testId} style={dropzoneStyle}>
-        <div style={{ maxHeight: 120, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div style={{ maxHeight: 140, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
           {value.map(file => (
             <div
               key={file.uid}
@@ -201,7 +201,7 @@ const FileUploadField: React.FC<{
   if (value.length > 0) {
     return (
       <div data-testid={testId} style={dropzoneStyle}>
-        <div style={{ maxHeight: 120, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div style={{ maxHeight: 140, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
           {value.map(file => (
             <div
               key={file.uid}
