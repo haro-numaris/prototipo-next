@@ -1664,7 +1664,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                   onChange={e => onUpdateSettings({ allowDuplicates: e.target.checked })}
                   data-testid="checkbox-allow-duplicates"
                 >
-                  <Text style={{ fontSize: 14, color: '#344054' }}>Permitir nombres duplicados</Text>
+                  <Text style={{ fontSize: 14, color: '#344054' }}>No permitir nombres duplicados</Text>
                 </Checkbox>
               </div>
             </>
