@@ -153,7 +153,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({ value, onChange, disabl
     const loc: LocationValue = { address: option.value, lat: option.lat, lng: option.lng };
     onChange?.(loc);
     setMapCenter([option.lat, option.lng]);
-    setSearchText('');
+    setSearchText(option.value);
     setOptions([]);
     setSearchError(null);
   };
@@ -164,6 +164,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({ value, onChange, disabl
     const addr = await reverseGeocode(lat, lng);
     onChange?.({ address: addr || undefined, lat, lng });
     setMapCenter([lat, lng]);
+    if (addr) setSearchText(addr);
     setGeocoding(false);
   }, [disabled, onChange]);
 
@@ -172,6 +173,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({ value, onChange, disabl
     const addr = await reverseGeocode(lat, lng);
     onChange?.({ address: addr || undefined, lat, lng });
     setMapCenter([lat, lng]);
+    if (addr) setSearchText(addr);
     setGeocoding(false);
   }, [onChange]);
 
@@ -191,6 +193,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({ value, onChange, disabl
         const addr = await reverseGeocode(lat, lng);
         onChange?.({ address: addr || undefined, lat, lng });
         setMapCenter([lat, lng]);
+        if (addr) setSearchText(addr);
         setGeocoding(false);
       },
       () => {}
