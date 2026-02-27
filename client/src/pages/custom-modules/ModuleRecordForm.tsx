@@ -119,8 +119,6 @@ const ImageUploadField: React.FC<{
               style={{
                 marginTop: 8,
                 padding: '10px 0',
-                border: '1px dashed #d9d9d9',
-                borderRadius: 8,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -128,7 +126,6 @@ const ImageUploadField: React.FC<{
                 gap: 6,
               }}
             >
-              <PictureOutlined style={{ fontSize: 16, color: '#8c8c8c' }} />
               <span style={{ fontSize: 13, color: '#1867FF' }}>+ Agregar imagen</span>
             </div>
           </Upload>
@@ -245,8 +242,6 @@ const FileUploadField: React.FC<{
               style={{
                 marginTop: 8,
                 padding: '10px 0',
-                border: '1px dashed #d9d9d9',
-                borderRadius: 8,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -254,7 +249,6 @@ const FileUploadField: React.FC<{
                 gap: 6,
               }}
             >
-              <InboxOutlined style={{ fontSize: 16, color: '#8c8c8c' }} />
               <span style={{ fontSize: 13, color: '#1867FF' }}>+ Agregar archivo</span>
             </div>
           </Upload>
