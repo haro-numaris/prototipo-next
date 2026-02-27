@@ -446,7 +446,7 @@ const ModuleRecordForm: React.FC = () => {
         });
 
       return filteredSections.map((section, sIdx) => (
-        <div key={section.id} style={{ border: '1px solid #f0f0f0', borderRadius: 12, padding: 24, marginBottom: 16 }}>
+        <div key={section.id} style={sIdx > 0 ? { borderTop: '1px solid #f0f0f0', marginTop: 24, paddingTop: 24 } : undefined}>
           <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>{section.name}</Title>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
             {renderSectionFields(section.fields)}
@@ -457,8 +457,7 @@ const ModuleRecordForm: React.FC = () => {
 
     if (template.fields && template.fields.length > 0) {
       return (
-        <div style={{ border: '1px solid #f0f0f0', borderRadius: 12, padding: 24 }}>
-          <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>Campos del formulario</Title>
+        <div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
             {renderSectionFields(template.fields)}
           </div>
@@ -516,7 +515,7 @@ const ModuleRecordForm: React.FC = () => {
         {selectedTemplate && renderSections(selectedTemplate)}
 
         {selectedTemplate && isEdit && (
-          <div style={{ border: '1px solid #f0f0f0', borderRadius: 12, padding: 24 }}>
+          <div style={{ borderTop: '1px solid #f0f0f0', marginTop: 24, paddingTop: 24 }}>
             <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>Etiquetas</Title>
 
             {requiredTagIds.length > 0 && (
