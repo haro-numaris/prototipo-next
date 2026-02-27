@@ -5,6 +5,8 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCustomModulesStore, RelatedListDefinition, ModuleRecordData } from '../../lib/customModulesStore';
 import { RelatedListSection, AutoRelatedLists } from '../../components/common/RelatedListSection';
+import { LocationDisplay } from '../../components/common/LocationPicker';
+import type { LocationValue } from '../../components/common/LocationPicker';
 
 const { Title, Text } = Typography;
 
@@ -240,14 +242,25 @@ const ModuleRecordDetail: React.FC = () => {
     <div style={{ padding: 24 }}>
       <div style={{ ...innerCardStyle, marginBottom: 0 }}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
-          {section.fields.filter(f => !f.locked).map(field => (
-            <div key={field.id} style={{ gridColumn: field.type === 'textarea' ? '1 / -1' : undefined }}>
-              <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
-              <Text data-testid={`text-field-${field.key}`} style={{ fontWeight: 500 }}>
-                {getFieldDisplayValue(field.key, record.values?.[field.key], field)}
-              </Text>
-            </div>
-          ))}
+          {section.fields.filter(f => !f.locked).map(field => {
+            const fieldVal = record.values?.[field.key];
+            if (field.type === 'location' && fieldVal && typeof fieldVal === 'object' && fieldVal.lat != null) {
+              return (
+                <div key={field.id} style={{ gridColumn: '1 / -1' }}>
+                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
+                  <LocationDisplay value={fieldVal as LocationValue} />
+                </div>
+              );
+            }
+            return (
+              <div key={field.id} style={{ gridColumn: field.type === 'textarea' ? '1 / -1' : undefined }}>
+                <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
+                <Text data-testid={`text-field-${field.key}`} style={{ fontWeight: 500 }}>
+                  {getFieldDisplayValue(field.key, fieldVal, field)}
+                </Text>
+              </div>
+            );
+          })}
           {section.fields.filter(f => !f.locked).length === 0 && (
             <Text style={{ color: '#8c8c8c' }}>Sin campos en esta sección</Text>
           )}

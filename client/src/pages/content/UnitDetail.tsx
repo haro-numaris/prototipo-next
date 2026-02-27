@@ -14,6 +14,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { CustomPagination } from '../../components/common/CustomPagination';
 import { AutoRelatedLists } from '../../components/common/RelatedListSection';
 import { loadTemplateSections } from '../../components/common/DynamicTemplateSections';
+import { LocationDisplay } from '../../components/common/LocationPicker';
+import type { LocationValue } from '../../components/common/LocationPicker';
 import type { SectionDefinition, FieldType } from '../../lib/customModulesStore';
 
 const { Title, Text } = Typography;
@@ -359,6 +361,14 @@ const UnitDetail: React.FC = () => {
                           <div key={field.id}>
                             <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
                             <Text>{val ? 'Sí' : 'No'}</Text>
+                          </div>
+                        );
+                      }
+                      if (field.type === 'location' && val && typeof val === 'object' && val.lat != null) {
+                        return (
+                          <div key={field.id} style={{ gridColumn: '1 / -1' }}>
+                            <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
+                            <LocationDisplay value={val as LocationValue} />
                           </div>
                         );
                       }

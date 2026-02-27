@@ -287,4 +287,42 @@ const LocationPicker: React.FC<LocationPickerProps> = ({ value, onChange, disabl
   );
 };
 
+interface LocationDisplayProps {
+  value: LocationValue;
+}
+
+export function LocationDisplay({ value }: LocationDisplayProps) {
+  return (
+    <div style={{ marginTop: 4 }}>
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6,
+      }}>
+        <MapPin size={14} color="#2F54EB" />
+        <Text style={{ fontSize: 13, color: '#344054' }}>
+          {value.address || `${value.lat.toFixed(4)}, ${value.lng.toFixed(4)}`}
+        </Text>
+        <Text style={{ fontSize: 11, color: '#98A2B3', whiteSpace: 'nowrap' }}>
+          ({value.lat.toFixed(4)}, {value.lng.toFixed(4)})
+        </Text>
+      </div>
+      <div style={{ borderRadius: 8, overflow: 'hidden', border: '1px solid #EAECF0', height: 180 }}>
+        <MapContainer
+          center={[value.lat, value.lng]}
+          zoom={15}
+          style={{ height: '100%', width: '100%' }}
+          zoomControl={false}
+          dragging={false}
+          scrollWheelZoom={false}
+          doubleClickZoom={false}
+          touchZoom={false}
+          attributionControl={false}
+        >
+          <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+          <Marker position={[value.lat, value.lng]} />
+        </MapContainer>
+      </div>
+    </div>
+  );
+}
+
 export default LocationPicker;
