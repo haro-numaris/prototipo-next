@@ -3261,13 +3261,13 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                         e.dataTransfer.effectAllowed = 'copy';
                       }}
                       style={{
-                        padding: '10px 12px', borderRadius: 10, border: '1px solid #C8CCD4',
-                        cursor: 'grab', display: 'flex', alignItems: 'center', gap: 10,
-                        background: '#fff', minHeight: 44,
+                        padding: '6px 10px', borderRadius: 8, border: '1px solid #C8CCD4',
+                        cursor: 'grab', display: 'flex', alignItems: 'center', gap: 8,
+                        background: '#fff', minHeight: 34,
                       }}
                     >
-                      <FieldIcon type={field.type} size={28} />
-                      <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <FieldIcon type={field.type} size={22} />
+                      <Text style={{ fontSize: 12, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {field.label || field.key || 'Sin nombre'}
                       </Text>
                       {hasDeps ? (
