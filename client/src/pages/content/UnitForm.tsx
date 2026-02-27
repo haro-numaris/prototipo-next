@@ -79,9 +79,36 @@ const UnitForm: React.FC = () => {
   
   const existingUnit = id ? mockUnits[id] : null;
 
-  const templateSections = useMemo(() => loadTemplateSections('sys_units', DEFAULT_SECTIONS), []);
+  const defaultSections = useMemo(() => loadTemplateSections('sys_units', DEFAULT_SECTIONS), []);
 
-  const [template, setTemplate] = useState('vehicle');
+  const allSystemTemplates = useMemo(() => {
+    try {
+      const all = JSON.parse(localStorage.getItem('sysModuleTemplates') || '[]') as { id: string; moduleId: string; name: string; isActive: boolean; sections: SectionDefinition[] }[];
+      return all.filter(t => t.moduleId === 'sys_units' && t.isActive);
+    } catch { return []; }
+  }, []);
+
+  const templateOptions = useMemo(() => {
+    const opts: { key: string; label: string; sections: SectionDefinition[] }[] = [
+      { key: 'default', label: 'Predeterminada', sections: defaultSections },
+      ...allSystemTemplates.map(t => ({ key: t.id, label: t.name, sections: t.sections })),
+    ];
+    return opts;
+  }, [defaultSections, allSystemTemplates]);
+
+  const [selectedTemplateKey, setSelectedTemplateKey] = useState(templateOptions[0]?.key || 'default');
+
+  const templateSections = useMemo(() => {
+    const found = templateOptions.find(t => t.key === selectedTemplateKey);
+    return found ? found.sections : defaultSections;
+  }, [selectedTemplateKey, templateOptions, defaultSections]);
+
+  const handleTemplateChange = (key: string) => {
+    setSelectedTemplateKey(key);
+    setFormValues({ icon: 'car' });
+    setName('');
+  };
+
   const [name, setName] = useState(existingUnit?.name || '');
   const [formValues, setFormValues] = useState<Record<string, any>>(() => {
     if (existingUnit) {
@@ -168,26 +195,17 @@ const UnitForm: React.FC = () => {
     message.success('Dispositivo creado');
   };
 
-  const templateItems = [
-    { 
-      key: 'vehicle', 
-      label: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {template === 'vehicle' && <CheckOutlined style={{ color: '#1867FF' }} />}
-          <span style={{ marginLeft: template === 'vehicle' ? 0 : 22 }}>Vehículo</span>
-        </div>
-      )
-    },
-    { 
-      key: 'template', 
-      label: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {template === 'template' && <CheckOutlined style={{ color: '#1867FF' }} />}
-          <span style={{ marginLeft: template === 'template' ? 0 : 22 }}>Nueva unidad de prueba</span>
-        </div>
-      )
-    },
-  ];
+  const selectedTemplateName = templateOptions.find(t => t.key === selectedTemplateKey)?.label || 'Predeterminada';
+
+  const templateItems = templateOptions.map(opt => ({
+    key: opt.key,
+    label: (
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        {selectedTemplateKey === opt.key && <CheckOutlined style={{ color: '#1867FF' }} />}
+        <span style={{ marginLeft: selectedTemplateKey === opt.key ? 0 : 22 }}>{opt.label}</span>
+      </div>
+    ),
+  }));
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
@@ -211,7 +229,7 @@ const UnitForm: React.FC = () => {
                   { key: 'header', label: <Text style={{ color: '#8c8c8c', fontSize: 12 }}>Plantillas</Text>, disabled: true },
                   ...templateItems
                 ],
-                onClick: ({ key }) => key !== 'header' && setTemplate(key)
+                onClick: ({ key }) => key !== 'header' && handleTemplateChange(key)
               }}
               trigger={['click']}
             >
@@ -225,7 +243,7 @@ const UnitForm: React.FC = () => {
                   gap: 8
                 }}
               >
-                {template === 'vehicle' ? 'Vehículo' : 'Nueva unidad de prueba'}
+                {selectedTemplateName}
                 <DownOutlined style={{ fontSize: 10 }} />
               </Button>
             </Dropdown>
