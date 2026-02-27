@@ -1,0 +1,106 @@
+OBJETIVO
+Ajustar el comportamiento y copy del bloque “Campos sin utilizar” para que:
+1) Primero se compruebe si el prototipo ya funciona así.
+2) Si no funciona, se implemente.
+3) No se hagan cambios innecesarios de UI/layout fuera de lo indicado (NO rediseñar pantallas, NO cambiar estructura general, solo estados, labels, habilitación/deshabilitación, tooltips y lógica).
+
+CONTEXTO
+En “Campos sin utilizar” aparecen campos con badge “En uso”, lo cual es confuso. Debe existir una regla clara:
+- Un campo desactivado puede eliminarse definitivamente SOLO si no tiene dependencias.
+- Si tiene dependencias, debe bloquearse la eliminación y explicarse por qué.
+
+DEFINICIONES
+Campo desactivado (soft delete): campo que ya existe en el sistema (ya fue creado/guardado al menos una vez), pero fue removido del formulario/plantilla activa.
+Dependencias (campo “en uso” / “con dependencias”):
+- Está presente en 1+ plantillas (templates_count > 0)
+- Tiene valores en 1+ registros (records_with_value_count > 0)
+- Está involucrado en relación (is_relation == true) y/o tiene relación activa (relation_active == true)
+- Es campo de sistema o no editable (is_system == true) => no debe poder eliminarse
+- Es campo requerido por sistema (ej. identificador/título del registro) (is_required_system == true) => no eliminable
+
+ESTADOS UX REQUERIDOS
+A) Campo desactivado SIN dependencias:
+- Aparece dentro de “Campos sin utilizar”
+- Badge: “Sin uso”
+- Menú (⋮): opciones:
+  - Restaurar
+  - Eliminar definitivamente (habilitado)
+- Al eliminar definitivamente:
+  - Modal de confirmación:
+    Título: “Eliminar campo definitivamente”
+    Texto: “Este campo se eliminará de forma permanente. Esta acción no se puede deshacer.”
+    Botones: Cancelar / Eliminar
+  - Si confirma: eliminar campo y removerlo del listado
+
+B) Campo desactivado CON dependencias:
+- Aparece en una subsección separada (SIN rediseñar): debajo del mismo acordeón “Campos sin utilizar”, agregar encabezado interno:
+  - “Campos desactivados con dependencias”
+- Badge: “Con dependencias”
+- Menú (⋮):
+  - Restaurar (habilitado)
+  - Eliminar definitivamente (DESHABILITADO)
+    - Tooltip al hover: “No puedes eliminar este campo porque tiene dependencias: {detalle}”
+    - Detalle debe listar solo lo aplicable:
+      - “Se usa en {templates_count} plantilla(s)”
+      - “Tiene datos en {records_with_value_count} registro(s)”
+      - “Está ligado a una relación con {related_module_name}”
+      - “Es un campo del sistema”
+- Nota debajo de estas listas (mantener similar al copy actual, pero corregir):
+  “Los campos con dependencias no se pueden eliminar definitivamente hasta resolverlas.”
+
+RESTRICCIONES (MUY IMPORTANTE)
+- NO modificar otras pantallas (listado de módulos, detalle de módulo, etc).
+- NO cambiar el layout general: solo agregar subsección dentro del bloque existente, badges, estados del menú y tooltips/modales.
+- NO cambiar estilos globales.
+- NO renombrar componentes generales si no es necesario.
+- NO inventar nuevas rutas.
+
+PASO 1: VERIFICACIÓN ANTES DE CAMBIOS
+Antes de implementar, revisar el comportamiento actual en el prototipo:
+1) Crear un módulo y agregar un campo nuevo.
+2) Guardar el formulario.
+3) Desactivar el campo (removerlo del formulario) y guardar.
+4) Ver dónde aparece: “Campos sin utilizar”.
+5) Intentar “Eliminar definitivamente”.
+6) Ver si:
+   - Se bloquea cuando hay dependencias reales
+   - Se permite cuando no hay dependencias
+   - El badge y copy son coherentes
+
+Si ya cumple A y B, NO hacer cambios; solo documentar en comentarios qué se validó y dónde.
+
+PASO 2: IMPLEMENTACIÓN (SOLO SI FALLA)
+1) Agregar cómputo de dependencias:
+   - hasDependencies = (
+       templates_count > 0 OR
+       records_with_value_count > 0 OR
+       (is_relation AND relation_active) OR
+       is_system OR
+       is_required_system
+     )
+2) Al construir el listado dentro de “Campos sin utilizar”:
+   - unusedFields = disabledFields.filter(!hasDependencies)
+   - dependentFields = disabledFields.filter(hasDependencies)
+3) Render:
+   - Sección “Campos sin utilizar” muestra unusedFields con badge “Sin uso”
+   - Debajo, si dependentFields.length > 0, mostrar encabezado “Campos desactivados con dependencias” y su lista con badge “Con dependencias”
+4) Menú contextual:
+   - Restaurar siempre habilitado (siempre que el campo no sea system-only locked)
+   - Eliminar definitivamente:
+     - habilitado si !hasDependencies
+     - deshabilitado si hasDependencies con tooltip (razones)
+5) Modal de confirmación al eliminar (solo en !hasDependencies)
+6) Actualizar textos del pie:
+   - reemplazar “En uso” por “Con dependencias” cuando aplique
+
+CASOS PARA DEMO (AGREGAR AL PROTOTIPO COMO DATOS/ESCENARIOS)
+1) Campo desactivado sin datos y sin plantilla: eliminable
+2) Campo desactivado con datos en registros: no eliminable + tooltip “Tiene datos en N registro(s)”
+3) Campo desactivado usado en otra plantilla: no eliminable + tooltip “Se usa en N plantilla(s)”
+4) Campo relación a otro módulo: no eliminable + tooltip “Está ligado a una relación con X”
+5) Campo sistema: no eliminable + tooltip “Es un campo del sistema”
+
+ENTREGABLE
+- Comportamiento funcionando según A/B
+- Comentario en el PR/commit indicando el resultado del PASO 1 (si ya funcionaba o qué fallaba)
+- Sin cambios fuera del bloque “Campos sin utilizar”

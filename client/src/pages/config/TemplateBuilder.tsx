@@ -2423,11 +2423,24 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       if (field) {
         const fieldWithMockCounters = { ...field };
         if (field.key && field.label) {
-          fieldWithMockCounters._mockRecordsWithData = Math.floor(Math.random() * 8);
+          const hash = (field.key || '').length + (field.label || '').length;
           if (field.type === 'related_module') {
-            fieldWithMockCounters._mockRelationsCount = Math.floor(Math.random() * 5) + 1;
+            fieldWithMockCounters._mockRelationsCount = 1;
+            fieldWithMockCounters._mockRecordsWithData = 3;
+            fieldWithMockCounters._mockTemplatesCount = 0;
+          } else if (hash % 3 === 0) {
+            fieldWithMockCounters._mockRecordsWithData = 5;
+            fieldWithMockCounters._mockTemplatesCount = 2;
+            fieldWithMockCounters._mockRelationsCount = 0;
+          } else if (hash % 3 === 1) {
+            fieldWithMockCounters._mockRecordsWithData = 0;
+            fieldWithMockCounters._mockTemplatesCount = 0;
+            fieldWithMockCounters._mockRelationsCount = 0;
+          } else {
+            fieldWithMockCounters._mockRecordsWithData = 12;
+            fieldWithMockCounters._mockTemplatesCount = 0;
+            fieldWithMockCounters._mockRelationsCount = 0;
           }
-          fieldWithMockCounters._mockTemplatesCount = Math.random() > 0.5 ? 1 : 0;
         } else {
           fieldWithMockCounters._mockRecordsWithData = 0;
           fieldWithMockCounters._mockRelationsCount = 0;
@@ -2484,14 +2497,19 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
 
   const getFieldDeleteBlockReasons = useCallback((field: FieldDefinition): string[] => {
     const reasons: string[] = [];
-    if ((field._mockRecordsWithData ?? 0) > 0) {
-      reasons.push(`${field._mockRecordsWithData} registro(s) contienen datos de este campo`);
-    }
-    if (field.type === 'related_module' && (field._mockRelationsCount ?? 0) > 0) {
-      reasons.push(`${field._mockRelationsCount} relación(es) activa(s) dependen de este campo`);
+    if (field.locked) {
+      reasons.push('Es un campo del sistema');
+      return reasons;
     }
     if ((field._mockTemplatesCount ?? 0) > 0) {
-      reasons.push(`${field._mockTemplatesCount} plantilla(s) utilizan este campo`);
+      reasons.push(`Se usa en ${field._mockTemplatesCount} plantilla(s)`);
+    }
+    if ((field._mockRecordsWithData ?? 0) > 0) {
+      reasons.push(`Tiene datos en ${field._mockRecordsWithData} registro(s)`);
+    }
+    if (field.type === 'related_module' && (field._mockRelationsCount ?? 0) > 0) {
+      const moduleName = field.settings?.relatedModuleId || 'otro módulo';
+      reasons.push(`Está ligado a una relación con ${moduleName}`);
     }
     return reasons;
   }, []);
@@ -2507,12 +2525,12 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         icon: <ExclamationCircleOutlined style={{ color: '#faad14' }} />,
         content: (
           <div>
-            <p style={{ marginBottom: 8 }}>El campo no puede eliminarse definitivamente porque:</p>
+            <p style={{ marginBottom: 8 }}>Este campo tiene dependencias activas:</p>
             <ul style={{ margin: 0, paddingLeft: 20, color: '#667085' }}>
               {blockReasons.map((r, i) => <li key={i}>{r}</li>)}
             </ul>
             <p style={{ marginTop: 12, fontSize: 13, color: '#98A2B3' }}>
-              Elimina las dependencias antes de eliminar el campo.
+              Los campos con dependencias no se pueden eliminar definitivamente hasta resolverlas.
             </p>
           </div>
         ),
@@ -2529,7 +2547,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         content += ' Se eliminarán las referencias a registros relacionados. Los registros del módulo relacionado NO se eliminarán.';
       }
       Modal.confirm({
-        title: 'Eliminar campo y datos',
+        title: 'Eliminar campo definitivamente',
         icon: <ExclamationCircleOutlined style={{ color: '#F04438' }} />,
         content: (
           <div>
@@ -2555,9 +2573,9 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       });
     } else {
       Modal.confirm({
-        title: 'Eliminar campo permanentemente',
+        title: 'Eliminar campo definitivamente',
         icon: <ExclamationCircleOutlined />,
-        content: 'Esta acción eliminará el campo. No se puede deshacer.',
+        content: 'Este campo se eliminará de forma permanente. Esta acción no se puede deshacer.',
         okText: 'Eliminar',
         cancelText: 'Cancelar',
         okButtonProps: { danger: true },
@@ -3213,82 +3231,109 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                   Campos sin utilizar {unusedFields.length > 0 && <span style={{ fontWeight: 400, fontSize: 12, color: '#98A2B3' }}>({unusedFields.length})</span>}
                 </Text>
               </div>
-              {!unusedCollapsed && (
-                <div style={{ padding: '0 16px 12px', flex: 1, overflowY: 'auto', minHeight: 0 }}>
-                  {unusedFields.length === 0 ? (
-                    <Text style={{ fontSize: 13, color: '#98A2B3', display: 'block', padding: '4px 0' }}>
-                      Los campos removidos aparecerán aquí
-                    </Text>
-                  ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, overflowY: 'auto', flex: 1 }}>
-                      {unusedFields.map(field => {
-                        const nonLockedSections = sections.filter(s => !s.locked);
-                        const deleteBlockReasons = getFieldDeleteBlockReasons(field);
-                        const isDeleteBlocked = deleteBlockReasons.length > 0;
-                        const unusedMenuItems = [
-                          ...(nonLockedSections.length > 0 ? [{ key: 'restore', label: 'Restaurar' }] : []),
-                          { type: 'divider' as const },
-                          { key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true as const, disabled: isDeleteBlocked },
-                        ];
-                        return (
-                          <div
-                            key={field.id}
-                            data-testid={`unused-field-${field.id}`}
-                            draggable
-                            onDragStart={(e) => {
-                              e.dataTransfer.setData('application/unused-field', field.id);
-                              e.dataTransfer.effectAllowed = 'copy';
-                            }}
-                            style={{
-                              padding: '10px 12px', borderRadius: 10, border: '1px solid #C8CCD4',
-                              cursor: 'grab', display: 'flex', alignItems: 'center', gap: 10,
-                              background: '#fff', minHeight: 44,
-                            }}
-                          >
-                            <FieldIcon type={field.type} size={28} />
-                            <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                              {field.label || field.key || 'Sin nombre'}
-                            </Text>
-                            {isDeleteBlocked && (
-                              <Tooltip title={deleteBlockReasons.join('. ')}>
-                                <span style={{ fontSize: 10, color: '#D97706', fontWeight: 600, background: '#FFFBEB', padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap' }}>En uso</span>
-                              </Tooltip>
-                            )}
-                            <Dropdown
-                              menu={{
-                                items: unusedMenuItems,
-                                onClick: ({ key, domEvent }) => {
-                                  domEvent.stopPropagation();
-                                  if (key === 'restore' && nonLockedSections.length > 0) {
-                                    restoreFieldFromUnused(field.id, nonLockedSections[0].id);
-                                  } else if (key === 'permanent-delete') {
-                                    permanentDeleteField(field.id);
-                                  }
-                                },
-                              }}
-                              trigger={['click']}
-                            >
-                              <Button
-                                type="text"
-                                size="small"
-                                icon={<MoreOutlined style={{ fontSize: 12 }} />}
-                                onClick={e => e.stopPropagation()}
-                                style={{ minWidth: 24, width: 24, height: 24, padding: 0, color: '#667085' }}
-                                data-testid={`unused-menu-${field.id}`}
-                              />
-                            </Dropdown>
-                          </div>
-                        );
-                      })}
+              {!unusedCollapsed && (() => {
+                const noDeps = unusedFields.filter(f => getFieldDeleteBlockReasons(f).length === 0);
+                const withDeps = unusedFields.filter(f => getFieldDeleteBlockReasons(f).length > 0);
+                const renderUnusedItem = (field: FieldDefinition, hasDeps: boolean) => {
+                  const nonLockedSections = sections.filter(s => !s.locked);
+                  const deleteBlockReasons = getFieldDeleteBlockReasons(field);
+                  const unusedMenuItems = [
+                    ...(nonLockedSections.length > 0 ? [{ key: 'restore', label: 'Restaurar' }] : []),
+                    { type: 'divider' as const },
+                    {
+                      key: 'permanent-delete',
+                      label: hasDeps ? (
+                        <Tooltip title={`No puedes eliminar este campo porque tiene dependencias: ${deleteBlockReasons.join('. ')}`} placement="left">
+                          <span>Eliminar definitivamente</span>
+                        </Tooltip>
+                      ) : 'Eliminar definitivamente',
+                      danger: true as const,
+                      disabled: hasDeps,
+                    },
+                  ];
+                  return (
+                    <div
+                      key={field.id}
+                      data-testid={`unused-field-${field.id}`}
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('application/unused-field', field.id);
+                        e.dataTransfer.effectAllowed = 'copy';
+                      }}
+                      style={{
+                        padding: '10px 12px', borderRadius: 10, border: '1px solid #C8CCD4',
+                        cursor: 'grab', display: 'flex', alignItems: 'center', gap: 10,
+                        background: '#fff', minHeight: 44,
+                      }}
+                    >
+                      <FieldIcon type={field.type} size={28} />
+                      <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {field.label || field.key || 'Sin nombre'}
+                      </Text>
+                      {hasDeps ? (
+                        <Tooltip title={deleteBlockReasons.join('. ')}>
+                          <span style={{ fontSize: 10, color: '#D97706', fontWeight: 600, background: '#FFFBEB', padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap' }}>Con dependencias</span>
+                        </Tooltip>
+                      ) : (
+                        <span style={{ fontSize: 10, color: '#52c41a', fontWeight: 600, background: '#F6FFED', padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap' }}>Sin uso</span>
+                      )}
+                      <Dropdown
+                        menu={{
+                          items: unusedMenuItems,
+                          onClick: ({ key, domEvent }) => {
+                            domEvent.stopPropagation();
+                            if (key === 'restore' && nonLockedSections.length > 0) {
+                              restoreFieldFromUnused(field.id, nonLockedSections[0].id);
+                            } else if (key === 'permanent-delete') {
+                              permanentDeleteField(field.id);
+                            }
+                          },
+                        }}
+                        trigger={['click']}
+                      >
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<MoreOutlined style={{ fontSize: 12 }} />}
+                          onClick={e => e.stopPropagation()}
+                          style={{ minWidth: 24, width: 24, height: 24, padding: 0, color: '#667085' }}
+                          data-testid={`unused-menu-${field.id}`}
+                        />
+                      </Dropdown>
                     </div>
-                  )}
-                  {unusedFields.length > 0 && unusedFields.some(f => getFieldDeleteBlockReasons(f).length > 0) && (
-                    <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginTop: 8 }}>
-                      Los campos marcados como "En uso" no pueden eliminarse hasta resolver sus dependencias.
-                    </Text>
-                  )}
-                </div>
-              )}
+                  );
+                };
+                return (
+                  <div style={{ padding: '0 16px 12px', flex: 1, overflowY: 'auto', minHeight: 0 }}>
+                    {unusedFields.length === 0 ? (
+                      <Text style={{ fontSize: 13, color: '#98A2B3', display: 'block', padding: '4px 0' }}>
+                        Los campos removidos aparecerán aquí
+                      </Text>
+                    ) : (
+                      <>
+                        {noDeps.length > 0 && (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                            {noDeps.map(f => renderUnusedItem(f, false))}
+                          </div>
+                        )}
+                        {withDeps.length > 0 && (
+                          <>
+                            <Text style={{ fontSize: 12, fontWeight: 600, color: '#667085', display: 'block', marginTop: noDeps.length > 0 ? 16 : 0, marginBottom: 8 }}>
+                              Campos desactivados con dependencias
+                            </Text>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                              {withDeps.map(f => renderUnusedItem(f, true))}
+                            </div>
+                            <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginTop: 8 }}>
+                              Los campos con dependencias no se pueden eliminar definitivamente hasta resolverlas.
+                            </Text>
+                          </>
+                        )}
+                      </>
+                    )}
+                  </div>
+                );
+              })()}
           </div>
         </div>
         )}
@@ -3708,50 +3753,82 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           </Text>
           {unusedFields.length === 0 ? (
             <Text style={{ fontSize: 13, color: '#98A2B3', display: 'block', padding: '4px 0' }}>Los campos removidos aparecerán aquí</Text>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: unusedFields.length > 4 ? 200 : 'auto', overflowY: unusedFields.length > 4 ? 'auto' : 'visible' }}>
-              {unusedFields.map(field => {
-                const nls = sections.filter(s => !s.locked);
-                const drawerDeleteBlockReasons = getFieldDeleteBlockReasons(field);
-                const drawerIsDeleteBlocked = drawerDeleteBlockReasons.length > 0;
-                const drawerUnusedMenuItems = [
-                  ...(nls.length > 0 ? [{ key: 'restore', label: 'Restaurar' }] : []),
-                  { type: 'divider' as const },
-                  { key: 'permanent-delete', label: 'Eliminar definitivamente', danger: true as const, disabled: drawerIsDeleteBlocked },
-                ];
-                return (
-                  <div key={field.id} data-testid={`drawer-unused-field-${field.id}`} style={{
-                    padding: '10px 12px', borderRadius: 10, border: '1px solid #C8CCD4',
-                    display: 'flex', alignItems: 'center', gap: 10, background: '#fff', minHeight: 44,
-                  }}>
-                    <FieldIcon type={field.type} size={28} />
-                    <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{field.label || field.key || 'Sin nombre'}</Text>
-                    {drawerIsDeleteBlocked && (
-                      <Tooltip title={drawerDeleteBlockReasons.join('. ')}>
-                        <span style={{ fontSize: 10, color: '#D97706', fontWeight: 600, background: '#FFFBEB', padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap' }}>En uso</span>
-                      </Tooltip>
-                    )}
-                    <Dropdown
-                      menu={{
-                        items: drawerUnusedMenuItems,
-                        onClick: ({ key, domEvent }) => {
-                          domEvent.stopPropagation();
-                          if (key === 'restore' && nls.length > 0) restoreFieldFromUnused(field.id, nls[0].id);
-                          else if (key === 'permanent-delete') permanentDeleteField(field.id);
-                        },
-                      }}
-                      trigger={['click']}
-                    >
-                      <Button type="text" size="small" icon={<MoreOutlined style={{ fontSize: 12 }} />}
-                        onClick={e => e.stopPropagation()}
-                        data-testid={`drawer-unused-menu-${field.id}`}
-                        style={{ minWidth: 24, width: 24, height: 24, padding: 0, color: '#667085' }} />
-                    </Dropdown>
+          ) : (() => {
+            const drNoDeps = unusedFields.filter(f => getFieldDeleteBlockReasons(f).length === 0);
+            const drWithDeps = unusedFields.filter(f => getFieldDeleteBlockReasons(f).length > 0);
+            const renderDrawerItem = (field: FieldDefinition, hasDeps: boolean) => {
+              const nls = sections.filter(s => !s.locked);
+              const reasons = getFieldDeleteBlockReasons(field);
+              const menuItems = [
+                ...(nls.length > 0 ? [{ key: 'restore', label: 'Restaurar' }] : []),
+                { type: 'divider' as const },
+                {
+                  key: 'permanent-delete',
+                  label: hasDeps ? (
+                    <Tooltip title={`No puedes eliminar este campo porque tiene dependencias: ${reasons.join('. ')}`} placement="left">
+                      <span>Eliminar definitivamente</span>
+                    </Tooltip>
+                  ) : 'Eliminar definitivamente',
+                  danger: true as const,
+                  disabled: hasDeps,
+                },
+              ];
+              return (
+                <div key={field.id} data-testid={`drawer-unused-field-${field.id}`} style={{
+                  padding: '10px 12px', borderRadius: 10, border: '1px solid #C8CCD4',
+                  display: 'flex', alignItems: 'center', gap: 10, background: '#fff', minHeight: 44,
+                }}>
+                  <FieldIcon type={field.type} size={28} />
+                  <Text style={{ fontSize: 13, color: '#344054', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{field.label || field.key || 'Sin nombre'}</Text>
+                  {hasDeps ? (
+                    <Tooltip title={reasons.join('. ')}>
+                      <span style={{ fontSize: 10, color: '#D97706', fontWeight: 600, background: '#FFFBEB', padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap' }}>Con dependencias</span>
+                    </Tooltip>
+                  ) : (
+                    <span style={{ fontSize: 10, color: '#52c41a', fontWeight: 600, background: '#F6FFED', padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap' }}>Sin uso</span>
+                  )}
+                  <Dropdown
+                    menu={{
+                      items: menuItems,
+                      onClick: ({ key, domEvent }) => {
+                        domEvent.stopPropagation();
+                        if (key === 'restore' && nls.length > 0) restoreFieldFromUnused(field.id, nls[0].id);
+                        else if (key === 'permanent-delete') permanentDeleteField(field.id);
+                      },
+                    }}
+                    trigger={['click']}
+                  >
+                    <Button type="text" size="small" icon={<MoreOutlined style={{ fontSize: 12 }} />}
+                      onClick={e => e.stopPropagation()}
+                      data-testid={`drawer-unused-menu-${field.id}`}
+                      style={{ minWidth: 24, width: 24, height: 24, padding: 0, color: '#667085' }} />
+                  </Dropdown>
+                </div>
+              );
+            };
+            return (
+              <div style={{ maxHeight: unusedFields.length > 4 ? 200 : 'auto', overflowY: unusedFields.length > 4 ? 'auto' : 'visible' }}>
+                {drNoDeps.length > 0 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    {drNoDeps.map(f => renderDrawerItem(f, false))}
                   </div>
-                );
-              })}
-            </div>
-          )}
+                )}
+                {drWithDeps.length > 0 && (
+                  <>
+                    <Text style={{ fontSize: 12, fontWeight: 600, color: '#667085', display: 'block', marginTop: drNoDeps.length > 0 ? 12 : 0, marginBottom: 6 }}>
+                      Campos desactivados con dependencias
+                    </Text>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      {drWithDeps.map(f => renderDrawerItem(f, true))}
+                    </div>
+                    <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginTop: 6 }}>
+                      Los campos con dependencias no se pueden eliminar definitivamente hasta resolverlas.
+                    </Text>
+                  </>
+                )}
+              </div>
+            );
+          })()}
         </div>
       </Drawer>
 
