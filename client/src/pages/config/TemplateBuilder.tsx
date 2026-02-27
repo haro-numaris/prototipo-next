@@ -1031,6 +1031,7 @@ interface FieldSettingsPanelProps {
   onDuplicate: () => void;
   onDelete: () => void;
   onClose: () => void;
+  onSave?: () => void;
   onOpenIconTransfer?: (selectedIcons: string[]) => void;
 }
 
@@ -1144,7 +1145,7 @@ function SortableOptionsList({ options, onChange }: { options: string[]; onChang
   );
 }
 
-function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCount, availableModules, onUpdate, onUpdateSettings, onDuplicate, onDelete, onClose, onOpenIconTransfer }: FieldSettingsPanelProps) {
+function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCount, availableModules, onUpdate, onUpdateSettings, onDuplicate, onDelete, onClose, onSave, onOpenIconTransfer }: FieldSettingsPanelProps) {
   const settings = field.settings || {};
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [showHelp, setShowHelp] = useState(!!settings.helpText);
@@ -1476,7 +1477,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
       <Divider style={{ margin: '0' }} />
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 24px' }}>
         <Button onClick={onClose} style={{ borderRadius: 6, height: 32, fontSize: 14 }} data-testid="btn-cancel-field">Cancelar</Button>
-        <Button type="primary" onClick={onClose} style={{ borderRadius: 6, height: 32, fontSize: 14, background: '#2F54EB' }} data-testid="btn-save-field">Guardar</Button>
+        <Button type="primary" onClick={onSave || onClose} style={{ borderRadius: 6, height: 32, fontSize: 14, background: '#2F54EB' }} data-testid="btn-save-field">Guardar</Button>
       </div>
     </div>
   );
@@ -2266,6 +2267,8 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     }, 150);
   }, [sections]);
 
+  const newlyAddedFieldRef = React.useRef<{ fieldId: string; sectionId: string } | null>(null);
+
   const addFieldToSection = useCallback((sectionId: string, catalogItem: CatalogItem) => {
     if (atLimit) {
       message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`);
@@ -2275,6 +2278,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     setSections(prev => prev.map(s =>
       s.id === sectionId ? { ...s, fields: [...s.fields, newField] } : s
     ));
+    newlyAddedFieldRef.current = { fieldId: newField.id, sectionId };
     setSelectedFieldId(newField.id);
     setSelectedSectionId(sectionId);
   }, [atLimit]);
@@ -2777,7 +2781,14 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     }
   };
 
-  const clearSelection = () => {
+  const clearSelection = (isCancel = true) => {
+    if (isCancel && newlyAddedFieldRef.current) {
+      const { fieldId, sectionId } = newlyAddedFieldRef.current;
+      setSections(prev => prev.map(s =>
+        s.id === sectionId ? { ...s, fields: s.fields.filter(f => f.id !== fieldId) } : s
+      ));
+    }
+    newlyAddedFieldRef.current = null;
     setSelectedFieldId(null);
     setSelectedSectionId(null);
     setSelectedRelatedListId(null);
@@ -2961,6 +2972,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                           const newField = createFieldFromCatalog(item);
                           newSec.fields.push(newField);
                           setSections(prev => { const si = prev.findIndex(s => s.locked); const c = [...prev]; c.splice(si >= 0 ? si : c.length, 0, newSec); return c; });
+                          newlyAddedFieldRef.current = { fieldId: newField.id, sectionId: newSec.id };
                           setSelectedFieldId(newField.id);
                           setSelectedSectionId(newSec.id);
                         } else {
@@ -3010,6 +3022,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                             const newField = createFieldFromCatalog(item);
                             newSec.fields.push(newField);
                             setSections(prev => { const si = prev.findIndex(s => s.locked); const c = [...prev]; c.splice(si >= 0 ? si : c.length, 0, newSec); return c; });
+                            newlyAddedFieldRef.current = { fieldId: newField.id, sectionId: newSec.id };
                             setSelectedFieldId(newField.id);
                             setSelectedSectionId(newSec.id);
                           } else {
@@ -3194,6 +3207,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 }
                 return [...prev, newSec];
               });
+              newlyAddedFieldRef.current = { fieldId: newField.id, sectionId: newSec.id };
               setSelectedFieldId(newField.id);
               setSelectedSectionId(newSec.id);
             } else {
@@ -3346,7 +3360,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
 
       <Modal
         open={!!(selectedField && selectedSectionId)}
-        onCancel={clearSelection}
+        onCancel={() => clearSelection(true)}
         footer={null}
         width={680}
         destroyOnClose
@@ -3366,8 +3380,9 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             onUpdate={(updates) => updateField(selectedSectionId, selectedField.id, updates)}
             onUpdateSettings={(updates) => updateFieldSettings(selectedSectionId, selectedField.id, updates)}
             onDuplicate={() => duplicateField(selectedSectionId, selectedField.id)}
-            onDelete={() => { deleteField(selectedSectionId, selectedField.id); clearSelection(); }}
-            onClose={clearSelection}
+            onDelete={() => { deleteField(selectedSectionId, selectedField.id); clearSelection(false); }}
+            onClose={() => clearSelection(true)}
+            onSave={() => clearSelection(false)}
             onOpenIconTransfer={(icons) => {
               setIconTransferTempKeys([...icons]);
               setShowIconTransferModal(true);
@@ -3394,7 +3409,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             availableModules={availableModules}
             forceShowErrors={showAllErrors}
             onUpdate={(updates) => updateRelatedList(selectedRelatedList.id, updates)}
-            onDelete={() => { deleteRelatedList(selectedRelatedList.id); clearSelection(); }}
+            onDelete={() => { deleteRelatedList(selectedRelatedList.id); clearSelection(false); }}
             onClose={clearSelection}
           />
         )}
@@ -3480,6 +3495,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                       const newField = createFieldFromCatalog(item);
                       newSec.fields.push(newField);
                       setSections(prev => { const si = prev.findIndex(s => s.locked); const c = [...prev]; c.splice(si >= 0 ? si : c.length, 0, newSec); return c; });
+                      newlyAddedFieldRef.current = { fieldId: newField.id, sectionId: newSec.id };
                       setSelectedFieldId(newField.id);
                       setSelectedSectionId(newSec.id);
                     } else {
@@ -3519,6 +3535,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                         const newField = createFieldFromCatalog(item);
                         newSec.fields.push(newField);
                         setSections(prev => { const si = prev.findIndex(s => s.locked); const c = [...prev]; c.splice(si >= 0 ? si : c.length, 0, newSec); return c; });
+                        newlyAddedFieldRef.current = { fieldId: newField.id, sectionId: newSec.id };
                         setSelectedFieldId(newField.id);
                         setSelectedSectionId(newSec.id);
                       } else {
