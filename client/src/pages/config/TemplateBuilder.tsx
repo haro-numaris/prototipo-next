@@ -3801,7 +3801,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         width={640}
         centered
         data-testid="modal-icon-transfer"
-        styles={{ body: { padding: 0 }, content: { borderRadius: 12, padding: 0 }, footer: { borderTop: '1px solid #F0F0F0' } }}
+        styles={{ body: { padding: 0 }, content: { borderRadius: 12, padding: 0 }, footer: { borderTop: 'none' } }}
         footer={[
           <div key="footer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
             <Text style={{ fontSize: 13, color: '#667085' }}>Iconos seleccionados: {iconTransferTempKeys.length}</Text>
@@ -3817,15 +3817,15 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           </div>
         ]}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px 12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px 16px' }}>
           <Text strong style={{ fontSize: 16 }}>Seleccionar iconos</Text>
           <CloseOutlined onClick={() => setShowIconTransferModal(false)} style={{ cursor: 'pointer', color: '#98A2B3', fontSize: 14 }} />
         </div>
-        <div style={{ padding: '0 24px 8px' }}>
+        <Divider style={{ margin: 0 }} />
+        <div style={{ padding: '16px 24px 0' }}>
           <Text style={{ fontSize: 13, color: '#667085' }}>Selecciona los iconos que estarán disponibles en este campo.</Text>
         </div>
-        <Divider style={{ margin: 0 }} />
-        <div style={{ padding: '16px 24px 20px', display: 'flex', justifyContent: 'center' }}>
+        <div style={{ padding: '16px 24px 0', display: 'flex', justifyContent: 'center' }}>
           <IconTransferPicker
             selectedIcons={iconTransferTempKeys}
             onUpdate={(updates) => {
@@ -3833,6 +3833,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             }}
           />
         </div>
+        <Divider style={{ margin: 0 }} />
       </Modal>
 
       <Modal
