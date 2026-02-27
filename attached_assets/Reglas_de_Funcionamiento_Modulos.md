@@ -5,7 +5,16 @@
 
 ## 1. Visión General
 
-El sistema de módulos permite extender la plataforma más allá de los módulos de sistema predefinidos (Unidades, Dispositivos, Zonas). Los administradores pueden crear módulos personalizados con sus propias estructuras de datos, plantillas de formulario, etiquetas, permisos y relaciones.
+El sistema de módulos permite extender la plataforma más allá de los módulos de sistema predefinidos (Unidades, Dispositivos, Zonas). Los administradores pueden crear módulos personalizados con sus propias estructuras de datos, formularios, etiquetas, permisos y relaciones.
+
+### Convención de Nomenclatura
+
+| Concepto | Término en UI | Notas |
+|---|---|---|
+| Formularios de módulo (custom/sistema) | **Formulario** / **Formularios** | Se usa "Formulario" en lugar de "Plantilla" en toda la interfaz |
+| Plantillas de email/notificación | **Plantilla** / **Plantillas** | Conservan el término "Plantilla" |
+| Plantillas de reportes | **Plantilla** / **Plantillas** | Conservan el término "Plantilla" |
+| Plantillas de importación (CSV/KML) | **Plantilla** / **Plantillas** | Conservan el término "Plantilla" |
 
 ### Tipos de Módulos
 
@@ -13,7 +22,7 @@ El sistema de módulos permite extender la plataforma más allá de los módulos
 |---|---|---|
 | Ejemplos | Unidades, Dispositivos, Zonas | Conductores, Contratos, Multas, etc. |
 | Campos base | Fijos y bloqueados (no se eliminan) | Definidos por el usuario |
-| Almacenamiento de plantillas | localStorage | Base de datos (API REST) |
+| Almacenamiento de formularios | localStorage | Base de datos (API REST) |
 | Creación | Pre-existentes en el sistema | Creados por administradores |
 | API | Endpoints específicos (/api/units, etc.) | Endpoints genéricos (/api/custom-modules/*) |
 | Límite | 3 (fijos) | Hasta 25 módulos |
@@ -24,7 +33,7 @@ El sistema de módulos permite extender la plataforma más allá de los módulos
 
 ### 2.1 Creación (Flujo de 2 pasos)
 
-**Paso 1 — Plantilla base (Template Builder):**
+**Paso 1 — Formulario base (Template Builder):**
 - Se abre el constructor de formulario con un canvas vacío
 - Se arrastran campos desde el catálogo a las secciones del formulario
 - Se configuran las propiedades de cada campo
@@ -47,13 +56,13 @@ El sistema de módulos permite extender la plataforma más allá de los módulos
 | Estado | Comportamiento |
 |---|---|
 | **ACTIVE** | Visible en navegación, registros accesibles, relaciones funcionan |
-| **INACTIVE** | Oculto de la navegación y listas relacionadas, registros preservados |
+| **INACTIVE** | Oculto de la navegación principal y listas de selección, registros preservados |
 
 **Desactivar un módulo:**
 - Establece `status = 'INACTIVE'`, `active = false`
 - Registra `inactivatedAt` e `inactivatedBy`
 - Las listas relacionadas muestran badge "Inactivo" en lugar de datos
-- Se puede entrar al detalle del módulo desde la lista para reactivarlo
+- El módulo sigue siendo navegable: se puede entrar al detalle desde la pestaña "Inactivos" para reactivarlo o gestionarlo
 
 **Activar un módulo:**
 - Restaura `status = 'ACTIVE'`, `active = true`
@@ -61,23 +70,23 @@ El sistema de módulos permite extender la plataforma más allá de los módulos
 
 ### 2.3 Eliminación del Módulo
 
-**Condiciones para eliminar:**
-- El módulo **no debe tener registros** creados
-- El módulo **no debe estar referenciado** por campos `related_module` de otros módulos
+**Condiciones para eliminar (ambas deben cumplirse):**
+1. El módulo **no debe tener registros** creados (`moduleRecords.length === 0`)
+2. El módulo **no debe estar referenciado** por campos `related_module` de otros módulos (`isReferencedByOtherModules === false`)
+
+**Si NO se cumplen las condiciones:** el botón "Eliminar módulo" aparece deshabilitado con la razón visible (ej. "Tiene X registros", "Referenciado por otros módulos").
 
 **Si se cumplen las condiciones, la eliminación es cascada:**
 1. Todos los registros (`module_records`)
-2. Todas las plantillas (`module_templates`)
+2. Todos los formularios (`module_templates`)
 3. Todas las etiquetas (`tag_definitions`)
 4. Todos los permisos de perfil (`profile_module_permissions`)
 5. Todas las configuraciones de acceso (`access_rule_module_configs`)
 6. El módulo en sí (`custom_modules`)
 
-**Si tiene registros o está referenciado:** el botón "Eliminar módulo" aparece deshabilitado con la razón visible (ej. "tiene registros", "referenciado").
-
 ---
 
-## 3. Template Builder (Constructor de Plantillas)
+## 3. Template Builder (Constructor de Formularios)
 
 ### 3.1 Interfaz
 
@@ -85,13 +94,13 @@ El sistema de módulos permite extender la plataforma más allá de los módulos
   - Responsive: se colapsa a botón "Campos" en pantallas < 768px
   - Sección "Recientes" (últimos 6 tipos usados, persistido en localStorage)
   - Modal "Explorar campos" con búsqueda y click-para-agregar
-  - Acordeón "Campos sin utilizar" al fondo
+  - Acordeón "Campos sin utilizar" al fondo (ver sección 4.3)
 - **Centro:** Canvas con secciones ordenables y grilla de 2 columnas
 - **Configuración de campo:** Se abre en modal al hacer click en un campo
 
 ### 3.2 Secciones
 
-- Cada plantilla se divide en secciones (`SectionDefinition`)
+- Cada formulario se divide en secciones (`SectionDefinition`)
 - La primera sección ("Información general") no se puede eliminar (contiene `sys_name_id`), solo renombrar
 - Se pueden agregar, renombrar, duplicar, reordenar y eliminar secciones
 - Al eliminar una sección con campos, los campos se mueven a "Campos sin utilizar"
@@ -113,6 +122,19 @@ El sistema de módulos permite extender la plataforma más allá de los módulos
 
 - Vista previa en vivo del formato resultante (ej. `REG-0001-2026`)
 - **Una vez que existen registros, el modo de identificación no se puede cambiar**
+
+**Comportamiento en formulario (modo autonumeración):**
+- El campo `sys_name_id` se renderiza como un `<div style={{display:'none'}} />` en el formulario
+- Esto preserva las posiciones de la grilla CSS: el campo adyacente (ej. Folio) se desplaza a la columna izquierda sin alterar el layout del resto de campos
+- El ID se genera automáticamente al guardar, no requiere input del usuario
+
+### 3.4 Guardar Formulario
+
+Al guardar, se presenta un modal con:
+- **Nombre del formulario** (requerido)
+- **Descripción** (opcional)
+
+Mensajes de éxito: "Formulario creado correctamente" / "Formulario actualizado correctamente"
 
 ---
 
@@ -161,20 +183,28 @@ El sistema de módulos permite extender la plataforma más allá de los módulos
 | **Imagen** | Subir múltiples (Max. 5 archivos, 20 MB por archivo) |
 | **Subir archivo** | Subir múltiples (Max. 5 archivos, 20 MB por archivo) |
 
+**Almacenamiento de archivos:**
+- La configuración de múltiples archivos se guarda en `settings.allowMultiple` (NO `multipleFiles`)
+- Los archivos se almacenan como array de objetos `UploadedFile[]` en `record.values[fieldKey]`
+- Cada objeto contiene: `uid`, `name`, `size`, `type`, `url`
+
 **Comportamiento en formulario:**
 - Estado vacío: Dragger (arrastrar y soltar)
 - Con archivos: Lista compacta con thumbnail (imagen) o icono (archivo), nombre, tamaño y botón eliminar
-- Botón "+ Agregar imagen/archivo" al final (sin borde ni icono)
-- Max height 140px con scroll interno cuando hay 3+ archivos
+- Botón "+ Agregar imagen/archivo" al final (sin borde punteado ni iconos decorativos)
+- Max height 140px (~2.5 items visibles) con scroll interno cuando hay 3+ archivos
 
 **Comportamiento en vista de detalle:**
-- Archivos se muestran como enlaces con icono de clip
-- Click abre modal de previsualización (imágenes se muestran inline, otros archivos ofrecen botón de descarga)
+- Archivos se muestran como enlaces compactos con icono de clip (📎)
+- Click abre modal de previsualización:
+  - Imágenes: se muestran inline en el modal
+  - Otros archivos: se muestra nombre, tamaño y botón de descarga
+- Respetan el layout de grilla (ancho según `colSpan`)
 
 #### Relación
 | Tipo | Configuración específica |
 |---|---|
-| **Usuario(s)** | Permitir múltiples usuarios (carga usuarios reales de `/api/users`) |
+| **Usuario(s)** | Permitir múltiples usuarios (`settings.multipleUsers`), carga usuarios reales de `/api/users` |
 | **Módulo relacionado** | Módulo destino, Campo de búsqueda, Modo de visualización |
 
 #### Ubicación
@@ -183,8 +213,9 @@ El sistema de módulos permite extender la plataforma más allá de los módulos
 | **Ubicación** | Mapa interactivo (react-leaflet + OpenStreetMap), geocodificación Nominatim, marcador arrastrable |
 
 - Valor almacenado como `{address, lat, lng}`
-- Ocupa ancho completo en la grilla (gridColumn: 1 / -1)
+- **No ocupa ancho completo automáticamente** — solo se expande a 2 columnas si `colSpan === 2` (igual que cualquier otro campo)
 - Botones "Ubicación actual" y "Limpiar"
+- Altura del mapa responsive: `clamp(200px, 30vw, 240px)`
 
 ### 4.2 Configuración Común de Todos los Campos
 
@@ -195,16 +226,21 @@ El sistema de módulos permite extender la plataforma más allá de los módulos
 | **No duplicados** | Impide valores repetidos (solo tipos compatibles) |
 | **Mostrar ayuda** | Texto de ayuda visible debajo del campo |
 | **Clave de identificación** | Auto-generada desde el label, editable en sección "Avanzado" |
-| **colSpan** | 1 (media columna) o 2 (ancho completo) |
+| **colSpan** | 1 (media columna) o 2 (ancho completo). Solo `textarea` se expande automáticamente |
 
 ### 4.3 Campos sin Utilizar (Soft Delete)
 
-Cuando un campo se elimina del formulario:
-- Se mueve a la sección colapsable "Campos sin utilizar"
-- **Restaurar:** devuelve el campo al formulario
-- **Eliminar permanente sin datos:** confirmación simple
-- **Eliminar permanente con datos:** confirmación fuerte con checkbox de irreversibilidad
-- **Campos de módulo relacionado:** advertencia adicional sobre eliminación de referencias
+Cuando un campo se elimina del formulario, se mueve a la sección colapsable "Campos sin utilizar":
+
+- Todos los campos sin utilizar se muestran en una **lista plana** (sin separación por dependencias)
+- **Restaurar:** devuelve el campo a la sección seleccionada del formulario
+- **Eliminar permanente:** la validación de dependencias ocurre al intentar eliminar:
+  - Si el campo tiene dependencias activas (ej. se usa en listas relacionadas, referenciado por otros módulos), se muestra un modal de advertencia con las razones específicas y se bloquea la eliminación
+  - Si no tiene dependencias y no tiene datos: confirmación simple
+  - Si no tiene dependencias pero tiene datos capturados: confirmación fuerte con checkbox de irreversibilidad
+  - Campos de módulo relacionado: advertencia adicional sobre eliminación de referencias
+
+**Nota:** La verificación de dependencias NO se hace al mover el campo a "sin utilizar" — solo se verifica al intentar la eliminación permanente.
 
 ---
 
@@ -222,7 +258,7 @@ Cuando un campo se elimina del formulario:
 
 - Se crean desde el detalle del módulo (sección Etiquetas)
 - Cada etiqueta tiene: nombre, color (paleta predefinida), y categoría (requerida/predeterminada/adicional)
-- Se asignan a plantillas específicas
+- Se asignan a formularios específicos
 
 ### 5.3 Etiquetas y Control de Acceso
 
@@ -243,7 +279,7 @@ Al crear un módulo personalizado, se genera automáticamente una entrada de per
 
 ### 6.2 Permisos de Campo (Field Visibility)
 
-Cada campo en una plantilla puede tener permisos específicos por perfil:
+Cada campo en un formulario puede tener permisos específicos por perfil:
 
 | Nivel | Comportamiento |
 |---|---|
@@ -289,7 +325,7 @@ Las listas relacionadas permiten mostrar registros de un módulo fuente que hace
 
 ### 7.2 Configuración
 
-Se definen dentro de las plantillas y se almacenan como `relatedLists` (jsonb):
+Se definen dentro de los formularios y se almacenan como `relatedLists` (jsonb):
 
 | Propiedad | Descripción |
 |---|---|
@@ -311,8 +347,8 @@ Se definen dentro de las plantillas y se almacenan como `relatedLists` (jsonb):
 
 El componente `AutoRelatedLists` descubre relaciones automáticamente:
 
-1. **Listas explícitas:** Escanea plantillas activas de todos los módulos. Si una plantilla tiene `relatedLists` donde `sourceModuleId` coincide con el módulo actual, la muestra
-2. **Lookups implícitos:** Busca campos de tipo `related_module` en todas las plantillas. Si `linkedModule` coincide con el módulo actual, genera una lista relacionada automática
+1. **Listas explícitas:** Escanea formularios activos de todos los módulos. Si un formulario tiene `relatedLists` donde `sourceModuleId` coincide con el módulo actual, la muestra
+2. **Lookups implícitos:** Busca campos de tipo `related_module` en todos los formularios. Si `linkedModule` coincide con el módulo actual, genera una lista relacionada automática
 
 Esto significa que al agregar un campo "Unidad" en el módulo "Mantenimiento", la vista de detalle de Unidades mostrará automáticamente los registros de Mantenimiento relacionados.
 
@@ -320,7 +356,7 @@ Esto significa que al agregar un campo "Unidad" en el módulo "Mantenimiento", l
 
 - Sección "Relaciones" en el catálogo con botón "Lista relacionada"
 - Panel de configuración: selector de módulo, campo de lookup, columnas a mostrar, ordenamiento, paginación
-- Las listas se guardan como parte del payload de la plantilla
+- Las listas se guardan como parte del payload del formulario
 
 ### 7.6 Integración con Módulos de Sistema
 
@@ -330,7 +366,7 @@ Esto significa que al agregar un campo "Unidad" en el módulo "Mantenimiento", l
 
 ---
 
-## 8. Módulos de Sistema — Plantillas
+## 8. Módulos de Sistema — Formularios
 
 ### 8.1 Comportamiento
 
@@ -342,14 +378,14 @@ Los módulos de sistema (Unidades, Dispositivos, Zonas) tienen campos base fijos
 | **Dispositivos** | manufacturer, model, identifier, phone, password |
 | **Zonas** | name, icon, description |
 
-### 8.2 Gestión de Plantillas
+### 8.2 Gestión de Formularios
 
-- Siempre existe una plantilla "Predeterminada" (ediciones persistidas en localStorage)
-- Se pueden crear plantillas personalizadas (hasta 10 por módulo)
-- Acciones disponibles: editar, activar/desactivar, eliminar (con confirmación)
-- Contador de plantillas visible en el header
+- Siempre existe un formulario "Predeterminada" (ediciones persistidas en localStorage)
+- Se pueden crear formularios personalizados (hasta 10 por módulo)
+- Acciones disponibles: editar, activar/desactivar, eliminar (con confirmación), duplicar, renombrar
+- Contador de formularios visible en el header
 
-### 8.3 Editor de Plantillas de Sistema
+### 8.3 Editor de Formularios de Sistema
 
 - Usa el mismo componente `TemplateBuilder` que los módulos personalizados
 - Maneja automáticamente los campos fijos del sistema
@@ -360,9 +396,11 @@ Los módulos de sistema (Unidades, Dispositivos, Zonas) tienen campos base fijos
 
 | Ruta | Descripción |
 |---|---|
-| `/nueva` | Crear nueva plantilla |
-| `/default` | Editar plantilla predeterminada |
-| `/:templateId` | Editar plantilla personalizada por ID |
+| `/nueva` | Crear nuevo formulario |
+| `/default` | Editar formulario predeterminado |
+| `/:templateId` | Editar formulario personalizado por ID |
+
+**Nota:** Las rutas URL usan `/plantillas/` por compatibilidad técnica, pero la interfaz muestra "Formulario" / "Formularios".
 
 ---
 
@@ -378,8 +416,8 @@ Los módulos de sistema (Unidades, Dispositivos, Zonas) tienen campos base fijos
 
 | Tipo de campo | Renderizado |
 |---|---|
-| **Ubicación** | Componente `LocationDisplay` con mapa (ancho completo) |
-| **Imagen/Archivo** | Enlaces con icono de clip; click abre modal de previsualización |
+| **Ubicación** | Componente `LocationDisplay` con mapa (respeta `colSpan`: 1 col o 2 col según configuración) |
+| **Imagen/Archivo** | Enlaces compactos con icono de clip; click abre modal de previsualización |
 | **Módulo relacionado** | Nombre del registro enlazado (lookup por ID) |
 | **Checkbox** | "Sí" / "No" |
 | **Array (multiselect)** | Valores separados por coma |
@@ -401,19 +439,35 @@ Integrada en la primera sección (no en card separada):
 - Contenedor único con `border: 1px solid #f0f0f0, borderRadius: 8`
 - Secciones separadas por `borderTop` dividers
 - Grilla de 2 columnas
+- No incluye sección de etiquetas (las etiquetas se gestionan desde la vista de detalle)
 
-### 10.2 Resolución de Campos
+### 10.2 Selección de Formulario
+
+- Al crear un nuevo registro, se puede seleccionar un formulario activo del módulo
+- Selector con placeholder "Formulario..."
+- Si no hay formularios activos, se muestra mensaje informativo
+
+### 10.3 Resolución de Campos
 
 - Los campos en secciones pueden ser objetos completos o IDs (strings)
 - Se resuelven contra `template.fields` usando helper `resolveFields()`
 - Campos con `locked: true` se omiten (excepto `sys_name_id` en modo manual)
-- En modo autonumeración, `sys_name_id` se muestra como input deshabilitado con "(Auto)"
+- En modo autonumeración, `sys_name_id` se renderiza como `<div style={{display:'none'}} />` para preservar posiciones de grilla
 
-### 10.3 Validación
+### 10.4 Reglas de Ancho de Campos
+
+| Condición | Comportamiento |
+|---|---|
+| `field.colSpan === 2` | Ancho completo (gridColumn: 1 / -1) |
+| `field.type === 'textarea'` | Ancho completo automático |
+| `field.type === 'location'` | **No** se expande automáticamente — respeta `colSpan` configurado |
+| Cualquier otro campo | Una columna (media grilla) |
+
+### 10.5 Validación
 
 - Campos requeridos: se validan antes de guardar con mensaje de error
 - Campos de selección: requieren al menos una opción definida
-- Archivos: validación de tipo y tamaño (20 MB máximo)
+- Archivos: validación de tipo y tamaño (20 MB máximo, 5 archivos máximo)
 
 ---
 
@@ -431,13 +485,14 @@ Integrada en la primera sección (no en card separada):
 ### 12.1 Navegación Superior
 
 - Los módulos personalizados activos aparecen como items dinámicos en el menú superior
-- Los módulos inactivos se ocultan de la navegación
+- Los módulos inactivos se ocultan de la navegación principal (pero siguen accesibles desde la sección de configuración, pestaña "Inactivos")
 - Se agrupan bajo "Más" si exceden el espacio disponible
 
 ### 12.2 Permisos de Perfil (ProfilePermissions)
 
 - Al crear un módulo, se genera automáticamente una sección dinámica en la configuración de permisos de cada perfil
 - Permite configurar acceso al módulo por perfil
+- Incluye permiso "Guardar Formulario" para controlar quién puede crear/editar formularios
 
 ### 12.3 Control de Acceso (AccessControlForm + ScopeDetail)
 
@@ -452,4 +507,46 @@ Integrada en la primera sección (no en card separada):
 
 ---
 
-*Documento generado el 27 de febrero de 2026 — Numaris/NEXT Prototipo V1*
+## 13. Referencia Técnica Rápida
+
+### 13.1 Archivos Clave
+
+| Archivo | Responsabilidad |
+|---|---|
+| `client/src/pages/config/TemplateBuilder.tsx` | Constructor de formularios (drag & drop) |
+| `client/src/pages/config/CustomModuleDetail.tsx` | Detalle del módulo: formularios, etiquetas, campos, uso |
+| `client/src/pages/config/CustomModulesList.tsx` | Lista de módulos (activos/inactivos) |
+| `client/src/pages/config/CustomModuleTemplateEditor.tsx` | Editor de formularios para módulos personalizados |
+| `client/src/pages/config/SystemModuleDetail.tsx` | Detalle y formularios de módulos de sistema |
+| `client/src/pages/custom-modules/ModuleRecordForm.tsx` | Formulario para crear/editar registros |
+| `client/src/pages/custom-modules/ModuleRecordDetail.tsx` | Vista de detalle de un registro |
+| `client/src/lib/customModulesStore.ts` | Store Zustand para estado global de módulos |
+| `client/src/lib/demoAccessContext.tsx` | Contexto de demo con 3 perfiles de acceso |
+| `client/src/components/common/RelatedListSection.tsx` | Componente de listas relacionadas |
+| `client/src/components/common/LocationPicker.tsx` | Selector de ubicación con mapa interactivo |
+| `shared/schema.ts` | Esquema de base de datos (Drizzle ORM) |
+| `server/routes.ts` | API REST endpoints |
+| `server/storage.ts` | Capa de acceso a datos |
+| `server/autoSeed.ts` | Datos semilla para desarrollo |
+
+### 13.2 Claves de Settings por Tipo de Campo
+
+| Campo | Clave de setting | Descripción |
+|---|---|---|
+| Imagen/Archivo | `settings.allowMultiple` | Permitir múltiples archivos (NO usar `multipleFiles`) |
+| Usuario(s) | `settings.multipleUsers` | Permitir seleccionar múltiples usuarios |
+| Número | `settings.numberType`, `settings.maxDigits`, `settings.allowNegative`, `settings.showSeparator` | Configuración numérica |
+| Moneda | `settings.maxDigits`, `settings.decimals`, `settings.rounding`, `settings.allowNegative` | Configuración monetaria |
+| Selección | `settings.render` | Modo de renderizado: `'dropdown'` o `'radio'` |
+
+### 13.3 Orden de Ejecución de Seeds
+
+`autoSeed.ts` ejecuta en este orden:
+1. `seedRulesIfEmpty` → Reglas de evento
+2. `seedUnitsDevicesZonesIfEmpty` → Datos de módulos de sistema
+3. `seedNotificationDataIfEmpty` → Plantillas de notificación y notificaciones
+4. `seedCustomModulesIfEmpty` → Módulos personalizados de demo
+
+---
+
+*Documento actualizado el 27 de febrero de 2026 — Numaris/NEXT Prototipo V1*
