@@ -617,7 +617,7 @@ const ModuleRecordForm: React.FC = () => {
           <ImageUploadField
             value={Array.isArray(value) ? value : []}
             onChange={files => handleFieldChange(field.key, files)}
-            multiple={!!settings.multipleFiles}
+            multiple={!!settings.allowMultiple}
             testId={`input-field-${field.key}`}
           />
         );
@@ -626,7 +626,7 @@ const ModuleRecordForm: React.FC = () => {
           <FileUploadField
             value={Array.isArray(value) ? value : []}
             onChange={files => handleFieldChange(field.key, files)}
-            multiple={!!settings.multipleFiles}
+            multiple={!!settings.allowMultiple}
             testId={`input-field-${field.key}`}
           />
         );
