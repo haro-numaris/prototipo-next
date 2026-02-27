@@ -1,0 +1,50 @@
+OBJETIVO
+Reemplazar los campos actuales de “Subir imagen” y “Subir archivo” que hoy son inputs de texto (URL) por componentes reales de carga de archivos con:
+- Arrastrar y soltar (dropzone) + botón “Seleccionar…”
+- Vista previa (imagen) y lista de archivos (archivo)
+- Validaciones (tipo/tamaño/cantidad)
+- Sin cambios innecesarios al resto del UI.
+
+PASO 1: VERIFICAR ANTES
+1) Revisar en el prototipo si estos campos ya usan un uploader real:
+   - Intentar arrastrar un archivo encima del campo.
+   - Ver si hay picker nativo (“Seleccionar archivo”).
+   - Ver si aparece lista/preview.
+Si ya existe uploader real, NO cambiar UI; solo corregir labels si aún dice “URL del archivo…”.
+
+PASO 2: IMPLEMENTAR (SI AÚN ES INPUT)
+A) Campo “Imagen”
+- Sustituir input por un componente tipo Dropzone/Dragger.
+- accept: image/*
+- maxSize: 20MB por imagen
+- multiple: según configuración del campo (por defecto 1)
+- UI:
+  - texto: “Arrastra y suelta una imagen aquí o Seleccionar imagen”
+  - helper: “Máx. 20 MB”
+  - al subir: mostrar thumbnail + nombre + tamaño + botón Eliminar/Reemplazar
+
+B) Campo “Archivo”
+- Sustituir input por Dropzone/Dragger.
+- accept: (si no hay lista definida, permitir todos)
+- maxSize: 20MB por archivo
+- multiple: si el campo tiene “Subir múltiples archivos”, permitir true; default false
+- maxCount: si multiple, máximo 5 archivos (según modal definido)
+- UI:
+  - texto: “Arrastra y suelta un archivo aquí o Seleccionar archivo”
+  - helper: “Máx. 20 MB por archivo” + “Máx. 5 archivos” (si aplica)
+  - al subir: lista con nombre + tamaño + estado + botón Eliminar/Reemplazar
+
+VALIDACIONES
+- Si excede tamaño: mostrar error inline “El archivo supera el límite de 20 MB.”
+- Si tipo no permitido (imagen): “Formato no permitido. Sube una imagen (JPG/PNG/etc.).”
+- Si excede cantidad: “Máximo 5 archivos.”
+
+RESTRICCIONES
+- No cambiar layout general del formulario ni estilos globales.
+- No mover secciones ni modificar otros campos.
+- Solo cambiar el componente de estos 2 tipos de campo y su comportamiento.
+
+ENTREGABLE
+- Ambos campos funcionan con drag&drop y browse
+- Ya no existe placeholder “URL del archivo…”
+- Validaciones visibles y coherentes

@@ -1,11 +1,259 @@
 import React, { useState, useEffect } from 'react';
-import { Input, Select, DatePicker, Checkbox, InputNumber, Tag, Button, message, Typography } from 'antd';
+import { Input, Select, DatePicker, Checkbox, InputNumber, Tag, Button, Upload, message, Typography } from 'antd';
+import { InboxOutlined, DeleteOutlined, FileOutlined, PictureOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCustomModulesStore, FieldDefinition, ModuleTemplateData, SectionDefinition } from '../../lib/customModulesStore';
 import LocationPicker from '../../components/common/LocationPicker';
 
 const { Text, Title } = Typography;
 const { TextArea } = Input;
+const { Dragger } = Upload;
+
+const MAX_FILE_SIZE = 20 * 1024 * 1024;
+const MAX_FILES = 5;
+
+interface UploadedFile {
+  uid: string;
+  name: string;
+  size: number;
+  type: string;
+  url: string;
+}
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+const ImageUploadField: React.FC<{
+  value: UploadedFile[];
+  onChange: (files: UploadedFile[]) => void;
+  multiple?: boolean;
+  testId?: string;
+}> = ({ value = [], onChange, multiple = false, testId }) => {
+  const maxCount = multiple ? MAX_FILES : 1;
+
+  const handleBeforeUpload = (file: File) => {
+    if (file.size > MAX_FILE_SIZE) {
+      message.error('El archivo supera el límite de 20 MB.');
+      return Upload.LIST_IGNORE;
+    }
+    if (!file.type.startsWith('image/')) {
+      message.error('Formato no permitido. Sube una imagen (JPG, PNG, etc.).');
+      return Upload.LIST_IGNORE;
+    }
+    if (value.length >= maxCount) {
+      message.error(`Máximo ${maxCount} ${maxCount === 1 ? 'imagen' : 'imágenes'}.`);
+      return Upload.LIST_IGNORE;
+    }
+    const url = URL.createObjectURL(file);
+    const newFile: UploadedFile = {
+      uid: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      name: file.name,
+      size: file.size,
+      type: file.type,
+      url,
+    };
+    onChange([...value, newFile]);
+    return false;
+  };
+
+  const handleRemove = (uid: string) => {
+    onChange(value.filter(f => f.uid !== uid));
+  };
+
+  if (value.length > 0) {
+    return (
+      <div data-testid={testId}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+          {value.map(file => (
+            <div
+              key={file.uid}
+              style={{
+                position: 'relative',
+                border: '1px solid #f0f0f0',
+                borderRadius: 8,
+                padding: 8,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 6,
+                width: 140,
+              }}
+            >
+              <img
+                src={file.url}
+                alt={file.name}
+                style={{
+                  width: 120,
+                  height: 90,
+                  objectFit: 'cover',
+                  borderRadius: 6,
+                }}
+              />
+              <Text style={{ fontSize: 12, color: '#595959', textAlign: 'center', wordBreak: 'break-all', lineHeight: '16px' }}>
+                {file.name.length > 20 ? file.name.slice(0, 17) + '...' : file.name}
+              </Text>
+              <Text style={{ fontSize: 11, color: '#8c8c8c' }}>{formatFileSize(file.size)}</Text>
+              <Button
+                type="text"
+                size="small"
+                danger
+                icon={<DeleteOutlined />}
+                onClick={() => handleRemove(file.uid)}
+                style={{ position: 'absolute', top: 4, right: 4, background: 'rgba(255,255,255,0.85)', borderRadius: '50%', width: 24, height: 24, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                data-testid={`button-remove-image-${file.uid}`}
+              />
+            </div>
+          ))}
+        </div>
+        {value.length < maxCount && (
+          <Upload
+            beforeUpload={handleBeforeUpload as any}
+            showUploadList={false}
+            accept="image/*"
+            multiple={false}
+          >
+            <Button size="small" style={{ marginTop: 8 }}>+ Agregar imagen</Button>
+          </Upload>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <Dragger
+      beforeUpload={handleBeforeUpload as any}
+      showUploadList={false}
+      accept="image/*"
+      multiple={multiple}
+      data-testid={testId}
+      style={{ borderRadius: 8 }}
+    >
+      <p style={{ margin: 0 }}>
+        <PictureOutlined style={{ fontSize: 32, color: '#8c8c8c' }} />
+      </p>
+      <p style={{ margin: '8px 0 4px', fontSize: 14, color: '#595959' }}>
+        Arrastra y suelta una imagen aquí
+      </p>
+      <p style={{ margin: 0, fontSize: 13, color: '#1867FF', cursor: 'pointer' }}>
+        o seleccionar imagen
+      </p>
+      <p style={{ margin: '4px 0 0', fontSize: 12, color: '#8c8c8c' }}>Máx. 20 MB</p>
+    </Dragger>
+  );
+};
+
+const FileUploadField: React.FC<{
+  value: UploadedFile[];
+  onChange: (files: UploadedFile[]) => void;
+  multiple?: boolean;
+  testId?: string;
+}> = ({ value = [], onChange, multiple = false, testId }) => {
+  const maxCount = multiple ? MAX_FILES : 1;
+
+  const handleBeforeUpload = (file: File) => {
+    if (file.size > MAX_FILE_SIZE) {
+      message.error('El archivo supera el límite de 20 MB.');
+      return Upload.LIST_IGNORE;
+    }
+    if (value.length >= maxCount) {
+      message.error(`Máximo ${maxCount} ${maxCount === 1 ? 'archivo' : 'archivos'}.`);
+      return Upload.LIST_IGNORE;
+    }
+    const url = URL.createObjectURL(file);
+    const newFile: UploadedFile = {
+      uid: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      name: file.name,
+      size: file.size,
+      type: file.type,
+      url,
+    };
+    onChange([...value, newFile]);
+    return false;
+  };
+
+  const handleRemove = (uid: string) => {
+    onChange(value.filter(f => f.uid !== uid));
+  };
+
+  if (value.length > 0) {
+    return (
+      <div data-testid={testId}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {value.map(file => (
+            <div
+              key={file.uid}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+                padding: '8px 12px',
+                border: '1px solid #f0f0f0',
+                borderRadius: 8,
+                background: '#fafafa',
+              }}
+            >
+              <FileOutlined style={{ fontSize: 18, color: '#8c8c8c' }} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <Text style={{ fontSize: 13, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {file.name}
+                </Text>
+                <Text style={{ fontSize: 11, color: '#8c8c8c' }}>{formatFileSize(file.size)}</Text>
+              </div>
+              <Button
+                type="text"
+                size="small"
+                danger
+                icon={<DeleteOutlined />}
+                onClick={() => handleRemove(file.uid)}
+                data-testid={`button-remove-file-${file.uid}`}
+              />
+            </div>
+          ))}
+        </div>
+        {value.length < maxCount && (
+          <Upload
+            beforeUpload={handleBeforeUpload as any}
+            showUploadList={false}
+            multiple={false}
+          >
+            <Button size="small" style={{ marginTop: 8 }}>+ Agregar archivo</Button>
+          </Upload>
+        )}
+        {multiple && (
+          <Text style={{ display: 'block', marginTop: 4, fontSize: 11, color: '#8c8c8c' }}>
+            Máx. 20 MB por archivo · Máx. {MAX_FILES} archivos
+          </Text>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <Dragger
+      beforeUpload={handleBeforeUpload as any}
+      showUploadList={false}
+      multiple={multiple}
+      data-testid={testId}
+      style={{ borderRadius: 8 }}
+    >
+      <p style={{ margin: 0 }}>
+        <InboxOutlined style={{ fontSize: 32, color: '#8c8c8c' }} />
+      </p>
+      <p style={{ margin: '8px 0 4px', fontSize: 14, color: '#595959' }}>
+        Arrastra y suelta un archivo aquí
+      </p>
+      <p style={{ margin: 0, fontSize: 13, color: '#1867FF', cursor: 'pointer' }}>
+        o seleccionar archivo
+      </p>
+      <p style={{ margin: '4px 0 0', fontSize: 12, color: '#8c8c8c' }}>
+        Máx. 20 MB{multiple ? ` por archivo · Máx. ${MAX_FILES} archivos` : ''}
+      </p>
+    </Dragger>
+  );
+};
 
 const ModuleRecordForm: React.FC = () => {
   const navigate = useNavigate();
@@ -333,14 +581,22 @@ const ModuleRecordForm: React.FC = () => {
             data-testid={`input-field-${field.key}`}
           />
         );
-      case 'file':
       case 'image':
         return (
-          <Input
-            value={value || ''}
-            onChange={e => handleFieldChange(field.key, e.target.value)}
-            placeholder="URL del archivo..."
-            data-testid={`input-field-${field.key}`}
+          <ImageUploadField
+            value={Array.isArray(value) ? value : []}
+            onChange={files => handleFieldChange(field.key, files)}
+            multiple={!!settings.multipleFiles}
+            testId={`input-field-${field.key}`}
+          />
+        );
+      case 'file':
+        return (
+          <FileUploadField
+            value={Array.isArray(value) ? value : []}
+            onChange={files => handleFieldChange(field.key, files)}
+            multiple={!!settings.multipleFiles}
+            testId={`input-field-${field.key}`}
           />
         );
       case 'user_ref':
