@@ -72,70 +72,72 @@ const ImageUploadField: React.FC<{
   if (value.length > 0) {
     return (
       <div data-testid={testId} style={dropzoneStyle}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+        <div style={{ maxHeight: 160, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
           {value.map(file => (
             <div
               key={file.uid}
               style={{
-                position: 'relative',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+                padding: '6px 10px',
                 border: '1px solid #f0f0f0',
                 borderRadius: 8,
-                padding: 8,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 6,
-                width: 140,
+                background: '#fafafa',
               }}
             >
               <img
                 src={file.url}
                 alt={file.name}
-                style={{ width: 120, height: 90, objectFit: 'cover', borderRadius: 6 }}
+                style={{ width: 36, height: 36, objectFit: 'cover', borderRadius: 4, flexShrink: 0 }}
               />
-              <Text style={{ fontSize: 12, color: '#595959', textAlign: 'center', wordBreak: 'break-all', lineHeight: '16px' }}>
-                {file.name.length > 20 ? file.name.slice(0, 17) + '...' : file.name}
-              </Text>
-              <Text style={{ fontSize: 11, color: '#8c8c8c' }}>{formatFileSize(file.size)}</Text>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <Text style={{ fontSize: 13, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {file.name}
+                </Text>
+                <Text style={{ fontSize: 11, color: '#8c8c8c' }}>{formatFileSize(file.size)}</Text>
+              </div>
               <Button
                 type="text"
                 size="small"
                 danger
                 icon={<DeleteOutlined />}
                 onClick={() => handleRemove(file.uid)}
-                style={{ position: 'absolute', top: 4, right: 4, background: 'rgba(255,255,255,0.85)', borderRadius: '50%', width: 24, height: 24, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 data-testid={`button-remove-image-${file.uid}`}
               />
             </div>
           ))}
-          {value.length < maxCount && (
-            <Upload
-              beforeUpload={handleBeforeUpload as any}
-              showUploadList={false}
-              accept="image/*"
-              multiple={false}
-            >
-              <div
-                style={{
-                  width: 140,
-                  height: 130,
-                  border: '1px dashed #d9d9d9',
-                  borderRadius: 8,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  gap: 4,
-                  color: '#8c8c8c',
-                }}
-              >
-                <PictureOutlined style={{ fontSize: 24 }} />
-                <span style={{ fontSize: 12, color: '#1867FF' }}>+ Agregar imagen</span>
-              </div>
-            </Upload>
-          )}
         </div>
+        {value.length < maxCount && (
+          <Upload
+            beforeUpload={handleBeforeUpload as any}
+            showUploadList={false}
+            accept="image/*"
+            multiple={false}
+          >
+            <div
+              style={{
+                marginTop: 8,
+                padding: '10px 0',
+                border: '1px dashed #d9d9d9',
+                borderRadius: 8,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                gap: 6,
+              }}
+            >
+              <PictureOutlined style={{ fontSize: 16, color: '#8c8c8c' }} />
+              <span style={{ fontSize: 13, color: '#1867FF' }}>+ Agregar imagen</span>
+            </div>
+          </Upload>
+        )}
+        {multiple && (
+          <Text style={{ display: 'block', marginTop: 6, fontSize: 11, color: '#8c8c8c' }}>
+            Máx. 20 MB por imagen · Máx. {MAX_FILES} imágenes
+          </Text>
+        )}
       </div>
     );
   }
@@ -201,7 +203,7 @@ const FileUploadField: React.FC<{
   if (value.length > 0) {
     return (
       <div data-testid={testId} style={dropzoneStyle}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ maxHeight: 160, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
           {value.map(file => (
             <div
               key={file.uid}
@@ -209,7 +211,7 @@ const FileUploadField: React.FC<{
                 display: 'flex',
                 alignItems: 'center',
                 gap: 10,
-                padding: '8px 12px',
+                padding: '6px 10px',
                 border: '1px solid #f0f0f0',
                 borderRadius: 8,
                 background: '#fafafa',
