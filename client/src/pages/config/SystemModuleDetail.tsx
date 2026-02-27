@@ -758,7 +758,14 @@ export const SystemModuleTemplateEditor: React.FC = () => {
     { id: 'demo_unused_2', label: 'Referencia interna', key: 'referencia_interna', type: 'text' as any, required: false, settings: {}, _mockRecordsWithData: 8, _mockTemplatesCount: 1, _mockRelationsCount: 0 },
   ];
   const initialUnusedFields: FieldDefinition[] = isDefault
-    ? (() => { try { const s = localStorage.getItem(`sysDefaultTemplateUF_${id}`); return s ? JSON.parse(s) : DEMO_UNUSED_FIELDS; } catch { return DEMO_UNUSED_FIELDS; } })()
+    ? (() => {
+        try {
+          const s = localStorage.getItem(`sysDefaultTemplateUF_${id}`);
+          const parsed = s ? JSON.parse(s) : [];
+          if (id === 'sys_units' && (!parsed || parsed.length === 0)) return DEMO_UNUSED_FIELDS;
+          return parsed;
+        } catch { return id === 'sys_units' ? DEMO_UNUSED_FIELDS : []; }
+      })()
     : existingTemplate?.unusedFields || [];
   const initialName = isDefault ? 'Predeterminada' : existingTemplate?.name || '';
 
