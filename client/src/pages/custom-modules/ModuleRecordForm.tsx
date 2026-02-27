@@ -511,7 +511,7 @@ const ModuleRecordForm: React.FC = () => {
 
         {selectedTemplate && renderSections(selectedTemplate)}
 
-        {selectedTemplate && (
+        {selectedTemplate && isEdit && (
           <ConfigCard>
             <Title level={5} style={{ margin: '0 0 16px 0', fontWeight: 600 }}>Etiquetas</Title>
 
