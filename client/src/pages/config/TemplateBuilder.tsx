@@ -461,11 +461,12 @@ interface SortableFieldCardProps {
   sectionId: string;
   isSelected: boolean;
   hasError: boolean;
+  duplicateDisabled?: boolean;
   onClick: () => void;
   onMenuAction: (action: string) => void;
 }
 
-function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick, onMenuAction }: SortableFieldCardProps) {
+function SortableFieldCard({ field, sectionId, isSelected, hasError, duplicateDisabled, onClick, onMenuAction }: SortableFieldCardProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: field.id,
     data: { type: 'field', sectionId },
@@ -496,7 +497,7 @@ function SortableFieldCard({ field, sectionId, isSelected, hasError, onClick, on
     { key: 'toggleRequired', label: field.required ? 'Quitar requerido' : 'Marcar como requerido', icon: <ExclamationCircleOutlined /> },
   ] : [
     { key: 'edit', label: 'Editar propiedades', icon: <SettingOutlined /> },
-    { key: 'duplicate', label: 'Duplicar', icon: <CopyOutlined /> },
+    { key: 'duplicate', label: 'Duplicar', icon: <CopyOutlined />, disabled: !!duplicateDisabled },
     { key: 'toggleRequired', label: field.required ? 'Quitar requerido' : 'Marcar como requerido', icon: <ExclamationCircleOutlined /> },
     ...(NO_DUPLICATES_TYPES.includes(field.type) ? [
       { key: 'toggleNoDuplicates', label: field.noDuplicates ? 'Permitir duplicados' : 'Valor único (evita duplicados)', icon: <LockOutlined /> },
@@ -557,6 +558,7 @@ interface SortableSectionProps {
   selectedFieldId: string | null;
   allFields: FieldDefinition[];
   showErrors: boolean;
+  isTypeAtLimit?: (type: string) => boolean;
   onSelectField: (fieldId: string, sectionId: string) => void;
   onUpdateSectionName: (name: string) => void;
   onDeleteSection: () => void;
@@ -565,7 +567,7 @@ interface SortableSectionProps {
   sectionNameInputRef?: React.RefObject<HTMLInputElement | null>;
 }
 
-function SortableSection({ section, selectedFieldId, allFields, showErrors, onSelectField, onUpdateSectionName, onDeleteSection, onFieldMenuAction, onSectionMenuAction, sectionNameInputRef }: SortableSectionProps) {
+function SortableSection({ section, selectedFieldId, allFields, showErrors, isTypeAtLimit, onSelectField, onUpdateSectionName, onDeleteSection, onFieldMenuAction, onSectionMenuAction, sectionNameInputRef }: SortableSectionProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: section.id,
     data: { type: 'section' },
@@ -665,6 +667,7 @@ function SortableSection({ section, selectedFieldId, allFields, showErrors, onSe
                     sectionId={section.id}
                     isSelected={selectedFieldId === field.id}
                     hasError={showErrors && !field.locked && hasFieldErrors(field, allFields)}
+                    duplicateDisabled={isTypeAtLimit?.(field.type)}
                     onClick={() => (!field.locked || field.id === 'sys_name_id') && onSelectField(field.id, section.id)}
                     onMenuAction={(action) => onFieldMenuAction(field.id, action)}
                   />
@@ -2490,6 +2493,12 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       message.warning(`Límite de ${MAX_FIELDS} campos alcanzado`);
       return;
     }
+    const sec = sections.find(s => s.id === sectionId);
+    const fieldToDup = sec?.fields.find(f => f.id === fieldId);
+    if (fieldToDup && isTypeAtLimit(fieldToDup.type)) {
+      message.warning('Límite alcanzado para este tipo de campo');
+      return;
+    }
     setSections(prev => prev.map(s => {
       if (s.id !== sectionId) return s;
       const idx = s.fields.findIndex(f => f.id === fieldId);
@@ -2508,7 +2517,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       newFields.splice(idx + 1, 0, copy);
       return { ...s, fields: newFields };
     }));
-  }, [atLimit]);
+  }, [atLimit, sections, isTypeAtLimit]);
 
   const deleteField = useCallback((sectionId: string, fieldId: string) => {
     setSections(prev => prev.map(s =>
@@ -3244,6 +3253,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                       selectedFieldId={selectedFieldId}
                       allFields={allFields}
                       showErrors={showAllErrors}
+                      isTypeAtLimit={isTypeAtLimit}
                       onSelectField={(fieldId, sectionId) => {
                         const sec = sections.find(s => s.id === sectionId);
                         const field = sec?.fields.find(f => f.id === fieldId);
