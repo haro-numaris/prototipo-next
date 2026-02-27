@@ -2538,9 +2538,6 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             <ul style={{ margin: 0, paddingLeft: 20, color: '#667085' }}>
               {blockReasons.map((r, i) => <li key={i}>{r}</li>)}
             </ul>
-            <p style={{ marginTop: 12, fontSize: 13, color: '#98A2B3' }}>
-              Los campos con dependencias no se pueden eliminar definitivamente hasta resolverlas.
-            </p>
           </div>
         ),
         okText: 'Entendido',
@@ -3246,8 +3243,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                 </Text>
               </div>
               {!unusedCollapsed && (() => {
-                const noDeps = unusedFields.filter(f => getFieldDeleteBlockReasons(f).length === 0);
-                const withDeps = unusedFields.filter(f => getFieldDeleteBlockReasons(f).length > 0);
+                const _unused = unusedFields;
                 const renderUnusedItem = (field: FieldDefinition, hasDeps: boolean) => {
                   const nonLockedSections = sections.filter(s => !s.locked);
                   const deleteBlockReasons = getFieldDeleteBlockReasons(field);
@@ -3318,26 +3314,9 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                         Los campos removidos aparecerán aquí
                       </Text>
                     ) : (
-                      <>
-                        {noDeps.length > 0 && (
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                            {noDeps.map(f => renderUnusedItem(f, false))}
-                          </div>
-                        )}
-                        {withDeps.length > 0 && (
-                          <>
-                            <Text style={{ fontSize: 12, fontWeight: 600, color: '#667085', display: 'block', marginTop: noDeps.length > 0 ? 16 : 0, marginBottom: 8 }}>
-                              Campos desactivados con dependencias
-                            </Text>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                              {withDeps.map(f => renderUnusedItem(f, true))}
-                            </div>
-                            <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginTop: 8 }}>
-                              Los campos con dependencias no se pueden eliminar definitivamente hasta resolverlas.
-                            </Text>
-                          </>
-                        )}
-                      </>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        {unusedFields.map(f => renderUnusedItem(f, false))}
+                      </div>
                     )}
                   </div>
                 );
@@ -3762,8 +3741,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           {unusedFields.length === 0 ? (
             <Text style={{ fontSize: 13, color: '#98A2B3', display: 'block', padding: '4px 0' }}>Los campos removidos aparecerán aquí</Text>
           ) : (() => {
-            const drNoDeps = unusedFields.filter(f => getFieldDeleteBlockReasons(f).length === 0);
-            const drWithDeps = unusedFields.filter(f => getFieldDeleteBlockReasons(f).length > 0);
+            const _drUnused = unusedFields;
             const renderDrawerItem = (field: FieldDefinition, hasDeps: boolean) => {
               const nls = sections.filter(s => !s.locked);
               const reasons = getFieldDeleteBlockReasons(field);
@@ -3810,24 +3788,9 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             };
             return (
               <div style={{ maxHeight: unusedFields.length > 4 ? 200 : 'auto', overflowY: unusedFields.length > 4 ? 'auto' : 'visible' }}>
-                {drNoDeps.length > 0 && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    {drNoDeps.map(f => renderDrawerItem(f, false))}
-                  </div>
-                )}
-                {drWithDeps.length > 0 && (
-                  <>
-                    <Text style={{ fontSize: 12, fontWeight: 600, color: '#667085', display: 'block', marginTop: drNoDeps.length > 0 ? 12 : 0, marginBottom: 6 }}>
-                      Campos desactivados con dependencias
-                    </Text>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                      {drWithDeps.map(f => renderDrawerItem(f, true))}
-                    </div>
-                    <Text style={{ fontSize: 11, color: '#98A2B3', display: 'block', marginTop: 6 }}>
-                      Los campos con dependencias no se pueden eliminar definitivamente hasta resolverlas.
-                    </Text>
-                  </>
-                )}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {unusedFields.map(f => renderDrawerItem(f, false))}
+                </div>
               </div>
             );
           })()}
