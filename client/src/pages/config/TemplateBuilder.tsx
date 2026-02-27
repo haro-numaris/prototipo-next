@@ -1028,6 +1028,7 @@ interface FieldSettingsPanelProps {
   onDuplicate: () => void;
   onDelete: () => void;
   onClose: () => void;
+  onOpenIconTransfer?: (selectedIcons: string[]) => void;
 }
 
 function SortableOptionItem({ id, value, onRemove, onEdit }: { id: string; value: string; onRemove: () => void; onEdit: (val: string) => void }) {
@@ -1140,7 +1141,7 @@ function SortableOptionsList({ options, onChange }: { options: string[]; onChang
   );
 }
 
-function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCount, availableModules, onUpdate, onUpdateSettings, onDuplicate, onDelete, onClose }: FieldSettingsPanelProps) {
+function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCount, availableModules, onUpdate, onUpdateSettings, onDuplicate, onDelete, onClose, onOpenIconTransfer }: FieldSettingsPanelProps) {
   const settings = field.settings || {};
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [showHelp, setShowHelp] = useState(!!settings.helpText);
@@ -1395,8 +1396,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
                 <SettingRow label="Seleccionar iconos">
                   <div
                     onClick={() => {
-                      setIconTransferTempKeys([...selectedIcons]);
-                      setShowIconTransferModal(true);
+                      onOpenIconTransfer?.(selectedIcons);
                     }}
                     data-testid="button-open-icon-transfer"
                     style={{
@@ -3351,6 +3351,10 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             onDuplicate={() => duplicateField(selectedSectionId, selectedField.id)}
             onDelete={() => { deleteField(selectedSectionId, selectedField.id); clearSelection(); }}
             onClose={clearSelection}
+            onOpenIconTransfer={(icons) => {
+              setIconTransferTempKeys([...icons]);
+              setShowIconTransferModal(true);
+            }}
           />
         )}
       </Modal>
