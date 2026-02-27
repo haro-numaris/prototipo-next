@@ -365,16 +365,6 @@ const UnitDetailAB: React.FC = () => {
         </div>
         
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Segmented
-            value={abVariant}
-            onChange={handleVariantChange}
-            options={[
-              { label: 'Versión A', value: 'A' },
-              { label: 'Versión B', value: 'B' },
-            ]}
-            size="small"
-            data-testid="ab-toggle"
-          />
           <Button 
             onClick={() => navigate(`/contenido/unidades/${id}/edit`)}
             data-testid="button-edit"
@@ -953,6 +943,40 @@ const UnitDetailAB: React.FC = () => {
           </div>
         </Radio.Group>
       </Modal>
+
+      <div style={{
+        position: 'fixed',
+        bottom: 24,
+        left: 274,
+        zIndex: 1000,
+        background: '#1a1a1a',
+        borderRadius: 24,
+        padding: '4px',
+        display: 'flex',
+        gap: 0,
+        boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+      }}>
+        {(['A', 'B'] as ABVariant[]).map(v => (
+          <div
+            key={v}
+            onClick={() => handleVariantChange(v)}
+            data-testid={`ab-toggle-${v}`}
+            style={{
+              padding: '6px 16px',
+              borderRadius: 20,
+              fontSize: 13,
+              fontWeight: 500,
+              cursor: 'pointer',
+              color: abVariant === v ? '#1a1a1a' : '#999',
+              background: abVariant === v ? '#fff' : 'transparent',
+              transition: 'all 0.2s ease',
+              userSelect: 'none',
+            }}
+          >
+            Versión {v}
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
