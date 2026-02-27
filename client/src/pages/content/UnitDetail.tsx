@@ -890,6 +890,31 @@ const UnitDetail: React.FC = () => {
           </div>
         </Radio.Group>
       </Modal>
+
+      <div
+        onClick={() => navigate(`/contenido/unidades/${id}/ab`)}
+        data-testid="ab-test-button"
+        style={{
+          position: 'fixed',
+          bottom: 24,
+          left: 280,
+          zIndex: 1000,
+          background: '#1a1a1a',
+          color: '#fff',
+          borderRadius: 20,
+          padding: '8px 18px',
+          fontSize: 13,
+          fontWeight: 500,
+          cursor: 'pointer',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
+          userSelect: 'none',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 6,
+        }}
+      >
+        A/B
+      </div>
     </div>
   );
 };
