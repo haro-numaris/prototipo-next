@@ -231,21 +231,6 @@ const LocationPicker: React.FC<LocationPickerProps> = ({ value, onChange, disabl
         <Text type="danger" style={{ fontSize: 12, display: 'block', marginBottom: 8 }}>{searchError}</Text>
       )}
 
-      {displayValue && (
-        <div style={{
-          background: '#F9FAFB', border: '1px solid #EAECF0', borderRadius: 8,
-          padding: '8px 12px', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8,
-        }}>
-          <Navigation size={14} color="#2F54EB" />
-          <Text style={{ fontSize: 13, color: '#344054', flex: 1 }} ellipsis>{displayValue}</Text>
-          {value && (
-            <Text style={{ fontSize: 11, color: '#98A2B3', whiteSpace: 'nowrap' }}>
-              {value.lat.toFixed(4)}, {value.lng.toFixed(4)}
-            </Text>
-          )}
-        </div>
-      )}
-
       <div style={{ position: 'relative', borderRadius: 8, overflow: 'hidden', border: '1px solid #EAECF0' }}>
         {geocoding && (
           <div style={{
