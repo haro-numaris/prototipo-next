@@ -54,11 +54,28 @@ const CustomModuleDetail: React.FC = () => {
     templates, fetchTemplates, deleteTemplate, updateTemplate, duplicateTemplate,
     updateModule, deactivateModule, activateModule, deleteModule,
     fieldDefinitions, fetchFieldDefinitions, updateFieldDefinition, deleteFieldDefinition, getFieldUsageDetails,
+    records, fetchRecords,
   } = useCustomModulesStore();
 
   const module = modules.find(m => m.id === moduleId);
   const moduleTags = moduleId ? tags[moduleId] || [] : [];
   const moduleTemplates = moduleId ? templates[moduleId] || [] : [];
+  const moduleRecords = moduleId ? records[moduleId] || [] : [];
+
+  const isReferencedByOtherModules = useMemo(() => {
+    if (!moduleId) return false;
+    return Object.entries(templates).some(([mId, tpls]) => {
+      if (mId === moduleId) return false;
+      return (tpls || []).some(tpl => {
+        const allFields = tpl.sections
+          ? tpl.sections.flatMap(s => s.fields)
+          : tpl.fields || [];
+        return allFields.some(f => f.type === 'related_module' && f.settings?.linkedModule === moduleId);
+      });
+    });
+  }, [moduleId, templates]);
+
+  const canDeleteModule = moduleRecords.length === 0 && !isReferencedByOtherModules;
 
   const [renameModal, setRenameModal] = useState(false);
   const [renameIcon, setRenameIcon] = useState('');
@@ -86,8 +103,9 @@ const CustomModuleDetail: React.FC = () => {
       fetchTags(moduleId);
       fetchTemplates(moduleId);
       fetchFieldDefinitions(moduleId);
+      fetchRecords(moduleId);
     }
-  }, [moduleId, fetchModules, fetchTags, fetchTemplates, fetchFieldDefinitions, modules.length]);
+  }, [moduleId, fetchModules, fetchTags, fetchTemplates, fetchFieldDefinitions, fetchRecords, modules.length]);
 
   const moduleFields = useMemo(() => {
     const stored = moduleId ? fieldDefinitions[moduleId] || [] : [];
@@ -658,10 +676,10 @@ const CustomModuleDetail: React.FC = () => {
                 { type: 'divider' as const },
                 {
                   key: 'delete',
-                  label: 'Eliminar módulo',
+                  label: canDeleteModule ? 'Eliminar módulo' : `Eliminar módulo${moduleRecords.length > 0 ? ' (tiene registros)' : ''}${isReferencedByOtherModules ? ' (referenciado)' : ''}`,
                   icon: <DeleteOutlined />,
                   danger: true,
-                  disabled: module.status !== 'INACTIVE',
+                  disabled: !canDeleteModule,
                   onClick: () => setDeleteModuleModal(true),
                 },
               ],
