@@ -14,6 +14,7 @@ const CustomModuleTemplateEditor: React.FC = () => {
 
   const [initialSections, setInitialSections] = useState<SectionDefinition[] | undefined>(undefined);
   const [initialRelatedLists, setInitialRelatedLists] = useState<RelatedListDefinition[] | undefined>(undefined);
+  const [initialUnusedFields, setInitialUnusedFields] = useState<any[] | undefined>(undefined);
   const [initialName, setInitialName] = useState(isNew ? 'Estándar' : '');
   const [initialDescription, setInitialDescription] = useState('');
   const [loaded, setLoaded] = useState(false);
@@ -80,6 +81,7 @@ const CustomModuleTemplateEditor: React.FC = () => {
           }
 
           setInitialRelatedLists(tmpl.relatedLists || []);
+          setInitialUnusedFields((tmpl as any).unusedFields || []);
           setLoaded(true);
         }
       });
@@ -99,6 +101,7 @@ const CustomModuleTemplateEditor: React.FC = () => {
         fields: allFields,
         sections,
         relatedLists,
+        unusedFields: _unusedFields || [],
       };
 
       if (isNew && moduleId) {
@@ -188,6 +191,7 @@ const CustomModuleTemplateEditor: React.FC = () => {
       <TemplateBuilder
         initialSections={initialSections}
         initialRelatedLists={initialRelatedLists}
+        initialUnusedFields={initialUnusedFields}
         templateName={initialName}
         templateDescription={initialDescription}
         onSave={handleSave}

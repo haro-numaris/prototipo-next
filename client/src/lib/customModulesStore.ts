@@ -132,6 +132,7 @@ export interface ModuleTemplateData {
   defaultTags: string[];
   fields: FieldDefinition[];
   sections?: SectionDefinition[];
+  unusedFields?: FieldDefinition[];
   relatedLists?: RelatedListDefinition[];
   recordsCreatedCount: number;
   lastUsedAt: string | null;

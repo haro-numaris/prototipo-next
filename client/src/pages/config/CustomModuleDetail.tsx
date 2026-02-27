@@ -94,10 +94,11 @@ const CustomModuleDetail: React.FC = () => {
     if (stored.length > 0) return stored;
     const defaultTemplate = moduleTemplates.find(t => t.name === 'Predeterminada') || moduleTemplates[0];
     if (!defaultTemplate) return [];
-    const allFields = defaultTemplate.sections
+    const activeFields = defaultTemplate.sections
       ? defaultTemplate.sections.flatMap(s => s.fields)
       : defaultTemplate.fields || [];
-    return allFields.map((f, i) => ({
+    const unusedFieldsList = defaultTemplate.unusedFields || [];
+    const result = activeFields.map((f, i) => ({
       id: `tpl-${i}`,
       moduleId: moduleId || '',
       key: f.key,
@@ -106,10 +107,32 @@ const CustomModuleDetail: React.FC = () => {
       isActive: true,
       isSystem: false,
       usedInTemplates: 1,
+      usage: { templates: 1, reports: 0 },
       usedInReports: 0,
       settings: f.settings || {},
       createdAt: defaultTemplate.createdAt || '',
     }));
+    const seenKeys = new Set(result.map(r => r.key));
+    for (const f of unusedFieldsList) {
+      if (!seenKeys.has(f.key)) {
+        seenKeys.add(f.key);
+        result.push({
+          id: `tpl-unused-${f.key}`,
+          moduleId: moduleId || '',
+          key: f.key,
+          label: f.label,
+          type: f.type,
+          isActive: false,
+          isSystem: false,
+          usedInTemplates: 0,
+          usage: { templates: 0, reports: 0 },
+          usedInReports: 0,
+          settings: f.settings || {},
+          createdAt: defaultTemplate.createdAt || '',
+        });
+      }
+    }
+    return result;
   }, [moduleId, fieldDefinitions, moduleTemplates]);
 
   const activeTemplateCount = useMemo(() => moduleTemplates.filter(t => t.isActive).length, [moduleTemplates]);

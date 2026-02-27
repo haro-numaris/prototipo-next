@@ -167,6 +167,7 @@ const CustomModuleForm: React.FC = () => {
         fields: allFields,
         sections: wizardState.sections,
         relatedLists: wizardState.relatedLists || [],
+        unusedFields: wizardState.unusedFields || [],
       });
 
       const summary = getVisibilitySummary();
@@ -294,6 +295,7 @@ const CustomModuleForm: React.FC = () => {
     <>
       <TemplateBuilder
         initialSections={wizardState?.sections}
+        initialUnusedFields={wizardState?.unusedFields}
         templateName={wizardState?.templateName || 'Base'}
         templateDescription={wizardState?.templateDescription || ''}
         onSave={handleBuilderSave}

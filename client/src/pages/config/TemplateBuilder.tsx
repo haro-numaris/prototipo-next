@@ -1958,6 +1958,7 @@ function FieldVisibilityModal({
 export interface TemplateBuilderProps {
   initialSections?: SectionDefinition[];
   initialRelatedLists?: RelatedListDefinition[];
+  initialUnusedFields?: FieldDefinition[];
   templateName: string;
   templateDescription?: string;
   onSave: (sections: SectionDefinition[], name: string, description: string, relatedLists: RelatedListDefinition[], variant?: string, unusedFields?: FieldDefinition[]) => void;
@@ -1979,6 +1980,7 @@ const rluid = () => `rl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
 const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
   initialSections,
   initialRelatedLists,
+  initialUnusedFields,
   templateName: initialName,
   templateDescription: initialDescription,
   onSave,
@@ -2061,7 +2063,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     return [...initial, { ...SYSTEM_SECTION, fields: [...SYSTEM_SECTION.fields] }];
   });
 
-  const [unusedFields, setUnusedFields] = useState<FieldDefinition[]>([]);
+  const [unusedFields, setUnusedFields] = useState<FieldDefinition[]>(initialUnusedFields || []);
 
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);

@@ -449,6 +449,7 @@ export const moduleTemplates = pgTable("module_templates", {
   defaultTags: jsonb("default_tags").default(sql`'[]'::jsonb`),
   fields: jsonb("fields").default(sql`'[]'::jsonb`),
   sections: jsonb("sections").default(sql`'[]'::jsonb`),
+  unusedFields: jsonb("unused_fields").default(sql`'[]'::jsonb`),
   relatedLists: jsonb("related_lists").default(sql`'[]'::jsonb`),
   recordsCreatedCount: integer("records_created_count").notNull().default(0),
   lastUsedAt: timestamp("last_used_at"),

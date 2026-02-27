@@ -17,6 +17,7 @@ interface SystemTemplate {
   isActive: boolean;
   sections: SectionDefinition[];
   relatedLists: RelatedListDefinition[];
+  unusedFields?: FieldDefinition[];
   createdBy: string;
   createdAt: string;
 }
@@ -241,10 +242,70 @@ const SystemModuleDetail: React.FC = () => {
     );
   }
 
-  const uniqueFieldTypes = Array.from(new Set(systemFields.map(f => f.type)));
+  const allModuleFields = React.useMemo(() => {
+    const baseFields = [...systemFields];
+    const seenKeys = new Set(baseFields.map(f => f.key));
 
-  const sysFieldsInUse = systemFields.filter(f => f.isActive);
-  const sysFieldsUnused = systemFields.filter(f => !f.isActive);
+    const defaultSections: SectionDefinition[] = (() => {
+      try {
+        const saved = localStorage.getItem(`sysDefaultTemplate_${id}`);
+        if (saved) return JSON.parse(saved);
+      } catch {}
+      return [];
+    })();
+    const defaultUnused: FieldDefinition[] = (() => {
+      try {
+        const saved = localStorage.getItem(`sysDefaultTemplateUF_${id}`);
+        if (saved) return JSON.parse(saved);
+      } catch {}
+      return [];
+    })();
+
+    const allTemplateFields: { field: FieldDefinition; isUnused: boolean }[] = [];
+    for (const s of defaultSections) {
+      for (const f of s.fields) {
+        if (!f.locked) allTemplateFields.push({ field: f, isUnused: false });
+      }
+    }
+    for (const f of defaultUnused) {
+      allTemplateFields.push({ field: f, isUnused: true });
+    }
+    for (const tpl of customTemplates) {
+      for (const s of tpl.sections) {
+        for (const f of s.fields) {
+          if (!f.locked) allTemplateFields.push({ field: f, isUnused: false });
+        }
+      }
+      for (const f of (tpl.unusedFields || [])) {
+        allTemplateFields.push({ field: f, isUnused: true });
+      }
+    }
+
+    const dynamicInUseKeys = new Set<string>();
+    const dynamicUnusedFields: SystemField[] = [];
+    for (const { field, isUnused } of allTemplateFields) {
+      if (seenKeys.has(field.key)) continue;
+      seenKeys.add(field.key);
+      if (isUnused) {
+        dynamicUnusedFields.push({ key: field.key, label: field.label, type: field.type, isActive: false, usedInForms: false });
+      } else {
+        dynamicInUseKeys.add(field.key);
+        baseFields.push({ key: field.key, label: field.label, type: field.type, isActive: true, usedInForms: true });
+      }
+    }
+    for (const uf of dynamicUnusedFields) {
+      if (!dynamicInUseKeys.has(uf.key)) {
+        baseFields.push(uf);
+      }
+    }
+
+    return baseFields;
+  }, [systemFields, customTemplates, id]);
+
+  const uniqueFieldTypes = Array.from(new Set(allModuleFields.map(f => f.type)));
+
+  const sysFieldsInUse = allModuleFields.filter(f => f.isActive);
+  const sysFieldsUnused = allModuleFields.filter(f => !f.isActive);
 
   const sysFieldColumnsInUse = [
     {
@@ -692,13 +753,17 @@ export const SystemModuleTemplateEditor: React.FC = () => {
   const initialRelatedLists = isDefault
     ? (() => { try { const s = localStorage.getItem(`sysDefaultTemplateRL_${id}`); return s ? JSON.parse(s) : []; } catch { return []; } })()
     : existingTemplate?.relatedLists || (() => { try { const s = localStorage.getItem(`sysDefaultTemplateRL_${id}`); return s ? JSON.parse(s) : []; } catch { return []; } })();
+  const initialUnusedFields: FieldDefinition[] = isDefault
+    ? (() => { try { const s = localStorage.getItem(`sysDefaultTemplateUF_${id}`); return s ? JSON.parse(s) : []; } catch { return []; } })()
+    : existingTemplate?.unusedFields || [];
   const initialName = isDefault ? 'Predeterminada' : existingTemplate?.name || '';
 
-  const handleSave = async (sections: SectionDefinition[], name: string, description: string, relatedLists: RelatedListDefinition[]) => {
+  const handleSave = async (sections: SectionDefinition[], name: string, description: string, relatedLists: RelatedListDefinition[], _variant?: string, unusedFields?: any[]) => {
     if (isDefault) {
       try {
         localStorage.setItem(`sysDefaultTemplate_${id}`, JSON.stringify(sections));
         localStorage.setItem(`sysDefaultTemplateRL_${id}`, JSON.stringify(relatedLists));
+        if (unusedFields) localStorage.setItem(`sysDefaultTemplateUF_${id}`, JSON.stringify(unusedFields));
       } catch {}
       message.success('Plantilla del sistema actualizada');
     } else if (isNew) {
@@ -709,6 +774,7 @@ export const SystemModuleTemplateEditor: React.FC = () => {
         isActive: true,
         sections,
         relatedLists,
+        unusedFields: unusedFields || [],
         createdBy: 'Admin',
         createdAt: new Date().toISOString(),
       };
@@ -720,6 +786,7 @@ export const SystemModuleTemplateEditor: React.FC = () => {
         name: name || existingTemplate.name,
         sections,
         relatedLists,
+        unusedFields: unusedFields || [],
       });
       message.success('Plantilla actualizada');
     }
@@ -783,6 +850,7 @@ export const SystemModuleTemplateEditor: React.FC = () => {
     <TemplateBuilder
       initialSections={initialSections}
       initialRelatedLists={initialRelatedLists}
+      initialUnusedFields={initialUnusedFields}
       templateName={isNew ? '' : initialName}
       templateDescription=""
       onSave={handleSave}
