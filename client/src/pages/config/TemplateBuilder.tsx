@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
-import { Button, Input, Typography, Collapse, Tooltip, Select, InputNumber, Divider, message, Dropdown, Modal, Radio, Badge, Drawer, Checkbox, Transfer, Table, Tag as AntTag, Popover } from 'antd';
+import { Button, Input, Typography, Collapse, Tooltip, Select, InputNumber, Divider, message, Dropdown, Modal, Radio, Badge, Drawer, Checkbox, Transfer, Table, Tag as AntTag, Popover, Switch } from 'antd';
 import {
   DeleteOutlined, CopyOutlined, PlusOutlined, HolderOutlined,
   LockOutlined, SettingOutlined, ArrowLeftOutlined,
@@ -2955,7 +2955,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
                   ...(onDeactivate ? [{
                     key: 'deactivate',
                     label: 'Desactivar',
-                    icon: <StopOutlined />,
+                    icon: <Switch size="small" checked style={{ pointerEvents: 'none' }} />,
                     onClick: onDeactivate,
                   }] : []),
                   ...(onDelete ? [
