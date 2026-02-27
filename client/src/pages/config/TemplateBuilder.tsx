@@ -1069,7 +1069,7 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {fieldConditions.map((cond, idx) => (
                 <div key={idx} style={{ border: '1px solid #E4E7EC', borderRadius: 8, padding: '12px', background: '#FAFBFC' }} data-testid={`field-condition-${idx}`}>
-                  <div style={{ display: 'grid', gridTemplateColumns: fieldConditions.length > 1 ? '1fr 1fr 1fr 28px' : '1fr 1fr 1fr', gap: 8, alignItems: 'end' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: fieldConditions.length > 1 ? '1fr 1fr 1fr 28px' : '1fr 1fr 1fr', gap: 8, alignItems: 'end', paddingBottom: 6 }}>
                     <div>
                       <Text style={{ fontSize: 11, color: '#667085', fontWeight: 600, marginBottom: 4, display: 'block' }}>Campo</Text>
                       <Select
