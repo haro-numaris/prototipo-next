@@ -1109,7 +1109,7 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
                       />
                     </div>
                     {fieldConditions.length > 1 && (
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 24 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 18 }}>
                         <CloseOutlined onClick={() => removeCondition(idx)} style={{ fontSize: 12, color: '#98A2B3', cursor: 'pointer' }} data-testid={`btn-remove-condition-${idx}`} />
                       </div>
                     )}
