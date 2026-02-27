@@ -958,7 +958,8 @@ const UnitDetailAB: React.FC = () => {
       <div style={{
         position: 'fixed',
         bottom: 24,
-        left: 274,
+        left: 125,
+        transform: 'translateX(-50%)',
         zIndex: 1000,
         background: '#1a1a1a',
         borderRadius: 24,
