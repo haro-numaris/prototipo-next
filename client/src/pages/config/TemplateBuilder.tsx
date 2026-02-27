@@ -957,13 +957,13 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
               {fieldConditions.map((cond, idx) => (
                 <div key={idx} style={{ border: '1px solid #E4E7EC', borderRadius: 8, padding: '12px', background: '#FAFBFC' }} data-testid={`field-condition-${idx}`}>
                   <div style={{ display: 'grid', gridTemplateColumns: fieldConditions.length > 1 ? '24px 1fr 1fr 1fr 28px' : '24px 1fr 1fr 1fr', gap: 8, alignItems: 'end' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', paddingBottom: 4, color: '#D0D5DD', cursor: 'grab' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 24, color: '#D0D5DD', cursor: 'grab' }}>
                       <GripVertical size={14} />
                     </div>
                     <div>
                       <Text style={{ fontSize: 11, color: '#667085', fontWeight: 600, marginBottom: 4, display: 'block' }}>Campo</Text>
                       <Select
-                        style={{ width: '100%' }}
+                        style={{ width: '100%', borderRadius: 6 }}
                         size="small"
                         value={cond.field || undefined}
                         onChange={v => updateCondition(idx, 'field', v)}
@@ -975,7 +975,7 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
                     <div>
                       <Text style={{ fontSize: 11, color: '#667085', fontWeight: 600, marginBottom: 4, display: 'block' }}>Operador</Text>
                       <Select
-                        style={{ width: '100%' }}
+                        style={{ width: '100%', borderRadius: 6 }}
                         size="small"
                         value={cond.operator || undefined}
                         onChange={v => updateCondition(idx, 'operator', v)}
@@ -999,7 +999,7 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
                       />
                     </div>
                     {fieldConditions.length > 1 && (
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', paddingBottom: 4 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 24 }}>
                         <CloseOutlined onClick={() => removeCondition(idx)} style={{ fontSize: 12, color: '#98A2B3', cursor: 'pointer' }} data-testid={`btn-remove-condition-${idx}`} />
                       </div>
                     )}
