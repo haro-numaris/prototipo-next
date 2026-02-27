@@ -129,7 +129,6 @@ const UnitDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [activeTab, setActiveTab] = useState('general');
-  const [abExpanded, setAbExpanded] = useState(false);
   const [odometerPopoverOpen, setOdometerPopoverOpen] = useState(false);
   const [odometerValue, setOdometerValue] = useState('');
   const [createTagModalOpen, setCreateTagModalOpen] = useState(false);
@@ -901,46 +900,45 @@ const UnitDetail: React.FC = () => {
           zIndex: 1000,
           background: '#1a1a1a',
           borderRadius: 20,
-          padding: abExpanded ? '4px' : '8px 18px',
-          fontSize: 13,
-          fontWeight: 500,
-          cursor: 'pointer',
+          padding: '4px',
           boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
           userSelect: 'none',
           display: 'flex',
           alignItems: 'center',
-          gap: 0,
-          transition: 'all 0.2s ease',
         }}
       >
-        {!abExpanded ? (
-          <span onClick={() => setAbExpanded(true)} style={{ color: '#fff' }}>A/B</span>
-        ) : (
-          <>
-            {(['A', 'B'] as const).map(v => (
-              <div
-                key={v}
-                data-testid={`ab-toggle-${v}`}
-                onClick={() => {
-                  localStorage.setItem('unitDetailABVariant', v);
-                  navigate(`/contenido/unidades/${id}/ab`);
-                }}
-                style={{
-                  padding: '6px 16px',
-                  borderRadius: 20,
-                  fontSize: 13,
-                  fontWeight: 500,
-                  cursor: 'pointer',
-                  color: '#999',
-                  background: 'transparent',
-                  transition: 'all 0.2s ease',
-                }}
-              >
-                Versión {v}
-              </div>
-            ))}
-          </>
-        )}
+        <div
+          data-testid="ab-toggle-A"
+          style={{
+            padding: '6px 16px',
+            borderRadius: 20,
+            fontSize: 13,
+            fontWeight: 500,
+            cursor: 'default',
+            color: '#1a1a1a',
+            background: '#fff',
+          }}
+        >
+          Versión A
+        </div>
+        <div
+          data-testid="ab-toggle-B"
+          onClick={() => {
+            localStorage.setItem('unitDetailABVariant', 'B');
+            navigate(`/contenido/unidades/${id}/ab`);
+          }}
+          style={{
+            padding: '6px 16px',
+            borderRadius: 20,
+            fontSize: 13,
+            fontWeight: 500,
+            cursor: 'pointer',
+            color: '#999',
+            background: 'transparent',
+          }}
+        >
+          Versión B
+        </div>
       </div>
     </div>
   );
