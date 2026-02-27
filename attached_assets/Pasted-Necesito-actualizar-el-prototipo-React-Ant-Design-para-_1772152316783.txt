@@ -1,0 +1,115 @@
+Necesito actualizar el prototipo (React + Ant Design) para que el tipo de campo “Ubicación” ya no se renderice como Input de texto, sino como un selector de ubicación con mapa dentro del formulario de crear/editar registro.
+
+0) Regla principal
+
+Antes de cambiar nada, verifica cómo se renderiza hoy el campo “Ubicación” (qué componente usa y dónde se decide el render por tipo).
+
+Si ya existe un componente de mapa, solo ajusta para que se vea y funcione correctamente.
+
+Si NO existe, impleméntalo.
+
+No modifiques pantallas/listados globales ni otros campos. Solo agrega/ajusta el render del tipo Ubicación y su manejo de valor.
+
+1) Objetivo UX del campo “Ubicación”
+
+El campo “Ubicación” debe permitir:
+
+Buscar una dirección/lugar (autocompletar).
+
+Ver un mapa embebido en el formulario (debajo o al lado del input, responsivo).
+
+Poner un pin con click en el mapa y/o arrastrar el marcador.
+
+Guardar el valor del campo como un objeto:
+
+{
+  "address": "string",
+  "lat": number,
+  "lng": number
+}
+
+
+Mostrar en el input el address (si existe), o “lat, lng” como fallback.
+
+Botones: “Usar ubicación actual” (si el navegador lo permite) y “Limpiar”.
+
+Altura del mapa: ~240px (desktop) / ~200px (pantallas pequeñas).
+Estados: loading al buscar/geocodificar; error si no hay resultados o falla geocoding.
+
+2) Implementación recomendada (sin API keys)
+
+Usa react-leaflet con tiles de OpenStreetMap:
+
+MapContainer + TileLayer + Marker (draggable).
+
+Click en el mapa → actualiza lat/lng.
+
+Drag del marker → actualiza lat/lng.
+
+Para búsqueda (geocoding), usa Nominatim (OpenStreetMap) con debounce y rate-limit:
+
+Endpoint: https://nominatim.openstreetmap.org/search?format=json&q=...
+
+Debe enviar User-Agent o header equivalente desde el server si aplica (si es solo front, documenta limitación y agrega throttling).
+
+Implementa debounce 400–600ms y no más de 1 request concurrente.
+
+Si el prototipo no debe depender de red, crea un mock local con 8–10 direcciones + lat/lng.
+
+3) Integración con Ant Design Form (muy importante)
+
+Crea un componente LocationPickerFormItem (o LocationField) que reciba:
+
+value (objeto {address,lat,lng} o null)
+
+onChange(nextValue)
+
+disabled, required
+
+El <Form.Item name="..."> debe almacenar el objeto completo.
+
+Validación:
+
+Si required = true, debe requerir lat y lng (address opcional).
+
+En modo edición:
+
+Si ya hay lat/lng, centra el mapa ahí y coloca marcador.
+
+4) No romper el layout actual
+
+Mantén el grid actual del formulario.
+
+El campo Ubicación ocupa el mismo “slot” visual que ocupaba el input, pero internamente renderiza:
+
+Un input con búsqueda (AutoComplete o Select con showSearch)
+
+El mapa debajo
+
+Acciones (botones) alineadas a la derecha o en fila responsiva
+
+5) Casos de uso para demo (agregar al prototipo)
+
+Crear registro → el usuario busca “Monterrey…” → selecciona sugerencia → mapa centra → guardar.
+
+Crear registro → el usuario no busca, hace click en el mapa → se setea pin → guardar.
+
+Editar registro → el mapa abre ya centrado con pin existente → mover pin → guardar.
+
+Campo requerido → intentar guardar sin seleccionar ubicación → error inline.
+
+Limpiar → vuelve a null (sin address/lat/lng).
+
+(Opcional) Ubicación actual → solicita permiso → coloca pin.
+
+6) Criterios de aceptación
+
+“Ubicación” muestra un mapa y el usuario puede seleccionar lat/lng.
+
+El valor guardado del campo Ubicación es {address, lat, lng}.
+
+No se alteran otros campos ni pantallas fuera de este campo.
+
+El componente es responsivo y no rompe el grid del formulario.
+
+Implementa esto y deja el código organizado (un componente reutilizable), con comentarios breves donde aplique.
