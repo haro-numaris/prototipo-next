@@ -1245,7 +1245,7 @@ function SortableOptionsList({ options, onChange }: { options: string[]; onChang
           </SortableContext>
         </DndContext>
         {options.length === 0 && (
-          <Text style={{ fontSize: 12, color: '#98A2B3', display: 'block', padding: '4px 0' }}>Sin opciones</Text>
+          <Text style={{ fontSize: 12, color: '#F04438', display: 'block', padding: '4px 0' }}>Agrega al menos una opción</Text>
         )}
       </div>
       <Input
@@ -1595,12 +1595,21 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
     );
   };
 
+  const handleFieldSave = () => {
+    if ((field.type === 'select' || field.type === 'multiselect') && (!field.options || field.options.length === 0)) {
+      message.error('Agrega al menos una opción antes de guardar.');
+      return;
+    }
+    if (onSave) onSave();
+    else onClose();
+  };
+
   const renderFooter = () => (
     <div style={{ flexShrink: 0 }}>
       <Divider style={{ margin: '0' }} />
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 24px' }}>
         <Button onClick={onClose} style={{ borderRadius: 6, height: 32, fontSize: 14 }} data-testid="btn-cancel-field">Cancelar</Button>
-        <Button type="primary" onClick={onSave || onClose} style={{ borderRadius: 6, height: 32, fontSize: 14, background: '#2F54EB' }} data-testid="btn-save-field">Guardar</Button>
+        <Button type="primary" onClick={handleFieldSave} style={{ borderRadius: 6, height: 32, fontSize: 14, background: '#2F54EB' }} data-testid="btn-save-field">Guardar</Button>
       </div>
     </div>
   );
@@ -2865,6 +2874,11 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
     });
     if (invalidMinMax.length > 0) {
       validationErrors.push(`${invalidMinMax.length} campo(s) con rangos min/max inválidos`);
+    }
+
+    const selectFieldsWithoutOptions = allFields.filter(f => (f.type === 'select' || f.type === 'multiselect') && (!f.options || f.options.length === 0));
+    if (selectFieldsWithoutOptions.length > 0) {
+      validationErrors.push(`${selectFieldsWithoutOptions.length} campo(s) de selección sin opciones`);
     }
 
     const incompleteRelatedLists = relatedLists.filter(rl => !rl.title?.trim() || !rl.sourceModuleId || !rl.sourceFieldKey);
