@@ -149,6 +149,8 @@ const UnitDetail: React.FC = () => {
   const unit = mockUnits[id || '1'] || mockUnits['1'];
   const templateSections = useMemo(() => loadTemplateSections('sys_units', UNIT_DEFAULT_SECTIONS), []);
 
+  const demoLocation = { address: 'Av. Paseo de la Reforma 505, Cuauhtémoc, CDMX', lat: 19.4284, lng: -99.1676 };
+
   const unitValues: Record<string, any> = {
     name: unit.name,
     icon: unit.icon,
@@ -157,6 +159,13 @@ const UnitDetail: React.FC = () => {
     vin: unit.vin,
     assignedDevice: unit.assignedDevice,
   };
+
+  const allTemplateFields = templateSections.flatMap(s => s.fields);
+  allTemplateFields.forEach(f => {
+    if (f.type === 'location' && !unitValues[f.key]) {
+      unitValues[f.key] = demoLocation;
+    }
+  });
 
   const menuItems = [
     { key: 'share', label: 'Compartir ubicación', icon: <ShareAltOutlined /> },
