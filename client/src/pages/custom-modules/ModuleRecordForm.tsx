@@ -63,9 +63,15 @@ const ImageUploadField: React.FC<{
     onChange(value.filter(f => f.uid !== uid));
   };
 
+  const dropzoneStyle: React.CSSProperties = {
+    border: '1px dashed #d9d9d9',
+    borderRadius: 8,
+    padding: 16,
+  };
+
   if (value.length > 0) {
     return (
-      <div data-testid={testId}>
+      <div data-testid={testId} style={dropzoneStyle}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
           {value.map(file => (
             <div
@@ -85,12 +91,7 @@ const ImageUploadField: React.FC<{
               <img
                 src={file.url}
                 alt={file.name}
-                style={{
-                  width: 120,
-                  height: 90,
-                  objectFit: 'cover',
-                  borderRadius: 6,
-                }}
+                style={{ width: 120, height: 90, objectFit: 'cover', borderRadius: 6 }}
               />
               <Text style={{ fontSize: 12, color: '#595959', textAlign: 'center', wordBreak: 'break-all', lineHeight: '16px' }}>
                 {file.name.length > 20 ? file.name.slice(0, 17) + '...' : file.name}
@@ -107,17 +108,34 @@ const ImageUploadField: React.FC<{
               />
             </div>
           ))}
+          {value.length < maxCount && (
+            <Upload
+              beforeUpload={handleBeforeUpload as any}
+              showUploadList={false}
+              accept="image/*"
+              multiple={false}
+            >
+              <div
+                style={{
+                  width: 140,
+                  height: 130,
+                  border: '1px dashed #d9d9d9',
+                  borderRadius: 8,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  gap: 4,
+                  color: '#8c8c8c',
+                }}
+              >
+                <PictureOutlined style={{ fontSize: 24 }} />
+                <span style={{ fontSize: 12, color: '#1867FF' }}>+ Agregar imagen</span>
+              </div>
+            </Upload>
+          )}
         </div>
-        {value.length < maxCount && (
-          <Upload
-            beforeUpload={handleBeforeUpload as any}
-            showUploadList={false}
-            accept="image/*"
-            multiple={false}
-          >
-            <Button size="small" style={{ marginTop: 8 }}>+ Agregar imagen</Button>
-          </Upload>
-        )}
       </div>
     );
   }
@@ -174,9 +192,15 @@ const FileUploadField: React.FC<{
     onChange(value.filter(f => f.uid !== uid));
   };
 
+  const dropzoneStyle: React.CSSProperties = {
+    border: '1px dashed #d9d9d9',
+    borderRadius: 8,
+    padding: 16,
+  };
+
   if (value.length > 0) {
     return (
-      <div data-testid={testId}>
+      <div data-testid={testId} style={dropzoneStyle}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {value.map(file => (
             <div
@@ -215,11 +239,26 @@ const FileUploadField: React.FC<{
             showUploadList={false}
             multiple={false}
           >
-            <Button size="small" style={{ marginTop: 8 }}>+ Agregar archivo</Button>
+            <div
+              style={{
+                marginTop: 8,
+                padding: '10px 0',
+                border: '1px dashed #d9d9d9',
+                borderRadius: 8,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                gap: 6,
+              }}
+            >
+              <InboxOutlined style={{ fontSize: 16, color: '#8c8c8c' }} />
+              <span style={{ fontSize: 13, color: '#1867FF' }}>+ Agregar archivo</span>
+            </div>
           </Upload>
         )}
         {multiple && (
-          <Text style={{ display: 'block', marginTop: 4, fontSize: 11, color: '#8c8c8c' }}>
+          <Text style={{ display: 'block', marginTop: 6, fontSize: 11, color: '#8c8c8c' }}>
             Máx. 20 MB por archivo · Máx. {MAX_FILES} archivos
           </Text>
         )}
