@@ -897,7 +897,7 @@ const UnitDetail: React.FC = () => {
         style={{
           position: 'fixed',
           bottom: 24,
-          left: 280,
+          left: 24,
           zIndex: 1000,
           background: '#1a1a1a',
           color: '#fff',
