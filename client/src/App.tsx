@@ -71,7 +71,7 @@ import { AuthProvider } from "./lib/authContext";
 import { DemoAccessProvider, useDemoAccess, DEMO_PROFILES } from "./lib/demoAccessContext";
 import { DevModeInspector } from "./components/dev/DevModeInspector";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+
 import { queryClient } from "./lib/queryClient";
 import { ABTestProvider } from "./lib/abTestContext";
 
@@ -310,7 +310,7 @@ function App() {
         </ABTestProvider>
       </BrowserRouter>
     </ConfigProvider>
-    <ReactQueryDevtools initialIsOpen={false} />
+
     </QueryClientProvider>
   );
 }
