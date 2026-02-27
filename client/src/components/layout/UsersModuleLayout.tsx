@@ -183,7 +183,7 @@ const UsersModuleLayout: React.FC = () => {
   // Sidebar items for Module Detail Context (Custom + System)
   const moduleDetailSidebarItems: SidebarEntry[] = [
     { key: 'section-info', label: 'Información general', onClick: () => scrollToSection('section-info') },
-    { key: 'section-templates', label: 'Plantillas', onClick: () => scrollToSection('section-templates') },
+    { key: 'section-templates', label: 'Formularios', onClick: () => scrollToSection('section-templates') },
     { key: 'section-fields', label: 'Campos del módulo', onClick: () => scrollToSection('section-fields') },
   ];
 

@@ -226,7 +226,7 @@ const UnitForm: React.FC = () => {
             <Dropdown
               menu={{
                 items: [
-                  { key: 'header', label: <Text style={{ color: '#8c8c8c', fontSize: 12 }}>Plantillas</Text>, disabled: true },
+                  { key: 'header', label: <Text style={{ color: '#8c8c8c', fontSize: 12 }}>Formularios</Text>, disabled: true },
                   ...templateItems
                 ],
                 onClick: ({ key }) => key !== 'header' && handleTemplateChange(key)

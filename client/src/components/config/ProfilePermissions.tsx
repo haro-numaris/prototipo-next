@@ -110,7 +110,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
           { label: 'Editar', value: 'update' },
           { label: 'Eliminar', value: 'delete' },
           { label: 'Exportar', value: 'export' },
-          { label: 'Guardar Plantilla', value: 'save_template' },
+          { label: 'Guardar Formulario', value: 'save_template' },
         ]
       },
       { 

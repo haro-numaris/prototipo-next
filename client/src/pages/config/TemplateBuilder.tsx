@@ -2511,7 +2511,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       return reasons;
     }
     if ((field._mockTemplatesCount ?? 0) > 0) {
-      reasons.push(`Se usa en ${field._mockTemplatesCount} plantilla(s)`);
+      reasons.push(`Se usa en ${field._mockTemplatesCount} formulario(s)`);
     }
     if ((field._mockRecordsWithData ?? 0) > 0) {
       reasons.push(`Tiene datos en ${field._mockRecordsWithData} registro(s)`);
@@ -2916,7 +2916,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
 
   const handleConfirmSave = () => {
     if (!name.trim()) {
-      message.error('El nombre de la plantilla es requerido');
+      message.error('El nombre del formulario es requerido');
       return;
     }
     setShowSaveModal(false);
@@ -2970,7 +2970,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
             style={{ color: '#344054', borderRadius: 8, width: 36, height: 36, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <Text strong style={{ fontSize: 16, color: '#1D2939', display: 'block', lineHeight: 1.2 }}>
-              {headerTitle || 'Crear Plantilla'}{name ? ` — ${name}` : ''}
+              {headerTitle || 'Crear Formulario'}{name ? ` — ${name}` : ''}
             </Text>
             {headerSubtitle && <Text style={{ fontSize: 12, color: '#667085' }}>{headerSubtitle}</Text>}
           </div>
@@ -4134,17 +4134,17 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         styles={{ body: { padding: '24px' } }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-          <Text strong style={{ fontSize: 16, color: '#1D2939' }}>Guardar plantilla</Text>
+          <Text strong style={{ fontSize: 16, color: '#1D2939' }}>Guardar formulario</Text>
           <CloseOutlined onClick={() => setShowSaveModal(false)} style={{ fontSize: 12, color: '#98A2B3', cursor: 'pointer' }} />
         </div>
         <div style={{ marginBottom: 16 }}>
           <Text style={{ fontSize: 13, color: '#667085', display: 'block', marginBottom: 4 }}>
-            Nombre de la plantilla <span style={{ color: '#F04438' }}>*</span>
+            Nombre del formulario <span style={{ color: '#F04438' }}>*</span>
           </Text>
           <Input
             value={name}
             onChange={e => setName(e.target.value)}
-            placeholder="Ej. Plantilla principal"
+            placeholder="Ej. Formulario principal"
             style={{ borderRadius: 8 }}
             data-testid="input-template-name"
             autoFocus
@@ -4155,7 +4155,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           <Input.TextArea
             value={description}
             onChange={e => setDescription(e.target.value)}
-            placeholder="Describe el uso de esta plantilla"
+            placeholder="Describe el uso de este formulario"
             rows={3}
             style={{ borderRadius: 8 }}
             data-testid="input-template-description"

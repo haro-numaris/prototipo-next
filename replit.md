@@ -68,6 +68,7 @@ attached_assets/  # Design specifications and prompts
 - **Settings Pages**: CustomModulesList, CustomModuleDetail, CustomModuleForm, CustomModuleTemplateEditor (under /usuarios/modulos-personalizados)
 - **Record Pages**: ModuleRecordsList, ModuleRecordForm, ModuleRecordDetail (under /modulos/:moduleId/registros)
 - **Integrations**: TopNavigation (dynamic menu items), ProfilePermissions (dynamic section), AccessControlForm + ScopeDetail (module selectors)
+- **Naming Convention**: Module templates are called "Formularios" (not "Plantillas") in all UI text. Email/notification/report templates retain "Plantillas".
 - **Template Builder V1**: Drag-and-drop form builder (TemplateBuilder.tsx) with:
   - Left panel: Responsive field catalog (5 categories: Básicos, Fechas, Selección, Contacto, Ubicación)
     - Responsive width: clamp-based scaling per breakpoint (>=1200: clamp(320px,28vw,440px), 768-1199: clamp(300px,35vw,420px))

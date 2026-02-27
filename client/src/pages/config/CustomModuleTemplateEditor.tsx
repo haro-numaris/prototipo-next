@@ -106,15 +106,15 @@ const CustomModuleTemplateEditor: React.FC = () => {
 
       if (isNew && moduleId) {
         await createTemplate(moduleId, payload);
-        message.success('Plantilla creada correctamente');
+        message.success('Formulario creado correctamente');
         navigate(`/usuarios/modulos-personalizados/${moduleId}`);
       } else if (templateId) {
         await updateTemplate(templateId, payload);
-        message.success('Plantilla actualizada correctamente');
+        message.success('Formulario actualizado correctamente');
         navigate(`/usuarios/modulos-personalizados/${moduleId}`);
       }
     } catch {
-      message.error('Error al guardar la plantilla');
+      message.error('Error al guardar el formulario');
     }
   };
 
@@ -135,7 +135,7 @@ const CustomModuleTemplateEditor: React.FC = () => {
       if (existingTemplateRef.current) {
         existingTemplateRef.current = { ...existingTemplateRef.current, name: renameValue.trim() };
       }
-      message.success('Plantilla renombrada');
+      message.success('Formulario renombrado');
       setRenameModal(false);
     } catch {
       message.error('Error al renombrar');
@@ -146,15 +146,15 @@ const CustomModuleTemplateEditor: React.FC = () => {
     const existing = existingTemplateRef.current;
     if (!existing || !templateId) return;
     Modal.confirm({
-      title: 'Desactivar plantilla',
+      title: 'Desactivar formulario',
       icon: <ExclamationCircleOutlined />,
-      content: `¿Deseas desactivar la plantilla "${initialName}"?`,
+      content: `¿Deseas desactivar el formulario "${initialName}"?`,
       okText: 'Desactivar',
       cancelText: 'Cancelar',
       onOk: async () => {
         try {
           await updateTemplate(templateId, { isActive: false });
-          message.success('Plantilla desactivada');
+          message.success('Formulario desactivado');
           navigate(`/usuarios/modulos-personalizados/${moduleId}`);
         } catch {
           message.error('Error al desactivar');
@@ -166,16 +166,16 @@ const CustomModuleTemplateEditor: React.FC = () => {
   const handleDelete = () => {
     if (!templateId) return;
     Modal.confirm({
-      title: 'Eliminar plantilla',
+      title: 'Eliminar formulario',
       icon: <ExclamationCircleOutlined />,
-      content: `¿Estás seguro de eliminar la plantilla "${initialName}"? Esta acción no se puede deshacer.`,
+      content: `¿Estás seguro de eliminar el formulario "${initialName}"? Esta acción no se puede deshacer.`,
       okText: 'Eliminar',
       okButtonProps: { danger: true },
       cancelText: 'Cancelar',
       onOk: async () => {
         try {
           await deleteTemplate(templateId, moduleId || '');
-          message.success('Plantilla eliminada');
+          message.success('Formulario eliminado');
           navigate(`/usuarios/modulos-personalizados/${moduleId}`);
         } catch {
           message.error('Error al eliminar');
@@ -196,8 +196,8 @@ const CustomModuleTemplateEditor: React.FC = () => {
         templateDescription={initialDescription}
         onSave={handleSave}
         onCancel={handleCancel}
-        saveLabel={isNew ? 'Crear plantilla' : 'Guardar cambios'}
-        headerTitle={isNew ? 'Crear plantilla' : 'Editar plantilla'}
+        saveLabel={isNew ? 'Crear formulario' : 'Guardar cambios'}
+        headerTitle={isNew ? 'Crear formulario' : 'Editar formulario'}
         currentModuleId={moduleId}
         isEditing={!isNew}
         onRename={!isNew ? handleRenameOpen : undefined}
@@ -205,7 +205,7 @@ const CustomModuleTemplateEditor: React.FC = () => {
         onDelete={!isNew ? handleDelete : undefined}
       />
       <Modal
-        title="Renombrar plantilla"
+        title="Renombrar formulario"
         open={renameModal}
         onOk={handleRenameConfirm}
         onCancel={() => setRenameModal(false)}
@@ -216,7 +216,7 @@ const CustomModuleTemplateEditor: React.FC = () => {
         <Input
           value={renameValue}
           onChange={(e) => setRenameValue(e.target.value)}
-          placeholder="Nombre de la plantilla"
+          placeholder="Nombre del formulario"
           data-testid="input-rename-template"
           style={{ marginTop: 8 }}
         />

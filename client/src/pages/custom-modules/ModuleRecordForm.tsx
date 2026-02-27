@@ -381,7 +381,7 @@ const ModuleRecordForm: React.FC = () => {
 
   const handleSave = async () => {
     if (!selectedTemplateId) {
-      message.error('Debes seleccionar una plantilla');
+      message.error('Debes seleccionar un formulario');
       return;
     }
     if (!selectedTemplate) return;
@@ -802,7 +802,7 @@ const ModuleRecordForm: React.FC = () => {
               }}
               style={{ minWidth: 160 }}
               variant="outlined"
-              placeholder="Plantilla..."
+              placeholder="Formulario..."
               disabled={isEdit}
               options={activeTemplates.map(t => ({ label: t.name, value: t.id }))}
               data-testid="select-template"
@@ -827,7 +827,7 @@ const ModuleRecordForm: React.FC = () => {
                 fontSize: 14,
               }}
             >
-              No hay plantillas activas en este módulo.
+              No hay formularios activos en este módulo.
             </div>
           )}
 

@@ -172,7 +172,7 @@ const CustomModuleDetail: React.FC = () => {
     }
     try {
       await updateTemplate(template.id, { isActive: !template.isActive });
-      message.success(template.isActive ? 'Plantilla desactivada' : 'Plantilla activada');
+      message.success(template.isActive ? 'Formulario desactivado' : 'Formulario activado');
     } catch (err: any) {
       if (err?.code === 'TEMPLATE_LIMIT_REACHED' || err?.message?.includes('plantillas activas')) {
         setLimitModal(true);
@@ -195,12 +195,12 @@ const CustomModuleDetail: React.FC = () => {
     }
     try {
       await duplicateTemplate(moduleId, template.id);
-      message.success('Plantilla duplicada');
+      message.success('Formulario duplicado');
     } catch (err: any) {
       if (err?.code === 'TEMPLATE_LIMIT_REACHED' || err?.message?.includes('plantillas activas')) {
         setLimitModal(true);
       } else {
-        message.error('Error al duplicar plantilla');
+        message.error('Error al duplicar formulario');
       }
     }
   };
@@ -258,9 +258,9 @@ const CustomModuleDetail: React.FC = () => {
     if (!deleteTemplateModal.template || !moduleId) return;
     try {
       await deleteTemplate(deleteTemplateModal.template.id, moduleId);
-      message.success('Plantilla eliminada');
+      message.success('Formulario eliminado');
     } catch {
-      message.error('Error al eliminar la plantilla');
+      message.error('Error al eliminar el formulario');
     }
     setDeleteTemplateModal({ open: false, template: null });
   };
@@ -457,7 +457,7 @@ const CustomModuleDetail: React.FC = () => {
       ),
     },
     {
-      title: 'Plantillas',
+      title: 'Formularios',
       key: 'templates',
       width: showKeyColumn ? '20%' : '30%',
       render: (_: any, record: ModuleFieldDefinitionData) => {
@@ -493,7 +493,7 @@ const CustomModuleDetail: React.FC = () => {
       ),
     },
     {
-      title: 'Plantillas',
+      title: 'Formularios',
       key: 'templates',
       width: '20%',
       render: () => (
@@ -735,7 +735,7 @@ const CustomModuleDetail: React.FC = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                 <Text strong style={{ fontSize: 15, color: '#1D2939' }}>
-                  Plantillas{' '}
+                  Formularios{' '}
                   <span
                     data-testid="text-active-template-count"
                     style={{
@@ -754,7 +754,7 @@ const CustomModuleDetail: React.FC = () => {
                 onClick={handleNewTemplate}
                 style={{ color: '#1867FF', borderColor: '#1867FF', height: 32, width: 120, fontWeight: 500, padding: 0 }}
               >
-                Nueva plantilla
+                Nuevo formulario
               </Button>
             </div>
           </div>
@@ -766,7 +766,7 @@ const CustomModuleDetail: React.FC = () => {
               rowKey="id"
               pagination={false}
               size="middle"
-              locale={{ emptyText: <Empty description="Aún no hay plantillas" data-testid="text-empty-templates" /> }}
+              locale={{ emptyText: <Empty description="Aún no hay formularios" data-testid="text-empty-templates" /> }}
               onRow={(record) => ({
                 onClick: () => navigate(`/usuarios/modulos-personalizados/${moduleId}/plantillas/${record.id}`),
                 style: { cursor: 'pointer' }
@@ -779,7 +779,7 @@ const CustomModuleDetail: React.FC = () => {
                   pageSize={10}
                   total={filteredTemplates.length}
                   onChange={(page) => setTemplatePage(page)}
-                  itemName="Plantillas"
+                  itemName="Formularios"
                 />
               </div>
             )}
@@ -837,7 +837,7 @@ const CustomModuleDetail: React.FC = () => {
                   emptyText: (
                     <div style={{ textAlign: 'center', padding: '32px 0' }} data-testid="text-empty-fields-in-use">
                       <Empty description="No hay campos en uso" />
-                      <div style={{ color: '#98A2B3', fontSize: 13, marginTop: 8 }}>Los campos se crean automáticamente al guardar una plantilla</div>
+                      <div style={{ color: '#98A2B3', fontSize: 13, marginTop: 8 }}>Los campos se crean automáticamente al guardar un formulario</div>
                     </div>
                   )
                 }}
@@ -914,7 +914,7 @@ const CustomModuleDetail: React.FC = () => {
       </Modal>
 
       <Modal
-        title={<span><ExclamationCircleOutlined style={{ color: '#faad14', marginRight: 8 }} />Eliminar plantilla</span>}
+        title={<span><ExclamationCircleOutlined style={{ color: '#faad14', marginRight: 8 }} />Eliminar formulario</span>}
         open={deleteTemplateModal.open}
         onOk={handleDeleteTemplate}
         onCancel={() => setDeleteTemplateModal({ open: false, template: null })}
@@ -922,7 +922,7 @@ const CustomModuleDetail: React.FC = () => {
         okButtonProps={{ danger: true }}
         cancelText="Cancelar"
       >
-        <p>¿Estás seguro que deseas eliminar la plantilla <strong>{deleteTemplateModal.template?.name}</strong>?</p>
+        <p>¿Estás seguro que deseas eliminar el formulario <strong>{deleteTemplateModal.template?.name}</strong>?</p>
       </Modal>
 
       <Modal
@@ -974,13 +974,13 @@ const CustomModuleDetail: React.FC = () => {
         footer={[
           <Button key="cancel" onClick={() => setLimitModal(false)}>Cancelar</Button>,
           <Button key="view" type="primary" onClick={() => setLimitModal(false)}>
-            Ver plantillas activas
+            Ver formularios activos
           </Button>,
         ]}
         data-testid="modal-template-limit"
       >
-        <p>Este módulo ya tiene {MAX_ACTIVE_TEMPLATES} plantillas activas. Desactiva una plantilla existente para crear o activar una nueva.</p>
-        <p style={{ color: '#8c8c8c', fontSize: 13 }}>Las plantillas inactivas no cuentan para el límite.</p>
+        <p>Este módulo ya tiene {MAX_ACTIVE_TEMPLATES} formularios activos. Desactiva un formulario existente para crear o activar una nueva.</p>
+        <p style={{ color: '#8c8c8c', fontSize: 13 }}>Los formularios inactivos no cuentan para el límite.</p>
       </Modal>
 
       <Modal
@@ -1057,7 +1057,7 @@ const CustomModuleDetail: React.FC = () => {
         okButtonProps={{ danger: true }}
         cancelText="Cancelar"
       >
-        <p>¿Estás seguro que deseas eliminar el módulo <strong>{module?.moduleName}</strong>? Se eliminarán todas las plantillas, registros, etiquetas y permisos asociados. Esta acción no se puede deshacer.</p>
+        <p>¿Estás seguro que deseas eliminar el módulo <strong>{module?.moduleName}</strong>? Se eliminarán todos los formularios, registros, etiquetas y permisos asociados. Esta acción no se puede deshacer.</p>
         {module?.status !== 'INACTIVE' && (
           <p style={{ color: '#faad14' }}>El módulo debe estar inactivo para poder eliminarlo. Desactívalo primero.</p>
         )}
@@ -1084,9 +1084,9 @@ const CustomModuleDetail: React.FC = () => {
         {usageModal.field && usageModal.details && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20, marginTop: 8 }}>
             <div>
-              <Text strong style={{ display: 'block', marginBottom: 8, fontSize: 14 }}>Plantillas que lo usan ({usageModal.details.templates.length})</Text>
+              <Text strong style={{ display: 'block', marginBottom: 8, fontSize: 14 }}>Formularios que lo usan ({usageModal.details.templates.length})</Text>
               {usageModal.details.templates.length === 0 ? (
-                <Text style={{ color: '#98A2B3', fontSize: 13 }}>No se usa en ninguna plantilla</Text>
+                <Text style={{ color: '#98A2B3', fontSize: 13 }}>No se usa en ningún formulario</Text>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                   {usageModal.details.templates.map(t => (
@@ -1101,7 +1101,7 @@ const CustomModuleDetail: React.FC = () => {
                           navigate(`/usuarios/modulos-personalizados/${moduleId}/plantillas/${t.id}`);
                         }}
                       >
-                        Abrir plantilla
+                        Abrir formulario
                       </Button>
                     </div>
                   ))}

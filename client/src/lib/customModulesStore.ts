@@ -361,7 +361,7 @@ export const useCustomModulesStore = create<CustomModulesStore>((set, get) => ({
 
   duplicateTemplate: async (moduleId, templateId) => {
     const source = await customModulesAPI.getTemplate(templateId);
-    if (!source) throw new Error('Plantilla no encontrada');
+    if (!source) throw new Error('Formulario no encontrado');
     const duplicate = await customModulesAPI.createTemplate(moduleId, {
       moduleId,
       name: `${source.name} (copia)`,

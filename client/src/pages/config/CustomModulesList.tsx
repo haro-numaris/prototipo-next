@@ -51,7 +51,7 @@ const CustomModulesList: React.FC = () => {
   const [columnConfig, setColumnConfig] = useState<ColumnConfig[]>([
     { key: 'moduleName', title: 'Módulo', visible: true, pinned: true },
     { key: 'type', title: 'Tipo', visible: true, pinned: false },
-    { key: 'templates', title: 'Plantillas', visible: true, pinned: false },
+    { key: 'templates', title: 'Formularios', visible: true, pinned: false },
     { key: 'records', title: 'Registros', visible: true, pinned: false },
     { key: 'status', title: 'Estado', visible: true, pinned: false },
     { key: 'createdBy', title: 'Creado por', visible: true, pinned: false },
@@ -238,7 +238,7 @@ const CustomModulesList: React.FC = () => {
       ),
     },
     {
-      title: 'Plantillas',
+      title: 'Formularios',
       key: 'templates',
       width: '10%',
       render: (_: any, record: ModuleRow) => {
@@ -430,7 +430,7 @@ const CustomModulesList: React.FC = () => {
             El módulo <strong>{deactivateModal.module?.moduleName}</strong> dejará de estar disponible en la plataforma.
           </p>
           <ul style={{ margin: 0, paddingLeft: 20, color: '#667085' }}>
-            <li>Los registros y plantillas se conservarán.</li>
+            <li>Los registros y formularios se conservarán.</li>
             <li>El módulo no aparecerá en la navegación.</li>
             <li>Las listas relacionadas dejarán de mostrar registros mientras esté inactivo.</li>
           </ul>
@@ -459,7 +459,7 @@ const CustomModulesList: React.FC = () => {
             El módulo <strong>{activateModal.module?.moduleName}</strong> volverá a estar disponible en la plataforma.
           </p>
           <ul style={{ margin: 0, paddingLeft: 20, color: '#667085' }}>
-            <li>Los registros y plantillas serán accesibles nuevamente.</li>
+            <li>Los registros y formularios serán accesibles nuevamente.</li>
             <li>Las listas relacionadas se reactivarán.</li>
             <li>Los permisos y reglas de acceso se mantendrán.</li>
           </ul>
@@ -490,10 +490,10 @@ const CustomModulesList: React.FC = () => {
               <p style={{ margin: '0 0 8px 0', fontWeight: 500, color: '#d48806' }}>No se puede eliminar este módulo:</p>
               <ul style={{ margin: 0, paddingLeft: 20, color: '#d48806' }}>
                 {deleteModuleStats.records > 0 && <li>{deleteModuleStats.records} registro(s) existentes</li>}
-                {deleteModuleStats.templates > 0 && <li>{deleteModuleStats.templates} plantilla(s) asociada(s)</li>}
+                {deleteModuleStats.templates > 0 && <li>{deleteModuleStats.templates} formulario(s) asociado(s)</li>}
               </ul>
               <p style={{ margin: '8px 0 0 0', fontSize: 13, color: '#8c6e00' }}>
-                Elimina todos los registros y plantillas antes de poder eliminar el módulo.
+                Elimina todos los registros y formularios antes de poder eliminar el módulo.
               </p>
             </div>
           )}

@@ -159,7 +159,7 @@ const SystemModuleDetail: React.FC = () => {
       { key: 'label', title: 'Nombre del campo', visible: true },
       { key: 'type', title: 'Tipo', visible: true },
       { key: 'status', title: 'Estado', visible: true },
-      { key: 'templates', title: 'Plantillas', visible: true },
+      { key: 'templates', title: 'Formularios', visible: true },
       { key: 'identificationKey', title: 'Identificador interno (integraciones)', visible: false },
     ];
   });
@@ -205,16 +205,16 @@ const SystemModuleDetail: React.FC = () => {
 
   const handleDeleteTemplate = (templateId: string, templateName: string) => {
     Modal.confirm({
-      title: 'Eliminar plantilla',
+      title: 'Eliminar formulario',
       icon: <ExclamationCircleOutlined />,
-      content: `¿Estás seguro de que quieres eliminar la plantilla "${templateName}"?`,
+      content: `¿Estás seguro de que quieres eliminar el formulario "${templateName}"?`,
       okText: 'Eliminar',
       okType: 'danger',
       cancelText: 'Cancelar',
       onOk: () => {
         deleteSystemTemplate(templateId);
         refreshTemplates();
-        message.success('Plantilla eliminada');
+        message.success('Formulario eliminado');
       },
     });
   };
@@ -226,7 +226,7 @@ const SystemModuleDetail: React.FC = () => {
       tpl.isActive = !tpl.isActive;
       localStorage.setItem(SYS_TEMPLATES_KEY, JSON.stringify(all));
       refreshTemplates();
-      message.success(tpl.isActive ? 'Plantilla activada' : 'Plantilla desactivada');
+      message.success(tpl.isActive ? 'Formulario activado' : 'Formulario desactivado');
     }
   };
 
@@ -338,7 +338,7 @@ const SystemModuleDetail: React.FC = () => {
       ),
     },
     {
-      title: 'Plantillas',
+      title: 'Formularios',
       key: 'templates',
       width: showKeyColumn ? '20%' : '30%',
       render: () => (
@@ -369,7 +369,7 @@ const SystemModuleDetail: React.FC = () => {
       ),
     },
     {
-      title: 'Plantillas',
+      title: 'Formularios',
       key: 'templates',
       width: '20%',
       render: () => (
@@ -478,7 +478,7 @@ const SystemModuleDetail: React.FC = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                 <Text strong style={{ fontSize: 15, color: '#1D2939' }}>
-                  Plantillas{' '}
+                  Formularios{' '}
                   <span
                     data-testid="text-active-template-count"
                     style={{ fontSize: 13, fontWeight: 400, color: '#667085', marginLeft: 4 }}
@@ -493,7 +493,7 @@ const SystemModuleDetail: React.FC = () => {
                 onClick={() => navigate(`/usuarios/modulos-personalizados/sistema/${id}/plantillas/nueva`)}
                 style={{ color: '#2F54EB', borderColor: '#2F54EB', height: 32, width: 120, fontWeight: 500, padding: 0 }}
               >
-                Nueva plantilla
+                Nuevo formulario
               </Button>
             </div>
           </div>
@@ -710,7 +710,7 @@ export const SystemModuleTemplateEditor: React.FC = () => {
     if (!existingTemplate) {
       return (
         <div style={{ padding: 48, textAlign: 'center' }}>
-          <Text>Plantilla no encontrada</Text>
+          <Text>Formulario no encontrado</Text>
           <div style={{ marginTop: 16 }}>
             <Button onClick={() => navigate(`/usuarios/modulos-personalizados/sistema/${id}`)}>Volver al módulo</Button>
           </div>
@@ -780,12 +780,12 @@ export const SystemModuleTemplateEditor: React.FC = () => {
         localStorage.setItem(`sysDefaultTemplateRL_${id}`, JSON.stringify(relatedLists));
         if (unusedFields) localStorage.setItem(`sysDefaultTemplateUF_${id}`, JSON.stringify(unusedFields));
       } catch {}
-      message.success('Plantilla del sistema actualizada');
+      message.success('Formulario del sistema actualizado');
     } else if (isNew) {
       const newTemplate: SystemTemplate = {
         id: `systpl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         moduleId: id!,
-        name: name || 'Nueva plantilla',
+        name: name || 'Nuevo formulario',
         isActive: true,
         sections,
         relatedLists,
@@ -794,7 +794,7 @@ export const SystemModuleTemplateEditor: React.FC = () => {
         createdAt: new Date().toISOString(),
       };
       saveSystemTemplate(newTemplate);
-      message.success('Plantilla creada exitosamente');
+      message.success('Formulario creado exitosamente');
     } else if (existingTemplate) {
       saveSystemTemplate({
         ...existingTemplate,
@@ -803,7 +803,7 @@ export const SystemModuleTemplateEditor: React.FC = () => {
         relatedLists,
         unusedFields: unusedFields || [],
       });
-      message.success('Plantilla actualizada');
+      message.success('Formulario actualizado');
     }
     navigate(`/usuarios/modulos-personalizados/sistema/${id}`);
   };
@@ -813,17 +813,17 @@ export const SystemModuleTemplateEditor: React.FC = () => {
   };
 
   const headerLabel = isNew
-    ? `${config.moduleName} — Nueva plantilla`
-    : `${config.moduleName} — Editar plantilla`;
+    ? `${config.moduleName} — Nuevo formulario`
+    : `${config.moduleName} — Editar formulario`;
 
   const isEditingCustom = !isNew && !isDefault && !!existingTemplate;
 
   const handleEditorRename = () => {
     if (!existingTemplate) return;
-    const newName = prompt('Nuevo nombre de la plantilla:', existingTemplate.name);
+    const newName = prompt('Nuevo nombre del formulario:', existingTemplate.name);
     if (newName && newName.trim()) {
       saveSystemTemplate({ ...existingTemplate, name: newName.trim() });
-      message.success('Plantilla renombrada');
+      message.success('Formulario renombrado');
       navigate(`/usuarios/modulos-personalizados/sistema/${id}`);
     }
   };
@@ -831,14 +831,14 @@ export const SystemModuleTemplateEditor: React.FC = () => {
   const handleEditorDeactivate = () => {
     if (!existingTemplate) return;
     Modal.confirm({
-      title: 'Desactivar plantilla',
+      title: 'Desactivar formulario',
       icon: <ExclamationCircleOutlined />,
-      content: `¿Deseas desactivar la plantilla "${existingTemplate.name}"?`,
+      content: `¿Deseas desactivar el formulario "${existingTemplate.name}"?`,
       okText: 'Desactivar',
       cancelText: 'Cancelar',
       onOk: () => {
         saveSystemTemplate({ ...existingTemplate, isActive: false });
-        message.success('Plantilla desactivada');
+        message.success('Formulario desactivado');
         navigate(`/usuarios/modulos-personalizados/sistema/${id}`);
       },
     });
@@ -847,15 +847,15 @@ export const SystemModuleTemplateEditor: React.FC = () => {
   const handleEditorDelete = () => {
     if (!existingTemplate) return;
     Modal.confirm({
-      title: 'Eliminar plantilla',
+      title: 'Eliminar formulario',
       icon: <ExclamationCircleOutlined />,
-      content: `¿Estás seguro de eliminar la plantilla "${existingTemplate.name}"? Esta acción no se puede deshacer.`,
+      content: `¿Estás seguro de eliminar el formulario "${existingTemplate.name}"? Esta acción no se puede deshacer.`,
       okText: 'Eliminar',
       okButtonProps: { danger: true },
       cancelText: 'Cancelar',
       onOk: () => {
         deleteSystemTemplate(existingTemplate.id);
-        message.success('Plantilla eliminada');
+        message.success('Formulario eliminado');
         navigate(`/usuarios/modulos-personalizados/sistema/${id}`);
       },
     });
@@ -870,7 +870,7 @@ export const SystemModuleTemplateEditor: React.FC = () => {
       templateDescription=""
       onSave={handleSave}
       onCancel={handleCancel}
-      saveLabel={isNew ? 'Crear plantilla' : 'Guardar cambios'}
+      saveLabel={isNew ? 'Crear formulario' : 'Guardar cambios'}
       headerTitle={isNew ? undefined : headerLabel}
       currentModuleId={id}
       isEditing={isEditingCustom}
