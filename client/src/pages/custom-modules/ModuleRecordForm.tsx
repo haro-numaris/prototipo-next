@@ -689,24 +689,35 @@ const ModuleRecordForm: React.FC = () => {
     };
 
     if (template.sections && template.sections.length > 0) {
+      const resolveFields = (sFields: any[]): FieldDefinition[] => {
+        return sFields.map((f: any) => {
+          if (typeof f === 'string') return (template.fields || []).find(tf => tf.id === f) || null;
+          return f;
+        }).filter(Boolean) as FieldDefinition[];
+      };
       const filteredSections = template.sections
         .filter(s => !s.locked)
         .filter(s => {
-          const visibleFields = s.fields.filter(f => {
+          const resolved = resolveFields(s.fields);
+          const visibleFields = resolved.filter(f => {
             if (f.id === 'sys_name_id') return f.settings?.namingMode !== 'autonumber';
             return !f.locked;
           });
           return visibleFields.length > 0;
         });
 
-      return filteredSections.map((section, sIdx) => (
-        <div key={section.id} style={sIdx > 0 ? { borderTop: '1px solid #f0f0f0', marginTop: 24, paddingTop: 24 } : undefined}>
-          <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>{section.name}</Title>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
-            {renderSectionFields(section.fields)}
+      return filteredSections.map((section, sIdx) => {
+        const sectionName = section.name || (section as any).title || 'Información general';
+        const sectionFields = resolveFields(section.fields);
+        return (
+          <div key={section.id} style={sIdx > 0 ? { borderTop: '1px solid #f0f0f0', marginTop: 24, paddingTop: 24 } : undefined}>
+            <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>{sectionName}</Title>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+              {renderSectionFields(sectionFields)}
+            </div>
           </div>
-        </div>
-      ));
+        );
+      });
     }
 
     if (template.fields && template.fields.length > 0) {

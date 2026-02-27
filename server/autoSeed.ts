@@ -1238,7 +1238,7 @@ async function seedCustomModulesIfEmpty() {
       fields: CONDUCTORES_FIELDS,
       sections: [{
         id: 'section-info-general',
-        title: 'Información general',
+        name: 'Información general',
         order: 0,
         fields: CONDUCTORES_FIELDS.map(f => f.id),
       }],
