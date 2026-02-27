@@ -1596,9 +1596,9 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
     const namingMode = settings.namingMode || 'manual';
     const hasRecords = (field as any)._recordCount > 0;
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }}>
         {renderHeader()}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px' }}>
+        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '20px 24px' }}>
           <SettingRow label="Nombre del campo" required>
             <Input
               value={settings.nameFieldLabel ?? 'Nombre'}
@@ -1701,9 +1701,9 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
   const noDuplicatesDisabled = !field.noDuplicates && uniqueFieldCount >= 2;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }}>
       {renderHeader()}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px' }}>
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '20px 24px' }}>
         <SettingRow label="Nombre del campo" required>
           <Input value={field.label}
             maxLength={60}
@@ -1839,7 +1839,7 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
   const lookupFields = sourceFields;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }}>
       <div style={{ flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px 0' }}>
           <Text strong style={{ fontSize: 18, color: '#1D2939' }}>Lista relacionada</Text>
@@ -1848,7 +1848,7 @@ function RelatedListSettingsPanel({ relatedList, availableModules, forceShowErro
         <Divider style={{ margin: '16px 0 0' }} />
       </div>
 
-      <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px' }}>
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '20px 24px' }}>
         <SettingRow label="Título" required>
           <Input value={relatedList.title}
             status={forceShowErrors && !relatedList.title?.trim() ? 'error' : undefined}
@@ -1995,7 +1995,7 @@ function FieldVisibilityModal({
       data-testid="modal-field-visibility"
       styles={{ body: { padding: 0 }, content: { borderRadius: 12, overflow: 'hidden', padding: 0 }, header: { display: 'none' } }}
     >
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }}>
         <div style={{ padding: '20px 24px 16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <Text strong style={{ fontSize: 16, color: '#1D2939' }}>
@@ -2006,7 +2006,7 @@ function FieldVisibilityModal({
         </div>
         <Divider style={{ margin: 0 }} />
 
-        <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px' }}>
+        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '20px 24px' }}>
           <div style={{ border: '1px solid #E4E7EC', borderRadius: 8, overflow: 'hidden' }}>
             <div style={{ display: 'grid', gridTemplateColumns: '140px 1fr 1fr 1fr', background: '#F9FAFB', borderBottom: '1px solid #E4E7EC' }}>
               <div style={{ padding: '10px 14px' }}>
@@ -3511,7 +3511,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         centered
         className="field-settings-modal"
         rootClassName="field-settings-modal"
-        styles={{ body: { padding: 0, maxHeight: '85vh', display: 'flex', flexDirection: 'column' }, header: { display: 'none' }, content: { maxWidth: '90vw', borderRadius: 12, overflow: 'hidden', padding: 0 } }}
+        styles={{ body: { padding: 0, maxHeight: '85vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }, header: { display: 'none' }, content: { maxWidth: '90vw', borderRadius: 12, overflow: 'hidden', padding: 0 } }}
       >
         {selectedRelatedList && (
           <RelatedListSettingsPanel
