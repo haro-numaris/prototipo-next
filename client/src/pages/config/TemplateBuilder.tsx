@@ -722,6 +722,14 @@ function validateField(field: FieldDefinition, allFields: FieldDefinition[]): Fi
     errors.options = 'Un campo requerido de selección necesita al menos una opción';
   }
 
+  if (field.type === 'related_module' && settings.advancedFilters) {
+    const conditions = settings.fieldConditions || [];
+    const hasValidFilter = conditions.some((c: any) => c.field && c.operator && c.value);
+    if (!hasValidFilter) {
+      errors.advancedFilters = 'Debe completar al menos un filtro (campo, operador y valor)';
+    }
+  }
+
   return errors;
 }
 
@@ -890,10 +898,11 @@ function FieldTagSelector({ value = [], onChange, options, placeholder = 'Selecc
   );
 }
 
-function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }: {
+function RelatedModuleSettings({ settings, availableModules, onUpdateSettings, forceShowErrors }: {
   settings: FieldSettings;
   availableModules?: CustomModuleData[];
   onUpdateSettings: (updates: Partial<FieldSettings>) => void;
+  forceShowErrors?: boolean;
 }) {
   const [transferOpen, setTransferOpen] = useState(false);
   const [linkedRecords, setLinkedRecords] = useState<{ key: string; title: string }[]>([]);
@@ -1039,7 +1048,7 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
         return (
           <div style={{ marginTop: 4 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-              <Text style={{ fontSize: 13, fontWeight: 600, color: '#344054' }}>Grupo 1</Text>
+              <Text style={{ fontSize: 13, fontWeight: 600, color: '#344054' }}>Filtros aplicados</Text>
               <div style={{ display: 'flex', borderRadius: 6, overflow: 'hidden', border: '1px solid #D0D5DD' }}>
                 <div
                   onClick={() => onUpdateSettings({ fieldConditionMatch: 'all' })}
@@ -1120,8 +1129,11 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
 
             {fieldConditions.length < 3 && (
               <Button type="link" size="small" onClick={addCondition} style={{ padding: 0, marginTop: 8, fontSize: 12 }} data-testid="btn-add-condition">
-                + Agregar condición
+                + Agregar filtro
               </Button>
+            )}
+            {forceShowErrors && !fieldConditions.some((c: any) => c.field && c.operator && c.value) && (
+              <Text type="danger" style={{ fontSize: 12, marginTop: 4, display: 'block' }}>Debe completar al menos un filtro (campo, operador y valor)</Text>
             )}
           </div>
         );
@@ -1482,6 +1494,7 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
             settings={settings}
             availableModules={availableModules}
             onUpdateSettings={onUpdateSettings}
+            forceShowErrors={forceShowErrors}
           />
         );
       case 'icon_picker': {
