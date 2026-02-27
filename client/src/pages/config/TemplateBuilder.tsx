@@ -1294,9 +1294,9 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
         );
       case 'textarea':
         return (
-          <SettingRow label="Longitud máxima" helper="Máx. 255 caracteres.">
-            <InputNumber min={1} max={255} value={settings.maxLength ?? 120}
-              onChange={v => onUpdateSettings({ maxLength: v ?? 120 })} style={{ width: '100%', borderRadius: 8, height: 44 }} />
+          <SettingRow label="Longitud máxima" helper="Máx. 2,000 caracteres.">
+            <InputNumber min={1} max={2000} value={settings.maxLength ?? 500}
+              onChange={v => onUpdateSettings({ maxLength: v ?? 500 })} style={{ width: '100%', borderRadius: 8, height: 44 }} />
           </SettingRow>
         );
       case 'number': {
