@@ -1618,13 +1618,6 @@ function FieldSettingsPanel({ field, allFields, forceShowErrors, uniqueFieldCoun
             </Checkbox>
           )}
 
-          {field.type === 'location' && (
-            <Checkbox checked={!!settings.allowManualAddress} onChange={e => onUpdateSettings({ allowManualAddress: e.target.checked })}
-              style={{ marginBottom: 0 }} data-testid="checkbox-manual-address">
-              <Text style={{ fontSize: 14, color: '#344054' }}>Permitir dirección manual</Text>
-            </Checkbox>
-          )}
-
           {(field.type === 'file' || field.type === 'image') && (
             <Checkbox checked={!!settings.allowMultiple} onChange={e => onUpdateSettings({ allowMultiple: e.target.checked })}
               style={{ marginBottom: 0 }} data-testid="checkbox-allow-multiple">
