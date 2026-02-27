@@ -3354,7 +3354,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         centered
         className="field-settings-modal"
         rootClassName="field-settings-modal"
-        styles={{ body: { padding: 0, maxHeight: '85vh', display: 'flex', flexDirection: 'column' }, header: { display: 'none' }, content: { maxWidth: '90vw', borderRadius: 12, overflow: 'hidden', padding: 0 } }}
+        styles={{ body: { padding: 0, maxHeight: '85vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }, header: { display: 'none' }, content: { maxWidth: '90vw', borderRadius: 12, overflow: 'hidden', padding: 0 } }}
       >
         {selectedField && selectedSectionId && (
           <FieldSettingsPanel
