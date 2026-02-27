@@ -262,58 +262,39 @@ const ModuleRecordDetail: React.FC = () => {
       </div>
 
       <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fafafa' }}>
-        {sections.map(section => {
+        {sections.map((section, sIdx) => {
           const visibleFields = section.fields.filter(f => !f.locked);
-          if (visibleFields.length === 0) return null;
+          if (visibleFields.length === 0 && sIdx !== 0) return null;
+          const isFirst = sIdx === 0;
           return (
             <div key={section.id} style={sectionCardStyle}>
               <div style={{ padding: '16px 24px', borderBottom: '1px solid #f0f0f0' }}>
                 <Text strong style={{ fontSize: 15, color: '#1D2939' }}>{section.title}</Text>
               </div>
               <div style={{ padding: 24 }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
-                  {visibleFields.map(field => renderFieldValue(field))}
-                </div>
+                {visibleFields.length > 0 && (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+                    {visibleFields.map(field => renderFieldValue(field))}
+                  </div>
+                )}
+                {isFirst && (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginTop: visibleFields.length > 0 ? 24 : 0, borderTop: visibleFields.length > 0 ? '1px solid #f0f0f0' : 'none', paddingTop: visibleFields.length > 0 ? 24 : 0 }}>
+                    <div>
+                      <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Creado por:</Text>
+                      <Text>{record.createdBy}</Text>
+                      <Text style={{ color: '#8c8c8c', marginLeft: 8 }}>{formatDate(record.createdAt)}</Text>
+                    </div>
+                    <div>
+                      <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Modificado por:</Text>
+                      <Text>{record.updatedBy || record.createdBy}</Text>
+                      <Text style={{ color: '#8c8c8c', marginLeft: 8 }}>{formatDate(record.updatedAt)}</Text>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           );
         })}
-
-        <div style={sectionCardStyle}>
-          <div style={{ padding: '16px 24px', borderBottom: '1px solid #f0f0f0' }}>
-            <Text strong style={{ fontSize: 15, color: '#1D2939' }}>Información de sistema</Text>
-          </div>
-          <div style={{ padding: 24 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
-              <div>
-                <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 4 }}>Plantilla</Text>
-                <Text style={{ fontWeight: 500 }}>{template?.name || record.templateId.substring(0, 8)}</Text>
-              </div>
-              <div>
-                <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 4 }}>ID</Text>
-                <Text style={{ fontFamily: 'monospace' }}>{record.id.substring(0, 8)}</Text>
-              </div>
-              <div>
-                <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 4 }}>Creado por</Text>
-                <Text>{record.createdBy}</Text>
-              </div>
-              <div>
-                <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 4 }}>Fecha de creación</Text>
-                <Text>{formatDate(record.createdAt)}</Text>
-              </div>
-              {record.updatedBy && (
-                <div>
-                  <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 4 }}>Actualizado por</Text>
-                  <Text>{record.updatedBy}</Text>
-                </div>
-              )}
-              <div>
-                <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 4 }}>Última actualización</Text>
-                <Text>{formatDate(record.updatedAt)}</Text>
-              </div>
-            </div>
-          </div>
-        </div>
 
         {template && (template.relatedLists || []).filter(rl => rl.isActive).length > 0 && (
           <>
@@ -333,50 +314,6 @@ const ModuleRecordDetail: React.FC = () => {
             excludeRelatedListIds={(template?.relatedLists || []).filter(rl => rl.isActive).map(rl => rl.id)}
           />
         )}
-      </div>
-
-      <div
-        data-testid="ab-test-button"
-        style={{
-          position: 'fixed',
-          bottom: 24,
-          left: 24,
-          zIndex: 1000,
-          background: '#1a1a1a',
-          borderRadius: 20,
-          padding: '4px',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
-          userSelect: 'none',
-          display: 'flex',
-          alignItems: 'center',
-        }}
-      >
-        <div
-          style={{
-            padding: '6px 16px',
-            borderRadius: 20,
-            fontSize: 13,
-            fontWeight: 500,
-            cursor: 'default',
-            color: '#1a1a1a',
-            background: '#fff',
-          }}
-        >
-          Versión A
-        </div>
-        <div
-          style={{
-            padding: '6px 16px',
-            borderRadius: 20,
-            fontSize: 13,
-            fontWeight: 500,
-            cursor: 'pointer',
-            color: '#999',
-            background: 'transparent',
-          }}
-        >
-          Versión B
-        </div>
       </div>
 
       <Modal

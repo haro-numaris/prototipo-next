@@ -834,68 +834,6 @@ const ModuleRecordForm: React.FC = () => {
             <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
               {renderSections(selectedTemplate)}
 
-              {isEdit && (
-                <div style={{ borderTop: '1px solid #f0f0f0', marginTop: 24, paddingTop: 24 }}>
-                  <Title level={5} style={{ margin: '0 0 20px 0', fontWeight: 600 }}>Etiquetas</Title>
-
-                  {requiredTagIds.length > 0 && (
-                    <div style={{ marginBottom: 16 }}>
-                      <Text style={{ display: 'block', marginBottom: 8, color: '#8c8c8c', fontSize: 13 }}>
-                        Etiquetas requeridas (no se pueden remover)
-                      </Text>
-                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                        {requiredTagIds.map(tagId => {
-                          const tagData = moduleTags.find(t => t.id === tagId);
-                          return tagData ? (
-                            <Tag key={tagId} color={tagData.color || '#1890ff'} style={{ borderRadius: 4 }}>
-                              {tagData.name}
-                            </Tag>
-                          ) : null;
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {defaultTagIds.length > 0 && (
-                    <div style={{ marginBottom: 16 }}>
-                      <Text style={{ display: 'block', marginBottom: 8, color: '#8c8c8c', fontSize: 13 }}>
-                        Etiquetas predeterminadas
-                      </Text>
-                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                        {defaultTagIds.filter(t => !removedDefaultTags.includes(t)).map(tagId => {
-                          const tagData = moduleTags.find(t => t.id === tagId);
-                          return tagData ? (
-                            <Tag
-                              key={tagId}
-                              color={tagData.color || '#1890ff'}
-                              closable
-                              onClose={() => setRemovedDefaultTags(prev => [...prev, tagId])}
-                              style={{ borderRadius: 4 }}
-                            >
-                              {tagData.name}
-                            </Tag>
-                          ) : null;
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  <div>
-                    <Text style={{ display: 'block', marginBottom: 8, color: '#8c8c8c', fontSize: 13 }}>
-                      Etiquetas adicionales
-                    </Text>
-                    <Select
-                      mode="multiple"
-                      value={selectedTags}
-                      onChange={setSelectedTags}
-                      style={{ width: '100%', maxWidth: 400 }}
-                      placeholder="Seleccionar etiquetas adicionales..."
-                      options={availableTags.map(t => ({ label: t.name, value: t.id }))}
-                      data-testid="select-additional-tags"
-                    />
-                  </div>
-                </div>
-              )}
             </div>
           )}
         </div>
