@@ -206,7 +206,7 @@ const ModuleRecordDetail: React.FC = () => {
     if (field.type === 'image' || field.type === 'file') {
       const files = Array.isArray(fieldVal) ? fieldVal : [];
       return (
-        <div key={field.id} style={{ gridColumn: '1 / -1' }}>
+        <div key={field.id} style={{ gridColumn: field.colSpan === 2 ? '1 / -1' : undefined }}>
           <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block', marginBottom: 4 }}>{field.label}</Text>
           {renderFilePreview(files, field.type)}
         </div>
