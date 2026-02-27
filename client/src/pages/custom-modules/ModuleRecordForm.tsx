@@ -24,6 +24,7 @@ const ModuleRecordForm: React.FC = () => {
   const [values, setValues] = useState<Record<string, any>>({});
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [removedDefaultTags, setRemovedDefaultTags] = useState<string[]>([]);
+  const [platformUsers, setPlatformUsers] = useState<{ id: string; name: string; email: string }[]>([]);
 
   const module = modules.find(m => m.id === moduleId);
   const moduleTemplates = moduleId ? (templates[moduleId] || []) : [];
@@ -45,6 +46,10 @@ const ModuleRecordForm: React.FC = () => {
       fetchTags(moduleId);
       fetchRecords(moduleId);
     }
+    fetch('/api/users', { credentials: 'include' })
+      .then(r => r.ok ? r.json() : [])
+      .then(users => setPlatformUsers(users.map((u: any) => ({ id: u.id, name: u.name, email: u.email }))))
+      .catch(() => {});
   }, [moduleId]);
 
   useEffect(() => {
@@ -346,10 +351,12 @@ const ModuleRecordForm: React.FC = () => {
             onChange={v => handleFieldChange(field.key, v)}
             style={{ width: '100%' }}
             placeholder="Seleccionar usuario..."
-            options={[
-              { label: 'Administrador', value: 'admin' },
-              { label: 'Usuario estándar', value: 'standard' },
-            ]}
+            showSearch
+            optionFilterProp="label"
+            options={platformUsers.map(u => ({
+              label: u.name,
+              value: u.id,
+            }))}
             data-testid={`input-field-${field.key}`}
           />
         );
