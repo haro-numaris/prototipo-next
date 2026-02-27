@@ -753,8 +753,12 @@ export const SystemModuleTemplateEditor: React.FC = () => {
   const initialRelatedLists = isDefault
     ? (() => { try { const s = localStorage.getItem(`sysDefaultTemplateRL_${id}`); return s ? JSON.parse(s) : []; } catch { return []; } })()
     : existingTemplate?.relatedLists || (() => { try { const s = localStorage.getItem(`sysDefaultTemplateRL_${id}`); return s ? JSON.parse(s) : []; } catch { return []; } })();
+  const DEMO_UNUSED_FIELDS: FieldDefinition[] = [
+    { id: 'demo_unused_1', label: 'Observaciones', key: 'observaciones', type: 'textarea' as any, required: false, settings: {}, _mockRecordsWithData: 0, _mockTemplatesCount: 0, _mockRelationsCount: 0 },
+    { id: 'demo_unused_2', label: 'Referencia interna', key: 'referencia_interna', type: 'text' as any, required: false, settings: {}, _mockRecordsWithData: 8, _mockTemplatesCount: 1, _mockRelationsCount: 0 },
+  ];
   const initialUnusedFields: FieldDefinition[] = isDefault
-    ? (() => { try { const s = localStorage.getItem(`sysDefaultTemplateUF_${id}`); return s ? JSON.parse(s) : []; } catch { return []; } })()
+    ? (() => { try { const s = localStorage.getItem(`sysDefaultTemplateUF_${id}`); return s ? JSON.parse(s) : DEMO_UNUSED_FIELDS; } catch { return DEMO_UNUSED_FIELDS; } })()
     : existingTemplate?.unusedFields || [];
   const initialName = isDefault ? 'Predeterminada' : existingTemplate?.name || '';
 
