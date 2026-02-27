@@ -1,0 +1,82 @@
+Eres un ingeniero senior trabajando sobre el prototipo V1 de NUMARIS/NEXT (Replit). 
+Objetivo: asegurar el comportamiento correcto de campos de sistema BLOQUEADOS (locked) en módulos de sistema (Dispositivos y Zonas) sin introducir cambios de UI fuera del alcance.
+
+REGLA CRÍTICA (ANTI-REGRESIONES)
+1) Antes de cambiar código, VERIFICA si ya funciona como se describe abajo.
+2) Si ya funciona, NO modifiques UI/estilos/componentes innecesarios.
+3) Si no funciona, implementa el mínimo cambio posible para cumplir.
+4) No “rediseñes” pantallas de listado/detalle de módulos; el alcance es:
+   - Template Builder (constructor de formularios)
+   - Formulario de crear/editar registro (RecordForm) para Dispositivos y Zonas
+   - Definiciones de campos de sistema y reglas de edición
+
+DECISIONES V1 (NUEVAS)
+A) DISPOSITIVOS:
+- Campos de sistema “Parser” y “Modelo” deben existir como campos NO editables y NO eliminables.
+- Deben estar BLOQUEADOS (locked = true):
+  - No se pueden quitar del formulario (no deben poder moverse a “Campos sin utilizar”).
+  - No se pueden mover de sección/posición (fixed).
+  - No se pueden editar sus propiedades (el modal debe estar deshabilitado o mostrar solo vista informativa sin guardar cambios).
+  - En el RecordForm, se renderizan como read-only/disabled (solo lectura).
+
+B) ZONAS:
+- El “Área de zona” (mapa/polígono/círculo) NO se muestra como campo dentro del Template Builder.
+- Regla:
+  - No aparece en catálogo de campos ni en el canvas del builder.
+  - Solo es visible en el Formulario de Registro al crear/editar una zona.
+  - Por formato, NO se puede cambiar de lugar: siempre se muestra en una posición fija (definir y respetar la ubicación: recomendado arriba del formulario o al inicio de la sección “General”).
+  - No es editable desde el builder.
+
+OTRAS REGLAS YA DEFINIDAS (NO ROMPER)
+- Soft delete: al quitar un campo del canvas se va a “Campos sin utilizar”; eliminar definitivo valida dependencias.
+- V1 NO incluye opción de encriptar campo (no UI, no lógica).
+- No mostrar “Identification key / IP name” en UI del formulario o módulo (eso vive en otra sección).
+
+TAREAS (EJECUTAR EN ESTE ORDEN)
+1) Auditoría rápida del estado actual:
+   - Revisa TemplateBuilder y cómo maneja fields.locked.
+   - Revisa SystemModule templates de Dispositivos y Zonas: si ya existen “Parser” y “Modelo” y si están locked/fixed.
+   - Revisa Zone RecordForm: si existe “Área” en builder o no, y si el mapa/area está fijo en el formulario de registro.
+   Documenta en comentarios breves (en código o en un log) qué ya cumple y qué no.
+
+2) Implementación mínima (solo si falla):
+   DISPOSITIVOS:
+   - Asegura que “Parser” y “Modelo” estén definidos como system fields locked=true, fixed=true.
+   - En TemplateBuilder:
+     - Oculta o deshabilita acciones “Eliminar”, “Enviar a campos sin utilizar”, “Duplicar” y “Mover” para fields locked/fixed.
+     - Si existe drag&drop, bloquea drag handle para locked/fixed.
+     - Si se abre modal de propiedades, que sea solo lectura o que no permita Guardar.
+   - En RecordForm:
+     - Renderiza estos campos como disabled/read-only (sin interacción).
+   - En cualquier lista “Campos sin utilizar”:
+     - Nunca deben aparecer fields locked/fixed.
+
+   ZONAS:
+   - Asegura que “Área” NO esté representada como FieldDefinition dentro del TemplateBuilder.
+   - El mapa/polígono/círculo debe renderizarse únicamente en Zone RecordForm y Zone RecordDetail, en posición fija.
+   - Evita que el builder pueda mover/editar esa sección/elemento.
+
+3) Casos de demo (seed o ejemplos) para validar:
+   - Dispositivo: abrir editor de formulario -> “Parser” y “Modelo” visibles pero:
+     - no se pueden arrastrar,
+     - no se pueden eliminar,
+     - no se pueden mandar a “Campos sin utilizar”,
+     - no se pueden editar propiedades.
+   - Crear/editar registro de Dispositivo:
+     - “Parser” y “Modelo” aparecen en el formulario como solo lectura.
+   - Zonas: abrir editor de formulario:
+     - no existe “Área” en catálogo ni en el canvas.
+   - Crear/editar registro de Zona:
+     - se muestra el mapa/área en posición fija.
+
+4) Pruebas rápidas (manuales o unitarias si ya existe harness):
+   - Asegurar que no se introdujeron cambios visuales globales (layouts de pantallas no relacionadas).
+   - Asegurar que el soft delete sigue funcionando para campos NO locked.
+
+ENTREGABLE
+- Código actualizado solo donde sea necesario.
+- Notas cortas en comentarios o en README del prototipo explicando:
+  - cómo se garantizan locked/fixed en Dispositivos,
+  - por qué “Área” de Zonas no existe en el builder y dónde se renderiza fijo.
+
+IMPORTANTE: No inventes UI nueva ni cambies estilos. Mantén componentes y patrones existentes.

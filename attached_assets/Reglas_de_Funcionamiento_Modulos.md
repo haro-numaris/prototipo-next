@@ -372,27 +372,57 @@ Esto significa que al agregar un campo "Unidad" en el módulo "Mantenimiento", l
 
 Los módulos de sistema (Unidades, Dispositivos, Zonas) tienen campos base fijos que no se pueden eliminar:
 
-| Módulo | Campos fijos |
-|---|---|
-| **Unidades** | name, icon, description, plates, vin |
-| **Dispositivos** | manufacturer, model, identifier, phone, password |
-| **Zonas** | name, icon, description |
+| Módulo | Campos fijos | Campos bloqueados (locked) |
+|---|---|---|
+| **Unidades** | name, icon, description, plates, vin | — |
+| **Dispositivos** | manufacturer, model, parser, identifier, description, phone, password | manufacturer, model, parser, identifier |
+| **Zonas** | name, icon, description | — |
 
-### 8.2 Gestión de Formularios
+### 8.2 Campos Bloqueados (locked) en Dispositivos
+
+Los campos `manufacturer` (Fabricante), `model` (Modelo), `parser` (Parser) e `identifier` (Identificador) son campos de sistema con `locked: true`:
+
+**En el Template Builder:**
+- No se pueden arrastrar (sin drag handle)
+- No se pueden eliminar ni enviar a "Campos sin utilizar"
+- No se pueden duplicar ni mover de sección
+- No se pueden editar sus propiedades (sin menú de acciones)
+- Se muestran con fondo gris (#F9FAFB), icono de candado y texto atenuado
+
+**En el formulario de registro (DeviceForm):**
+- En modo edición: se renderizan como `disabled` (solo lectura)
+- En modo creación: son editables normalmente (el usuario los configura al crear el dispositivo)
+
+**Campos semi-bloqueados (`semiLocked`):**
+- `phone` (Teléfono) y `password` (Contraseña) tienen `semiLocked: 'toggle-required-only'`
+- Se pueden mover entre secciones pero no se pueden eliminar
+- Solo se puede alternar la propiedad "Requerido"
+
+### 8.3 Área de Zona (Zonas)
+
+El "Área de zona" (mapa/polígono/círculo) NO es un campo dentro del Template Builder:
+- No aparece en el catálogo de campos ni en el canvas del builder
+- Solo es visible en el formulario de registro (`ZoneForm`) y en la vista de detalle (`ZoneDetail`)
+- Se renderiza en posición fija: panel derecho del formulario de zona (layout side-by-side)
+- No se puede reordenar ni configurar desde el builder
+- En ZoneForm: mock CSS con radio configurable
+- En ZoneDetail: mapa real con react-leaflet (componente Circle)
+
+### 8.4 Gestión de Formularios
 
 - Siempre existe un formulario "Predeterminada" (ediciones persistidas en localStorage)
 - Se pueden crear formularios personalizados (hasta 10 por módulo)
 - Acciones disponibles: editar, activar/desactivar, eliminar (con confirmación), duplicar, renombrar
 - Contador de formularios visible en el header
 
-### 8.3 Editor de Formularios de Sistema
+### 8.5 Editor de Formularios de Sistema
 
 - Usa el mismo componente `TemplateBuilder` que los módulos personalizados
 - Maneja automáticamente los campos fijos del sistema
-- Permite reordenar campos y moverlos entre secciones
+- Permite reordenar campos y moverlos entre secciones (excepto campos `locked`)
 - Persistencia en localStorage (clave: `sysModuleTemplates`)
 
-### 8.4 Rutas del Editor
+### 8.6 Rutas del Editor
 
 | Ruta | Descripción |
 |---|---|

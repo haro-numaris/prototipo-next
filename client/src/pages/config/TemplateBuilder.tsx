@@ -421,6 +421,11 @@ const DEVICE_MODEL_FIELD: FieldDefinition = {
   settings: {},
 };
 
+const DEVICE_PARSER_FIELD: FieldDefinition = {
+  id: 'sys_parser', label: 'Parser', key: 'parser', type: 'select', required: true, locked: true,
+  settings: {},
+};
+
 const DEVICE_IDENTIFIER_FIELD: FieldDefinition = {
   id: 'sys_identifier', label: 'Identificador', key: 'identifier', type: 'text', required: true,
   locked: true, settings: {},
@@ -2162,6 +2167,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
           s.fields = s.fields.map(f =>
             (f.id === 'sys_manufacturer' || f.key === 'manufacturer') ? { ...f, id: 'sys_manufacturer', locked: true } :
             (f.id === 'sys_model' || f.key === 'model') ? { ...f, id: 'sys_model', locked: true } :
+            (f.id === 'sys_parser' || f.key === 'parser') ? { ...f, id: 'sys_parser', locked: true } :
             (f.id === 'sys_identifier' || f.key === 'identifier') ? { ...f, id: 'sys_identifier', locked: true } :
             (f.id === 'sys_phone' || f.key === 'phone') ? { ...f, id: 'sys_phone', semiLocked: 'toggle-required-only' as const } :
             (f.id === 'sys_password' || f.key === 'password') ? { ...f, id: 'sys_password', semiLocked: 'toggle-required-only' as const } : f
@@ -2169,6 +2175,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         });
         const hasMfr = allFields.some(f => f.id === 'sys_manufacturer' || f.key === 'manufacturer');
         const hasModel = allFields.some(f => f.id === 'sys_model' || f.key === 'model');
+        const hasParser = allFields.some(f => f.id === 'sys_parser' || f.key === 'parser');
         const hasIdentifier = allFields.some(f => f.id === 'sys_identifier' || f.key === 'identifier');
         const hasPhone = allFields.some(f => f.id === 'sys_phone' || f.key === 'phone');
         const hasPassword = allFields.some(f => f.id === 'sys_password' || f.key === 'password');
@@ -2176,6 +2183,10 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         if (!hasModel) {
           const mfrIdx = firstSection.fields.findIndex(f => f.id === 'sys_manufacturer');
           firstSection.fields.splice(mfrIdx + 1, 0, { ...DEVICE_MODEL_FIELD });
+        }
+        if (!hasParser) {
+          const modelIdx = firstSection.fields.findIndex(f => f.id === 'sys_model');
+          firstSection.fields.splice(modelIdx + 1, 0, { ...DEVICE_PARSER_FIELD });
         }
         if (!hasIdentifier) firstSection.fields.push({ ...DEVICE_IDENTIFIER_FIELD });
         if (!hasPhone) firstSection.fields.push({ ...DEVICE_PHONE_FIELD });
@@ -2188,7 +2199,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
       }
     } else {
       if (currentModuleId === 'sys_devices') {
-        initial = [{ id: uid(), name: 'General', order: 0, fields: [{ ...DEVICE_MANUFACTURER_FIELD }, { ...DEVICE_MODEL_FIELD }, { ...DEVICE_IDENTIFIER_FIELD }, { ...DESCRIPTION_FIELD, settings: { ...DESCRIPTION_FIELD.settings } }, { ...DEVICE_PHONE_FIELD }, { ...DEVICE_PASSWORD_FIELD }], columns: 2 }];
+        initial = [{ id: uid(), name: 'General', order: 0, fields: [{ ...DEVICE_MANUFACTURER_FIELD }, { ...DEVICE_MODEL_FIELD }, { ...DEVICE_PARSER_FIELD }, { ...DEVICE_IDENTIFIER_FIELD }, { ...DESCRIPTION_FIELD, settings: { ...DESCRIPTION_FIELD.settings } }, { ...DEVICE_PHONE_FIELD }, { ...DEVICE_PASSWORD_FIELD }], columns: 2 }];
       } else {
         initial = [{ id: uid(), name: 'Información general', order: 0, fields: [{ ...NAME_ID_FIELD, settings: { ...NAME_ID_FIELD.settings } }, { ...DESCRIPTION_FIELD, settings: { ...DESCRIPTION_FIELD.settings } }], columns: 2 }];
       }

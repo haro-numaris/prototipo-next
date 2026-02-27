@@ -123,6 +123,7 @@ const DeviceDetail: React.FC = () => {
             identifier: data.identifier,
             manufacturer: data.manufacturer || '-',
             model: data.model || '-',
+            parser: data.parser || '-',
             type: 'GPS',
             description: data.description || '-',
             phone: data.phone || '-',
@@ -272,6 +273,12 @@ const DeviceDetail: React.FC = () => {
                         Modelo:
                       </Text>
                       <Text style={{ color: '#262626' }}>{device.model}</Text>
+                    </div>
+                    <div>
+                      <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block', marginBottom: 4 }}>
+                        Parser:
+                      </Text>
+                      <Text style={{ color: '#262626' }}>{(device as any).parser || '-'}</Text>
                     </div>
                     <div>
                       <Text style={{ color: '#8c8c8c', fontSize: 12, display: 'block', marginBottom: 4 }}>
