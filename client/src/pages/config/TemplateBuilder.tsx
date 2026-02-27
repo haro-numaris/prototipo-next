@@ -1047,7 +1047,7 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
                     padding: '4px 12px', fontSize: 12, fontWeight: 500, cursor: 'pointer',
                     background: matchMode === 'all' ? '#EFF4FF' : '#fff',
                     color: matchMode === 'all' ? '#3B82F6' : '#667085',
-                    minWidth: 80, textAlign: 'center',
+                    minWidth: 80, display: 'flex', alignItems: 'center', justifyContent: 'center',
                   }}
                   data-testid="btn-match-all"
                 >Todas</div>
@@ -1058,7 +1058,7 @@ function RelatedModuleSettings({ settings, availableModules, onUpdateSettings }:
                     background: matchMode === 'any' ? '#EFF4FF' : '#fff',
                     color: matchMode === 'any' ? '#3B82F6' : '#667085',
                     borderLeft: '1px solid #D0D5DD',
-                    minWidth: 80, textAlign: 'center',
+                    minWidth: 80, display: 'flex', alignItems: 'center', justifyContent: 'center',
                   }}
                   data-testid="btn-match-any"
                 >Cualquiera</div>
