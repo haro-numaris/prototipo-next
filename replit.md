@@ -123,7 +123,7 @@ attached_assets/  # Design specifications and prompts
   - Max 10 templates per module, count shown in header
   - SystemModuleTemplateEditor handles: new (`/nueva`), default (`/default`), custom (by template ID)
   - Not-found guard for invalid template IDs
-  - **Dispositivos locked fields**: manufacturer, model, parser, identifier (locked=true, no drag/delete/edit in builder, disabled in edit mode)
+  - **Dispositivos locked fields**: manufacturer, model, identifier (locked=true, no drag/delete/edit in builder, disabled in edit mode). Fabricante = parser internally (related system list with dependent Modelo options)
   - **Dispositivos semiLocked fields**: phone, password (semiLocked='toggle-required-only', movable but not deletable)
   - **Zonas area**: Map/polygon NOT in TemplateBuilder — rendered only in ZoneForm (CSS mock) and ZoneDetail (react-leaflet Circle)
 - **Tag System**: Three-tier tags (required/default/additional) for record categorization

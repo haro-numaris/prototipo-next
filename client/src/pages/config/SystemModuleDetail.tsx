@@ -119,7 +119,6 @@ const SYSTEM_MODULE_FIELDS: Record<string, SystemField[]> = {
   sys_devices: [
     { key: 'manufacturer', label: 'Fabricante', type: 'select', isActive: true, usedInForms: true, options: ['Queclink', 'Teltonika', 'CalAmp', 'Ruptela', 'Concox', 'Meitrack', 'Suntech', 'Coban', 'Xirgo', 'Otro'] },
     { key: 'model', label: 'Modelo', type: 'select', isActive: true, usedInForms: true, options: ['GV300', 'GV500', 'GV55', 'GL300', 'FMB920', 'FMB120', 'FMB140', 'FMC130', 'LMU-2630', 'Otro'] },
-    { key: 'parser', label: 'Parser', type: 'select', isActive: true, usedInForms: true, options: ['Queclink', 'Teltonika', 'CalAmp', 'Ruptela', 'Concox', 'Meitrack', 'Suntech', 'Coban', 'Xirgo', 'Otro'] },
     { key: 'identifier', label: 'Identificador', type: 'text', isActive: true, usedInForms: true },
     { key: 'description', label: 'Descripción', type: 'textarea', isActive: true, usedInForms: true },
     { key: 'phone', label: 'Teléfono', type: 'phone', isActive: true, usedInForms: true },

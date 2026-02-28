@@ -9,12 +9,9 @@ import type { SectionDefinition, FieldDefinition, FieldType } from '../../lib/cu
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 
-const PARSER_OPTIONS = ['Queclink', 'Teltonika', 'CalAmp', 'Ruptela', 'Concox', 'Meitrack', 'Suntech', 'Coban', 'Xirgo', 'Otro'];
-
 const SYSTEM_MODULE_FIELDS = [
   { key: 'manufacturer', label: 'Fabricante', type: 'select' as FieldType, locked: true, options: ['Queclink', 'Teltonika', 'CalAmp', 'Ruptela', 'Concox', 'Meitrack', 'Suntech', 'Coban', 'Xirgo', 'Otro'] },
   { key: 'model', label: 'Modelo', type: 'select' as FieldType, locked: true, options: ['GV300', 'GV500', 'GV55', 'GL300', 'FMB920', 'FMB120', 'FMB140', 'FMC130', 'LMU-2630', 'Otro'] },
-  { key: 'parser', label: 'Parser', type: 'select' as FieldType, locked: true, options: PARSER_OPTIONS },
   { key: 'identifier', label: 'Identificador', type: 'text' as FieldType, locked: true },
   { key: 'description', label: 'Descripción', type: 'textarea' as FieldType },
   { key: 'phone', label: 'Teléfono', type: 'phone' as FieldType },
@@ -63,7 +60,6 @@ interface DeviceData {
   identifier: string;
   manufacturer: string;
   model: string;
-  parser: string;
   description: string;
   phone: string;
   password: string;
@@ -83,7 +79,6 @@ const DeviceForm: React.FC = () => {
     if (firstSection) {
       const hasMfr = firstSection.fields.some(f => f.key === 'manufacturer');
       const hasModel = firstSection.fields.some(f => f.key === 'model');
-      const hasParser = firstSection.fields.some(f => f.key === 'parser');
       const nameIdx = firstSection.fields.findIndex(f => f.id === 'sys_name_id');
       const insertAt = nameIdx >= 0 ? nameIdx + 1 : 0;
       if (!hasMfr) {
@@ -92,10 +87,6 @@ const DeviceForm: React.FC = () => {
       if (!hasModel) {
         const mfrIdx = firstSection.fields.findIndex(f => f.key === 'manufacturer');
         firstSection.fields.splice(mfrIdx + 1, 0, { id: 'sys_field_model', label: 'Modelo', key: 'model', type: 'select' as FieldType, required: true, locked: true, settings: {} } as any);
-      }
-      if (!hasParser) {
-        const modelIdx = firstSection.fields.findIndex(f => f.key === 'model');
-        firstSection.fields.splice(modelIdx + 1, 0, { id: 'sys_field_parser', label: 'Parser', key: 'parser', type: 'select' as FieldType, required: true, locked: true, settings: {} } as any);
       }
     }
     return sections;
@@ -115,7 +106,6 @@ const DeviceForm: React.FC = () => {
             setFormValues({
               manufacturer: data.manufacturer?.toLowerCase() || '',
               model: data.model?.toLowerCase() || '',
-              parser: data.parser?.toLowerCase() || '',
               identifier: data.identifier || '',
               description: data.description === '-' ? '' : data.description || '',
               phone: data.phone === '-' ? '' : data.phone || '',
@@ -144,7 +134,6 @@ const DeviceForm: React.FC = () => {
     if (isEdit) {
       return formValues.manufacturer !== (existingDevice?.manufacturer.toLowerCase() || '') ||
              formValues.model !== (existingDevice?.model.toLowerCase() || '') ||
-             formValues.parser !== (existingDevice?.parser?.toLowerCase() || '') ||
              formValues.identifier !== (existingDevice?.identifier || '') ||
              formValues.description !== (existingDevice?.description === '-' ? '' : existingDevice?.description || '') ||
              formValues.phone !== (existingDevice?.phone === '-' ? '' : existingDevice?.phone || '') ||
@@ -321,21 +310,6 @@ function renderDeviceField(
         disabled={isReadOnly || !mfr}
         status={errors[key] ? 'error' : undefined}
         data-testid="select-model"
-      />
-    );
-  }
-
-  if (key === 'parser') {
-    return (
-      <Select
-        style={{ width: '100%' }}
-        value={value || undefined}
-        onChange={(v) => onChange(key, v)}
-        placeholder="Seleccionar parser"
-        options={PARSER_OPTIONS.map(p => ({ value: p.toLowerCase(), label: p }))}
-        disabled={isReadOnly}
-        status={errors[key] ? 'error' : undefined}
-        data-testid="select-parser"
       />
     );
   }

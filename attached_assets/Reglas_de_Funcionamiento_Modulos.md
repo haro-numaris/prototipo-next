@@ -375,12 +375,12 @@ Los módulos de sistema (Unidades, Dispositivos, Zonas) tienen campos base fijos
 | Módulo | Campos fijos | Campos bloqueados (locked) |
 |---|---|---|
 | **Unidades** | name, icon, description, plates, vin | — |
-| **Dispositivos** | manufacturer, model, parser, identifier, description, phone, password | manufacturer, model, parser, identifier |
+| **Dispositivos** | manufacturer, model, identifier, description, phone, password | manufacturer, model, identifier |
 | **Zonas** | name, icon, description | — |
 
 ### 8.2 Campos Bloqueados (locked) en Dispositivos
 
-Los campos `manufacturer` (Fabricante), `model` (Modelo), `parser` (Parser) e `identifier` (Identificador) son campos de sistema con `locked: true`:
+Los campos `manufacturer` (Fabricante), `model` (Modelo) e `identifier` (Identificador) son campos de sistema con `locked: true`. Nota: Fabricante actúa internamente como el parser del dispositivo; Modelo es una lista dependiente de Fabricante:
 
 **En el Template Builder:**
 - No se pueden arrastrar (sin drag handle)
