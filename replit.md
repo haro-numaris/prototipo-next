@@ -81,7 +81,7 @@ attached_assets/  # Design specifications and prompts
     - No telemetry block or category (removed in V1)
   - Center: Canvas with sortable sections, 2-column grid layout, locked system section
   - Field settings in modal dialog (not sidebar)
-  - "Previsualizar" button in toolbar opens form preview modal (disabled inputs by type)
+  - "Previsualizar" button in toolbar opens form preview modal (disabled inputs by type, Divider between sections)
   - Uses @dnd-kit for reordering, HTML5 drag API for catalog-to-canvas
 - **Field Types V1 Catalog**: Organized in categories (Básicos, Números, Fechas, Selección, Contacto, Multimedia, Relación, Ubicación)
   - Básicos: text, textarea, number, checkbox

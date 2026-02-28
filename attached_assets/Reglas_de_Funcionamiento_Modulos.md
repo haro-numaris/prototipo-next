@@ -128,7 +128,16 @@ El sistema de módulos permite extender la plataforma más allá de los módulos
 - Esto preserva las posiciones de la grilla CSS: el campo adyacente (ej. Folio) se desplaza a la columna izquierda sin alterar el layout del resto de campos
 - El ID se genera automáticamente al guardar, no requiere input del usuario
 
-### 3.4 Guardar Formulario
+### 3.4 Previsualización del Formulario
+
+- Botón "Previsualizar" en la barra de herramientas del builder
+- Abre un modal centrado con el formulario renderizado en modo solo lectura (inputs deshabilitados)
+- Cada sección muestra su nombre y grilla de campos según la configuración
+- **Divider horizontal entre cada sección** para separar visualmente los bloques
+- La sección de sistema (`section_system`) se excluye del preview
+- Campos en modo autonumeración (`sys_name_id`) se ocultan del preview
+
+### 3.5 Guardar Formulario
 
 Al guardar, se presenta un modal con:
 - **Nombre del formulario** (requerido)
