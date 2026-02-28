@@ -380,7 +380,14 @@ Los módulos de sistema (Unidades, Dispositivos, Zonas) tienen campos base fijos
 
 ### 8.2 Campos Bloqueados (locked) en Dispositivos
 
-Los campos `manufacturer` (Fabricante), `model` (Modelo) e `identifier` (Identificador) son campos de sistema con `locked: true`. Nota: Fabricante actúa internamente como el parser del dispositivo; Modelo es una lista dependiente de Fabricante:
+Los campos `manufacturer` (Fabricante), `model` (Modelo) e `identifier` (Identificador) son campos de sistema con `locked: true`:
+
+- **Fabricante** actúa internamente como el parser del dispositivo (no existe campo "Parser" separado)
+- **Modelo** es una lista de sistema dependiente de Fabricante — las opciones cambian según el fabricante seleccionado:
+  - Ruptela → FM-Eco4, FM-Pro4
+  - Suntech → ST340, ST410
+  - Teltonika → FMC130, FMB920, Generico
+- Ambos campos se renderizan como selects con icono de enlace (listas de sistema)
 
 **En el Template Builder:**
 - No se pueden arrastrar (sin drag handle)
@@ -439,21 +446,33 @@ El "Área de zona" (mapa/polígono/círculo) NO es un campo dentro del Template 
 ### 9.1 Estructura
 
 - Header con título del registro (valor de `sys_name_id`), etiquetas, botón Editar y menú de opciones
-- Secciones con cards separadas, cada una con título y grilla de 2 columnas
+- **Card único unificado** con todas las secciones dentro (diseño "merged")
+- Las secciones se separan con divisores (`borderTop`) dentro del mismo card
+- Cada sección tiene su título y grilla de 2 columnas
 - La primera sección incluye la información de sistema (Creado por, Modificado por) como sub-sección con divisor
+- Sidebar lateral con "Información del registro" como primer item de navegación
 
-### 9.2 Campos Especiales en Detalle
+### 9.2 Detalle de Unidades (UnitDetail)
+
+- Diseño unificado (no hay selección A/B de versión)
+- Card único con secciones separadas por divisores
+- Secciones fijas después del formulario: Odómetro, Listas Relacionadas, Notas, Etiquetas, Archivos Adjuntos
+- Ubicación renderizada como enlace a Google Maps (no mapa embebido)
+- Tabs laterales: General, Historial
+
+### 9.3 Campos Especiales en Detalle
 
 | Tipo de campo | Renderizado |
 |---|---|
-| **Ubicación** | Componente `LocationDisplay` con mapa (respeta `colSpan`: 1 col o 2 col según configuración) |
+| **Ubicación (UnitDetail)** | Enlace a Google Maps con dirección o coordenadas (no mapa embebido) |
+| **Ubicación (otros)** | Componente `LocationDisplay` con mapa (respeta `colSpan` configurado) |
 | **Imagen/Archivo** | Enlaces compactos con icono de clip; click abre modal de previsualización |
 | **Módulo relacionado** | Nombre del registro enlazado (lookup por ID) |
 | **Checkbox** | "Sí" / "No" |
 | **Array (multiselect)** | Valores separados por coma |
 | **Fecha** | Formato localizado es-MX |
 
-### 9.3 Información de Sistema
+### 9.4 Información de Sistema
 
 Integrada en la primera sección (no en card separada):
 - Creado por + fecha
@@ -550,6 +569,9 @@ Integrada en la primera sección (no en card separada):
 | `client/src/pages/config/SystemModuleDetail.tsx` | Detalle y formularios de módulos de sistema |
 | `client/src/pages/custom-modules/ModuleRecordForm.tsx` | Formulario para crear/editar registros |
 | `client/src/pages/custom-modules/ModuleRecordDetail.tsx` | Vista de detalle de un registro |
+| `client/src/pages/content/UnitDetail.tsx` | Vista de detalle de unidad (diseño unificado, ex-Versión B) |
+| `client/src/pages/content/DeviceForm.tsx` | Formulario de dispositivo (campos bloqueados en edición) |
+| `client/src/pages/content/DeviceDetail.tsx` | Vista de detalle de dispositivo |
 | `client/src/lib/customModulesStore.ts` | Store Zustand para estado global de módulos |
 | `client/src/lib/demoAccessContext.tsx` | Contexto de demo con 3 perfiles de acceso |
 | `client/src/components/common/RelatedListSection.tsx` | Componente de listas relacionadas |
@@ -579,4 +601,4 @@ Integrada en la primera sección (no en card separada):
 
 ---
 
-*Documento actualizado el 27 de febrero de 2026 — Numaris/NEXT Prototipo V1*
+*Documento actualizado el 28 de febrero de 2026 — Numaris/NEXT Prototipo V1*
