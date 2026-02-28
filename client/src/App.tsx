@@ -14,7 +14,6 @@ import { useUsersStore } from '@/lib/usersStore';
 import Login from '@/pages/Login';
 import UnitsList from '@/pages/content/UnitsList';
 import UnitDetail from '@/pages/content/UnitDetail';
-import UnitDetailAB from '@/pages/content/UnitDetailAB';
 import UnitForm from '@/pages/content/UnitForm';
 import TagsList from '@/pages/content/TagsList';
 import DevicesList from '@/pages/content/DevicesList';
@@ -265,7 +264,6 @@ function App() {
                <Route path="unidades" element={<UnitsList />} />
                <Route path="unidades/new" element={<UnitForm />} />
                <Route path="unidades/:id" element={<UnitDetail />} />
-               <Route path="unidades/:id/ab" element={<UnitDetailAB />} />
                <Route path="unidades/:id/edit" element={<UnitForm />} />
                <Route path="etiquetas" element={<TagsList />} />
                <Route path="dispositivos" element={<DevicesList />} />

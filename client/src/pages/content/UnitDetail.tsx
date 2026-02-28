@@ -1,21 +1,19 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Typography, Button, Tabs, Dropdown, Input, Select, Avatar, Tag, Table, 
-  Modal, Popover, message, Checkbox, Radio 
+  Modal, Popover, message, Checkbox, Radio
 } from 'antd';
 import { 
   ArrowLeftOutlined, EditOutlined, MoreOutlined, ShareAltOutlined, 
   CopyOutlined, DeleteOutlined, PlusOutlined, PaperClipOutlined,
   SettingOutlined, LinkOutlined, CarOutlined, InfoCircleOutlined,
-  CalendarOutlined, QuestionCircleOutlined
+  CalendarOutlined, QuestionCircleOutlined, SwapOutlined
 } from '@ant-design/icons';
 import { DatePicker } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 import { CustomPagination } from '../../components/common/CustomPagination';
 import { AutoRelatedLists } from '../../components/common/RelatedListSection';
 import { loadTemplateSections } from '../../components/common/DynamicTemplateSections';
-import { LocationDisplay } from '../../components/common/LocationPicker';
-import type { LocationValue } from '../../components/common/LocationPicker';
 import type { SectionDefinition, FieldType } from '../../lib/customModulesStore';
 
 const { Title, Text } = Typography;
@@ -124,6 +122,61 @@ const UNIT_DEFAULT_SECTIONS: SectionDefinition[] = [{
     { id: 'sys_field_vin', label: 'VIN', key: 'vin', type: 'text' as FieldType, required: true, settings: {} },
   ],
 }];
+
+function renderField(field: any, unitValues: Record<string, any>, unit: UnitData) {
+  const val = unitValues[field.key];
+  const displayVal = val && val !== '-' ? val : '-';
+  if (field.key === 'icon') {
+    return (
+      <div key={field.id}>
+        <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
+        <CarOutlined style={{ fontSize: 20 }} />
+      </div>
+    );
+  }
+  if (field.type === 'checkbox') {
+    return (
+      <div key={field.id}>
+        <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
+        <Text>{val ? 'Sí' : 'No'}</Text>
+      </div>
+    );
+  }
+  if (field.type === 'location' && val && typeof val === 'object' && val.lat != null) {
+    const mapsUrl = `https://www.google.com/maps?q=${val.lat},${val.lng}`;
+    return (
+      <div key={field.id} style={{ gridColumn: field.colSpan === 2 ? '1 / -1' : undefined }}>
+        <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
+        <a href={mapsUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#1867FF', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          {val.address || `${val.lat}, ${val.lng}`}
+        </a>
+      </div>
+    );
+  }
+  return (
+    <div key={field.id}>
+      <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
+      <Text>{displayVal}</Text>
+    </div>
+  );
+}
+
+function renderCreatedModified(unit: UnitData) {
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginTop: 24, borderTop: '1px solid #f0f0f0', paddingTop: 24 }}>
+      <div>
+        <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Creado por:</Text>
+        <a style={{ color: '#1867FF' }}>{unit.createdBy}</a>
+        <Text style={{ color: '#8c8c8c', marginLeft: 8 }}>{unit.createdAt}</Text>
+      </div>
+      <div>
+        <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Modificado por:</Text>
+        <a style={{ color: '#1867FF' }}>{unit.modifiedBy}</a>
+        <Text style={{ color: '#8c8c8c', marginLeft: 8 }}>{unit.modifiedAt}</Text>
+      </div>
+    </div>
+  );
+}
 
 const UnitDetail: React.FC = () => {
   const navigate = useNavigate();
@@ -338,74 +391,34 @@ const UnitDetail: React.FC = () => {
       <div style={{ flex: 1, overflow: 'auto', padding: 24, background: '#fff' }}>
         {activeTab === 'general' ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            {templateSections.filter(s => s.id !== 'section_system').map((section, idx) => {
-              const hasNameField = section.fields.some(f => f.id === 'sys_name_id' || f.key === 'name');
-              const otherFields = section.fields.filter(f => f.id !== 'sys_name_id' && f.key !== 'name');
-              const isFirst = idx === 0;
-              return (
-                <div key={section.id} style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
-                    <Title level={5} style={{ margin: 0, fontWeight: 600 }}>{section.name}</Title>
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
-                    {hasNameField && (
-                      <div>
-                        <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre:</Text>
-                        <Text style={{ fontWeight: 500 }}>{unit.name}</Text>
-                      </div>
-                    )}
-                    {otherFields.map(field => {
-                      const val = unitValues[field.key];
-                      const displayVal = val && val !== '-' ? val : '-';
-                      if (field.key === 'icon') {
-                        return (
-                          <div key={field.id}>
-                            <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
-                            <CarOutlined style={{ fontSize: 20 }} />
-                          </div>
-                        );
-                      }
-                      if (field.type === 'checkbox') {
-                        return (
-                          <div key={field.id}>
-                            <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
-                            <Text>{val ? 'Sí' : 'No'}</Text>
-                          </div>
-                        );
-                      }
-                      if (field.type === 'location' && val && typeof val === 'object' && val.lat != null) {
-                        return (
-                          <div key={field.id} style={{ gridColumn: field.colSpan === 2 ? '1 / -1' : undefined }}>
-                            <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
-                            <LocationDisplay value={val as LocationValue} />
-                          </div>
-                        );
-                      }
-                      return (
-                        <div key={field.id}>
-                          <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>{field.label}:</Text>
-                          <Text>{displayVal}</Text>
-                        </div>
-                      );
-                    })}
-                  </div>
-                  {isFirst && (
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginTop: 24, borderTop: '1px solid #f0f0f0', paddingTop: 24 }}>
-                      <div>
-                        <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Creado por:</Text>
-                        <a style={{ color: '#1867FF' }}>{unit.createdBy}</a>
-                        <Text style={{ color: '#8c8c8c', marginLeft: 8 }}>{unit.createdAt}</Text>
-                      </div>
-                      <div>
-                        <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Modificado por:</Text>
-                        <a style={{ color: '#1867FF' }}>{unit.modifiedBy}</a>
-                        <Text style={{ color: '#8c8c8c', marginLeft: 8 }}>{unit.modifiedAt}</Text>
-                      </div>
+            <div id="section-form-merged" style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 24 }}>
+              {templateSections.filter(s => s.id !== 'section_system').map((section, idx, arr) => {
+                const hasNameField = section.fields.some(f => f.id === 'sys_name_id' || f.key === 'name');
+                const otherFields = section.fields.filter(f => f.id !== 'sys_name_id' && f.key !== 'name');
+                const isFirst = idx === 0;
+                const isLast = idx === arr.length - 1;
+                return (
+                  <div key={section.id}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
+                      <Title level={5} style={{ margin: 0, fontWeight: 600 }}>{section.name}</Title>
                     </div>
-                  )}
-                </div>
-              );
-            })}
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+                      {hasNameField && (
+                        <div>
+                          <Text style={{ color: '#8c8c8c', fontSize: 13, display: 'block' }}>Nombre:</Text>
+                          <Text style={{ fontWeight: 500 }}>{unit.name}</Text>
+                        </div>
+                      )}
+                      {otherFields.map(field => renderField(field, unitValues, unit))}
+                    </div>
+                    {isFirst && renderCreatedModified(unit)}
+                    {!isLast && (
+                      <div style={{ borderTop: '1px solid #f0f0f0', margin: '24px 0' }} />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
 
             <div id="section-odometer" style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: '16px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -891,55 +904,6 @@ const UnitDetail: React.FC = () => {
         </Radio.Group>
       </Modal>
 
-      <div
-        data-testid="ab-test-button"
-        style={{
-          position: 'fixed',
-          bottom: 24,
-          left: 24,
-          zIndex: 1000,
-          background: '#1a1a1a',
-          borderRadius: 20,
-          padding: '4px',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
-          userSelect: 'none',
-          display: 'flex',
-          alignItems: 'center',
-        }}
-      >
-        <div
-          data-testid="ab-toggle-A"
-          style={{
-            padding: '6px 16px',
-            borderRadius: 20,
-            fontSize: 13,
-            fontWeight: 500,
-            cursor: 'default',
-            color: '#1a1a1a',
-            background: '#fff',
-          }}
-        >
-          Versión A
-        </div>
-        <div
-          data-testid="ab-toggle-B"
-          onClick={() => {
-            localStorage.setItem('unitDetailABVariant', 'B');
-            navigate(`/contenido/unidades/${id}/ab`);
-          }}
-          style={{
-            padding: '6px 16px',
-            borderRadius: 20,
-            fontSize: 13,
-            fontWeight: 500,
-            cursor: 'pointer',
-            color: '#999',
-            background: 'transparent',
-          }}
-        >
-          Versión B
-        </div>
-      </div>
     </div>
   );
 };
