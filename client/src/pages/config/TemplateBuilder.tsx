@@ -3816,14 +3816,19 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({
         </div>
         <Divider style={{ margin: 0 }} />
         <div style={{ maxHeight: '75vh', overflowY: 'auto', padding: '24px' }}>
-        {sections.filter(s => s.id !== 'section_system').map(section => {
+        {sections.filter(s => s.id !== 'section_system').map((section, sectionIdx, filteredSections) => {
           const visibleFields = section.fields.filter(f => {
             if (f.id === 'sys_name_id' && f.settings?.namingMode === 'autonumber') return false;
             return f.label || f.id.startsWith('sys_');
           });
           if (visibleFields.length === 0) return null;
+          const visibleBefore = filteredSections.slice(0, sectionIdx).some(s => s.fields.some(f => {
+            if (f.id === 'sys_name_id' && f.settings?.namingMode === 'autonumber') return false;
+            return f.label || f.id.startsWith('sys_');
+          }));
           return (
             <div key={section.id} style={{ marginBottom: 24 }}>
+              {visibleBefore && <Divider style={{ margin: '0 0 20px 0' }} />}
               <Text strong style={{ fontSize: 14, color: '#1D2939', display: 'block', marginBottom: 12 }}>{section.name}</Text>
               <div style={{
                 display: 'grid',
