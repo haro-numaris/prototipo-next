@@ -1,0 +1,358 @@
+Prompt: Módulo de Tickets de Soporte — Réplica Exacta
+Objetivo
+Replicar exactamente la sección de Tickets de Soporte de una plataforma de gestión de flotas llamada "Numaris/NEXT". El módulo incluye: listado de tickets, creación de tickets, y vista de detalle con conversación en tiempo real, actividad y registro de cambios.
+
+Stack Tecnológico
+Frontend: React 18 + TypeScript, Vite
+UI Library: Ant Design v6 (antd) como librería principal
+State Management: Zustand (store local, sin backend para tickets)
+Routing: React Router v6 con rutas anidadas
+Iconos: @ant-design/icons
+Fechas: dayjs
+Estilos: CSS inline + archivo CSS para tablas (moduleTable.css)
+Rutas
+/usuarios/soporte          → Listado de tickets (SupportSessionsList)
+/usuarios/soporte/nueva    → Crear nuevo ticket (SupportSessionNew)
+/usuarios/soporte/:id      → Detalle del ticket (SupportSessionDetail)
+Modelo de Datos (Zustand Store)
+// supportSessionsStore.ts
+import { create } from 'zustand';
+export type TicketStatus = 'open' | 'waiting' | 'resolved' | 'closed';
+export type TicketPriority = 'low' | 'medium' | 'high';
+export interface TicketMessage {
+  id: string;
+  sender: 'user' | 'agent' | 'system';
+  text: string;
+  timestamp: string;
+  data?: any; // Para eventos del sistema (reason, duration, type)
+}
+export interface ConsentState {
+  status: 'read_only' | 'pending' | 'active' | 'expired';
+  requestedBy?: string;
+  reason?: string;
+  duration?: number; // minutos
+  areas?: string[];
+  expiresAt?: string;
+}
+export interface SessionLog {
+  id: string;
+  type: 'created' | 'assigned' | 'extended' | 'ended' | 'expired' | 'action' | 'system';
+  message: string;
+  timestamp: string;
+  user?: string;
+}
+export interface SessionChange {
+  id: string;
+  entity: string;
+  field: string;
+  before: string;
+  after: string;
+  timestamp: string;
+}
+export interface SupportSession {
+  id: string;
+  sessionCode: string;        // Ej: "INC-001", "CFG-002"
+  subject: string;
+  status: TicketStatus;
+  priority: TicketPriority;
+  category: string;
+  description: string;
+  profileId: string;
+  profileName: string;
+  accessRules: {
+    allowed: string[];
+    restricted: string[];
+  };
+  createdBy: string;
+  createdAt: string;
+  lastActivityAt: string;
+  attendedBy?: string;
+  supportUserId?: string;
+  endedAt?: string;
+  messages: TicketMessage[];
+  consent: ConsentState;
+  logs: SessionLog[];
+  changes: SessionChange[];
+}
+Prefijos de código por categoría:
+const CATEGORY_PREFIXES: Record<string, string> = {
+  'Incidencia': 'INC',
+  'Configuración': 'CFG',
+  'Datos': 'DAT',
+  'Reportes': 'REP',
+  'Otro': 'OTR'
+};
+El sessionCode se genera automáticamente: ${PREFIX}-${sequentialNumber.padStart(3, '0')}.
+
+Store actions:
+addSession(data) → Genera id, sessionCode, consent default { status: 'active' }, logs iniciales ("Ticket creado", "Usuario de soporte temporal generado y vinculado"), devuelve el id
+updateSession(id, data) → Merge parcial
+addLog(sessionId, log) → Agrega log con timestamp auto
+addMessage(sessionId, msg) → Agrega mensaje con timestamp auto, actualiza lastActivityAt
+logTicketChange(sessionId, change) → Agrega cambio con timestamp auto
+Datos mock iniciales (1 ticket):
+{
+  id: '1',
+  sessionCode: 'INC-001',
+  subject: 'Fallo en sincronización GPS',
+  status: 'open',
+  priority: 'high',
+  category: 'Incidencia',
+  description: 'Problema con la sincronización de dispositivos GPS en la flota norte.',
+  profileId: 'sys-admin',
+  profileName: 'Administrador',
+  accessRules: { allowed: ['Zona Norte', 'Flota Premium'], restricted: [] },
+  createdBy: 'Carlos Mendoza',
+  createdAt: '2026-01-12T06:30:00Z',
+  lastActivityAt: '2026-01-12T07:15:00Z',
+  attendedBy: 'Agente Numaris #12',
+  supportUserId: 'temp-support-1',
+  messages: [
+    { id: '1', sender: 'user', text: 'Hola, tengo problemas con los GPS de la flota norte.', timestamp: '2026-01-12T06:30:00Z' },
+    { id: '2', sender: 'agent', text: 'Hola Carlos, entiendo. Voy a revisar la configuración.', timestamp: '2026-01-12T06:45:00Z' },
+  ],
+  consent: { status: 'active' },
+  logs: [
+    { id: '1', type: 'created', message: 'Ticket creado', timestamp: '2026-01-12T06:30:00Z', user: 'Carlos Mendoza' },
+    { id: '2', type: 'assigned', message: 'Ticket asignado a Agente Numaris #12', timestamp: '2026-01-12T06:45:00Z' },
+    { id: '3', type: 'system', message: 'Usuario de soporte temporal activado', timestamp: '2026-01-12T06:45:00Z' },
+  ],
+  changes: []
+}
+Página 1: Listado de Tickets (SupportSessionsList)
+Layout
+Container: div.module-page con height: 100%, display: flex, flexDirection: column
+Header area: padding: 24px 24px 0 24px
+Tabla area: flex: 1, padding: 24px, overflow: hidden
+Header
+Usa componente ModulePageHeader con:
+
+Title: "Tickets de soporte"
+SearchBar: Input con SearchOutlined prefix, placeholder="Buscar tickets...", width: 240, allowClear
+PrimaryAction: Botón "Nuevo ticket de soporte" con PlusOutlined, navega a /usuarios/soporte/nueva
+Filtros (debajo del header)
+Dos Select con gap: 16px, marginTop: 16:
+
+Estado: placeholder="Filtrar por Estado", width: 200, allowClear, opciones: Abierto/open, En espera/waiting, Resuelto/resolved, Cerrado/closed
+Prioridad: placeholder="Filtrar por Prioridad", width: 200, allowClear, opciones: Baja/low, Media/medium, Alta/high
+Tabla
+Envuelta en ModulePanel con padding={0}. Clase CSS: module-table. pagination={false}.
+
+Columnas:
+Columna	dataIndex	width	Sorter	Render
+Ticket	sessionCode	100	localeCompare	Link azul (<a>) con fontWeight: 500, navega a detalle
+Asunto	subject	—	localeCompare	<Text strong ellipsis>
+Categoría	category	140	No	Filtros inline: Incidencia, Configuración, Datos, Reportes, Otro
+Estado	status	120	localeCompare	<Tag color={statusConfig.color}>
+Prioridad	priority	100	localeCompare	<Tag color={priorityConfig.color}>
+Última actividad	lastActivityAt	150	Por fecha	Formato: es-MX, day: '2-digit', month: 'short' + espacio + hour: '2-digit', minute: '2-digit'
+Creada por	createdBy	120	localeCompare	Texto directo
+Atendida por	attendedBy	160	localeCompare	Nombre o <Text type="secondary">—</Text>
+Status Config (colores):
+const statusConfig = {
+  open: { label: 'Abierto', color: '#1867FF' },
+  waiting: { label: 'En espera', color: '#faad14' },
+  resolved: { label: 'Resuelto', color: '#52c41a' },
+  closed: { label: 'Cerrado', color: '#8c8c8c' }
+};
+Priority Config:
+const priorityConfig = {
+  low: { label: 'Baja', color: 'blue' },
+  medium: { label: 'Media', color: 'orange' },
+  high: { label: 'Alta', color: 'red' }
+};
+Búsqueda
+Filtra por: sessionCode, subject, createdBy, attendedBy (case-insensitive).
+
+Página 2: Crear Nuevo Ticket (SupportSessionNew)
+Layout
+Container: height: 100%, flexDirection: column, background: #fff
+Header: padding: 16px 24px, background: #fff, borderBottom: 1px solid #f0f0f0, flex con justify between
+Body: flex: 1, overflow: auto, padding: 24, contenido centrado maxWidth: 98%
+Header
+Izquierda: Botón back ← (type text) + Título "Nuevo ticket de soporte" (h4, fontWeight 600) + Subtítulo "Abre un ticket para comunicarte con soporte y dar seguimiento al caso."
+Derecha: Botón "Cancelar" + Botón "Crear ticket" (type primary)
+Formulario
+Usa componentes ConfigCard, ConfigSection, FormLabel, ConfigRow, ConfigCol:
+
+ConfigCard title="Información del ticket"
+Asunto (required): Input size="large", placeholder="Ej: Problema con reporte de combustible"
+Fila con 2 columnas (span 12 cada una):
+Categoría (required): Select size="large", placeholder="Seleccionar categoría...", opciones: Incidencia, Configuración, Datos, Reportes, Otro
+Prioridad: Select size="large", default: "medium", opciones: Baja, Media, Alta
+Descripción (required): TextArea rows={4}, placeholder="Describe el problema o solicitud de soporte...", showCount, maxLength={500}
+Componentes reutilizables para el formulario:
+// ConfigCard: Card con borderRadius 12, borderColor #d9d9d9, boxShadow 0 1px 2px rgba(0,0,0,0.03), marginBottom 24
+// ConfigSection: div con marginBottom 24
+// FormLabel: Text strong, display block, marginBottom 8. Si required: span rojo (*) antes del label
+// ConfigRow: Row con gutter={16}
+// ConfigCol: Col pasando props directamente
+Al crear:
+Validar: subject, category, description no vacíos
+addSession() con: subject, status: 'open', priority, category, description, profileId: 'sys-admin', profileName: 'Administrador', accessRules: { allowed: ['global'], restricted: [] }, createdBy: 'Carlos Mendoza'
+Navegar a /usuarios/soporte/${id} (el id devuelto)
+Mensaje éxito: "Ticket de soporte creado correctamente"
+Página 3: Detalle del Ticket (SupportSessionDetail)
+Layout
+Container: height: 100%, flexDirection: column, background: #f5f5f5
+Header: padding: 16px 24px, background: #fff, borderBottom: 1px solid #f0f0f0
+Body: flex: 1, padding: 24, overflowY: auto
+Header
+Flex row entre:
+
+Izquierda: Botón back ← (type text, fontSize 16) + Título (<Title level={4}> subject) + Subtítulo <Text type="secondary" fontSize={12}>: {sessionCode} • Categoría: {category} • Atendido por: {attendedBy || 'Sin asignar'}
+Derecha: Tag prioridad + Indicador estado (dot 6x6px + label) + Botón "Cerrar ticket" (danger, solo si no está closed)
+Indicador de estado (dot):
+<div style={{ display: 'flex', alignItems: 'center', gap: 6, marginRight: 16 }}>
+  <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: config.color }} />
+  <Text type="secondary">{config.label}</Text>
+</div>
+Card: Resumen del ticket
+Card title="Resumen del ticket" size="small" con marginBottom: 24.
+
+Grid Row gutter={[24, 16]}:
+
+Col span=8: Categoría → Text strong
+Col span=8: Estado → Tag con color
+Col span=8: Prioridad → Tag con color
+Col span=24: Descripción → Paragraph con ellipsis={{ rows: 2 }} cuando colapsado, botón "Ver más"/"Ver menos" con UpOutlined/DownOutlined (solo si description.length > 100)
+Col span=8: Creado por → Avatar small + nombre
+Col span=8: Atendido por → Avatar small verde (#87d068) + nombre, o texto italic "Un agente tomará el ticket en breve"
+Col span=8: Fechas → "Creado: DD/MM/YYYY HH:mm" y "Actividad: DD/MM/YYYY HH:mm"
+Tabs con Segmented
+Container: background: #fff, borderRadius: 8, border: 1px solid #f0f0f0, height: 600px, flex column.
+
+Segmented block con opciones:
+
+Conversación (MessageOutlined) → value: 'conversation'
+Actividad (HistoryOutlined) → value: 'activity'
+Cambios (FileTextOutlined) → value: 'changes'
+Tab: Conversación
+Chat con scroll, mensajes al fondo (auto-scroll con useRef + useEffect).
+
+Mensaje de usuario (sender === 'user'):
+
+Alineado a la derecha (justifyContent: flex-end)
+Burbuja: background: #e6f7ff, border: 1px solid #1867FF, borderRadius: 16px 16px 4px 16px
+Footer: "Tú • HH:mm", fontSize: 11, marginTop: 4
+Mensaje de agente (sender === 'agent'):
+
+Alineado a la izquierda (justifyContent: flex-start)
+Burbuja: background: #fff, border: 1px solid #d9d9d9, borderRadius: 16px 16px 16px 4px
+Footer: "Agente de Soporte • HH:mm"
+Mensaje de sistema (sender === 'system'):
+
+Centrado (justifyContent: center)
+Burbuja: background: #f5f5f5, padding: 8px 16px, borderRadius: 16, fontSize: 12, color: #666, border: 1px solid #f0f0f0
+Si data.type === 'access_request' y consent.status === 'pending': muestra motivo + botones "Aprobar"/"Rechazar"
+Footer: hora en fontSize: 10, opacity: 0.7
+Input de mensaje (si no está cerrado):
+
+Space.Compact width: 100%
+TextArea placeholder="Escribe un mensaje...", autoSize={{ minRows: 2, maxRows: 4 }}
+Enter sin Shift envía el mensaje
+Botón "Enviar" con SendOutlined, type="primary"
+Si está cerrado: Alert message="Este ticket está cerrado. No se pueden enviar más mensajes." type="warning" showIcon
+
+Estado vacío: MessageOutlined (fontSize 32) + "No hay mensajes en este ticket aún."
+
+Tab: Actividad
+Timeline de Ant Design, centrada maxWidth: 600, margin: 0 auto.
+
+Cada item:
+
+children: Text strong (mensaje) + br + Text secondary fontSize 12 (fecha DD/MM/YYYY HH:mm • usuario)
+color: action → blue, system → gray, otros → green
+Tab: Cambios
+Alert type="info" con título "Registro de auditoría" y descripción "Aquí se registran automáticamente todos los cambios realizados por el agente de soporte."
+Si hay cambios: Table size="small" sin paginación, columnas: Fecha (DD/MM/YYYY HH:mm:ss, width 160), Entidad (Tag), Campo, Antes (Text secondary), Después (Text strong)
+Si no hay cambios: FileTextOutlined (fontSize 32) + "No se han registrado cambios operativos en este ticket."
+Modal: Solicitar permiso de edición
+<Modal title="Solicitar permiso de edición" okText="Solicitar acceso">
+  - Alert info: "Esta solicitud enviará una notificación al administrador para su aprobación."
+  - Input "Motivo del cambio", placeholder: "Ej: Necesito ajustar los umbrales de la regla X"
+  - Select "Duración necesaria": 15 min, 30 min, 1 hora, 4 horas (default: 30)
+  - Select multiple "Áreas a modificar": Reglas, Zonas, Usuarios, Dispositivos
+</Modal>
+Modal: Cerrar ticket
+<Modal title="Cerrar ticket" okText="Confirmar cierre" okButtonProps={{ danger: true }}>
+  - Radio.Group: "Sí, está resuelto" / "No, pero quiero cerrarlo"
+  - TextArea "Comentario final (opcional)", rows=3, placeholder: "Comentarios sobre la atención recibida..."
+</Modal>
+Flujos de consentimiento:
+Solicitar acceso: agente solicita → mensaje sistema "Solicitud de edición enviada" con data type: 'access_request' → consent status: 'pending'
+Aprobar: admin aprueba → consent status: 'active', expiresAt calculado con dayjs → mensaje "Permiso de edición aprobado"
+Rechazar: consent status: 'read_only' → mensaje "Solicitud de edición rechazada"
+Expirar: consent status: 'expired' → mensaje "Permiso de edición expirado"
+Cerrar ticket: status: 'closed', endedAt: ahora → mensaje "Ticket cerrado" → log "Ticket cerrado por usuario. Acceso de soporte desactivado."
+Sidebar Navigation
+En el listado y creación:
+El sidebar del módulo de usuarios incluye el item:
+
+{ key: '/usuarios/soporte', label: 'Tickets de soporte', onClick: () => navigate('/usuarios/soporte') }
+En el detalle del ticket:
+El sidebar cambia a un sidebar contextual con título "Detalles del Ticket":
+
+const supportSessionDetailSidebarItems = [
+  { key: 'summary', label: 'Resumen' },
+  { key: 'activity', label: 'Actividad' },
+  { key: 'changes', label: 'Cambios' },
+];
+Página de creación (/soporte/nueva): Full width (sin sidebar).
+Componente ModulePageHeader
+// Header sticky con background blanco, padding 16px 24px
+// Flex row: título a la izquierda (h4, fontWeight 600, fontSize 18), acciones a la derecha
+// Botón primario: background #2f54eb, borderColor #2f54eb, borderRadius 4, height 32, padding 0 16px
+// SearchBar se renderiza antes del botón primario
+// Margins negativos: marginLeft/Right -24, marginTop -24 para stretchar a los bordes
+Componente ModulePanel
+// Container blanco con borderRadius 8, border 1px solid #f0f0f0
+// height: 100%, overflow: hidden, display: flex, flexDirection: column
+Estilos CSS de la Tabla (moduleTable.css)
+/* Header de tabla */
+.module-table .ant-table-thead > tr > th {
+  background: #FAFAFA !important;
+  color: #3F3F3F !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  padding: 12px 16px !important;
+  white-space: nowrap !important;
+}
+/* Celdas del body */
+.module-table .ant-table-tbody > tr > td {
+  padding: 12px 16px !important;
+  font-size: 13px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  color: #3F3F3F !important;
+}
+/* Hover */
+.module-table .ant-table-tbody > tr:hover > td {
+  background: #fafafa !important;
+}
+/* Links azules */
+.module-table a { color: #1867FF !important; font-weight: 500 !important; }
+.module-table a:hover { text-decoration: underline !important; }
+/* Sort activo azul */
+.module-table .ant-table-column-sorter-up.active,
+.module-table .ant-table-column-sorter-down.active { color: #1867FF !important; }
+/* Botones con borderRadius 8 */
+.module-page .ant-btn { border-radius: 8px !important; }
+/* Cards con borderRadius 12 */
+.module-page .ant-card { border-radius: 12px !important; border-color: #d9d9d9 !important; }
+Sidebar del Módulo (ModuleSidebar)
+// Container: width 250px, background #fafafa, borderRight 1px solid #f0f0f0
+// Fixed position: left 0, top 64px (+ banner height si aplica)
+// Título: padding 0 24px 12px, fontWeight 600, fontSize 16, color #333
+// Items: padding 10px 16px, marginBottom 4, borderRadius 6, fontSize 14
+// Item activo: color #262626, background #f5f5f5, fontWeight 600
+// Item hover: background #f5f5f5, color #333333
+// Soporta grupos colapsables con +/- iconos
+Notas de implementación
+Todo el estado vive en Zustand (sin backend para tickets en esta versión)
+Los mensajes se auto-scrollean al fondo con useRef + useEffect
+Enter envía mensaje, Shift+Enter nueva línea
+El formato de fecha para timestamps usa dayjs con formato DD/MM/YYYY HH:mm
+Los colores del sistema son: azul primario #1867FF, azul botones #2f54eb, fondo #fafafa, bordes #f0f0f0
+Todos los textos están en español (es-MX locale para fechas)
+La creación de ticket navega automáticamente al detalle después de crear
