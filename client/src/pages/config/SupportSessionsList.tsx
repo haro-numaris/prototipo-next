@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Typography, Button, Table, Tag, Space, Input, Select } from 'antd';
+import { Typography, Button, Table, Tag, Space, Input } from 'antd';
 import { PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
@@ -25,8 +25,6 @@ const SupportSessionsList: React.FC = () => {
   const navigate = useNavigate();
   const sessions = useSupportSessionsStore((state) => state.sessions);
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string | null>(null);
-  const [priorityFilter, setPriorityFilter] = useState<string | null>(null);
 
   const filteredSessions = sessions.filter(session => {
     const matchesSearch = 
@@ -34,11 +32,8 @@ const SupportSessionsList: React.FC = () => {
       session.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
       session.createdBy.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (session.attendedBy?.toLowerCase().includes(searchTerm.toLowerCase()));
-    
-    const matchesStatus = statusFilter ? session.status === statusFilter : true;
-    const matchesPriority = priorityFilter ? session.priority === priorityFilter : true;
 
-    return matchesSearch && matchesStatus && matchesPriority;
+    return matchesSearch;
   });
 
   const columns = [
@@ -161,31 +156,6 @@ const SupportSessionsList: React.FC = () => {
             icon: <PlusOutlined />
           }}
         />
-        <div style={{ marginTop: 16, display: 'flex', gap: 16 }}>
-          <Select 
-            placeholder="Filtrar por Estado" 
-            style={{ width: 200 }} 
-            allowClear
-            onChange={setStatusFilter}
-            options={[
-              { label: 'Abierto', value: 'open' },
-              { label: 'En espera', value: 'waiting' },
-              { label: 'Resuelto', value: 'resolved' },
-              { label: 'Cerrado', value: 'closed' },
-            ]}
-          />
-          <Select 
-            placeholder="Filtrar por Prioridad" 
-            style={{ width: 200 }} 
-            allowClear
-            onChange={setPriorityFilter}
-            options={[
-              { label: 'Baja', value: 'low' },
-              { label: 'Media', value: 'medium' },
-              { label: 'Alta', value: 'high' },
-            ]}
-          />
-        </div>
       </div>
       
       <div style={{ flex: 1, padding: '24px', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
