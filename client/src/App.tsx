@@ -39,6 +39,9 @@ import CustomModuleDetail from '@/pages/config/CustomModuleDetail';
 import SystemModuleDetail, { SystemModuleTemplateEditor } from '@/pages/config/SystemModuleDetail';
 import CustomModuleForm from '@/pages/config/CustomModuleForm';
 import CustomModuleTemplateEditor from '@/pages/config/CustomModuleTemplateEditor';
+import SupportSessionsList from '@/pages/config/SupportSessionsList';
+import SupportSessionNew from '@/pages/config/SupportSessionNew';
+import SupportSessionDetail from '@/pages/config/SupportSessionDetail';
 import ComandosPage from '@/pages/config/ComandosPage';
 import SensoresPage from '@/pages/config/SensoresPage';
 import GeocodingPage from '@/pages/config/GeocodingPage';
@@ -238,6 +241,11 @@ function App() {
                <Route path="modulos-personalizados/:id" element={<CustomModuleDetail />} />
                
                
+               {/* Support Tickets */}
+               <Route path="soporte" element={<SupportSessionsList />} />
+               <Route path="soporte/nueva" element={<SupportSessionNew />} />
+               <Route path="soporte/:id" element={<SupportSessionDetail />} />
+
                {/* Advanced */}
                <Route path="comandos" element={<ComandosPage />} />
                <Route path="sensores" element={<SensoresPage />} />

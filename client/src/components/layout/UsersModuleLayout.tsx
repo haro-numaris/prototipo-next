@@ -55,6 +55,14 @@ const UsersModuleLayout: React.FC = () => {
       ]
     },
     {
+      key: 'group-support',
+      label: 'Soporte',
+      type: 'group',
+      children: [
+        { key: '/usuarios/soporte', label: 'Tickets de soporte', onClick: () => navigate('/usuarios/soporte') },
+      ]
+    },
+    {
       key: 'group-advanced',
       label: 'Avanzado',
       type: 'group',
