@@ -2,20 +2,21 @@ import { create } from 'zustand';
 
 export type TicketStatus = 'open' | 'waiting' | 'resolved' | 'closed';
 export type TicketPriority = 'low' | 'medium' | 'high';
+export type ScopeType = 'org' | 'fleet' | 'units' | 'unknown';
 
 export interface TicketMessage {
   id: string;
   sender: 'user' | 'agent' | 'system';
   text: string;
   timestamp: string;
-  data?: any; // For system events (e.g., reason, duration)
+  data?: any;
 }
 
 export interface ConsentState {
   status: 'read_only' | 'pending' | 'active' | 'expired';
   requestedBy?: string;
   reason?: string;
-  duration?: number; // minutes
+  duration?: number;
   areas?: string[];
   expiresAt?: string;
 }
@@ -37,6 +38,175 @@ export interface SessionChange {
   timestamp: string;
 }
 
+export interface TicketImpact {
+  scopeType: ScopeType;
+  fleetName: string | null;
+  thresholdMinutes: number;
+  incidentType: string;
+  affectedUnitsCount: number | null;
+  affectedUnitIds: string[];
+  lastReportAgoText: string;
+  computedAt: string;
+  explainer: string;
+  unknown?: boolean;
+}
+
+export interface MockUnit {
+  id: string;
+  name: string;
+  orgId: string;
+  fleetName: string;
+  deviceId: string;
+  lastReportAt: string;
+  status: 'active' | 'inactive' | 'alert';
+}
+
+const now = new Date();
+const minutesAgo = (m: number) => new Date(now.getTime() - m * 60000).toISOString();
+
+export const MOCK_UNITS: MockUnit[] = [
+  { id: 'unit_01', name: 'Camión NRT-101', orgId: 'org-1', fleetName: 'Flota Norte', deviceId: 'dev-001', lastReportAt: minutesAgo(120), status: 'alert' },
+  { id: 'unit_02', name: 'Camión NRT-102', orgId: 'org-1', fleetName: 'Flota Norte', deviceId: 'dev-002', lastReportAt: minutesAgo(90), status: 'alert' },
+  { id: 'unit_03', name: 'Camión NRT-103', orgId: 'org-1', fleetName: 'Flota Norte', deviceId: 'dev-003', lastReportAt: minutesAgo(75), status: 'alert' },
+  { id: 'unit_04', name: 'Camión NRT-104', orgId: 'org-1', fleetName: 'Flota Norte', deviceId: 'dev-004', lastReportAt: minutesAgo(30), status: 'active' },
+  { id: 'unit_05', name: 'Camión NRT-105', orgId: 'org-1', fleetName: 'Flota Norte', deviceId: 'dev-005', lastReportAt: minutesAgo(150), status: 'alert' },
+  { id: 'unit_06', name: 'Camión NRT-106', orgId: 'org-1', fleetName: 'Flota Norte', deviceId: 'dev-006', lastReportAt: minutesAgo(200), status: 'inactive' },
+  { id: 'unit_07', name: 'Camión NRT-107', orgId: 'org-1', fleetName: 'Flota Norte', deviceId: 'dev-007', lastReportAt: minutesAgo(10), status: 'active' },
+  { id: 'unit_08', name: 'Van SUR-201', orgId: 'org-1', fleetName: 'Flota Sur', deviceId: 'dev-008', lastReportAt: minutesAgo(5), status: 'active' },
+  { id: 'unit_09', name: 'Van SUR-202', orgId: 'org-1', fleetName: 'Flota Sur', deviceId: 'dev-009', lastReportAt: minutesAgo(180), status: 'alert' },
+  { id: 'unit_10', name: 'Van SUR-203', orgId: 'org-1', fleetName: 'Flota Sur', deviceId: 'dev-010', lastReportAt: minutesAgo(45), status: 'active' },
+  { id: 'unit_11', name: 'Van SUR-204', orgId: 'org-1', fleetName: 'Flota Sur', deviceId: 'dev-011', lastReportAt: minutesAgo(95), status: 'alert' },
+  { id: 'unit_12', name: 'Pickup CEN-301', orgId: 'org-1', fleetName: 'Flota Centro', deviceId: 'dev-012', lastReportAt: minutesAgo(15), status: 'active' },
+  { id: 'unit_13', name: 'Pickup CEN-302', orgId: 'org-1', fleetName: 'Flota Centro', deviceId: 'dev-013', lastReportAt: minutesAgo(130), status: 'alert' },
+  { id: 'unit_14', name: 'Pickup CEN-303', orgId: 'org-1', fleetName: 'Flota Centro', deviceId: 'dev-014', lastReportAt: minutesAgo(20), status: 'active' },
+  { id: 'unit_15', name: 'Sedan PRE-401', orgId: 'org-1', fleetName: 'Flota Premium', deviceId: 'dev-015', lastReportAt: minutesAgo(300), status: 'inactive' },
+  { id: 'unit_16', name: 'Sedan PRE-402', orgId: 'org-1', fleetName: 'Flota Premium', deviceId: 'dev-016', lastReportAt: minutesAgo(8), status: 'active' },
+  { id: 'unit_17', name: 'Sedan PRE-403', orgId: 'org-1', fleetName: 'Flota Premium', deviceId: 'dev-017', lastReportAt: minutesAgo(65), status: 'alert' },
+  { id: 'unit_18', name: 'Sedan PRE-404', orgId: 'org-1', fleetName: 'Flota Premium', deviceId: 'dev-018', lastReportAt: minutesAgo(110), status: 'alert' },
+];
+
+export const FLEET_NAMES = ['Flota Norte', 'Flota Sur', 'Flota Centro', 'Flota Premium'];
+
+export const INCIDENT_TYPES = [
+  'Pérdida de comunicación',
+  'Intermitencia / baja señal',
+  'Datos incompletos',
+  'Retraso/latencia',
+  'Otro',
+];
+
+export const THRESHOLD_OPTIONS = [
+  { value: 15, label: '15 min' },
+  { value: 30, label: '30 min' },
+  { value: 60, label: '1 hora' },
+  { value: 120, label: '2 horas' },
+  { value: 360, label: '6 horas' },
+  { value: 720, label: '12 horas' },
+  { value: 1440, label: '24 horas' },
+];
+
+function formatAgo(minutes: number): string {
+  if (minutes < 60) return `hace ${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `hace ${hours}h`;
+  const days = Math.floor(hours / 24);
+  return `hace ${days}d`;
+}
+
+export interface ComputeImpactParams {
+  orgId: string;
+  scopeType: ScopeType;
+  fleetName?: string;
+  unitIds?: string[];
+  thresholdMinutes: number;
+  incidentType: string;
+}
+
+export function computeImpact(params: ComputeImpactParams): TicketImpact {
+  const { orgId, scopeType, fleetName, unitIds, thresholdMinutes, incidentType } = params;
+
+  if (scopeType === 'unknown') {
+    return {
+      scopeType: 'unknown',
+      fleetName: null,
+      thresholdMinutes,
+      incidentType,
+      affectedUnitsCount: null,
+      affectedUnitIds: [],
+      lastReportAgoText: '',
+      computedAt: new Date().toISOString(),
+      explainer: 'Impacto por confirmar',
+      unknown: true,
+    };
+  }
+
+  let filtered = MOCK_UNITS.filter(u => u.orgId === orgId);
+
+  if (scopeType === 'fleet') {
+    if (!fleetName) {
+      return {
+        scopeType: 'fleet',
+        fleetName: null,
+        thresholdMinutes,
+        incidentType,
+        affectedUnitsCount: null,
+        affectedUnitIds: [],
+        lastReportAgoText: '',
+        computedAt: new Date().toISOString(),
+        explainer: 'Selecciona una flota para calcular el impacto',
+      };
+    }
+    filtered = filtered.filter(u => u.fleetName === fleetName);
+  } else if (scopeType === 'units') {
+    if (!unitIds || unitIds.length === 0) {
+      return {
+        scopeType: 'units',
+        fleetName: null,
+        thresholdMinutes,
+        incidentType,
+        affectedUnitsCount: null,
+        affectedUnitIds: [],
+        lastReportAgoText: '',
+        computedAt: new Date().toISOString(),
+        explainer: 'Selecciona unidades para calcular el impacto',
+      };
+    }
+    filtered = filtered.filter(u => unitIds.includes(u.id));
+  }
+
+  const currentTime = new Date().getTime();
+  const affected = filtered.filter(u => {
+    const lastReport = new Date(u.lastReportAt).getTime();
+    return (currentTime - lastReport) >= thresholdMinutes * 60000;
+  });
+
+  const scopeLabel = scopeType === 'fleet' ? (fleetName || 'Flota') :
+                     scopeType === 'org' ? 'Toda la cuenta' :
+                     'Unidades seleccionadas';
+
+  const thresholdLabel = thresholdMinutes >= 60 ? `${thresholdMinutes / 60}h` : `${thresholdMinutes} min`;
+
+  let avgMinutesAgo = 0;
+  if (affected.length > 0) {
+    const totalMinutes = affected.reduce((sum, u) => {
+      return sum + Math.floor((currentTime - new Date(u.lastReportAt).getTime()) / 60000);
+    }, 0);
+    avgMinutesAgo = Math.floor(totalMinutes / affected.length);
+  }
+
+  return {
+    scopeType,
+    fleetName: scopeType === 'fleet' ? (fleetName || null) : null,
+    thresholdMinutes,
+    incidentType,
+    affectedUnitsCount: affected.length,
+    affectedUnitIds: affected.map(u => u.id),
+    lastReportAgoText: affected.length > 0 ? formatAgo(avgMinutesAgo) : '',
+    computedAt: new Date().toISOString(),
+    explainer: `${scopeLabel} + último reporte > ${thresholdLabel}`,
+  };
+}
+
 const CATEGORY_PREFIXES: Record<string, string> = {
   'Incidencia': 'INC',
   'Configuración': 'CFG',
@@ -44,6 +214,13 @@ const CATEGORY_PREFIXES: Record<string, string> = {
   'Reportes': 'REP',
   'Otro': 'OTR'
 };
+
+export const OPERATIONAL_CATEGORIES = ['Incidencia'];
+export const OPERATIONAL_MODULES = ['Monitoreo', 'Unidades', 'Dispositivos', 'Eventos'];
+
+export function isOperationalTicket(category: string): boolean {
+  return OPERATIONAL_CATEGORIES.includes(category);
+}
 
 export interface SupportSession {
   id: string;
@@ -63,12 +240,13 @@ export interface SupportSession {
   createdAt: string;
   lastActivityAt: string;
   attendedBy?: string;
-  supportUserId?: string; // ID of the temporary support user
+  supportUserId?: string;
   endedAt?: string;
   messages: TicketMessage[];
-  consent: ConsentState; // Keeping for backward compatibility but might be unused in new flow
+  consent: ConsentState;
   logs: SessionLog[];
   changes: SessionChange[];
+  impact?: TicketImpact | null;
 }
 
 interface SupportSessionsStore {
@@ -104,15 +282,25 @@ const MOCK_SESSIONS: SupportSession[] = [
       { id: '1', sender: 'user', text: 'Hola, tengo problemas con los GPS de la flota norte.', timestamp: '2026-01-12T06:30:00Z' },
       { id: '2', sender: 'agent', text: 'Hola Carlos, entiendo. Voy a revisar la configuración.', timestamp: '2026-01-12T06:45:00Z' },
     ],
-    consent: { status: 'active' }, // Active by default
+    consent: { status: 'active' },
     logs: [
       { id: '1', type: 'created', message: 'Ticket creado', timestamp: '2026-01-12T06:30:00Z', user: 'Carlos Mendoza' },
       { id: '2', type: 'assigned', message: 'Ticket asignado a Agente Numaris #12', timestamp: '2026-01-12T06:45:00Z' },
       { id: '3', type: 'system', message: 'Usuario de soporte temporal activado', timestamp: '2026-01-12T06:45:00Z' },
     ],
-    changes: []
+    changes: [],
+    impact: {
+      scopeType: 'fleet',
+      fleetName: 'Flota Norte',
+      thresholdMinutes: 60,
+      incidentType: 'Pérdida de comunicación',
+      affectedUnitsCount: 4,
+      affectedUnitIds: ['unit_01', 'unit_02', 'unit_03', 'unit_05'],
+      lastReportAgoText: 'hace 2h',
+      computedAt: '2026-01-12T06:30:00Z',
+      explainer: 'Flota Norte + último reporte > 1h',
+    }
   },
-  // ... rest of mock sessions can be updated similarly if needed
 ];
 
 export const useSupportSessionsStore = create<SupportSessionsStore>((set, get) => ({
@@ -125,8 +313,6 @@ export const useSupportSessionsStore = create<SupportSessionsStore>((set, get) =
     const sameTypeCount = existingSessions.filter(s => s.category === sessionData.category).length;
     const sequentialNumber = String(sameTypeCount + 1).padStart(3, '0');
     const sessionCode = `${prefix}-${sequentialNumber}`;
-    
-    // Create Mock Support User ID
     const supportUserId = `support-${id}`;
 
     const newSession: SupportSession = {
@@ -136,7 +322,7 @@ export const useSupportSessionsStore = create<SupportSessionsStore>((set, get) =
       createdAt: new Date().toISOString(),
       lastActivityAt: new Date().toISOString(),
       messages: [],
-      consent: { status: 'active' }, // Default active
+      consent: { status: 'active' },
       supportUserId,
       logs: [
         {

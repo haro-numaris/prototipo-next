@@ -7,11 +7,11 @@ import {
   PlayCircleOutlined, ExclamationCircleOutlined, GlobalOutlined, CopyOutlined,
   SendOutlined, LockOutlined, UnlockOutlined, HistoryOutlined, FileTextOutlined,
   MessageOutlined, SafetyCertificateOutlined, UpOutlined, DownOutlined,
-  SafetyOutlined
+  SafetyOutlined, AlertOutlined
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import dayjs from 'dayjs';
-import { useSupportSessionsStore, TicketStatus, TicketPriority } from '../../lib/supportSessionsStore';
+import { useSupportSessionsStore, TicketStatus, TicketPriority, isOperationalTicket, MOCK_UNITS } from '../../lib/supportSessionsStore';
 import { ModulePageHeader } from '../../components/common/ModuleComponents';
 import { INITIAL_DATA } from '../../lib/mockData';
 import { useAuth } from '../../lib/authContext';
@@ -348,6 +348,60 @@ const SupportSessionDetail: React.FC = () => {
           </Row>
         </Card>
         </DevWrap>
+
+        {session.impact && isOperationalTicket(session.category) && (
+          <DevWrap name="ImpactCard" id="ticket.impact" file="pages/config/SupportSessionDetail.tsx">
+          <Card 
+            title={<Space><AlertOutlined style={{ color: '#faad14' }} /><span>Contexto / Impacto</span></Space>}
+            style={{ marginBottom: 24 }} 
+            size="small"
+          >
+            <Row gutter={[24, 16]}>
+              <Col span={8}>
+                <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Tipo de incidente</Text>
+                <Text strong>{session.impact.incidentType}</Text>
+              </Col>
+              <Col span={8}>
+                <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Alcance</Text>
+                <Tag color="blue">
+                  {session.impact.scopeType === 'org' ? 'Toda la cuenta' :
+                   session.impact.scopeType === 'fleet' ? session.impact.fleetName :
+                   session.impact.scopeType === 'units' ? 'Unidades específicas' :
+                   'Por confirmar'}
+                </Tag>
+              </Col>
+              <Col span={8}>
+                <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Unidades afectadas</Text>
+                {session.impact.unknown ? (
+                  <Text type="secondary" italic>Por confirmar</Text>
+                ) : (
+                  <Space>
+                    <Badge count={session.impact.affectedUnitsCount || 0} style={{ backgroundColor: (session.impact.affectedUnitsCount || 0) > 0 ? '#ff4d4f' : '#8c8c8c' }} showZero />
+                    {session.impact.lastReportAgoText && (
+                      <Text type="secondary" style={{ fontSize: 12 }}>({session.impact.lastReportAgoText})</Text>
+                    )}
+                  </Space>
+                )}
+              </Col>
+              <Col span={24}>
+                <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>Criterio</Text>
+                <Text>{session.impact.explainer}</Text>
+              </Col>
+              {session.impact.affectedUnitIds.length > 0 && (
+                <Col span={24}>
+                  <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>Unidades</Text>
+                  <Space wrap size={4}>
+                    {session.impact.affectedUnitIds.map(uid => {
+                      const unit = MOCK_UNITS.find(u => u.id === uid);
+                      return <Tag key={uid}>{unit?.name || uid}</Tag>;
+                    })}
+                  </Space>
+                </Col>
+              )}
+            </Row>
+          </Card>
+          </DevWrap>
+        )}
 
         {/* Content Tabs */}
         <DevWrap name="TicketTabs" id="ticket.tabs" file="pages/config/SupportSessionDetail.tsx">

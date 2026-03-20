@@ -1,0 +1,144 @@
+PROMPT PARA REPLIT — NIVEL 3 (PLATAFORMA USUARIO) | FORMULARIO “CREAR TICKET” CON ALCANCE + UNIDADES AFECTADAS AUTOMÁTICAS
+
+Objetivo
+Actualizar el formulario de creación de ticket (Nivel 3 / cliente) para que el usuario NO tenga que listar unidades manualmente. En su lugar, define un “Alcance” (scope) y un “Umbral” (desde cuándo) y el sistema calcula automáticamente:
+- Unidades afectadas (count + ids)
+- Contexto/Impacto (flota/grupo, último reporte, tipo)
+
+Esto alimenta el bloque “Contexto / Impacto” en el detalle del ticket (Nivel 1).
+
+────────────────────────────────────────
+1) Cuándo mostrar esta sección
+────────────────────────────────────────
+Solo mostrar “Contexto / Impacto” si el ticket está relacionado a telemetría/operación, por ejemplo:
+- Categoría = Incidencia
+- y/o Módulo ∈ {Monitoreo, Unidades, Dispositivos, Eventos}
+Si el módulo es “Facturación”, “Accesos”, “Configuración” u otro no operativo:
+- Ocultar la sección y guardar impact=null.
+
+────────────────────────────────────────
+2) Campos nuevos en el formulario (Nivel 3)
+────────────────────────────────────────
+Agregar un bloque llamado: “Contexto / Impacto” (con icono de alerta) con:
+
+2.1 Alcance del problema (Scope) — requerido en incidencias operativas
+Radio:
+- ( ) Toda mi cuenta (todas las unidades)
+- ( ) Una flota / grupo
+- ( ) Unidades específicas
+- ( ) No estoy seguro (opcional, deja impact como “desconocido”)
+
+Si “Flota / grupo”: dropdown (con búsqueda) de flotas disponibles del cliente.
+Si “Unidades específicas”: multiselect con búsqueda + opción “pegar IDs” (opcional) + contador.
+
+2.2 Umbral / desde cuándo — requerido en incidencias de comunicación/datos
+Selector:
+- “Detectar unidades sin reporte por más de:”
+  [ 15 min | 30 min | 1 h | 2 h | 6 h | 12 h | 24 h ] (default: 1 h)
+Texto auxiliar: “Usamos el ‘último reporte’ de cada unidad para calcular el impacto.”
+
+2.3 Tipo (autollenado o seleccionable)
+Dropdown (default según template del ticket):
+- Pérdida de comunicación
+- Intermitencia / baja señal
+- Datos incompletos
+- Retraso/latencia
+- Otro
+
+2.4 Preview (calculado automáticamente)
+Debajo de los campos:
+- “Unidades afectadas: 7”
+- “Calculado por: Flota Norte + último reporte > 1h”
+- Link: “Ver/editar unidades afectadas”
+
+Al dar clic en “Ver/editar…”:
+- Abrir un drawer/modal con tabla (solo preview) mostrando:
+  Unidad | Último reporte | Estado | Flota
+  Mostrar top 10 + “ver todas” (placeholder).
+- Permitir: “Excluir unidades” (checkbox) SOLO si el usuario eligió “Flota/Grupo” o “Toda mi cuenta”.
+  Guardar excludedUnitIds para ajustes finos (opcional V1.1). En V1 puede omitirse y solo mostrar.
+
+Botón secundario: “Recalcular” (vuelve a correr la lógica con el umbral actual).
+
+────────────────────────────────────────
+3) Lógica de cálculo (mock)
+────────────────────────────────────────
+Necesitas un dataset de unidades por organización en el mockDb:
+units: [{ id, name, orgId, fleetName, deviceId, lastReportAt, status }]
+
+Función:
+computeImpact({ orgId, scopeType, fleetName?, unitIds?, thresholdMinutes, incidentType }) => {
+  affectedUnitIds: string[],
+  affectedUnitsCount: number,
+  fleetName: string|null,
+  lastReportAgoText: string,  // ej “hace 1h”
+  incidentType: string
+}
+
+Reglas:
+- Filtrar unidades por orgId
+- Si scopeType=fleet: filtrar por fleetName
+- Si scopeType=units: filtrar por unitIds seleccionados
+- Definir “afectada” si now - lastReportAt >= thresholdMinutes
+- Resultado:
+  - affectedUnitIds = ids filtrados afectados
+  - affectedUnitsCount = length
+  - lastReportAgoText = “hace X” (puede ser aproximado en mock)
+Si scopeType="no estoy seguro":
+  - affectedUnitIds=[]
+  - affectedUnitsCount=null
+  - incidentType = seleccionado
+  - guardar impact.unknown=true
+
+IMPORTANTE:
+No pedir al usuario escribir listas largas. Solo seleccionar scope + umbral.
+
+────────────────────────────────────────
+4) Guardado en el ticket (estructura)
+────────────────────────────────────────
+Al crear ticket, guardar en ticket.impact:
+impact: {
+  scopeType: "org"|"fleet"|"units"|"unknown",
+  fleetName: "Norte"|null,
+  thresholdMinutes: 60,
+  incidentType: "Pérdida de comunicación",
+  affectedUnitsCount: 7,
+  affectedUnitIds: ["unit_01", ...],
+  lastReportAgoText: "hace 1h",
+  computedAt: timestamp
+}
+
+Y guardar también un string explicativo:
+impact.explainer = "Flota Norte + último reporte > 1h"
+
+Esto se mostrará tal cual en Nivel 1 en “Contexto/Impacto”.
+
+────────────────────────────────────────
+5) UX para que el usuario lo entienda
+────────────────────────────────────────
+- Siempre mostrar el texto “Calculado automáticamente…”
+- Si affectedUnitsCount=0:
+  mostrar estado neutro: “No detectamos unidades afectadas con este umbral”
+  CTA: “Ajustar umbral” / “Cambiar alcance”
+- Si unknown:
+  mostrar: “Impacto por confirmar. Soporte validará el alcance.”
+
+────────────────────────────────────────
+6) Compatibilidad con chat (sin depender de chat)
+────────────────────────────────────────
+El chat puede complementar, pero NO debe ser la forma principal de capturar impacto.
+En V1:
+- Se captura por formulario.
+- El chat sirve para aclaraciones.
+
+(En V2 con agente AI: el bot puede rellenar/editar estos campos, pero la estructura ya queda lista.)
+
+────────────────────────────────────────
+7) Criterios de aceptación (QA)
+────────────────────────────────────────
+1) Un usuario puede crear ticket SIN listar unidades manualmente.
+2) Con scope=Flota + umbral=1h, el sistema calcula count + ids.
+3) El ticket guarda impact completo y se refleja en el detalle (Nivel 1).
+4) Si el ticket no es operativo (ej. facturación), la sección no aparece.
+5) “Ver/editar unidades afectadas” muestra un listado (drawer o página) aunque sea mock.
+6) El formulario es claro y no pide “pegar 50 unidades” como requisito.
