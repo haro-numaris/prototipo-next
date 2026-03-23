@@ -3,7 +3,7 @@ import { Typography, Button, Tag, Space, Timeline, Table, Input, Alert } from 'a
 import { ArrowLeft, Plus, UserCheck, Info, XCircle, Send } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import dayjs from 'dayjs';
-import { useSupportSessionsStore, TicketStatus, TicketPriority, isOperationalTicket, MOCK_UNITS } from '../../lib/supportSessionsStore';
+import { useSupportSessionsStore, TicketStatus, isOperationalTicket, MOCK_UNITS } from '../../lib/supportSessionsStore';
 
 const { Text } = Typography;
 const { TextArea } = Input;
@@ -15,12 +15,6 @@ const statusConfig: Record<TicketStatus, { label: string; color: string; bg: str
   closed: { label: 'Cerrado', color: '#595959', bg: '#f5f5f5' },
 };
 
-const priorityConfig: Record<TicketPriority, { label: string; color: string; bg: string }> = {
-  low: { label: 'Baja', color: '#1890ff', bg: '#e6f7ff' },
-  medium: { label: 'Media', color: '#d48806', bg: '#fffbe6' },
-  high: { label: 'Alta', color: '#d4380d', bg: '#fff2e8' },
-  critical: { label: 'Crítica', color: '#cf1322', bg: '#fff1f0' },
-};
 
 const logIconMap: Record<string, React.ReactNode> = {
   created: <Plus size={14} />,
@@ -59,7 +53,6 @@ const UserTicketDetail: React.FC = () => {
   }
 
   const status = statusConfig[session.status];
-  const priorityConf = priorityConfig[session.priority];
   const isClosedOrResolved = session.status === 'closed' || session.status === 'resolved';
   const showImpactPanel = session.impact && isOperationalTicket(session.category);
 
@@ -149,10 +142,6 @@ const UserTicketDetail: React.FC = () => {
             </div>
           </div>
           <Space size={8}>
-            <Tag style={{ color: priorityConf.color, background: priorityConf.bg, border: 'none', borderRadius: 4, fontSize: 14 }}>
-              {priorityConf.label}
-            </Tag>
-            <span style={{ color: '#8c8c8c' }}>·</span>
             <Tag style={{ color: status.color, background: status.bg, border: 'none', borderRadius: 4, fontSize: 14 }}>
               {status.label}
             </Tag>

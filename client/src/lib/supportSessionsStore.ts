@@ -209,6 +209,8 @@ export function computeImpact(params: ComputeImpactParams): TicketImpact {
 
 const CATEGORY_PREFIXES: Record<string, string> = {
   'Incidencia': 'INC',
+  'Soporte': 'SUP',
+  'Tarea': 'TAR',
   'Configuración': 'CFG',
   'Datos': 'DAT',
   'Reportes': 'REP',
@@ -242,6 +244,11 @@ export interface SupportSession {
   attendedBy?: string;
   supportUserId?: string;
   endedAt?: string;
+  module?: string;
+  impactScope?: string;
+  blockedOperation?: boolean;
+  workaround?: boolean;
+  priorityInternal?: string;
   messages: TicketMessage[];
   consent: ConsentState;
   logs: SessionLog[];
