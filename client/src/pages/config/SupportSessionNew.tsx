@@ -138,7 +138,7 @@ const SupportSessionNew: React.FC = () => {
     });
     
     message.success('Ticket de soporte creado correctamente');
-    navigate(`/usuarios/soporte-admin/${sessionId}`);
+    navigate(`/usuarios/soporte/${sessionId}`);
   };
 
   const affectedUnits = useMemo(() => {
@@ -191,7 +191,7 @@ const SupportSessionNew: React.FC = () => {
         justifyContent: 'space-between'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <Button type="text" onClick={() => navigate('/usuarios/soporte-admin')} style={{ padding: '4px 8px' }}>
+          <Button type="text" onClick={() => navigate('/usuarios/soporte')} style={{ padding: '4px 8px' }}>
             ←
           </Button>
           <div>
@@ -200,7 +200,7 @@ const SupportSessionNew: React.FC = () => {
           </div>
         </div>
         <Space size={16}>
-          <Button onClick={() => navigate('/usuarios/soporte-admin')}>Cancelar</Button>
+          <Button onClick={() => navigate('/usuarios/soporte')}>Cancelar</Button>
           <Button type="primary" onClick={handleCreate} data-testid="button-create-ticket">
             Crear ticket
           </Button>
