@@ -30,6 +30,7 @@ const PRIORITIES = [
   { value: 'low', label: 'Baja' },
   { value: 'medium', label: 'Media' },
   { value: 'high', label: 'Alta' },
+  { value: 'critical', label: 'Crítica' },
 ];
 
 interface CloneData {

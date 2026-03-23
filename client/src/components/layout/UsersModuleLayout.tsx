@@ -34,6 +34,11 @@ const UsersModuleLayout: React.FC = () => {
           label: 'Logs del sistema', 
           onClick: () => navigate('/usuarios/logs') 
         },
+        {
+          key: '/usuarios/soporte',
+          label: 'Soporte',
+          onClick: () => navigate('/usuarios/soporte')
+        },
       ]
     },
     {
@@ -64,7 +69,6 @@ const UsersModuleLayout: React.FC = () => {
         { key: '/usuarios/comandos', label: 'Comandos', onClick: () => navigate('/usuarios/comandos') },
         { key: '/usuarios/sensores', label: 'Sensores', onClick: () => navigate('/usuarios/sensores') },
         { key: '/usuarios/geocoding', label: 'Geocoding', onClick: () => navigate('/usuarios/geocoding') },
-        { key: '/usuarios/soporte', label: 'Tickets de soporte', onClick: () => navigate('/usuarios/soporte') },
       ]
     }
   ];

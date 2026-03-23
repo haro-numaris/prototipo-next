@@ -30,7 +30,8 @@ const statusConfig: Record<TicketStatus, { label: string; color: string }> = {
 const priorityConfig: Record<TicketPriority, { label: string; color: string }> = {
   low: { label: 'Baja', color: 'blue' },
   medium: { label: 'Media', color: 'orange' },
-  high: { label: 'Alta', color: 'red' }
+  high: { label: 'Alta', color: 'red' },
+  critical: { label: 'Crítica', color: 'magenta' },
 };
 
 const SupportSessionDetail: React.FC = () => {

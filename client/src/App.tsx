@@ -42,6 +42,9 @@ import CustomModuleTemplateEditor from '@/pages/config/CustomModuleTemplateEdito
 import SupportSessionsList from '@/pages/config/SupportSessionsList';
 import SupportSessionNew from '@/pages/config/SupportSessionNew';
 import SupportSessionDetail from '@/pages/config/SupportSessionDetail';
+import MyTickets from '@/pages/user/MyTickets';
+import NewTicket from '@/pages/user/NewTicket';
+import UserTicketDetail from '@/pages/user/UserTicketDetail';
 import ComandosPage from '@/pages/config/ComandosPage';
 import SensoresPage from '@/pages/config/SensoresPage';
 import GeocodingPage from '@/pages/config/GeocodingPage';
@@ -242,9 +245,9 @@ function App() {
                
                
                {/* Support Tickets */}
-               <Route path="soporte" element={<SupportSessionsList />} />
-               <Route path="soporte/nueva" element={<SupportSessionNew />} />
-               <Route path="soporte/:id" element={<SupportSessionDetail />} />
+               <Route path="soporte" element={<MyTickets />} />
+               <Route path="soporte/nueva" element={<NewTicket />} />
+               <Route path="soporte/:id" element={<UserTicketDetail />} />
 
                {/* Advanced */}
                <Route path="comandos" element={<ComandosPage />} />

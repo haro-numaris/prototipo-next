@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 export type TicketStatus = 'open' | 'waiting' | 'resolved' | 'closed';
-export type TicketPriority = 'low' | 'medium' | 'high';
+export type TicketPriority = 'low' | 'medium' | 'high' | 'critical';
 export type ScopeType = 'org' | 'fleet' | 'units' | 'unknown';
 
 export interface TicketMessage {

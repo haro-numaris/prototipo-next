@@ -7,7 +7,7 @@ This is a React + TypeScript web application for a fleet management platform cal
 Key features:
 - User management with profiles and permission matrices
 - Access control with "Open by Default" ReBAC model
-- Support ticket system with conversation threads
+- Support ticket system with conversation threads (admin + user-facing views)
 - Dev Mode Inspector for component inspection and annotation
 
 ## User Preferences
@@ -162,6 +162,16 @@ attached_assets/  # Design specifications and prompts
   - Step 2: Filter records by tag-based access rules (hide VIP records for Operador)
   - Step 3: Hide columns where field permission = 'hidden' for current profile
   - If relationship field itself is hidden, entire section is hidden
+
+### Support Tickets Module (Nivel 2 + 3)
+- **Store**: `client/src/lib/supportSessionsStore.ts` — Zustand store with SupportSession, TicketImpact, MockUnit types; CRUD: addSession, updateSession, addMessage, addLog, logTicketChange; computeImpact() for incident analysis
+- **Admin Pages** (config/): SupportSessionsList (table), SupportSessionNew (form with Contexto/Impacto), SupportSessionDetail (full admin view with consent management)
+- **User Pages** (user/): MyTickets (card-based list with tabs), NewTicket (simplified form), UserTicketDetail (chat + activity + changes, no admin features)
+- **Routes**: `/usuarios/soporte`, `/usuarios/soporte/nueva`, `/usuarios/soporte/:id` — mapped to user-facing pages
+- **Sidebar**: "Soporte" under "General" group in UsersModuleLayout
+- **Icons**: Lucide React exclusively in user pages and TopNavigation support modal (Headphones, Clock, Eye, XCircle, Plus)
+- **Priority levels**: low, medium, high, critical (Baja, Media, Alta, Crítica)
+- **Impact Section**: Only for "Incidencia" category — scope selector, threshold, incident type, auto-computed affected units
 
 ## External Dependencies
 

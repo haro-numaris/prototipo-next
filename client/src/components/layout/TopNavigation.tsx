@@ -7,13 +7,9 @@ import {
   QuestionCircleOutlined, 
   SettingOutlined,
   BellOutlined,
-  CustomerServiceOutlined,
-  ClockCircleOutlined,
-  EyeOutlined,
-  StopOutlined,
-  PlusOutlined,
   CheckOutlined
 } from '@ant-design/icons';
+import { Headphones, Clock, Eye, XCircle, Plus } from 'lucide-react';
 import logoImage from '@assets/image_1767136106168.png';
 import { useSupportSessionsStore } from '../../lib/supportSessionsStore';
 import { useNotificationsStore } from '../../lib/notificationsStore';
@@ -219,7 +215,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
                 {
                   key: 'support',
                   label: 'Solicitar soporte',
-                  icon: <CustomerServiceOutlined />,
+                  icon: <Headphones size={14} />,
                   onClick: () => navigate('/usuarios/soporte/nueva')
                 },
                 { type: 'divider' },
@@ -348,7 +344,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
         </div>
 
         <Modal
-          title={<Space><CustomerServiceOutlined /> Soporte</Space>}
+          title={<Space><Headphones size={16} /> Soporte</Space>}
           open={isSupportModalOpen}
           onCancel={() => setIsSupportModalOpen(false)}
           footer={null}
@@ -366,7 +362,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
                 <Text strong style={{ display: 'block', fontSize: 13, marginBottom: 4 }}>{activeSession.subject}</Text>
                 <Text type="secondary" style={{ display: 'block', fontSize: 13 }}>{activeSession.category}</Text>
                 <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <ClockCircleOutlined style={{ color: '#8c8c8c' }} />
+                  <Clock size={14} color="#8c8c8c" />
                   <Text type="secondary" style={{ fontSize: 12 }}>
                     Última actividad: {new Date(activeSession.lastActivityAt).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })} {new Date(activeSession.lastActivityAt).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
                   </Text>
@@ -375,7 +371,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
               
               <Space style={{ justifyContent: 'flex-end' }}>
                 <Button 
-                  icon={<EyeOutlined />}
+                  icon={<Eye size={14} />}
                   onClick={() => {
                     setIsSupportModalOpen(false);
                     navigate(`/usuarios/soporte/${activeSession.id}`);
@@ -385,7 +381,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
                 </Button>
                 <Button 
                   danger 
-                  icon={<StopOutlined />}
+                  icon={<XCircle size={14} />}
                   onClick={() => {
                     updateSession(activeSession.id, { status: 'closed', endedAt: new Date().toISOString() });
                     addLog(activeSession.id, { type: 'ended', message: 'Ticket cerrado por el administrador' });
@@ -398,7 +394,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
             </div>
           ) : (
             <div style={{ textAlign: 'center', padding: '20px 0' }}>
-              <CustomerServiceOutlined style={{ fontSize: 48, color: '#d9d9d9', marginBottom: 16 }} />
+              <Headphones size={48} color="#d9d9d9" style={{ marginBottom: 16 }} />
               <Text style={{ display: 'block', marginBottom: 16 }}>No hay tickets abiertos</Text>
               <Button 
                 type="primary" 
