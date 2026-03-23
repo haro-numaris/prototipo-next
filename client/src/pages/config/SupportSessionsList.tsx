@@ -45,7 +45,7 @@ const SupportSessionsList: React.FC = () => {
       width: 100,
       sorter: (a: any, b: any) => a.sessionCode.localeCompare(b.sessionCode),
       render: (code: string, record: any) => (
-        <a onClick={() => navigate(`/usuarios/soporte/${record.id}`)} style={{ fontWeight: 500 }}>
+        <a onClick={() => navigate(`/usuarios/soporte-admin/${record.id}`)} style={{ fontWeight: 500 }}>
           {code}
         </a>
       )
@@ -153,7 +153,7 @@ const SupportSessionsList: React.FC = () => {
           }
           primaryAction={{
             label: 'Nuevo ticket de soporte',
-            onClick: () => navigate('/usuarios/soporte/nueva'),
+            onClick: () => navigate('/usuarios/soporte-admin/nueva'),
             icon: <PlusOutlined />
           }}
         />

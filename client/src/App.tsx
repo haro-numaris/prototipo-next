@@ -248,6 +248,11 @@ function App() {
                <Route path="soporte" element={<MyTickets />} />
                <Route path="soporte/nueva" element={<NewTicket />} />
                <Route path="soporte/:id" element={<UserTicketDetail />} />
+               
+               {/* Admin Support Tickets */}
+               <Route path="soporte-admin" element={<SupportSessionsList />} />
+               <Route path="soporte-admin/nueva" element={<SupportSessionNew />} />
+               <Route path="soporte-admin/:id" element={<SupportSessionDetail />} />
 
                {/* Advanced */}
                <Route path="comandos" element={<ComandosPage />} />
