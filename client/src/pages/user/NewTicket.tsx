@@ -495,51 +495,25 @@ const NewTicket: React.FC = () => {
                 {errors.impactScope && <Text style={{ color: '#ff4d4f', fontSize: 14, marginTop: 4, display: 'block' }}>Selecciona una opción</Text>}
               </div>
 
-              <div style={{
-                padding: '14px 16px',
-                background: '#fafafa',
-                borderRadius: 10,
-                border: '1px solid #f0f0f0',
-                marginBottom: 16,
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}>
-                <div>
-                  <Text strong style={{ fontSize: 14, display: 'block' }}>¿Bloquea la operación?</Text>
-                  <Text style={{ fontSize: 14, color: '#8c8c8c' }}>
-                    {blockedOperation ? 'Sí, no puedo continuar trabajando' : 'No, puedo seguir con limitaciones'}
-                  </Text>
-                </div>
-                <Switch
+              <div style={{ marginBottom: 16 }}>
+                <Checkbox
                   checked={blockedOperation}
-                  onChange={setBlockedOperation}
-                  data-testid="switch-blocked"
-                />
+                  onChange={(e) => setBlockedOperation(e.target.checked)}
+                  data-testid="checkbox-blocked"
+                >
+                  <span style={{ fontSize: 14 }}>Bloquea la operación (no puedo continuar trabajando)</span>
+                </Checkbox>
               </div>
 
               {category === 'Incidencia' && (
-                <div style={{
-                  padding: '14px 16px',
-                  background: '#fafafa',
-                  borderRadius: 10,
-                  border: '1px solid #f0f0f0',
-                  marginBottom: 24,
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}>
-                  <div>
-                    <Text strong style={{ fontSize: 14, display: 'block' }}>¿Tienes una alternativa temporal?</Text>
-                    <Text style={{ fontSize: 14, color: '#8c8c8c' }}>
-                      {workaround ? 'Sí, tengo un workaround' : 'No, no tengo alternativa'}
-                    </Text>
-                  </div>
-                  <Switch
+                <div style={{ marginBottom: 24 }}>
+                  <Checkbox
                     checked={workaround}
-                    onChange={setWorkaround}
-                    data-testid="switch-workaround"
-                  />
+                    onChange={(e) => setWorkaround(e.target.checked)}
+                    data-testid="checkbox-workaround"
+                  >
+                    <span style={{ fontSize: 14 }}>Tengo una alternativa temporal (workaround)</span>
+                  </Checkbox>
                 </div>
               )}
 
