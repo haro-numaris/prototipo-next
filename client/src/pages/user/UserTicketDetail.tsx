@@ -360,12 +360,6 @@ const UserTicketDetail: React.FC = () => {
                         </Space>
                       )}
 
-                      <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Flota / Grupo</Text>
-                      <Text style={{ fontSize: 14 }}>
-                        {session.impact.scopeType === 'org' ? 'Toda la cuenta' :
-                         session.impact.scopeType === 'fleet' ? session.impact.fleetName :
-                         session.impact.scopeType === 'units' ? 'Específicas' : 'Por confirmar'}
-                      </Text>
 
                       {session.impact.lastReportAgoText && (
                         <>
