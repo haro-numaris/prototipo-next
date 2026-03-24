@@ -203,21 +203,21 @@ const UserTicketDetail: React.FC = () => {
           flexDirection: 'column',
           overflow: 'hidden',
         }}>
-          <div style={{ display: 'flex', borderBottom: '1px solid #f0f0f0' }}>
+          <div style={{ display: 'flex', gap: 0, borderBottom: '1px solid #f0f0f0', paddingLeft: 16 }}>
             {sidebarTabs.map(tab => (
               <button
                 key={tab.key}
                 onClick={() => setSidebarTab(tab.key as any)}
                 style={{
-                  flex: 1,
-                  padding: '10px 8px',
+                  padding: '12px 16px',
                   border: 'none',
                   borderBottom: sidebarTab === tab.key ? '2px solid #1867FF' : '2px solid transparent',
                   background: 'transparent',
                   cursor: 'pointer',
                   fontSize: 14,
-                  fontWeight: sidebarTab === tab.key ? 600 : 400,
+                  fontWeight: sidebarTab === tab.key ? 500 : 400,
                   color: sidebarTab === tab.key ? '#1867FF' : '#595959',
+                  marginBottom: -1,
                 }}
                 data-testid={`tab-${tab.key}`}
               >
