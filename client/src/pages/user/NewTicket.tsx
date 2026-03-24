@@ -85,10 +85,10 @@ const NewTicket: React.FC = () => {
         content: 'Los datos no guardados se perderán.',
         okText: 'Sí, salir',
         cancelText: 'Cancelar',
-        onOk: () => navigate('/usuarios/soporte'),
+        onOk: () => navigate('/soporte'),
       });
     } else {
-      navigate('/usuarios/soporte');
+      navigate('/soporte');
     }
   };
 
@@ -123,7 +123,7 @@ const NewTicket: React.FC = () => {
     });
 
     message.success('Ticket creado exitosamente');
-    navigate(`/usuarios/soporte/${sessionId}`);
+    navigate(`/soporte/${sessionId}`);
   };
 
   const renderStepIndicator = () => (

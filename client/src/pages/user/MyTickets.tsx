@@ -147,7 +147,7 @@ const MyTickets: React.FC = () => {
           }
           primaryAction={{
             label: 'Nuevo ticket',
-            onClick: () => navigate('/usuarios/soporte/nueva'),
+            onClick: () => navigate('/soporte/nueva'),
             icon: <Plus size={16} />,
           }}
         />
@@ -174,7 +174,7 @@ const MyTickets: React.FC = () => {
             pagination={false}
             size="middle"
             onRow={(record) => ({
-              onClick: () => navigate(`/usuarios/soporte/${record.id}`),
+              onClick: () => navigate(`/soporte/${record.id}`),
               style: { cursor: 'pointer' },
               'data-testid': `row-ticket-${record.id}`,
             })}

@@ -54,7 +54,7 @@ const UserTicketDetail: React.FC = () => {
     return (
       <div style={{ padding: 24 }}>
         <Alert message="Ticket no encontrado" type="error" />
-        <Button style={{ marginTop: 16 }} onClick={() => navigate('/usuarios/soporte')} data-testid="button-back-list">
+        <Button style={{ marginTop: 16 }} onClick={() => navigate('/soporte')} data-testid="button-back-list">
           Volver a mis tickets
         </Button>
       </div>
@@ -165,7 +165,7 @@ const UserTicketDetail: React.FC = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <Button
             type="text"
-            onClick={() => navigate('/usuarios/soporte')}
+            onClick={() => navigate('/soporte')}
             style={{ padding: '4px 8px', display: 'flex', alignItems: 'center' }}
             data-testid="button-back"
           >

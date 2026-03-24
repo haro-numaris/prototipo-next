@@ -244,11 +244,6 @@ function App() {
                <Route path="modulos-personalizados/:id" element={<CustomModuleDetail />} />
                
                
-               {/* Support Tickets */}
-               <Route path="soporte" element={<MyTickets />} />
-               <Route path="soporte/nueva" element={<NewTicket />} />
-               <Route path="soporte/:id" element={<UserTicketDetail />} />
-
                {/* Advanced */}
                <Route path="comandos" element={<ComandosPage />} />
                <Route path="sensores" element={<SensoresPage />} />
@@ -269,6 +264,13 @@ function App() {
             <Route element={<NotificationsModuleLayout />}>
                <Route path="/notificaciones" element={<NotificationsList />} />
                <Route path="/notificaciones/:id" element={<NotificationDetailPage />} />
+            </Route>
+
+            {/* Support Tickets - standalone like Notifications */}
+            <Route element={<NotificationsModuleLayout />}>
+               <Route path="/soporte" element={<MyTickets />} />
+               <Route path="/soporte/nueva" element={<NewTicket />} />
+               <Route path="/soporte/:id" element={<UserTicketDetail />} />
             </Route>
             <Route path="/contenido" element={<ContentModuleLayout />}>
                <Route index element={<Navigate to="/contenido/unidades" replace />} />

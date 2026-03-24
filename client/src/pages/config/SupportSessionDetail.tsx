@@ -67,7 +67,7 @@ const SupportSessionDetail: React.FC = () => {
     return (
       <div style={{ padding: 24 }}>
         <Alert message="Ticket no encontrado" type="error" />
-        <Button style={{ marginTop: 16 }} onClick={() => navigate('/usuarios/soporte')}>
+        <Button style={{ marginTop: 16 }} onClick={() => navigate('/soporte')}>
           Volver al listado
         </Button>
       </div>
@@ -258,7 +258,7 @@ const SupportSessionDetail: React.FC = () => {
       <div style={{ padding: '16px 24px', background: '#fff', borderBottom: '1px solid #f0f0f0' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
           <Space align="center">
-            <Button type="text" icon={<div style={{ fontSize: 16 }}>←</div>} onClick={() => navigate('/usuarios/soporte')} />
+            <Button type="text" icon={<div style={{ fontSize: 16 }}>←</div>} onClick={() => navigate('/soporte')} />
             <div>
               <Title level={4} style={{ margin: 0 }}>{session.subject}</Title>
               <Text type="secondary" style={{ fontSize: 12 }}>

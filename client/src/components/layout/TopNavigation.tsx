@@ -212,15 +212,14 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
           <Dropdown
             menu={{
               items: [
-                {
-                  key: 'support',
-                  label: 'Solicitar soporte',
-                  icon: <Headphones size={14} />,
-                  onClick: () => navigate('/usuarios/soporte/nueva')
-                },
-                { type: 'divider' },
                 { key: 'docs', label: 'Documentación' },
                 { key: 'contact', label: 'Contactar ventas' },
+                { type: 'divider' },
+                {
+                  key: 'tickets',
+                  label: 'Tickets de soporte',
+                  onClick: () => navigate('/soporte')
+                },
               ]
             }}
             trigger={['click']}
@@ -374,7 +373,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
                   icon={<Eye size={14} />}
                   onClick={() => {
                     setIsSupportModalOpen(false);
-                    navigate(`/usuarios/soporte/${activeSession.id}`);
+                    navigate(`/soporte/${activeSession.id}`);
                   }}
                 >
                   Ver ticket
@@ -400,7 +399,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
                 type="primary" 
                 onClick={() => {
                   setIsSupportModalOpen(false);
-                  navigate('/usuarios/soporte/nueva');
+                  navigate('/soporte/nueva');
                 }}
               >
                 Crear nuevo ticket
