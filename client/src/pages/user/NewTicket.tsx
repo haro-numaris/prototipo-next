@@ -408,21 +408,25 @@ const NewTicket: React.FC = () => {
                         onClick={() => { setCategory(cat.value); setErrors(prev => ({ ...prev, category: false })); }}
                         style={{
                           flex: 1,
-                          padding: '16px 12px',
+                          padding: '14px 16px',
                           borderRadius: 10,
                           border: selected ? '2px solid #1867FF' : '1px solid #f0f0f0',
                           background: selected ? '#f0f5ff' : '#fff',
                           cursor: 'pointer',
-                          textAlign: 'center',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 14,
                           transition: 'all 0.2s',
                         }}
                         data-testid={`card-category-${cat.value.toLowerCase()}`}
                       >
-                        <div style={{ marginBottom: 8, color: selected ? '#1867FF' : '#595959', display: 'flex', justifyContent: 'center' }}>
+                        <div style={{ color: selected ? '#1867FF' : '#595959', flexShrink: 0 }}>
                           {cat.icon}
                         </div>
-                        <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 4 }}>{cat.label}</Text>
-                        <Text style={{ fontSize: 14, color: '#8c8c8c' }}>{cat.desc}</Text>
+                        <div>
+                          <Text strong style={{ fontSize: 14, display: 'block' }}>{cat.label}</Text>
+                          <Text style={{ fontSize: 14, color: '#8c8c8c' }}>{cat.desc}</Text>
+                        </div>
                       </div>
                     );
                   })}
