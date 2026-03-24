@@ -209,7 +209,7 @@ const NewTicket: React.FC = () => {
     if (!hasContextFields) return null;
 
     return (
-      <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: 20, marginTop: 20 }}>
+      <div style={{ marginBottom: 20 }}>
         <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 16 }}>Contexto / Impacto</Text>
 
         {showUnitsContext && (
