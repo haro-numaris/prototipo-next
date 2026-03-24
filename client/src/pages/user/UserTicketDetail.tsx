@@ -170,7 +170,7 @@ const UserTicketDetail: React.FC = () => {
           <Button
             type="text"
             onClick={() => navigate('/soporte')}
-            style={{ padding: '4px 8px', display: 'flex', alignItems: 'center' }}
+            style={{ padding: '4px 8px', display: 'flex', alignItems: 'center', border: '1px solid #d9d9d9', borderRadius: 6 }}
             data-testid="button-back"
           >
             <ArrowLeft size={18} color="#595959" />
