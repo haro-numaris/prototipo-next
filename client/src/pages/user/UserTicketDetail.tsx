@@ -177,9 +177,6 @@ const UserTicketDetail: React.FC = () => {
           </Text>
         </div>
         <Space size={8}>
-          <Tag style={{ color: status.color, background: status.bg, border: 'none', borderRadius: 4, fontSize: 14, margin: 0 }}>
-            {status.label}
-          </Tag>
           {!isClosedOrResolved && (
             <Button
               danger
