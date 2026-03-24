@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Typography, Button, Tag, Space, Timeline, Table, Input, Alert, Tooltip } from 'antd';
-import { ArrowLeft, Plus, UserCheck, Info, XCircle, Send, Copy, Check } from 'lucide-react';
+import { ArrowLeft, Plus, UserCheck, Info, XCircle, Send, Copy, Check, CircleAlert, Users } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { useSupportSessionsStore, TicketStatus, isOperationalTicket, MOCK_UNITS } from '../../lib/supportSessionsStore';
@@ -196,7 +196,7 @@ const UserTicketDetail: React.FC = () => {
         <div style={{
           width: 340,
           minWidth: 340,
-          background: '#fff',
+          background: '#fafafa',
           borderRight: '1px solid #f0f0f0',
           display: 'flex',
           flexDirection: 'column',
@@ -227,28 +227,27 @@ const UserTicketDetail: React.FC = () => {
 
           <div style={{ flex: 1, overflowY: 'auto', padding: 0 }}>
             {sidebarTab === 'info' && (
-              <div>
-                <div style={{ padding: '16px 20px', borderBottom: '1px solid #f0f0f0' }}>
-                  <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 14 }}>Resumen</Text>
-
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <div style={{ border: '1px solid #f0f0f0', borderRadius: 10, padding: '18px 20px', background: '#fff' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+                    <Info size={16} color="#595959" />
+                    <Text strong style={{ fontSize: 14 }}>Resumen</Text>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Estado</Text>
                       <Tag style={{ color: status.color, background: status.bg, border: 'none', borderRadius: 4, fontSize: 14, margin: 0 }}>
                         {status.label}
                       </Tag>
                     </div>
-
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Módulo</Text>
                       <Text style={{ fontSize: 14 }}>{session.module ? MODULE_LABELS[session.module] || session.module : '—'}</Text>
                     </div>
-
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Categoría</Text>
                       <Text style={{ fontSize: 14 }}>{session.category}</Text>
                     </div>
-
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Text style={{ fontSize: 14, color: '#8c8c8c' }}>ID</Text>
                       <Space size={4}>
@@ -265,39 +264,66 @@ const UserTicketDetail: React.FC = () => {
                         </Tooltip>
                       </Space>
                     </div>
-
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Creado</Text>
-                      <div style={{ textAlign: 'right' }}>
-                        <Text style={{ fontSize: 14, display: 'block' }}>{session.createdBy}</Text>
-                        <Text style={{ fontSize: 12, color: '#8c8c8c' }}>{dayjs(session.createdAt).format('DD MMMM YYYY, HH:mm')}</Text>
+                      <div style={{ textAlign: 'right', display: 'flex', alignItems: 'center', gap: 8 }}>
+                        {(() => {
+                          const creatorInitials = session.createdBy.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+                          return (
+                            <span style={{
+                              width: 26, height: 26, borderRadius: '50%', background: '#1867FF',
+                              color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                              fontSize: 10, fontWeight: 600, flexShrink: 0,
+                            }}>{creatorInitials}</span>
+                          );
+                        })()}
+                        <div>
+                          <Text style={{ fontSize: 14, display: 'block' }}>{session.createdBy}</Text>
+                          <Text style={{ fontSize: 12, color: '#8c8c8c' }}>{dayjs(session.createdAt).format('DD MMM YYYY, HH:mm')}</Text>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div style={{ padding: '16px 20px', borderBottom: '1px solid #f0f0f0' }}>
-                  <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 14 }}>Asignación</Text>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Atendido por</Text>
-                      <Text style={{ fontSize: 14, color: session.attendedBy ? '#1a1a1a' : '#faad14', fontWeight: session.attendedBy ? 400 : 500 }}>
-                        {session.attendedBy || 'Sin asignar'}
-                      </Text>
-                    </div>
+                <div style={{ border: '1px solid #f0f0f0', borderRadius: 10, padding: '18px 20px', background: '#fff' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+                    <Users size={16} color="#595959" />
+                    <Text strong style={{ fontSize: 14 }}>Asignación</Text>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Atendido por</Text>
+                    {session.attendedBy ? (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        {(() => {
+                          const agentInitials = session.attendedBy.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+                          return (
+                            <span style={{
+                              width: 26, height: 26, borderRadius: '50%', background: '#52c41a',
+                              color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                              fontSize: 10, fontWeight: 600, flexShrink: 0,
+                            }}>{agentInitials}</span>
+                          );
+                        })()}
+                        <Text style={{ fontSize: 14 }}>{session.attendedBy}</Text>
+                      </div>
+                    ) : (
+                      <Text style={{ fontSize: 14, color: '#faad14', fontWeight: 500 }}>Sin asignar</Text>
+                    )}
                   </div>
                 </div>
 
                 {showImpactPanel && session.impact && (
-                  <div style={{ padding: '16px 20px' }}>
-                    <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 14 }}>Contexto / Impacto</Text>
-
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  <div style={{ border: '1px solid #f0f0f0', borderRadius: 10, padding: '18px 20px', background: '#fff' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+                      <CircleAlert size={16} color="#595959" />
+                      <Text strong style={{ fontSize: 14 }}>Contexto / Impacto</Text>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Tipo</Text>
                         <Text style={{ fontSize: 14 }}>{session.impact.incidentType}</Text>
                       </div>
-
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Alcance</Text>
                         <Tag color="blue" style={{ fontSize: 14, margin: 0 }}>
@@ -306,7 +332,6 @@ const UserTicketDetail: React.FC = () => {
                            session.impact.scopeType === 'units' ? 'Unidades específicas' : 'Por confirmar'}
                         </Tag>
                       </div>
-
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Unidades afectadas</Text>
                         {session.impact.unknown ? (
@@ -329,15 +354,15 @@ const UserTicketDetail: React.FC = () => {
                       </div>
                     </div>
 
-                    <div style={{ marginTop: 12 }}>
+                    <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid #f5f5f5' }}>
                       <Text style={{ fontSize: 14, color: '#8c8c8c', display: 'block', marginBottom: 4 }}>Criterio</Text>
                       <Text style={{ fontSize: 14 }}>{session.impact.explainer}</Text>
                     </div>
 
                     {session.impact.affectedUnitIds.length > 0 && (
-                      <div style={{ marginTop: 12 }}>
-                        <Text style={{ fontSize: 14, color: '#8c8c8c', display: 'block', marginBottom: 6 }}>Unidades</Text>
-                        <Space wrap size={4}>
+                      <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid #f5f5f5' }}>
+                        <Text style={{ fontSize: 14, color: '#8c8c8c', display: 'block', marginBottom: 8 }}>Unidades</Text>
+                        <Space wrap size={6}>
                           {session.impact.affectedUnitIds.map(uid => {
                             const unit = MOCK_UNITS.find(u => u.id === uid);
                             return <Tag key={uid} style={{ fontSize: 12, borderRadius: 6 }}>{unit?.name || uid}</Tag>;
