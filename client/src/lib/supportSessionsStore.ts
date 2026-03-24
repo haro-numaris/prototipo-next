@@ -21,6 +21,29 @@ export interface ConsentState {
   expiresAt?: string;
 }
 
+export interface TempAccessConsent {
+  enabled: boolean;
+  status: 'pending' | 'active' | 'expired' | 'revoked';
+  modules: string[];
+  duration: number;
+  note?: string;
+  activatedAt?: string;
+  expiresAt?: string;
+  revokedAt?: string;
+}
+
+export interface TicketContext {
+  fleetName?: string;
+  selectedUnitIds?: string[];
+  lastReportObserved?: string;
+  reportType?: string;
+  dateRangeStart?: string;
+  dateRangeEnd?: string;
+  errorMessage?: string;
+  affectedZone?: string;
+  expectedVsActual?: string;
+}
+
 export interface SessionLog {
   id: string;
   type: 'created' | 'assigned' | 'extended' | 'ended' | 'expired' | 'action' | 'system';
@@ -86,6 +109,25 @@ export const MOCK_UNITS: MockUnit[] = [
 ];
 
 export const FLEET_NAMES = ['Flota Norte', 'Flota Sur', 'Flota Centro', 'Flota Premium'];
+
+export const REPORT_TYPES = [
+  'Consumo de combustible',
+  'Distancia recorrida',
+  'Tiempo de motor encendido',
+  'Geocercas',
+  'Velocidad',
+  'Resumen general',
+  'Otro',
+];
+
+export const MOCK_ZONES = [
+  'Centro de distribución Norte',
+  'Centro de distribución Sur',
+  'Bodega Central',
+  'Planta de producción',
+  'Oficinas corporativas',
+  'Ruta metropolitana',
+];
 
 export const INCIDENT_TYPES = [
   'Pérdida de comunicación',
@@ -254,6 +296,8 @@ export interface SupportSession {
   logs: SessionLog[];
   changes: SessionChange[];
   impact?: TicketImpact | null;
+  tempAccess?: TempAccessConsent;
+  context?: TicketContext;
 }
 
 interface SupportSessionsStore {
@@ -295,6 +339,7 @@ const MOCK_SESSIONS: SupportSession[] = [
       { id: '1', type: 'created', message: 'Ticket creado', timestamp: '2026-01-12T06:30:00Z', user: 'Carlos Mendoza' },
       { id: '2', type: 'assigned', message: 'Ticket asignado a Agente Numaris #12', timestamp: '2026-01-12T06:45:00Z' },
       { id: '3', type: 'system', message: 'Usuario de soporte temporal activado', timestamp: '2026-01-12T06:45:00Z' },
+      { id: '4', type: 'system', message: 'Acceso temporal a datos activado (4h)', timestamp: '2026-01-12T06:46:00Z' },
     ],
     changes: [],
     impact: {
@@ -307,7 +352,19 @@ const MOCK_SESSIONS: SupportSession[] = [
       lastReportAgoText: 'hace 2h',
       computedAt: '2026-01-12T06:30:00Z',
       explainer: 'Flota Norte + último reporte > 1h',
-    }
+    },
+    tempAccess: {
+      enabled: true,
+      status: 'active',
+      modules: ['monitoreo', 'unidades'],
+      duration: 4,
+      activatedAt: '2026-01-12T06:46:00Z',
+      expiresAt: '2026-01-12T10:46:00Z',
+    },
+    context: {
+      fleetName: 'Flota Norte',
+      selectedUnitIds: ['unit_01', 'unit_02', 'unit_03', 'unit_05'],
+    },
   },
   {
     id: '2',

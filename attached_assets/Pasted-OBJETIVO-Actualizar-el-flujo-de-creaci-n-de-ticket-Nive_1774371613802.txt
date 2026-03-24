@@ -1,0 +1,70 @@
+OBJETIVO
+Actualizar el flujo de creación de ticket (Nivel 3) para capturar “Contexto/Impacto” y para permitir CONSENTIMIENTO explícito de “Acceso temporal a datos” al equipo de soporte.
+Esto evita pedir listas manuales por chat y habilita diagnóstico rápido, pero siempre temporal y revocable.
+
+A) FORMULARIO DE CREACIÓN DE TICKET (Nivel 3)
+Agregar sección “Contexto / Impacto” (según el módulo):
+Campos base:
+- Tipo de problema (Incidencia / Solicitud / Consulta)
+- Módulo (Monitoreo, Unidades, Zonas, Reportes, Configuración, etc.)
+- Descripción (texto)
+Campos de impacto (condicionales por módulo):
+1) Si módulo = Monitoreo/Unidades:
+- Selector de flota/grupo (opcional)
+- Selector múltiple de unidades afectadas (multi-select con búsqueda + “Seleccionar por filtro”)
+- “Último reporte observado” (autocompletado si eligió unidades; si no, campo manual)
+2) Si módulo = Reportes:
+- Tipo de reporte (dropdown)
+- Rango de fechas
+- Mensaje de error (campo)
+3) Si módulo = Zonas/Geocercas:
+- Zona afectada (select)
+- Evento esperado vs real (campo)
+
+B) CONSENTIMIENTO: “Acceso temporal a datos”
+Agregar un bloque claro, antes de enviar:
+Título: “Permitir acceso temporal a datos”
+Texto:
+“Para diagnosticar más rápido, puedes permitir que soporte tenga acceso temporal a los datos de tu organización. El acceso:
+- es temporal (ej. 4 horas)
+- se limita a módulos necesarios
+- queda auditado
+- puedes revocarlo cuando quieras”
+
+Toggle: “Permitir acceso temporal para este ticket”
+Opciones avanzadas (si toggle ON):
+- Alcance sugerido (solo lectura): checkboxes de módulos (preseleccionados según módulo del ticket)
+- Duración sugerida (default 4h) (solo lectura en V1, editable en V2 si se requiere)
+- Nota opcional (ej. “permito acceso solo para revisar X”)
+
+C) DESPUÉS DE CREAR TICKET (Nivel 3)
+En el detalle del ticket del usuario:
+Mostrar card “Acceso temporal”
+- Estado: “Pendiente / Activo / Expirado / Revocado”
+- Si el usuario dio consentimiento:
+  - “Permitido para este ticket: Sí”
+  - “Cuando soporte lo active, verás aquí el estado y tiempo restante”
+- Si activo:
+  - “Soporte tiene acceso temporal (solo lectura) — expira en X”
+  - Botón: “Revocar acceso” (con confirmación)
+  - Link: “Ver historial” (audit log visible para el cliente)
+
+D) INTEGRACIÓN CON NIVEL 1 (placeholders)
+Al crear ticket con consentimiento ON:
+- Crear un “AccessRequest” ligado al ticket (pendiente)
+- Cuando un agente en Nivel 1 “Tome ticket”, puede activar el grant (o auto si 5⭐+P1).
+Para el prototipo, simular: al asignarse el ticket en Nivel 1, cambia estado del card a “Activo”.
+
+E) HELP MAP (Walkthrough Nivel 3)
+Agregar data-wt:
+- support.create.contextImpact
+- support.create.unitsSelector
+- support.create.tempAccessConsent
+- support.ticketDetail.tempAccess.status
+- support.ticketDetail.tempAccess.revoke
+
+CRITERIOS DE ACEPTACIÓN
+- El usuario puede seleccionar unidades afectadas (no pedirlas por chat).
+- El usuario puede dar consentimiento de acceso temporal desde el formulario.
+- El usuario puede ver estado/historial y revocar el acceso.
+- Todo es temporal, auditado y por organización/módulos, no “acceso total”.

@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { Typography, Button, Select, Input, Space, Switch, Modal, message } from 'antd';
-import { ArrowLeft, Bug, HelpCircle, CheckSquare, User, Users, Building2 } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { Typography, Button, Select, Input, Space, Switch, Modal, message, Checkbox, DatePicker } from 'antd';
+import { ArrowLeft, Bug, HelpCircle, CheckSquare, User, Users, Building2, Shield, Clock, Eye } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useSupportSessionsStore, TicketPriority } from '../../lib/supportSessionsStore';
+import { useSupportSessionsStore, TicketPriority, FLEET_NAMES, MOCK_UNITS, REPORT_TYPES, MOCK_ZONES } from '../../lib/supportSessionsStore';
 
 const { Text } = Typography;
 const { TextArea } = Input;
@@ -22,9 +22,21 @@ const MODULE_OPTIONS = [
   { value: 'reglas_eventos', label: 'Reglas/Eventos' },
   { value: 'unidades', label: 'Unidades' },
   { value: 'dispositivos', label: 'Dispositivos' },
+  { value: 'zonas', label: 'Zonas/Geocercas' },
   { value: 'configuracion', label: 'Configuración' },
   { value: 'general', label: 'General' },
 ];
+
+const MODULE_LABEL_MAP: Record<string, string> = {
+  monitoreo: 'Monitoreo',
+  reportes: 'Reportes',
+  reglas_eventos: 'Reglas/Eventos',
+  unidades: 'Unidades',
+  dispositivos: 'Dispositivos',
+  zonas: 'Zonas/Geocercas',
+  configuracion: 'Configuración',
+  general: 'General',
+};
 
 const SUBJECT_PLACEHOLDERS: Record<CategoryKey, string> = {
   'Incidencia': 'Ej: Error al generar reporte de consumo de combustible',
@@ -38,22 +50,23 @@ const IMPACT_OPTIONS: { value: ImpactScope; label: string; desc: string; icon: R
   { value: 'todos', label: 'A toda la organización', desc: 'Nadie en la organización puede usar esta función', icon: <Building2 size={22} />, iconColor: '#cf1322' },
 ];
 
+const MODULES_WITH_UNITS = ['monitoreo', 'unidades'];
+const MODULES_WITH_REPORTS = ['reportes'];
+const MODULES_WITH_ZONES = ['zonas'];
+
 function calculatePriority(category: CategoryKey, impactScope: ImpactScope, blockedOperation: boolean, _workaround: boolean): { priority: TicketPriority; priorityInternal: string } {
   if (category === 'Tarea') return { priority: 'low', priorityInternal: 'P4' };
-
   if (category === 'Soporte') {
     return blockedOperation
       ? { priority: 'medium', priorityInternal: 'P3' }
       : { priority: 'low', priorityInternal: 'P4' };
   }
-
   if (blockedOperation && impactScope === 'todos') return { priority: 'high', priorityInternal: 'P1' };
   if (blockedOperation && impactScope === 'varios') return { priority: 'high', priorityInternal: 'P2' };
   if (!blockedOperation && impactScope === 'todos' && !_workaround) return { priority: 'high', priorityInternal: 'P2' };
   if (!blockedOperation && impactScope === 'varios') return { priority: 'medium', priorityInternal: 'P3' };
   if (!blockedOperation && impactScope === 'solo_yo') return { priority: 'medium', priorityInternal: 'P3' };
   if (blockedOperation && impactScope === 'solo_yo') return { priority: 'medium', priorityInternal: 'P3' };
-
   return { priority: 'medium', priorityInternal: 'P3' };
 }
 
@@ -71,12 +84,54 @@ const NewTicket: React.FC = () => {
   const [blockedOperation, setBlockedOperation] = useState(false);
   const [workaround, setWorkaround] = useState(false);
 
+  const [ctxFleet, setCtxFleet] = useState<string>('');
+  const [ctxUnitIds, setCtxUnitIds] = useState<string[]>([]);
+  const [ctxReportType, setCtxReportType] = useState('');
+  const [ctxDateRange, setCtxDateRange] = useState<[any, any]>([null, null]);
+  const [ctxErrorMsg, setCtxErrorMsg] = useState('');
+  const [ctxZone, setCtxZone] = useState('');
+  const [ctxExpectedVsActual, setCtxExpectedVsActual] = useState('');
+
+  const [tempAccessEnabled, setTempAccessEnabled] = useState(false);
+  const [tempAccessModules, setTempAccessModules] = useState<string[]>([]);
+  const [tempAccessNote, setTempAccessNote] = useState('');
+
   const [errors, setErrors] = useState<Record<string, boolean>>({});
 
   const step1Valid = !!category && !!module && !!subject.trim() && !!description.trim();
   const step2Valid = !!impactScope;
 
   const hasPartialData = !!category || !!module || !!subject || !!description;
+
+  const showUnitsContext = MODULES_WITH_UNITS.includes(module);
+  const showReportsContext = MODULES_WITH_REPORTS.includes(module);
+  const showZonesContext = MODULES_WITH_ZONES.includes(module);
+  const hasContextFields = showUnitsContext || showReportsContext || showZonesContext;
+
+  const fleetUnits = useMemo(() => {
+    if (!ctxFleet) return MOCK_UNITS;
+    return MOCK_UNITS.filter(u => u.fleetName === ctxFleet);
+  }, [ctxFleet]);
+
+  const lastReportAuto = useMemo(() => {
+    if (ctxUnitIds.length === 0) return '';
+    const selected = MOCK_UNITS.filter(u => ctxUnitIds.includes(u.id));
+    if (selected.length === 0) return '';
+    const oldest = selected.reduce((prev, curr) =>
+      new Date(prev.lastReportAt) < new Date(curr.lastReportAt) ? prev : curr
+    );
+    const mins = Math.floor((Date.now() - new Date(oldest.lastReportAt).getTime()) / 60000);
+    if (mins < 60) return `hace ${mins} min`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `hace ${hrs}h`;
+    return `hace ${Math.floor(hrs / 24)}d`;
+  }, [ctxUnitIds]);
+
+  React.useEffect(() => {
+    if (module) {
+      setTempAccessModules([module]);
+    }
+  }, [module]);
 
   const handleCancel = () => {
     if (hasPartialData) {
@@ -93,17 +148,37 @@ const NewTicket: React.FC = () => {
   };
 
   const handleCreate = () => {
-    if (!step2Valid) {
-      setErrors({ impactScope: true });
-      return;
-    }
-
     const { priority, priorityInternal } = calculatePriority(
       category as CategoryKey,
       impactScope as ImpactScope,
       blockedOperation,
       workaround
     );
+
+    const context: any = {};
+    if (showUnitsContext) {
+      context.fleetName = ctxFleet || undefined;
+      context.selectedUnitIds = ctxUnitIds.length > 0 ? ctxUnitIds : undefined;
+      context.lastReportObserved = lastReportAuto || undefined;
+    }
+    if (showReportsContext) {
+      context.reportType = ctxReportType || undefined;
+      context.dateRangeStart = ctxDateRange[0]?.toISOString?.() || undefined;
+      context.dateRangeEnd = ctxDateRange[1]?.toISOString?.() || undefined;
+      context.errorMessage = ctxErrorMsg || undefined;
+    }
+    if (showZonesContext) {
+      context.affectedZone = ctxZone || undefined;
+      context.expectedVsActual = ctxExpectedVsActual || undefined;
+    }
+
+    const tempAccess = tempAccessEnabled ? {
+      enabled: true,
+      status: 'pending' as const,
+      modules: tempAccessModules,
+      duration: 4,
+      note: tempAccessNote || undefined,
+    } : undefined;
 
     const sessionId = addSession({
       subject: subject.trim(),
@@ -120,36 +195,151 @@ const NewTicket: React.FC = () => {
       blockedOperation,
       workaround: category === 'Incidencia' ? workaround : undefined,
       priorityInternal,
+      tempAccess,
+      context: Object.keys(context).length > 0 ? context : undefined,
     });
 
     message.success('Ticket creado exitosamente');
     navigate(`/soporte/${sessionId}`);
   };
 
+  const stepLabels = ['Información', 'Impacto', 'Confirmación'];
+
   const renderStepIndicator = () => (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0, marginBottom: 24 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <div style={{
-          width: 28, height: 28, borderRadius: '50%',
-          background: '#1867FF', color: '#fff',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 14, fontWeight: 600,
-        }}>1</div>
-        <Text style={{ fontSize: 14, fontWeight: step === 1 ? 600 : 400, color: '#1a1a1a' }}>Información</Text>
-      </div>
-      <div style={{ width: 40, height: 2, background: step >= 2 ? '#1867FF' : '#d9d9d9', margin: '0 8px' }} />
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <div style={{
-          width: 28, height: 28, borderRadius: '50%',
-          background: step >= 2 ? '#1867FF' : '#d9d9d9',
-          color: step >= 2 ? '#fff' : '#8c8c8c',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 14, fontWeight: 600,
-        }}>2</div>
-        <Text style={{ fontSize: 14, fontWeight: step === 2 ? 600 : 400, color: step >= 2 ? '#1a1a1a' : '#8c8c8c' }}>Impacto</Text>
-      </div>
+      {stepLabels.map((label, idx) => {
+        const stepNum = idx + 1;
+        const isActive = step >= stepNum;
+        return (
+          <React.Fragment key={label}>
+            {idx > 0 && (
+              <div style={{ width: 40, height: 2, background: isActive ? '#1867FF' : '#d9d9d9', margin: '0 8px' }} />
+            )}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{
+                width: 28, height: 28, borderRadius: '50%',
+                background: isActive ? '#1867FF' : '#d9d9d9',
+                color: isActive ? '#fff' : '#8c8c8c',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: 14, fontWeight: 600,
+              }}>{stepNum}</div>
+              <Text style={{ fontSize: 14, fontWeight: step === stepNum ? 600 : 400, color: isActive ? '#1a1a1a' : '#8c8c8c' }}>{label}</Text>
+            </div>
+          </React.Fragment>
+        );
+      })}
     </div>
   );
+
+  const renderContextFields = () => {
+    if (!hasContextFields) return null;
+
+    return (
+      <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: 20, marginTop: 20 }}>
+        <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 16 }}>Contexto / Impacto</Text>
+
+        {showUnitsContext && (
+          <>
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Flota / Grupo (opcional)</label>
+              <Select
+                style={{ width: '100%' }}
+                placeholder="Seleccionar flota..."
+                value={ctxFleet || undefined}
+                onChange={(val) => { setCtxFleet(val); setCtxUnitIds([]); }}
+                allowClear
+                options={FLEET_NAMES.map(f => ({ value: f, label: f }))}
+                data-testid="select-context-fleet"
+              />
+            </div>
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Unidades afectadas (opcional)</label>
+              <Select
+                mode="multiple"
+                style={{ width: '100%' }}
+                placeholder="Buscar y seleccionar unidades..."
+                value={ctxUnitIds}
+                onChange={setCtxUnitIds}
+                showSearch
+                optionFilterProp="label"
+                maxTagCount={3}
+                options={fleetUnits.map(u => ({ value: u.id, label: u.name }))}
+                data-testid="select-context-units"
+                data-wt="support.create.unitsSelector"
+              />
+            </div>
+            {lastReportAuto && (
+              <div style={{ marginBottom: 16, padding: '10px 14px', background: '#f6ffed', borderRadius: 8, border: '1px solid #b7eb8f' }}>
+                <Text style={{ fontSize: 14, color: '#389e0d' }}>Último reporte observado: <strong>{lastReportAuto}</strong></Text>
+              </div>
+            )}
+          </>
+        )}
+
+        {showReportsContext && (
+          <>
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Tipo de reporte</label>
+              <Select
+                style={{ width: '100%' }}
+                placeholder="Seleccionar tipo de reporte..."
+                value={ctxReportType || undefined}
+                onChange={setCtxReportType}
+                options={REPORT_TYPES.map(r => ({ value: r, label: r }))}
+                data-testid="select-context-report-type"
+              />
+            </div>
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Rango de fechas</label>
+              <DatePicker.RangePicker
+                style={{ width: '100%' }}
+                value={ctxDateRange as any}
+                onChange={(vals) => setCtxDateRange(vals as any || [null, null])}
+                data-testid="datepicker-context-range"
+              />
+            </div>
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Mensaje de error (opcional)</label>
+              <Input
+                placeholder="Copia el mensaje de error si aparece alguno..."
+                value={ctxErrorMsg}
+                onChange={(e) => setCtxErrorMsg(e.target.value)}
+                style={{ fontSize: 14 }}
+                data-testid="input-context-error"
+              />
+            </div>
+          </>
+        )}
+
+        {showZonesContext && (
+          <>
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Zona afectada</label>
+              <Select
+                style={{ width: '100%' }}
+                placeholder="Seleccionar zona..."
+                value={ctxZone || undefined}
+                onChange={setCtxZone}
+                options={MOCK_ZONES.map(z => ({ value: z, label: z }))}
+                data-testid="select-context-zone"
+              />
+            </div>
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Evento esperado vs. real</label>
+              <TextArea
+                placeholder="Describe qué esperabas que pasara y qué pasó realmente..."
+                value={ctxExpectedVsActual}
+                onChange={(e) => setCtxExpectedVsActual(e.target.value)}
+                autoSize={{ minRows: 2, maxRows: 4 }}
+                style={{ fontSize: 14 }}
+                data-testid="input-context-expected"
+              />
+            </div>
+          </>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
@@ -181,11 +371,11 @@ const NewTicket: React.FC = () => {
         </div>
         <Space size={16}>
           <Button onClick={handleCancel} data-testid="button-cancel">Cancelar</Button>
-          {step === 2 && (
+          {step === 3 && (
             <Button
               type="primary"
               onClick={handleCreate}
-              style={{ background: '#2f54eb', borderColor: '#2f54eb' }}
+              style={{ background: '#1867FF', borderColor: '#1867FF' }}
               data-testid="button-create-ticket"
             >
               Enviar ticket
@@ -195,7 +385,7 @@ const NewTicket: React.FC = () => {
       </div>
 
       <div style={{ flex: 1, overflow: 'auto', padding: 24 }}>
-        <div style={{ maxWidth: '100%', margin: '0 auto' }}>
+        <div style={{ maxWidth: 720, margin: '0 auto' }}>
           {renderStepIndicator()}
 
           {step === 1 && (
@@ -288,12 +478,14 @@ const NewTicket: React.FC = () => {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              {renderContextFields()}
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }} data-wt="support.create.contextImpact">
                 <Button
                   type="primary"
                   disabled={!step1Valid}
                   onClick={() => setStep(2)}
-                  style={{ background: step1Valid ? '#2f54eb' : undefined, borderColor: step1Valid ? '#2f54eb' : undefined }}
+                  style={{ background: step1Valid ? '#1867FF' : undefined, borderColor: step1Valid ? '#1867FF' : undefined }}
                   data-testid="button-continue"
                 >
                   Continuar
@@ -399,8 +591,154 @@ const NewTicket: React.FC = () => {
                 </Button>
                 <Button
                   type="primary"
+                  disabled={!step2Valid}
+                  onClick={() => setStep(3)}
+                  style={{ background: step2Valid ? '#1867FF' : undefined, borderColor: step2Valid ? '#1867FF' : undefined }}
+                  data-testid="button-continue-step2"
+                >
+                  Continuar
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div style={{
+              background: '#fff',
+              border: '1px solid #f0f0f0',
+              borderRadius: 10,
+              padding: 24,
+            }} data-wt="support.create.tempAccessConsent">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
+                <Shield size={20} color="#1867FF" />
+                <Text strong style={{ fontSize: 16 }}>Permitir acceso temporal a datos</Text>
+              </div>
+
+              <div style={{
+                padding: '16px 18px',
+                background: '#f0f5ff',
+                borderRadius: 10,
+                border: '1px solid #d6e4ff',
+                marginBottom: 20,
+              }}>
+                <Text style={{ fontSize: 14, color: '#1a1a1a', lineHeight: '22px' }}>
+                  Para diagnosticar más rápido, puedes permitir que soporte tenga acceso temporal a los datos de tu organización. El acceso:
+                </Text>
+                <ul style={{ margin: '10px 0 0', paddingLeft: 20 }}>
+                  <li style={{ fontSize: 14, color: '#595959', marginBottom: 4 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <Clock size={14} color="#1867FF" /> Es temporal (ej. 4 horas)
+                    </div>
+                  </li>
+                  <li style={{ fontSize: 14, color: '#595959', marginBottom: 4 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <Eye size={14} color="#1867FF" /> Se limita a módulos necesarios (solo lectura)
+                    </div>
+                  </li>
+                  <li style={{ fontSize: 14, color: '#595959', marginBottom: 4 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <Shield size={14} color="#1867FF" /> Queda auditado
+                    </div>
+                  </li>
+                  <li style={{ fontSize: 14, color: '#595959' }}>
+                    Puedes revocarlo cuando quieras
+                  </li>
+                </ul>
+              </div>
+
+              <div style={{
+                padding: '14px 16px',
+                background: tempAccessEnabled ? '#f6ffed' : '#fafafa',
+                borderRadius: 10,
+                border: tempAccessEnabled ? '1px solid #b7eb8f' : '1px solid #f0f0f0',
+                marginBottom: 20,
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                transition: 'all 0.2s',
+              }}>
+                <div>
+                  <Text strong style={{ fontSize: 14, display: 'block' }}>Permitir acceso temporal para este ticket</Text>
+                  <Text style={{ fontSize: 14, color: '#8c8c8c' }}>
+                    {tempAccessEnabled ? 'Soporte podrá acceder a datos de tu organización temporalmente' : 'Sin acceso temporal — soporte se limitará a lo que compartas por chat'}
+                  </Text>
+                </div>
+                <Switch
+                  checked={tempAccessEnabled}
+                  onChange={setTempAccessEnabled}
+                  data-testid="switch-temp-access"
+                />
+              </div>
+
+              {tempAccessEnabled && (
+                <div style={{
+                  padding: '16px 18px',
+                  background: '#fff',
+                  borderRadius: 10,
+                  border: '1px solid #f0f0f0',
+                  marginBottom: 20,
+                }}>
+                  <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 12 }}>Opciones de acceso</Text>
+
+                  <div style={{ marginBottom: 16 }}>
+                    <label style={{ fontSize: 14, color: '#595959', marginBottom: 8, display: 'block' }}>Módulos permitidos (solo lectura)</label>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                      {MODULE_OPTIONS.filter(m => m.value !== 'general').map(m => (
+                        <Checkbox
+                          key={m.value}
+                          checked={tempAccessModules.includes(m.value)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setTempAccessModules(prev => [...prev, m.value]);
+                            } else {
+                              setTempAccessModules(prev => prev.filter(v => v !== m.value));
+                            }
+                          }}
+                          data-testid={`checkbox-module-${m.value}`}
+                        >
+                          <span style={{ fontSize: 14 }}>{m.label}</span>
+                        </Checkbox>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div style={{ marginBottom: 16 }}>
+                    <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Duración</label>
+                    <div style={{
+                      padding: '8px 14px',
+                      background: '#fafafa',
+                      borderRadius: 8,
+                      border: '1px solid #f0f0f0',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                    }}>
+                      <Clock size={14} color="#8c8c8c" />
+                      <Text style={{ fontSize: 14, color: '#595959' }}>4 horas</Text>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Nota opcional</label>
+                    <Input
+                      placeholder="Ej: Permito acceso solo para revisar la flota norte..."
+                      value={tempAccessNote}
+                      onChange={(e) => setTempAccessNote(e.target.value)}
+                      style={{ fontSize: 14 }}
+                      data-testid="input-temp-access-note"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <Button onClick={() => setStep(2)} data-testid="button-back-step3">
+                  Atrás
+                </Button>
+                <Button
+                  type="primary"
                   onClick={handleCreate}
-                  style={{ background: '#2f54eb', borderColor: '#2f54eb' }}
+                  style={{ background: '#1867FF', borderColor: '#1867FF' }}
                   data-testid="button-submit-ticket"
                 >
                   Enviar ticket
