@@ -418,7 +418,7 @@ const NewTicket: React.FC = () => {
                         }}
                         data-testid={`card-category-${cat.value.toLowerCase()}`}
                       >
-                        <div style={{ marginBottom: 8, color: selected ? '#1867FF' : '#595959' }}>
+                        <div style={{ marginBottom: 8, color: selected ? '#1867FF' : '#595959', display: 'flex', justifyContent: 'center' }}>
                           {cat.icon}
                         </div>
                         <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 4 }}>{cat.label}</Text>
