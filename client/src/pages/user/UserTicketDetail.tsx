@@ -234,7 +234,7 @@ const UserTicketDetail: React.FC = () => {
                     <Info size={16} color="#595959" />
                     <Text strong style={{ fontSize: 14 }}>Resumen</Text>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '110px 1fr', rowGap: 14, alignItems: 'center' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '130px 1fr', rowGap: 14, alignItems: 'center' }}>
                     <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Estado</Text>
                     <Tag style={{ color: status.color, background: status.bg, border: 'none', borderRadius: 4, fontSize: 14, margin: 0, width: 'fit-content' }}>
                       {status.label}
@@ -286,7 +286,7 @@ const UserTicketDetail: React.FC = () => {
                     <Users size={16} color="#595959" />
                     <Text strong style={{ fontSize: 14 }}>Asignación</Text>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '110px 1fr', rowGap: 14, alignItems: 'center' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '130px 1fr', rowGap: 14, alignItems: 'center' }}>
                     <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Atendido por</Text>
                     {session.attendedBy ? (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
