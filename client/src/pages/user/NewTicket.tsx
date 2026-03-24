@@ -374,18 +374,7 @@ const NewTicket: React.FC = () => {
             </Text>
           </div>
         </div>
-        <Space size={12}>
-          <Button onClick={handleCancel} style={{ borderRadius: 8 }} data-testid="button-cancel">Cancelar</Button>
-          <Button
-            type="primary"
-            onClick={step === 3 ? handleCreate : undefined}
-            disabled={step !== 3}
-            style={{ background: '#1867FF', borderColor: '#1867FF', borderRadius: 8 }}
-            data-testid="button-create-ticket"
-          >
-            Enviar ticket
-          </Button>
-        </Space>
+        <div />
       </div>
 
       <div style={{ maxWidth: 760, width: '100%', margin: '0 auto', padding: '0 24px' }}>
@@ -768,18 +757,27 @@ const NewTicket: React.FC = () => {
         >
           Anterior
         </Button>
-        <Button
-          type="primary"
-          disabled={(step === 1 && !step1Valid) || (step === 2 && !step2Valid)}
-          onClick={() => {
-            if (step < 3) setStep(step + 1);
-            else handleCreate();
-          }}
-          style={{ background: '#1867FF', borderColor: '#1867FF', borderRadius: 8 }}
-          data-testid="button-next"
-        >
-          {step === 3 ? 'Enviar ticket' : 'Siguiente'}
-        </Button>
+        <Space size={12}>
+          <Button
+            onClick={handleCancel}
+            style={{ borderRadius: 8 }}
+            data-testid="button-cancel"
+          >
+            Cancelar
+          </Button>
+          <Button
+            type="primary"
+            disabled={(step === 1 && !step1Valid) || (step === 2 && !step2Valid)}
+            onClick={() => {
+              if (step < 3) setStep(step + 1);
+              else handleCreate();
+            }}
+            style={{ background: '#1867FF', borderColor: '#1867FF', borderRadius: 8 }}
+            data-testid="button-next"
+          >
+            {step === 3 ? 'Enviar ticket' : 'Siguiente'}
+          </Button>
+        </Space>
       </div>
     </div>
   );
