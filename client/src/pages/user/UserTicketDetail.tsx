@@ -75,8 +75,17 @@ const UserTicketDetail: React.FC = () => {
   };
 
   const handleReopen = () => {
-    updateSession(session.id, { status: 'open' });
-    addLog(session.id, { type: 'system', message: 'Ticket reabierto por el usuario' });
+    Modal.confirm({
+      title: '¿Reabrir este ticket?',
+      content: 'El ticket pasará al listado de tickets abiertos y será asignado al primer agente disponible.',
+      okText: 'Sí, reabrir',
+      cancelText: 'Cancelar',
+      onOk: () => {
+        updateSession(session.id, { status: 'open' });
+        addLog(session.id, { type: 'system', message: 'Ticket reabierto por el usuario' });
+        addMessage(session.id, { sender: 'system', text: 'Ticket reabierto por el usuario. Será asignado al primer agente disponible.' });
+      }
+    });
   };
 
   const handleCloseTicket = () => {
