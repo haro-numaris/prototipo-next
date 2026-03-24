@@ -180,6 +180,15 @@ const UserTicketDetail: React.FC = () => {
           </Text>
         </div>
         <Space size={8}>
+          {isClosedOrResolved && (
+            <Button
+              onClick={handleReopen}
+              style={{ borderRadius: 6 }}
+              data-testid="button-reopen"
+            >
+              Reabrir
+            </Button>
+          )}
           {!isClosedOrResolved && (
             <Button
               danger
@@ -594,28 +603,6 @@ const UserTicketDetail: React.FC = () => {
 
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: '#fafafa', overflow: 'hidden' }}>
           <div style={{ flex: 1, overflowY: 'auto', padding: '24px 24px 16px' }}>
-            {isClosedOrResolved && (
-              <div style={{
-                background: '#f6ffed',
-                border: '1px solid #b7eb8f',
-                borderRadius: 8,
-                padding: '12px 16px',
-                marginBottom: 16,
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}>
-                <Text style={{ fontSize: 14, color: '#389e0d' }}>Este ticket ha sido resuelto.</Text>
-                <Button
-                  size="small"
-                  onClick={handleReopen}
-                  style={{ borderRadius: 6 }}
-                  data-testid="button-reopen"
-                >
-                  Reabrir
-                </Button>
-              </div>
-            )}
             {allMessages.map(renderMessage)}
             <div ref={messagesEndRef} />
           </div>
