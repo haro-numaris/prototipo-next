@@ -206,19 +206,20 @@ const NewTicket: React.FC = () => {
   const stepLabels = ['Información', 'Impacto', 'Confirmación'];
 
   const renderStepIndicator = () => (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0, marginBottom: 24 }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px 0 0' }}>
       {stepLabels.map((label, idx) => {
         const stepNum = idx + 1;
         const isActive = step >= stepNum;
         return (
           <React.Fragment key={label}>
             {idx > 0 && (
-              <div style={{ width: 40, height: 2, background: isActive ? '#1867FF' : '#d9d9d9', margin: '0 8px' }} />
+              <div style={{ flex: 1, height: 2, background: isActive ? '#1867FF' : '#e8e8e8', margin: '0 12px' }} />
             )}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <div style={{
                 width: 28, height: 28, borderRadius: '50%',
-                background: isActive ? '#1867FF' : '#d9d9d9',
+                background: isActive ? '#1867FF' : 'transparent',
+                border: isActive ? 'none' : '2px solid #d9d9d9',
                 color: isActive ? '#fff' : '#8c8c8c',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: 14, fontWeight: 600,
@@ -355,46 +356,63 @@ const NewTicket: React.FC = () => {
           <Button
             type="text"
             onClick={handleCancel}
-            style={{ padding: '4px 8px', display: 'flex', alignItems: 'center' }}
+            style={{
+              width: 36, height: 36, padding: 0,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              border: '1px solid #f0f0f0', borderRadius: 8,
+            }}
             data-testid="button-back"
           >
             <ArrowLeft size={18} color="#595959" />
           </Button>
           <div>
-            <Text style={{ fontSize: 18, fontWeight: 600, color: '#1a1a1a', display: 'block' }}>
+            <Text style={{ fontSize: 16, fontWeight: 600, color: '#1a1a1a', display: 'block' }}>
               Nuevo ticket de soporte
             </Text>
-            <Text style={{ fontSize: 14, color: '#595959' }}>
-              Abre un ticket para comunicarte con soporte y dar seguimiento al caso.
+            <Text style={{ fontSize: 14, color: '#8c8c8c' }}>
+              Soporte
             </Text>
           </div>
         </div>
-        <Space size={16}>
-          <Button onClick={handleCancel} data-testid="button-cancel">Cancelar</Button>
-          {step === 3 && (
-            <Button
-              type="primary"
-              onClick={handleCreate}
-              style={{ background: '#1867FF', borderColor: '#1867FF' }}
-              data-testid="button-create-ticket"
-            >
-              Enviar ticket
-            </Button>
-          )}
+        <Space size={12}>
+          <Button onClick={handleCancel} style={{ borderRadius: 8 }} data-testid="button-cancel">Cancelar</Button>
+          <Button
+            type="primary"
+            onClick={step === 3 ? handleCreate : undefined}
+            disabled={step !== 3}
+            style={{ background: '#1867FF', borderColor: '#1867FF', borderRadius: 8 }}
+            data-testid="button-create-ticket"
+          >
+            Enviar ticket
+          </Button>
         </Space>
       </div>
 
-      <div style={{ flex: 1, overflow: 'auto', padding: 24 }}>
-        <div style={{ maxWidth: 720, margin: '0 auto' }}>
-          {renderStepIndicator()}
+      <div style={{ maxWidth: 760, width: '100%', margin: '0 auto', padding: '0 24px' }}>
+        {renderStepIndicator()}
+      </div>
+
+      <div style={{ flex: 1, overflow: 'auto', padding: '24px 24px 0', background: '#fafafa' }}>
+        <div style={{ maxWidth: 760, margin: '0 auto' }}>
 
           {step === 1 && (
             <div style={{
               background: '#fff',
               border: '1px solid #f0f0f0',
-              borderRadius: 10,
-              padding: 24,
+              borderRadius: 12,
+              padding: '24px 28px',
+              marginBottom: 20,
             }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
+                <div style={{ width: 36, height: 36, borderRadius: 10, background: '#f5f5f5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Bug size={18} color="#595959" />
+                </div>
+                <div>
+                  <Text strong style={{ fontSize: 15, display: 'block', color: '#1a1a1a' }}>Información del ticket</Text>
+                  <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Describe tu solicitud o problema</Text>
+                </div>
+              </div>
+
               <div style={{ marginBottom: 20 }}>
                 <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 10, display: 'block' }}>
                   <span style={{ color: '#ff4d4f' }}>* </span>Categoría
@@ -486,18 +504,6 @@ const NewTicket: React.FC = () => {
               </div>
 
               {renderContextFields()}
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }} data-wt="support.create.contextImpact">
-                <Button
-                  type="primary"
-                  disabled={!step1Valid}
-                  onClick={() => setStep(2)}
-                  style={{ background: step1Valid ? '#1867FF' : undefined, borderColor: step1Valid ? '#1867FF' : undefined }}
-                  data-testid="button-continue"
-                >
-                  Continuar
-                </Button>
-              </div>
             </div>
           )}
 
@@ -505,9 +511,20 @@ const NewTicket: React.FC = () => {
             <div style={{
               background: '#fff',
               border: '1px solid #f0f0f0',
-              borderRadius: 10,
-              padding: 24,
+              borderRadius: 12,
+              padding: '24px 28px',
+              marginBottom: 20,
             }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
+                <div style={{ width: 36, height: 36, borderRadius: 10, background: '#f5f5f5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Users size={18} color="#595959" />
+                </div>
+                <div>
+                  <Text strong style={{ fontSize: 15, display: 'block', color: '#1a1a1a' }}>Alcance del impacto</Text>
+                  <Text style={{ fontSize: 14, color: '#8c8c8c' }}>¿A quiénes y cómo afecta este problema?</Text>
+                </div>
+              </div>
+
               <div style={{ marginBottom: 24 }}>
                 <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 10, display: 'block' }}>
                   <span style={{ color: '#ff4d4f' }}>* </span>¿A cuántos usuarios afecta?
@@ -592,20 +609,6 @@ const NewTicket: React.FC = () => {
                 </div>
               )}
 
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Button onClick={() => setStep(1)} data-testid="button-back-step">
-                  Atrás
-                </Button>
-                <Button
-                  type="primary"
-                  disabled={!step2Valid}
-                  onClick={() => setStep(3)}
-                  style={{ background: step2Valid ? '#1867FF' : undefined, borderColor: step2Valid ? '#1867FF' : undefined }}
-                  data-testid="button-continue-step2"
-                >
-                  Continuar
-                </Button>
-              </div>
             </div>
           )}
 
@@ -613,12 +616,18 @@ const NewTicket: React.FC = () => {
             <div style={{
               background: '#fff',
               border: '1px solid #f0f0f0',
-              borderRadius: 10,
-              padding: 24,
+              borderRadius: 12,
+              padding: '24px 28px',
+              marginBottom: 20,
             }} data-wt="support.create.tempAccessConsent">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
-                <Shield size={20} color="#1867FF" />
-                <Text strong style={{ fontSize: 16 }}>Permitir acceso temporal a datos</Text>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
+                <div style={{ width: 36, height: 36, borderRadius: 10, background: '#f5f5f5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Shield size={18} color="#595959" />
+                </div>
+                <div>
+                  <Text strong style={{ fontSize: 15, display: 'block', color: '#1a1a1a' }}>Acceso temporal a datos</Text>
+                  <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Permite a soporte acceder temporalmente a datos de tu organización</Text>
+                </div>
               </div>
 
               <div style={{
@@ -738,22 +747,39 @@ const NewTicket: React.FC = () => {
                 </div>
               )}
 
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Button onClick={() => setStep(2)} data-testid="button-back-step3">
-                  Atrás
-                </Button>
-                <Button
-                  type="primary"
-                  onClick={handleCreate}
-                  style={{ background: '#1867FF', borderColor: '#1867FF' }}
-                  data-testid="button-submit-ticket"
-                >
-                  Enviar ticket
-                </Button>
-              </div>
             </div>
           )}
         </div>
+      </div>
+
+      <div style={{
+        padding: '14px 24px',
+        background: '#fff',
+        borderTop: '1px solid #f0f0f0',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+      }}>
+        <Button
+          disabled={step === 1}
+          onClick={() => setStep(step - 1)}
+          style={{ borderRadius: 8 }}
+          data-testid="button-previous"
+        >
+          Anterior
+        </Button>
+        <Button
+          type="primary"
+          disabled={(step === 1 && !step1Valid) || (step === 2 && !step2Valid)}
+          onClick={() => {
+            if (step < 3) setStep(step + 1);
+            else handleCreate();
+          }}
+          style={{ background: '#1867FF', borderColor: '#1867FF', borderRadius: 8 }}
+          data-testid="button-next"
+        >
+          {step === 3 ? 'Enviar ticket' : 'Siguiente'}
+        </Button>
       </div>
     </div>
   );
