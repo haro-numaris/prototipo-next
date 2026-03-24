@@ -440,7 +440,6 @@ const NewTicket: React.FC = () => {
                 </div>
               </div>
 
-              {renderContextFields()}
               </div>
             </div>
           )}
@@ -452,11 +451,13 @@ const NewTicket: React.FC = () => {
                   <Users size={20} color="#667085" />
                 </div>
                 <div>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: '#1D2939' }}>Alcance del impacto</div>
-                  <div style={{ fontSize: 13, color: '#667085' }}>¿A quiénes y cómo afecta este problema?</div>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: '#1D2939' }}>Contexto e impacto</div>
+                  <div style={{ fontSize: 13, color: '#667085' }}>Información adicional y alcance del problema</div>
                 </div>
               </div>
               <div style={{ padding: '16px 24px' }}>
+
+              {renderContextFields()}
 
               <div style={{ marginBottom: 24 }}>
                 <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 10, display: 'block' }}>
