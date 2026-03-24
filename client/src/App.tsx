@@ -195,7 +195,7 @@ function App() {
         <AuthProvider>
         <DemoAccessProvider>
           <AppInitializer>
-          <DemoUserSelector />
+          {/* <DemoUserSelector /> */}
           <DevModeInspector />
           <Routes>
             <Route path="/login" element={<Login />} />
