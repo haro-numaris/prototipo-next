@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Typography, Button, Tag, Space, Timeline, Table, Input, Alert, Tooltip, Modal } from 'antd';
-import { ArrowLeft, Plus, UserCheck, Info, XCircle, Send, Copy, Check, CircleAlert, Users } from 'lucide-react';
+import { ArrowLeft, Plus, UserCheck, Info, XCircle, Send, Copy, Check, CircleAlert, Users, Paperclip, X, FileText, Image as ImageIcon } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { useSupportSessionsStore, TicketStatus, isOperationalTicket, MOCK_UNITS } from '../../lib/supportSessionsStore';
@@ -41,6 +41,9 @@ const UserTicketDetail: React.FC = () => {
   const [newMessage, setNewMessage] = useState('');
   const [codeCopied, setCodeCopied] = useState(false);
   const [unitsModalOpen, setUnitsModalOpen] = useState(false);
+  const [attachments, setAttachments] = useState<File[]>([]);
+  const [attachModalOpen, setAttachModalOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -459,37 +462,84 @@ const UserTicketDetail: React.FC = () => {
           </div>
 
           {!isClosedOrResolved && (
-            <div style={{
-              borderTop: '1px solid #f0f0f0',
-              padding: '12px 24px',
-              display: 'flex',
-              gap: 10,
-              alignItems: 'center',
-              background: '#fff',
-            }}>
-              <Input
-                placeholder="Escribe un mensaje..."
-                value={newMessage}
-                onChange={(e) => setNewMessage(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    handleSendMessage();
-                  }
-                }}
-                style={{ borderRadius: 8, height: 40, fontSize: 14 }}
-                data-testid="input-message"
-              />
-              <Button
-                type="primary"
-                onClick={handleSendMessage}
-                disabled={!newMessage.trim()}
-                style={{ borderRadius: 8, height: 40, background: '#1867FF', borderColor: '#1867FF', paddingLeft: 20, paddingRight: 20 }}
-                icon={<Send size={14} />}
-                data-testid="button-send"
-              >
-                Enviar
-              </Button>
+            <div style={{ borderTop: '1px solid #f0f0f0', background: '#fff' }}>
+              {attachments.length > 0 && (
+                <div style={{ padding: '8px 24px 0', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {attachments.map((file, idx) => {
+                    const isImage = file.type.startsWith('image/');
+                    return (
+                      <div key={idx} style={{
+                        display: 'flex', alignItems: 'center', gap: 6,
+                        background: '#f5f5f5', borderRadius: 6, padding: '4px 10px',
+                        fontSize: 13, color: '#595959', maxWidth: 200,
+                      }}>
+                        {isImage ? <ImageIcon size={14} color="#1867FF" /> : <FileText size={14} color="#595959" />}
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{file.name}</span>
+                        <X
+                          size={14}
+                          color="#8c8c8c"
+                          style={{ cursor: 'pointer', flexShrink: 0 }}
+                          onClick={() => setAttachments(prev => prev.filter((_, i) => i !== idx))}
+                          data-testid={`button-remove-attachment-${idx}`}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              <div style={{
+                padding: '12px 24px',
+                display: 'flex',
+                gap: 10,
+                alignItems: 'center',
+              }}>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"
+                  multiple
+                  style={{ display: 'none' }}
+                  onChange={(e) => {
+                    if (e.target.files) {
+                      setAttachments(prev => [...prev, ...Array.from(e.target.files!)]);
+                    }
+                    e.target.value = '';
+                  }}
+                  data-testid="input-file-upload"
+                />
+                <Tooltip title="Adjuntar archivo">
+                  <Button
+                    type="text"
+                    icon={<Paperclip size={18} color="#595959" />}
+                    onClick={() => fileInputRef.current?.click()}
+                    style={{ borderRadius: 8, height: 40, width: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
+                    data-testid="button-attach-file"
+                  />
+                </Tooltip>
+                <Input
+                  placeholder="Escribe un mensaje..."
+                  value={newMessage}
+                  onChange={(e) => setNewMessage(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSendMessage();
+                    }
+                  }}
+                  style={{ borderRadius: 8, height: 40, fontSize: 14 }}
+                  data-testid="input-message"
+                />
+                <Button
+                  type="primary"
+                  onClick={handleSendMessage}
+                  disabled={!newMessage.trim() && attachments.length === 0}
+                  style={{ borderRadius: 8, height: 40, background: '#1867FF', borderColor: '#1867FF', paddingLeft: 20, paddingRight: 20 }}
+                  icon={<Send size={14} />}
+                  data-testid="button-send"
+                >
+                  Enviar
+                </Button>
+              </div>
             </div>
           )}
         </div>
