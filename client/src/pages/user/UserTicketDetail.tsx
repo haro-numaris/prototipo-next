@@ -203,7 +203,7 @@ const UserTicketDetail: React.FC = () => {
           flexDirection: 'column',
           overflow: 'hidden',
         }}>
-          <div style={{ display: 'flex', gap: 0, borderBottom: '1px solid #f0f0f0', paddingLeft: 16 }}>
+          <div style={{ display: 'flex', gap: 0, borderBottom: '1px solid #f0f0f0', margin: '0 16px', paddingLeft: 0 }}>
             {sidebarTabs.map(tab => (
               <button
                 key={tab.key}
