@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Typography, Button, Tag, Space, Timeline, Table, Input, Alert, Tooltip } from 'antd';
+import { Typography, Button, Tag, Space, Timeline, Table, Input, Alert, Tooltip, Modal } from 'antd';
 import { ArrowLeft, Plus, UserCheck, Info, XCircle, Send, Copy, Check, CircleAlert, Users } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -40,6 +40,7 @@ const UserTicketDetail: React.FC = () => {
   const [sidebarTab, setSidebarTab] = useState<'info' | 'activity' | 'changes'>('info');
   const [newMessage, setNewMessage] = useState('');
   const [codeCopied, setCodeCopied] = useState(false);
+  const [unitsModalOpen, setUnitsModalOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -321,56 +322,72 @@ const UserTicketDetail: React.FC = () => {
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Tipo</Text>
-                        <Text style={{ fontSize: 14 }}>{session.impact.incidentType}</Text>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Alcance</Text>
-                        <Tag color="blue" style={{ fontSize: 14, margin: 0 }}>
-                          {session.impact.scopeType === 'org' ? 'Toda la cuenta' :
-                           session.impact.scopeType === 'fleet' ? session.impact.fleetName :
-                           session.impact.scopeType === 'units' ? 'Unidades específicas' : 'Por confirmar'}
-                        </Tag>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Unidades afectadas</Text>
                         {session.impact.unknown ? (
                           <Text style={{ fontSize: 14, color: '#8c8c8c', fontStyle: 'italic' }}>Por confirmar</Text>
                         ) : (
-                          <Space size={4}>
-                            <span style={{
-                              display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                              width: 22, height: 22, borderRadius: '50%',
-                              background: (session.impact.affectedUnitsCount || 0) > 0 ? '#ff4d4f' : '#8c8c8c',
-                              color: '#fff', fontSize: 12, fontWeight: 600,
-                            }}>
-                              {session.impact.affectedUnitsCount || 0}
-                            </span>
-                            {session.impact.lastReportAgoText && (
-                              <Text style={{ fontSize: 12, color: '#8c8c8c' }}>({session.impact.lastReportAgoText})</Text>
+                          <Space size={8}>
+                            <Text style={{ fontSize: 14, fontWeight: 600 }}>{session.impact.affectedUnitsCount || 0}</Text>
+                            {session.impact.affectedUnitIds.length > 0 && (
+                              <a
+                                onClick={() => setUnitsModalOpen(true)}
+                                style={{ fontSize: 14, color: '#1867FF', cursor: 'pointer' }}
+                                data-testid="link-view-units"
+                              >
+                                Ver unidades
+                              </a>
                             )}
                           </Space>
                         )}
                       </div>
-                    </div>
-
-                    <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid #f5f5f5' }}>
-                      <Text style={{ fontSize: 14, color: '#8c8c8c', display: 'block', marginBottom: 4 }}>Criterio</Text>
-                      <Text style={{ fontSize: 14 }}>{session.impact.explainer}</Text>
-                    </div>
-
-                    {session.impact.affectedUnitIds.length > 0 && (
-                      <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid #f5f5f5' }}>
-                        <Text style={{ fontSize: 14, color: '#8c8c8c', display: 'block', marginBottom: 8 }}>Unidades</Text>
-                        <Space wrap size={6}>
-                          {session.impact.affectedUnitIds.map(uid => {
-                            const unit = MOCK_UNITS.find(u => u.id === uid);
-                            return <Tag key={uid} style={{ fontSize: 12, borderRadius: 6 }}>{unit?.name || uid}</Tag>;
-                          })}
-                        </Space>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Flota / Grupo</Text>
+                        <Text style={{ fontSize: 14 }}>
+                          {session.impact.scopeType === 'org' ? 'Toda la cuenta' :
+                           session.impact.scopeType === 'fleet' ? session.impact.fleetName :
+                           session.impact.scopeType === 'units' ? 'Específicas' : 'Por confirmar'}
+                        </Text>
                       </div>
-                    )}
+                      {session.impact.lastReportAgoText && (
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Último reporte</Text>
+                          <Text style={{ fontSize: 14 }}>{session.impact.lastReportAgoText}</Text>
+                        </div>
+                      )}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Tipo</Text>
+                        <Text style={{ fontSize: 14 }}>{session.impact.incidentType}</Text>
+                      </div>
+                    </div>
                   </div>
+                )}
+
+                {session.impact && session.impact.affectedUnitIds.length > 0 && (
+                  <Modal
+                    open={unitsModalOpen}
+                    onCancel={() => setUnitsModalOpen(false)}
+                    title="Unidades afectadas"
+                    footer={null}
+                    width={400}
+                    data-testid="modal-units"
+                  >
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 400, overflowY: 'auto', paddingTop: 8 }}>
+                      {session.impact.affectedUnitIds.map(uid => {
+                        const unit = MOCK_UNITS.find(u => u.id === uid);
+                        return (
+                          <div key={uid} style={{
+                            padding: '10px 14px',
+                            background: '#fafafa',
+                            borderRadius: 8,
+                            border: '1px solid #f0f0f0',
+                            fontSize: 14,
+                          }}>
+                            {unit?.name || uid}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </Modal>
                 )}
               </div>
             )}
