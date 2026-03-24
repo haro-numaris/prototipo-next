@@ -196,7 +196,7 @@ const UserTicketDetail: React.FC = () => {
         <div style={{
           width: 340,
           minWidth: 340,
-          background: '#fafafa',
+          background: '#fff',
           borderRight: '1px solid #f0f0f0',
           display: 'flex',
           flexDirection: 'column',
