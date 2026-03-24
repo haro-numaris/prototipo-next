@@ -430,9 +430,23 @@ const UserTicketDetail: React.FC = () => {
 
                   return (
                     <div style={{ border: '1px solid #f0f0f0', borderRadius: 10, padding: '18px 20px', background: '#fff' }} data-wt="support.ticketDetail.tempAccess.status">
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-                        <Shield size={16} color="#595959" />
-                        <Text strong style={{ fontSize: 14 }}>Acceso temporal</Text>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <Shield size={16} color="#595959" />
+                          <Text strong style={{ fontSize: 14 }}>Acceso temporal</Text>
+                        </div>
+                        {(ta.status === 'active' || ta.status === 'pending') && (
+                          <Button
+                            danger
+                            size="small"
+                            onClick={handleRevoke}
+                            style={{ borderRadius: 6 }}
+                            data-testid="button-revoke-access"
+                            data-wt="support.ticketDetail.tempAccess.revoke"
+                          >
+                            Revocar acceso
+                          </Button>
+                        )}
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: '130px 1fr', rowGap: 14, alignItems: 'center' }}>
                         <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Estado</Text>
@@ -475,20 +489,6 @@ const UserTicketDetail: React.FC = () => {
                         </div>
                       )}
 
-                      {(ta.status === 'active' || ta.status === 'pending') && (
-                        <div style={{ marginTop: 14, display: 'flex', gap: 10 }}>
-                          <Button
-                            danger
-                            size="small"
-                            onClick={handleRevoke}
-                            style={{ borderRadius: 6 }}
-                            data-testid="button-revoke-access"
-                            data-wt="support.ticketDetail.tempAccess.revoke"
-                          >
-                            Revocar acceso
-                          </Button>
-                        </div>
-                      )}
                     </div>
                   );
                 })()}
