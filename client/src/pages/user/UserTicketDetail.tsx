@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Typography, Button, Tag, Space, Timeline, Table, Input, Alert, Tooltip, Modal } from 'antd';
-import { ArrowLeft, Plus, UserCheck, Info, XCircle, Send, Copy, Check, CircleAlert, Users, Paperclip, X, FileText, Image as ImageIcon, Shield, Clock } from 'lucide-react';
+import { Typography, Button, Tag, Space, Timeline, Table, Input, Alert, Tooltip, Modal, Dropdown } from 'antd';
+import { ArrowLeft, Plus, UserCheck, Info, XCircle, Send, Copy, Check, CircleAlert, Users, Paperclip, X, FileText, Image as ImageIcon, Shield, Clock, MoreHorizontal } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { useSupportSessionsStore, TicketStatus, isOperationalTicket, MOCK_UNITS } from '../../lib/supportSessionsStore';
@@ -413,7 +413,31 @@ const UserTicketDetail: React.FC = () => {
                           type: 'system',
                           message: 'Acceso temporal revocado por el usuario',
                         });
+                        addMessage(session.id, {
+                          sender: 'system',
+                          text: 'El acceso temporal a datos ha sido revocado por el usuario.',
+                        });
                       }
+                    });
+                  };
+
+                  const handleRestore = () => {
+                    updateSession(session.id, {
+                      tempAccess: {
+                        ...ta,
+                        status: 'active',
+                        revokedAt: undefined,
+                        activatedAt: new Date().toISOString(),
+                        expiresAt: new Date(Date.now() + ta.duration * 3600000).toISOString(),
+                      }
+                    });
+                    addLog(session.id, {
+                      type: 'system',
+                      message: 'Acceso temporal restaurado por el usuario',
+                    });
+                    addMessage(session.id, {
+                      sender: 'system',
+                      text: 'El acceso temporal a datos ha sido restaurado por el usuario.',
                     });
                   };
 
@@ -446,6 +470,29 @@ const UserTicketDetail: React.FC = () => {
                           >
                             Revocar acceso
                           </Button>
+                        )}
+                        {(ta.status === 'revoked' || ta.status === 'expired') && (
+                          <Dropdown
+                            menu={{
+                              items: [
+                                {
+                                  key: 'restore',
+                                  label: 'Restaurar acceso temporal',
+                                  onClick: handleRestore,
+                                },
+                              ],
+                            }}
+                            trigger={['click']}
+                            placement="bottomRight"
+                          >
+                            <Button
+                              type="text"
+                              size="small"
+                              icon={<MoreHorizontal size={16} color="#595959" />}
+                              style={{ borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                              data-testid="button-temp-access-menu"
+                            />
+                          </Dropdown>
                         )}
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: '130px 1fr', rowGap: 14, alignItems: 'center' }}>
