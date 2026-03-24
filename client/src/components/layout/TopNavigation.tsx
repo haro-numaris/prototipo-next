@@ -224,7 +224,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
             }}
             trigger={['click']}
           >
-            <Button type="text" icon={<QuestionCircleOutlined style={{ fontSize: 18, color: '#595959' }} />} />
+            <Button type="text" icon={<QuestionCircleOutlined style={{ fontSize: 18, color: currentPath.startsWith('/soporte') ? '#1867FF' : '#595959' }} />} />
           </Dropdown>
           <Button 
             type="text" 
