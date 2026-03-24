@@ -234,54 +234,48 @@ const UserTicketDetail: React.FC = () => {
                     <Info size={16} color="#595959" />
                     <Text strong style={{ fontSize: 14 }}>Resumen</Text>
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Estado</Text>
-                      <Tag style={{ color: status.color, background: status.bg, border: 'none', borderRadius: 4, fontSize: 14, margin: 0 }}>
-                        {status.label}
-                      </Tag>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Módulo</Text>
-                      <Text style={{ fontSize: 14 }}>{session.module ? MODULE_LABELS[session.module] || session.module : '—'}</Text>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Categoría</Text>
-                      <Text style={{ fontSize: 14 }}>{session.category}</Text>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Text style={{ fontSize: 14, color: '#8c8c8c' }}>ID</Text>
-                      <Space size={4}>
-                        <Text style={{ fontSize: 14, color: '#1867FF', fontWeight: 500 }}>{session.sessionCode}</Text>
-                        <Tooltip title={codeCopied ? 'Copiado' : 'Copiar'}>
-                          <Button
-                            type="text"
-                            size="small"
-                            onClick={handleCopyCode}
-                            style={{ padding: '0 4px', height: 20 }}
-                            icon={codeCopied ? <Check size={12} color="#52c41a" /> : <Copy size={12} color="#8c8c8c" />}
-                            data-testid="button-copy-code"
-                          />
-                        </Tooltip>
-                      </Space>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                      <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Creado</Text>
-                      <div style={{ textAlign: 'right', display: 'flex', alignItems: 'center', gap: 8 }}>
-                        {(() => {
-                          const creatorInitials = session.createdBy.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-                          return (
-                            <span style={{
-                              width: 26, height: 26, borderRadius: '50%', background: '#1867FF',
-                              color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                              fontSize: 10, fontWeight: 600, flexShrink: 0,
-                            }}>{creatorInitials}</span>
-                          );
-                        })()}
-                        <div>
-                          <Text style={{ fontSize: 14, display: 'block' }}>{session.createdBy}</Text>
-                          <Text style={{ fontSize: 12, color: '#8c8c8c' }}>{dayjs(session.createdAt).format('DD MMM YYYY, HH:mm')}</Text>
-                        </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '110px 1fr', rowGap: 14, alignItems: 'center' }}>
+                    <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Estado</Text>
+                    <Tag style={{ color: status.color, background: status.bg, border: 'none', borderRadius: 4, fontSize: 14, margin: 0, width: 'fit-content' }}>
+                      {status.label}
+                    </Tag>
+
+                    <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Módulo</Text>
+                    <Text style={{ fontSize: 14 }}>{session.module ? MODULE_LABELS[session.module] || session.module : '—'}</Text>
+
+                    <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Categoría</Text>
+                    <Text style={{ fontSize: 14 }}>{session.category}</Text>
+
+                    <Text style={{ fontSize: 14, color: '#8c8c8c' }}>ID</Text>
+                    <Space size={4}>
+                      <Text style={{ fontSize: 14, color: '#1867FF', fontWeight: 500 }}>{session.sessionCode}</Text>
+                      <Tooltip title={codeCopied ? 'Copiado' : 'Copiar'}>
+                        <Button
+                          type="text"
+                          size="small"
+                          onClick={handleCopyCode}
+                          style={{ padding: '0 4px', height: 20 }}
+                          icon={codeCopied ? <Check size={12} color="#52c41a" /> : <Copy size={12} color="#8c8c8c" />}
+                          data-testid="button-copy-code"
+                        />
+                      </Tooltip>
+                    </Space>
+
+                    <Text style={{ fontSize: 14, color: '#8c8c8c', alignSelf: 'start', paddingTop: 2 }}>Creado</Text>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      {(() => {
+                        const creatorInitials = session.createdBy.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+                        return (
+                          <span style={{
+                            width: 26, height: 26, borderRadius: '50%', background: '#1867FF',
+                            color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                            fontSize: 10, fontWeight: 600, flexShrink: 0,
+                          }}>{creatorInitials}</span>
+                        );
+                      })()}
+                      <div>
+                        <Text style={{ fontSize: 14, display: 'block' }}>{session.createdBy}</Text>
+                        <Text style={{ fontSize: 12, color: '#8c8c8c' }}>{dayjs(session.createdAt).format('DD MMM YYYY, HH:mm')}</Text>
                       </div>
                     </div>
                   </div>
@@ -292,7 +286,7 @@ const UserTicketDetail: React.FC = () => {
                     <Users size={16} color="#595959" />
                     <Text strong style={{ fontSize: 14 }}>Asignación</Text>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '110px 1fr', rowGap: 14, alignItems: 'center' }}>
                     <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Atendido por</Text>
                     {session.attendedBy ? (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -320,44 +314,41 @@ const UserTicketDetail: React.FC = () => {
                       <CircleAlert size={16} color="#595959" />
                       <Text strong style={{ fontSize: 14 }}>Contexto / Impacto</Text>
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Unidades afectadas</Text>
-                        {session.impact.unknown ? (
-                          <Text style={{ fontSize: 14, color: '#8c8c8c', fontStyle: 'italic' }}>Por confirmar</Text>
-                        ) : (
-                          <Space size={8}>
-                            <Text style={{ fontSize: 14, fontWeight: 600 }}>{session.impact.affectedUnitsCount || 0}</Text>
-                            {session.impact.affectedUnitIds.length > 0 && (
-                              <a
-                                onClick={() => setUnitsModalOpen(true)}
-                                style={{ fontSize: 14, color: '#1867FF', cursor: 'pointer' }}
-                                data-testid="link-view-units"
-                              >
-                                Ver unidades
-                              </a>
-                            )}
-                          </Space>
-                        )}
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Flota / Grupo</Text>
-                        <Text style={{ fontSize: 14 }}>
-                          {session.impact.scopeType === 'org' ? 'Toda la cuenta' :
-                           session.impact.scopeType === 'fleet' ? session.impact.fleetName :
-                           session.impact.scopeType === 'units' ? 'Específicas' : 'Por confirmar'}
-                        </Text>
-                      </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '130px 1fr', rowGap: 14, alignItems: 'center' }}>
+                      <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Unidades afectadas</Text>
+                      {session.impact.unknown ? (
+                        <Text style={{ fontSize: 14, color: '#8c8c8c', fontStyle: 'italic' }}>Por confirmar</Text>
+                      ) : (
+                        <Space size={8}>
+                          <Text style={{ fontSize: 14, fontWeight: 600 }}>{session.impact.affectedUnitsCount || 0}</Text>
+                          {session.impact.affectedUnitIds.length > 0 && (
+                            <a
+                              onClick={() => setUnitsModalOpen(true)}
+                              style={{ fontSize: 14, color: '#1867FF', cursor: 'pointer' }}
+                              data-testid="link-view-units"
+                            >
+                              Ver unidades
+                            </a>
+                          )}
+                        </Space>
+                      )}
+
+                      <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Flota / Grupo</Text>
+                      <Text style={{ fontSize: 14 }}>
+                        {session.impact.scopeType === 'org' ? 'Toda la cuenta' :
+                         session.impact.scopeType === 'fleet' ? session.impact.fleetName :
+                         session.impact.scopeType === 'units' ? 'Específicas' : 'Por confirmar'}
+                      </Text>
+
                       {session.impact.lastReportAgoText && (
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <>
                           <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Último reporte</Text>
                           <Text style={{ fontSize: 14 }}>{session.impact.lastReportAgoText}</Text>
-                        </div>
+                        </>
                       )}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Tipo</Text>
-                        <Text style={{ fontSize: 14 }}>{session.impact.incidentType}</Text>
-                      </div>
+
+                      <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Tipo</Text>
+                      <Text style={{ fontSize: 14 }}>{session.impact.incidentType}</Text>
                     </div>
                   </div>
                 )}
