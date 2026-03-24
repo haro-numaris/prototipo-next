@@ -438,6 +438,7 @@ const NewTicket: React.FC = () => {
                     );
                   })}
                 </div>
+                {errors.category && <Text style={{ color: '#ff4d4f', fontSize: 14, marginTop: 6, display: 'block' }}>Selecciona una categoría</Text>}
               </div>
 
               <div style={{ marginBottom: 20 }}>
@@ -767,10 +768,27 @@ const NewTicket: React.FC = () => {
           </Button>
           <Button
             type="primary"
-            disabled={(step === 1 && !step1Valid) || (step === 2 && !step2Valid)}
             onClick={() => {
-              if (step < 3) setStep(step + 1);
-              else handleCreate();
+              if (step === 1) {
+                const newErrors: Record<string, boolean> = {};
+                if (!category) newErrors.category = true;
+                if (!module) newErrors.module = true;
+                if (!subject.trim()) newErrors.subject = true;
+                if (!description.trim()) newErrors.description = true;
+                if (Object.keys(newErrors).length > 0) {
+                  setErrors(newErrors);
+                  return;
+                }
+                setStep(2);
+              } else if (step === 2) {
+                if (!impactScope) {
+                  setErrors({ impactScope: true });
+                  return;
+                }
+                setStep(3);
+              } else {
+                handleCreate();
+              }
             }}
             style={{ background: '#1867FF', borderColor: '#1867FF', borderRadius: 8 }}
             data-testid="button-next"
