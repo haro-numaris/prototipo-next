@@ -425,7 +425,7 @@ const UserTicketDetail: React.FC = () => {
           </div>
         </div>
 
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: '#fff', overflow: 'hidden' }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: '#fafafa', overflow: 'hidden' }}>
           <div style={{ flex: 1, overflowY: 'auto', padding: '24px 24px 16px' }}>
             {isClosedOrResolved && (
               <div style={{
