@@ -463,6 +463,9 @@ const NewTicket: React.FC = () => {
                 <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 6, display: 'block' }}>
                   <span style={{ color: '#ff4d4f' }}>* </span>Descripción
                 </label>
+                <Text style={{ fontSize: 13, color: '#8c8c8c', display: 'block', marginBottom: 6 }}>
+                  La descripción se utilizará como primer mensaje para explicar tu consulta.
+                </Text>
                 <TextArea
                   placeholder="Describe el problema o solicitud de soporte..."
                   value={description}
