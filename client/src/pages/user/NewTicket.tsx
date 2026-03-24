@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Typography, Button, Select, Input, Space, Switch, Modal, message, Checkbox, DatePicker } from 'antd';
+import { Typography, Button, Select, Input, Space, Switch, Modal, message, Checkbox, DatePicker, Steps } from 'antd';
 import { ArrowLeft, Bug, HelpCircle, CheckSquare, User, Users, Building2, Shield, Clock, Eye } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useSupportSessionsStore, TicketPriority, FLEET_NAMES, MOCK_UNITS, REPORT_TYPES, MOCK_ZONES } from '../../lib/supportSessionsStore';
@@ -203,34 +203,7 @@ const NewTicket: React.FC = () => {
     navigate(`/soporte/${sessionId}`);
   };
 
-  const stepLabels = ['Información', 'Impacto', 'Confirmación'];
-
-  const renderStepIndicator = () => (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px 0 0' }}>
-      {stepLabels.map((label, idx) => {
-        const stepNum = idx + 1;
-        const isActive = step >= stepNum;
-        return (
-          <React.Fragment key={label}>
-            {idx > 0 && (
-              <div style={{ flex: 1, height: 2, background: isActive ? '#1867FF' : '#e8e8e8', margin: '0 12px' }} />
-            )}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{
-                width: 28, height: 28, borderRadius: '50%',
-                background: isActive ? '#1867FF' : 'transparent',
-                border: isActive ? 'none' : '2px solid #d9d9d9',
-                color: isActive ? '#fff' : '#8c8c8c',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 14, fontWeight: 600,
-              }}>{stepNum}</div>
-              <Text style={{ fontSize: 14, fontWeight: step === stepNum ? 600 : 400, color: isActive ? '#1a1a1a' : '#8c8c8c' }}>{label}</Text>
-            </div>
-          </React.Fragment>
-        );
-      })}
-    </div>
-  );
+  const stepItems = [{ title: 'Información' }, { title: 'Impacto' }, { title: 'Confirmación' }];
 
   const renderContextFields = () => {
     if (!hasContextFields) return null;
@@ -343,61 +316,41 @@ const NewTicket: React.FC = () => {
   };
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fff' }}>
-      <div style={{
-        padding: '16px 24px',
-        background: '#fff',
-        borderBottom: '1px solid #f0f0f0',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Button
-            type="text"
-            onClick={handleCancel}
-            style={{
-              width: 36, height: 36, padding: 0,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              border: '1px solid #f0f0f0', borderRadius: 8,
-            }}
-            data-testid="button-back"
-          >
-            <ArrowLeft size={18} color="#595959" />
-          </Button>
-          <div>
-            <Text style={{ fontSize: 16, fontWeight: 600, color: '#1a1a1a', display: 'block' }}>
-              Nuevo ticket de soporte
-            </Text>
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', background: '#fff' }}>
+      <div style={{ background: '#fff', padding: '12px 24px', borderBottom: '1px solid #E4E7EC', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexShrink: 0 }}>
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', marginBottom: 2 }} onClick={handleCancel} data-testid="button-back">
+            <ArrowLeft size={14} color="#1D2939" />
+            <Text style={{ margin: 0, fontWeight: 600, fontSize: 16, color: '#1D2939' }}>Nuevo ticket de soporte</Text>
           </div>
         </div>
-        <div />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Button onClick={handleCancel} data-testid="button-cancel">Cancelar</Button>
+          <Button type="primary" onClick={step === 3 ? handleCreate : undefined} disabled={step !== 3} data-testid="button-create-ticket" style={{ background: '#1867FF', borderColor: '#1867FF' }}>Enviar ticket</Button>
+        </div>
       </div>
 
-      <div style={{ maxWidth: 760, width: '100%', margin: '0 auto', padding: '0 24px' }}>
-        {renderStepIndicator()}
+      <div style={{ padding: '16px 24px 0', flexShrink: 0 }}>
+        <div style={{ maxWidth: 896, margin: '0 auto' }}>
+          <Steps current={step - 1} items={stepItems} data-testid="step-indicator" />
+        </div>
       </div>
 
-      <div style={{ flex: 1, overflow: 'auto', padding: '24px 24px 0', background: '#fafafa' }}>
-        <div style={{ maxWidth: 760, margin: '0 auto' }}>
+      <div style={{ flex: 1, overflow: 'auto', padding: 24 }}>
+        <div style={{ maxWidth: 896, margin: '0 auto' }}>
 
           {step === 1 && (
-            <div style={{
-              background: '#fff',
-              border: '1px solid #f0f0f0',
-              borderRadius: 12,
-              padding: '24px 28px',
-              marginBottom: 20,
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
-                <div style={{ width: 36, height: 36, borderRadius: 10, background: '#f5f5f5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Bug size={18} color="#595959" />
+            <div style={{ border: '1px solid #E4E7EC', borderRadius: 16, marginBottom: 24 }}>
+              <div style={{ background: '#F9FAFB', padding: '20px 24px', display: 'flex', alignItems: 'center', gap: 12, borderRadius: '16px 16px 0 0' }}>
+                <div style={{ width: 40, height: 40, borderRadius: 10, background: '#F2F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Bug size={20} color="#667085" />
                 </div>
                 <div>
-                  <Text strong style={{ fontSize: 15, display: 'block', color: '#1a1a1a' }}>Información del ticket</Text>
-                  <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Describe tu solicitud o problema</Text>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: '#1D2939' }}>Información del ticket</div>
+                  <div style={{ fontSize: 13, color: '#667085' }}>Describe tu solicitud o problema</div>
                 </div>
               </div>
+              <div style={{ padding: '16px 24px' }}>
 
               <div style={{ marginBottom: 20 }}>
                 <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 10, display: 'block' }}>
@@ -491,26 +444,22 @@ const NewTicket: React.FC = () => {
               </div>
 
               {renderContextFields()}
+              </div>
             </div>
           )}
 
           {step === 2 && (
-            <div style={{
-              background: '#fff',
-              border: '1px solid #f0f0f0',
-              borderRadius: 12,
-              padding: '24px 28px',
-              marginBottom: 20,
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
-                <div style={{ width: 36, height: 36, borderRadius: 10, background: '#f5f5f5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Users size={18} color="#595959" />
+            <div style={{ border: '1px solid #E4E7EC', borderRadius: 16, marginBottom: 24 }}>
+              <div style={{ background: '#F9FAFB', padding: '20px 24px', display: 'flex', alignItems: 'center', gap: 12, borderRadius: '16px 16px 0 0' }}>
+                <div style={{ width: 40, height: 40, borderRadius: 10, background: '#F2F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Users size={20} color="#667085" />
                 </div>
                 <div>
-                  <Text strong style={{ fontSize: 15, display: 'block', color: '#1a1a1a' }}>Alcance del impacto</Text>
-                  <Text style={{ fontSize: 14, color: '#8c8c8c' }}>¿A quiénes y cómo afecta este problema?</Text>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: '#1D2939' }}>Alcance del impacto</div>
+                  <div style={{ fontSize: 13, color: '#667085' }}>¿A quiénes y cómo afecta este problema?</div>
                 </div>
               </div>
+              <div style={{ padding: '16px 24px' }}>
 
               <div style={{ marginBottom: 24 }}>
                 <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 10, display: 'block' }}>
@@ -596,26 +545,22 @@ const NewTicket: React.FC = () => {
                 </div>
               )}
 
+              </div>
             </div>
           )}
 
           {step === 3 && (
-            <div style={{
-              background: '#fff',
-              border: '1px solid #f0f0f0',
-              borderRadius: 12,
-              padding: '24px 28px',
-              marginBottom: 20,
-            }} data-wt="support.create.tempAccessConsent">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
-                <div style={{ width: 36, height: 36, borderRadius: 10, background: '#f5f5f5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Shield size={18} color="#595959" />
+            <div style={{ border: '1px solid #E4E7EC', borderRadius: 16, marginBottom: 24 }} data-wt="support.create.tempAccessConsent">
+              <div style={{ background: '#F9FAFB', padding: '20px 24px', display: 'flex', alignItems: 'center', gap: 12, borderRadius: '16px 16px 0 0' }}>
+                <div style={{ width: 40, height: 40, borderRadius: 10, background: '#F2F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Shield size={20} color="#667085" />
                 </div>
                 <div>
-                  <Text strong style={{ fontSize: 15, display: 'block', color: '#1a1a1a' }}>Acceso temporal a datos</Text>
-                  <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Permite a soporte acceder temporalmente a datos de tu organización</Text>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: '#1D2939' }}>Acceso temporal a datos</div>
+                  <div style={{ fontSize: 13, color: '#667085' }}>Permite a soporte acceder temporalmente a datos de tu organización</div>
                 </div>
               </div>
+              <div style={{ padding: '16px 24px' }}>
 
               <div style={{
                 padding: '16px 18px',
@@ -734,34 +679,20 @@ const NewTicket: React.FC = () => {
                 </div>
               )}
 
+              </div>
             </div>
           )}
         </div>
       </div>
 
-      <div style={{
-        padding: '14px 24px',
-        background: '#fff',
-        borderTop: '1px solid #f0f0f0',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-      }}>
-        <Button
-          disabled={step === 1}
-          onClick={() => setStep(step - 1)}
-          style={{ borderRadius: 8 }}
-          data-testid="button-previous"
-        >
-          Anterior
-        </Button>
-        <Space size={12}>
+      <div style={{ background: '#fff', padding: '12px 24px', borderTop: '1px solid #E4E7EC', flexShrink: 0 }}>
+        <div style={{ maxWidth: 896, margin: '0 auto', display: 'flex', justifyContent: 'space-between' }}>
           <Button
-            onClick={handleCancel}
-            style={{ borderRadius: 8 }}
-            data-testid="button-cancel"
+            disabled={step === 1}
+            onClick={() => setStep(step - 1)}
+            data-testid="button-previous"
           >
-            Cancelar
+            Anterior
           </Button>
           <Button
             type="primary"
@@ -787,12 +718,12 @@ const NewTicket: React.FC = () => {
                 handleCreate();
               }
             }}
-            style={{ background: '#1867FF', borderColor: '#1867FF', borderRadius: 8 }}
+            style={{ background: '#1867FF', borderColor: '#1867FF' }}
             data-testid="button-next"
           >
             {step === 3 ? 'Enviar ticket' : 'Siguiente'}
           </Button>
-        </Space>
+        </div>
       </div>
     </div>
   );
