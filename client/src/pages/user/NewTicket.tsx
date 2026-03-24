@@ -369,9 +369,6 @@ const NewTicket: React.FC = () => {
             <Text style={{ fontSize: 16, fontWeight: 600, color: '#1a1a1a', display: 'block' }}>
               Nuevo ticket de soporte
             </Text>
-            <Text style={{ fontSize: 14, color: '#8c8c8c' }}>
-              Soporte
-            </Text>
           </div>
         </div>
         <div />
