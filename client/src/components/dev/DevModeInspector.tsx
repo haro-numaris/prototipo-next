@@ -1474,20 +1474,23 @@ export const DevModeInspector: React.FC = () => {
     >
       {/* 1) Toggle Switch Container */}
       <div 
+        className="dev-mode-toggle-container"
         style={{ 
           position: 'fixed', 
           bottom: 24, 
-          right: 24, 
+          right: 0, 
           zIndex: 2147483647,
           display: 'flex',
           gap: 12,
           alignItems: 'center',
           pointerEvents: 'auto',
-          flexDirection: 'row-reverse' // This ensures the menu appears to the right (visually, but we want it behind?)
-          // Wait, if we want the menu to appear behind the toggle and push the toggle left:
-          // We can use flex-direction: row, and animate the menu width.
-          // Container is right-aligned. So if width grows, it grows to the left.
+          flexDirection: 'row-reverse',
+          transform: 'translateX(calc(100% - 8px))',
+          transition: 'transform 0.3s ease',
+          paddingRight: 24,
         }}
+        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.transform = 'translateX(0)'; }}
+        onMouseLeave={(e) => { if (!enabled) (e.currentTarget as HTMLElement).style.transform = 'translateX(calc(100% - 8px))'; }}
         data-dev-ignore="true"
       >
         {/* Tools Menu Button (Integrated) */}
