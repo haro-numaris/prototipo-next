@@ -195,8 +195,8 @@ const UserTicketDetail: React.FC = () => {
 
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
         <div style={{
-          width: 340,
-          minWidth: 340,
+          width: 459,
+          minWidth: 459,
           background: '#fff',
           borderRight: '1px solid #f0f0f0',
           display: 'flex',
