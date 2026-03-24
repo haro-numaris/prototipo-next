@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Typography, Button, Tag, Table, Input, Drawer, Space, Timeline, Tooltip } from 'antd';
+import { Typography, Button, Tag, Table, Input, Drawer, Space, Timeline, Tooltip, Tabs } from 'antd';
 import { Plus, Search, ArrowLeft, Send, Copy, Check, UserCheck, Info, XCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { useSupportSessionsStore, TicketStatus, isOperationalTicket, MOCK_UNITS, SupportSession } from '../../lib/supportSessionsStore';
+import { ModulePanel, ModulePageHeader } from '../../components/common/ModuleComponents';
 
 const { Text } = Typography;
 
@@ -35,6 +36,7 @@ const MyTickets: React.FC = () => {
   const navigate = useNavigate();
   const { sessions, updateSession, addMessage, addLog } = useSupportSessionsStore();
   const [searchTerm, setSearchTerm] = useState('');
+  const [activeTab, setActiveTab] = useState<string>('open');
   const [selectedSession, setSelectedSession] = useState<SupportSession | null>(null);
   const [sidebarTab, setSidebarTab] = useState<'info' | 'activity' | 'changes'>('info');
   const [newMessage, setNewMessage] = useState('');
@@ -42,6 +44,11 @@ const MyTickets: React.FC = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const filteredSessions = sessions.filter(session => {
+    const matchesTab = activeTab === 'open'
+      ? (session.status === 'open' || session.status === 'waiting')
+      : (session.status === 'resolved' || session.status === 'closed');
+
+    if (!matchesTab) return false;
     if (!searchTerm) return true;
     const term = searchTerm.toLowerCase();
     return (
@@ -252,63 +259,61 @@ const MyTickets: React.FC = () => {
   ];
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: '#fafafa' }}>
-      <div style={{
-        padding: '16px 24px',
-        background: '#fff',
-        borderBottom: '1px solid #f0f0f0',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-      }}>
-        <Text style={{ fontSize: 18, fontWeight: 600, color: '#1a1a1a' }} data-testid="text-page-title">
-          Tickets de soporte
-        </Text>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Input
-            placeholder="Buscar tickets..."
-            prefix={<Search size={14} color="#bfbfbf" />}
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            style={{ width: 240, borderRadius: 6 }}
-            allowClear
-            data-testid="input-search"
-          />
-          <Button
-            type="primary"
-            icon={<Plus size={16} />}
-            onClick={() => navigate('/usuarios/soporte/nueva')}
-            style={{ background: '#1867FF', borderColor: '#1867FF', borderRadius: 6 }}
-            data-testid="button-new-ticket"
-          >
-            Nuevo ticket
-          </Button>
-        </div>
+    <div className="module-page" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ padding: '24px 24px 0 24px' }}>
+        <ModulePageHeader
+          title="Tickets de soporte"
+          searchBar={
+            <Input
+              placeholder="Buscar tickets..."
+              prefix={<Search size={14} color="#bfbfbf" />}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{ width: 240 }}
+              allowClear
+              data-testid="input-search"
+            />
+          }
+          primaryAction={{
+            label: 'Nuevo ticket',
+            onClick: () => navigate('/usuarios/soporte/nueva'),
+            icon: <Plus size={16} />,
+          }}
+        />
       </div>
 
-      <div style={{ flex: 1, overflow: 'auto', padding: 0 }}>
-        <Table
-          columns={columns}
-          dataSource={filteredSessions}
-          rowKey="id"
-          pagination={
-            filteredSessions.length > 10
-              ? { pageSize: 10, showTotal: (total) => `1 - ${Math.min(10, total)} de ${total} Tickets` }
-              : false
-          }
-          size="middle"
-          onRow={(record) => ({
-            onClick: () => {
-              setSelectedSession(record);
-              setSidebarTab('info');
-            },
-            style: { cursor: 'pointer' },
-            'data-testid': `row-ticket-${record.id}`,
-          })}
-          rowClassName={(record) => record.id === selectedSession?.id ? 'ant-table-row-selected' : ''}
-          style={{ background: '#fff' }}
-          data-testid="table-tickets"
+      <div style={{ padding: '0 24px 24px 24px', flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <Tabs
+          activeKey={activeTab}
+          onChange={(key) => setActiveTab(key)}
+          items={[
+            { key: 'open', label: 'Abiertos' },
+            { key: 'resolved', label: 'Resueltos' },
+          ]}
+          style={{ marginBottom: 0, marginTop: -8 }}
+          data-testid="tabs-filter"
         />
+
+        <ModulePanel padding={0}>
+          <Table
+            className="module-table"
+            columns={columns}
+            dataSource={filteredSessions}
+            rowKey="id"
+            pagination={false}
+            size="middle"
+            onRow={(record) => ({
+              onClick: () => {
+                setSelectedSession(record);
+                setSidebarTab('info');
+              },
+              style: { cursor: 'pointer' },
+              'data-testid': `row-ticket-${record.id}`,
+            })}
+            rowClassName={(record) => record.id === selectedSession?.id ? 'ant-table-row-selected' : ''}
+            data-testid="table-tickets"
+          />
+        </ModulePanel>
       </div>
 
       <Drawer
