@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { Button, Select, Input, InputNumber, Switch, Typography, Segmented, Collapse, Checkbox, message, Modal, Tag, Steps, Popover, Radio, Divider, Tooltip } from 'antd';
+import { Button, Select, Input, InputNumber, Switch, Typography, Segmented, Collapse, Checkbox, message, Modal, Tag, Steps, Popover, Radio, Divider, Tooltip, Space } from 'antd';
 import { ArrowLeftOutlined, PlusOutlined, CloseOutlined, DeleteOutlined, InfoCircleOutlined, DesktopOutlined, MobileOutlined, MailOutlined, BellOutlined, StarOutlined, ThunderboltOutlined, CheckOutlined, TagsOutlined, TeamOutlined, FileTextOutlined } from '@ant-design/icons';
 import { Gauge, Truck, MapPin, Tag as TagIcon, Clock, Calendar, AlertTriangle, XCircle, Terminal, MessageSquare, Bell, GripVertical, X, Plus, Search, Mail, Settings } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -1274,10 +1274,7 @@ const RuleWizard: React.FC = () => {
           </div>
           {currentStep > 0 && <Text style={{ color: '#667085', fontSize: 13, paddingLeft: 22 }} data-testid="text-selected-type">{typeLabels[ruleType]}</Text>}
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Button onClick={() => navigate('/reglas')} data-testid="button-cancel">Cancelar</Button>
-          <Button type="primary" onClick={() => { if (currentStep < 3) { message.warning('Es necesario completar el proceso para guardar la regla'); } else { setShowSaveModal(true); } }} data-testid="button-save-header">Guardar regla</Button>
-        </div>
+        <div />
       </div>
 
       {currentStep === 0 ? renderTypeSelection() : (
@@ -1297,11 +1294,14 @@ const RuleWizard: React.FC = () => {
           <div style={{ background: '#fff', padding: '12px 24px', borderTop: '1px solid #E4E7EC', flexShrink: 0 }}>
             <div style={{ maxWidth: 896, margin: '0 auto', display: 'flex', justifyContent: 'space-between' }}>
               <Button disabled={wizardStep <= 0} onClick={() => setCurrentStep(s => Math.max(1, s - 1))} data-testid="button-previous">Anterior</Button>
-              {wizardStep < 2 ? (
-                <Button type="primary" onClick={() => setCurrentStep(s => Math.min(3, s + 1))} data-testid="button-next">Siguiente</Button>
-              ) : (
-                <Button type="primary" onClick={() => { if (currentStep < 3) { message.warning('Es necesario completar el proceso para guardar la regla'); } else { setShowSaveModal(true); } }} data-testid="button-save-bottom">Guardar regla</Button>
-              )}
+              <Space size={12}>
+                <Button onClick={() => navigate('/reglas')} data-testid="button-cancel">Cancelar</Button>
+                {wizardStep < 2 ? (
+                  <Button type="primary" onClick={() => setCurrentStep(s => Math.min(3, s + 1))} data-testid="button-next">Siguiente</Button>
+                ) : (
+                  <Button type="primary" onClick={() => { if (currentStep < 3) { message.warning('Es necesario completar el proceso para guardar la regla'); } else { setShowSaveModal(true); } }} data-testid="button-save-bottom">Guardar regla</Button>
+                )}
+              </Space>
             </div>
           </div>
         </>

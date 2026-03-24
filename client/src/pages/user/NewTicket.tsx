@@ -324,10 +324,7 @@ const NewTicket: React.FC = () => {
             <Text style={{ margin: 0, fontWeight: 600, fontSize: 16, color: '#1D2939' }}>Nuevo ticket de soporte</Text>
           </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Button onClick={handleCancel} data-testid="button-cancel">Cancelar</Button>
-          <Button type="primary" onClick={step === 3 ? handleCreate : undefined} disabled={step !== 3} data-testid="button-create-ticket" style={{ background: '#1867FF', borderColor: '#1867FF' }}>Enviar ticket</Button>
-        </div>
+        <div />
       </div>
 
       <div style={{ padding: '16px 24px 0', flexShrink: 0 }}>
@@ -694,35 +691,43 @@ const NewTicket: React.FC = () => {
           >
             Anterior
           </Button>
-          <Button
-            type="primary"
-            onClick={() => {
-              if (step === 1) {
-                const newErrors: Record<string, boolean> = {};
-                if (!category) newErrors.category = true;
-                if (!module) newErrors.module = true;
-                if (!subject.trim()) newErrors.subject = true;
-                if (!description.trim()) newErrors.description = true;
-                if (Object.keys(newErrors).length > 0) {
-                  setErrors(newErrors);
-                  return;
+          <Space size={12}>
+            <Button
+              onClick={handleCancel}
+              data-testid="button-cancel"
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="primary"
+              onClick={() => {
+                if (step === 1) {
+                  const newErrors: Record<string, boolean> = {};
+                  if (!category) newErrors.category = true;
+                  if (!module) newErrors.module = true;
+                  if (!subject.trim()) newErrors.subject = true;
+                  if (!description.trim()) newErrors.description = true;
+                  if (Object.keys(newErrors).length > 0) {
+                    setErrors(newErrors);
+                    return;
+                  }
+                  setStep(2);
+                } else if (step === 2) {
+                  if (!impactScope) {
+                    setErrors({ impactScope: true });
+                    return;
+                  }
+                  setStep(3);
+                } else {
+                  handleCreate();
                 }
-                setStep(2);
-              } else if (step === 2) {
-                if (!impactScope) {
-                  setErrors({ impactScope: true });
-                  return;
-                }
-                setStep(3);
-              } else {
-                handleCreate();
-              }
-            }}
-            style={{ background: '#1867FF', borderColor: '#1867FF' }}
-            data-testid="button-next"
-          >
-            {step === 3 ? 'Enviar ticket' : 'Siguiente'}
-          </Button>
+              }}
+              style={{ background: '#1867FF', borderColor: '#1867FF' }}
+              data-testid="button-next"
+            >
+              {step === 3 ? 'Enviar ticket' : 'Siguiente'}
+            </Button>
+          </Space>
         </div>
       </div>
     </div>
