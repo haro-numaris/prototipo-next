@@ -89,9 +89,18 @@ const UserTicketDetail: React.FC = () => {
   };
 
   const handleCloseTicket = () => {
-    updateSession(session.id, { status: 'closed', endedAt: new Date().toISOString() });
-    addMessage(session.id, { sender: 'system', text: 'Ticket cerrado por el usuario' });
-    addLog(session.id, { type: 'ended', message: 'Ticket cerrado por el usuario' });
+    Modal.confirm({
+      title: '¿Cerrar este ticket?',
+      content: 'El ticket será marcado como cerrado. Si necesitas ayuda nuevamente, podrás reabrirlo más adelante.',
+      okText: 'Sí, cerrar',
+      cancelText: 'Cancelar',
+      okButtonProps: { danger: true },
+      onOk: () => {
+        updateSession(session.id, { status: 'closed', endedAt: new Date().toISOString() });
+        addMessage(session.id, { sender: 'system', text: 'Ticket cerrado por el usuario' });
+        addLog(session.id, { type: 'ended', message: 'Ticket cerrado por el usuario' });
+      }
+    });
   };
 
   const handleCopyCode = () => {
