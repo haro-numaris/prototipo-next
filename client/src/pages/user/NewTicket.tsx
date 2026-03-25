@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Typography, Button, Select, Input, Space, Switch, Modal, message, Checkbox, DatePicker, Steps } from 'antd';
 import { ArrowLeft, Bug, HelpCircle, CheckSquare, ClipboardList, User, Users, Building2, Shield, Clock, Eye } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useSupportSessionsStore, TicketPriority, FLEET_NAMES, MOCK_UNITS, REPORT_TYPES, MOCK_ZONES } from '../../lib/supportSessionsStore';
+import { useSupportSessionsStore, TicketPriority, MOCK_UNITS, REPORT_TYPES, MOCK_ZONES } from '../../lib/supportSessionsStore';
 
 const { Text } = Typography;
 const { TextArea } = Input;
@@ -144,7 +144,6 @@ const NewTicket: React.FC = () => {
   const [blockedOperation, setBlockedOperation] = useState(false);
   const [workaround, setWorkaround] = useState(false);
 
-  const [ctxFleet, setCtxFleet] = useState<string>('');
   const [ctxUnitIds, setCtxUnitIds] = useState<string[]>([]);
   const [ctxReportType, setCtxReportType] = useState('');
   const [ctxDateRange, setCtxDateRange] = useState<[any, any]>([null, null]);
@@ -167,11 +166,6 @@ const NewTicket: React.FC = () => {
   const showReportsContext = MODULES_WITH_REPORTS.includes(module);
   const showZonesContext = MODULES_WITH_ZONES.includes(module);
   const hasContextFields = showUnitsContext || showReportsContext || showZonesContext;
-
-  const fleetUnits = useMemo(() => {
-    if (!ctxFleet) return MOCK_UNITS;
-    return MOCK_UNITS.filter(u => u.fleetName === ctxFleet);
-  }, [ctxFleet]);
 
   const lastReportAuto = useMemo(() => {
     if (ctxUnitIds.length === 0) return '';
@@ -217,7 +211,6 @@ const NewTicket: React.FC = () => {
 
     const context: any = {};
     if (showUnitsContext) {
-      context.fleetName = ctxFleet || undefined;
       context.selectedUnitIds = ctxUnitIds.length > 0 ? ctxUnitIds : undefined;
       context.lastReportObserved = lastReportAuto || undefined;
     }
@@ -279,18 +272,6 @@ const NewTicket: React.FC = () => {
         {showUnitsContext && (
           <>
             <div style={{ marginBottom: 16 }}>
-              <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Flota / Grupo (opcional)</label>
-              <Select
-                style={{ width: '100%' }}
-                placeholder="Seleccionar flota..."
-                value={ctxFleet || undefined}
-                onChange={(val) => { setCtxFleet(val); setCtxUnitIds([]); }}
-                allowClear
-                options={FLEET_NAMES.map(f => ({ value: f, label: f }))}
-                data-testid="select-context-fleet"
-              />
-            </div>
-            <div style={{ marginBottom: 16 }}>
               <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Unidades afectadas (opcional)</label>
               <Select
                 mode="multiple"
@@ -301,7 +282,7 @@ const NewTicket: React.FC = () => {
                 showSearch
                 optionFilterProp="label"
                 maxTagCount={3}
-                options={fleetUnits.map(u => ({ value: u.id, label: u.name }))}
+                options={MOCK_UNITS.map(u => ({ value: u.id, label: u.name }))}
                 data-testid="select-context-units"
                 data-wt="support.create.unitsSelector"
               />
