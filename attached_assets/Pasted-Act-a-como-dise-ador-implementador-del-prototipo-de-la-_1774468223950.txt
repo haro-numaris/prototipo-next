@@ -1,0 +1,53 @@
+Actúa como diseñador + implementador del prototipo de la plataforma del usuario (Nivel 3) para el flujo de creación de ticket.
+
+OBJETIVO
+Al crear un ticket, el usuario debe poder:
+1) Seleccionar tipo/categoría/módulo y describir el problema.
+2) Aportar contexto/impacto (por ejemplo: unidades afectadas) sin tener que escribir listas manuales.
+3) Solicitar “Acceso temporal a datos” para que Soporte investigue, definiendo duración.
+
+A. FORMULARIO DE CREACIÓN DE TICKET (V1 escalable a V2 con IA)
+Quitar “prioridad” (no la elige el usuario).
+Campos:
+- Tipo de soporte (Incidencia / Soporte / Solicitud / Tarea)
+- Módulo (Monitoreo, Unidades, Zonas, Reglas de evento, Reportes, Configuración, etc.)
+- Necesidad (dropdown dinámico según módulo) (placeholder V1)
+- Asunto
+- Descripción (texto)
+- Contexto / Impacto (sección)
+  - Unidades afectadas (selector con búsqueda + multi-select)
+  - Flota/Grupo (opcional, dropdown)
+  - Último reporte (autollenado si se seleccionan unidades, placeholder si no)
+  - Botón “Agregar unidades afectadas” abre modal de selección
+- Acceso temporal a datos (sección)
+  - Toggle: “Permitir acceso temporal a Soporte para investigar”
+  - Duración (dropdown): 4h, 8h, 24h, 72h (limitado por el plan aplicado a su org; si el plan no permite acceso temporal, ocultar toda la sección)
+  - Texto de seguridad:
+    - “El acceso expira automáticamente.”
+    - “Puedes revocar el acceso en cualquier momento.”
+  - Checkbox confirmación:
+    - “Entiendo y autorizo el acceso temporal a datos para este caso.”
+
+B. COMPORTAMIENTO AL ENVIAR
+- El ticket se crea con:
+  - Prioridad calculada automáticamente (según reglas internas, placeholder)
+  - SLA aplicado (según plan de soporte de su organización)
+  - Acceso temporal: estado “Solicitado” + duración solicitada (si activó toggle)
+
+C. DETALLE DEL TICKET (VISTA CLIENTE)
+- Mostrar tarjeta “Acceso temporal”:
+  - Estado: Solicitado / Activo hasta X / Expirado / Revocado
+  - Botón: “Revocar acceso” (si solicitado o activo)
+  - Mensaje cuando expira
+- En conversación del ticket:
+  - Mantener chat como canal para aclarar contexto, pero NO depender del chat para capturar datos estructurados (unidades, módulo, etc.)
+
+D. DATOS MOCK
+Crear 5 tickets ejemplo:
+- 2 con acceso temporal solicitado (24h)
+- 1 con acceso temporal activo (hasta mañana)
+- 1 expirado
+- 1 sin acceso temporal
+
+ENTREGABLE
+Dejar implementado el formulario y la vista de detalle del ticket en Nivel 3 con selección de unidades y solicitud de acceso temporal.

@@ -1,19 +1,76 @@
 import React, { useState, useMemo } from 'react';
 import { Typography, Button, Select, Input, Space, Switch, Modal, message, Checkbox, DatePicker, Steps } from 'antd';
-import { ArrowLeft, Bug, HelpCircle, CheckSquare, User, Users, Building2, Shield, Clock, Eye } from 'lucide-react';
+import { ArrowLeft, Bug, HelpCircle, CheckSquare, ClipboardList, User, Users, Building2, Shield, Clock, Eye } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useSupportSessionsStore, TicketPriority, FLEET_NAMES, MOCK_UNITS, REPORT_TYPES, MOCK_ZONES } from '../../lib/supportSessionsStore';
 
 const { Text } = Typography;
 const { TextArea } = Input;
 
-type CategoryKey = 'Incidencia' | 'Soporte' | 'Tarea';
+type CategoryKey = 'Incidencia' | 'Soporte' | 'Solicitud' | 'Tarea';
 type ImpactScope = 'solo_yo' | 'varios' | 'todos';
 
 const CATEGORY_CARDS: { value: CategoryKey; label: string; icon: React.ReactNode; desc: string }[] = [
   { value: 'Incidencia', label: 'Incidencia', icon: <Bug size={28} />, desc: 'Algo no funciona como debería' },
   { value: 'Soporte', label: 'Soporte', icon: <HelpCircle size={28} />, desc: 'Necesito ayuda o tengo una pregunta' },
+  { value: 'Solicitud', label: 'Solicitud', icon: <ClipboardList size={28} />, desc: 'Solicitar acceso, permisos o recursos' },
   { value: 'Tarea', label: 'Tarea', icon: <CheckSquare size={28} />, desc: 'Solicitar un cambio o configuración' },
+];
+
+const NEED_OPTIONS: Record<string, { value: string; label: string }[]> = {
+  monitoreo: [
+    { value: 'no_actualiza', label: 'No se actualiza la posición' },
+    { value: 'datos_incorrectos', label: 'Datos incorrectos en el mapa' },
+    { value: 'unidad_no_aparece', label: 'Unidad no aparece en monitoreo' },
+    { value: 'otro', label: 'Otro' },
+  ],
+  reportes: [
+    { value: 'error_generar', label: 'Error al generar reporte' },
+    { value: 'datos_incompletos', label: 'Datos incompletos en reporte' },
+    { value: 'reporte_no_disponible', label: 'Reporte no disponible' },
+    { value: 'otro', label: 'Otro' },
+  ],
+  reglas_eventos: [
+    { value: 'regla_no_dispara', label: 'Regla no se dispara' },
+    { value: 'falsos_positivos', label: 'Falsos positivos' },
+    { value: 'configurar_regla', label: 'Ayuda para configurar regla' },
+    { value: 'otro', label: 'Otro' },
+  ],
+  unidades: [
+    { value: 'agregar_unidades', label: 'Agregar nuevas unidades' },
+    { value: 'editar_unidad', label: 'Editar datos de unidad' },
+    { value: 'unidad_sin_senal', label: 'Unidad sin señal' },
+    { value: 'otro', label: 'Otro' },
+  ],
+  dispositivos: [
+    { value: 'activar_dispositivo', label: 'Activar dispositivo' },
+    { value: 'dispositivo_offline', label: 'Dispositivo offline' },
+    { value: 'reemplazar_dispositivo', label: 'Reemplazar dispositivo' },
+    { value: 'otro', label: 'Otro' },
+  ],
+  zonas: [
+    { value: 'crear_geocerca', label: 'Crear geocerca' },
+    { value: 'geocerca_no_funciona', label: 'Geocerca no genera alertas' },
+    { value: 'editar_geocerca', label: 'Editar geocerca existente' },
+    { value: 'otro', label: 'Otro' },
+  ],
+  configuracion: [
+    { value: 'permisos', label: 'Problemas con permisos' },
+    { value: 'usuarios', label: 'Gestión de usuarios' },
+    { value: 'integraciones', label: 'Integraciones externas' },
+    { value: 'otro', label: 'Otro' },
+  ],
+  general: [
+    { value: 'consulta', label: 'Consulta general' },
+    { value: 'otro', label: 'Otro' },
+  ],
+};
+
+const DURATION_OPTIONS = [
+  { value: 4, label: '4 horas' },
+  { value: 8, label: '8 horas' },
+  { value: 24, label: '24 horas' },
+  { value: 72, label: '72 horas' },
 ];
 
 const MODULE_OPTIONS = [
@@ -41,6 +98,7 @@ const MODULE_LABEL_MAP: Record<string, string> = {
 const SUBJECT_PLACEHOLDERS: Record<CategoryKey, string> = {
   'Incidencia': 'Ej: Error al generar reporte de consumo de combustible',
   'Soporte': 'Ej: ¿Cómo configuro alertas de geocerca?',
+  'Solicitud': 'Ej: Solicitar acceso al módulo de reportes avanzados',
   'Tarea': 'Ej: Agregar 15 dispositivos nuevos Teltonika FMB120',
 };
 
@@ -56,6 +114,7 @@ const MODULES_WITH_ZONES = ['zonas'];
 
 function calculatePriority(category: CategoryKey, impactScope: ImpactScope, blockedOperation: boolean, _workaround: boolean): { priority: TicketPriority; priorityInternal: string } {
   if (category === 'Tarea') return { priority: 'low', priorityInternal: 'P4' };
+  if (category === 'Solicitud') return { priority: 'low', priorityInternal: 'P4' };
   if (category === 'Soporte') {
     return blockedOperation
       ? { priority: 'medium', priorityInternal: 'P3' }
@@ -77,6 +136,7 @@ const NewTicket: React.FC = () => {
   const [step, setStep] = useState(1);
   const [category, setCategory] = useState<CategoryKey | ''>('');
   const [module, setModule] = useState('');
+  const [need, setNeed] = useState('');
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
 
@@ -93,8 +153,8 @@ const NewTicket: React.FC = () => {
   const [ctxExpectedVsActual, setCtxExpectedVsActual] = useState('');
 
   const [tempAccessEnabled, setTempAccessEnabled] = useState(false);
-  const [tempAccessModules, setTempAccessModules] = useState<string[]>([]);
-  const [tempAccessNote, setTempAccessNote] = useState('');
+  const [tempAccessDuration, setTempAccessDuration] = useState(4);
+  const [tempAccessConsent, setTempAccessConsent] = useState(false);
 
   const [errors, setErrors] = useState<Record<string, boolean>>({});
 
@@ -127,10 +187,10 @@ const NewTicket: React.FC = () => {
     return `hace ${Math.floor(hrs / 24)}d`;
   }, [ctxUnitIds]);
 
+  const needOptions = module ? (NEED_OPTIONS[module] || []) : [];
+
   React.useEffect(() => {
-    if (module) {
-      setTempAccessModules([module]);
-    }
+    setNeed('');
   }, [module]);
 
   const handleCancel = () => {
@@ -175,9 +235,9 @@ const NewTicket: React.FC = () => {
     const tempAccess = tempAccessEnabled ? {
       enabled: true,
       status: 'pending' as const,
-      modules: tempAccessModules,
-      duration: 4,
-      note: tempAccessNote || undefined,
+      modules: module ? [module] : [],
+      duration: tempAccessDuration,
+      note: undefined,
     } : undefined;
 
     const sessionId = addSession({
@@ -353,7 +413,7 @@ const NewTicket: React.FC = () => {
                 <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 10, display: 'block' }}>
                   <span style={{ color: '#ff4d4f' }}>* </span>Categoría
                 </label>
-                <div style={{ display: 'flex', gap: 12 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                   {CATEGORY_CARDS.map(cat => {
                     const selected = category === cat.value;
                     return (
@@ -361,7 +421,6 @@ const NewTicket: React.FC = () => {
                         key={cat.value}
                         onClick={() => { setCategory(cat.value); setErrors(prev => ({ ...prev, category: false })); }}
                         style={{
-                          flex: 1,
                           padding: '14px 16px',
                           borderRadius: 10,
                           border: selected ? '2px solid #1867FF' : '1px solid #f0f0f0',
@@ -402,6 +461,20 @@ const NewTicket: React.FC = () => {
                   data-testid="select-module"
                 />
               </div>
+
+              {needOptions.length > 0 && (
+                <div style={{ marginBottom: 20 }}>
+                  <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 6, display: 'block' }}>Necesidad</label>
+                  <Select
+                    style={{ width: '100%' }}
+                    placeholder="Seleccionar necesidad..."
+                    value={need || undefined}
+                    onChange={setNeed}
+                    options={needOptions}
+                    data-testid="select-need"
+                  />
+                </div>
+              )}
 
               <div style={{ marginBottom: 20 }}>
                 <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 6, display: 'block' }}>
@@ -542,26 +615,23 @@ const NewTicket: React.FC = () => {
                 marginBottom: 20,
               }}>
                 <Text style={{ fontSize: 14, color: '#1a1a1a', lineHeight: '22px' }}>
-                  Para diagnosticar más rápido, puedes permitir que soporte tenga acceso temporal a los datos de tu organización. El acceso:
+                  Para diagnosticar más rápido, puedes permitir que soporte tenga acceso temporal a los datos de tu organización.
                 </Text>
                 <ul style={{ margin: '10px 0 0', paddingLeft: 20 }}>
                   <li style={{ fontSize: 14, color: '#595959', marginBottom: 4 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Clock size={14} color="#1867FF" /> Es temporal (ej. 4 horas)
+                      <Clock size={14} color="#1867FF" /> El acceso expira automáticamente
                     </div>
                   </li>
                   <li style={{ fontSize: 14, color: '#595959', marginBottom: 4 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Eye size={14} color="#1867FF" /> Se limita a módulos necesarios (solo lectura)
+                      <Eye size={14} color="#1867FF" /> Puedes revocar el acceso en cualquier momento
                     </div>
                   </li>
                   <li style={{ fontSize: 14, color: '#595959', marginBottom: 4 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <Shield size={14} color="#1867FF" /> Queda auditado
                     </div>
-                  </li>
-                  <li style={{ fontSize: 14, color: '#595959' }}>
-                    Puedes revocarlo cuando quieras
                   </li>
                 </ul>
               </div>
@@ -585,7 +655,7 @@ const NewTicket: React.FC = () => {
                 </div>
                 <Switch
                   checked={tempAccessEnabled}
-                  onChange={setTempAccessEnabled}
+                  onChange={(checked) => { setTempAccessEnabled(checked); if (!checked) setTempAccessConsent(false); }}
                   data-testid="switch-temp-access"
                 />
               </div>
@@ -598,56 +668,25 @@ const NewTicket: React.FC = () => {
                   border: '1px solid #f0f0f0',
                   marginBottom: 20,
                 }}>
-                  <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 12 }}>Opciones de acceso</Text>
-
                   <div style={{ marginBottom: 16 }}>
-                    <label style={{ fontSize: 14, color: '#595959', marginBottom: 8, display: 'block' }}>Módulos permitidos (solo lectura)</label>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                      {MODULE_OPTIONS.filter(m => m.value !== 'general').map(m => (
-                        <Checkbox
-                          key={m.value}
-                          checked={tempAccessModules.includes(m.value)}
-                          onChange={(e) => {
-                            if (e.target.checked) {
-                              setTempAccessModules(prev => [...prev, m.value]);
-                            } else {
-                              setTempAccessModules(prev => prev.filter(v => v !== m.value));
-                            }
-                          }}
-                          data-testid={`checkbox-module-${m.value}`}
-                        >
-                          <span style={{ fontSize: 14 }}>{m.label}</span>
-                        </Checkbox>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div style={{ marginBottom: 16 }}>
-                    <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Duración</label>
-                    <div style={{
-                      padding: '8px 14px',
-                      background: '#fafafa',
-                      borderRadius: 8,
-                      border: '1px solid #f0f0f0',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 6,
-                    }}>
-                      <Clock size={14} color="#8c8c8c" />
-                      <Text style={{ fontSize: 14, color: '#595959' }}>4 horas</Text>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Nota opcional</label>
-                    <Input
-                      placeholder="Ej: Permito acceso solo para revisar la flota norte..."
-                      value={tempAccessNote}
-                      onChange={(e) => setTempAccessNote(e.target.value)}
-                      style={{ fontSize: 14 }}
-                      data-testid="input-temp-access-note"
+                    <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Duración del acceso</label>
+                    <Select
+                      style={{ width: 200 }}
+                      value={tempAccessDuration}
+                      onChange={setTempAccessDuration}
+                      options={DURATION_OPTIONS}
+                      data-testid="select-temp-access-duration"
                     />
                   </div>
+
+                  <Checkbox
+                    checked={tempAccessConsent}
+                    onChange={(e) => { setTempAccessConsent(e.target.checked); setErrors(prev => ({ ...prev, tempAccessConsent: false })); }}
+                    data-testid="checkbox-temp-access-consent"
+                  >
+                    <span style={{ fontSize: 14 }}>Entiendo y autorizo el acceso temporal a datos para este caso</span>
+                  </Checkbox>
+                  {errors.tempAccessConsent && <Text style={{ color: '#ff4d4f', fontSize: 14, marginTop: 6, display: 'block' }}>Debes aceptar para continuar</Text>}
                 </div>
               )}
 
@@ -694,6 +733,10 @@ const NewTicket: React.FC = () => {
                   }
                   setStep(3);
                 } else {
+                  if (tempAccessEnabled && !tempAccessConsent) {
+                    setErrors({ tempAccessConsent: true });
+                    return;
+                  }
                   handleCreate();
                 }
               }}
