@@ -240,8 +240,12 @@ const NewTicket: React.FC = () => {
       note: undefined,
     } : undefined;
 
+    const resolvedSubject = need && need !== 'otro'
+      ? (NEED_OPTIONS[module]?.find(o => o.value === need)?.label || need)
+      : subject.trim();
+
     const sessionId = addSession({
-      subject: subject.trim(),
+      subject: resolvedSubject,
       status: 'open',
       priority,
       category: category as string,
@@ -464,32 +468,48 @@ const NewTicket: React.FC = () => {
 
               {needOptions.length > 0 && (
                 <div style={{ marginBottom: 20 }}>
-                  <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 6, display: 'block' }}>Necesidad</label>
+                  <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 6, display: 'block' }}>
+                    <span style={{ color: '#ff4d4f' }}>* </span>Asunto
+                  </label>
                   <Select
                     style={{ width: '100%' }}
-                    placeholder="Seleccionar necesidad..."
+                    placeholder="Seleccionar asunto..."
                     value={need || undefined}
-                    onChange={setNeed}
+                    onChange={(val) => { setNeed(val); setErrors(prev => ({ ...prev, subject: false })); if (val !== 'otro') setSubject(''); }}
                     options={needOptions}
+                    status={errors.subject ? 'error' : undefined}
                     data-testid="select-need"
                   />
+                  {need === 'otro' && (
+                    <Input
+                      placeholder={category ? SUBJECT_PLACEHOLDERS[category as CategoryKey] : 'Describe brevemente tu solicitud'}
+                      value={subject}
+                      onChange={(e) => { setSubject(e.target.value); setErrors(prev => ({ ...prev, subject: false })); }}
+                      maxLength={120}
+                      status={errors.subject ? 'error' : undefined}
+                      style={{ fontSize: 14, marginTop: 10 }}
+                      data-testid="input-subject"
+                    />
+                  )}
                 </div>
               )}
 
-              <div style={{ marginBottom: 20 }}>
-                <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 6, display: 'block' }}>
-                  <span style={{ color: '#ff4d4f' }}>* </span>Asunto
-                </label>
-                <Input
-                  placeholder={category ? SUBJECT_PLACEHOLDERS[category as CategoryKey] : 'Describe brevemente tu solicitud'}
-                  value={subject}
-                  onChange={(e) => { setSubject(e.target.value); setErrors(prev => ({ ...prev, subject: false })); }}
-                  maxLength={120}
-                  status={errors.subject ? 'error' : undefined}
-                  style={{ fontSize: 14 }}
-                  data-testid="input-subject"
-                />
-              </div>
+              {needOptions.length === 0 && (
+                <div style={{ marginBottom: 20 }}>
+                  <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 6, display: 'block' }}>
+                    <span style={{ color: '#ff4d4f' }}>* </span>Asunto
+                  </label>
+                  <Input
+                    placeholder={category ? SUBJECT_PLACEHOLDERS[category as CategoryKey] : 'Describe brevemente tu solicitud'}
+                    value={subject}
+                    onChange={(e) => { setSubject(e.target.value); setErrors(prev => ({ ...prev, subject: false })); }}
+                    maxLength={120}
+                    status={errors.subject ? 'error' : undefined}
+                    style={{ fontSize: 14 }}
+                    data-testid="input-subject"
+                  />
+                </div>
+              )}
 
               <div style={{ marginBottom: 20 }}>
                 <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 6, display: 'block' }}>
@@ -719,7 +739,9 @@ const NewTicket: React.FC = () => {
                   const newErrors: Record<string, boolean> = {};
                   if (!category) newErrors.category = true;
                   if (!module) newErrors.module = true;
-                  if (!subject.trim()) newErrors.subject = true;
+                  const hasNeedOptions = NEED_OPTIONS[module]?.length > 0;
+                  if (hasNeedOptions && !need) newErrors.subject = true;
+                  if ((!hasNeedOptions && !subject.trim()) || (need === 'otro' && !subject.trim())) newErrors.subject = true;
                   if (!description.trim()) newErrors.description = true;
                   if (Object.keys(newErrors).length > 0) {
                     setErrors(newErrors);
