@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Typography, Button, Select, Input, Space, Modal, message, Checkbox, DatePicker, Steps } from 'antd';
+import { Typography, Button, Select, Input, Space, Modal, message, Checkbox, DatePicker, Steps, Transfer } from 'antd';
 import { ArrowLeft, Bug, HelpCircle, CheckSquare, ClipboardList, User, Users, Building2, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useSupportSessionsStore, TicketPriority, MOCK_UNITS, REPORT_TYPES, MOCK_ZONES } from '../../lib/supportSessionsStore';
@@ -138,7 +138,10 @@ const NewTicket: React.FC = () => {
   const [blockedOperation, setBlockedOperation] = useState(false);
   const [workaround, setWorkaround] = useState(false);
 
+  const [ctxUnitScope, setCtxUnitScope] = useState<'all' | 'selected'>('all');
   const [ctxUnitIds, setCtxUnitIds] = useState<string[]>([]);
+  const [unitTransferOpen, setUnitTransferOpen] = useState(false);
+  const [unitTransferKeys, setUnitTransferKeys] = useState<string[]>([]);
   const [ctxReportType, setCtxReportType] = useState('');
   const [ctxDateRange, setCtxDateRange] = useState<[any, any]>([null, null]);
   const [ctxErrorMsg, setCtxErrorMsg] = useState('');
@@ -202,7 +205,8 @@ const NewTicket: React.FC = () => {
 
     const context: any = {};
     if (showUnitsContext) {
-      context.selectedUnitIds = ctxUnitIds.length > 0 ? ctxUnitIds : undefined;
+      context.unitScope = ctxUnitScope;
+      context.selectedUnitIds = ctxUnitScope === 'selected' && ctxUnitIds.length > 0 ? ctxUnitIds : undefined;
       context.lastReportObserved = lastReportAuto || undefined;
     }
     if (showReportsContext) {
@@ -262,22 +266,65 @@ const NewTicket: React.FC = () => {
 
         {showUnitsContext && (
           <>
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Unidades afectadas (opcional)</label>
-              <Select
-                mode="multiple"
-                style={{ width: '100%' }}
-                placeholder="Buscar y seleccionar unidades..."
-                value={ctxUnitIds}
-                onChange={setCtxUnitIds}
-                showSearch
-                optionFilterProp="label"
-                maxTagCount={3}
-                options={MOCK_UNITS.map(u => ({ value: u.id, label: u.name }))}
-                data-testid="select-context-units"
-                data-wt="support.create.unitsSelector"
-              />
+            <div style={{ display: 'flex', gap: 12, marginBottom: 16 }}>
+              <div style={{ width: '50%' }}>
+                <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Unidades afectadas (opcional)</label>
+                <Select
+                  style={{ width: '100%' }}
+                  value={ctxUnitScope}
+                  onChange={(val) => { setCtxUnitScope(val); if (val === 'all') { setCtxUnitIds([]); } }}
+                  options={[
+                    { value: 'all', label: 'Todas las unidades' },
+                    { value: 'selected', label: 'Unidades seleccionadas' },
+                  ]}
+                  data-testid="select-context-unit-scope"
+                />
+              </div>
+              {ctxUnitScope === 'selected' && (
+                <div style={{ width: '50%' }}>
+                  <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>&nbsp;</label>
+                  <Button
+                    style={{ width: '100%', textAlign: 'left', justifyContent: 'space-between', display: 'flex', alignItems: 'center' }}
+                    onClick={() => { setUnitTransferKeys([...ctxUnitIds]); setUnitTransferOpen(true); }}
+                    data-testid="button-select-units"
+                  >
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {ctxUnitIds.length === 0 ? 'Seleccionar unidades...' : `${ctxUnitIds.length} unidad${ctxUnitIds.length !== 1 ? 'es' : ''} seleccionada${ctxUnitIds.length !== 1 ? 's' : ''}`}
+                    </span>
+                  </Button>
+                </div>
+              )}
             </div>
+
+            <Modal
+              title="Seleccionar unidades"
+              open={unitTransferOpen}
+              onCancel={() => setUnitTransferOpen(false)}
+              width={640}
+              footer={
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Text style={{ fontSize: 14, color: '#595959' }}>Unidades seleccionadas: {unitTransferKeys.length}</Text>
+                  <Space>
+                    <Button onClick={() => setUnitTransferOpen(false)}>Cancelar</Button>
+                    <Button type="primary" style={{ background: '#1867FF', borderColor: '#1867FF' }} onClick={() => { setCtxUnitIds([...unitTransferKeys]); setUnitTransferOpen(false); }} data-testid="button-save-units">Guardar</Button>
+                  </Space>
+                </div>
+              }
+            >
+              <Text style={{ fontSize: 14, color: '#595959', display: 'block', marginBottom: 16 }}>Selecciona las unidades afectadas por este ticket.</Text>
+              <Transfer
+                dataSource={MOCK_UNITS.map(u => ({ key: u.id, title: u.name }))}
+                titles={[`${MOCK_UNITS.length - unitTransferKeys.length} Disponibles`, `${unitTransferKeys.length} Seleccionados`]}
+                targetKeys={unitTransferKeys}
+                onChange={setUnitTransferKeys}
+                render={item => item.title}
+                showSearch
+                searchPlaceholder="Buscar..."
+                listStyle={{ width: '100%', height: 340 }}
+                locale={{ itemUnit: '', itemsUnit: '', searchPlaceholder: 'Buscar...' }}
+              />
+            </Modal>
+
             {lastReportAuto && (
               <div style={{ marginBottom: 16, padding: '10px 14px', background: '#f6ffed', borderRadius: 8, border: '1px solid #b7eb8f' }}>
                 <Text style={{ fontSize: 14, color: '#389e0d' }}>Último reporte observado: <strong>{lastReportAuto}</strong></Text>
