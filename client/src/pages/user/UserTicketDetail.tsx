@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Typography, Button, Tag, Space, Timeline, Table, Input, Alert, Tooltip, Modal } from 'antd';
-import { ArrowLeft, Plus, UserCheck, Info, XCircle, Send, Copy, Check, CircleAlert, Users, Paperclip, X, FileText, Image as ImageIcon, Shield } from 'lucide-react';
+import { ArrowLeft, Plus, UserCheck, Info, XCircle, Send, Copy, Check, CircleAlert, Users, Paperclip, X, FileText, Image as ImageIcon } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { useSupportSessionsStore, TicketStatus, isOperationalTicket, MOCK_UNITS } from '../../lib/supportSessionsStore';
@@ -407,21 +407,6 @@ const UserTicketDetail: React.FC = () => {
                   </Modal>
                 )}
 
-                <div style={{ border: '1px solid #f0f0f0', borderRadius: 10, padding: '18px 20px', background: '#fff' }} data-wt="support.ticketDetail.accessStatus">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                    <Shield size={16} color="#595959" />
-                    <Text strong style={{ fontSize: 14 }}>Acceso para soporte</Text>
-                  </div>
-                  {isClosedOrResolved ? (
-                    <Tag style={{ color: '#cf1322', background: '#fff1f0', border: 'none', borderRadius: 4, fontSize: 14, margin: 0 }} data-testid="tag-access-revoked">
-                      Revocado
-                    </Tag>
-                  ) : (
-                    <Tag style={{ color: '#389e0d', background: '#f6ffed', border: 'none', borderRadius: 4, fontSize: 14, margin: 0 }} data-testid="tag-access-active">
-                      Activo
-                    </Tag>
-                  )}
-                </div>
               </div>
             )}
 
