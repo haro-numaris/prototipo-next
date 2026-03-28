@@ -111,12 +111,12 @@ export const MOCK_UNITS: MockUnit[] = [
 export const FLEET_NAMES = ['Flota Norte', 'Flota Sur', 'Flota Centro', 'Flota Premium'];
 
 export const REPORT_TYPES = [
-  'Consumo de combustible',
-  'Distancia recorrida',
-  'Tiempo de motor encendido',
-  'Geocercas',
-  'Velocidad',
-  'Resumen general',
+  'Resumen Diario',
+  'Traslados y Paradas',
+  'Última Ubicación',
+  'Conectividad',
+  'Condiciones',
+  'Snapshot',
   'Otro',
 ];
 
