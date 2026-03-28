@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Typography, Button, Tag, Space, Timeline, Table, Input, Alert, Tooltip, Modal, Dropdown } from 'antd';
-import { ArrowLeft, Plus, UserCheck, Info, XCircle, Send, Copy, Check, CircleAlert, Users, Paperclip, X, FileText, Image as ImageIcon, Shield, Clock, MoreHorizontal } from 'lucide-react';
+import { Typography, Button, Tag, Space, Timeline, Table, Input, Alert, Tooltip, Modal } from 'antd';
+import { ArrowLeft, Plus, UserCheck, Info, XCircle, Send, Copy, Check, CircleAlert, Users, Paperclip, X, FileText, Image as ImageIcon, Shield } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { useSupportSessionsStore, TicketStatus, isOperationalTicket, MOCK_UNITS } from '../../lib/supportSessionsStore';
@@ -91,14 +91,19 @@ const UserTicketDetail: React.FC = () => {
   const handleCloseTicket = () => {
     Modal.confirm({
       title: '¿Cerrar este ticket?',
-      content: 'El ticket será marcado como cerrado. Si necesitas ayuda nuevamente, podrás reabrirlo más adelante.',
+      content: (
+        <div>
+          <p style={{ margin: '0 0 12px' }}>El ticket será marcado como cerrado. Si necesitas ayuda nuevamente, podrás reabrirlo más adelante.</p>
+          <p style={{ margin: 0, color: '#d46b08', fontSize: 13 }}>Al cerrar el ticket, el acceso de soporte se revocará automáticamente.</p>
+        </div>
+      ),
       okText: 'Sí, cerrar',
       cancelText: 'Cancelar',
       okButtonProps: { danger: true },
       onOk: () => {
         updateSession(session.id, { status: 'closed', endedAt: new Date().toISOString() });
-        addMessage(session.id, { sender: 'system', text: 'Ticket cerrado por el usuario' });
-        addLog(session.id, { type: 'ended', message: 'Ticket cerrado por el usuario' });
+        addMessage(session.id, { sender: 'system', text: 'Ticket cerrado por el usuario. El acceso de soporte ha sido revocado automáticamente.' });
+        addLog(session.id, { type: 'ended', message: 'Ticket cerrado por el usuario — acceso de soporte revocado' });
       }
     });
   };
@@ -402,164 +407,21 @@ const UserTicketDetail: React.FC = () => {
                   </Modal>
                 )}
 
-                {(() => {
-                  const ta = session.tempAccess;
-                  if (!ta || !ta.enabled) return null;
-
-                  const accessStatusConfig: Record<string, { label: string; color: string; bg: string }> = {
-                    pending: { label: 'Pendiente', color: '#d46b08', bg: '#fff7e6' },
-                    active: { label: 'Activo', color: '#389e0d', bg: '#f6ffed' },
-                    expired: { label: 'Expirado', color: '#8c8c8c', bg: '#fafafa' },
-                    revoked: { label: 'Revocado', color: '#cf1322', bg: '#fff1f0' },
-                  };
-
-                  const cfg = accessStatusConfig[ta.status] || accessStatusConfig.pending;
-
-                  const handleRevoke = () => {
-                    Modal.confirm({
-                      title: '¿Revocar acceso temporal?',
-                      content: 'El equipo de soporte perderá acceso inmediatamente a los datos de tu organización.',
-                      okText: 'Sí, revocar',
-                      cancelText: 'Cancelar',
-                      okButtonProps: { danger: true },
-                      onOk: () => {
-                        updateSession(session.id, {
-                          tempAccess: {
-                            ...ta,
-                            status: 'revoked',
-                            revokedAt: new Date().toISOString(),
-                          }
-                        });
-                        addLog(session.id, {
-                          type: 'system',
-                          message: 'Acceso temporal revocado por el usuario',
-                        });
-                        addMessage(session.id, {
-                          sender: 'system',
-                          text: 'El acceso temporal a datos ha sido revocado por el usuario.',
-                        });
-                      }
-                    });
-                  };
-
-                  const handleRestore = () => {
-                    updateSession(session.id, {
-                      tempAccess: {
-                        ...ta,
-                        status: 'active',
-                        revokedAt: undefined,
-                        activatedAt: new Date().toISOString(),
-                        expiresAt: new Date(Date.now() + ta.duration * 3600000).toISOString(),
-                      }
-                    });
-                    addLog(session.id, {
-                      type: 'system',
-                      message: 'Acceso temporal restaurado por el usuario',
-                    });
-                    addMessage(session.id, {
-                      sender: 'system',
-                      text: 'El acceso temporal a datos ha sido restaurado por el usuario.',
-                    });
-                  };
-
-                  const expiresText = ta.expiresAt
-                    ? (() => {
-                        const diff = new Date(ta.expiresAt).getTime() - Date.now();
-                        if (diff <= 0) return 'Expirado';
-                        const mins = Math.floor(diff / 60000);
-                        if (mins < 60) return `${mins} min`;
-                        const hrs = Math.floor(mins / 60);
-                        return `${hrs}h ${mins % 60}min`;
-                      })()
-                    : null;
-
-                  return (
-                    <div style={{ border: '1px solid #f0f0f0', borderRadius: 10, padding: '18px 20px', background: '#fff' }} data-wt="support.ticketDetail.tempAccess.status">
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <Shield size={16} color="#595959" />
-                          <Text strong style={{ fontSize: 14 }}>Acceso temporal</Text>
-                        </div>
-                        {(ta.status === 'active' || ta.status === 'pending') && (
-                          <Button
-                            danger
-                            size="small"
-                            onClick={handleRevoke}
-                            style={{ borderRadius: 6 }}
-                            data-testid="button-revoke-access"
-                            data-wt="support.ticketDetail.tempAccess.revoke"
-                          >
-                            Revocar acceso
-                          </Button>
-                        )}
-                        {(ta.status === 'revoked' || ta.status === 'expired') && (
-                          <Dropdown
-                            menu={{
-                              items: [
-                                {
-                                  key: 'restore',
-                                  label: 'Restaurar acceso temporal',
-                                  onClick: handleRestore,
-                                },
-                              ],
-                            }}
-                            trigger={['click']}
-                            placement="bottomRight"
-                          >
-                            <Button
-                              type="text"
-                              size="small"
-                              icon={<MoreHorizontal size={16} color="#595959" />}
-                              style={{ borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                              data-testid="button-temp-access-menu"
-                            />
-                          </Dropdown>
-                        )}
-                      </div>
-                      <div style={{ display: 'grid', gridTemplateColumns: '130px 1fr', rowGap: 14, alignItems: 'center' }}>
-                        <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Estado</Text>
-                        <Tag style={{ color: cfg.color, background: cfg.bg, border: 'none', borderRadius: 4, fontSize: 14, margin: 0, width: 'fit-content' }}>
-                          {cfg.label}
-                        </Tag>
-
-                        <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Consentimiento</Text>
-                        <Text style={{ fontSize: 14, color: '#389e0d', fontWeight: 500 }}>Sí</Text>
-
-                        {ta.status === 'active' && expiresText && (
-                          <>
-                            <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Expira en</Text>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                              <Clock size={14} color="#1867FF" />
-                              <Text style={{ fontSize: 14, fontWeight: 500 }}>{expiresText}</Text>
-                            </div>
-                          </>
-                        )}
-
-                        <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Módulos</Text>
-                        <Text style={{ fontSize: 14 }}>
-                          {ta.modules.map(m => m.charAt(0).toUpperCase() + m.slice(1)).join(', ')}
-                        </Text>
-
-                        <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Duración</Text>
-                        <Text style={{ fontSize: 14 }}>{ta.duration}h</Text>
-
-                        {ta.note && (
-                          <>
-                            <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Nota</Text>
-                            <Text style={{ fontSize: 14 }}>{ta.note}</Text>
-                          </>
-                        )}
-                      </div>
-
-                      {ta.status === 'pending' && (
-                        <div style={{ marginTop: 14, padding: '10px 14px', background: '#fff7e6', borderRadius: 8, border: '1px solid #ffd591' }}>
-                          <Text style={{ fontSize: 13, color: '#d46b08' }}>Cuando soporte tome el ticket, verás aquí el estado y tiempo restante.</Text>
-                        </div>
-                      )}
-
-                    </div>
-                  );
-                })()}
+                <div style={{ border: '1px solid #f0f0f0', borderRadius: 10, padding: '18px 20px', background: '#fff' }} data-wt="support.ticketDetail.accessStatus">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+                    <Shield size={16} color="#595959" />
+                    <Text strong style={{ fontSize: 14 }}>Acceso para soporte</Text>
+                  </div>
+                  {isClosedOrResolved ? (
+                    <Tag style={{ color: '#cf1322', background: '#fff1f0', border: 'none', borderRadius: 4, fontSize: 14, margin: 0 }} data-testid="tag-access-revoked">
+                      Revocado
+                    </Tag>
+                  ) : (
+                    <Tag style={{ color: '#389e0d', background: '#f6ffed', border: 'none', borderRadius: 4, fontSize: 14, margin: 0 }} data-testid="tag-access-active">
+                      Activo
+                    </Tag>
+                  )}
+                </div>
               </div>
             )}
 

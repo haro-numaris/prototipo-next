@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { Typography, Button, Select, Input, Space, Switch, Modal, message, Checkbox, DatePicker, Steps } from 'antd';
-import { ArrowLeft, Bug, HelpCircle, CheckSquare, ClipboardList, User, Users, Building2, Shield, Clock, Eye } from 'lucide-react';
+import { Typography, Button, Select, Input, Space, Modal, message, Checkbox, DatePicker, Steps } from 'antd';
+import { ArrowLeft, Bug, HelpCircle, CheckSquare, ClipboardList, User, Users, Building2, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useSupportSessionsStore, TicketPriority, MOCK_UNITS, REPORT_TYPES, MOCK_ZONES } from '../../lib/supportSessionsStore';
 
@@ -66,12 +66,6 @@ const NEED_OPTIONS: Record<string, { value: string; label: string }[]> = {
   ],
 };
 
-const DURATION_OPTIONS = [
-  { value: 4, label: '4 horas' },
-  { value: 8, label: '8 horas' },
-  { value: 24, label: '24 horas' },
-  { value: 72, label: '72 horas' },
-];
 
 const MODULE_OPTIONS = [
   { value: 'monitoreo', label: 'Monitoreo' },
@@ -151,9 +145,6 @@ const NewTicket: React.FC = () => {
   const [ctxZone, setCtxZone] = useState('');
   const [ctxExpectedVsActual, setCtxExpectedVsActual] = useState('');
 
-  const [tempAccessEnabled, setTempAccessEnabled] = useState(false);
-  const [tempAccessDuration, setTempAccessDuration] = useState(4);
-  const [tempAccessConsent, setTempAccessConsent] = useState(false);
 
   const [errors, setErrors] = useState<Record<string, boolean>>({});
 
@@ -225,13 +216,13 @@ const NewTicket: React.FC = () => {
       context.expectedVsActual = ctxExpectedVsActual || undefined;
     }
 
-    const tempAccess = tempAccessEnabled ? {
+    const tempAccess = {
       enabled: true,
-      status: 'pending' as const,
+      status: 'active' as const,
       modules: module ? [module] : [],
-      duration: tempAccessDuration,
-      note: undefined,
-    } : undefined;
+      duration: 0,
+      activatedAt: new Date().toISOString(),
+    };
 
     const resolvedSubject = need && need !== 'otro'
       ? (NEED_OPTIONS[module]?.find(o => o.value === need)?.label || need)
@@ -598,101 +589,27 @@ const NewTicket: React.FC = () => {
           )}
 
           {step === 3 && (
-            <div style={{ border: '1px solid #E4E7EC', borderRadius: 16, marginBottom: 24 }} data-wt="support.create.tempAccessConsent">
+            <div style={{ border: '1px solid #E4E7EC', borderRadius: 16, marginBottom: 24 }} data-wt="support.create.accessInfo">
               <div style={{ background: '#F9FAFB', padding: '20px 24px', display: 'flex', alignItems: 'center', gap: 12, borderRadius: '16px 16px 0 0' }}>
                 <div style={{ width: 40, height: 40, borderRadius: 10, background: '#F2F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Shield size={20} color="#667085" />
                 </div>
                 <div>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: '#1D2939' }}>Acceso temporal a datos</div>
-                  <div style={{ fontSize: 13, color: '#667085' }}>Permite a soporte acceder temporalmente a datos de tu organización</div>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: '#1D2939' }}>Acceso para soporte</div>
+                  <div style={{ fontSize: 13, color: '#667085' }}>Información sobre el acceso automático</div>
                 </div>
               </div>
               <div style={{ padding: '16px 24px' }}>
-
-              <div style={{
-                padding: '16px 18px',
-                background: '#f0f5ff',
-                borderRadius: 10,
-                border: '1px solid #d6e4ff',
-                marginBottom: 20,
-              }}>
-                <Text style={{ fontSize: 14, color: '#1a1a1a', lineHeight: '22px' }}>
-                  Para diagnosticar más rápido, puedes permitir que soporte tenga acceso temporal a los datos de tu organización.
-                </Text>
-                <ul style={{ margin: '10px 0 0', paddingLeft: 20 }}>
-                  <li style={{ fontSize: 14, color: '#595959', marginBottom: 4 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Clock size={14} color="#1867FF" /> El acceso expira automáticamente
-                    </div>
-                  </li>
-                  <li style={{ fontSize: 14, color: '#595959', marginBottom: 4 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Eye size={14} color="#1867FF" /> Puedes revocar el acceso en cualquier momento
-                    </div>
-                  </li>
-                  <li style={{ fontSize: 14, color: '#595959', marginBottom: 4 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Shield size={14} color="#1867FF" /> Queda auditado
-                    </div>
-                  </li>
-                </ul>
-              </div>
-
-              <div style={{
-                padding: '14px 16px',
-                background: tempAccessEnabled ? '#f6ffed' : '#fafafa',
-                borderRadius: 10,
-                border: tempAccessEnabled ? '1px solid #b7eb8f' : '1px solid #f0f0f0',
-                marginBottom: 20,
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                transition: 'all 0.2s',
-              }}>
-                <div>
-                  <Text strong style={{ fontSize: 14, display: 'block' }}>Permitir acceso temporal para este ticket</Text>
-                  <Text style={{ fontSize: 14, color: '#8c8c8c' }}>
-                    {tempAccessEnabled ? 'Soporte podrá acceder a datos de tu organización temporalmente' : 'Sin acceso temporal — soporte se limitará a lo que compartas por chat'}
-                  </Text>
-                </div>
-                <Switch
-                  checked={tempAccessEnabled}
-                  onChange={(checked) => { setTempAccessEnabled(checked); if (!checked) setTempAccessConsent(false); }}
-                  data-testid="switch-temp-access"
-                />
-              </div>
-
-              {tempAccessEnabled && (
                 <div style={{
                   padding: '16px 18px',
-                  background: '#fff',
+                  background: '#f0f5ff',
                   borderRadius: 10,
-                  border: '1px solid #f0f0f0',
-                  marginBottom: 20,
+                  border: '1px solid #d6e4ff',
                 }}>
-                  <div style={{ marginBottom: 16 }}>
-                    <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Duración del acceso</label>
-                    <Select
-                      style={{ width: 200 }}
-                      value={tempAccessDuration}
-                      onChange={setTempAccessDuration}
-                      options={DURATION_OPTIONS}
-                      data-testid="select-temp-access-duration"
-                    />
-                  </div>
-
-                  <Checkbox
-                    checked={tempAccessConsent}
-                    onChange={(e) => { setTempAccessConsent(e.target.checked); setErrors(prev => ({ ...prev, tempAccessConsent: false })); }}
-                    data-testid="checkbox-temp-access-consent"
-                  >
-                    <span style={{ fontSize: 14 }}>Entiendo y autorizo el acceso temporal a datos para este caso</span>
-                  </Checkbox>
-                  {errors.tempAccessConsent && <Text style={{ color: '#ff4d4f', fontSize: 14, marginTop: 6, display: 'block' }}>Debes aceptar para continuar</Text>}
+                  <Text style={{ fontSize: 14, color: '#1a1a1a', lineHeight: '22px' }}>
+                    Al enviar este ticket, autorizas a soporte a acceder a la información necesaria para investigar el problema mientras el ticket esté abierto. El acceso se revoca automáticamente al cerrarlo.
+                  </Text>
                 </div>
-              )}
-
               </div>
             </div>
           )}
@@ -738,10 +655,6 @@ const NewTicket: React.FC = () => {
                   }
                   setStep(3);
                 } else {
-                  if (tempAccessEnabled && !tempAccessConsent) {
-                    setErrors({ tempAccessConsent: true });
-                    return;
-                  }
                   handleCreate();
                 }
               }}
