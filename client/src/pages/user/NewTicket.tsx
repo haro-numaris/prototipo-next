@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Typography, Button, Select, Input, Space, Modal, message, Checkbox, DatePicker, Steps, Transfer } from 'antd';
-import { ArrowLeft, Bug, HelpCircle, CheckSquare, ClipboardList, User, Users, Building2, Shield } from 'lucide-react';
+import { ArrowLeft, Bug, HelpCircle, CheckSquare, ClipboardList, User, Users, Building2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useSupportSessionsStore, TicketPriority, MOCK_UNITS, REPORT_TYPES, MOCK_ZONES } from '../../lib/supportSessionsStore';
 
@@ -255,7 +255,9 @@ const NewTicket: React.FC = () => {
     navigate(`/soporte/${sessionId}`);
   };
 
-  const stepItems = [{ title: 'Información' }, { title: 'Impacto' }, { title: 'Confirmación' }];
+  const [confirmModalOpen, setConfirmModalOpen] = useState(false);
+
+  const stepItems = [{ title: 'Información' }, { title: 'Impacto' }];
 
   const renderContextFields = () => {
     if (!hasContextFields) return null;
@@ -648,33 +650,30 @@ const NewTicket: React.FC = () => {
             </div>
           )}
 
-          {step === 3 && (
-            <div style={{ border: '1px solid #E4E7EC', borderRadius: 16, marginBottom: 24 }} data-wt="support.create.accessInfo">
-              <div style={{ background: '#F9FAFB', padding: '20px 24px', display: 'flex', alignItems: 'center', gap: 12, borderRadius: '16px 16px 0 0' }}>
-                <div style={{ width: 40, height: 40, borderRadius: 10, background: '#F2F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Shield size={20} color="#667085" />
-                </div>
-                <div>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: '#1D2939' }}>Acceso para soporte</div>
-                  <div style={{ fontSize: 13, color: '#667085' }}>Información sobre el acceso automático</div>
-                </div>
-              </div>
-              <div style={{ padding: '16px 24px' }}>
-                <div style={{
-                  padding: '16px 18px',
-                  background: '#f0f5ff',
-                  borderRadius: 10,
-                  border: '1px solid #d6e4ff',
-                }}>
-                  <Text style={{ fontSize: 14, color: '#1a1a1a', lineHeight: '22px' }}>
-                    Al enviar este ticket, autorizas a soporte a acceder a la información necesaria para investigar el problema mientras el ticket esté abierto. El acceso se revoca automáticamente al cerrarlo.
-                  </Text>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       </div>
+
+      <Modal
+        title="Confirmar envío de ticket"
+        open={confirmModalOpen}
+        onCancel={() => setConfirmModalOpen(false)}
+        okText="Enviar ticket"
+        cancelText="Cancelar"
+        onOk={() => { setConfirmModalOpen(false); handleCreate(); }}
+        okButtonProps={{ style: { background: '#1867FF', borderColor: '#1867FF' } }}
+      >
+        <div style={{
+          padding: '16px 18px',
+          background: '#f0f5ff',
+          borderRadius: 10,
+          border: '1px solid #d6e4ff',
+          marginTop: 8,
+        }}>
+          <Text style={{ fontSize: 14, color: '#1a1a1a', lineHeight: '22px' }}>
+            Al enviar este ticket, autorizas a soporte a acceder a la información necesaria para investigar el problema mientras el ticket esté abierto. El acceso se revoca automáticamente al cerrarlo.
+          </Text>
+        </div>
+      </Modal>
 
       <div style={{ background: '#fff', padding: '12px 24px', borderTop: '1px solid #E4E7EC', flexShrink: 0 }}>
         <div style={{ maxWidth: 896, margin: '0 auto', display: 'flex', justifyContent: 'space-between' }}>
@@ -713,15 +712,13 @@ const NewTicket: React.FC = () => {
                     setErrors({ impactScope: true });
                     return;
                   }
-                  setStep(3);
-                } else {
-                  handleCreate();
+                  setConfirmModalOpen(true);
                 }
               }}
               style={{ background: '#1867FF', borderColor: '#1867FF' }}
               data-testid="button-next"
             >
-              {step === 3 ? 'Enviar ticket' : 'Siguiente'}
+              {step === 2 ? 'Enviar ticket' : 'Siguiente'}
             </Button>
           </Space>
         </div>
