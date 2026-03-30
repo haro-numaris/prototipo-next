@@ -576,7 +576,7 @@ const NewTicket: React.FC = () => {
                   <span style={{ color: '#ff4d4f' }}>* </span>¿A cuántos usuarios afecta?
                 </label>
                 <Select
-                  style={{ width: '100%' }}
+                  style={{ width: '50%' }}
                   placeholder="Seleccionar..."
                   value={impactScope || undefined}
                   onChange={(val) => { setImpactScope(val); setErrors(prev => ({ ...prev, impactScope: false })); }}
