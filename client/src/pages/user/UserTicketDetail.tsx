@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Typography, Button, Tag, Space, Timeline, Table, Input, Alert, Tooltip, Modal } from 'antd';
-import { ArrowLeft, Plus, UserCheck, Info, XCircle, Send, Copy, Check, CircleAlert, Users, Paperclip, X, FileText, Image as ImageIcon } from 'lucide-react';
+import { ArrowLeft, Plus, UserCheck, Info, XCircle, Send, Copy, Check, CircleAlert, Users, Paperclip, X, FileText, Image as ImageIcon, Eye } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { useSupportSessionsStore, TicketStatus, isOperationalTicket, MOCK_UNITS } from '../../lib/supportSessionsStore';
@@ -29,6 +29,7 @@ const logIconMap: Record<string, React.ReactNode> = {
   assigned: <UserCheck size={14} />,
   system: <Info size={14} />,
   ended: <XCircle size={14} />,
+  action: <Eye size={14} style={{ color: '#1867FF' }} />,
 };
 
 const UserTicketDetail: React.FC = () => {
