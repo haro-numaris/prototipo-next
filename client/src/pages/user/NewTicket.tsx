@@ -575,7 +575,7 @@ const NewTicket: React.FC = () => {
                 <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 10, display: 'block' }}>
                   <span style={{ color: '#ff4d4f' }}>* </span>¿A cuántos usuarios afecta?
                 </label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {IMPACT_OPTIONS.map(opt => {
                     const selected = impactScope === opt.value;
                     return (
@@ -584,11 +584,9 @@ const NewTicket: React.FC = () => {
                         onClick={() => { setImpactScope(opt.value); setErrors(prev => ({ ...prev, impactScope: false })); }}
                         style={{
                           display: 'flex',
-                          flexDirection: 'column',
                           alignItems: 'center',
-                          textAlign: 'center',
-                          gap: 10,
-                          padding: '16px 12px',
+                          gap: 14,
+                          padding: '14px 16px',
                           borderRadius: 10,
                           border: selected ? '2px solid #1867FF' : '1px solid #f0f0f0',
                           background: selected ? '#f0f5ff' : '#fff',
@@ -600,7 +598,7 @@ const NewTicket: React.FC = () => {
                         <div style={{ color: opt.iconColor, flexShrink: 0 }}>{opt.icon}</div>
                         <div>
                           <Text strong style={{ fontSize: 14, display: 'block' }}>{opt.label}</Text>
-                          <Text style={{ fontSize: 13, color: '#8c8c8c' }}>{opt.desc}</Text>
+                          <Text style={{ fontSize: 14, color: '#8c8c8c' }}>{opt.desc}</Text>
                         </div>
                       </div>
                     );
