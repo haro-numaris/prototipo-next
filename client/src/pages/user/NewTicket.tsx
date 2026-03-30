@@ -575,35 +575,14 @@ const NewTicket: React.FC = () => {
                 <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 10, display: 'block' }}>
                   <span style={{ color: '#ff4d4f' }}>* </span>¿A cuántos usuarios afecta?
                 </label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
-                  {IMPACT_OPTIONS.map(opt => {
-                    const selected = impactScope === opt.value;
-                    return (
-                      <div
-                        key={opt.value}
-                        onClick={() => { setImpactScope(opt.value); setErrors(prev => ({ ...prev, impactScope: false })); }}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 12,
-                          padding: '14px 16px',
-                          borderRadius: 10,
-                          border: selected ? '2px solid #1867FF' : '1px solid #f0f0f0',
-                          background: selected ? '#f0f5ff' : '#fff',
-                          cursor: 'pointer',
-                          transition: 'all 0.2s',
-                        }}
-                        data-testid={`card-impact-${opt.value}`}
-                      >
-                        <div style={{ color: opt.iconColor, flexShrink: 0 }}>{opt.icon}</div>
-                        <div>
-                          <Text strong style={{ fontSize: 14, display: 'block' }}>{opt.label}</Text>
-                          <Text style={{ fontSize: 13, color: '#8c8c8c' }}>{opt.desc}</Text>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                <Select
+                  style={{ width: '100%' }}
+                  placeholder="Seleccionar..."
+                  value={impactScope || undefined}
+                  onChange={(val) => { setImpactScope(val); setErrors(prev => ({ ...prev, impactScope: false })); }}
+                  options={IMPACT_OPTIONS.map(opt => ({ value: opt.value, label: opt.label }))}
+                  data-testid="select-impact-scope"
+                />
                 {errors.impactScope && <Text style={{ color: '#ff4d4f', fontSize: 14, marginTop: 4, display: 'block' }}>Selecciona una opción</Text>}
               </div>
 
