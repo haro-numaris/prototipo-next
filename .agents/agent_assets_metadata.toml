@@ -6,3 +6,15 @@ id = "GNGWbyqWuxXtNbNZ_xV_v"
 uri = "file://attached_assets/Tickets_de_Soporte_V1.md"
 type = "text"
 title = "Tickets de Soporte — V1 (Documentación)"
+
+[[outputs]]
+id = "so1o9XYhPJ3F8F0gwr7SI"
+uri = "file://attached_assets/Tickets_de_Soporte_V1_Nivel3_Usuario.md"
+type = "text"
+title = "Tickets de Soporte V1 — Nivel 3 (Usuario)"
+
+[[outputs]]
+id = "4-g2EjRzWx5HmPRivqD7I"
+uri = "file://attached_assets/Tickets_de_Soporte_V1_Nivel1_Agente.md"
+type = "text"
+title = "Tickets de Soporte V1 — Nivel 1 (Agente de soporte)"
