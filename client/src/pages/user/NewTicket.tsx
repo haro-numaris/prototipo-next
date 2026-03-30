@@ -335,25 +335,27 @@ const NewTicket: React.FC = () => {
 
         {showReportsContext && (
           <>
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Tipo de reporte</label>
-              <Select
-                style={{ width: '100%' }}
-                placeholder="Seleccionar tipo de reporte..."
-                value={ctxReportType || undefined}
-                onChange={setCtxReportType}
-                options={REPORT_TYPES.map(r => ({ value: r, label: r }))}
-                data-testid="select-context-report-type"
-              />
-            </div>
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Rango de fechas</label>
-              <DatePicker.RangePicker
-                style={{ width: '100%' }}
-                value={ctxDateRange as any}
-                onChange={(vals) => setCtxDateRange(vals as any || [null, null])}
-                data-testid="datepicker-context-range"
-              />
+            <div style={{ display: 'flex', gap: 16, marginBottom: 16 }}>
+              <div style={{ flex: 1 }}>
+                <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Tipo de reporte</label>
+                <Select
+                  style={{ width: '100%' }}
+                  placeholder="Seleccionar tipo de reporte..."
+                  value={ctxReportType || undefined}
+                  onChange={setCtxReportType}
+                  options={REPORT_TYPES.map(r => ({ value: r, label: r }))}
+                  data-testid="select-context-report-type"
+                />
+              </div>
+              <div style={{ flex: 1 }}>
+                <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Rango de fechas</label>
+                <DatePicker.RangePicker
+                  style={{ width: '100%' }}
+                  value={ctxDateRange as any}
+                  onChange={(vals) => setCtxDateRange(vals as any || [null, null])}
+                  data-testid="datepicker-context-range"
+                />
+              </div>
             </div>
             <div style={{ marginBottom: 16 }}>
               <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Mensaje de error (opcional)</label>
