@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "GNGWbyqWuxXtNbNZ_xV_v"
+uri = "file://attached_assets/Tickets_de_Soporte_V1.md"
+type = "text"
+title = "Tickets de Soporte — V1 (Documentación)"

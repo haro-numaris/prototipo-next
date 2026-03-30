@@ -1,0 +1,582 @@
+Importar Unidades y Dispositivos — V1
+Resumen
+Importación masiva de unidades vehiculares y sus dispositivos de rastreo asociados a partir de un archivo CSV. El acceso es desde Settings/Config > Importar datos (página MigrationAssistant). Dentro de la sección de Avanzado en configuración.
+
+El wizard tiene 2 pasos: Cargar archivo y Confirmar. Al confirmar, la importacion se encola de forma asincrona: el modal se cierra, se muestra un toast, y el seguimiento se hace desde la tabla de migraciones.
+
+
+Arquitectura de componentes
+Componente
+Ubicación
+Responsabilidad
+ImportModal
+client/src/components/common/ImportModal.tsx
+Modal de importación CSV (2 pasos)
+MigrationAssistant
+client/src/pages/config/MigrationAssistant.tsx
+Página "Importar datos": tabla de migraciones, orquestación del flujo
+migrationStore
+client/src/lib/migrationStore.ts
+Store Zustand para registros de importación
+
+
+
+Flujo completo
+Modal de importación
+Ancho: 720px, centrado, destroyOnHidden.
+Título: "Importar".
+Estilos definidos por el componente de AntDesign-Next.
+El modal abre directamente en el paso de carga con tipo units_devices.
+
+
+— Modal recién abierto, sin archivo seleccionado. Muestra stepper en paso 1, zona de drag & drop, banner de plantilla y botón "Validar archivo" deshabilitado.
+Stepper visual (2 pasos)
+[1] Cargar archivo    [2] Confirmar
+
+Indicadores circulares (28x28px):
+
+Completado: fondo rgba(24, 103, 255, 0.1), borde rgba(24, 103, 255, 0.3), icono CheckOutlined azul.
+Actual: fondo #1867FF, texto blanco, barra azul inferior (3px).
+Pendiente: fondo #f5f5f5, borde #d9d9d9, texto #8c8c8c.
+Footer del modal
+Borde superior #e8e8e8 con padding.
+Izquierda: botón "Anterior" (visible solo en paso 2, no durante importación).
+Derecha: "Cancelar" + botón primario dinámico:
+Paso 1: "Validar archivo"
+Paso 2: "Importar ({N})" donde N = registros validos
+Botón deshabilitado: fondo #f5f5f5, borde #f5f5f5, color #8c8c8c.
+
+
+Paso 1 — Cargar archivo CSV
+Elementos visuales
+Banner de error estructural (condicional): Aparece si la validación detecto que el CSV no tiene los encabezados obligatorios. Fondo rojo semi-transparente con icono CloseCircleOutlined. Texto: "Estructura de archivo no valida, revisa que las columnas corresponden con la información solicitada." Al mostrarse, el archivo se limpia automáticamente.
+
+ — Modal mostrando banner rojo de error estructural tras cargar un CSV con encabezados incorrectos.
+
+Banner de plantilla (siempre visible): Fondo amarillo semi-transparente (rgba(250, 173, 20, 0.1)), borde rgba(250, 173, 20, 0.3), icono ExclamationCircleOutlined. Texto: "Usa la plantilla para evitar errores de captura (encabezados y formato)." Link a la derecha: "Descargar plantilla" con icono DownloadOutlined (#1867FF). La plantilla se descarga desde el backend (ver sección API).
+
+Zona de upload (drag & drop): Componente Dragger de AntDesign. Fondo #f5f5f5, borde #D9D9D9, borderRadius: 8. Acepta solo .csv. Límite: 5 MB. Icono InboxOutlined gris (40px). Texto principal: "Haz click o arrastra el archivo CSV aquí." Hint: "Asegúrate que sea en formato CSV, max. 5MB y sin cambios en los encabezados."
+
+Archivo cargado (condicional): Fondo blanco, borde #F0F0F0. Muestra el nombre del archivo con el icono PaperClipOutlined. Botón "Quitar" en rojo con DeleteOutlined para remover el archivo.
+
+📷 screenshot_modal_paso1_archivo.png — Modal con archivo CSV cargado. Muestra nombre del archivo, botón "Quitar" y botón "Validar archivo" habilitado.
+Botón principal
+Texto: "Validar archivo". Habilitado sólo si hay un archivo seleccionado y no está validando.
+
+
+Estado de validación (loading)
+Al hacer clic en "Validar archivo":
+
+Se muestra un spinner (Spin large) centrado con padding: 80px 24px.
+Texto principal: "Validando datos..."
+Texto secundario: "Verificando estructura y contenido del archivo"
+Duracion minima de 3 segundos (comportamiento de prototipo) — el spinner se mantiene hasta completar 3s aunque la pre-validación del frontend termine antes.
+
+— Spinner centrado con textos "Validando datos..." y "Verificando estructura y contenido del archivo".
+
+
+Paso 2 — Resultados de validación
+Panel de estadísticas
+Tres cards en grid horizontal (gridTemplateColumns: repeat(3, 1fr)). Fondo #f5f5f5, borde #D9D9D9. Cada card en fondo blanco, borde #F0F0F0, centrada.
+
+Card
+Color del numero
+Total filas
+#262626 (negro)
+Validas
+#52c41a (verde)
+Con errores
+#ff4d4f (rojo)
+
+Sin errores
+Card con icono CheckCircleOutlined verde: "No se encontraron errores en el archivo analizado." Font: Source Sans 3, weight 600, 16px, lineHeight 24px, color #1F1F1F.
+
+— Paso 2 sin errores: panel de estadísticas (Total, Válidas, Con errores = 0) y card verde de confirmación. Botón "Importar (N)" habilitado.
+Con errores
+Card con icono CloseCircleOutlined rojo: "Errores encontrados ({N})" Misma tipografía.
+
+Tabla de errores (Ant Design Table, size: small, bordered):
+
+Columna
+Campo
+Ancho
+Fila
+row.rowNumber
+50px
+Unidad
+row.unit_name
+100px
+Identificador
+row.device_imei
+130px
+Errores
+errors.join('; ')
+300px, ellipsis
+
+
+Scroll horizontal: 600px. Scroll vertical: 200px (muestra ~5 filas visibles, scroll hasta 10). Se muestran máximo 10 filas en la tabla. Si hay mas de 10 errores, se muestra el texto: "Mostrando 10/{N}. Descarga el archivo para ver el listado completo."
+
+— Paso 2 con errores: panel de estadísticas, tabla de errores con scroll, texto "Mostrando 10/{N}..." y botón "Descargar listado de errores". Referencia existente: 
+
+Boton debajo de la tabla: "Descargar listado de errores" con icono DownloadOutlined. Este descarga los errores de validacion (pre-importacion). El archivo descargado incluye todos los errores, sin limite.
+Boton principal
+Texto: "Importar ({N})" donde N = cantidad de filas validas. Deshabilitado si N = 0.
+
+
+Accion "Importar" — Flujo asincrono
+Al hacer clic en "Importar ({N})":
+
+Se encola el job de importacion en el backend.
+El modal se cierra inmediatamente. No hay pantalla final de exito dentro del wizard.
+Se muestra un toast (message.success): "Se agrego a la cola de importaciones."
+Un nuevo registro aparece en la tabla de migraciones con estado "En cola".
+El backend procesa la importacion de forma asincrona. El estado progresa en la tabla:
+En cola -> En proceso -> Terminado o Finalizado con errores o Error
+
+— Toast de confirmación "Se agregó a la cola de importaciones" visible sobre la tabla de migraciones con el nuevo registro en estado "En cola".
+
+El usuario consulta el progreso y resultado desde la tabla de migraciones.
+
+Nota de prototipo: En el prototipo actual, la progresión de estados se simula con timers (En cola -> 5s -> En proceso -> 5s -> Terminado). En producción, estos estados los actualiza el backend.
+
+
+Estructura del CSV
+Plantilla
+La plantilla se obtiene desde el backend. Columnas mínimas para crear unidad y dispositivo (no incluye placas, VIN, odómetro ni otros campos adicionales):
+
+Nombre de unidad*,Descripcion de unidad,Fabricante del dispositivo*,Modelo del dispositivo*,Identificador del dispositivo*,Telefono del dispositivo,Contrasena del dispositivo
+
+Fila de ejemplo:
+
+Unidad Ejemplo,Descripcion de la unidad,Teltonika,FMC125,123456789012345,+52 555 123 4567,password123
+
+El * en el nombre del encabezado indica campo obligatorio. Los campos marcados con * no pueden venir vacíos.
+Mapeo flexible de encabezados
+El frontend normaliza los encabezados a lowercase y mapea múltiples variantes al campo interno:
+
+Campo interno
+Variantes aceptadas
+unit_name
+nombre de unidad, nombre de unidad*
+unit_description
+descripción de unidad, descripción de unidad (con/sin tilde)
+device_manufacturer
+fabricante del dispositivo, fabricante del dispositivo*, fabricante, fabricante*
+device_model
+modelo del dispositivo, modelo del dispositivo*, modelo, modelo*
+device_imei
+identificador del dispositivo, identificador del dispositivo*, identificador, identificador*
+device_phone
+teléfono del dispositivo, telefono de dispositivo (con/sin tilde, "del"/"de")
+device_password
+contraseña del dispositivo, contraseña de dispositivo (con/sin tilde, "del"/"de")
+
+
+También acepta los nombres internos en inglés directamente: unit_name, device_manufacturer, etc.
+
+La normalización de encabezados es case-insensitive: "NOMBRE DE UNIDAD*", "nombre de unidad*", "Nombre De Unidad*" -> todos mapean a unit_name.
+Campos obligatorios vs opcionales
+Campo
+Obligatorio
+Notas
+Nombre de unidad
+Si
+No puede estar vacío
+Descripción de unidad
+No
+Texto libre
+Fabricante
+Si
+Debe estar en la lista soportada
+Modelo
+Si
+Debe ser válido para el fabricante. Vacío = error
+Identificador (IMEI)
+Si
+Exactamente 15 digitos numericos
+Teléfono
+No
+Texto libre
+Contraseña
+No
+Texto libre, no se sanitiza
+
+Limite de archivo
+5 MB maximo.
+
+
+Validaciones — Sin autocorrección
+El frontend realiza una pre-validación de formato, headers y reglas básicas. El backend es la autoridad final de validación y puede rechazar filas adicionales durante la ejecución asíncrona.
+
+Principio clave: No hay autocorrecciones ni normalizaciones automáticas que cambien valores del usuario. Si un fabricante o modelo no es soportado, genera ERROR y esa fila no se importa.
+Parseo del CSV
+Librería: PapaParse (Papa.parse) con header: true, skipEmptyLines: true.
+Los encabezados se transforman con normalizeHeader() durante el parseo.
+Si el parseo falla (errores de PapaParse, data vacia): se retorna { headers: [], rows: [] }.
+Validación de estructura (encabezados)
+Encabezados obligatorios (despues de normalización):
+
+unit_name
+device_manufacturer
+device_imei
+
+Si alguno de estos falta:
+
+Se espera mínimo 3 segundos (UX de prototipo).
+Se limpia el archivo seleccionado.
+Se activa el banner rojo de error estructural.
+La validación termina — no avanza al paso 2.
+Validación por fila
+Cada fila se valida secuencialmente con un Set<string> compartido para detectar IMEIs duplicados. El rowNumber se calcula como index + 2 (considerando header en fila 1).
+Reglas de validación
+Regla
+Mensaje de error
+Nombre de unidad vacío
+Nombre de unidad es obligatorio
+Fabricante vacío
+Fabricante es obligatorio
+Modelo vacío
+Modelo es obligatorio
+IMEI vacío
+Identificador es obligatorio
+IMEI no son 15 digitos
+Identificador debe ser exactamente 15 dígitos
+IMEI duplicado en el archivo
+Identificador duplicado en el archivo
+Fabricante no soportado
+Fabricante "{valor}" no soportado.
+Modelo no reconocido (Teltonika)
+Modelo "{valor}" no reconocido para Teltonika.
+Modelo no reconocido (Ruptela/Suntech)
+Modelo "{valor}" no reconocido para {fabricante}.
+
+Orden de evaluación del IMEI
+Está vacío? -> error "obligatorio"
+Cumple regex ^\d{15}$? -> error "15 dígitos"
+Ya existe en imeiSet? -> error "duplicado"
+Si pasa todo -> se agrega al imeiSet
+
+Solo se ejecuta la primera condición que falle (mutuamente excluyentes por if/else if).
+
+
+Fabricantes y modelos soportados
+TELTONIKA -> FMC125, FMC130
+RUPTELA   -> GENERICO
+SUNTECH   -> GENERICO
+Normalización de fabricantes
+normalizeText(): trim() -> toUpperCase() -> NFD normalize -> quitar diacríticos -> quitar espacios.
+
+Ejemplos:
+
+"teltonika" -> "TELTONIKA" (válido)
+"Ruptela" -> "RUPTELA" (válido)
+"Queclink" -> "QUECLINK" (no soportado -> ERROR)
+Normalización de modelos para Teltonika
+Acepta variantes de escritura (con/sin guión, mayúsculas/minúsculas):
+
+FMC125, FMC-125, fmc125, fmc-125 -> normaliza a FMC125
+FMC130, FMC-130, fmc130, fmc-130 -> normaliza a FMC130
+Cualquier otra cosa -> ERROR (no se importa la fila)
+Normalización de modelos para Ruptela/Suntech
+Solo acepta GENERICO o GENERIC (después de normalización). Cualquier otro valor -> ERROR.
+Modelo vacío
+Modelo vacío = ERROR (Modelo es obligatorio). No hay fallback automático a "GENERICO". El usuario debe corregir su CSV y especificar el modelo.
+
+
+Sanitización de campos (CSV Injection)
+sanitizeCSVField(): Si el valor comienza con =, +, -, o @, se antepone un apóstrofo (').
+
+Se aplica a: unit_name, unit_description, device_manufacturer, device_model, device_imei, device_phone.
+
+No se aplica a: device_password (se toma tal cual).
+
+
+Dos tipos de errores y dos descargas
+A) Errores de validación (pre-importación)
+Detectados por el frontend antes de encolar. Se muestran en el paso 2 del wizard.
+
+Descarga: Botón "Descargar listado de errores" en el paso 2 del modal. Archivo: resultados_validacion.csv
+
+Formato (3 columnas):
+
+Unidad,Identificador de dispositivo,Error
+"{unit_name}","{device_imei}","{errores separados por ; }"
+
+Solo incluye filas con errores de validación.
+Valores encerrados en comillas dobles, comillas internas escapadas como "".
+B) Errores de importación (durante ejecución asíncrona)
+Detectados por el backend durante el procesamiento del job. Incluyen duplicados en el sistema, errores de escritura en DynamoDB, validaciones adicionales del backend.
+
+Descarga: Opcion "Descargar errores de importación" en el menú de acciones (...) de la tabla de migraciones.
+
+Formato sugerido (4-5 columnas):
+
+Fila,Unidad,Identificador de dispositivo,Motivo,Detalle
+2,"Unidad-042","350612073012345","IMEI duplicado en el sistema","Ya existe dispositivo con este identificador"
+5,"Unidad-087","860412043056789","Fabricante no reconocido",""
+
+El backend genera este documento durante la ejecución asíncrona y lo almacena para descarga posterior (idealmente via presigned URL de S3).
+
+Cuando aparece la opción de descarga: Solo si el registro tiene errores (errorCount > 0) o el estado es Error o Finalizado con errores. Si importedRecords === totalRecords && totalRecords > 0 (todo importado sin errores), el botón de acciones queda deshabilitado (icono gris #d9d9d9).
+
+
+API — Endpoints
+Descargar plantilla
+GET /api/imports/templates/units-devices
+Response: archivo CSV (plantilla)
+
+Retorna la plantilla CSV con encabezados y fila de ejemplo.
+Subir CSV y obtener resumen de validación
+POST /api/imports/validate
+Content-Type: multipart/form-data
+Body: { file: <archivo.csv> }
+Response: {
+  totalRows: number,
+  validRows: number,
+  invalidRows: number,
+  errors: [{ row: number, unit_name: string, device_imei: string, errors: string[] }]
+}
+
+El frontend hace pre-validación local, pero el backend es la autoridad final. Este endpoint permite validar antes de encolar.
+Encolar importación
+POST /api/imports/enqueue
+Content-Type: multipart/form-data
+Body: { file: <archivo.csv> }
+Response: {
+  id: string,
+  status: "En cola",
+  totalRecords: number,
+  createdAt: string
+}
+
+Encola el job de importación asíncrona. Retorna el ID del registro para seguimiento.
+
+No se actualizan registros existentes; solo creación.
+Duplicados (por nombre de unidad o IMEI) se reportan como errores de importación.
+Consultar estado
+GET /api/imports/:id/status
+Response: {
+  id: string,
+  status: "En cola" | "En proceso" | "Terminado" | "Error" | "Finalizado con errores",
+  totalRecords: number,
+  importedRecords: number,
+  errorCount: number,
+  createdAt: string,
+  completedAt: string | null
+}
+
+La tabla de migraciones consulta este endpoint para actualizar estados.
+Descargar errores de importación
+GET /api/imports/:id/errors
+Response: archivo CSV o redirect a presigned URL
+
+Retorna el documento de errores generado durante la ejecución asíncrona. Solo disponible si errorCount > 0.
+
+
+Almacenamiento (backend)
+Las tablas de Dispositivos y Unidades se encuentran en Amazon DynamoDB.
+Consideraciones DynamoDB
+BatchWriteItem: Maximo 25 items por operación. Para importaciones grandes (100+ registros), dividir en chunks de 25.
+Consultas de duplicados: Usar BatchGetItem (máximo 100 keys por llamada) o Query sobre un GSI (Global Secondary Index) según el diseño de las tablas.
+Manejo de errores: BatchWriteItem puede retornar UnprocessedItems si hay throttling. Implementar reintentos con backoff exponencial.
+Consistencia: Para las verificaciones de duplicados, usar lecturas consistentes (ConsistentRead: true) para evitar falsos negativos.
+Transacciones: Si se requiere atomicidad entre la creación del dispositivo y su unidad asociada, considerar TransactWriteItems (máximo 100 ítems por transacción).
+Solo creación: No se actualizan registros existentes. Duplicados se reportan como errores de importación.
+
+
+Registro en tabla de migraciones
+Al encolar la importación, se crea un registro:
+
+{
+  id: string,
+  name: `Unidades-{NN}`,        // Contador auto-incremental con padding de 2 digitos
+  type: 'Unidades y dispositivos',
+  status: 'En cola',
+  createdBy: 'sistema@numaris.com',
+  createdAt: '3 Marzo 2026, 14:30',
+  totalRecords: number,
+  importedRecords: 0,            // Se actualiza cuando el backend procesa
+  errorCount: 0,                 // Se actualiza cuando el backend procesa
+}
+Formato de fecha
+{dia} {Mes} {ano}, {HH}:{mm}
+
+Día sin padding (1, 2, ... 31)
+Mes en espanol, primera letra mayúscula (Enero, Febrero, ..., Diciembre)
+Sin preposiciones ("de", "del")
+Hora en 24h con padding de 2 dígitos
+
+Ejemplo: 3 Febrero 2026, 09:15
+
+
+Tabla de migraciones
+— Página "Importar datos" con la tabla de migraciones mostrando registros en diferentes estados (Terminado, En proceso, En cola). Incluye columnas Catalogo, Estado, Registros importados y Fecha.
+Columnas
+Columna
+Ancho
+Visible por defecto
+Notas
+Catálogo
+200px
+Si
+Nombre auto-generado
+Tipo
+250px
+No
+"Unidades y dispositivos"
+Estado
+150px
+Si
+Tag con color
+Registros importados
+180px
+Si
+Formato importedRecords/totalRecords
+Importado por
+250px
+No
+Email del usuario
+Fecha de importación
+250px
+Si
+Formato dia Mes ano, HH:mm
+
+Tags de estado
+Estado
+Fondo
+Texto
+Extras
+Terminado
+#D1FAE5
+#065F46
+—
+En proceso
+#DBEAFE
+#1D4ED8
+Icono LoadingOutlined animado
+En cola
+#FEF9C3
+#854D0E
+—
+Error
+#FEE2E2
+#991B1B
+—
+Finalizado con errores
+#FEF3C7
+#92400E
+—
+Cancelado
+#F3F4F6
+#374151
+—
+
+
+Todos: borderRadius: 999, sin borde.
+
+Acciones por fila
+Si importedRecords === totalRecords && totalRecords > 0 (todo exitoso): Botón ... deshabilitado (icono gris #d9d9d9).
+Si tiene errores (estado Error, Finalizado con errores, o errorCount > 0): Dropdown con opción "Descargar errores de importación". Descarga el CSV de errores generado por el backend (ver sección API).
+
+— Menú de acciones (...) desplegado en una fila con errores, mostrando opción "Descargar errores de importación". Incluir también una fila con el botón deshabilitado (gris) para el caso sin errores.
+Paginación
+10 registros por página. Label: "Importaciones".
+
+
+Edge cases
+1. Modelo vacío = ERROR
+Modelo vacío siempre genera error Modelo es obligatorio. No hay normalización automática a "GENERICO". El usuario debe especificar el modelo en su CSV.
+2. Modelo no soportado = ERROR
+Si el modelo no está en la lista de soportados para el fabricante indicado, genera error. No se convierte automáticamente a "GENERICO".
+3. IMEI duplicado — orden importa
+El primer IMEI se registra en el Set. El segundo con el mismo valor genera error "duplicado". Si el primer registro tiene otros errores (ej: fabricante invalido), el IMEI igual se agrega al Set, y un segundo registro con el mismo IMEI se marca como duplicado aunque el primero también sea invalido.
+4. Error de estructura limpia el archivo
+Al detectar encabezados faltantes, el archivo se limpia automáticamente. El usuario debe volver a seleccionar un archivo.
+5. Validación mínima de 3 segundos (prototipo)
+En el prototipo, el spinner se muestra durante al menos 3 segundos completos aunque la pre-validación termine antes. En producción, la duración dependerá del endpoint de validación del backend.
+6. Modal se resetea al abrir
+Cada vez que el modal se abre, se ejecuta un reset:
+
+Paso vuelve al paso 1 (carga de archivo)
+Archivo, errores, resultados de validación — todo se limpia
+7. Retroceder desde paso 2 limpia resultados
+Al hacer clic en "Anterior" desde el paso de confirmación:
+
+Se limpian los resultados de validación
+Se vuelve al paso 1
+El archivo permanece seleccionado — el usuario puede re-validar
+8. Duplicados del archivo vs duplicados del sistema
+Duplicados del archivo: Detectados durante la pre-validación (IMEI duplicado dentro del CSV). Se marcan como filas inválidas y no se envían al backend.
+Duplicados del sistema: Detectados por el backend durante la ejecución asíncrona (nombre de unidad o IMEI ya existente en DynamoDB). Se reportan en el documento errores de importación descargable desde la tabla.
+9. CSV Injection prevention
+Campos que empiezan con =, +, -, @ se prefijan con '. No aplica a columna de contraseña.
+10. Botón "Importar" deshabilitado sin filas válidas
+Si todas las filas tienen errores (validRows === 0), el botón "Importar (0)" queda deshabilitado. El usuario solo puede descargar los errores o retroceder.
+11. Botón "Cancelar" deshabilitado durante encolado
+Mientras se está encolando el job, el botón "Cancelar" se deshabilita.
+12. Múltiples errores por fila
+Una fila puede acumular múltiples errores simultáneamente (ej: nombre vacío + fabricante no soportado + IMEI invalido). Se concatenan con ;  en la tabla y en el CSV de errores.
+13. PapaParse con skipEmptyLines: true
+Filas completamente vacías en el CSV se ignoran y no generan registros de validación.
+14. No hay pantalla final en el wizard
+El modal no muestra pantalla de éxito/completado. Al confirmar importación, se cierra y el seguimiento es vía la tabla.
+
+
+Resumen de estados del botón principal
+Paso
+Texto del botón
+Habilitado cuando
+1
+"Validar archivo"
+Archivo seleccionado AND no está validando
+2
+"Importar ({N})"
+N > 0 AND no está encolando
+
+
+
+Dependencias (frontend)
+Librería
+Uso
+papaparse
+Parseo y pre-validación de CSV
+antd
+Modal, Button, Upload/Dragger, Table, Tag, Spin, message, Typography
+zustand
+Store de migraciones (prototipo)
+
+
+
+Data test IDs relevantes
+Elemento
+data-testid
+Botón "Importar" en header
+button-import-migration
+Botón validar/importar en modal
+button-next-import
+Botón CSV sin errores (test)
+button-units-test-success
+Botón CSV con errores (test)
+button-units-test-errors
+Botón CSV erróneo (test)
+button-units-test-wrong
+Nombre en tabla
+text-catalog-{id}
+Registros en tabla
+text-imported-{id}
+Tag de estado
+status-{estado}
+Botón acciones por fila
+button-actions-{id}
+
+
+
+Alcance V1
+Importación de Unidades y Dispositivos via CSV
+Acceso exclusivo desde Settings/Config > Importar datos
+Wizard de 2 pasos (cargar + confirmar)
+Importación asíncrona con seguimiento en tabla
+Pre-validación en frontend + validación final en backend
+Documento de errores de importación generado por el backend
+Descarga de errores de validación (pre-importación) y errores de importación (post-procesamiento)
+Almacenamiento en DynamoDB
