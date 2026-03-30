@@ -262,15 +262,15 @@ const NewTicket: React.FC = () => {
 
     return (
       <div style={{ marginBottom: 20 }}>
-        <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 16 }}>Contexto / Impacto</Text>
-
         {showUnitsContext && (
           <>
-            <div style={{ display: 'flex', gap: 12, marginBottom: 16 }}>
-              <div style={{ width: '50%' }}>
-                <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Unidades afectadas (opcional)</label>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: 16, gap: 24 }}>
+              <div style={{ width: '40%', flexShrink: 0 }}>
+                <Text style={{ fontSize: 14, color: '#1a1a1a' }}>Unidades afectadas</Text>
+              </div>
+              <div style={{ flex: 1, display: 'flex', gap: 12 }}>
                 <Select
-                  style={{ width: '100%' }}
+                  style={{ flex: 1 }}
                   value={ctxUnitScope}
                   onChange={(val) => { setCtxUnitScope(val); if (val === 'all') { setCtxUnitIds([]); } }}
                   options={[
@@ -279,12 +279,9 @@ const NewTicket: React.FC = () => {
                   ]}
                   data-testid="select-context-unit-scope"
                 />
-              </div>
-              {ctxUnitScope === 'selected' && (
-                <div style={{ width: '50%' }}>
-                  <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>&nbsp;</label>
+                {ctxUnitScope === 'selected' && (
                   <Button
-                    style={{ width: '100%', textAlign: 'left', justifyContent: 'space-between', display: 'flex', alignItems: 'center' }}
+                    style={{ flex: 1, textAlign: 'left', justifyContent: 'space-between', display: 'flex', alignItems: 'center' }}
                     onClick={() => { setUnitTransferKeys([...ctxUnitIds]); setUnitTransferOpen(true); }}
                     data-testid="button-select-units"
                   >
@@ -292,8 +289,8 @@ const NewTicket: React.FC = () => {
                       {ctxUnitIds.length === 0 ? 'Seleccionar unidades...' : `${ctxUnitIds.length} unidad${ctxUnitIds.length !== 1 ? 'es' : ''} seleccionada${ctxUnitIds.length !== 1 ? 's' : ''}`}
                     </span>
                   </Button>
-                </div>
-              )}
+                )}
+              </div>
             </div>
 
             <Modal
@@ -335,9 +332,11 @@ const NewTicket: React.FC = () => {
 
         {showReportsContext && (
           <>
-            <div style={{ display: 'flex', gap: 16, marginBottom: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: 16, gap: 24 }}>
+              <div style={{ width: '40%', flexShrink: 0 }}>
+                <Text style={{ fontSize: 14, color: '#1a1a1a' }}>Tipo de reporte</Text>
+              </div>
               <div style={{ flex: 1 }}>
-                <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Tipo de reporte</label>
                 <Select
                   style={{ width: '100%' }}
                   placeholder="Seleccionar tipo de reporte..."
@@ -347,8 +346,12 @@ const NewTicket: React.FC = () => {
                   data-testid="select-context-report-type"
                 />
               </div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: 16, gap: 24 }}>
+              <div style={{ width: '40%', flexShrink: 0 }}>
+                <Text style={{ fontSize: 14, color: '#1a1a1a' }}>Rango de fechas</Text>
+              </div>
               <div style={{ flex: 1 }}>
-                <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Rango de fechas</label>
                 <DatePicker.RangePicker
                   style={{ width: '100%' }}
                   value={ctxDateRange as any}
@@ -357,42 +360,54 @@ const NewTicket: React.FC = () => {
                 />
               </div>
             </div>
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Mensaje de error (opcional)</label>
-              <Input
-                placeholder="Copia el mensaje de error si aparece alguno..."
-                value={ctxErrorMsg}
-                onChange={(e) => setCtxErrorMsg(e.target.value)}
-                style={{ fontSize: 14 }}
-                data-testid="input-context-error"
-              />
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: 16, gap: 24 }}>
+              <div style={{ width: '40%', flexShrink: 0 }}>
+                <Text style={{ fontSize: 14, color: '#1a1a1a' }}>Mensaje de error (opcional)</Text>
+              </div>
+              <div style={{ flex: 1 }}>
+                <Input
+                  placeholder="Copia el mensaje de error si aparece alguno..."
+                  value={ctxErrorMsg}
+                  onChange={(e) => setCtxErrorMsg(e.target.value)}
+                  style={{ fontSize: 14 }}
+                  data-testid="input-context-error"
+                />
+              </div>
             </div>
           </>
         )}
 
         {showZonesContext && (
           <>
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Zona afectada</label>
-              <Select
-                style={{ width: '100%' }}
-                placeholder="Seleccionar zona..."
-                value={ctxZone || undefined}
-                onChange={setCtxZone}
-                options={MOCK_ZONES.map(z => ({ value: z, label: z }))}
-                data-testid="select-context-zone"
-              />
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: 16, gap: 24 }}>
+              <div style={{ width: '40%', flexShrink: 0 }}>
+                <Text style={{ fontSize: 14, color: '#1a1a1a' }}>Zona afectada</Text>
+              </div>
+              <div style={{ flex: 1 }}>
+                <Select
+                  style={{ width: '100%' }}
+                  placeholder="Seleccionar zona..."
+                  value={ctxZone || undefined}
+                  onChange={setCtxZone}
+                  options={MOCK_ZONES.map(z => ({ value: z, label: z }))}
+                  data-testid="select-context-zone"
+                />
+              </div>
             </div>
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ fontSize: 14, color: '#595959', marginBottom: 6, display: 'block' }}>Evento esperado vs. real</label>
-              <TextArea
-                placeholder="Describe qué esperabas que pasara y qué pasó realmente..."
-                value={ctxExpectedVsActual}
-                onChange={(e) => setCtxExpectedVsActual(e.target.value)}
-                autoSize={{ minRows: 2, maxRows: 4 }}
-                style={{ fontSize: 14 }}
-                data-testid="input-context-expected"
-              />
+            <div style={{ display: 'flex', marginBottom: 16, gap: 24 }}>
+              <div style={{ width: '40%', flexShrink: 0, paddingTop: 4 }}>
+                <Text style={{ fontSize: 14, color: '#1a1a1a' }}>Evento esperado vs. real</Text>
+              </div>
+              <div style={{ flex: 1 }}>
+                <TextArea
+                  placeholder="Describe qué esperabas que pasara y qué pasó realmente..."
+                  value={ctxExpectedVsActual}
+                  onChange={(e) => setCtxExpectedVsActual(e.target.value)}
+                  autoSize={{ minRows: 2, maxRows: 4 }}
+                  style={{ fontSize: 14 }}
+                  data-testid="input-context-expected"
+                />
+              </div>
             </div>
           </>
         )}
@@ -434,7 +449,7 @@ const NewTicket: React.FC = () => {
               </div>
               <div style={{ padding: '16px 24px' }}>
 
-              <div style={{ marginBottom: 20 }}>
+              <div style={{ marginBottom: 24 }}>
                 <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 10, display: 'block' }}>
                   <span style={{ color: '#ff4d4f' }}>* </span>Categoría
                 </label>
@@ -472,85 +487,108 @@ const NewTicket: React.FC = () => {
                 {errors.category && <Text style={{ color: '#ff4d4f', fontSize: 14, marginTop: 6, display: 'block' }}>Selecciona una categoría</Text>}
               </div>
 
-              <div style={{ marginBottom: 20 }}>
-                <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 6, display: 'block' }}>
-                  <span style={{ color: '#ff4d4f' }}>* </span>Módulo afectado
-                </label>
-                <Select
-                  style={{ width: '100%' }}
-                  placeholder="Seleccionar módulo..."
-                  value={module || undefined}
-                  onChange={(val) => { setModule(val); setErrors(prev => ({ ...prev, module: false })); }}
-                  options={MODULE_OPTIONS}
-                  status={errors.module ? 'error' : undefined}
-                  data-testid="select-module"
-                />
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: 20, gap: 24 }}>
+                <div style={{ width: '40%', flexShrink: 0 }}>
+                  <Text style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a' }}>
+                    <span style={{ color: '#ff4d4f' }}>* </span>Módulo afectado
+                  </Text>
+                </div>
+                <div style={{ flex: 1 }}>
+                  <Select
+                    style={{ width: '100%' }}
+                    placeholder="Seleccionar módulo..."
+                    value={module || undefined}
+                    onChange={(val) => { setModule(val); setErrors(prev => ({ ...prev, module: false })); }}
+                    options={MODULE_OPTIONS}
+                    status={errors.module ? 'error' : undefined}
+                    data-testid="select-module"
+                  />
+                </div>
               </div>
 
               {needOptions.length > 0 && (
                 <div style={{ marginBottom: 20 }}>
-                  <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 6, display: 'block' }}>
-                    <span style={{ color: '#ff4d4f' }}>* </span>Asunto
-                  </label>
-                  <Select
-                    style={{ width: '100%' }}
-                    placeholder="Seleccionar asunto..."
-                    value={need || undefined}
-                    onChange={(val) => { setNeed(val); setErrors(prev => ({ ...prev, subject: false })); if (val !== 'otro') setSubject(''); }}
-                    options={needOptions}
-                    status={errors.subject ? 'error' : undefined}
-                    data-testid="select-need"
-                  />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+                    <div style={{ width: '40%', flexShrink: 0 }}>
+                      <Text style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a' }}>
+                        <span style={{ color: '#ff4d4f' }}>* </span>Asunto
+                      </Text>
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <Select
+                        style={{ width: '100%' }}
+                        placeholder="Seleccionar asunto..."
+                        value={need || undefined}
+                        onChange={(val) => { setNeed(val); setErrors(prev => ({ ...prev, subject: false })); if (val !== 'otro') setSubject(''); }}
+                        options={needOptions}
+                        status={errors.subject ? 'error' : undefined}
+                        data-testid="select-need"
+                      />
+                    </div>
+                  </div>
                   {need === 'otro' && (
+                    <div style={{ display: 'flex', gap: 24, marginTop: 10 }}>
+                      <div style={{ width: '40%', flexShrink: 0 }} />
+                      <div style={{ flex: 1 }}>
+                        <Input
+                          placeholder={category ? SUBJECT_PLACEHOLDERS[category as CategoryKey] : 'Describe brevemente tu solicitud'}
+                          value={subject}
+                          onChange={(e) => { setSubject(e.target.value); setErrors(prev => ({ ...prev, subject: false })); }}
+                          maxLength={120}
+                          status={errors.subject ? 'error' : undefined}
+                          style={{ fontSize: 14 }}
+                          data-testid="input-subject"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {needOptions.length === 0 && (
+                <div style={{ display: 'flex', alignItems: 'center', marginBottom: 20, gap: 24 }}>
+                  <div style={{ width: '40%', flexShrink: 0 }}>
+                    <Text style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a' }}>
+                      <span style={{ color: '#ff4d4f' }}>* </span>Asunto
+                    </Text>
+                  </div>
+                  <div style={{ flex: 1 }}>
                     <Input
                       placeholder={category ? SUBJECT_PLACEHOLDERS[category as CategoryKey] : 'Describe brevemente tu solicitud'}
                       value={subject}
                       onChange={(e) => { setSubject(e.target.value); setErrors(prev => ({ ...prev, subject: false })); }}
                       maxLength={120}
                       status={errors.subject ? 'error' : undefined}
-                      style={{ fontSize: 14, marginTop: 10 }}
+                      style={{ fontSize: 14 }}
                       data-testid="input-subject"
                     />
-                  )}
+                  </div>
                 </div>
               )}
 
-              {needOptions.length === 0 && (
-                <div style={{ marginBottom: 20 }}>
-                  <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 6, display: 'block' }}>
-                    <span style={{ color: '#ff4d4f' }}>* </span>Asunto
-                  </label>
-                  <Input
-                    placeholder={category ? SUBJECT_PLACEHOLDERS[category as CategoryKey] : 'Describe brevemente tu solicitud'}
-                    value={subject}
-                    onChange={(e) => { setSubject(e.target.value); setErrors(prev => ({ ...prev, subject: false })); }}
-                    maxLength={120}
-                    status={errors.subject ? 'error' : undefined}
+              <div style={{ display: 'flex', marginBottom: 20, gap: 24 }}>
+                <div style={{ width: '40%', flexShrink: 0, paddingTop: 4 }}>
+                  <Text style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', display: 'block' }}>
+                    <span style={{ color: '#ff4d4f' }}>* </span>Descripción
+                  </Text>
+                  <Text style={{ fontSize: 13, color: '#8c8c8c' }}>
+                    Se utilizará como primer mensaje para explicar tu consulta.
+                  </Text>
+                </div>
+                <div style={{ flex: 1 }}>
+                  <TextArea
+                    placeholder="Describe el problema o solicitud de soporte..."
+                    value={description}
+                    onChange={(e) => { setDescription(e.target.value); setErrors(prev => ({ ...prev, description: false })); }}
+                    autoSize={{ minRows: 4, maxRows: 8 }}
+                    maxLength={500}
+                    status={errors.description ? 'error' : undefined}
                     style={{ fontSize: 14 }}
-                    data-testid="input-subject"
+                    data-testid="input-description"
                   />
-                </div>
-              )}
-
-              <div style={{ marginBottom: 20 }}>
-                <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 6, display: 'block' }}>
-                  <span style={{ color: '#ff4d4f' }}>* </span>Descripción
-                </label>
-                <Text style={{ fontSize: 13, color: '#8c8c8c', display: 'block', marginBottom: 6 }}>
-                  La descripción se utilizará como primer mensaje para explicar tu consulta.
-                </Text>
-                <TextArea
-                  placeholder="Describe el problema o solicitud de soporte..."
-                  value={description}
-                  onChange={(e) => { setDescription(e.target.value); setErrors(prev => ({ ...prev, description: false })); }}
-                  autoSize={{ minRows: 4, maxRows: 8 }}
-                  maxLength={500}
-                  status={errors.description ? 'error' : undefined}
-                  style={{ fontSize: 14 }}
-                  data-testid="input-description"
-                />
-                <div style={{ textAlign: 'right', marginTop: 4 }}>
-                  <Text style={{ fontSize: 14, color: '#8c8c8c' }}>{description.length} / 500</Text>
+                  <div style={{ textAlign: 'right', marginTop: 4 }}>
+                    <Text style={{ fontSize: 14, color: '#8c8c8c' }}>{description.length} / 500</Text>
+                  </div>
                 </div>
               </div>
 
@@ -573,40 +611,54 @@ const NewTicket: React.FC = () => {
 
               {renderContextFields()}
 
-              <div style={{ marginBottom: 24 }}>
-                <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 10, display: 'block' }}>
-                  <span style={{ color: '#ff4d4f' }}>* </span>¿A cuántos usuarios afecta?
-                </label>
-                <Select
-                  style={{ width: '50%' }}
-                  placeholder="Seleccionar..."
-                  value={impactScope || undefined}
-                  onChange={(val) => { setImpactScope(val); setErrors(prev => ({ ...prev, impactScope: false })); }}
-                  options={IMPACT_OPTIONS.map(opt => ({ value: opt.value, label: opt.label }))}
-                  data-testid="select-impact-scope"
-                />
-                {errors.impactScope && <Text style={{ color: '#ff4d4f', fontSize: 14, marginTop: 4, display: 'block' }}>Selecciona una opción</Text>}
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: 20, gap: 24 }}>
+                <div style={{ width: '40%', flexShrink: 0 }}>
+                  <Text style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a' }}>
+                    <span style={{ color: '#ff4d4f' }}>* </span>¿A cuántos usuarios afecta?
+                  </Text>
+                </div>
+                <div style={{ flex: 1 }}>
+                  <Select
+                    style={{ width: '100%' }}
+                    placeholder="Seleccionar..."
+                    value={impactScope || undefined}
+                    onChange={(val) => { setImpactScope(val); setErrors(prev => ({ ...prev, impactScope: false })); }}
+                    options={IMPACT_OPTIONS.map(opt => ({ value: opt.value, label: opt.label }))}
+                    data-testid="select-impact-scope"
+                  />
+                  {errors.impactScope && <Text style={{ color: '#ff4d4f', fontSize: 14, marginTop: 4, display: 'block' }}>Selecciona una opción</Text>}
+                </div>
               </div>
 
-              <div style={{ marginBottom: 16 }}>
-                <Checkbox
-                  checked={blockedOperation}
-                  onChange={(e) => setBlockedOperation(e.target.checked)}
-                  data-testid="checkbox-blocked"
-                >
-                  <span style={{ fontSize: 14 }}>Bloquea la operación (no puedo continuar trabajando)</span>
-                </Checkbox>
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: 16, gap: 24 }}>
+                <div style={{ width: '40%', flexShrink: 0 }}>
+                  <Text style={{ fontSize: 14, color: '#1a1a1a' }}>¿Bloquea la operación?</Text>
+                </div>
+                <div style={{ flex: 1 }}>
+                  <Checkbox
+                    checked={blockedOperation}
+                    onChange={(e) => setBlockedOperation(e.target.checked)}
+                    data-testid="checkbox-blocked"
+                  >
+                    <span style={{ fontSize: 14 }}>No puedo continuar trabajando</span>
+                  </Checkbox>
+                </div>
               </div>
 
               {category === 'Incidencia' && (
-                <div style={{ marginBottom: 24 }}>
-                  <Checkbox
-                    checked={workaround}
-                    onChange={(e) => setWorkaround(e.target.checked)}
-                    data-testid="checkbox-workaround"
-                  >
-                    <span style={{ fontSize: 14 }}>Tengo una alternativa temporal (workaround)</span>
-                  </Checkbox>
+                <div style={{ display: 'flex', alignItems: 'center', marginBottom: 24, gap: 24 }}>
+                  <div style={{ width: '40%', flexShrink: 0 }}>
+                    <Text style={{ fontSize: 14, color: '#1a1a1a' }}>¿Tienes alternativa temporal?</Text>
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <Checkbox
+                      checked={workaround}
+                      onChange={(e) => setWorkaround(e.target.checked)}
+                      data-testid="checkbox-workaround"
+                    >
+                      <span style={{ fontSize: 14 }}>Sí, tengo un workaround</span>
+                    </Checkbox>
+                  </div>
                 </div>
               )}
 
