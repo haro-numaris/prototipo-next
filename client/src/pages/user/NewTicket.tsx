@@ -662,17 +662,9 @@ const NewTicket: React.FC = () => {
         onOk={() => { setConfirmModalOpen(false); handleCreate(); }}
         okButtonProps={{ style: { background: '#1867FF', borderColor: '#1867FF' } }}
       >
-        <div style={{
-          padding: '16px 18px',
-          background: '#f0f5ff',
-          borderRadius: 10,
-          border: '1px solid #d6e4ff',
-          marginTop: 8,
-        }}>
-          <Text style={{ fontSize: 14, color: '#1a1a1a', lineHeight: '22px' }}>
-            Al enviar este ticket, autorizas a soporte a acceder a la información necesaria para investigar el problema mientras el ticket esté abierto. El acceso se revoca automáticamente al cerrarlo.
-          </Text>
-        </div>
+        <Text style={{ fontSize: 14, color: '#1a1a1a', lineHeight: '22px', marginTop: 8, display: 'block' }}>
+          Al enviar este ticket, autorizas a soporte a acceder a la información necesaria para investigar el problema mientras el ticket esté abierto. El acceso se revoca automáticamente al cerrarlo.
+        </Text>
       </Modal>
 
       <div style={{ background: '#fff', padding: '12px 24px', borderTop: '1px solid #E4E7EC', flexShrink: 0 }}>
