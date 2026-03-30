@@ -212,9 +212,6 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
           <Dropdown
             menu={{
               items: [
-                { key: 'docs', label: 'Documentación' },
-                { key: 'contact', label: 'Contactar ventas' },
-                { type: 'divider' },
                 {
                   key: 'tickets',
                   label: 'Tickets de soporte',
