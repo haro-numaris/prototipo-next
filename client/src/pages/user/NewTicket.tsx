@@ -449,42 +449,24 @@ const NewTicket: React.FC = () => {
               </div>
               <div style={{ padding: '16px 24px' }}>
 
-              <div style={{ marginBottom: 24 }}>
-                <label style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 10, display: 'block' }}>
-                  <span style={{ color: '#ff4d4f' }}>* </span>Categoría
-                </label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                  {CATEGORY_CARDS.map(cat => {
-                    const selected = category === cat.value;
-                    return (
-                      <div
-                        key={cat.value}
-                        onClick={() => { setCategory(cat.value); setErrors(prev => ({ ...prev, category: false })); }}
-                        style={{
-                          padding: '14px 16px',
-                          borderRadius: 10,
-                          border: selected ? '2px solid #1867FF' : '1px solid #f0f0f0',
-                          background: selected ? '#f0f5ff' : '#fff',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 14,
-                          transition: 'all 0.2s',
-                        }}
-                        data-testid={`card-category-${cat.value.toLowerCase()}`}
-                      >
-                        <div style={{ color: selected ? '#1867FF' : '#595959', flexShrink: 0 }}>
-                          {cat.icon}
-                        </div>
-                        <div>
-                          <Text strong style={{ fontSize: 14, display: 'block' }}>{cat.label}</Text>
-                          <Text style={{ fontSize: 14, color: '#8c8c8c' }}>{cat.desc}</Text>
-                        </div>
-                      </div>
-                    );
-                  })}
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: 20, gap: 24 }}>
+                <div style={{ width: '40%', flexShrink: 0 }}>
+                  <Text style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a' }}>
+                    <span style={{ color: '#ff4d4f' }}>* </span>Categoría
+                  </Text>
                 </div>
-                {errors.category && <Text style={{ color: '#ff4d4f', fontSize: 14, marginTop: 6, display: 'block' }}>Selecciona una categoría</Text>}
+                <div style={{ flex: 1 }}>
+                  <Select
+                    style={{ width: '100%' }}
+                    placeholder="Seleccionar categoría..."
+                    value={category || undefined}
+                    onChange={(val) => { setCategory(val); setErrors(prev => ({ ...prev, category: false })); }}
+                    options={CATEGORY_CARDS.map(cat => ({ value: cat.value, label: cat.label }))}
+                    status={errors.category ? 'error' : undefined}
+                    data-testid="select-category"
+                  />
+                  {errors.category && <Text style={{ color: '#ff4d4f', fontSize: 14, marginTop: 4, display: 'block' }}>Selecciona una categoría</Text>}
+                </div>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', marginBottom: 20, gap: 24 }}>
