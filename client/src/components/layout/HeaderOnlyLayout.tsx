@@ -30,7 +30,7 @@ const HeaderOnlyLayout: React.FC = () => {
   }));
 
   const allTopMenuItems = [
-    { key: 'monitoring', label: 'Monitoreo' },
+    { key: 'monitoring', label: 'Monitoreo', onClick: () => navigate('/monitoreo') },
     { key: 'units', label: 'Unidades', onClick: () => navigate('/contenido/unidades') },
     { key: 'devices', label: 'Dispositivos', onClick: () => navigate('/contenido/dispositivos') },
     { key: 'zones', label: 'Zonas', onClick: () => navigate('/contenido/zonas') },
@@ -52,7 +52,8 @@ const HeaderOnlyLayout: React.FC = () => {
     }] : [])
   ];
 
-  const selectedTopKey = 'users';
+  const pathname = window.location.pathname;
+  const selectedTopKey = pathname.startsWith('/monitoreo') ? 'monitoring' : 'users';
 
   return (
     <Layout style={{ minHeight: '100vh', background: '#fff' }}>

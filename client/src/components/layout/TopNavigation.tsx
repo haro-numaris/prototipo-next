@@ -123,7 +123,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
   }));
 
   const allTopMenuItems = [
-    { key: 'monitoring', label: 'Monitoreo' },
+    { key: 'monitoring', label: 'Monitoreo', onClick: () => navigate('/monitoreo') },
     { key: 'units', label: 'Unidades', onClick: () => navigate('/contenido/unidades') },
     { key: 'devices', label: 'Dispositivos', onClick: () => navigate('/contenido/dispositivos') },
     { key: 'zones', label: 'Zonas', onClick: () => navigate('/contenido/zonas') },
@@ -148,7 +148,9 @@ const TopNavigation: React.FC<TopNavigationProps> = ({ bannerHeight = 0 }) => {
 
   const currentPath = location.pathname;
   let selectedTopKey = '';
-  if (currentPath.includes('/usuarios') || currentPath.includes('/config')) {
+  if (currentPath.startsWith('/monitoreo')) {
+    selectedTopKey = 'monitoring';
+  } else if (currentPath.includes('/usuarios') || currentPath.includes('/config')) {
     selectedTopKey = '';
   } else if (currentPath.startsWith('/eventos')) {
     selectedTopKey = 'events';

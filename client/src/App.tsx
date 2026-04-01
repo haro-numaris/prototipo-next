@@ -71,6 +71,7 @@ import EventDetail from '@/pages/events/EventDetail';
 import ModuleRecordsList from '@/pages/custom-modules/ModuleRecordsList';
 import ModuleRecordForm from '@/pages/custom-modules/ModuleRecordForm';
 import ModuleRecordDetail from '@/pages/custom-modules/ModuleRecordDetail';
+import MonitoringPage from '@/pages/monitoring/MonitoringPage';
 import NotFound from "@/pages/not-found";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "./lib/authContext";
@@ -199,7 +200,12 @@ function App() {
           <DevModeInspector />
           <Routes>
             <Route path="/login" element={<Login />} />
-            <Route path="/" element={<Navigate to="/usuarios/modulos-personalizados" replace />} />
+            <Route path="/" element={<Navigate to="/monitoreo" replace />} />
+            
+            {/* Monitoring - full screen with map */}
+            <Route element={<HeaderOnlyLayout />}>
+              <Route path="/monitoreo" element={<MonitoringPage />} />
+            </Route>
             
             {/* Reports Module Layout */}
             <Route path="/reportes" element={<ReportsModuleLayout />}>
