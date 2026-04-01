@@ -1,0 +1,547 @@
+Prompt: Sección de Monitoreo Completa — Sistema de Rastreo Vehicular "Numaris"
+Stack Tecnológico
+Framework: Next.js 15 (App Router) con Turbopack
+UI Library: Ant Design v5 (antd, @ant-design/icons)
+Mapa: Leaflet + React-Leaflet v5 + leaflet.markercluster
+Estado global: Zustand v5 (con persist middleware para localStorage)
+Estilos: Tailwind CSS v4 + CSS custom en globals.css
+Iconos: Phosphor React v1.4
+Fechas: Day.js
+Lenguaje: TypeScript 5
+Fuente principal: Source Sans 3
+1. ARQUITECTURA Y LAYOUT GENERAL
+1.1 Layout Principal
+La app usa un layout de dashboard con tres zonas:
+
+Header horizontal (MainNavTopMenu): Logo "Numaris" a la izquierda, menú horizontal central con enlaces: Monitoreo, Unidades, Dispositivos, Zonas, Eventos, Reportes, Reglas. A la derecha: campana de notificaciones (badge rojo con conteo) con dropdown de eventos recientes, y avatar de usuario con menú de logout/settings.
+
+Sidebar vertical izquierdo colapsable (CollapsibleMenu): Barra delgada con íconos para cambiar de sección (Unidades, Eventos, Zonas). Cuando está expandido muestra etiquetas de texto. Incluye indicadores (puntos cyan #36CFC9) en los íconos cuando hay filtros activos en esa sección. Se colapsa/expande con un botón de flecha.
+
+Área principal: Se divide en un Sidebar funcional (450px de ancho) a la izquierda y el Mapa a la derecha. El sidebar funcional cambia según la sección activa.
+
+1.2 Rutas de la App
+/                           → Redirige a vista de Unidades (UnidadesView)
+/monitoreo                  → Página principal de monitoreo (MonitoreoPage)
+/unidades                   → Lista y gestión de unidades
+/unidades/[unidadId]        → Detalle de unidad (tabs: telemática, unidad, eventos, historial)
+/zonas                      → Gestión de geocercas
+/eventos                    → Lista de alertas y eventos
+/eventos/[eventId]          → Detalle de evento (con mapa de marcadores duales)
+/dispositivos               → Dispositivos (placeholder)
+/reportes                   → Reportes (placeholder)
+/reglas                     → Reglas (placeholder)
+2. TOKENS DE DISEÑO Y PALETA DE COLORES
+2.1 Colores Generales
+Primary Blue:        #3b82f6
+Layout Background:   #f5f5f5
+Header/Sider BG:     #ffffff
+Text Primary:        #111827
+Text Secondary:      #6b7280
+Text Tertiary:       #9ca3af
+Text Quaternary:     #d1d5db
+Border Radius Std:   8px
+Border Radius Pill:  20px
+2.2 Colores de Severidad de Eventos
+Severidad	Background	Texto/Ícono	Borde
+Alta	#fecaca	#dc2626	#dc2626
+Media	#fed7aa	#ea580c	#ea580c
+Baja	#bfdbfe	#2563eb	#2563eb
+Informativa	#a5f3fc	#0891b2	#0891b2
+Default	#f3f4f6	#374151	#374151
+2.3 Colores de Estado Operacional de Eventos
+Estado	Color del punto	Color texto	Label
+Abierto	#52c41a (verde)	#6b7280	Abierto
+En progreso	#3b82f6 (azul)	#6b7280	En progreso
+Cerrado	#ef4444 (rojo)	#6b7280	Cerrado
+2.4 Colores de Marcadores de Vehículos
+Basado en tiempo desde último reporte:
+
+Verde:     #48bc19  (≤ 30 min desde último reporte)
+Naranja:   #f9a314  (30–60 min)
+Rojo:      #ff4446  (> 60 min)
+Seleccionado: #3fd000 (verde brillante)
+Borde default: #1867ff (azul)
+Borde seleccionado: #042d7a (navy oscuro)
+2.5 Badges de Estado de Vehículo
+Estado	Background	Texto
+Activo	#d1fae5	#059669
+Inactivo	#fee2e2	#dc2626
+En ruta	#dbeafe	#2563eb
+Detenido	#fef3c7	#d97706
+2.6 Colores de UI del Mapa
+Toolbar botón activo (toggle): bg-[#1867FF], íconos blancos
+Toolbar botón activo (popover): boxShadow inset 0 0 0 2px #1867FF
+Indicador de cambios: punto cyan #36CFC9
+Label de vehículo seleccionado: bg #030852, texto #FFFFFF, letter-spacing 0.8px
+Label de zona: bg #ffffff, ícono verde #22c55e
+Popup stop dialog: borde 2px solid #7c3aed (púrpura)
+3. MODELOS DE DATOS (TypeScript Interfaces)
+3.1 Evento (Event)
+interface Event {
+  id: string;                    // "event-0", "event-1", etc.
+  evento: string;                // Nombre del evento
+  fechaCreacion: string;         // ISO date string
+  severidad: 'Alta' | 'Media' | 'Baja' | 'Informativa';
+  position: [number, number];    // [lat, lng]
+  etiqueta: string;              // Tag/categoría
+  responsable: string;           // Persona asignada
+}
+interface EventLocation {
+  startLocation: {
+    position: [number, number];
+    timestamp: string;
+    locationName: string;
+  };
+  endLocation: {
+    position: [number, number];
+    timestamp: string;
+    locationName: string;
+  };
+  routeAlignment: 'on-route' | 'off-route';
+}
+interface EventWithLocation extends Event {
+  locationData: EventLocation;
+  status: 'en_curso' | 'finalizado' | 'iniciado';
+}
+type EventContext = 'fleet' | 'vehicle' | 'historical';
+3.2 Zona (Geofence)
+interface ZonaCoordinates {
+  type: 'Polygon';
+  coordinates: [number, number][][];  // GeoJSON polygon
+}
+interface Zona {
+  id: string;
+  nombre: string;
+  color: string;
+  coordinates: ZonaCoordinates;
+  etiquetas: string[];
+  responsable: string;
+  visible?: boolean;
+}
+interface ZonaWithRelations extends Zona {
+  vehicleCount: number;
+  eventCount: number;
+}
+3.3 Unidad (Vehículo)
+interface Unidad {
+  id: string;                    // "unidad-0", "unidad-1", etc.
+  nombre: string;                // "Unidad ADH00", "Unidad BEI01", etc.
+  estado: 'Activo' | 'Inactivo' | 'En ruta' | 'Detenido';
+  position: [number, number];    // [lat, lng]
+  heading: number;               // 0-360 grados (dirección)
+  lastReportMinutes: number;     // Minutos desde último reporte
+}
+3.4 Ruta y Marcadores del Mapa
+interface RouteData {
+  id: string;
+  name: string;
+  coordinates: [number, number][];  // Array de puntos LatLng
+  markers: UnifiedMarker[];
+  visible?: boolean;
+}
+type UnifiedMarker = StopMarker | EventMarker | ReporteMarker | InicioFinMarker;
+interface ViewConfig {
+  viewType: 'main' | 'single' | 'trayectos';
+  // Dicta qué features y marcadores están habilitados
+}
+4. STORES (Zustand)
+4.1 useRouteStore
+// Maneja la lista de rutas, ruta seleccionada, modo de vista y fecha histórica
+{
+  viewMode: 'main' | 'day' | 'week' | 'month';
+  selectedDate: string | null;
+  routes: RouteData[];
+  selectedRouteId: string | null;
+  isFullscreen: boolean;
+  // Persiste en localStorage
+}
+4.2 useZonaStore
+{
+  zonas: Zona[];
+  selectedZonaId: string | null;
+  filterTags: string[];
+  // Toggles de visibilidad por zona
+}
+4.3 useUnidadesStore
+{
+  selectedUnidadId: string | null;
+  showVehicles: boolean;  // Visibilidad global en mapa
+}
+4.4 useMapStore
+{
+  center: [number, number];
+  zoom: number;
+  // Sincroniza centro y zoom entre componentes
+}
+4.5 globalMapStore
+// Gestiona visibilidad de capas globales: Eventos, Vehículos, Zonas
+// Usado por LayersModal y LabelsModal
+{
+  showEvents: boolean;
+  showVehicles: boolean;
+  showZones: boolean;
+}
+4.6 useMapLabelStore
+{
+  showEventLabels: boolean;
+  showUnitLabels: boolean;
+  showZoneLabels: boolean;
+}
+5. DATOS MOCK
+5.1 Generación Determinista (seededRandom)
+Todas las funciones de generación usan un algoritmo seeded para garantizar consistencia entre renders:
+
+const seededRandom = (index: number, offset: number = 0) => {
+  const x = Math.sin(seed + index + offset) * 10000;
+  return x - Math.floor(x);
+};
+Vehículos: seed fijo 12345 + índice del vehículo.
+Eventos: seed derivado del eventId via función hash (generateSeedFromEventId).
+Rutas: (seed * 13) % routeLength para fijar eventos a coordenadas de ruta.
+5.2 Coordenadas (Zona Guadalajara)
+Centro base:
+  Latitud:  20.659699
+  Longitud: -103.349609
+Spread de vehículos/eventos: ±0.05° (~5.5km)
+  Lat range: [20.609699, 20.709699]
+  Lng range: [-103.399609, -103.299609]
+Zonas se extienden más:
+  Norte:  20.750 (Zapopan/Universidad)
+  Sur:    20.500 (Aeropuerto)
+  Oeste:  -103.450 (Periférico)
+  Este:   -103.220 (Tonalá)
+5.3 Plantillas de Eventos (22 estándar + 3 sin ubicación)
+Nombre del Evento	Severidad
+Límite de velocidad excedido	Alta
+Botón de pánico activado	Alta
+Parada abrupta detectada	Informativa
+Desconexión de batería	Alta
+Frenazo de emergencia	Alta
+Exceso de velocidad	Media
+Colisión inminente	Media
+Error del conductor	Media
+Desprendimiento detectado	Media
+Obstrucción en la vía	Baja
+Pérdida de control	Informativa
+Distracción al volante	Baja
+Fallo en los frenos	Alta
+Cambio brusco de carril	Media
+Batería baja	Baja
+Acceso no autorizado	Alta
+Mantenimiento programado	Informativa
+Temperatura elevada del motor	Media
+Puerta abierta durante tránsito	Baja
+Sistema actualizado	Informativa
+Señal GPS débil	Baja
+Cinturón de seguridad sin abrochar	Media
+Presión de neumáticos baja	Baja
+Entrada a zona restringida	Alta
+Ralentí prolongado	Informativa
+Eventos sin ubicación:
+
+Nombre	Severidad
+Unidad sin ubicación reciente	Media
+Dispositivo GPS desconectado	Alta
+Registro manual sin coordenadas	Informativa
+5.4 Zonas Predefinidas (11)
+Zona Edmx (zona de entrega CDMX)
+ZONA CENTRO
+ZAPOPAN
+TLAQUEPAQUE
+TONALÁ
+GUADALAJARA OESTE
+GUADALAJARA NORTE
+GUADALAJARA SUR
+AEROPUERTO
+UNIVERSIDAD
+PERIFÉRICO
+5.5 Vehículos (15 unidades)
+ID	Nombre	ID	Nombre
+unidad-0	Unidad ADH00	unidad-8	Unidad ILP08
+unidad-1	Unidad BEI01	unidad-9	Unidad JMQ09
+unidad-2	Unidad CFJ02	unidad-10	Unidad KNR10
+unidad-3	Unidad DGK03	unidad-11	Unidad LOS11
+unidad-4	Unidad EHL04	unidad-12	Unidad MPT12
+unidad-5	Unidad FIM05	unidad-13	Unidad NQU13
+unidad-6	Unidad GJN06	unidad-14	Unidad ORV14
+unidad-7	Unidad HKO07		
+Algoritmo de nombres: offset de caracteres basado en el índice (ej: índice 0 → A,D,H + "00").
+
+6. SECCIÓN DE MONITOREO — FLUJO COMPLETO
+6.1 Página de Monitoreo (/monitoreo)
+Componente: MonitoreoPage → usa viewMode de useRouteStore para alternar entre:
+
+Vista Principal (MainView)
+Layout con:
+
+Sidebar izquierdo (UpdatedMainSidebar, 450px): 4 tabs:
+
+Telemática (default): Datos en tiempo real del vehículo seleccionado:
+Posición (hora/hace cuánto), Coordenadas (Lat/Long)
+Estado operacional (ej: "En ruta")
+Velocidad (km/h), Temperatura, PTO, Temperatura de mercancía refrigerada
+Odómetro: Distancia acumulada
+Dispositivo asignado: IMEI, Fabricante, Modelo
+Conexión: Ícono WiFi + última conexión
+Unidad: Info básica del vehículo (placeholder/datos estáticos)
+Eventos: Tabla filtrable (EventTable) de alertas del vehículo:
+Columnas: Nombre/Ícono del evento, Fecha inicio, Ubicación, Estado
+Barra de acciones: búsqueda + Filter Popover (Estado, Severidad, Responsable, Etiquetas)
+Historial: Lista cronológica de rutas por día del mes seleccionado:
+Cada entrada: Fecha, Día de la semana, Distancia recorrida
+DatePicker para cambiar mes
+Toggle "Seleccionar/Deseleccionar todo" para visibilidad en mapa
+Click en ruta → toggle visibilidad en mapa
+Click en fecha → navega a DayView
+Mapa (derecha): Cambia según tab activo:
+
+Tabs Telemática/Unidad → TelematicaMapView: Posición actual + eventos abiertos/en progreso
+Tab Eventos → MainMapView: Posición del vehículo + todos los eventos con ubicación (sin rutas históricas)
+Tab Historial → MainMapView: Rutas históricas visibles con marcadores
+Vista de Día (DayView)
+Se activa al seleccionar una fecha en el tab Historial. Layout con:
+
+DaySidebar (450px): 3 tabs:
+
+Trayectos: Lista de segmentos del día alternando entre:
+"Traslado" (movimiento): Ícono flecha, distancia, duración
+"Parada" (detenido): Ícono círculo con cuadrado, ubicación, duración
+UI tipo timeline vertical con línea coloreada según la ruta
+Click en segmento → resalta en mapa
+Eventos: Lista filtrable de eventos del día con búsqueda y filtro de severidad
+Registros (Logs/Telemetría): Registros cada 5 minutos con:
+Estado GPS, ignición, señal, batería, velocidad, voltaje
+DatePicker + botones Prev/Next para navegar entre días
+Mapa (SingleRouteMapView):
+
+Renderiza la ruta completa con SimpleArrowPolyline (flechas direccionales)
+Función buildAngularPath: convierte coordenadas crudas en trazos estilo calle (ángulos rectos)
+Resaltado de segmentos: cuando se selecciona un trayecto, se resalta su slice de coordenadas
+Marcadores de eventos con EventMapPopover (navegación Prev/Next)
+Popover de evento con detalles: Responsable, Ubicación, Severidad
+7. DETALLE DE UNIDAD (/unidades/[unidadId])
+7.1 Modos de Vista
+MainView (default): Muestra los 4 tabs descritos arriba
+DayView: Activado desde el tab Historial al seleccionar un día
+Sincronización URL: query params ?tab=...&view=...&day=...&event=...
+Tab activo persiste en localStorage (mainview-active-tab)
+7.2 Navegación
+Tab switching → actualiza estado + reemplaza URL query string
+Click en fecha de Historial → viewMode = 'day' → monta DayView
+Click en evento de la tabla → navega a /eventos/[eventId] con contexto vehicular
+8. DETALLE DE EVENTO (/eventos/[eventId])
+8.1 Flujo
+EventDetailPage recibe eventId + query params opcionales (context, vehicleId, viewDate)
+EventDetailView carga datos del evento desde useMapDataStore
+Usa generateEventWithRouteContext para crear lifecycle completo (start/end locations)
+Renderiza EventDetailSidebar + EventDetailMapView
+8.2 Ciclo de Vida del Evento
+Start: Siempre tiene startLocation con posición, timestamp, nombre de ubicación
+End:
+Eventos abiertos/en progreso: "fin" es el momento actual (para cálculo de duración)
+Eventos cerrados: endLocation con ubicación de resolución
+routeAlignment: Si empezó/terminó sobre una ruta de vehículo
+8.3 Marcadores Duales en Mapa
+Evento abierto: Solo marcador de inicio (octagonal)
+Evento cerrado: Dos marcadores:
+Inicio: Marcador octagonal en el origen del evento
+Fin: Marcador en el punto de resolución
+Toggle manual en toolbar: "Cierre del evento" y "Unidad" (posición actual del vehículo)
+fitBounds automático para mostrar todos los marcadores activos
+8.4 Sidebar del Evento
+Campos: ID (EVT-XX), badge de severidad, nombre del vehículo (clickeable), timestamp, dirección, responsable
+"Transcurrido": Calcula tiempo desde inicio hasta fin (cerrado) o hasta ahora (abierto)
+Botones de acción para cambiar estado operacional
+9. COMPONENTES DEL MAPA
+9.1 UnifiedMapView (Componente Central)
+Administra estado del mapa, configuraciones de vista, e integración de todas las capas. Se adapta según el viewConfig activo.
+
+9.2 Marcadores de Evento (EventMarker)
+Forma: Octagonal
+Colores: Basados en severidad (ver tabla §2.2)
+Estado normal: Fill con color bg de severidad, ícono con color text
+Estado seleccionado: Fill sólido con color text, ícono blanco
+Labels dinámicos: Pills de estado ("Inicio", "Fin", "En progreso") o nombre del evento según selección y contexto
+Íconos de severidad:
+Alta: Triángulo de advertencia (filled)
+Media: Octágono con "i" (custom path)
+Baja: Monitor/pantalla
+Informativa: Octágono con "i"
+9.3 Marcadores de Vehículo (UnidadMarker)
+Forma: Circular con flecha direccional que rota según heading
+Colores: Basados en lastReportMinutes (ver §2.4)
+Íconos internos según estado:
+Movimiento (Activo/En ruta): Flecha rotada
+Detenido: Barras de pausa
+Apagado (Inactivo): Cuadrado de stop
+Label seleccionado: Fondo navy oscuro (#030852) con texto blanco
+9.4 Clustering
+Eventos: Clusters octagonales que heredan el color de la severidad más alta del cluster
+Vehículos: Clusters circulares mostrando conteo de unidades
+Implementado con MarkerClusterGroup.tsx + ClusteredEventMarkers.tsx
+9.5 Zonas (ZonaPolygon + ZonaLabel)
+Polígono: GeoJSON con hover interactivo y selección
+Label: Etiqueta flotante en el centroide del polígono, fondo blanco, ícono verde #22c55e, texto uppercase, font-weight 600
+9.6 Popups
+Event Popup: Card con ID, badge severidad, vehículo (linkeable), timestamp, dirección, responsable. Flechas Prev/Next para navegar entre eventos sin cerrar popup.
+Unidad Popup: Card con velocidad, batería, ignición, link a detalle de unidad
+Stop Dialog Popup: Borde púrpura #7c3aed, border-radius 12px
+Historical Event Popup: Wrapper transparente, sin punta
+Node Popover: Tooltip pequeño para nodos de ruta con coordenadas
+9.7 Rutas (SimpleArrowPolyline)
+Renderiza polilíneas con flechas direccionales
+buildAngularPath: Convierte coordenadas en trazos estilo calle (ángulos rectos)
+Cola semi-transparente al final del segmento para indicar dirección
+Soporte de resaltado de segmentos al seleccionar trayecto
+10. MAP TOOLBAR
+10.1 Grupo Superior Derecho (Controles de Datos)
+Botón	Función	Comportamiento
+Expandir mapa	Fullscreen	Toggle pantalla completa
+Capas	LayersModal	Checkboxes para Vehículos, Eventos, Zonas
+Etiquetas	LabelsModal	Toggle labels de Eventos, Unidades, Zonas
+Estela	Trail toggle	Muestra/oculta trail de trayecto. Oculto en vistas históricas
+Filtro de zonas	Zone filter popover	Buscar y filtrar zonas específicas
+Inicio/Fin	Event start/end	Solo en vista detalle evento: toggle marcadores lifecycle
+10.2 Grupo Inferior Derecho (Navegación)
+Botón	Función	Comportamiento
+Seguir unidad	Follow unit	Centra mapa en vehículo activo. Deshabilitado en historial
+Centrar objetos	Fit objects	fitBounds a todos los marcadores activos
+Centrar zonas	Fit zones	fitBounds a todas las zonas visibles
+Zoom +/-	Zoom control	Control estándar de Leaflet
+Street View	Google Street View	Abre nueva pestaña en posición del marcador seleccionado
+10.3 Estilos de Botones
+Popover style (fondo blanco): Para botones que abren modales. Activo: boxShadow inset 0 0 0 2px #1867FF
+Toggle style (fondo azul): Para estados binarios. Activo: bg-[#1867FF] + íconos blancos
+Indicador de cambios: Punto cyan #36CFC9 cuando la configuración difiere del default
+10.4 Visibilidad por Contexto (getButtonVisibility)
+Contexto	Botones visibles
+unidades / eventos	Capas, Etiquetas, Estela, Seguir unidad
+unidad-telematica	+ Filtro de zonas. Follow unit activo por default
+unidad-historial	Sin Estela ni Seguir unidad (vista de ruta estática)
+evento-detalle	+ Inicio/Fin para marcadores de lifecycle
+11. SIDEBARS FUNCIONALES
+11.1 EventosSidebar
+Lista de eventos con búsqueda, filtro (EventFilterModal), gestión de columnas
+EventTable con Ant Design Table, paginación
+Filtros: Estado (Abiertos/Cerrados), Severidades (múltiple), Responsables, Etiquetas
+11.2 UnidadesSidebar
+Lista de vehículos con búsqueda, filtros por tag, toggle "Master visibility"
+Badges de estado color-coded (Activo/Inactivo/En ruta/Detenido)
+Estadísticas en footer: Activo: X, Inactivo: X, En ruta: X, Detenido: X, Total: X
+11.3 ZonasSidebar
+Lista de geocercas con toggle de visibilidad individual en mapa
+Filtrado por tags/estado
+12. MODALES Y POPOVERS
+12.1 EventFilterModal (Popover)
+Filtros: selectedEstado (Abiertos/Cerrados), selectedSeveridades (múltiple), selectedResponsables (múltiple), selectedEtiquetas (múltiple)
+Ant Design Select en modo múltiple
+Acción "Limpiar filtros"
+12.2 LayersModal
+Checkboxes para toggle de: Vehículos, Eventos, Zonas
+Cada opción llama a layer.onToggle() que actualiza globalMapStore
+12.3 LabelsModal
+Toggle de labels: Eventos, Unidades, Zonas
+Actualiza useMapLabelStore
+13. ESTILOS CSS GLOBALES IMPORTANTES
+13.1 Leaflet Overrides
+.leaflet-container {
+  font-family: 'Source Sans 3', sans-serif;
+  background: #f5f5f5;
+}
+.leaflet-popup-content-wrapper { border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+.leaflet-popup-content { margin: 12px; font-size: 14px; line-height: 1.5; }
+13.2 Popup Close Buttons
+.event-popup .leaflet-popup-close-button,
+.unidad-popup .leaflet-popup-close-button,
+.reporte-popup .leaflet-popup-close-button,
+.stop-dialog-popup .leaflet-popup-close-button {
+  width: 32px; height: 32px; font-size: 24px;
+  right: 8px; top: 8px; color: #8c8c8c;
+}
+13.3 Stop Dialog Popup
+.stop-dialog-popup .leaflet-popup-content-wrapper {
+  border: 2px solid #7c3aed; border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+13.4 Historical Event Popup
+.historical-event-popup .leaflet-popup-content-wrapper {
+  background: transparent; border: none; border-radius: 0;
+  box-shadow: none; padding: 0;
+}
+.historical-event-popup .leaflet-popup-tip-container { display: none; }
+13.5 Zone Label
+.zone-label-content {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #ffffff; border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  padding: 6px 10px; font-size: 12px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.02em;
+}
+.zone-label-icon {
+  width: 18px; height: 18px; background: #22c55e; border-radius: 4px;
+}
+13.6 Event Label Tooltip
+.event-label-tooltip {
+  background: #ffffff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  padding: 8px 16px; border-radius: 20px;
+  font-size: 13px; font-weight: 500; color: rgba(0, 0, 0, 0.85);
+}
+13.7 Zone Filter Popover
+.zone-filter-popover .ant-popover-inner {
+  border: 0; box-shadow: 0 6px 16px rgba(0,0,0,0.08), ...;
+  border-radius: 20px; overflow: hidden;
+}
+13.8 Custom Scrollbar
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+13.9 Font Override Global
+* { font-family: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important; }
+14. COMPORTAMIENTOS CLAVE DEL MAPA
+14.1 Renderizado Consciente del Contexto (View-Aware)
+El mapa cambia su comportamiento según el viewConfig:
+
+Vista Monitoreo: Marcadores de eventos grandes con estado operacional
+Vista Historial: Marcadores más pequeños con pills "Inicio/Fin"
+Vista Telematica: Solo posición actual + eventos abiertos
+Vista Evento Detalle: Marcadores duales (inicio/fin) con toggle
+14.2 Auto-Fit Bounds
+Hook useMapFitBounds calcula bounding box de todos los elementos activos para asegurar que todo sea visible. Se ejecuta al cargar la página y cuando se togglean marcadores.
+
+14.3 Sincronización Lista-Mapa
+Los stores listFiltersStore y mapDataStore sincronizan la selección entre la lista del sidebar y los marcadores del mapa. Seleccionar un item en la lista resalta su marcador y viceversa.
+
+14.4 Street View
+Usa lib/map/streetView.ts. Abre https://www.google.com/maps/@?api=1&map_action=pano&viewpoint={lat},{lng} en nueva pestaña.
+
+14.5 Tile Layer
+Tiles estándar de OpenStreetMap via React-Leaflet TileLayer.
+
+15. NOTAS DE IMPLEMENTACIÓN
+15.1 PostCSS Custom Plugin
+Se requiere un plugin PostCSS inline en postcss.config.mjs que remueve reglas CSS que contengan url(...) como placeholder (bug de Tailwind CSS v4 + Turbopack):
+
+const removeCssUrlPlaceholder = () => ({
+  postcssPlugin: 'remove-css-url-placeholder',
+  Rule(rule) {
+    let shouldRemove = false;
+    rule.walkDecls((decl) => {
+      if (decl.value && decl.value.includes('url(...)')) shouldRemove = true;
+    });
+    if (shouldRemove) rule.remove();
+  },
+});
+removeCssUrlPlaceholder.postcss = true;
+15.2 Next.js Config
+const nextConfig: NextConfig = {
+  typescript: { ignoreBuildErrors: true },
+  eslint: { ignoreDuringBuilds: true }
+};
+15.3 Importaciones Clave de Leaflet
+Leaflet debe importarse dinámicamente (next/dynamic) con ssr: false para evitar errores de renderizado en servidor. Los componentes del mapa usan dynamic(() => import(...), { ssr: false }).
+
+15.4 Persistencia de Estado
+useRouteStore usa middleware persist de Zustand para localStorage
+Tab activo de MainView se guarda en localStorage key mainview-active-tab
+URL query params sincronizan el estado de navegación
