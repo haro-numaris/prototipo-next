@@ -221,7 +221,7 @@ const MonitoringPage: React.FC = () => {
 
   return (
     <Layout style={{ height: '100vh', overflow: 'hidden' }}>
-      <Layout style={{ marginTop: 64, height: 'calc(100vh - 64px)', position: 'relative' }}>
+      <Layout style={{ height: '100%', position: 'relative' }}>
         <div style={{
           position: 'absolute',
           left: 0,
