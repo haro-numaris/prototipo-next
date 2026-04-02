@@ -679,43 +679,8 @@ const HistorialTab: React.FC<{
   );
 };
 
-interface UnitMenuAction {
-  icon: React.ReactNode;
-  label: string;
-  disabled?: boolean;
-  suffixIcon?: React.ReactNode;
-  onClick?: () => void;
-}
-
 const UnitRowMenu: React.FC<{ unitId: string; unitName: string }> = ({ unitId, unitName }) => {
   const [open, setOpen] = useState(false);
-
-  const actions: UnitMenuAction[] = [
-    {
-      icon: <Route size={18} strokeWidth={2} />,
-      label: 'Ver recorrido de hoy',
-    },
-    {
-      icon: <ExternalLink size={18} strokeWidth={2} />,
-      label: 'Compartir ubicación',
-    },
-    {
-      icon: <Monitor size={18} strokeWidth={1.5} />,
-      label: 'Consola del dispositivo',
-      disabled: true,
-      suffixIcon: <ExternalLink size={14} strokeWidth={1.5} />,
-    },
-    {
-      icon: <Send size={18} strokeWidth={1.5} />,
-      label: 'Enviar comando',
-      disabled: true,
-    },
-    {
-      icon: <Terminal size={18} strokeWidth={1.5} />,
-      label: 'Actividad del dispositivo',
-      disabled: true,
-    },
-  ];
 
   const menuContent = (
     <div style={{
@@ -725,44 +690,48 @@ const UnitRowMenu: React.FC<{ unitId: string; unitName: string }> = ({ unitId, u
       backgroundColor: '#ffffff',
       boxShadow: '0 12px 40px rgba(15,23,42,0.18)',
       border: '1px solid #f0f0f0',
+      fontFamily: "'Source Sans 3', sans-serif",
     }}>
-      {actions.map((action, idx) => (
+      {[
+        { icon: <Route size={18} strokeWidth={2} />, label: 'Ver recorrido de hoy', divider: true },
+        { icon: <ExternalLink size={18} strokeWidth={2} />, label: 'Compartir ubicación', divider: true },
+        { icon: <Monitor size={18} strokeWidth={1.5} />, label: 'Consola del dispositivo', disabled: true, suffixIcon: <ExternalLink size={14} strokeWidth={1.5} />, divider: true },
+      ].map((action, idx) => (
+        <React.Fragment key={action.label}>
+          <div
+            data-testid={`menu-action-${unitId}-${idx}`}
+            onClick={(e) => { e.stopPropagation(); if (!action.disabled) setOpen(false); }}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 12, padding: '10px 16px',
+              cursor: action.disabled ? 'default' : 'pointer',
+              color: action.disabled ? '#c0c4cc' : '#1f2937',
+              fontSize: 14, fontWeight: 400, transition: 'background 0.12s',
+            }}
+            onMouseEnter={e => { if (!action.disabled) e.currentTarget.style.backgroundColor = '#f5f7fa'; }}
+            onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; }}
+          >
+            <span style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>{action.icon}</span>
+            <span style={{ flex: 1 }}>{action.label}</span>
+            {action.suffixIcon && <span style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>{action.suffixIcon}</span>}
+          </div>
+          {action.divider && <div style={{ height: 1, background: '#f0f0f0', margin: '4px 0' }} />}
+        </React.Fragment>
+      ))}
+      {[
+        { icon: <Send size={16} strokeWidth={1.5} />, label: 'Enviar comando' },
+        { icon: <Terminal size={16} strokeWidth={1.5} />, label: 'Actividad del dispositivo' },
+      ].map((sub, idx) => (
         <div
-          key={action.label}
-          data-testid={`menu-action-${unitId}-${idx}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            if (!action.disabled && action.onClick) action.onClick();
-            if (!action.disabled) setOpen(false);
-          }}
+          key={sub.label}
+          data-testid={`menu-sub-${unitId}-${idx}`}
+          onClick={(e) => e.stopPropagation()}
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            padding: '10px 16px',
-            cursor: action.disabled ? 'default' : 'pointer',
-            color: action.disabled ? '#c0c4cc' : '#1f2937',
-            fontSize: 14,
-            fontWeight: 400,
-            transition: 'background 0.12s',
-            fontFamily: "'Source Sans 3', sans-serif",
-          }}
-          onMouseEnter={e => {
-            if (!action.disabled) e.currentTarget.style.backgroundColor = '#f5f7fa';
-          }}
-          onMouseLeave={e => {
-            e.currentTarget.style.backgroundColor = 'transparent';
+            display: 'flex', alignItems: 'center', gap: 10, padding: '8px 16px 8px 44px',
+            cursor: 'default', color: '#c0c4cc', fontSize: 13, fontWeight: 400,
           }}
         >
-          <span style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-            {action.icon}
-          </span>
-          <span style={{ flex: 1 }}>{action.label}</span>
-          {action.suffixIcon && (
-            <span style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-              {action.suffixIcon}
-            </span>
-          )}
+          <span style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>{sub.icon}</span>
+          <span>{sub.label}</span>
         </div>
       ))}
     </div>
