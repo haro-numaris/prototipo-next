@@ -89,34 +89,60 @@ const createVehicleIcon = (unit: Unidad, isSelected: boolean, showLabel: boolean
   });
 };
 
-const createEventIcon = (event: Evento, isSelected: boolean): L.DivIcon => {
+const createEventIcon = (event: Evento, isSelected: boolean, showLabel: boolean = false): L.DivIcon => {
   const sev = getSeveridadColor(event.severidad);
   const fillColor = isSelected ? sev.text : sev.bg;
-  const strokeColor = isSelected ? sev.text : sev.text;
   const iconColor = isSelected ? '#ffffff' : sev.text;
-  const baseSize = 38;
+  const octagonSize = 32;
   const strokeWidth = 2;
-  const totalSize = baseSize + strokeWidth * 2;
+  const padding = strokeWidth * 2;
+  const svgSize = octagonSize + padding;
+  const scale = octagonSize / 26;
 
   const iconPath = SEVERITY_ICON_PATHS[event.severidad] || SEVERITY_ICON_PATHS['Alta'];
+  const iconInnerSize = octagonSize * 0.5;
+
+  const scaleFactor = isSelected ? 1.15 : 1;
+  const shadow = isSelected ? '0.45' : '0.25';
+
+  const pillBg = isSelected ? sev.text : sev.bg;
+  const pillText = isSelected ? '#ffffff' : sev.text;
+
+  const pillHtml = showLabel ? `
+    <div class="octagonal-event-status-label" style="
+      display:flex;align-items:center;
+      background:${pillBg};color:${pillText};
+      border:1px solid ${sev.text};
+      padding:4px 12px;border-radius:20px;
+      font-family:'Source Sans 3',sans-serif;font-size:11px;font-weight:600;line-height:1.2;
+      box-shadow:0 2px 6px rgba(0,0,0,0.25);
+      margin-top:4px;white-space:nowrap;
+    ">${event.evento}</div>` : '';
+
+  const totalHeight = showLabel ? svgSize + 4 + 24 : svgSize;
 
   return L.divIcon({
-    className: 'event-marker',
+    className: 'event-marker octagonal-event-marker',
     html: `<div style="
-      width:${totalSize}px;height:${totalSize}px;
-      display:flex;align-items:center;justify-content:center;
-      filter:drop-shadow(0 2px 6px rgba(0,0,0,0.2));
+      display:flex;flex-direction:column;align-items:center;
+      filter:drop-shadow(0 6px 18px rgba(0,0,0,${shadow}));
       cursor:pointer;
+      transform:scale(${scaleFactor});
+      transition:transform 0.2s, filter 0.2s;
     ">
-      <svg width="${totalSize}" height="${totalSize}" viewBox="-${strokeWidth} -${strokeWidth} ${26 + strokeWidth * 2} ${26 + strokeWidth * 2}">
-        <path d="${OCTAGON_PATH}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${strokeWidth}"/>
-      </svg>
-      <svg width="16" height="16" viewBox="0 0 256 256" fill="${iconColor}" style="position:absolute;">
-        <path d="${iconPath}"/>
-      </svg>
+      <div style="width:${svgSize}px;height:${svgSize}px;position:relative;display:flex;align-items:center;justify-content:center;">
+        <svg width="${svgSize}" height="${svgSize}" viewBox="0 0 ${svgSize} ${svgSize}">
+          <path d="${OCTAGON_PATH}" fill="${fillColor}" stroke="${sev.text}" stroke-width="${strokeWidth}"
+            transform="translate(${padding / 2},${padding / 2}) scale(${scale})"/>
+        </svg>
+        <svg width="${iconInnerSize}" height="${iconInnerSize}" viewBox="0 0 256 256" fill="${iconColor}" style="position:absolute;">
+          <path d="${iconPath}"/>
+        </svg>
+      </div>
+      ${pillHtml}
     </div>`,
-    iconSize: [totalSize, totalSize],
-    iconAnchor: [totalSize / 2, totalSize / 2],
+    iconSize: [svgSize, totalHeight],
+    iconAnchor: [svgSize / 2, svgSize / 2],
   });
 };
 
@@ -178,14 +204,15 @@ const MonitoringPage: React.FC = () => {
 
         <div style={{ flex: 1, position: 'relative' }}>
           <MapContainer
-            center={[20.659699, -103.349609]}
-            zoom={12}
+            center={[20.6597, -103.3496]}
+            zoom={13}
             style={{ height: '100%', width: '100%' }}
             zoomControl={false}
           >
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              url="https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"
+              subdomains={['mt0', 'mt1', 'mt2', 'mt3']}
             />
 
             {showVehicles && unidades.map(unit => {
@@ -196,6 +223,7 @@ const MonitoringPage: React.FC = () => {
                   key={unit.id}
                   position={unit.position}
                   icon={createVehicleIcon(unit, isSelected, showUnitLabels)}
+                  zIndexOffset={isSelected ? 2000 : 1000}
                   eventHandlers={{
                     click: () => setSelectedUnidadId(unit.id),
                   }}
@@ -264,18 +292,9 @@ const MonitoringPage: React.FC = () => {
                 <Marker
                   key={event.id}
                   position={event.position}
-                  icon={createEventIcon(event, false)}
+                  icon={createEventIcon(event, false, showEventLabels)}
+                  zIndexOffset={400}
                 >
-                  {showEventLabels && (
-                    <LTooltip
-                      permanent
-                      direction="top"
-                      offset={[0, -24]}
-                      className="event-label-tooltip"
-                    >
-                      <span>{event.evento}</span>
-                    </LTooltip>
-                  )}
                   <Popup className="event-popup">
                     <div style={{ width: 304, padding: 0, fontFamily: "'Source Sans 3', sans-serif", display: 'flex', flexDirection: 'column', gap: 14 }}>
                       <div>

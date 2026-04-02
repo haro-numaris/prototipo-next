@@ -1,0 +1,156 @@
+Unidades Tracking System
+Overview
+Unidades Tracking is a fleet management and vehicle tracking system that provides real-time monitoring, historical route analysis, and event management for vehicle fleets. The system combines GPS tracking with interactive mapping to deliver comprehensive visibility into vehicle operations, events, and geographic zones.
+
+Core Features:
+
+Real-time vehicle position tracking with telemetry (speed, battery, signal strength)
+Event management with severity categorization (Alta, Media, Baja, Informativa)
+Historical route playback by day, week, or month with stop/travel segments
+Interactive maps with custom markers, polylines, and zone overlays
+Multi-view architecture (Unidades, Eventos, Rutas, Zonas)
+User Preferences
+Preferred communication style: Simple, everyday language.
+
+Reference Prompts
+Four prompt documents exist for replicating the UI:
+
+prompt-monitoreo.md — Architecture, data flows, and component structure
+prompt-monitoreo-estilos.md — Pixel-perfect style specs (colors, sizes, typography) for all 16 sections
+prompt-monitoreo-codigo.md — Complete code snippets (JSX, CSS, SVG paths) for every sidebar/table component, ready to copy/paste
+prompt-monitoreo-mapa.md — Complete map component documentation: MapToolbar, UnidadMarker, OctagonalEventMarker, ZonaPolygon, ZonaLabel, Clustered markers, EventMapPopover, FocusButton, LayersModal, toast, fullscreen — all colors, SVG icons, sizes, and animations
+System Architecture
+Frontend Framework
+Next.js 15.5.4 with App Router serves as the foundation, chosen for:
+
+Server-side rendering (SSR) capabilities for improved initial load performance
+Dynamic routing for vehicle and event detail pages
+Turbopack for faster development builds
+Built-in API route handling
+React 19.1.0 provides the UI layer with:
+
+Latest use() hook for async parameter handling
+Improved Suspense boundaries for loading states
+Functional component architecture throughout
+State Management Strategy
+Zustand 5.0.8 handles all client-side state with a store-per-domain pattern:
+
+useRouteStore - Route visibility, fullscreen state, focused routes
+useMapStore - Map view state (center, zoom) with persistence
+useGlobalMapStore - Shared map layer visibility across views
+useMapLabelStore - Label visibility preferences
+useZonaStore - Zone filtering and visibility
+useNoteStore - Event notes with localStorage persistence
+useEventLogStore - Event activity logs
+useListFiltersStore - Filter snapshots for list-to-map synchronization
+usePersistentFiltersStore - Filter state persistence across page reloads for Unidades, Eventos, and Zonas views
+Rationale: Zustand's lightweight API and persist middleware provide simple state management without Context API complexity. Store-per-domain keeps concerns separated while allowing cross-store access when needed.
+
+Component Architecture
+Composition over prop drilling - Components are designed to be self-contained with minimal prop dependencies. Complex features are broken into focused components:
+
+EventCard and VehicleEventCard for event display
+EventTable for tabular event data
+UnifiedMapView for all map rendering
+Separate marker components (OctagonalEventMarker, UnidadMarker, ClusteredEventMarkers)
+Dynamic imports for map components - All Leaflet-dependent components use Next.js dynamic imports with { ssr: false } to avoid server-side rendering issues with browser-only libraries.
+
+Mapping Architecture
+Leaflet 1.9.4 provides the mapping engine with React Leaflet 5.0.0 as the React wrapper. Key architectural decisions:
+
+Imperative API for clustering - ClusteredEventMarkers and ClusteredVehicleMarkers bypass React Leaflet's declarative Marker component to properly integrate with leaflet.markercluster, using direct DOM manipulation.
+
+Custom marker rendering - Event markers use octagonal SVG shapes with severity-based styling. Vehicle markers are perfect circles with state indicators (En ruta, Detenido, Inactivo).
+
+FitBounds timing management - useMapFitBounds hook solves DOM initialization timing issues by coordinating map mount, marker render, and bounds calculation with delays and guards.
+
+Synthetic trail generation - Historical routes use deterministic random walk algorithms to create realistic vehicle paths between known points when full GPS data isn't available.
+
+View Architecture
+Three primary views with shared map infrastructure:
+
+Unidades View (/unidades)
+
+Vehicle list with real-time status
+Vehicle detail pages with tabs (Historial, Eventos, Reportes)
+Historical route playback with day/week/month views
+Eventos View (/eventos)
+
+Event list with severity filtering
+Event detail pages with dual-marker visualization
+Focus mode for vehicles with active events
+Zonas View (/zonas)
+
+Geographic zone management
+Polygon overlays with entry/exit event tracking
+Data Flow Patterns
+Mock data generation - All vehicle, event, and zone data is procedurally generated using seeded randomization for consistency. Key generators:
+
+generateVehicles() - Creates fleet with deterministic IDs
+generateEvents() - Creates events with severity distribution
+generateGuadalajaraZonas() - Creates geographic zones for Guadalajara
+generateLocationString() - Seeded address generation for events
+Filter synchronization - List filters create snapshots that synchronize with map visibility using useListFiltersStore. When filters change in the sidebar, the map updates to show only matching items.
+
+Styling Approach
+Tailwind CSS 4.x with @tailwindcss/postcss provides utility-first styling. Theme tokens in app/providers.tsx configure Ant Design to match:
+
+Primary color: #3b82f6 (blue-500)
+Font: Source Sans 3 throughout
+Border radius: 8px default
+Consistent spacing scale
+CSS Modules for complex components - EventTable.module.css and similar files handle component-specific styles that need scoping or pseudo-selectors.
+
+Type Safety
+TypeScript 5.x with strict mode enabled provides full type coverage:
+
+types/route.ts - Route and segment types
+lib/events/types.ts - Event system types
+lib/zonas/types.ts - Zone types
+Inline interfaces for component props
+Build-time type checking disabled - next.config.ts sets ignoreBuildErrors: true to allow deployment with type warnings (technical debt to be addressed).
+
+Date Handling
+Day.js 1.11.18 replaces Moment.js for:
+
+Smaller bundle size
+Locale support (Spanish)
+Plugin system (relativeTime, customParseFormat)
+Immutable date operations
+External Dependencies
+UI Component Library
+Ant Design 5.27.4 provides enterprise-grade components:
+
+Layout components (Header, Sider, Content)
+Form controls (Select, Input, DatePicker, Button)
+Data display (Table, Badge, Popover, Tooltip)
+Custom theme configured via ConfigProvider
+React 19 compatibility - app/antd-react-compat.ts configures Ant Design to use React 19's createRoot API instead of deprecated ReactDOM.render.
+
+Icon Libraries
+Phosphor React 1.4.1 - Primary icon set for UI elements
+@ant-design/icons 6.0.2 - Ant Design's icon set for compatibility
+Map Clustering
+leaflet.markercluster 1.5.3 with @types/leaflet.markercluster provides:
+
+Automatic marker clustering at lower zoom levels
+Spiderfy animation for clustered markers
+Custom cluster icon generation
+Performance optimization for large datasets
+Development Tools
+ESLint 9 with Next.js config for code quality
+TypeScript 5 for type checking
+Turbopack for fast development builds (via Next.js 15.5.4)
+Runtime Configuration
+Development server runs on port 5000 with 0.0.0.0 binding for network access
+Turbopack enabled for both dev and build commands
+Spanish locale configured globally via Day.js
+Storage
+localStorage used for:
+
+Map view state persistence (center, zoom)
+Event notes storage
+Event activity logs
+Filter preferences
+Label visibility settings
+No external database - all data is generated client-side for demonstration purposes.

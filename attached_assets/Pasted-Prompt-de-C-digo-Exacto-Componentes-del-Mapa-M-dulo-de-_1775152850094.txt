@@ -1,0 +1,753 @@
+Prompt de Código Exacto — Componentes del Mapa (Módulo de Monitoreo "Numaris")
+Este documento contiene los fragmentos de código JSX, CSS, SVG y configuraciones exactas de cada componente visual del mapa. Usa este prompt para replicar la UI pixel-perfect copiando directamente los bloques de código.
+
+0. Configuración del Mapa
+MapContainer (centro y zoom)
+const center: LatLngExpression = [20.6597, -103.3496]; // Guadalajara, MX
+const defaultZoom = 13;
+<MapContainer
+  center={center}
+  zoom={defaultZoom}
+  style={{ height: '100%', width: '100%' }}
+  className="z-0 relative"
+  zoomControl={false}   // Zoom nativo de Leaflet deshabilitado — se usa MapToolbar
+  maxZoom={mapOptions?.maxZoom}
+  minZoom={mapOptions?.minZoom}
+/>
+TileLayer (Google Maps roadmap)
+<TileLayer
+  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  url="https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"
+  subdomains={['mt0', 'mt1', 'mt2', 'mt3']}
+/>
+SSR Prevention — todos los componentes del mapa se cargan con next/dynamic
+import dynamic from 'next/dynamic';
+const MapContainer = dynamic(() => import('react-leaflet').then((mod) => mod.MapContainer), { ssr: false });
+const TileLayer    = dynamic(() => import('react-leaflet').then((mod) => mod.TileLayer),    { ssr: false });
+const ZonaPolygon  = dynamic(() => import('./ZonaPolygon'),  { ssr: false });
+const ClusteredVehicleMarkers = dynamic(() => import('./ClusteredVehicleMarkers'), { ssr: false });
+const ClusteredEventMarkers   = dynamic(() => import('./ClusteredEventMarkers'),   { ssr: false });
+Leaflet Dynamic Import Pattern (dentro de componentes que crean L.divIcon)
+const [L, setL] = useState<typeof import('leaflet') | null>(null);
+useEffect(() => {
+  import('leaflet').then((leaflet) => {
+    setL(leaflet.default);
+  });
+}, []);
+if (!L) return null;
+1. UnidadMarker — Marcador de Vehículo
+1.1 Dimensiones y Forma
+Forma: Círculo perfecto
+Ancho × Alto: 36 × 36 px
+borderRadius: 50%
+border: 3px solid {borderColor}
+1.2 Colores del Marcador (basados en lastReportMinutes)
+const getMarkerColor = () => {
+  if (lastReportMinutes <= 30)  return '#48bc19'; // Verde — reportó en últimos 30 min
+  if (lastReportMinutes <= 60)  return '#f9a314'; // Naranja — no reportó en última hora
+  return '#ff4446';                                // Rojo — sin reporte > 1 hora
+};
+// Cuando está seleccionado:
+const markerColor = isSelected ? '#3fd000' : getMarkerColor();
+1.3 Color del Borde
+const borderColor = isSelected
+  ? '#042d7a'                        // Seleccionado: azul muy oscuro
+  : isRelatedToSelectedEvent
+    ? '#2563eb'                      // Relacionado a evento seleccionado
+    : '#1867ff';                     // Normal: azul Numaris
+1.4 Iconos Interiores (SVG viewBox="0 0 256 256", fill="white")
+// Tamaño del icono interior = 60% del circle (Math.min(width, height) * 0.6)
+// INACTIVO — Cuadrado (Stop/engine off)
+<rect x="64" y="64" width="128" height="128" rx="8" fill="white"/>
+// DETENIDO — Pausa (dos barras, motor encendido)
+<rect x="88" y="64" width="32" height="128" rx="4" fill="white"/>
+<rect x="136" y="64" width="32" height="128" rx="4" fill="white"/>
+// ACTIVO / EN RUTA — Flecha (ArrowRight de Phosphor, rota según heading)
+<path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" fill="white"/>
+1.5 Rotación de la Flecha
+const isMoving = estado === 'En ruta' || estado === 'Activo';
+// Seleccionado: siempre apunta arriba (-90° convierte flecha derecha a arriba)
+const rotation = isSelected ? -90 : (isMoving ? heading : 0);
+// style="transform: rotate({rotation}deg); transition: transform 0.3s ease;"
+1.6 Opacidad al Estar Dimmed
+const iconOpacity  = isDimmed ? 0.45 : 1;
+const labelOpacity = isDimmed ? 0.55 : 1;
+1.7 Etiqueta (Label Pill) — NO Seleccionado
+display: flex; flex-direction: row; align-items: center; justify-content: center;
+padding: 8px 12px
+min-width: 72px; max-width: 120px; height: 31px
+background: #1867ff (borderColor)
+box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.23)
+border-radius: 8px
+font: 'Source Sans 3', 11px, weight 600, normal line-height
+color: #FFFFFF
+overflow: hidden; text-overflow: ellipsis; white-space: nowrap
+Texto: {nombre}
+1.8 Etiqueta (Label Pill) — Seleccionado
+padding: 6px 8px
+width: 80px; height: 32px
+background: #030852
+box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.23)
+border-radius: 8px
+font: 'Source Sans 3', 12px, weight 600, line-height 20px
+text-transform: uppercase; letter-spacing: 0.8px
+color: #FFFFFF
+Texto: {unidadId || nombre}
+1.9 Hover y Pulse
+.unidad-marker-icon:hover {
+  transform: scale(1.05) !important;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.4) !important;
+}
+.unidad-marker-icon--pulse {
+  animation: unidad-marker-pulse 0.9s ease-out 2;
+}
+@keyframes unidad-marker-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+1.10 Sombra del Marcador
+box-shadow: `0 3px 10px rgba(0,0,0,${isSelected ? '0.35' : '0.25'})`
+1.11 DivIcon Anchor (el ancla es el centro del círculo, no del total)
+L.divIcon({
+  html: iconHtml,
+  className: 'custom-unidad-marker',
+  iconSize: [totalWidth, height],       // Ancho incluye label
+  iconAnchor: [width / 2, height / 2],  // Ancla SOLO en centro del círculo
+});
+1.12 zIndexOffset
+// Valor normal
+zIndexOffset={1000}
+// Si está seleccionado, se pasa un valor más alto (ej. 2000) para que quede encima
+1.13 Colores de Estado (usados en el Popup)
+const getEstadoColor = (estado: string) => {
+  switch (estado) {
+    case 'Activo':    return { bg: '#d1fae5', text: '#059669' };
+    case 'Inactivo':  return { bg: '#fee2e2', text: '#dc2626' };
+    case 'En ruta':   return { bg: '#dbeafe', text: '#2563eb' };
+    case 'Detenido':  return { bg: '#fef3c7', text: '#d97706' };
+    default:          return { bg: '#f3f4f6', text: '#374151' };
+  }
+};
+1.14 Popup del Vehículo
+Contenedor: padding 8px, width 255px, height 285px
+Nombre: fontSize 20px, fontWeight 700, color #2563eb (hover: #1d4ed8), Link a /unidades/{unidadId}
+Fecha/Hora: fontSize 12px, color #9ca3af
+Dirección: fontSize 12px, color #6b7280, icono MapPin size 16 fill
+Grid de estado: 2 columnas, gap 6px, borderBottom 1px solid #e5e7eb
+  - Play icon size 16: color #1867ff si Activo/En ruta, #9ca3af si no
+  - Lightning size 16: velocidad
+  - Car size 16 fill #9ca3af: estado motor
+  - WifiHigh size 16 fill #22c55e: señal
+  - BatteryCharging size 16 fill #f97316: batería
+  - Thermometer size 16 fill #f97316: odómetro
+Badge de estado: padding 8px 24px, borderRadius 24px, border 2px solid {estadoStyle.text}, bg {estadoStyle.bg}
+Botón GPS: width 100%, padding 10px, bg #e0f2fe, color #0284c7, borderRadius 8px, fontSize 15px, weight 600
+  hover bg: #bae6fd
+2. OctagonalEventMarker — Marcador de Evento (Octagonal)
+2.1 Dimensiones
+Base octagon: 32 × 32 px
+strokeWidth: 2
+padding: strokeWidth * 2 = 4
+svgSize: 32 + 4 = 36 px total
+2.2 Octagon SVG Path (base 26×26, escalado a octagonSize)
+const scale = octagonSize / 26;  // 32/26 ≈ 1.2308
+// Path original (26×26):
+'M17.5625 0C18.0923 0.00226949 18.5995 0.213763 18.9746 0.587891L25.4121 7.02539C25.7862 7.40054 25.9977 7.90769 26 8.4375V17.5625C25.9977 18.0923 25.7862 18.5995 25.4121 18.9746L18.9746 25.4121C18.5995 25.7862 18.0923 25.9977 17.5625 26H8.4375C7.90769 25.9977 7.40054 25.7862 7.02539 25.4121L0.587891 18.9746C0.213763 18.5995 0.00226949 18.0923 0 17.5625V8.4375C0.00226949 7.90769 0.213763 7.40054 0.587891 7.02539L7.02539 0.587891C7.40054 0.213763 7.90769 0.00226949 8.4375 0H17.5625Z'
+// Función de escalado:
+const scalePath = (pathData: string) => {
+  return pathData.replace(/(\d+\.?\d*)/g, (match) => {
+    const scaled = parseFloat(match) * scale;
+    return (scaled + offset).toString();   // offset = strokeWidth = 2
+  });
+};
+2.3 Colores (basados en severidad + selección)
+const severityStyle = getSeverityColor(severidad);
+// Background: seleccionado usa el color de texto (oscuro), no-seleccionado usa bg (pastel)
+const markerBg    = isSelected ? severityStyle.text : severityStyle.bg;
+const iconColor   = isSelected ? '#ffffff'          : severityStyle.text;
+const borderColor = severityStyle.text;  // siempre el color oscuro
+2.4 Colores de Severidad (lib/events/eventStyles.ts)
+'Alta':         { bg: '#fecaca', text: '#dc2626', border: '#dc2626' }
+'Media':        { bg: '#fed7aa', text: '#ea580c', border: '#ea580c' }
+'Baja':         { bg: '#bfdbfe', text: '#2563eb', border: '#2563eb' }
+'Informativa':  { bg: '#a5f3fc', text: '#0891b2', border: '#0891b2' }
+default:        { bg: '#f3f4f6', text: '#374151', border: '#374151' }
+2.5 Iconos de Severidad (SVG viewBox="0 0 256 256", tamaño = 50% del octagon)
+// Tamaño del icono interior = octagonSize * 0.5 = 16px
+// ALTA — Warning triangle (filled)
+'M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM120,104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,1,128,192Z'
+// MEDIA / INFORMATIVA — Octagon info (outline octagon + I)
+'M255.968 74.95312L256 180.968L181.0464 255.968L75.0312 256L0.03124992 181.0464L0 75.0312L74.95312 0.03124992L180.968 0L255.968 74.95312ZM84.89056 24.01568L24 84.95312L24.01568 171.0944L84.95312 231.984L171.0944 231.968L231.984 171.032L231.968 84.89056L171.032 24L84.89056 24.01568Z M130 60C132.65216 60...'
+// BAJA — Monitor/screen
+'M224,48H32A16,16,0,0,0,16,64V176a16,16,0,0,0,16,16H80v24a8,8,0,0,0,16,0V192h64v24a8,8,0,0,0,16,0V192h48a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM32,176V64H224V176Z'
+2.6 Pill (Status Label) — debajo del octágono
+display: flex; align-items: center
+background: {pillBg}   → seleccionado: severityStyle.text, no: severityStyle.bg
+color: {pillText}       → seleccionado: #ffffff, no: severityStyle.text
+border: 1px solid {severityStyle.text}
+padding: 4px 12px
+border-radius: 20px
+font: 'Source Sans 3', 11px, weight 600, line-height 1.2
+box-shadow: 0 2px 6px rgba(0,0,0,0.25)
+gap (octagon ↔ pill): 4px
+Texto: {evento}
+2.7 Icono de Inicio/Fin en Pill (markerType)
+// Play icon (start marker) — 10×10
+<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 4px;">
+  <path d="M8 5v14l11-7z"/>
+</svg>
+// Flag icon (end marker) — 10×10
+<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 4px;">
+  <path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"/>
+</svg>
+2.8 Pulse Animation (showPulse)
+/* Anillo pulsante alrededor del octágono */
+width/height: svgSize * 0.9
+border-radius: 50%
+border: 2px solid {severityStyle.text}
+opacity: 0.45
+@keyframes pulse-{normalizedId} {
+  0%   { transform: translate(-50%, -50%) scale(1);   opacity: 0.4; }
+  100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0;   }
+}
+/* duration: 2s ease-out infinite */
+2.9 Spinner Animation (showSpinner)
+width/height: svgSize * 0.35
+border-radius: 50%
+border: 2px solid rgba(255,255,255,0.6)
+border-top-color: {severityStyle.text}
+backdrop-filter: blur(1px)
+@keyframes spinner-{normalizedId} {
+  0%   { transform: translate(-50%, -50%) rotate(0deg);   }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+/* duration: 0.6s linear infinite */
+2.10 Sombra y Hover
+// Sombra normal vs seleccionada:
+filter: drop-shadow(0 6px 18px rgba(0,0,0,${isSelected ? '0.45' : '0.25'}))
+// Hover:
+.octagonal-event-marker:hover {
+  transform: scale(1.08);
+  filter: drop-shadow(0 8px 22px rgba(0,0,0,0.45));
+}
+.octagonal-event-status-label:hover {
+  filter: brightness(1.15);
+}
+2.11 Scale al Seleccionar
+const scaleFactor = isSelected ? highlightScale : 1;  // highlightScale default = 1.15
+// transform: scale({scaleFactor})
+2.12 zIndexOffset
+zIndexOffset={isSelected ? 900 : 400}
+2.13 DivIcon Anchor
+const totalHeight = statusLabel ? svgSize + 4 + 24 : svgSize;
+L.divIcon({
+  iconSize: [svgSize, totalHeight],
+  iconAnchor: [svgSize / 2, svgSize / 2],  // Centro del octágono
+});
+3. ClusteredVehicleMarkers — Cluster de Vehículos
+3.1 Cluster Group Config
+L.markerClusterGroup({
+  maxClusterRadius: 80,
+  spiderfyOnMaxZoom: false,
+  showCoverageOnHover: false,
+  zoomToBoundsOnClick: true,
+  disableClusteringAtZoom: 16,
+  iconCreateFunction: createVehicleClusterIcon
+});
+3.2 Cluster Icon (Circular)
+// Tamaño según cantidad:
+let dimension = 40;
+if (childCount >= 100) dimension = 60;
+else if (childCount >= 10) dimension = 50;
+// Estilos:
+width/height: {dimension}px
+background: #ffffff
+border: 3px solid #1867ff
+border-radius: 50%
+color: #1867ff
+font-weight: 700
+font-size: dimension >= 60 ? '16px' : dimension >= 50 ? '14px' : '12px'
+box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15)
+3.3 Marcador Individual en Cluster (misma estructura que UnidadMarker)
+Igual que sección 1 pero creado imperativamente con L.divIcon.
+Soporta:
+  - opacity (1.0 normal, 0.7 context layer)
+  - size: 'normal' (36px) | 'small' (32px)
+  - showLabels: booleano
+  - selectedId: resalta el vehículo seleccionado
+3.4 Label en Cluster — Seleccionado
+display: flex; align-items: center; justify-content: center
+padding: 0 16px; height: 32px
+background-color: #042d7a
+border-radius: 16px
+box-shadow: 0px 4px 12px rgba(4,45,122,0.35)
+font: 'Source Sans 3', 13px, weight 700
+text-transform: uppercase; letter-spacing: 0.8px
+color: #ffffff
+3.5 Label en Cluster — No Seleccionado
+padding: 4px 10px
+background-color: #1867ff
+border-radius: 8px
+box-shadow: 0 2px 6px rgba(0,0,0,0.2)
+font: 'Source Sans 3', 11px (normal) | 10px (small), weight 600
+color: #ffffff; line-height: 1.1
+4. ClusteredEventMarkers — Cluster de Eventos
+4.1 Cluster Group Config
+L.markerClusterGroup({
+  maxClusterRadius: 80,
+  spiderfyOnMaxZoom: false,
+  showCoverageOnHover: false,
+  zoomToBoundsOnClick: true,
+  disableClusteringAtZoom: 16,
+  iconCreateFunction: createEventClusterIcon
+});
+4.2 Cluster Icon (Octagonal)
+// Tamaño según cantidad:
+let octagonSize = 38;
+if (childCount >= 100) octagonSize = 56;
+else if (childCount >= 10) octagonSize = 48;
+strokeWidth: 3
+padding: strokeWidth * 2 = 6
+svgSize: octagonSize + padding
+// Color: basado en la severidad MÁS ALTA del cluster
+// Prioridad: Alta (4) > Media (3) > Baja (2) > Informativa (1)
+const severityPriority: Record<EventSeverity, number> = {
+  'Alta': 4, 'Media': 3, 'Baja': 2, 'Informativa': 1
+};
+// Estilos del cluster octagonal:
+fill: severityStyle.bg (color pastel)
+stroke: severityStyle.text (color oscuro)
+stroke-width: 3
+Texto count: color {severityStyle.text}, weight 700
+  fontSize: octagonSize >= 56 ? '18px' : >= 48 ? '16px' : '14px'
+  font-family: 'Source Sans 3', -apple-system, BlinkMacSystemFont, sans-serif
+filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2))
+4.3 Hover del Cluster
+.octagonal-cluster-container:hover {
+  transform: scale(1.1);
+  filter: drop-shadow(0 6px 16px rgba(0,0,0,0.3));
+}
+4.4 Marcador Individual en Cluster (Diferencias con OctagonalEventMarker)
+Creado imperativamente con L.divIcon (no React component).
+Usa la misma forma octagonal y scalePath que OctagonalEventMarker PERO con diferencias:
+DIFERENCIAS clave vs OctagonalEventMarker (sección 2):
+  1. Pill background NO-seleccionado: #ffffff (blanco), NO severityStyle.bg
+  2. Pill border: 1px solid {severityStyle.text}
+  3. Pill text NO-seleccionado: {severityStyle.text}
+  4. NO tiene pulse animation (showPulse)
+  5. NO tiene spinner animation (showSpinner)
+  6. NO tiene iconos de inicio/fin (markerType play/flag)
+  7. Hover: scale(1.1) y drop-shadow(0 6px 16px rgba(0,0,0,0.4))
+     vs OctagonalEventMarker: scale(1.08) y drop-shadow(0 8px 22px rgba(0,0,0,0.45))
+  8. Sombra base: drop-shadow(0 4px 12px rgba(0,0,0,{isSelected ? '0.35' : '0.25'}))
+     vs OctagonalEventMarker: drop-shadow(0 6px 18px rgba(0,0,0,...))
+  9. Anchor: iconAnchor = [svgSize / 2, totalHeight] (centro-inferior)
+     vs OctagonalEventMarker: [svgSize / 2, svgSize / 2] (centro)
+  10. No soporta highlightScale ni isDimmed
+Pill colores exactos:
+  pillBg (seleccionado):     severityStyle.text
+  pillBg (no seleccionado):  '#ffffff'
+  pillText (seleccionado):   '#ffffff'
+  pillText (no seleccionado): severityStyle.text
+  pillBorder:                '1px solid {severityStyle.text}'
+5. ZonaPolygon — Polígono de Geofence
+5.1 Estructura de Datos
+interface Zona {
+  id: string;
+  nombre: string;
+  color: string;           // Hex para fill
+  icon: string;            // Nombre de icono Phosphor
+  coordinates: { type: 'Polygon'; coordinates: [number, number][][] };
+  opacity?: number;        // Fill opacity (0-1), default 0.25
+  strokeWeight?: number;   // Grosor de borde, default 2
+  strokeColor?: string;    // Color de borde, default = color
+  visible: boolean;
+}
+5.2 Path Options del Polígono
+const baseFillOpacity   = isSelected ? 0.5  : (zona.opacity || 0.25);
+const baseStrokeOpacity = isSelected ? 1    : 0.8;
+const fillOpacity       = baseFillOpacity * opacity;   // opacity = 1.0 primary, 0.7 context
+const strokeOpacity     = baseStrokeOpacity * opacity;
+const pathOptions = {
+  color: zona.strokeColor || zona.color,   // Border color
+  fillColor: zona.color,                   // Fill color
+  fillOpacity,
+  weight: zona.strokeWeight || 2,          // Border thickness
+  opacity: strokeOpacity,
+  pane: 'overlayPane'                      // Below markers
+};
+5.3 Hover del Polígono
+// mouseover:
+const hoverFillOpacity = (isSelected ? 0.55 : 0.35) * opacity;
+layer.setStyle({ fillOpacity: hoverFillOpacity, weight: (zona.strokeWeight || 2) + 1 });
+// mouseout: restaura fillOpacity y weight originales
+5.4 Conversión de Coordenadas (GeoJSON → Leaflet)
+// GeoJSON: [lng, lat] → Leaflet: [lat, lng]
+const positions = zona.coordinates.coordinates.map((ring) =>
+  ring.map((coord) => [coord[1], coord[0]] as LatLngExpression)
+);
+6. ZonaLabel — Etiqueta de Zona
+6.1 Posición
+// Centroide del polígono (función calculateCentroid)
+const centroidPosition = calculateCentroid(zona.coordinates);
+6.2 Estilos del Label
+Container:
+  display: inline-flex; align-items: center; gap: 6px
+  padding: 6px 10px 6px 8px
+  background: #FFFFFF
+  box-shadow: {isSelected ? '0 3px 10px rgba(0,0,0,0.18)' : '0 2px 8px rgba(0,0,0,0.12)'}
+  border-radius: 6px
+  pointer-events: none; user-select: none
+  transform: scale({isSelected ? 1.05 : 1})
+  white-space: nowrap
+Icono de Zona:
+  width: 18px; height: 18px; border-radius: 4px
+  background-color: {zona.color}
+  Interior: SVG 12×12, viewBox "0 0 256 256", fill white
+  Path: getZonaIconPath(zona.icon) — ver sección 6.3
+Texto:
+  font-size: 12px
+  font-weight: {isSelected ? 700 : 600}
+  color: rgba(0, 0, 0, 0.85)
+  text-transform: uppercase
+  letter-spacing: 0.02em
+  overflow: hidden; text-overflow: ellipsis
+6.3 Iconos de Zona Disponibles (viewBox "0 0 256 256", fill white)
+MapTrifold, Buildings, House, Factory, Storefront,
+TreeEvergreen, Park, Hospital, Airplane, GraduationCap,
+Highway, MapPin (fallback)
+Cada uno tiene su path SVG completo en la función getZonaIconPath().
+
+6.4 DivIcon Config
+L.divIcon({
+  html: iconHtml,
+  className: 'zone-label-wrapper',
+  iconSize: [0, 0],
+  iconAnchor: [0, 0],
+});
+// Marker config:
+zIndexOffset={2000}    // Más alto que todos los marcadores
+interactive={false}    // No interactivo, clicks pasan a través
+7. MapToolbar — Barra de Herramientas del Mapa
+7.1 Posición y Layout
+Posición: absolute
+Top group: top-4 right-4 z-[1000]
+Bottom group: absolute bottom-4 right-4 z-[1000]
+Container: pointer-events-none
+Buttons area: pointer-events-auto flex flex-col gap-3 items-end
+7.2 Grupos de Botones
+Top (de arriba a abajo):
+  1. Fullscreen (siempre)
+  2. Layers (condicional)
+  3. Labels + Trail (grupo combinado)
+  4. Zone Filter (condicional)
+  5. Event Markers (condicional)
+Bottom (de arriba a abajo):
+  6. Follow Unit + Fit Objects + Fit Zones (grupo combinado)
+  7. Zoom In + Zoom Out (grupo)
+  8. Street View (solo)
+7.3 Cada Botón — Estilos Base
+width: 48px (w-12); height: 48px (h-12)
+display: flex; align-items: center; justify-content: center
+Grupo container: rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.12)] bg-white
+  overflow-hidden (para que los border-radius del grupo funcionen)
+Separador entre botones del mismo grupo: border-b border-[#f0f0f0]
+7.4 Botones Toggle (filled background cuando activo)
+// Follow Unit, Trail, Fullscreen, Street View:
+backgroundColor: isActive ? '#1867FF' : '#FFFFFF'
+color:           isActive ? '#FFFFFF' : '#1867FF'
+7.5 Botones Popover (inset box-shadow cuando activo)
+// Layers, Labels, Zone Filter, Event Markers:
+backgroundColor: '#FFFFFF'
+color: '#1867FF'
+boxShadow: isActive ? 'inset 0 0 0 2px #1867FF' : 'none'
+7.6 Border Radius por Posición en Grupo
+total === 1        → '12px'          (all)
+index === 0        → '12px 12px 0 0' (top)
+index === total-1  → '0 0 12px 12px' (bottom)
+otherwise          → '0'             (none)
+7.7 Press Animation
+transform: isPressed ? 'scale(0.96)' : 'scale(1)'
+transition: 'transform 150ms ease, box-shadow 150ms ease'
+// Se resetea después de 120ms
+7.8 Dot Indicator (cambios respecto al default)
+<span
+  className="absolute rounded-full"
+  style={{ top: 4, right: 4, width: 8, height: 8, backgroundColor: '#36CFC9' }}
+  aria-label="Filtro aplicado"
+/>
+7.9 Tooltips
+<Tooltip
+  title={tooltipText}
+  placement="left"
+  color="#1F1F1F"
+  styles={{ body: { fontSize: 14 } }}
+  mouseEnterDelay={2}
+/>
+// Textos de tooltips:
+'fullscreen':    'Pantalla completa'
+'layers':        'Mostrar objetos'
+'toggle-labels': 'Mostrar nombre'
+'toggle-trail':  'Mostrar estela'
+'follow-unit':   'Seguir unidad'
+'fit-objects':   'Centrar todos los objetos'
+'fit-zones':     'Centrar zonas'
+'zoom-in':       'Acercar'
+'zoom-out':      'Alejar'
+'zone-filter':   'Mostrar zonas'
+'event-markers': 'Mostrar detalles'
+'street-view':   'Street View'
+7.10 Iconos del Toolbar (todos SVG, "currentColor")
+Fullscreen
+<FrameCorners size={24} weight="regular" color="currentColor" />  // Phosphor
+Layers
+<Stack size={24} weight="regular" color="currentColor" />  // Phosphor
+Labels (SVG custom 21×20)
+<svg width="21" height="20" viewBox="0 0 21 20" fill="none">
+  <path fillRule="evenodd" clipRule="evenodd"
+    d="M4.41508 3.79492H18.1051C19.179 3.79492 20.0496 4.6655 20.0496 5.73942V14.5687C20.0496 15.6426 19.179 16.5132 18.1051 16.5132H4.41508C3.69697 16.5132 3.03732 16.1174 2.69939 15.4838L0.344969 11.0691C0.0399592 10.4972 0.0399572 9.81093 0.344969 9.23902L2.69939 4.82436C3.03732 4.19072 3.69697 3.79492 4.41508 3.79492ZM4.41508 5.18385C4.2099 5.18385 4.02143 5.29693 3.92488 5.47797L1.57046 9.89263C1.48331 10.056 1.48331 10.2521 1.57046 10.4155L3.92488 14.8302C4.02143 15.0112 4.2099 15.1243 4.41508 15.1243H18.1051C18.4119 15.1243 18.6607 14.8756 18.6607 14.5687V5.73942C18.6607 5.43259 18.4119 5.18385 18.1051 5.18385H4.41508ZM4.10175 10.1545C4.10175 9.60536 4.5469 9.1602 5.09602 9.1602C5.64514 9.1602 6.09029 9.60536 6.09029 10.1545C6.09029 10.7036 5.64514 11.1488 5.09602 11.1488C4.5469 11.1488 4.10175 10.7036 4.10175 10.1545ZM9.07259 9.1602C8.52361 9.1602 8.07858 9.60525 8.07858 10.1542C8.07858 10.7032 8.52361 11.1483 9.07259 11.1483H15.0367C15.5857 11.1483 16.0307 10.7032 16.0307 10.1542C16.0307 9.60525 15.5857 9.1602 15.0367 9.1602H9.07259Z"
+    fill="currentColor"/>
+</svg>
+Trail
+<Path size={24} weight="regular" color="currentColor" />  // Phosphor
+Follow Unit
+<Target size={24} weight="regular" color="currentColor" />  // Phosphor
+Fit Objects (SVG custom 20×20)
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+  <path d="M1.77215 16.9749L3.55073 15.1963L4.8037 16.4493L3.02512 18.2278H6.4557V20H0V13.5443H1.77215V16.9749Z" fill="currentColor"/>
+  <path d="M14.5169 13.038C14.124 13.6211 13.6211 14.124 13.038 14.5169V13.038H14.5169Z" fill="currentColor"/>
+  <path fillRule="evenodd" clipRule="evenodd" d="M17.5949 10.1266C18.9232 10.1266 20 11.2034 20 12.5316V17.5949C20 18.9232 18.9232 20 17.5949 20H12.5316C11.2034 20 10.1266 18.9232 10.1266 17.5949V12.5316C10.1266 11.2034 11.2034 10.1266 12.5316 10.1266H17.5949ZM12.5316 11.8987C12.1821 11.8987 11.8987 12.1821 11.8987 12.5316V17.5949C11.8987 17.9445 12.1821 18.2278 12.5316 18.2278H17.5949C17.9445 18.2278 18.2278 17.9445 18.2278 17.5949V12.5316C18.2278 12.1821 17.9445 11.8987 17.5949 11.8987H12.5316Z" fill="currentColor"/>
+  <path d="M10 4.55696C12.6599 4.55696 14.8724 6.46531 15.3471 8.98734H13.528C13.0883 7.45265 11.676 6.32911 10 6.32911C7.97263 6.32911 6.32911 7.97263 6.32911 10C6.32911 11.676 7.45265 13.0883 8.98734 13.528V15.3471C6.46531 14.8724 4.55696 12.6599 4.55696 10C4.55696 6.99389 6.99389 4.55696 10 4.55696Z" fill="currentColor"/>
+  <path d="M7.46835 0C8.79663 -5.80609e-08 9.87342 1.07678 9.87342 2.40506V3.41871C9.25837 3.43031 8.66394 3.52638 8.10127 3.69561V2.40506C8.10127 2.05552 7.8179 1.77215 7.46835 1.77215H2.40506C2.05552 1.77215 1.77215 2.05552 1.77215 2.40506V7.46835C1.77215 7.8179 2.05552 8.10127 2.40506 8.10127H3.6961C3.52685 8.66398 3.43081 9.25833 3.4192 9.87342H2.40506C1.07678 9.87342 1.63103e-08 8.79663 0 7.46835V2.40506C2.12037e-07 1.07678 1.07678 5.80609e-08 2.40506 0H7.46835Z" fill="currentColor"/>
+  <path d="M9.87292 7.47132C9.87132 8.79725 8.79725 9.87132 7.47132 9.87292C7.53544 8.57586 8.57586 7.53544 9.87292 7.47132Z" fill="currentColor"/>
+  <path d="M20 6.4557H18.2278V3.02512L16.4493 4.8037L15.1963 3.55073L16.9749 1.77215H13.5443V0H20V6.4557Z" fill="currentColor"/>
+</svg>
+Fit Zones (SVG custom 20×20)
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+  <g clipPath="url(#clip0_fit_zones)">
+    <path d="M15 10C17.0239 11.0135 18.333 12.6269 18.333 14.4443C18.333 17.5126 14.6024 20 10 20C5.39763 20 1.66699 17.5126 1.66699 14.4443C1.66704 12.7028 2.86883 11.1485 4.75 10.1299L5.7627 11.4805C5.50088 11.6107 5.25701 11.7525 5.03223 11.9023C3.82222 12.709 3.33305 13.6409 3.33301 14.4443C3.33301 15.2478 3.82216 16.1796 5.03223 16.9863C6.23063 17.7852 7.98214 18.333 10 18.333C12.0179 18.333 13.7694 17.7852 14.9678 16.9863C16.1778 16.1796 16.667 15.2478 16.667 14.4443C16.6669 13.6409 16.1778 12.709 14.9678 11.9023C14.695 11.7205 14.3931 11.5527 14.0664 11.4004L15 10ZM10 3.88867C12.0251 3.88867 13.666 5.57961 13.666 7.66504C13.666 8.91581 13.3193 9.42641 11.6562 11.8662C11.3609 12.2995 11.0233 12.7934 10.6396 13.3633C11.2426 13.5148 11.6668 13.8748 11.667 14.2939C11.6667 14.8499 10.9203 15.3008 10 15.3008C9.07971 15.3008 8.3333 14.8499 8.33301 14.2939C8.33315 13.8748 8.75743 13.5148 9.36035 13.3633C8.97665 12.7934 8.63908 12.2995 8.34375 11.8662C6.68071 9.42641 6.33402 8.91581 6.33398 7.66504C6.33398 5.57961 7.97495 3.88867 10 3.88867ZM10 6.0918C9.15623 6.0918 8.47266 6.79611 8.47266 7.66504C8.47274 8.53389 9.15628 9.23828 10 9.23828C10.8437 9.23828 11.5273 8.53389 11.5273 7.66504C11.5273 6.79611 10.8438 6.0918 10 6.0918ZM6.94434 1.66699H2.84473L5.0332 3.85547L3.85547 5.0332L1.66699 2.84473V6.94434H0V0H6.94434V1.66699ZM20 6.94434H18.333V2.84473L16.1445 5.0332L14.9668 3.85547L17.1553 1.66699H13.0557V0H20V6.94434Z" fill="currentColor"/>
+  </g>
+  <defs>
+    <clipPath id="clip0_fit_zones">
+      <rect width="20" height="20" fill="white"/>
+    </clipPath>
+  </defs>
+</svg>
+Zone Filter (SVG custom 20×20)
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+  <path fillRule="evenodd" clipRule="evenodd" d="M9.27509 11.3374C8.8401 10.6886 8.45828 10.1262 8.12349 9.63305C6.23851 6.85643 5.84443 6.27594 5.84443 4.85248C5.84443 2.47941 7.70493 0.555664 9.99999 0.555664C12.295 0.555664 14.1555 2.47941 14.1555 4.85248C14.1555 6.27594 13.7615 6.85643 11.8765 9.63306C11.5417 10.1262 11.1599 10.6886 10.7249 11.3374C11.4083 11.5098 11.8889 11.9188 11.8889 12.3958C11.8889 13.0286 11.0432 13.5416 9.99999 13.5416C8.95678 13.5416 8.1111 13.0286 8.1111 12.3958C8.1111 11.9188 8.59164 11.5098 9.27509 11.3374ZM9.99999 6.64282C10.9563 6.64282 11.7315 5.84126 11.7315 4.85248C11.7315 3.8637 10.9563 3.06214 9.99999 3.06214C9.04371 3.06214 8.26851 3.8637 8.26851 4.85248C8.26851 5.84126 9.04371 6.64282 9.99999 6.64282Z" fill="currentColor"/>
+  <path d="M4.80271 7.37872L4.79053 7.38402C2.38659 8.42862 0.555542 10.2945 0.555542 12.6243C0.555542 14.501 1.75508 16.0852 3.45502 17.1614C5.16543 18.2442 7.4814 18.889 9.99999 18.889C12.5186 18.889 14.8345 18.2442 16.5449 17.1614C18.2449 16.0852 19.4444 14.501 19.4444 12.6243C19.4444 10.3779 17.739 8.56111 15.4697 7.50127C15.3839 7.46122 15.2972 7.42214 15.2094 7.38402L15.1973 7.37872L14.345 8.67126L14.6127 8.78762C14.6882 8.82041 14.7626 8.85394 14.836 8.8882C16.8562 9.8317 17.9333 11.2371 17.9333 12.6243C17.9333 13.7856 17.1878 14.9519 15.743 15.8665C14.3086 16.7746 12.2801 17.3612 9.99999 17.3612C7.71983 17.3612 5.69136 16.7746 4.25701 15.8665C2.81219 14.9519 2.06665 13.7856 2.06665 12.6243C2.06665 11.1857 3.22832 9.72575 5.38723 8.78762L5.65502 8.67126L4.80271 7.37872Z" fill="currentColor"/>
+</svg>
+Event Markers (SVG custom 20×20)
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+  <circle cx="10" cy="10" r="9" stroke="currentColor" strokeWidth="2" fill="none"/>
+  <path d="M10 5V11" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+  <circle cx="10" cy="14" r="1.25" fill="currentColor"/>
+</svg>
+Street View (SVG custom 16×28, persona amarilla)
+<svg width="16" height="28" viewBox="0 0 16 28" fill="none">
+  <path d="M7.94649 9.82171C10.6211 9.82171 12.7893 7.62304 12.7893 4.91085C12.7893 2.19866 10.6211 0 7.94649 0C5.27188 0 3.10368 2.19866 3.10368 4.91085C3.10368 7.62304 5.27188 9.82171 7.94649 9.82171Z" fill="#FCBE2C"/>
+  <path d="M2.66391 10.7235C2.75727 10.4084 3.06653 10.1911 3.41663 10.2019L5.11037 10.2016C5.63552 10.2124 5.97237 10.7452 5.77981 11.2015L1.9287 20.388C1.78283 20.7357 1.36854 20.9204 0.989264 20.8008L0.522463 20.6596C0.137352 20.5455 -0.0785435 20.1652 0.0264867 19.8067L2.66391 10.7235Z" fill="#FCBE2C"/>
+  <path d="M13.3393 10.7235C13.2458 10.4084 12.9362 10.1911 12.5858 10.2019H10.9164C10.3907 10.2128 10.0275 10.7452 10.2202 11.2015L14.0694 20.388C14.2154 20.7357 14.6301 20.9204 15.0097 20.8008L15.477 20.6596C15.8625 20.5455 16.0786 20.1652 15.9735 19.8067L13.3393 10.7235Z" fill="#FCBE2C"/>
+  <path d="M3.71119 10.2016H4.54849L4.07004 15.2534L3.53177 16.4961L3.71119 10.2016Z" fill="#F1A42C"/>
+  <path d="M12.2888 10.2016H11.4515L11.93 15.2534L12.4682 16.4961L12.2888 10.2016Z" fill="#F1A42C"/>
+  <path d="M3.90635 10.2016L4.19004 27.5731C4.19391 27.81 4.38441 28 4.61807 28H6.89379C6.96435 28 7.0222 27.9305 7.0222 27.8589L7.42912 20.9946C7.44074 20.7504 7.66164 20.5605 7.91742 20.5605C8.1732 20.5605 8.3941 20.7504 8.40573 20.9946L8.81264 27.8589C8.81264 27.9313 8.86967 28 8.94101 28H11.2749C11.5086 28 11.6991 27.81 11.7029 27.5731L11.9866 10.2016H3.90635Z" fill="#FCBE2C"/>
+  <path d="M8.37611 14.7635C8.16737 15.1092 7.67209 15.1092 7.46336 14.7635L5.20772 11.0275C4.98942 10.6659 5.24601 10.2016 5.6641 10.2016H10.1754C10.5935 10.2016 10.85 10.6659 10.6317 11.0275L8.37611 14.7635Z" fill="#E58A2D"/>
+</svg>
+Zoom In (SVG custom 20×20)
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+  <path d="M6.5625 9.6875H11.5625C11.9077 9.6875 12.1875 9.40768 12.1875 9.0625C12.1875 8.71732 11.9077 8.4375 11.5625 8.4375H6.5625C6.21732 8.4375 5.9375 8.71732 5.9375 9.0625C5.9375 9.40768 6.21732 9.6875 6.5625 9.6875Z" fill="currentColor"/>
+  <path d="M8.4375 6.5625V11.5625C8.4375 11.9077 8.71732 12.1875 9.0625 12.1875C9.40768 12.1875 9.6875 11.9077 9.6875 11.5625V6.5625C9.6875 6.21732 9.40768 5.9375 9.0625 5.9375C8.71732 5.9375 8.4375 6.21732 8.4375 6.5625Z" fill="currentColor"/>
+  <path fillRule="evenodd" clipRule="evenodd" d="M9.0625 1.875C9.0625 1.875 10.5244 1.875 11.8604 2.44009C11.8604 2.44009 13.1504 2.98569 14.1448 3.98017C14.1448 3.98017 15.1393 4.97465 15.6849 6.26461C15.6849 6.26461 16.25 7.60062 16.25 9.0625C16.25 9.0625 16.25 10.5244 15.6849 11.8604C15.6849 11.8604 15.1393 13.1504 14.1448 14.1448C14.1448 14.1448 13.1504 15.1393 11.8604 15.6849C11.8604 15.6849 10.5244 16.25 9.0625 16.25C9.0625 16.25 7.60062 16.25 6.26461 15.6849C6.26461 15.6849 4.97465 15.1393 3.98017 14.1448C3.98017 14.1448 2.98569 13.1504 2.44009 11.8604C2.44009 11.8604 1.875 10.5244 1.875 9.0625C1.875 9.0625 1.875 7.60062 2.44009 6.26461C2.44009 6.26461 2.98569 4.97465 3.98017 3.98017C3.98017 3.98017 4.97465 2.98569 6.26461 2.44009C6.26461 2.44009 7.60062 1.875 9.0625 1.875ZM9.0625 3.125C9.0625 3.125 7.86341 3.125 6.77306 3.58614C6.77306 3.58614 5.72131 4.03054 4.91342 4.83842C4.91342 4.83842 4.10554 5.64631 3.66114 6.69806C3.66114 6.69806 3.2 7.78841 3.2 8.9875C3.2 8.9875 3.125 7.86341 3.125 9.0625C3.125 9.0625 3.125 10.2616 3.58614 11.3519C3.58614 11.3519 4.03054 12.4037 4.83842 13.2116C4.83842 13.2116 5.64631 14.0195 6.69806 14.4639C6.69806 14.4639 7.78841 14.925 8.9875 14.925C8.9875 14.925 7.86341 15 9.0625 15C9.0625 15 10.2616 15 11.3519 14.5389C11.3519 14.5389 12.4037 14.0945 13.2116 13.2866C13.2116 13.2866 14.0195 12.4787 14.4639 11.4269C14.4639 11.4269 14.925 10.3366 14.925 9.1375C14.925 9.1375 15 10.2616 15 9.0625C15 9.0625 15 7.86341 14.5389 6.77306C14.5389 6.77306 14.0945 5.72131 13.2866 4.91342C13.2866 4.91342 12.4787 4.10554 11.4269 3.66114C11.4269 3.66114 10.3366 3.2 9.1375 3.2C9.1375 3.2 10.2616 3.125 9.0625 3.125Z" fill="currentColor"/>
+  <path d="M17.0578 17.9416C17.175 18.0589 17.3343 18.125 17.5 18.125C17.6658 18.125 17.8248 18.0592 17.942 17.942C18.0592 17.8248 18.125 17.6658 18.125 17.5C18.125 17.3343 18.0592 17.1753 17.942 17.0581L14.1452 13.2613C14.0279 13.144 13.8689 13.0782 13.7032 13.0782C13.5374 13.0782 13.3782 13.1437 13.2609 13.2609C13.1437 13.3782 13.0782 13.5374 13.0782 13.7032C13.0782 13.8689 13.144 14.0279 13.2612 14.1451L17.0578 17.9416Z" fill="currentColor"/>
+</svg>
+Zoom Out (SVG custom 20×20)
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+  <path d="M6.5625 9.6875H11.5625C11.9077 9.6875 12.1875 9.40768 12.1875 9.0625C12.1875 8.71732 11.9077 8.4375 11.5625 8.4375H6.5625C6.21732 8.4375 5.9375 8.71732 5.9375 9.0625C5.9375 9.40768 6.21732 9.6875 6.5625 9.6875Z" fill="currentColor"/>
+  <path fillRule="evenodd" clipRule="evenodd" d="M9.0625 1.875C9.0625 1.875 10.5244 1.875 11.8604 2.44009C11.8604 2.44009 13.1504 2.98569 14.1448 3.98017C14.1448 3.98017 15.1393 4.97465 15.6849 6.26461C15.6849 6.26461 16.25 7.60062 16.25 9.0625C16.25 9.0625 16.25 10.5244 15.6849 11.8604C15.6849 11.8604 15.1393 13.1504 14.1448 14.1448C14.1448 14.1448 13.1504 15.1393 11.8604 15.6849C11.8604 15.6849 10.5244 16.25 9.0625 16.25C9.0625 16.25 7.60062 16.25 6.26461 15.6849C6.26461 15.6849 4.97465 15.1393 3.98017 14.1448C3.98017 14.1448 2.98569 13.1504 2.44009 11.8604C2.44009 11.8604 1.875 10.5244 1.875 9.0625C1.875 9.0625 1.875 7.60062 2.44009 6.26461C2.44009 6.26461 2.98569 4.97465 3.98017 3.98017C3.98017 3.98017 4.97465 2.98569 6.26461 2.44009C6.26461 2.44009 7.60062 1.875 9.0625 1.875ZM9.0625 3.125C9.0625 3.125 7.86341 3.125 6.77306 3.58614C6.77306 3.58614 5.72131 4.03054 4.91342 4.83842C4.91342 4.83842 4.10554 5.64631 3.66114 6.69806C3.66114 6.69806 3.2 7.78841 3.2 8.9875C3.2 8.9875 3.125 7.86341 3.125 9.0625C3.125 9.0625 3.125 10.2616 3.58614 11.3519C3.58614 11.3519 4.03054 12.4037 4.83842 13.2116C4.83842 13.2116 5.64631 14.0195 6.69806 14.4639C6.69806 14.4639 7.78841 14.925 8.9875 14.925C8.9875 14.925 7.86341 15 9.0625 15C9.0625 15 10.2616 15 11.3519 14.5389C11.3519 14.5389 12.4037 14.0945 13.2116 13.2866C13.2116 13.2866 14.0195 12.4787 14.4639 11.4269C14.4639 11.4269 14.925 10.3366 14.925 9.1375C14.925 9.1375 15 10.2616 15 9.0625C15 9.0625 15 7.86341 14.5389 6.77306C14.5389 6.77306 14.0945 5.72131 13.2866 4.91342C13.2866 4.91342 12.4787 4.10554 11.4269 3.66114C11.4269 3.66114 10.3366 3.2 9.1375 3.2C9.1375 3.2 10.2616 3.125 9.0625 3.125Z" fill="currentColor"/>
+  <path d="M17.0578 17.9416C17.175 18.0589 17.3343 18.125 17.5 18.125C17.6658 18.125 17.8248 18.0592 17.942 17.942C18.0592 17.8248 18.125 17.6658 18.125 17.5C18.125 17.3343 18.0592 17.1753 17.942 17.0581L14.1452 13.2613C14.0279 13.144 13.8689 13.0782 13.7032 13.0782C13.5374 13.0782 13.3782 13.1437 13.2609 13.2609C13.1437 13.3782 13.0782 13.5374 13.0782 13.7032C13.0782 13.8689 13.144 14.0279 13.2612 14.1451L17.0578 17.9416Z" fill="currentColor"/>
+</svg>
+7.11 Layers Pulse Animation (cuando capas están ocultas)
+@keyframes ripple-expand {
+  0%   { transform: scale(1);    opacity: 1; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+.layers-ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  border: 2px solid #14B8A6;
+  pointer-events: none;
+  animation: ripple-expand 1.5s ease-in-out infinite;
+}
+7.12 Layers Notification Tooltip
+Posición: absolute right-full mr-3 top-1/2 -translate-y-1/2
+Texto: "Activar marcador"
+bg: #000000, text white, text-sm, px-4 py-2, rounded-lg, shadow-lg, font-medium
+7.13 Zone Filter / Event Markers Popover Config
+<Popover
+  placement="leftTop"
+  trigger="click"
+  arrow={false}
+  styles={{
+    body: {
+      padding: 0,
+      background: 'transparent',
+      boxShadow: 'none',
+      overflow: 'visible',
+      border: 0, borderWidth: 0, borderColor: 'transparent',
+      borderRadius: 20
+    },
+    root: {
+      border: 0, borderWidth: 0, borderColor: 'transparent'
+    }
+  }}
+  align={{ offset: [-12, 0] }}
+/>
+7.14 Visibilidad de Botones por Vista (completa)
+viewType                         | Layers | Labels | Trail | ZoneFilter | EventStartEnd | FollowUnit | FollowDefault
+─────────────────────────────────+--------+--------+-------+────────────+───────────────+────────────+──────────────
+unidades                         | ✓      | ✓      | ✓     | ✗          | ✗             | ✓          | ✗
+unidad-telematica                | ✓      | ✓      | ✓     | ✓          | ✗             | ✓          | ✓
+unidad-unidad                    | ✓      | ✓      | ✓     | ✓          | ✗             | ✓          | ✓
+unidad-eventos                   | ✓      | ✓      | ✓     | ✓          | ✗             | ✓          | ✗
+unidad-evento-detalle            | ✓      | ✓      | ✓     | ✓          | ✓             | ✓          | ✗
+unidad-historial                 | ✓      | ✓      | ✗     | ✓          | ✗             | ✗          | ✗
+unidad-historial-trayectos       | ✓      | ✓      | ✗     | ✓          | ✗             | ✗          | ✗
+unidad-historial-eventos         | ✓      | ✓      | ✗     | ✓          | ✗             | ✗          | ✗
+unidad-historial-eventos-detalle | ✓      | ✓      | ✗     | ✓          | ✓             | ✗          | ✗
+unidad-historial-registros       | ✓      | ✓      | ✗     | ✓          | ✗             | ✗          | ✗
+eventos                          | ✓      | ✓      | ✓     | ✗          | ✗             | ✓          | ✗
+evento-detalle                   | ✓      | ✓      | ✓     | ✓          | ✓             | ✓          | ✗
+zonas                            | ✓      | ✓      | ✓     | ✗          | ✗             | ✓          | ✗
+zona-zona                        | ✓      | ✓      | ✓     | ✗          | ✗             | ✓          | ✗
+zona-eventos                     | ✓      | ✓      | ✓     | ✗          | ✗             | ✓          | ✗
+(default fallback)               | ✓      | ✓      | ✓     | ✗          | ✗             | ✓          | ✗
+Fullscreen, FitObjects, FitZones, Zoom, StreetView: siempre visibles en todas las vistas.
+
+7.15 Nota sobre Uso Real en Runtime
+- El botón "Event Markers" (eventMarkersOverlay) solo aparece si la vista proporciona
+  el overlay Y showEventStartEnd = true. En la práctica, esto ocurre en:
+  evento-detalle, unidad-evento-detalle, unidad-historial-eventos-detalle.
+- El botón "Zone Filter" (zoneFilterOverlay) solo aparece si la vista proporciona
+  el overlay Y showZoneFilter = true.
+- ZonaLabel se usa como componente React en vistas que renderizan zonas directamente.
+  UnifiedMapView también puede crear labels imperativamente via L.layerGroup/L.divIcon
+  con la misma apariencia visual (icon + nombre en pill blanca).
+8. LayersModal — Modal de Capas
+8.1 Posición
+absolute z-[1000] pointer-events-auto
+top: {offsetTop} (default 76 = 96 en las props originales)
+right: 72
+8.2 Container
+min-width: 232px
+border-radius: 12px (rounded-xl)
+bg: white
+shadow: 0px 2px 8px rgba(0,0,0,0.15)
+border: 1px solid #f0f0f0
+overflow: hidden
+8.3 Header
+padding: px-4 py-3
+border-bottom: 1px solid #f0f0f0
+Texto: "Mostrar en mapa", fontSize 14px, color rgba(0,0,0,0.85)
+8.4 Checkbox Item
+button: w-full px-4 py-2, flex items-center gap-3, hover:bg-gray-50
+Checkbox:
+  width/height: 16px (w-4 h-4)
+  border-radius: 4px (rounded)
+  border: 1px solid #d9d9d9
+  Checked: bg #1867FF, border #1867FF, muestra CheckIcon (white SVG)
+  Unchecked: bg white
+Label: fontSize 14px, color rgba(0,0,0,0.85)
+8.5 CheckIcon SVG
+<svg className="w-3 h-3 text-white" viewBox="0 0 16 16" fill="none">
+  <path d="M3.333 8.667L6.5 11.5l6.167-7"
+    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+</svg>
+9. FocusButton — Botón de Enfoque
+9.1 Estilos
+width: 40px; height: 40px
+borderRadius: 8px
+Activo:  bg #1867ff, border 1px solid #1867ff, color white
+Normal:  bg white,   border 1px solid #d1d5db,  color #374151
+  hover: bg #f9fafb
+Disabled: opacity 0.5, cursor not-allowed
+boxShadow: 0 2px 8px rgba(0,0,0,0.15)
+Icono: <Crosshair size={20} weight={active ? 'fill' : 'regular'} /> (Phosphor)
+10. EventMapPopover — Popover de Evento en el Mapa
+10.1 Container
+bg: white
+border-radius: 8px (rounded-lg)
+shadow: lg
+border: 2px solid {severityStyle.border}
+min-width: 240px; max-width: 280px
+transform: translate(-50%, -100%); marginTop: -12px
+10.2 Header Icon
+width: 40px; height: 40px; border-radius: 8px (rounded-lg)
+bg: {severityStyle.bg}20 (con 20 de alpha hex)
+border: 2px solid {severityStyle.border}
+Interior: SVG octágono outline + "!" (stroke {severityStyle.border}, strokeWidth 2)
+10.3 Contenido
+Título evento: fontSize 15px, weight 600, text-gray-900, text-center
+Estado:
+  Cerrado: CheckCircle size 16 fill + "Cerrado" text 13px
+  Abierto: círculo verde 10px (w-2.5 h-2.5) + "Abierto" text 13px
+Fecha: Play icon (inicio) o Flag icon (fin) + fecha formato "DD/MM/YY, h:mm:ss a"
+Dirección: MapPin size 16 fill + dirección truncada a 28 chars
+10.4 Navigation Arrows
+Tamaño: w-7 h-7 (28px)
+border-radius: 50% (rounded-full)
+bg: white
+shadow: md
+border: 1px solid gray-200
+Posición: absolute, centrado verticalmente (-translate-y-1/2)
+  Left: left-0 -translate-x-1/2
+  Right: right-0 translate-x-1/2
+Disabled: opacity-40, cursor-not-allowed
+Icono: CaretLeft / CaretRight size 14 bold, text-gray-600
+10.5 Arrow Pointer (triángulo inferior)
+absolute left-1/2 bottom-0
+w-4 h-4 (16px)
+bg: white
+transform: -translate-x-1/2 translate-y-1/2 rotate-45
+border-right: 2px solid {severityStyle.border}
+border-bottom: 2px solid {severityStyle.border}
+11. Missing Location Toast (MainMapView)
+11.1 Container
+absolute left-1/2 bottom-32px z-[1100]
+pointer-events-none (container) → pointer-events-auto (interior)
+Transform slide-up: translate(-50%, {isVisible ? '0%' : '140%'})
+transition: transform 0.45s ease, opacity 0.45s ease
+opacity: {isVisible ? 1 : 0}
+11.2 Toast Card
+display: flex; align-items: center; gap: 16px (gap-4)
+padding: 24px horizontal (px-6), 16px vertical (py-4)
+bg: white
+border-radius: 24px
+shadow: 0 18px 36px rgba(0,0,0,0.18)
+border-bottom: 6px solid #1867FF
+min-width: 320px
+11.3 Info Icon
+width: 40px; height: 40px; border-radius: 50%
+bg: #E6F4FF
+color: #1867FF
+Interior: SVG circle+path (info icon), strokeWidth 2.5
+11.4 Texto
+Primary: fontSize 16px, weight 600, color rgba(0,0,0,0.85)
+Secondary: fontSize 15px, weight 400, color rgba(0,0,0,0.7)
+11.5 Close Button
+color: #8c8c8c (hover: #595959)
+SVG X icon: w-4 h-4, strokeWidth 2
+12. Fullscreen Mode
+12.1 Container Clase
+// Normal:
+className="w-full h-full relative"
+// Fullscreen:
+className="fixed left-0 right-0 bottom-0 z-[9999] bg-transparent"
+style={{ top: '64px' }}  // Deja visible el header de 64px
+12.2 Body Changes
+if (isFullscreen) {
+  body.style.backgroundColor = 'transparent';
+  html.style.backgroundColor = 'transparent';
+  body.classList.add('fullscreen-mode');
+}

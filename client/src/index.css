@@ -560,9 +560,31 @@ button.ant-btn {
   border: none !important;
 }
 
+.vehicle-marker:hover {
+  transform: scale(1.05) !important;
+}
+
+.unidad-marker-icon--pulse {
+  animation: unidad-marker-pulse 0.9s ease-out 2;
+}
+
+@keyframes unidad-marker-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
 .event-marker {
   background: transparent !important;
   border: none !important;
+}
+
+.octagonal-event-marker:hover {
+  transform: scale(1.08);
+  filter: drop-shadow(0 8px 22px rgba(0,0,0,0.45));
+}
+
+.octagonal-event-status-label:hover {
+  filter: brightness(1.15);
 }
 
 .leaflet-container {
