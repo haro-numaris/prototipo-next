@@ -1,0 +1,1094 @@
+Prompt de Código Exacto — Módulo de Monitoreo "Numaris"
+Este documento contiene los fragmentos de código JSX, CSS y SVG exactos de cada componente visual del módulo de Monitoreo. Usa este prompt para replicar la UI pixel-perfect copiando directamente los bloques de código.
+
+0. Configuración Global
+Font Family (globals.css)
+:root {
+  --font-source-sans-3: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+body {
+  font-family: var(--font-source-sans-3);
+}
+Constantes Compartidas (todos los sidebars)
+const ROW_HEIGHT_PX = 60;
+const SELECTED_ROW_BG = '#e4edff';
+const SELECTED_ROW_BORDER = '#1f6bff';
+const ACTION_BLUE = '#1867ff';
+const SEARCH_BOX_WIDTH = 160;
+const PAGE_SIZE_DEFAULT = 500;
+Colores de Severidad (lib/events/eventStyles.ts)
+export const getSeverityColor = (severidad: EventSeverity): SeverityColors => {
+  switch (severidad) {
+    case 'Alta':
+      return { bg: '#fecaca', text: '#dc2626', border: '#dc2626', label: 'Alta' };
+    case 'Media':
+      return { bg: '#fed7aa', text: '#ea580c', border: '#ea580c', label: 'Media' };
+    case 'Baja':
+      return { bg: '#bfdbfe', text: '#2563eb', border: '#2563eb', label: 'Baja' };
+    case 'Informativa':
+      return { bg: '#a5f3fc', text: '#0891b2', border: '#0891b2', label: 'Informativa' };
+    default:
+      return { bg: '#f3f4f6', text: '#374151', border: '#374151', label: severidad };
+  }
+};
+Colores de Estado de Vehículo
+const getVehicleIconColor = (estado: string) => {
+  switch (estado) {
+    case 'Activo':
+    case 'En ruta':
+      return '#22c55e';
+    case 'Inactivo':
+    case 'Detenido':
+      return '#ef4444';
+    default:
+      return '#6b7280';
+  }
+};
+const getEstadoColor = (estado: string) => {
+  switch (estado) {
+    case 'Activo':
+      return { bg: '#d1fae5', text: '#059669', label: 'Activo' };
+    case 'Inactivo':
+      return { bg: '#fee2e2', text: '#dc2626', label: 'Inactivo' };
+    case 'En ruta':
+      return { bg: '#dbeafe', text: '#2563eb', label: 'En ruta' };
+    case 'Detenido':
+      return { bg: '#fef3c7', text: '#d97706', label: 'Detenido' };
+    default:
+      return { bg: '#f3f4f6', text: '#374151', label: estado };
+  }
+};
+1. Sidebar Header (Compartido entre Unidades, Eventos, Zonas)
+Todos los sidebars usan la misma estructura de header:
+
+<div style={{
+  padding: '16px',
+  borderBottom: '1px solid #f0f0f0',
+  flexShrink: 0,
+  display: 'flex',
+  alignItems: 'center',
+  gap: '12px'
+}}>
+  {/* Título */}
+  <Text style={{
+    fontFamily: "'Source Sans 3', sans-serif",
+    fontStyle: 'normal',
+    fontWeight: 400,
+    fontSize: '18px',
+    lineHeight: '24px',
+    color: '#262626',
+    minWidth: 'fit-content',
+    height: '24px',
+    display: 'flex',
+    alignItems: 'center',
+    whiteSpace: 'nowrap',
+    marginRight: 'auto'
+  }}>
+    {/* "Unidades" | "Eventos" | "Zonas" */}
+  </Text>
+  {/* Controles: Search + Filter + (opcional: Add button) */}
+  <div style={{ display: 'flex', gap: '8px', flex: 1, justifyContent: 'flex-end', minWidth: 0, alignItems: 'center', flexWrap: 'nowrap' }}>
+    {/* Search button/input */}
+    {/* Filter popover */}
+    {/* Add button (solo Unidades y Zonas) */}
+  </div>
+</div>
+Toolbar Button Style (Search & Filter buttons)
+const toolbarButtonStyle: CSSProperties = {
+  width: 40,
+  height: 40,
+  borderRadius: 12,
+  border: '1px solid #d7dde5',
+  backgroundColor: '#fff',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  position: 'relative',
+  cursor: 'pointer'
+};
+Badge Style (Filter/Search active indicator)
+const badgeBaseStyle: CSSProperties = {
+  position: 'absolute',
+  top: 6,
+  right: 6,
+  borderRadius: '999px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  backgroundColor: '#36CFC9',
+  color: '#fff',
+  fontWeight: 600,
+  width: 6,
+  height: 6,
+  fontSize: 0,
+  padding: 0
+};
+Add Button (Unidades & Zonas)
+<Button
+  type="primary"
+  style={{
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 36,
+    height: 36,
+    borderRadius: '8px',
+    padding: 0,
+    lineHeight: 1
+  }}
+>
+  <Plus size={16} weight="bold" style={{ display: 'block' }} />
+</Button>
+2. Search Input (Expandible)
+<div style={{
+  position: 'relative',
+  width: isSearchExpanded ? SEARCH_BOX_WIDTH : 40,
+  transition: 'width 200ms ease',
+  overflow: 'visible',
+  display: 'flex',
+  justifyContent: 'flex-end',
+  flexShrink: 0
+}}>
+  {isSearchExpanded ? (
+    <Input
+      placeholder="Buscar"
+      prefix={<MagnifyingGlass size={16} />}
+      suffix={
+        searchText ? (
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => setSearchText('')}
+            style={{
+              border: 'none',
+              background: 'transparent',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              color: '#6b7280',
+              padding: 0
+            }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        ) : null
+      }
+      value={searchText}
+      onChange={(e) => setSearchText(e.target.value)}
+      onBlur={() => setTimeout(() => setIsSearchExpanded(false), 120)}
+      autoFocus
+      style={{ width: '100%', height: 40 }}
+    />
+  ) : (
+    <button
+      type="button"
+      onClick={() => setIsSearchExpanded(true)}
+      style={{ ...toolbarButtonStyle, width: '100%' }}
+    >
+      <MagnifyingGlass size={16} />
+      {searchText && <span style={{ ...badgeBaseStyle }} />}
+    </button>
+  )}
+</div>
+3. Active Search Banner
+{searchText && (
+  <div style={{
+    backgroundColor: 'rgba(232,243,255,0.95)',
+    padding: '16px 16px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '12px',
+    color: '#1e293b',
+    fontSize: '14px',
+    boxShadow: '0 12px 24px rgba(30,41,59,0.06)',
+    backdropFilter: 'blur(4px)'
+  }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
+      <MagnifyingGlass size={18} color="#1867ff" />
+      <span>
+        Búsqueda activa: <strong>"{searchText}"</strong>
+      </span>
+    </div>
+    <button
+      type="button"
+      onClick={() => setSearchText('')}
+      style={{
+        border: 'none',
+        background: 'transparent',
+        color: '#1867ff',
+        fontWeight: 600,
+        cursor: 'pointer',
+        padding: 0
+      }}
+    >
+      Limpiar
+    </button>
+  </div>
+)}
+4. Filter Popover (Compartido)
+Popover Container
+<Popover
+  content={filterContent}
+  trigger="click"
+  open={isFiltersOpen}
+  onOpenChange={setIsFiltersOpen}
+  placement="rightTop"
+  arrow={false}
+  styles={{
+    body: {
+      padding: 0,
+      background: 'transparent',
+      boxShadow: 'none',
+      overflow: 'visible'
+    }
+  }}
+>
+  <button
+    type="button"
+    style={{
+      ...toolbarButtonStyle,
+      border: isFiltersOpen ? '2px solid #1867ff' : toolbarButtonStyle.border,
+    }}
+  >
+    <Funnel size={16} />
+    {activeFilterCount > 0 && <span style={{ ...badgeBaseStyle }} />}
+  </button>
+</Popover>
+Filter Panel Content (con arrow)
+<div style={{ position: 'relative' }}>
+  {/* Arrow pointing left */}
+  <div style={{
+    position: 'absolute',
+    left: -10,
+    top: 28,
+    width: 0,
+    height: 0,
+    borderTop: '10px solid transparent',
+    borderBottom: '10px solid transparent',
+    borderRight: '10px solid #fff',
+    filter: 'drop-shadow(0 3px 6px rgba(15,23,42,0.2))'
+  }} />
+  {/* Panel */}
+  <div style={{
+    width: 400,
+    padding: '20px 24px 24px',
+    borderRadius: 20,
+    backgroundColor: '#ffffff',
+    boxShadow: '0 25px 60px rgba(15,23,42,0.15)',
+    border: '1px solid #eef0f4',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 0
+  }}>
+    {/* Header row */}
+    <div style={{
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingBottom: 16,
+      borderBottom: '1px solid #f1f5f9',
+      marginBottom: 20
+    }}>
+      <span style={{ fontSize: 16, fontWeight: 600, color: '#0f172a' }}>Filtrar {tipo}</span>
+      <button
+        type="button"
+        disabled={!hasActiveFilters}
+        onClick={handleLimpiar}
+        style={{
+          border: 'none',
+          background: 'transparent',
+          color: hasActiveFilters ? '#1867ff' : '#9ca3af',
+          fontWeight: 500,
+          fontSize: 14,
+          cursor: hasActiveFilters ? 'pointer' : 'default',
+          padding: 0
+        }}
+      >
+        Limpiar filtros
+      </button>
+    </div>
+    {/* Filter rows */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      {/* Each FilterRow */}
+    </div>
+  </div>
+</div>
+FilterRow Layout
+<div style={{
+  display: 'flex',
+  alignItems: 'center',
+  gap: 24,
+  minHeight: 44
+}}>
+  <div style={{
+    display: 'flex',
+    alignItems: 'center',
+    gap: 12,
+    flexShrink: 0,
+    width: 110
+  }}>
+    <span style={{ display: 'flex', alignItems: 'center', color: '#64748b' }}>
+      {icon} {/* Phosphor icon, size={20}, weight="regular" */}
+    </span>
+    <span style={{ fontWeight: 500, color: '#0f172a', fontSize: 15 }}>{label}</span>
+  </div>
+  <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-start', width: '100%', minWidth: 0 }}>
+    {children}
+  </div>
+</div>
+Estado Toggle (Binary: Abiertos/Cerrados)
+<div style={{
+  display: 'flex',
+  gap: 0,
+  width: '100%',
+  borderRadius: 8,
+  border: '1px solid #e2e4ea',
+  backgroundColor: '#ffffff',
+  overflow: 'hidden'
+}}>
+  {(['abiertos', 'cerrados'] as const).map((estado, index) => {
+    const isActive = selectedEstado === estado;
+    return (
+      <button
+        key={estado}
+        type="button"
+        onClick={() => onEstadoChange(estado)}
+        style={{
+          flex: 1,
+          padding: '8px 20px',
+          border: 'none',
+          borderLeft: index > 0 ? '1px solid #e2e4ea' : 'none',
+          fontWeight: 500,
+          fontSize: 14,
+          cursor: 'pointer',
+          textAlign: 'center',
+          backgroundColor: isActive ? '#1867ff' : '#ffffff',
+          color: isActive ? '#ffffff' : '#64748b',
+          transition: 'all 0.15s ease',
+        }}
+      >
+        {estado === 'abiertos' ? 'Abiertos' : 'Cerrados'}
+      </button>
+    );
+  })}
+</div>
+Tag Render (Select multiple)
+tagRender={(props) => (
+  <span style={{
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 4,
+    padding: '2px 8px',
+    borderRadius: 4,
+    backgroundColor: '#dbeafe',
+    color: '#2563eb',
+    fontSize: 13,
+    fontWeight: 500,
+    marginRight: 4
+  }}>
+    {props.label}
+    <span onClick={props.onClose} style={{ cursor: 'pointer', marginLeft: 2 }}>×</span>
+  </span>
+)}
+5. Table Header Row (Unidades & Zonas use inline div; Eventos uses <thead>)
+Inline Table Header (Unidades)
+<div style={{
+  boxSizing: 'border-box',
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  padding: '0 18px',
+  height: '40px',
+  background: '#fafafa',
+  borderBottom: '1px solid #f0f0f0',
+  fontSize: '14px',
+  fontWeight: 600,
+  color: 'rgba(37, 37, 37, 0.88)',
+  flexShrink: 0,
+  position: 'relative'
+}}>
+  <div style={{ width: '170px', minWidth: '170px', flexShrink: 0 }}>
+    <span>Unidad</span>
+  </div>
+  <div style={{ width: '160px', flexShrink: 0 }}>
+    Última posición
+  </div>
+  <div style={{ width: '90px', flexShrink: 0 }}>
+    <span>Estado</span>
+  </div>
+  {/* Config button - absolute right */}
+</div>
+EventTable <thead> Header
+.eventTable thead th {
+  min-width: 140px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #fafafa;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: rgba(37, 37, 37, 0.88);
+  text-align: left;
+  padding: 0 18px;
+  height: 40px;
+  border-bottom: 1px solid #f0f0f0;
+  white-space: normal;
+}
+Config/Settings Button (esquina superior derecha de la tabla)
+<button
+  type="button"
+  style={{
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    width: '40px',
+    height: '40px',
+    background: '#fafafa',
+    border: 'none',
+    borderBottom: '1px solid rgba(0, 0, 0, 0.04)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    cursor: 'pointer',
+    padding: 0,
+    color: '#4b5563',
+    transition: 'background 0.18s, color 0.18s'
+  }}
+  onMouseEnter={(e) => {
+    e.currentTarget.style.background = '#e8f0ff';
+    e.currentTarget.style.color = '#2563eb';
+  }}
+  onMouseLeave={(e) => {
+    e.currentTarget.style.background = '#fafafa';
+    e.currentTarget.style.color = '#4b5563';
+  }}
+>
+  <TableSettingsIcon size={14} />
+</button>
+TableSettingsIcon SVG (14×14, viewBox 0 0 14 14)
+<svg width={14} height={14} viewBox="0 0 14 14" fill="none">
+  <path
+    d="M6.19441 4.36133L6.19441 3.33008L12.25 3.33008C12.3187 3.33008 12.25 3.27383 12.25 3.20508L12.25 2.39258C12.25 2.32383 12.3187 2.26758 12.25 2.26758L6.19441 2.26758L6.19441 1.23633C6.19441 1.16758 6.13816 1.11133 6.06941 1.11133L2.76385 1.11133C2.6951 1.11133 2.63885 1.16758 2.63885 1.23633L2.63885 2.26758L1.24996 2.26758C1.18121 2.26758 1.24996 2.32383 1.24996 2.39258L1.24996 3.20508C1.24996 3.27383 1.18121 3.33008 1.24996 3.33008L2.63885 3.33008L2.63885 4.36133C2.63885 4.43008 2.6951 4.48633 2.76385 4.48633L6.06941 4.48633C6.13816 4.48633 6.19441 4.43008 6.19441 4.36133ZM3.70135 3.42383L3.70135 2.17383L5.13191 2.17383L5.13191 3.42383L3.70135 3.42383ZM6.62496 13.4863L6.62496 12.4551L12.25 12.4551C12.3187 12.4551 12.25 12.3988 12.25 12.3301L12.25 11.5176C12.25 11.4488 12.3187 11.3926 12.25 11.3926L6.62496 11.3926L6.62496 10.3613C6.62496 10.2926 6.56871 10.2363 6.49996 10.2363L3.49996 10.2363C3.43121 10.2363 3.37496 10.2926 3.37496 10.3613L3.37496 11.3926L1.24996 11.3926C1.18121 11.3926 1.24996 11.4488 1.24996 11.5176L1.24996 12.3301C1.24996 12.3988 1.18121 12.4551 1.24996 12.4551L3.37496 12.4551L3.37496 13.4863C3.37496 13.5551 3.43121 13.6113 3.49996 13.6113L6.49996 13.6113C6.56871 13.6113 6.62496 13.5551 6.62496 13.4863ZM4.43746 12.5488L4.43746 11.2988L5.56246 11.2988L5.56246 12.5488L4.43746 12.5488ZM10.7708 8.92383L10.7708 7.89258L12.25 7.89258C12.3187 7.89258 12.25 7.83633 12.25 7.76758L12.25 6.95508C12.25 6.88633 12.3187 6.83008 12.25 6.83008L10.7708 6.83008L10.7708 5.79883C10.7708 5.73008 10.7145 5.67383 10.6458 5.67383L7.5208 5.67383C7.45205 5.67383 7.3958 5.73008 7.3958 5.79883L7.3958 6.83008L1.24996 6.83008C1.18121 6.83008 1.24996 6.88633 1.24996 6.95508L1.24996 7.76758C1.24996 7.83633 1.18121 7.89258 1.24996 7.89258L7.3958 7.89258L7.3958 8.92383C7.3958 8.99258 7.45205 9.04883 7.52079 9.04883L10.6458 9.04883C10.7145 9.04883 10.7708 8.99258 10.7708 8.92383Z"
+    fill="currentColor"
+    fillOpacity="0.9"
+  />
+</svg>
+6. Row Styles
+Selected Row
+// Inline style (Unidades/Zonas)
+backgroundColor: isSelected ? '#e4edff' : '#fff',
+borderLeft: isSelected ? '4px solid #1f6bff' : '4px solid transparent',
+// CSS Module (EventTable)
+.selectedRow { background: #e4edff !important; }
+.selectedRow td:first-child {
+  background: #e4edff !important;
+  box-shadow: inset 4px 0 0 #1f6bff;
+}
+.selectedRow td:not(:first-child) { background: #e4edff !important; }
+Row Hover
+onMouseEnter={(e) => {
+  if (!isSelected) e.currentTarget.style.backgroundColor = '#f9fafb';
+}}
+onMouseLeave={(e) => {
+  if (!isSelected) e.currentTarget.style.backgroundColor = '#fff';
+}}
+// CSS Module (EventTable)
+.eventTable tbody tr:hover { background: #f9fafb; }
+Row Height (all sidebars)
+height: 60px, minHeight: 60px
+Row Border
+borderBottom: '1px solid #f0f0f0' (Unidades)
+borderBottom: '1px solid #e5e7eb' (Zonas)
+border-bottom: 1px solid #f0f0f0 (EventTable CSS)
+7. UnidadesSidebar — Row Content
+Vehicle Icon (28×28 colored square with car SVG)
+<div style={{
+  width: '28px',
+  height: '28px',
+  borderRadius: '6px',
+  backgroundColor: vehicleColor, // #22c55e | #ef4444 | #6b7280
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  flexShrink: 0
+}}>
+  <svg width="16" height="16" viewBox="0 0 256 256" fill="white">
+    <path d="M240,104H229.2L201.42,41.5A16,16,0,0,0,186.8,32H69.2a16,16,0,0,0-14.62,9.5L26.8,104H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16V184h96v16a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V120h8a8,8,0,0,0,0-16ZM69.2,48H186.8l24.89,56H44.31ZM64,200H40V184H64Zm128,0V184h24v16Zm24-32H40V120H216ZM56,144a8,8,0,0,1,8-8H80a8,8,0,0,1,0,16H64A8,8,0,0,1,56,144Zm112,0a8,8,0,0,1,8-8h16a8,8,0,0,1,0,16H176A8,8,0,0,1,168,144Z"/>
+  </svg>
+</div>
+Vehicle Name Link
+<Link
+  href={`/unidades/${unidad.id}?tab=telematica`}
+  style={{
+    color: '#2563eb',
+    fontWeight: 600,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    lineHeight: 1.4,
+    textDecoration: 'none',
+    cursor: 'pointer',
+    fontSize: '14px'
+  }}
+  onClick={(e) => e.stopPropagation()}
+>
+  {unidad.nombre}
+</Link>
+Last Position Column
+<div style={{ width: '160px', flexShrink: 0, display: 'flex', alignItems: 'center', gap: '4px', fontSize: '14px' }}>
+  <span style={{ fontWeight: 600, color: '#1f2937' }}>{lastReport.time}</span>
+  <span style={{ color: '#9ca3af', fontWeight: 400, fontSize: '10px' }}>/ {lastReport.relative}</span>
+</div>
+Estado Column — Action Icons (Play/Stop/Pause + Motor + Reporting)
+Play Button (Activo/En ruta)
+<svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+  <rect width="14" height="14" rx="7" fill="#1867FF"/>
+  <path d="M5.25 4.80802C5.25 4.42212 5.66861 4.18169 6.00194 4.37613L9.75962 6.56811C10.0904 6.76105 10.0904 7.23895 9.75962 7.43189L6.00194 9.62387C5.66861 9.81831 5.25 9.57788 5.25 9.19198V4.80802Z" fill="white"/>
+</svg>
+Pause Button (Inactivo)
+<svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+  <rect x="0.5" y="0.5" width="13" height="13" rx="6.5" stroke="#1867FF"/>
+  <path d="M5.5 9L5.5 5" stroke="#1867FF" strokeLinecap="round"/>
+  <path d="M8.5 9L8.5 5" stroke="#1867FF" strokeLinecap="round"/>
+</svg>
+Stop Button (Detenido)
+<svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+  <rect x="0.545455" y="0.545455" width="12.9091" height="12.9091" rx="6.45455" stroke="#1867FF" strokeWidth="1.09091"/>
+  <rect x="4.375" y="4.375" width="5.25" height="5.25" rx="0.363636" fill="#1867FF"/>
+</svg>
+Motor Icon (16×16)
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+  <path
+    d="M4.62402 5.50879H11.6768C11.6895 5.50885 11.705 5.5129 11.7207 5.5293C11.7369 5.54628 11.75 5.57342 11.75 5.6084V8.5166H14.3125V6.9375C14.3125 6.56006 14.5994 6.29297 14.9062 6.29297C15.2131 6.29297 15.5 6.56006 15.5 6.9375V12.2344C15.4998 12.6117 15.213 12.8789 14.9062 12.8789C14.5995 12.8789 14.3127 12.6117 14.3125 12.2344V10.5898H11.75V13.4004C11.7499 13.4351 11.7368 13.4616 11.7207 13.4785C11.7049 13.495 11.6895 13.4999 11.6768 13.5H6.76855C6.75658 13.4999 6.74022 13.4948 6.72461 13.4785L5.6543 12.3594C5.45497 12.1508 5.17979 12.0284 4.8877 12.0283H3.57324C3.56051 12.0283 3.54503 12.0242 3.5293 12.0078C3.51307 11.9908 3.50001 11.9637 3.5 11.9287V9.80469H2V9.30078H3.5V6.78223C3.5 6.75013 3.51177 6.72249 3.52734 6.70508L4.57812 5.53223C4.59439 5.51404 4.61162 5.50879 4.62402 5.50879ZM0.75 7.07812C0.866954 7.07813 0.99992 7.18359 1 7.3623V11.7441C0.999834 11.9227 0.866917 12.0283 0.75 12.0283C0.633084 12.0283 0.500166 11.9227 0.5 11.7441V7.3623C0.50008 7.18359 0.633045 7.07812 0.75 7.07812ZM5.09375 2.5H9.40625C9.50596 2.50001 9.62497 2.59126 9.625 2.75195C9.625 2.91269 9.50598 3.00389 9.40625 3.00391H7.5V4.50781H7V3.00391H5.09375C4.99402 3.00391 4.875 2.9127 4.875 2.75195C4.87503 2.59124 4.99403 2.5 5.09375 2.5Z"
+    stroke={motorColor} // #22c55e | #ef4444 | #9ca3af
+  />
+</svg>
+Reporting Icon (14×14)
+<svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+  <path d="M7.00003 9.18773C8.20815 9.18773 9.18753 8.20835 9.18753 7.00023C9.18753 5.79211 8.20815 4.81273 7.00003 4.81273C5.7919 4.81273 4.81253 5.79211 4.81253 7.00023C4.81253 8.20835 5.7919 9.18773 7.00003 9.18773Z" fill={reportColor}/>
+  {/* Additional antenna/signal paths with same fill color */}
+</svg>
+8. EventosSidebar — EventTable
+EventTable Container
+<div style={{
+  height: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  boxShadow: '0 20px 45px rgba(15, 23, 42, 0.22)'
+}}>
+EventTable CSS Module — Key Classes
+Cell Base
+.eventCell {
+  box-sizing: border-box;
+  padding: 0 18px;
+  height: 60px;
+  font-size: 14px;
+  line-height: 1.45;
+  vertical-align: middle;
+  border-bottom: 1px solid #f0f0f0;
+}
+Column Widths
+/* Severity column */
+--severity-column-total: 64px;
+.eventTable thead th:first-child,
+.eventTable tbody td:first-child {
+  min-width: 64px; width: 64px; max-width: 64px;
+  text-align: center; padding: 0 8px;
+}
+/* Evento column */
+.eventTable thead th:nth-child(2),
+.eventTable tbody td:nth-child(2) {
+  min-width: 160px; width: 160px;
+  padding-left: 0; padding-right: 8px;
+}
+/* Inicio del evento column */
+.eventTable thead th:nth-child(3),
+.eventTable tbody td:nth-child(3) {
+  min-width: 160px; width: 160px;
+  padding: 0 8px;
+}
+/* Unidad column */
+.eventTable thead th:nth-child(4),
+.eventTable tbody td:nth-child(4) {
+  min-width: 144px; width: 144px;
+  padding-left: 16px; padding-right: 8px;
+}
+/* Ubicación column */
+.eventTable thead th:nth-child(5),
+.eventTable tbody td:nth-child(5) {
+  min-width: 160px; width: 160px; max-width: 160px;
+  padding-left: 16px; padding-right: 8px;
+}
+/* Estatus column */
+.eventTable thead th:nth-child(6),
+.eventTable tbody td:nth-child(6) {
+  min-width: 108px; width: 108px;
+  padding: 0 8px;
+}
+Sortable Header
+.sortableHeader {
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+Sort Indicator SVG (12×12 arrow)
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+  <path
+    d="M10.1013 5.45273H9.15204C9.09813 5.45273 9.04657 5.47617 9.01024 5.51719L6.44501 8.47383V1.875C6.44501 1.82344 6.40282 1.78125 6.35126 1.78125H5.64813C5.59657 1.78125 5.55438 1.82344 5.55438 1.875V8.47383L2.98915 5.51719C2.95399 5.47617 2.90243 5.45273 2.84735 5.45273H1.89813C1.81844 5.45273 1.77508 5.54766 1.82782 5.60742L5.71727 10.0898C5.75243 10.1304 5.7959 10.1629 5.84472 10.1852C5.89355 10.2075 5.9466 10.2191 6.00028 10.2191C6.05396 10.2191 6.10701 10.2075 6.15583 10.1852C6.20466 10.1629 6.24813 10.1304 6.28329 10.0898L10.1716 5.60742C10.2243 5.54648 10.1809 5.45273 10.1013 5.45273Z"
+    fill="currentColor"
+    fillOpacity="0.88"
+  />
+</svg>
+.sortIndicatorIcon { color: rgba(37, 37, 37, 0.88); transition: transform 0.18s ease, opacity 0.18s ease; }
+.sortIndicatorIconAsc { transform: rotate(0deg); }
+.sortIndicatorIconDesc { transform: rotate(180deg); }
+.sortIndicatorIconNeutral { opacity: 0.5; }
+.sortIndicatorActive .sortIndicatorIcon { color: #1d4ed8; opacity: 1; }
+Severity Cell (with EventIcon)
+<td className={`${styles.eventCell} ${styles.severityCell}`}>
+  <EventIcon severidad={row.severidad} size={32} showBorder={false} />
+</td>
+.severityCell {
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 0 8px;
+}
+Evento Name Cell
+<td className={`${styles.eventCell} ${styles.eventNameCell}`}>
+  <div className={styles.eventoDetails}>
+    <Link href={detailHref} className={styles.eventoLink}>
+      <span className={styles.eventoNombre}>{displayName}</span>
+    </Link>
+  </div>
+</td>
+.eventoLink {
+  color: #1867ff; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 13px; font-weight: 600;
+}
+.eventoLink:hover { color: #0047cc; }
+Reportado Cell (time + relative)
+<td className={styles.eventCell}>
+  <div className={styles.reportadoWrapper}>
+    <span className={styles.reportadoExacto}>{reportado.exact}</span>
+    <span className={styles.reportadoSeparator}> / </span>
+    <span className={styles.reportadoRelativo}>{relativeLabel}</span>
+  </div>
+</td>
+.reportadoExacto { font-size: 14px; line-height: 24px; color: rgba(0, 0, 0, 0.88); }
+.reportadoSeparator { font-size: 12px; color: rgba(0, 0, 0, 0.45); margin: 0 2px; }
+.reportadoRelativo { font-size: 12px; color: rgba(0, 0, 0, 0.45); text-transform: lowercase; }
+Unidad Cell (truck icon + name link)
+<td className={styles.eventCell}>
+  <div className={styles.unidadCell}>
+    <button className={styles.unidadButton}>
+      <span className={styles.unidadIcon}>
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <rect width="22" height="22" rx="4" fill={unidadStatusColor} />
+          {/* Truck icon path - white fill */}
+          <g clipPath={`url(#${clipId})`}>
+            <path d="M16.5417 11.5837H16.2501V10.417C16.2501 10.0949 15.9889 9.83366 15.6667 9.83366H14.7917L12.8088 7.35486C12.6994 7.21824 12.5608 7.10796 12.4031 7.03217C12.2454 6.95638 12.0727 6.91701 11.8977 6.91699H9.83341C9.51131 6.91699 9.25008 7.17822 9.25008 7.50033V9.83366H6.33341C6.01131 9.83366 5.75008 10.0949 5.75008 10.417V11.5837H5.45841C5.29727 11.5837 5.16675 11.7142 5.16675 11.8753V12.4587C5.16675 12.6198 5.29727 12.7503 5.45841 12.7503H6.36276C6.34891 12.8464 6.33341 12.9421 6.33341 13.042C6.33341 14.1696 7.24743 15.0837 8.37508 15.0837C9.50274 15.0837 10.4167 14.1696 10.4167 13.042C10.4167 12.9421 10.4013 12.8464 10.3874 12.7503H11.6129C11.5991 12.8464 11.5836 12.9421 11.5836 13.042C11.5836 14.1696 12.4976 15.0837 13.6253 15.0837C14.7529 15.0837 15.6669 14.1696 15.6669 13.042C15.6669 12.9421 15.6514 12.8464 15.6376 12.7503H16.5417C16.7029 12.7503 16.8334 12.6198 16.8334 12.4587V11.8753C16.8334 11.7142 16.7029 11.5837 16.5417 11.5837ZM10.4167 8.08366H11.8977L13.2977 9.83366H10.4167V8.08366ZM8.37508 13.917C7.89256 13.917 7.50008 13.5245 7.50008 13.042C7.50008 12.5595 7.89256 12.167 8.37508 12.167C8.85761 12.167 9.25008 12.5595 9.25008 13.042C9.25008 13.5245 8.85761 13.917 8.37508 13.917ZM13.6251 13.917C13.1426 13.917 12.7501 13.5245 12.7501 13.042C12.7501 12.5595 13.1426 12.167 13.6251 12.167C14.1076 12.167 14.5001 12.5595 14.5001 13.042C14.5001 13.5245 14.1076 13.917 13.6251 13.917Z" fill="white"/>
+          </g>
+        </svg>
+      </span>
+    </button>
+    <Link href={`/unidades/${row.unidadId}`} className={styles.unidadNombre}>
+      {row.unidad}
+    </Link>
+  </div>
+</td>
+.unidadNombre {
+  font-weight: 600; font-size: 14px; color: #1867ff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-decoration: none;
+}
+.unidadNombre:hover { text-decoration: underline; color: #0f4acb; }
+Unit Status Colors (truck icon background)
+const getUnitStatusColor = (estado) => {
+  if (estado === 'cerrado') return '#FF4D4F';
+  if (estado === 'en_progreso') return '#FAAD14';
+  return '#52C41A'; // abierto
+};
+Ubicación Cell
+<td className={`${styles.eventCell} ${styles.locationCell}`}>
+  <div className={styles.ubicacionContent}>
+    <span className={styles.ubicacionIconWrapper}>
+      <MapPin
+        size={16}
+        weight={isLocationMissing ? 'regular' : 'fill'}
+        color={isLocationMissing ? '#cbd5e1' : '#9CA3AF'}
+      />
+    </span>
+    <span className={`${styles.ubicacion} ${isLocationMissing ? styles.ubicacionDisabled : ''}`}>
+      {locationLabel}
+    </span>
+  </div>
+</td>
+.ubicacion { color: #252525; font-size: 14px; }
+.ubicacionDisabled { color: #94a3b8; }
+.locationCell { width: 180px; min-width: 180px; max-width: 180px; padding: 0 8px; }
+Estado Cell (Estatus)
+<td className={styles.eventCell}>
+  <span className={`${styles.estadoBadge} ${statusClass}`}>
+    {row.estado === 'cerrado' ? (
+      <span className={styles.estadoIconClosed}>
+        {/* Checkmark circle SVG 12×12 */}
+      </span>
+    ) : row.estado === 'abierto' ? (
+      <span className={styles.estadoIconOpen}>
+        {/* Green dot SVG 12×12 */}
+      </span>
+    ) : null}
+    <span className={styles.estadoLabel}>{statusLabel[row.estado]}</span>
+  </span>
+</td>
+Cerrado Icon (checkmark circle, 12×12)
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+  <g clipPath="url(#estadoIconClip)">
+    <path d="M8.18119 4.13672H7.63158C7.51205 4.13672 7.39838 4.19414 7.32807 4.29258L5.48587 6.84727L4.65149 5.68945C4.58118 5.59219 4.46868 5.53359 4.34798 5.53359H3.79837C3.72219 5.53359 3.67766 5.62031 3.72219 5.68242L5.18236 7.70742C5.21685 7.75557 5.26232 7.7948 5.315 7.82186C5.36769 7.84892 5.42606 7.86304 5.48529 7.86304C5.54451 7.86304 5.60289 7.84892 5.65557 7.82186C5.70825 7.7948 5.75372 7.75557 5.78822 7.70742L8.25619 4.28555C8.3019 4.22344 8.25737 4.13672 8.18119 4.13672Z" fill="currentColor"/>
+    <path d="M5.99023 0.75C3.09102 0.75 0.740234 3.10078 0.740234 6C0.740234 8.89922 3.09102 11.25 5.99023 11.25C8.88945 11.25 11.2402 8.89922 11.2402 6C11.2402 3.10078 8.88945 0.75 5.99023 0.75ZM5.99023 10.3594C3.5832 10.3594 1.63086 8.40703 1.63086 6C1.63086 3.59297 3.5832 1.64062 5.99023 1.64062C8.39727 1.64062 10.3496 3.59297 10.3496 6C10.3496 8.40703 8.39727 10.3594 5.99023 10.3594Z" fill="currentColor"/>
+  </g>
+</svg>
+Abierto Icon (green dot, 12×12)
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+  <path d="M6 2.25C8.07107 2.25 9.75 3.92893 9.75 6C9.75 8.07107 8.07107 9.75 6 9.75C3.92893 9.75 2.25 8.07107 2.25 6C2.25 3.92893 3.92893 2.25 6 2.25Z" stroke="#52C41A" strokeWidth="3"/>
+</svg>
+.estadoBadge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 0; font-size: 14px; font-weight: 400; color: #252525;
+}
+.estadoLabel { color: #252525; }
+9. EventIcon Component (Octagonal)
+export default function EventIcon({ severidad, size = 32, showBorder = true, isSelected = false }) {
+  const severityStyle = getSeverityColor(severidad);
+  const iconPath = getEventIconPath(severidad);
+  const pixelSize = typeof size === 'number' ? size : sizeMap[size];
+  const svgSize = Math.round(pixelSize * 0.5);
+  const strokeWidth = 2;
+  const svgViewBoxSize = pixelSize + (strokeWidth * 2);
+  const scale = pixelSize / 26;
+  // Scale octagon path coordinates
+  const scalePath = (pathData) => {
+    return pathData.replace(/(\d+\.?\d*)/g, (match) => {
+      const scaled = parseFloat(match) * scale;
+      return (scaled + strokeWidth).toString();
+    });
+  };
+  const octagonPath = scalePath(
+    'M17.5625 0C18.0923 0.00226949 18.5995 0.213763 18.9746 0.587891L25.4121 7.02539C25.7862 7.40054 25.9977 7.90769 26 8.4375V17.5625C25.9977 18.0923 25.7862 18.5995 25.4121 18.9746L18.9746 25.4121C18.5995 25.7862 18.0923 25.9977 17.5625 26H8.4375C7.90769 25.9977 7.40054 25.7862 7.02539 25.4121L0.587891 18.9746C0.213763 18.5995 0.00226949 18.0923 0 17.5625V8.4375C0.00226949 7.90769 0.213763 7.40054 0.587891 7.02539L7.02539 0.587891C7.40054 0.213763 7.90769 0.00226949 8.4375 0H17.5625Z'
+  );
+  return (
+    <div style={{
+      position: 'relative',
+      width: svgViewBoxSize,
+      height: svgViewBoxSize,
+      minWidth: svgViewBoxSize,
+      minHeight: svgViewBoxSize,
+      flexShrink: 0
+    }}>
+      <svg width={svgViewBoxSize} height={svgViewBoxSize}
+        viewBox={`0 0 ${svgViewBoxSize} ${svgViewBoxSize}`}
+        style={{ position: 'absolute', top: 0, left: 0 }}>
+        <path d={octagonPath}
+          fill={severityStyle.bg}
+          stroke={showBorder ? (isSelected ? '#3b82f6' : 'transparent') : 'none'}
+          strokeWidth={showBorder ? strokeWidth : 0} />
+      </svg>
+      <div style={{
+        position: 'absolute', top: '50%', left: '50%',
+        transform: 'translate(-50%, -50%)',
+        width: svgSize, height: svgSize,
+        display: 'flex', alignItems: 'center', justifyContent: 'center'
+      }}>
+        <svg width={svgSize} height={svgSize} viewBox="0 0 256 256" fill={severityStyle.text}>
+          <path d={iconPath} />
+        </svg>
+      </div>
+    </div>
+  );
+}
+Event Icon Paths (viewBox 0 0 256 256)
+Alta (Warning triangle, filled)
+M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM120,104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,1,128,192Z
+Media & Informativa (Octagon with info, outline)
+M255.968 74.95312L256 180.968L181.0464 255.968L75.0312 256L0.03124992 181.0464L0 75.0312L74.95312 0.03124992L180.968 0L255.968 74.95312ZM84.89056 24.01568L24 84.95312L24.01568 171.0944L84.95312 231.984L171.0944 231.968L231.984 171.032L231.968 84.89056L171.032 24L84.89056 24.01568Z M130 60C132.65216 60 135.20272 61.04656 137.07808 62.92192C138.95344 64.79728 140 67.34784 140 70V140C140 142.65216 138.95344 145.20272 137.07808 147.07808C135.20272 148.95344 132.65216 150 130 150C127.34784 150 124.79728 148.95344 122.92192 147.07808C121.04656 145.20272 120 142.65216 120 140V70C120 67.34784 121.04656 64.79728 122.92192 62.92192C124.79728 61.04656 127.34784 60 130 60Z M130 170C133.97824 170 137.79632 171.5776 140.60944 174.3904C143.4224 177.2032 145 181.0224 145 185C145 187.9664 144.116 190.8624 142.4688 193.328C140.82048 195.7952 138.4752 197.7248 135.7344 198.8592C132.99664 199.992 129.98416 200.296 127.07808 199.7184C124.16848 199.1392 121.48848 197.7072 119.39056 195.6096C117.2928 193.512 115.86 190.832 115.28128 187.9216C114.70432 185.016 115.00784 182.0032 116.14064 179.2656C117.276 176.5248 119.20512 174.1792 121.67184 172.5312C124.13808 170.8832 127.03424 170 130 170Z
+Baja (Monitor icon)
+M224,48H32A16,16,0,0,0,16,64V176a16,16,0,0,0,16,16H80v24a8,8,0,0,0,16,0V192h64v24a8,8,0,0,0,16,0V192h48a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM32,176V64H224V176Z
+10. FocusAlertIcon (Severity header icon, 16×16)
+<svg width={16} height={16} viewBox="0 0 16 16" fill="none">
+  <path d="M8.125 10.625C8.37364 10.625 8.61227 10.7236 8.78809 10.8994C8.9639 11.0752 9.0625 11.3139 9.0625 11.5625C9.0625 11.7479 9.00725 11.9289 8.9043 12.083C8.80128 12.2372 8.6547 12.3578 8.4834 12.4287C8.31229 12.4995 8.12401 12.5185 7.94238 12.4824C7.76053 12.4462 7.59303 12.3567 7.46191 12.2256C7.3308 12.0945 7.24125 11.927 7.20508 11.7451C7.16902 11.5635 7.18799 11.3752 7.25879 11.2041C7.32975 11.0328 7.45032 10.8862 7.60449 10.7832C7.75863 10.6802 7.93964 10.625 8.125 10.625Z" fill={color}/>
+  <path d="M8.125 3.75C8.29076 3.75 8.45017 3.81541 8.56738 3.93262C8.68459 4.04983 8.75 4.20924 8.75 4.375V8.75C8.75 8.91576 8.68459 9.07517 8.56738 9.19238C8.45017 9.30959 8.29076 9.375 8.125 9.375C7.95924 9.375 7.79983 9.30959 7.68262 9.19238C7.56541 9.07517 7.5 8.91576 7.5 8.75V4.375C7.5 4.20924 7.56541 4.04983 7.68262 3.93262C7.79983 3.81541 7.95924 3.75 8.125 3.75Z" fill={color}/>
+  <path fillRule="evenodd" clipRule="evenodd" d="M15.998 4.68457L16 11.3105L11.3154 15.998L4.68945 16L0.00195312 11.3154L0 4.68945L4.68457 0.00195312L11.3105 0L15.998 4.68457ZM5.30566 1.50098L1.5 5.30957L1.50098 10.6934L5.30957 14.499L10.6934 14.498L14.499 10.6895L14.498 5.30566L10.6895 1.5L5.30566 1.50098Z" fill={color}/>
+</svg>
+11. ListPagination
+<div style={{
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 8,
+  padding: '12px 16px',
+  borderTop: '1px solid #f0f0f0',
+  backgroundColor: '#fff',
+  flexShrink: 0
+}}>
+  {/* Prev button */}
+  <button style={{
+    width: 32, height: 32,
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    border: '1px solid #d7dde5',
+    borderRadius: 6,
+    backgroundColor: '#fff',
+    cursor: canGoPrev ? 'pointer' : 'not-allowed',
+    opacity: canGoPrev ? 1 : 0.4,
+    padding: 0
+  }}>
+    <CaretLeft size={14} weight="bold" color={canGoPrev ? '#374151' : '#9ca3af'} />
+  </button>
+  {/* Page number */}
+  <span style={{
+    fontSize: 14, fontWeight: 500, color: '#374151',
+    minWidth: 20, textAlign: 'center'
+  }}>
+    {currentPage}
+  </span>
+  {/* Next button (active style when canGoNext) */}
+  <button style={{
+    width: 32, height: 32,
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    border: canGoNext ? '2px solid #1867ff' : '1px solid #d7dde5',
+    borderRadius: 6,
+    backgroundColor: '#fff',
+    cursor: canGoNext ? 'pointer' : 'not-allowed',
+    opacity: canGoNext ? 1 : 0.4,
+    padding: 0
+  }}>
+    <CaretRight size={14} weight="bold" color={canGoNext ? '#1867ff' : '#9ca3af'} />
+  </button>
+  {/* Range label */}
+  <span style={{ fontSize: 14, color: '#6b7280', marginLeft: 8 }}>
+    {startItem} - {endItem}  {itemLabel}
+  </span>
+</div>
+12. ZonasSidebar — Row Content
+Zona Icon (28×28 colored square with Phosphor icon)
+<div style={{
+  width: '28px',
+  height: '28px',
+  borderRadius: '6px',
+  backgroundColor: zona.color,
+  flexShrink: 0,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center'
+}}>
+  <IconComponent size={16} color="white" />
+</div>
+Zona Name Link
+<Link
+  href={`/zonas/${zona.id}`}
+  style={{
+    fontWeight: 600,
+    color: '#1867ff', // ACTION_BLUE
+    marginBottom: '4px',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    textDecoration: 'none',
+    flex: 1,
+    transition: 'color 0.2s ease'
+  }}
+  onMouseEnter={(e) => { e.currentTarget.style.color = '#0f4acb'; }}
+  onMouseLeave={(e) => { e.currentTarget.style.color = '#1867ff'; }}
+>
+  {zona.nombre}
+</Link>
+13. Footer — Unidades
+<div style={{
+  height: '80px',
+  minHeight: '80px',
+  padding: '16px',
+  borderTop: '1px solid #e5e7eb',
+  backgroundColor: '#ffffff',
+  flexShrink: 0,
+  display: 'flex',
+  alignItems: 'center'
+}}>
+  <div style={{ flex: 1 }}>
+    <div style={{ fontWeight: 700, fontSize: '16px', color: '#1e293b', marginBottom: '4px' }}>
+      Unidades
+    </div>
+    <div style={{ fontSize: '12px', color: '#475569', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+        <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#d1fae5' }} />
+        <span>Activo: <strong>{estadoCounts.Activo}</strong></span>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+        <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#fee2e2' }} />
+        <span>Inactivo: <strong>{estadoCounts.Inactivo}</strong></span>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+        <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#dbeafe' }} />
+        <span>En ruta: <strong>{estadoCounts['En ruta']}</strong></span>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+        <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#fef3c7' }} />
+        <span>Detenido: <strong>{estadoCounts.Detenido}</strong></span>
+      </div>
+      <span style={{ marginLeft: 'auto', fontSize: '13px' }}>Total: <strong>{filteredUnidades.length}</strong></span>
+    </div>
+  </div>
+</div>
+14. Footer — Eventos
+<div style={{
+  flexShrink: 0,
+  backgroundColor: 'transparent',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+  borderTop: '1px solid #d5d5d5',
+  padding: '16px'
+}}>
+  <div style={{ fontWeight: 600, fontSize: '14px', color: '#1e293b' }}>
+    Eventos
+  </div>
+  <div style={{
+    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+    flexWrap: 'wrap', gap: '16px', color: '#475569'
+  }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <span style={{ width: '10px', height: '10px', borderRadius: '50%', display: 'inline-block', backgroundColor: '#F8B6B2' }} />
+        <span style={{ fontSize: '13px' }}>Alta: <strong>{severityCounts.Alta}</strong></span>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <span style={{ width: '10px', height: '10px', borderRadius: '50%', display: 'inline-block', backgroundColor: '#FAD8A4' }} />
+        <span style={{ fontSize: '13px' }}>Media: <strong>{severityCounts.Media}</strong></span>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <span style={{ width: '10px', height: '10px', borderRadius: '50%', display: 'inline-block', backgroundColor: '#C9D7F8' }} />
+        <span style={{ fontSize: '13px' }}>Baja: <strong>{severityCounts.Baja}</strong></span>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <span style={{ width: '10px', height: '10px', borderRadius: '50%', display: 'inline-block', backgroundColor: '#A5E9F0' }} />
+        <span style={{ fontSize: '13px' }}>Info: <strong>{severityCounts.Informativa}</strong></span>
+      </div>
+    </div>
+    <div style={{ fontWeight: 600, color: '#1e293b', fontSize: '13px' }}>
+      Total: {filteredEvents.length}
+    </div>
+  </div>
+</div>
+Footer Severity Dot Colors
+Severity	Dot Color
+Alta	#F8B6B2
+Media	#FAD8A4
+Baja	#C9D7F8
+Informativa	#A5E9F0
+15. Footer — Zonas
+<div style={{
+  minHeight: '60px',
+  padding: '16px',
+  borderTop: '1px solid #e5e7eb',
+  backgroundColor: '#ffffff',
+  flexShrink: 0,
+  display: 'flex',
+  alignItems: 'center'
+}}>
+  <div style={{ width: '100%' }}>
+    <div style={{ fontWeight: 700, fontSize: '16px', color: '#1e293b', marginBottom: '4px' }}>
+      Zonas
+    </div>
+    <div style={{ fontSize: '14px', color: '#475569', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+      <span>Visibles: <strong>{visibleCount}</strong></span>
+      <span style={{ color: '#cbd5e1' }}>•</span>
+      <span>Total: <strong>{zonas.length}</strong></span>
+    </div>
+  </div>
+</div>
+16. NumarisLogo SVG (104×24)
+<svg width="104" height="24" viewBox="0 0 104 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g clipPath="url(#clip0_2525_11934)">
+    <path d="M6.48584 13.1865H7.3348L7.74172 8.17942L6.98778 7.5L6.48584 13.1865Z" fill="#16325B"/>
+    <path d="M18.3859 1.80338C18.1049 1.62837 17.8137 1.46573 17.5183 1.31543L17.0474 7.09462H17.9211L18.3879 1.80338H18.3859Z" fill="#2774BA"/>
+    <path d="M17.5927 10.8135H16.7437L16.3347 15.8206L17.0907 16.5L17.5927 10.8135Z" fill="#2774BA"/>
+    <path d="M5.69274 22.1965C5.97366 22.3715 6.26491 22.5342 6.56029 22.6845L7.03124 16.9053H6.1575L5.69067 22.1965H5.69274Z" fill="#16325B"/>
+    <path d="M19.398 2.50586L18.0099 19.5305H15.872C15.6324 19.5305 15.401 19.444 15.2213 19.2896L12.0548 16.3187C11.871 16.1457 11.7739 15.9007 11.7904 15.6496L12.0403 12.0013L8.87791 9.19918L7.77075 23.222C9.09893 23.7244 10.5366 24.0023 12.0403 24.0023C18.6895 24.0023 24.0786 18.6308 24.0786 12.0033C24.0786 8.13887 22.2444 4.70471 19.398 2.50998V2.50586Z" fill="#2774BA"/>
+    <path d="M16.3099 0.780304C14.9817 0.277945 13.5441 0 12.0403 0C5.38913 0 0 5.37154 0 11.999C0 15.8634 1.83424 19.2976 4.68063 21.4923L6.06871 4.4677H8.20659C8.4462 4.4677 8.67755 4.55417 8.85725 4.70859L12.0238 7.67951C12.2076 7.85245 12.3047 8.09745 12.2882 8.34863L12.0383 11.9969L15.2007 14.799L16.3099 0.780304Z" fill="#16325A"/>
+    <path d="M30.3146 11.2802C30.3146 8.11166 32.2108 6.1084 35.5983 6.1084C38.9859 6.1084 40.9028 8.11166 40.9028 11.2802V18.8383H38.9487V11.2802C38.9487 9.1802 37.8003 7.90166 35.5983 7.90166C33.3964 7.90166 32.2666 9.1802 32.2666 11.2802V18.8383H30.3125V11.2802H30.3146Z" fill="#18325B"/>
+    <path d="M42.8362 14.3339V9.40918H44.656V14.3339C44.656 16.3763 45.7858 17.4057 47.5085 17.4057C49.2313 17.4057 50.3611 16.3743 50.3611 14.3339V9.40918H52.1809V14.3339C52.1809 17.4634 50.3054 19.0858 47.5085 19.0858C44.7117 19.0858 42.8362 17.4819 42.8362 14.3339Z" fill="#18325B"/>
+    <path d="M54.0566 13.3787C54.0566 10.4963 55.7421 9.16016 57.9627 9.16016C59.4168 9.16016 60.6438 9.80869 61.2945 11.0296C61.9451 9.80869 63.1514 9.16016 64.6263 9.16016C66.8468 9.16016 68.5323 10.4963 68.5323 13.3787V18.8367H66.7125V13.3787C66.7125 11.6225 65.7747 10.8402 64.4527 10.8402C63.1308 10.8402 62.2116 11.6617 62.2116 13.3787V18.8367H60.3918V13.3787C60.3918 11.6617 59.4148 10.8402 58.132 10.8402C56.8493 10.8402 55.8723 11.6225 55.8723 13.3787V18.8367H54.0525V13.3787H54.0566Z" fill="#18325B"/>
+    <path d="M70.0256 14.2001C70.0256 11.2415 72.1325 9.16211 75.138 9.16211C78.1434 9.16211 80.1739 11.186 80.1739 14.2001V18.8387H78.509V16.7778C77.8769 18.3055 76.4785 19.0878 74.8323 19.0878C72.3618 19.0878 70.0256 17.3131 70.0256 14.2022V14.2001ZM78.3748 14.1239C78.3748 12.2154 77.0734 10.8421 75.1194 10.8421C73.1653 10.8421 71.864 12.2154 71.864 14.1239C71.864 16.0325 73.1653 17.4057 75.1194 17.4057C77.0734 17.4057 78.3748 16.0325 78.3748 14.1239Z" fill="#18325B"/>
+    <path d="M82.0515 13.2839C82.0515 10.4983 83.6978 9.16211 86.1311 9.16211C88.5643 9.16211 90.1899 10.4983 90.1899 13.3045V13.3992H88.3908V13.2839C88.3908 11.5463 87.4716 10.8401 86.1311 10.8401C84.7905 10.8401 83.8713 11.5463 83.8713 13.2839V18.8366H82.0515V13.2839Z" fill="#18325B"/>
+    <path d="M91.4128 6.64185C91.4128 5.91714 91.9499 5.38184 92.677 5.38184C93.4041 5.38184 93.9411 5.91714 93.9411 6.64185C93.9411 7.36657 93.4041 7.9204 92.677 7.9204C91.9499 7.9204 91.4128 7.36657 91.4128 6.64185ZM91.7764 9.40894H93.5962V18.8364H91.7764V9.40894Z" fill="#18325B"/>
+    <path d="M95.4531 16.1087H97.2915C97.3308 16.891 98.0578 17.4449 99.3777 17.4449C100.698 17.4449 101.464 16.854 101.464 16.1087C101.464 15.211 100.468 15.0978 99.2807 14.9454C97.6344 14.7354 95.6432 14.4307 95.6432 12.273C95.6432 10.4221 97.0973 9.16211 99.3571 9.16211C101.617 9.16211 103.015 10.4407 103.052 12.063H101.253C101.195 11.3383 100.526 10.803 99.3777 10.803C98.1714 10.803 97.4815 11.3754 97.4815 12.1207C97.4815 13.0183 98.4772 13.113 99.6442 13.2654C101.29 13.4754 103.302 13.7801 103.302 15.9378C103.302 17.8463 101.751 19.0858 99.3777 19.0858C97.0044 19.0858 95.5089 17.8257 95.4531 16.1087Z" fill="#18325B"/>
+  </g>
+  <defs>
+    <clipPath id="clip0_2525_11934">
+      <rect width="103.304" height="24" fill="white"/>
+    </clipPath>
+  </defs>
+</svg>
+17. Scrollbar Styles (EventTable)
+.tableScrollWrapper {
+  flex: 1; overflow: auto;
+  scrollbar-width: thin;
+}
+.tableScrollWrapper::-webkit-scrollbar { width: 6px; height: 6px; }
+.tableScrollWrapper::-webkit-scrollbar-track { background: #f1f5f9; }
+.tableScrollWrapper::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+.tableScrollWrapper::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+/* Active scrollbars (during scroll) */
+.showScrollbars { scrollbar-color: rgba(148, 163, 184, 0.7) transparent; }
+.showScrollbars::-webkit-scrollbar { width: 8px; height: 8px; }
+.showScrollbars::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.85); border-radius: 999px; }
+Sidebar Scroll Container (Unidades/Zonas)
+style={{
+  flex: 1,
+  overflowY: 'auto',
+  overflowX: 'auto',
+  scrollbarWidth: 'thin',
+  scrollbarColor: '#cbd5e1 #f1f5f9',
+  position: 'relative'
+}}
+18. Phosphor Icons Used
+Component	Icon	Size	Weight
+Search button	MagnifyingGlass	16	regular
+Filter button	Funnel	16	regular
+Add button	Plus	16	bold
+Pagination prev	CaretLeft	14	bold
+Pagination next	CaretRight	14	bold
+Filter dropdown	CaretDown	14	bold
+Location	MapPin	16	fill/reg
+Filter: Estado	CheckCircle	20	regular
+Filter: Sev.	WarningCircle	20	regular
+Filter: Tags	TagSimple	20	regular
+Filter: Units	CarSimple	20	regular
+Zona icons	Dynamic (Phosphor)	16	regular
+Zona fallback	Buildings	16	regular
+19. Key Dimensions Summary
+Element	Value
+Sidebar width	Controlled by parent layout
+Row height	60px
+Header height	~56px (16px padding × 2 + 24px)
+Table header height	40px
+Pagination height	~56px (12px padding × 2 + 32px)
+Footer Unidades height	80px
+Footer Eventos height	auto (~100px)
+Footer Zonas height	~60px min
+Toolbar button	40×40px, borderRadius 12
+Add button	36×36px, borderRadius 8
+Pagination button	32×32px, borderRadius 6
+Vehicle/Zona icon	28×28px, borderRadius 6
+Event icon (table)	32px (octagonal)
+Config button	40×40px, top-right absolute
+Filter popover	400px wide, borderRadius 20
+Search box expanded	160px wide
