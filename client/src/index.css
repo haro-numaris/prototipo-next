@@ -578,9 +578,9 @@ button.ant-btn {
   border: none !important;
 }
 
-.octagonal-event-marker:hover {
-  transform: scale(1.08);
-  filter: drop-shadow(0 8px 22px rgba(0,0,0,0.45));
+.octagonal-event-marker:hover > div {
+  transform: scale(1.08) !important;
+  filter: drop-shadow(0 8px 22px rgba(0,0,0,0.45)) !important;
 }
 
 .octagonal-event-status-label:hover {
