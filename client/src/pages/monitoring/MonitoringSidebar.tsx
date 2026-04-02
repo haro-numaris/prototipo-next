@@ -1,6 +1,6 @@
 import React, { useState, useMemo, CSSProperties } from 'react';
 import { Input, Button, Tag, DatePicker, Empty, Popover, Switch, Select, Typography } from 'antd';
-import { Search, Filter, Plus, ChevronLeft, ChevronRight, MapPin, CheckCircle, AlertCircle, Tag as TagIcon, Eye, EyeOff } from 'lucide-react';
+import { Search, Filter, Plus, ChevronLeft, ChevronRight, MapPin, CheckCircle, AlertCircle, Tag as TagIcon, Eye, EyeOff, MoreVertical, Route, ExternalLink, Monitor, Send, Terminal } from 'lucide-react';
 import { Link } from 'wouter';
 import dayjs from 'dayjs';
 import { useMonitoringStore } from '../../lib/monitoringStore';
@@ -679,6 +679,133 @@ const HistorialTab: React.FC<{
   );
 };
 
+interface UnitMenuAction {
+  icon: React.ReactNode;
+  label: string;
+  disabled?: boolean;
+  suffixIcon?: React.ReactNode;
+  onClick?: () => void;
+}
+
+const UnitRowMenu: React.FC<{ unitId: string; unitName: string }> = ({ unitId, unitName }) => {
+  const [open, setOpen] = useState(false);
+
+  const actions: UnitMenuAction[] = [
+    {
+      icon: <Route size={18} strokeWidth={2} />,
+      label: 'Ver recorrido de hoy',
+    },
+    {
+      icon: <ExternalLink size={18} strokeWidth={2} />,
+      label: 'Compartir ubicación',
+    },
+    {
+      icon: <Monitor size={18} strokeWidth={1.5} />,
+      label: 'Consola del dispositivo',
+      disabled: true,
+      suffixIcon: <ExternalLink size={14} strokeWidth={1.5} />,
+    },
+    {
+      icon: <Send size={18} strokeWidth={1.5} />,
+      label: 'Enviar comando',
+      disabled: true,
+    },
+    {
+      icon: <Terminal size={18} strokeWidth={1.5} />,
+      label: 'Actividad del dispositivo',
+      disabled: true,
+    },
+  ];
+
+  const menuContent = (
+    <div style={{
+      width: 260,
+      padding: '8px 0',
+      borderRadius: 12,
+      backgroundColor: '#ffffff',
+      boxShadow: '0 12px 40px rgba(15,23,42,0.18)',
+      border: '1px solid #f0f0f0',
+    }}>
+      {actions.map((action, idx) => (
+        <div
+          key={action.label}
+          data-testid={`menu-action-${unitId}-${idx}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (!action.disabled && action.onClick) action.onClick();
+            if (!action.disabled) setOpen(false);
+          }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            padding: '10px 16px',
+            cursor: action.disabled ? 'default' : 'pointer',
+            color: action.disabled ? '#c0c4cc' : '#1f2937',
+            fontSize: 14,
+            fontWeight: 400,
+            transition: 'background 0.12s',
+            fontFamily: "'Source Sans 3', sans-serif",
+          }}
+          onMouseEnter={e => {
+            if (!action.disabled) e.currentTarget.style.backgroundColor = '#f5f7fa';
+          }}
+          onMouseLeave={e => {
+            e.currentTarget.style.backgroundColor = 'transparent';
+          }}
+        >
+          <span style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+            {action.icon}
+          </span>
+          <span style={{ flex: 1 }}>{action.label}</span>
+          {action.suffixIcon && (
+            <span style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+              {action.suffixIcon}
+            </span>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+
+  return (
+    <Popover
+      content={menuContent}
+      trigger="click"
+      open={open}
+      onOpenChange={setOpen}
+      placement="bottomRight"
+      arrow={false}
+      styles={{ body: { padding: 0, background: 'transparent', boxShadow: 'none', overflow: 'visible' } }}
+    >
+      <button
+        type="button"
+        data-testid={`button-ellipsis-${unitId}`}
+        onClick={(e) => { e.stopPropagation(); setOpen(!open); }}
+        style={{
+          width: 28,
+          height: 28,
+          border: 'none',
+          background: 'transparent',
+          borderRadius: 6,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+          color: '#9ca3af',
+          padding: 0,
+          flexShrink: 0,
+          transition: 'background 0.15s, color 0.15s',
+        }}
+        onMouseEnter={e => { e.currentTarget.style.background = '#f3f4f6'; e.currentTarget.style.color = '#4b5563'; }}
+        onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#9ca3af'; }}
+      >
+        <MoreVertical size={16} />
+      </button>
+    </Popover>
+  );
+};
+
 const UnidadesSectionSidebar: React.FC<{
   unidades: Unidad[];
   eventos: Evento[];
@@ -821,8 +948,9 @@ const UnidadesSectionSidebar: React.FC<{
                     / {formatLastReport(unit.lastReportMinutes)}
                   </span>
                 </div>
-                <div style={{ width: '90px', flexShrink: 0, display: 'flex', justifyContent: 'center' }}>
+                <div style={{ width: '90px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
                   <StatusIcons estado={unit.estado} />
+                  <UnitRowMenu unitId={unit.id} unitName={unit.nombre} />
                 </div>
               </div>
             );
