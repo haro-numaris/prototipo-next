@@ -14,77 +14,109 @@ import MonitoringSidebar from './MonitoringSidebar';
 import MapToolbar from './MapToolbar';
 import DeviceConsoleModal from './DeviceConsoleModal';
 
-const createVehicleIcon = (unit: Unidad, isSelected: boolean): L.DivIcon => {
-  const color = getMarkerColor(unit.lastReportMinutes);
+const OCTAGON_PATH = 'M17.5625 0C18.0923 0.00226949 18.5995 0.213763 18.9746 0.587891L25.4121 7.02539C25.7862 7.40054 25.9977 7.90769 26 8.4375V17.5625C25.9977 18.0923 25.7862 18.5995 25.4121 18.9746L18.9746 25.4121C18.5995 25.7862 18.0923 25.9977 17.5625 26H8.4375C7.90769 25.9977 7.40054 25.7862 7.02539 25.4121L0.587891 18.9746C0.213763 18.5995 0.00226949 18.0923 0 17.5625V8.4375C0.00226949 7.90769 0.213763 7.40054 0.587891 7.02539L7.02539 0.587891C7.40054 0.213763 7.90769 0.00226949 8.4375 0H17.5625Z';
+
+const SEVERITY_ICON_PATHS: Record<string, string> = {
+  'Alta': 'M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM120,104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,1,128,192Z',
+  'Baja': 'M224,48H32A16,16,0,0,0,16,64V176a16,16,0,0,0,16,16H80v24a8,8,0,0,0,16,0V192h64v24a8,8,0,0,0,16,0V192h48a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM32,176V64H224V176Z',
+};
+
+const createVehicleIcon = (unit: Unidad, isSelected: boolean, showLabel: boolean = true): L.DivIcon => {
+  const baseColor = isSelected ? '#3fd000' : getMarkerColor(unit.lastReportMinutes);
   const borderColor = isSelected ? '#042d7a' : '#1867ff';
-  const size = isSelected ? 38 : 30;
+  const size = 36;
+  const shadow = isSelected
+    ? '0 3px 10px rgba(0,0,0,0.35)'
+    : '0 3px 10px rgba(0,0,0,0.25)';
 
   const isMoving = unit.estado === 'En ruta' || unit.estado === 'Activo';
   const isStopped = unit.estado === 'Detenido';
 
   let iconSvg: string;
+  const rotation = isSelected ? -90 : unit.heading;
+
   if (isMoving) {
-    iconSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
-      <path d="M12 2L19 21L12 17L5 21L12 2Z" stroke="white" stroke-width="1"/>
+    iconSvg = `<svg width="16" height="16" viewBox="0 0 256 256" fill="white" xmlns="http://www.w3.org/2000/svg">
+      <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" fill="white"/>
     </svg>`;
   } else if (isStopped) {
-    iconSvg = `<svg width="12" height="12" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
-      <rect x="6" y="4" width="4" height="16" rx="1" fill="white"/>
-      <rect x="14" y="4" width="4" height="16" rx="1" fill="white"/>
+    iconSvg = `<svg width="14" height="14" viewBox="0 0 256 256" fill="white" xmlns="http://www.w3.org/2000/svg">
+      <rect x="88" y="64" width="32" height="128" rx="4" fill="white"/>
+      <rect x="136" y="64" width="32" height="128" rx="4" fill="white"/>
     </svg>`;
   } else {
-    iconSvg = `<svg width="10" height="10" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
-      <rect x="6" y="6" width="12" height="12" rx="2" fill="white"/>
+    iconSvg = `<svg width="14" height="14" viewBox="0 0 256 256" fill="white" xmlns="http://www.w3.org/2000/svg">
+      <rect x="64" y="64" width="128" height="128" rx="8" fill="white"/>
     </svg>`;
   }
+
+  const labelHtml = isSelected
+    ? `<div style="
+        position:absolute;top:${size + 4}px;left:50%;transform:translateX(-50%);
+        background:#030852;color:#fff;
+        width:80px;height:32px;
+        display:flex;align-items:center;justify-content:center;
+        font-size:12px;font-weight:600;white-space:nowrap;letter-spacing:0.8px;
+        border-radius:8px;
+        box-shadow:0px 1px 2px rgba(0,0,0,0.23);
+        font-family:'Source Sans 3',sans-serif;
+      ">${unit.nombre}</div>`
+    : `<div style="
+        position:absolute;top:${size + 4}px;left:50%;transform:translateX(-50%);
+        background:${borderColor};color:#fff;
+        min-width:72px;max-width:120px;height:31px;
+        display:flex;align-items:center;justify-content:center;
+        font-size:11px;font-weight:600;white-space:nowrap;
+        padding:8px 12px;border-radius:8px;
+        box-shadow:0px 1px 2px rgba(0,0,0,0.23);
+        font-family:'Source Sans 3',sans-serif;
+        overflow:hidden;text-overflow:ellipsis;
+      ">${unit.nombre}</div>`;
 
   return L.divIcon({
     className: 'vehicle-marker',
     html: `<div style="
       width:${size}px;height:${size}px;border-radius:50%;
-      background:${color};border:3px solid ${borderColor};
+      background:${baseColor};border:3px solid ${borderColor};
       display:flex;align-items:center;justify-content:center;
-      box-shadow:0 2px 8px rgba(0,0,0,0.25);
-      transform:rotate(${isMoving ? unit.heading : 0}deg);
+      box-shadow:${shadow};
+      transform:rotate(${isMoving ? rotation : 0}deg);
       transition:transform 0.3s;
-    ">${iconSvg}</div>
-    ${isSelected ? `<div style="
-      position:absolute;top:${size + 4}px;left:50%;transform:translateX(-50%);
-      background:#030852;color:#fff;padding:2px 8px;border-radius:4px;
-      font-size:11px;font-weight:600;white-space:nowrap;letter-spacing:0.8px;
-      box-shadow:0 2px 4px rgba(0,0,0,0.2);
-    ">${unit.nombre}</div>` : ''}`,
-    iconSize: [size, size],
+      cursor:pointer;
+    ">${iconSvg}</div>${showLabel ? labelHtml : ''}`,
+    iconSize: [size, size + (showLabel ? 40 : 0)],
     iconAnchor: [size / 2, size / 2],
   });
 };
 
 const createEventIcon = (event: Evento, isSelected: boolean): L.DivIcon => {
   const sev = getSeveridadColor(event.severidad);
-  const bg = isSelected ? sev.text : sev.bg;
-  const iconColor = isSelected ? '#fff' : sev.text;
-  const size = 28;
+  const fillColor = isSelected ? sev.text : sev.bg;
+  const strokeColor = isSelected ? sev.text : sev.text;
+  const iconColor = isSelected ? '#ffffff' : sev.text;
+  const baseSize = 38;
+  const strokeWidth = 2;
+  const totalSize = baseSize + strokeWidth * 2;
 
-  let iconPath: string;
-  if (event.severidad === 'Alta') {
-    iconPath = `<path d="M12 2L2 20h20L12 2z" fill="${iconColor}" stroke="${iconColor}" stroke-width="0.5"/>`;
-  } else {
-    iconPath = `<circle cx="12" cy="12" r="9" fill="none" stroke="${iconColor}" stroke-width="2"/>
-      <line x1="12" y1="8" x2="12" y2="13" stroke="${iconColor}" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="12" cy="16" r="1" fill="${iconColor}"/>`;
-  }
+  const iconPath = SEVERITY_ICON_PATHS[event.severidad] || SEVERITY_ICON_PATHS['Alta'];
 
   return L.divIcon({
     className: 'event-marker',
     html: `<div style="
-      width:${size}px;height:${size}px;
-      background:${bg};border:2px solid ${sev.border};
+      width:${totalSize}px;height:${totalSize}px;
       display:flex;align-items:center;justify-content:center;
-      clip-path:polygon(30% 0%,70% 0%,100% 30%,100% 70%,70% 100%,30% 100%,0% 70%,0% 30%);
-      box-shadow:0 2px 6px rgba(0,0,0,0.2);
-    "><svg width="16" height="16" viewBox="0 0 24 24">${iconPath}</svg></div>`,
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
+      filter:drop-shadow(0 2px 6px rgba(0,0,0,0.2));
+      cursor:pointer;
+    ">
+      <svg width="${totalSize}" height="${totalSize}" viewBox="-${strokeWidth} -${strokeWidth} ${26 + strokeWidth * 2} ${26 + strokeWidth * 2}">
+        <path d="${OCTAGON_PATH}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${strokeWidth}"/>
+      </svg>
+      <svg width="16" height="16" viewBox="0 0 256 256" fill="${iconColor}" style="position:absolute;">
+        <path d="${iconPath}"/>
+      </svg>
+    </div>`,
+    iconSize: [totalSize, totalSize],
+    iconAnchor: [totalSize / 2, totalSize / 2],
   });
 };
 
@@ -93,7 +125,7 @@ const MonitoringPage: React.FC = () => {
     selectedUnidadId, setSelectedUnidadId,
     sidebarCollapsed,
     showVehicles, showEvents, showZones,
-    showUnitLabels, showZoneLabels,
+    showUnitLabels, showZoneLabels, showEventLabels,
   } = useMonitoringStore();
 
   const [consoleModalOpen, setConsoleModalOpen] = useState(false);
@@ -119,7 +151,7 @@ const MonitoringPage: React.FC = () => {
   const sidebarWidth = sidebarCollapsed ? 0 : 450;
 
   return (
-    <Layout style={{ height: '100%', overflow: 'hidden' }}>
+    <Layout style={{ height: '100%', overflow: 'hidden', background: '#f5f5f5' }}>
       <div style={{ display: 'flex', height: '100%' }}>
         <CollapsibleMenu />
 
@@ -127,7 +159,7 @@ const MonitoringPage: React.FC = () => {
           width: sidebarWidth,
           flexShrink: 0,
           background: '#fff',
-          borderRight: '1px solid #e8e8e8',
+          borderRight: '1px solid #f0f0f0',
           overflow: 'hidden',
           transition: 'width 0.2s',
         }}>
@@ -156,60 +188,128 @@ const MonitoringPage: React.FC = () => {
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
 
-            {showVehicles && unidades.map(unit => (
-              <Marker
-                key={unit.id}
-                position={unit.position}
-                icon={createVehicleIcon(unit, selectedUnidadId === unit.id)}
-                eventHandlers={{
-                  click: () => setSelectedUnidadId(unit.id),
-                }}
-              >
-                {showUnitLabels && selectedUnidadId !== unit.id && (
-                  <LTooltip
-                    permanent
-                    direction="top"
-                    offset={[0, -18]}
-                    className="unit-label-tooltip"
-                  >
-                    <span style={{ fontSize: 11, fontWeight: 500 }}>{unit.nombre}</span>
-                  </LTooltip>
-                )}
-                <Popup className="unidad-popup">
-                  <div style={{ minWidth: 180 }}>
-                    <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 6 }}>{unit.nombre}</div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, color: '#6b7280' }}>
-                      <span>Velocidad: {unit.speed} km/h</span>
-                      <span>Batería: {unit.battery}%</span>
-                      <span>Ignición: {unit.ignition ? 'Encendido' : 'Apagado'}</span>
-                      <span>Estado: {unit.estado}</span>
+            {showVehicles && unidades.map(unit => {
+              const isSelected = selectedUnidadId === unit.id;
+              const badge = getEstadoBadge(unit.estado);
+              return (
+                <Marker
+                  key={unit.id}
+                  position={unit.position}
+                  icon={createVehicleIcon(unit, isSelected, showUnitLabels)}
+                  eventHandlers={{
+                    click: () => setSelectedUnidadId(unit.id),
+                  }}
+                >
+                  <Popup className="unidad-popup">
+                    <div style={{ width: 247, padding: 0, fontFamily: "'Source Sans 3', sans-serif" }}>
+                      <div style={{ marginBottom: 6 }}>
+                        <div style={{ fontSize: 20, fontWeight: 700, color: '#2563eb', cursor: 'pointer', marginBottom: 2 }}
+                          onMouseEnter={e => { (e.target as HTMLElement).style.color = '#1d4ed8'; }}
+                          onMouseLeave={e => { (e.target as HTMLElement).style.color = '#2563eb'; }}
+                          data-testid={`popup-unit-name-${unit.id}`}
+                        >
+                          {unit.nombre}
+                        </div>
+                        <div style={{ fontSize: 12, color: '#9ca3af' }}>
+                          {new Date().toLocaleDateString('es-MX')} {new Date().toLocaleTimeString('es-MX', { hour12: true })}
+                        </div>
+                      </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginBottom: 8 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: '#111827' }}>
+                          <svg width="16" height="16" viewBox="0 0 256 256" fill="#111827"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216ZM172,128a44,44,0,1,1-44-44A44.05,44.05,0,0,1,172,128Z"/></svg>
+                          {unit.speed} km/h
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: '#111827' }}>
+                          <svg width="16" height="16" viewBox="0 0 256 256" fill={unit.ignition ? '#22c55e' : '#ef4444'}><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34Z"/></svg>
+                          {unit.ignition ? 'Encendido' : 'Apagado'}
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: '#111827' }}>
+                          <svg width="16" height="16" viewBox="0 0 256 256" fill="#111827"><path d="M208,80H176V56a24,24,0,0,0-24-24H104A24,24,0,0,0,80,56V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Z"/></svg>
+                          {unit.battery}%
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: '#111827' }}>
+                          <svg width="16" height="16" viewBox="0 0 256 256" fill="#111827"><path d="M212,56H180V40a8,8,0,0,0-16,0V56H92V40a8,8,0,0,0-16,0V56H44A12,12,0,0,0,32,68V84a4,4,0,0,0,4,4H36c1.43,21.37,12.63,64,92,100,79.37-36,90.57-78.63,92-100h0a4,4,0,0,0,4-4V68A12,12,0,0,0,212,56Z"/></svg>
+                          {unit.temperature}°C
+                        </div>
+                      </div>
+                      <div style={{
+                        display: 'flex', justifyContent: 'center',
+                        padding: '8px 24px', borderRadius: 24,
+                        fontSize: 15, fontWeight: 600,
+                        background: badge.bg, color: badge.color,
+                        border: `1px solid ${badge.color}`,
+                        marginBottom: 8,
+                      }}>
+                        {unit.estado}
+                      </div>
+                      <div style={{
+                        width: '100%', padding: 10, borderRadius: 8,
+                        background: '#e0f2fe', color: '#0284c7',
+                        fontSize: 15, fontWeight: 600,
+                        textAlign: 'center', cursor: 'pointer',
+                      }}
+                        data-testid={`popup-gps-${unit.id}`}
+                      >
+                        Ver en GPS
+                      </div>
                     </div>
-                  </div>
-                </Popup>
-              </Marker>
-            ))}
+                  </Popup>
+                </Marker>
+              );
+            })}
 
-            {showEvents && eventos.filter(e => e.position[0] !== 0).map(event => (
-              <Marker
-                key={event.id}
-                position={event.position}
-                icon={createEventIcon(event, false)}
-              >
-                <Popup className="event-popup">
-                  <div style={{ minWidth: 220 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-                      <span style={{ fontWeight: 600, fontSize: 13 }}>{event.evento}</span>
+            {showEvents && eventos.filter(e => e.position[0] !== 0).map(event => {
+              const sev = getSeveridadColor(event.severidad);
+              return (
+                <Marker
+                  key={event.id}
+                  position={event.position}
+                  icon={createEventIcon(event, false)}
+                >
+                  {showEventLabels && (
+                    <LTooltip
+                      permanent
+                      direction="top"
+                      offset={[0, -24]}
+                      className="event-label-tooltip"
+                    >
+                      <span>{event.evento}</span>
+                    </LTooltip>
+                  )}
+                  <Popup className="event-popup">
+                    <div style={{ width: 304, padding: 0, fontFamily: "'Source Sans 3', sans-serif", display: 'flex', flexDirection: 'column', gap: 14 }}>
+                      <div>
+                        <div style={{ fontSize: 13, fontWeight: 600, color: '#1867ff', marginBottom: 2 }}>{event.id.toUpperCase()}</div>
+                        <div style={{ fontSize: 14, fontWeight: 400, color: '#1867ff', cursor: 'pointer' }}
+                          onMouseEnter={e => { (e.target as HTMLElement).style.color = '#0047cc'; }}
+                          onMouseLeave={e => { (e.target as HTMLElement).style.color = '#1867ff'; }}
+                        >
+                          {event.evento}
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <svg width="18" height="18" viewBox="0 0 256 256" fill="#1867ff"><path d="M240,104H229.2L201.42,41.5A16,16,0,0,0,186.8,32H69.2a16,16,0,0,0-14.62,9.5L26.8,104H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16V184h96v16a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V120h8a8,8,0,0,0,0-16Z"/></svg>
+                        <span style={{ fontSize: 14, fontWeight: 600, color: '#1867ff', cursor: 'pointer' }}
+                          onMouseEnter={e => { (e.target as HTMLElement).style.color = '#0047cc'; }}
+                          onMouseLeave={e => { (e.target as HTMLElement).style.color = '#1867ff'; }}
+                        >
+                          {event.responsable}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: 14, fontWeight: 500, color: '#111827' }}>
+                        {new Date(event.fechaCreacion).toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' })} {new Date(event.fechaCreacion).toLocaleTimeString('es-MX', { hour12: true })}
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, color: '#6b7280' }}>
+                        <svg width="14" height="14" viewBox="0 0 256 256" fill="#6b7280"><path d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.07,14.59,61.66,42.19,88.45a254.21,254.21,0,0,0,41.19,31.36,8,8,0,0,0,9.24,0,254.21,254.21,0,0,0,41.19-31.36C201.41,165.66,216,135.07,216,104A88.1,88.1,0,0,0,128,16Z"/></svg>
+                        <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          Guadalajara, Jalisco
+                        </span>
+                      </div>
                     </div>
-                    <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 4 }}>
-                      {event.responsable}
-                    </div>
-                    <div style={{ fontSize: 11, color: '#9ca3af' }}>
-                      {new Date(event.fechaCreacion).toLocaleString('es-MX')}
-                    </div>
-                  </div>
-                </Popup>
-              </Marker>
-            ))}
+                  </Popup>
+                </Marker>
+              );
+            })}
 
             {showZones && zonas.filter(z => z.visible).map(zona => (
               <React.Fragment key={zona.id}>
@@ -219,14 +319,19 @@ const MonitoringPage: React.FC = () => {
                   pathOptions={{
                     color: zona.color,
                     fillColor: zona.color,
-                    fillOpacity: 0.15,
+                    fillOpacity: 0.25,
                     weight: 2,
                   }}
+                  pane="overlayPane"
                 >
                   {showZoneLabels && (
                     <LTooltip permanent direction="center" className="zone-label-tooltip">
                       <div className="zone-label-content">
-                        <div className="zone-label-icon" style={{ background: zona.color }} />
+                        <div className="zone-label-icon" style={{ background: zona.color }}>
+                          <svg width="12" height="12" viewBox="0 0 16 16" fill="white">
+                            <path d="M8 1C5.243 1 3 3.243 3 6c0 3.5 5 9 5 9s5-5.5 5-9c0-2.757-2.243-5-5-5zm0 7a2 2 0 110-4 2 2 0 010 4z"/>
+                          </svg>
+                        </div>
                         <span>{zona.nombre}</span>
                       </div>
                     </LTooltip>

@@ -1,0 +1,764 @@
+Prompt de Estilos Exactos — Módulo de Monitoreo "Numaris"
+Este documento contiene las especificaciones pixel-perfect de cada componente visual del módulo de Monitoreo. Usa este prompt junto con el prompt de flujo/arquitectura anterior para replicar la UI exacta.
+
+1. HEADER PRINCIPAL (MainNavTopMenu)
+Container
+Componente: Ant Design <Header>
+Height: 64px
+Padding: 0 24px
+Background: #ffffff
+Border bottom: 1px solid #f0f0f0
+Box shadow: 0 1px 2px 0 rgba(0,0,0,0.05)
+Z-index: 100
+Position: relative
+Display: flex
+Align items: center
+Logo (NumarisLogo SVG)
+Dimensiones: width="104" height="24"
+ViewBox: 0 0 104 24
+Colores del SVG: #2774BA (azul primario), #16325B (azul oscuro)
+Clase: h-8 w-auto
+Menú de Navegación (Ant Design Menu)
+Mode: horizontal
+Background: transparent
+Border: none
+Line height: 64px
+Margin right: 24px (del menú al grupo de acciones)
+Items: Monitoreo, Unidades, Dispositivos, Zonas, Eventos, Reportes, Reglas
+Estado activo/seleccionado: Controlado por selectedKeys, usa color primario de Ant Design
+Campana de Notificaciones
+Ícono: BellOutlined (@ant-design/icons), fontSize: 18px
+Badge personalizado (NO es el Badge de Ant Design):
+  Position: absolute, top: 2, right: 2
+  Min width: 16px
+  Height: 16px
+  Border radius: 8px
+  Background: #ff4d4f
+  Color texto: #fff
+  Font size: 10px
+  Font weight: 600
+  Texto: "9+"
+Dropdown de notificaciones:
+  Width: 420px
+  Max height: 520px
+  
+  Header del dropdown:
+    Padding: 16px
+    Border bottom: 1px solid #f0f0f0
+    Título: fontSize 16px, fontWeight 600, color #262626
+  
+  Items de notificación:
+    Padding: 16px
+    Gap: 12px
+    Background no leído: #f6f9ff
+    Background leído: #ffffff
+    Hover no leído: #e6f4ff
+    Hover leído: #fafafa
+    
+    Íconos de severidad: 36x36px containers
+      Alta: bg #fef2f2, ícono #dc2626
+      Media: bg #fff7ed, ícono #ea580c
+      Baja: bg #eff6ff, ícono #2563eb
+      Informativa: bg #ecfeff, ícono #0891b2
+    
+    Título: 14px (bold si no leído)
+    Descripción: 13px, color #8c8c8c
+    Tiempo: 12px, color #bfbfbf
+Avatar de Usuario
+Componente: Ant Design <Avatar> con icon={<UserOutlined />}
+Iniciales: "JP"
+Background: #f0f0f0
+Color: #8c8c8c
+Cursor: pointer
+Dropdown items: "Mi Perfil" (UserOutlined), "Configuración" (SettingOutlined), divider, "Cerrar Sesión"
+2. MENÚ LATERAL COLAPSABLE (CollapsibleMenu)
+Container
+Background: bg-gray-50 (Tailwind)
+Border right: 1px solid #d9d9d9
+Height: 100%
+Position: relative
+Display: flex
+Flex direction: column
+Botón de Colapsar
+Tamaño: 32x32px
+Background: transparent
+Border: none
+Border radius: 6px
+Hover: opacity 0.7
+Ícono SVG: 24x24, stroke currentColor, strokeWidth 2
+  Expandido (chevron izquierda): <polyline points="15 18 9 12 15 6" />
+  Colapsado (chevron derecha): <polyline points="9 18 15 12 9 6" />
+  
+Padding del wrapper: 
+  Colapsado: 16px 0
+  Expandido: 16px
+Items del Menú
+Container: flex flex-col items-center gap-4, paddingTop 8px
+Item height: 40px
+Padding:
+  Expandido: 0 16px, margin 0 8px
+  Colapsado: 0 (centrado)
+Border radius:
+  Expandido: 8px
+  Colapsado: 0
+Gap ícono-texto: 12px (cuando expandido)
+Estados:
+  Normal: color #000000, fontWeight 400
+  Selected: background #e2f6ff, color #1867ff, fontWeight 600
+  Hover expandido (no selected): background #f5f5f5
+  Hover colapsado (no selected): background #f1f5f9
+Íconos: renderizados dentro de container 40x40px flex centered
+Texto:
+  Font family: 'Source Sans 3', sans-serif
+  Font size: 15px
+  White space: nowrap
+  Overflow: hidden
+  Text overflow: ellipsis
+Íconos SVG de cada sección
+Unidades (vehículo/camión):
+
+<svg width="20" height="20" viewBox="0 0 256 256">
+  <path d="M240,104H229.2L201.42,41.5..." fill="currentColor"/>
+</svg>
+Color activo: #1867ff | Color inactivo: #000000
+Eventos (octágono de alerta):
+
+Componente: <FocusAlertIcon size={20} color="currentColor" />
+SVG con forma octagonal + signo de exclamación interior
+Zonas (pin de mapa/área):
+
+<svg width="20" height="20" viewBox="0 0 16 16">
+  <!-- Dos paths: pin + área circular -->
+</svg>
+Indicadores de Filtros Activos
+Position: absolute, top: 6, right: 6 (relativo al container 40x40 del ícono)
+Tamaño: 6x6px
+Border radius: 50%
+Background: #36CFC9
+Condición: visible si getFilterCount(item.key) > 0
+Ícono de Marca (fondo del sidebar)
+Container: padding colapsado 16px 0, expandido 16px
+Hover: background #e6f4ff
+SVG: 16x16 (escalado de viewBox 24x24)
+Colores: #1867FF
+3. SIDEBAR DE UNIDADES (UnidadesSidebar)
+Header
+Título: "Unidades"
+  Font size: 18px
+  Font weight: 400
+  Line height: 24px
+  Color: #262626
+Barra de herramientas: display flex, align-items center, gap 12px
+Botones de Acción (Header)
+Buscar:
+  Tamaño: 40x40px (colapsado) → 160px ancho (expandido)
+  Height: 40px
+  Ícono: MagnifyingGlass (Phosphor), size 16
+  Transición animada de ancho
+Filtrar:
+  Tamaño: 40x40px
+  Border radius: 12px
+  Border: 1px solid #d7dde5 (normal), 2px solid #1867ff (abierto)
+  Background: #fff
+  Ícono: Funnel (Phosphor)
+  Badge de filtro activo: 6x6px dot, #36CFC9, position absolute top 6 right 6
+Agregar (+):
+  Tamaño: 36x36px
+  Background: #1867ff
+  Border radius: 8px
+  Ícono: Plus (Phosphor), size 16, weight bold, color blanco
+Column Headers
+Height: 40px
+Background: #fafafa
+Font weight: semibold (600)
+Font size: 14px
+Columnas:
+  Unidad: 170px
+  Última posición: 160px
+  Estado: 90px
+Botón "Configurar tabla": ícono settings SVG 16px, extremo derecho
+Filas de Unidad
+Height: 60px (ROW_HEIGHT_PX)
+Background: #fff (normal), #f9fafb (hover), #e4edff (selected)
+Border bottom: 1px solid #f0f0f0
+Border left (selected): 4px solid #1f6bff
+Columna "Unidad":
+  Ícono bus: 28x28px container, border-radius 6px
+    Background verde (#22c55e): Activo/En ruta
+    Background rojo (#ef4444): Inactivo/Detenido
+    Background gris (#6b7280): otros
+    SVG bus blanco: 16px
+  Nombre: color #2563eb, fontWeight semibold (600), clickeable → navega a detalle
+Columna "Última posición":
+  Hora: color #1f2937, fontWeight semibold
+  Tiempo relativo: color #9ca3af, fontSize 10px (ej: "/ Hace 5 min")
+Columna "Estado" (3 íconos):
+  1. Playback/Estado: 14px circular
+     Cuadrado → Detenido
+     Barras pausa → Inactivo
+     Triángulo play → otros
+  2. Motor: SVG 16px
+     Verde #22c55e → Activo/En ruta
+     Rojo #ef4444 → Detenido
+  3. Señal: SVG 14px
+     Misma lógica de color que motor
+Footer de Estadísticas
+Height: 80px
+Background: #ffffff
+Border: 1px solid #e5e7eb
+Métricas con puntos de color:
+  Activo: punto verde
+  Inactivo: punto rojo
+  En ruta: punto azul
+  Detenido: punto amarillo
+  
+Total: alineado a la derecha
+Paginación (ListPagination)
+Container: padding 12px 16px, borderTop 1px solid #f0f0f0, background #fff
+Botones: 32x32px, border 1px solid #d7dde5, borderRadius 6px
+  Activo/Next: borderColor #1867ff, borderWidth 2
+Texto página: fontSize 14, fontWeight 500, color #374151
+Texto rango: fontSize 14, color #6b7280
+4. SIDEBAR DE EVENTOS (EventosSidebar + EventTable)
+Header
+Container: box-shadow 0 20px 45px rgba(15, 23, 42, 0.22)
+Padding: 16px
+Border bottom: 1px solid #f0f0f0
+Título: fontSize 18px, fontWeight 400, lineHeight 24px, color #262626
+Toolbar: display flex, align-items center, gap 12px
+  (mismos botones de buscar/filtrar que UnidadesSidebar)
+EventTable - Columnas
+Row height: 60px
+Header height: 40px
+Columnas (anchos):
+  Severidad: 64px (sticky)
+  Nombre evento: 160px (sticky)
+  Inicio/Reportado: 160px
+  Unidad: 144px
+  Ubicación: 180px
+  Estado: 108px
+Sticky columns:
+  Header background: #fafafa
+  Cell background: #ffffff
+  Shadow: 2px 0 6px rgba(15, 23, 42, 0.04)
+EventTable - Celdas
+Padding: 0 18px
+Font size: 14px
+Line height: 1.45
+Border bottom: 1px solid #f0f0f0
+Link de evento: color #1867ff, fontWeight 600, fontSize 13px
+Link de unidad: color #1867ff, fontWeight 600, fontSize 14px
+Fila seleccionada:
+  Background: #e4edff
+  Celda severidad: inset shadow "inset 4px 0 0 #1f6bff"
+Ícono de Severidad en Tabla (Octagonal)
+Forma: SVG octagonal, tamaño 32px (medium)
+Stroke width: 2px
+Stroke: transparent (normal), #3b82f6 (selected)
+Colores por severidad:
+  Alta:         fill #fecaca, ícono #dc2626
+  Media:        fill #fed7aa, ícono #ea580c
+  Baja:         fill #bfdbfe, ícono #2563eb
+  Informativa:  fill #a5f3fc, ícono #0891b2
+Badge de Severidad (texto)
+Padding: 4px 12px
+Border radius: 12px
+Font size: 12px
+Font weight: 400
+Colores (background / texto):
+  Alta:         #fecaca / #dc2626
+  Media:        #fed7aa / #ea580c
+  Baja:         #bfdbfe / #2563eb
+  Informativa:  #a5f3fc / #0891b2
+Dots de Estado en Tabla
+Dot de unidad: 22x22px cuadrado, rx="4"
+  Abierto:      #52C41A
+  En progreso:  #FAAD14
+  Cerrado:      #FF4D4F
+Badge de estatus:
+  Icon size: 12x12px
+  Font size: 14px, weight 400
+  Text color: #252525
+5. SIDEBAR DE ZONAS (ZonasSidebar)
+Items de Zona
+Height: 60px fijo
+Background selected: #e4edff
+Border left selected: #1f6bff
+Transición: scale
+Columnas: nombre zona, estado, tags (max 3), responsable
+Toggle: Ant Design <Switch> para visibilidad individual
+Filtros
+Search: Input expandible (mismo patrón que Unidades)
+Popover: multi-select para Etiquetas, Estado, Responsables
+6. SIDEBAR PRINCIPAL DE MONITOREO (UpdatedMainSidebar)
+Tab Bar
+Container:
+  Height: 56px
+  Display: flex, alignItems center, justifyContent space-around
+  Border bottom: 1px solid #e5e7eb
+  Background: #ffffff
+Tabs: Telemática, Unidad, Eventos, Historial
+Tab Item:
+  Padding: 16px 0
+  Font size: 14px
+  Line height: 1.5
+  Activo: color #111827, fontWeight 600
+  Inactivo: color #6b7280, fontWeight 400
+Indicador activo:
+  Height: 3px
+  Position: bottom -1px
+  Background: #3b82f6
+  Border radius: 3px 3px 0 0
+Tab Telemática - Contenido
+Scrollable content:
+  Padding: 24px
+  Scrollbar: thin, thumb #cbd5e1, track #f1f5f9
+Section headers:
+  Display: flex, alignItems center, gap 8px, marginBottom 16px
+  Ícono: 20px (Phosphor icons)
+  Texto: fontSize 16px, Ant Design <Text strong>
+  Separación entre secciones: borderTop 1px solid #f0f0f0, paddingTop 16px
+Campos de Telemática
+Cada campo: display flex, alignItems center, marginBottom 16px
+Layout: [Ícono 20px] [Label] [Value alineado derecha]
+Label: fontSize 14px, fontWeight 600
+Value: fontSize 14px, fontWeight 600 (o 400 para secundarios)
+Tiempo relativo: fontSize 12px, color #9ca3af
+Campos y sus íconos (todos Phosphor, size 20):
+  Posición:        Circle (fill), color #22c55e
+  Ubicación:       MapPin (regular)
+  Estado:          Circle (duotone), color #3b82f6
+  Velocidad:       Gauge (regular)
+  Temperatura:     Thermometer (regular)
+  Longitud:        ArrowsLeftRight (regular)
+  Latitud:         Circle (regular)
+  Toma de fuerza:  Truck (regular)
+  Congelados:      Snowflake (regular)
+  Odómetro:        Gauge (regular), 20px
+  
+Dispositivo asignado:
+  Identificador: valor en color #1867ff, fontSize 14px
+  Fabricante/Modelo: valor color default, fontSize 14px
+Footer de Conexión:
+  Padding: 16px 24px
+  Border top: 1px solid #f0f0f0
+  Ícono: WifiHigh, size 20px
+    Conectado: color #22c55e, weight fill
+    Inactivo: color #9ca3af, weight regular
+7. SIDEBAR DE DETALLE DE EVENTO (EventDetailSidebar)
+Container
+Height: calc(100vh - 64px - 65px)
+Background: #ffffff
+Scrollbar: thin, thumb #cbd5e1, track #f1f5f9
+Padding contenido: 16px 24px
+Campos (DetailRow)
+Display: flex
+Gap: 16px
+Padding: 8px 0
+Label: fontSize 15px, fontWeight 600, color #262626, minWidth 160px
+Value: fontSize 15px, fontWeight 400, color #595959
+Hover en links: color #0047cc
+Badge de Estado
+Abierto:
+  Ícono: punto circular con border 4px solid #52c41a, centro blanco
+  Texto: "Abierto", color #111827, fontWeight 500
+Cerrado:
+  Ícono: CheckCircle (Phosphor) en #111827
+  Texto: "Cerrado", color #111827, fontWeight 500
+Badge de Severidad (en sidebar)
+Border radius: 12px
+Padding: 4px 12px
+Font size: 13px
+Font weight: 600
+Colores: mismos que la tabla (ver §4)
+Tiempo Transcurrido
+Formato: "2d 5h 10min"
+Calcula desde inicio hasta cierre (cerrado) o ahora (abierto)
+Botones de Acción
+Agregar nota: color #1867ff, fontSize 14px, tipo texto
+Config: TableSettingsIcon en Popover para toggle de campos visibles
+Historial: SVG icon button en #1867ff → navega a historial de unidad
+8. MODAL DE FILTRO DE EVENTOS (EventFilterModal)
+Container
+Width: 400px
+Padding: 20px 24px 24px
+Border radius: 20px
+Box shadow: 0 25px 60px rgba(15, 23, 42, 0.15)
+Border: 1px solid #eef0f4
+Filas de Filtro
+Display: flex, alignItems center, gap 24px, minHeight 44px
+Label: width fijo 110px, fontWeight 500, color #0f172a
+Filtro de Estado (Segmented Control)
+Background activo: #1867ff, texto #ffffff
+Background inactivo: #ffffff, texto #64748b
+Border: 1px solid #e2e4ea
+Select de Severidad/Etiquetas (Ant Design Select mode="multiple")
+Tags de severidad:
+  Alta: bg #fee2e2, texto #dc2626
+  Media: bg #fed7aa, texto #ea580c
+  Baja: bg #bfdbfe, texto #2563eb
+  Informativa: bg #a5f3fc, texto #0891b2
+Tags de etiquetas: bg #dbeafe, texto #2563eb
+Tags de unidades: bg #f3f4f6, texto #4b5563
+Ícono dropdown: CaretDown (Phosphor)
+Header del Modal
+Título: fontSize 16, fontWeight 600, color #0f172a
+Limpiar filtros: color #1867ff (activo), #9ca3af (disabled), fontSize 14px
+9. MARCADORES DE EVENTO EN MAPA (EventMarker)
+Forma Octagonal (SVG Path base 26x26)
+<path d="M17.5625 0C18.0923 0.00226949 18.5995 0.213763 18.9746 0.587891L25.4121 7.02539C25.7862 7.40054 25.9977 7.90769 26 8.4375V17.5625C25.9977 18.0923 25.7862 18.5995 25.4121 18.9746L18.9746 25.4121C18.5995 25.7862 18.0923 25.9977 17.5625 26H8.4375C7.90769 25.9977 7.40054 25.7862 7.02539 25.4121L0.587891 18.9746C0.213763 18.5995 0.00226949 18.0923 0 17.5625V8.4375C0.00226949 7.90769 0.213763 7.40054 0.587891 7.02539L7.02539 0.587891C7.40054 0.213763 7.90769 0.00226949 8.4375 0H17.5625Z"/>
+Tamaños
+EventMarker.tsx (marcador estándar):
+  Normal: 38px base
+  Small no seleccionado: 24px
+  Small seleccionado: 32px
+  Stroke width normal: 2px
+  Stroke width small: 1.5px
+  SVG viewbox: base size + (strokeWidth * 2) padding
+OctagonalEventMarker.tsx (detalle de ruta):
+  Base: 32px
+  Selected scale: 1.15x
+  Stroke width: 2px
+Colores por Estado
+No seleccionado:
+  Fill octágono: color bg de severidad (ej: #fecaca para Alta)
+  Stroke: color text de severidad (ej: #dc2626 para Alta)
+  Ícono interior: color text de severidad
+  
+Seleccionado:
+  Fill octágono: color text de severidad (sólido, ej: #dc2626 para Alta)
+  Stroke: mismo color text
+  Ícono interior: #ffffff (blanco)
+Dimmed: opacity 0.5
+Íconos Interiores por Severidad (ViewBox 0 0 256 256)
+Alta (triángulo de advertencia):
+
+<path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM120,104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,1,128,192Z"/>
+Media / Informativa (octágono con "i"):
+
+<path d="M255.968 74.95312L256 180.968L181.0464 255.968L75.0312 256L0.03124992 181.0464L0 75.0312L74.95312 0.03124992L180.968 0L255.968 74.95312ZM84.89056 24.01568L24 84.95312L24.01568 171.0944L84.95312 231.984L171.0944 231.968L231.984 171.032L231.968 84.89056L171.032 24L84.89056 24.01568Z M130 60C132.65216 60...Z M130 170C133.97824 170...Z"/>
+Baja (monitor):
+
+<path d="M224,48H32A16,16,0,0,0,16,64V176a16,16,0,0,0,16,16H80v24a8,8,0,0,0,16,0V192h64v24a8,8,0,0,0,16,0V192h48a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM32,176V64H224V176Z"/>
+Label Pill del Marcador
+Font family: 'Source Sans 3', sans-serif
+Font weight: 500 (EventMarker) / 600 (OctagonalEventMarker)
+Border radius: 20px
+Padding normal: 6px 14px
+Padding small: 4px 10px
+Shadow normal: 0 2px 8px rgba(0,0,0,0.15)
+Shadow ruta: 0 2px 6px rgba(0,0,0,0.25)
+Seleccionado: fondo sólido color de severidad, texto blanco
+No seleccionado: fondo blanco, texto color de severidad
+10. MARCADORES DE VEHÍCULO EN MAPA (UnidadMarker)
+Forma
+Dimensiones: 36x36px
+Forma: border-radius 50% (círculo perfecto)
+Border: 3px solid ${borderColor}
+Box shadow: 0 3px 10px rgba(0,0,0,0.25) normal / rgba(0,0,0,0.35) seleccionado
+Colores del Círculo
+Basado en lastReportMinutes:
+  ≤ 30 min:   #48bc19 (verde)
+  31-60 min:  #f9a314 (naranja)
+  > 60 min:   #ff4446 (rojo)
+  Seleccionado: #3fd000 (verde brillante) - override sobre cualquier estado
+Border:
+  Normal: #1867ff (azul)
+  Seleccionado: #042d7a (navy oscuro)
+Hover: scale 1.05, shadow 0 4px 14px rgba(0,0,0,0.4)
+Pulse animation: scale 1 → 1.08 → 1 (cuando shouldPulse=true)
+Íconos Interiores (SVG ViewBox 0 0 256 256, fill white)
+Movimiento (Activo/En ruta) — Flecha direccional:
+
+<path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" fill="white"/>
+Rotación: según heading del vehículo. Seleccionado: locked a -90deg (apuntando arriba).
+
+Detenido — Pausa (dos barras):
+
+<rect x="88" y="64" width="32" height="128" rx="4" fill="white"/>
+<rect x="136" y="64" width="32" height="128" rx="4" fill="white"/>
+Inactivo — Cuadrado (stop):
+
+<rect x="64" y="64" width="128" height="128" rx="8" fill="white"/>
+Label del Vehículo
+Renderizado como div dentro del mismo divIcon, al lado del círculo
+Seleccionado:
+  Background: #030852
+  Width: 80px, height: 32px
+  Font size: 12px
+  Padding: 6px 8px
+No seleccionado:
+  Background: mismo que borderColor del marcador
+  Min width: 72px, max width: 120px, height: 31px
+  Font size: 11px
+  Padding: 8px 12px
+Común:
+  Font family: 'Source Sans 3', sans-serif
+  Font weight: 600
+  Color texto: blanco
+  Border radius: 8px
+  Shadow: 0px 1px 2px rgba(0, 0, 0, 0.23)
+  Letter spacing: 0.8px (seleccionado)
+11. CLUSTERS DE MARCADORES
+Clusters de Eventos (Octagonales)
+Forma: SVG octagonal (mismo path base que EventMarker)
+Color: hereda la severidad MÁS ALTA del cluster
+  Prioridad: Alta(4) > Media(3) > Baja(2) > Informativa(1)
+Tamaños según cantidad:
+  < 10 markers:   octágono 38px (SVG total 44px)
+  10-99 markers:  octágono 48px (SVG total 54px)
+  ≥ 100 markers:  octágono 56px (SVG total 62px)
+Texto (conteo):
+  Font: 'Source Sans 3', -apple-system, BlinkMacSystemFont, sans-serif
+  Weight: 700 (bold)
+  Size: 14px (small) / 16px (medium) / 18px (large)
+  Color: color text de la severidad más alta (ej: #dc2626 para Alta)
+Container: drop-shadow(0 4px 12px rgba(0,0,0,0.2))
+Hover: transform scale(1.1), drop-shadow(0 6px 16px rgba(0,0,0,0.3))
+Transición: all 0.2s ease
+Clusters de Vehículos (Circulares)
+Forma: círculo blanco con borde azul #1867ff
+Texto: azul #1867ff
+Background: blanco
+12. POPUPS DEL MAPA
+Event Popup
+Width: 320px
+Padding: 16px
+Gap entre filas: 14px (flex column)
+Font family: 'Source Sans 3', sans-serif
+Event ID: fontSize 13px, fontWeight 600, color #1867ff
+Event Title: fontSize 14px, fontWeight 400, color #1867ff, clickeable
+Vehicle Link: Ícono Truck (Phosphor, size 18), color #1867ff
+  Texto: fontSize 14px, fontWeight 600, color #1867ff
+  Hover: color #0047cc
+Timestamp: fontSize 14px, fontWeight 500, color #111827
+  Formato: DD/MM/YYYY hh:mm:ss am/pm
+Address: fontSize 13px, fontWeight 400, color #6b7280
+  Ícono: MapPin
+Text overflow: ellipsis, whiteSpace nowrap
+Botones Prev/Next (si tiene Inicio/Fin):
+  Position: floating fuera del popup (left: -45px / right: -45px), centrado vertical
+  Width: 40px, Height: 40px
+  Border radius: 8px
+  Background: white
+  Border: 1px solid rgb(229, 231, 235)
+  Shadow: rgba(0, 0, 0, 0.1) 0px 1px 3px
+Unidad (Vehicle) Popup
+Width: 255px, Height: 285px
+Padding: 8px
+Font family: 'Source Sans 3', sans-serif
+Título vehículo: fontSize 20px, fontWeight 700, color #2563eb
+  Hover: color #1d4ed8
+  Click → navega a /unidades/[id]
+Timestamp: fontSize 12px, color #9ca3af
+  Formato: DD/MM/YYYY y hh:mm:ss am/pm separados
+Address: fontSize 12px, color #6b7280, lineHeight 1.3
+  Ícono MapPin (size 16, weight fill)
+Grid de estado: 2 columnas (gridTemplateColumns: '1fr 1fr', gap 6px)
+  Íconos: Phosphor (Play, Lightning, Car, WifiHigh, BatteryCharging, Thermometer), size 16
+  Texto: fontSize 12px, color #111827
+Badge de estado:
+  Padding: 8px 24px
+  Border radius: 24px
+  Font size: 15px, weight 600
+  Colores (bg / border+texto):
+    Activo:    #d1fae5 / #059669
+    Inactivo:  #fee2e2 / #dc2626
+    En ruta:   #dbeafe / #2563eb
+    Detenido:  #fef3c7 / #d97706
+Botón GPS:
+  Width: 100%
+  Padding: 10px
+  Border radius: 8px
+  Background: #e0f2fe
+  Color: #0284c7
+  Font size: 15px, weight 600
+13. MAP TOOLBAR
+Posicionamiento
+Grupo superior: position absolute, top-4 right-4, z-[1000]
+Grupo inferior: position absolute, bottom-4 right-4, z-[1000]
+Layout interno: flex flex-col, gap-3
+Contenedor de Grupo de Botones
+Overflow: hidden
+Border radius: 12px (rounded-xl)
+Shadow: 0 2px 8px rgba(0,0,0,0.12)
+Especificaciones de Botones
+Tamaño: 48x48px (w-12 h-12)
+Colores:
+  Default: bg #FFFFFF, icon #1867FF
+  Active (toggle): bg #1867FF, icon #FFFFFF
+  Active (popover): bg #FFFFFF, boxShadow inset 0 0 0 2px #1867FF
+  Hover: bg #F9FAFB
+  Disabled: opacity-50, cursor not-allowed
+Bordes entre botones del mismo grupo: border-b border-[#f0f0f0]
+Border radius por posición:
+  Primer botón: 12px 12px 0 0
+  Medio: 0
+  Último: 0 0 12px 12px
+Transiciones: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease
+Pressed: scale(0.96) por 120ms
+Indicador de cambios: punto #36CFC9, position top 4 right 4, size 8x8px
+Pulse animation: ripple-expand con borde #14B8A6
+Tooltips: Ant Design Tooltip, color="#1F1F1F", placement="left", mouseEnterDelay={2}
+Íconos por Botón
+Fullscreen:    FrameCorners (Phosphor)
+Layers:        Stack (Phosphor) + dot indicator si layersHasChanges
+Labels:        SVG custom (tag-like)
+Trail:         Path (Phosphor) - toggle azul cuando activo
+Follow Unit:   Target (Phosphor) - toggle azul cuando activo
+Fit Objects:   SVG custom (box/arrows)
+Fit Zones:     SVG custom (map/pin)
+Zone Filter:   SVG custom (funnel/pin)
+Event Start/End: SVG custom (warning/circle)
+Zoom In/Out:   SVGs custom (magnifying glass +/-)
+Street View:   SVG custom multi-path (Pegman amarillo: #FCBE2C, #F1A42C, #E58A2D)
+Agrupación (de arriba a abajo)
+1. [Fullscreen] — grupo solo
+2. [Layers] — grupo solo (con pulse y tooltip de notificación)
+3. [Labels] + [Trail] — grupo combinado
+4. [Zone Filter] o [Event Start/End] — grupo para popovers contextuales
+5. [Follow Unit] + [Fit Objects] + [Fit Zones] — grupo combinado
+6. [Zoom In] + [Zoom Out] — grupo combinado
+7. [Street View] — grupo solo
+14. ZONAS EN MAPA
+Polígono (ZonaPolygon)
+Stroke color: zona.color (o stroke color específico)
+Fill color: zona.color
+Fill opacity: 0.25 (normal), 0.5 (selected)
+Opacity prop: 1.0 (default), 0.7 (cuando es background en otra vista)
+Stroke weight: 2 (normal), +1 en hover
+Pane: overlayPane (debajo de marcadores)
+Label de Zona (ZonaLabel)
+Posición: centroide del polígono
+Z-index: 2000
+Pointer events: none (clicks pasan al polígono)
+Container pill:
+  Display: inline-flex, alignItems center, gap 6px
+  Background: #ffffff
+  Border radius: 6px
+  Shadow: 0 2px 8px rgba(0, 0, 0, 0.12)
+  Padding: 6px 10px
+  Font size: 12px, weight 600
+  Text transform: uppercase
+  Letter spacing: 0.02em
+  Color texto: rgba(0, 0, 0, 0.85)
+Ícono:
+  Width: 18px, height: 18px
+  Background: color de la zona (ej: #22c55e)
+  Border radius: 4px
+  SVG interior: 12x12px
+Selected: scale 1.05, mayor font weight y shadow
+15. CSS GLOBAL CRÍTICO (globals.css)
+Leaflet
+.leaflet-container { font-family: 'Source Sans 3', sans-serif; background: #f5f5f5; }
+.leaflet-popup-content-wrapper { border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+.leaflet-popup-content { margin: 12px; font-size: 14px; line-height: 1.5; }
+Popup Close Buttons
+.event-popup .leaflet-popup-close-button,
+.unidad-popup .leaflet-popup-close-button,
+.reporte-popup .leaflet-popup-close-button,
+.stop-dialog-popup .leaflet-popup-close-button {
+  width: 32px !important; height: 32px !important;
+  font-size: 24px !important; line-height: 32px !important;
+  right: 8px !important; top: 8px !important;
+  color: #8c8c8c !important; padding: 0 !important;
+}
+Stop Dialog Popup
+.stop-dialog-popup .leaflet-popup-content-wrapper {
+  border: 2px solid #7c3aed !important; border-radius: 12px !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+}
+.stop-dialog-popup .leaflet-popup-tip {
+  background: white !important; border: 2px solid #7c3aed !important;
+  border-top: none !important; border-left: none !important;
+}
+Historical Event Popup
+.historical-event-popup .leaflet-popup-content-wrapper {
+  background: transparent !important; border: none !important;
+  border-radius: 0 !important; box-shadow: none !important; padding: 0 !important;
+}
+.historical-event-popup .leaflet-popup-tip-container { display: none !important; }
+.historical-event-popup .leaflet-popup-content { margin: 0 !important; width: auto !important; }
+.historical-event-popup .leaflet-popup-close-button { display: none !important; }
+Event Label Tooltip
+.event-label-tooltip {
+  background: #ffffff !important; border: none !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+  padding: 8px 16px !important; border-radius: 20px !important;
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 13px; font-weight: 500;
+  color: rgba(0, 0, 0, 0.85) !important; white-space: nowrap;
+}
+.event-label-tooltip::before, .event-label-tooltip::after { display: none !important; }
+Unit Label Tooltip
+.unit-label-tooltip {
+  background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 4px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 4px 8px; font-family: 'Source Sans 3', sans-serif;
+  font-size: 12px; font-weight: 500;
+  color: rgba(0, 0, 0, 0.85); white-space: nowrap;
+}
+Zone Label
+.zone-label-content {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #ffffff; border: none; border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  padding: 6px 10px; font-family: 'Source Sans 3', sans-serif;
+  font-size: 12px; font-weight: 600; color: rgba(0, 0, 0, 0.85);
+  white-space: nowrap; text-transform: uppercase; letter-spacing: 0.02em;
+}
+.zone-label-icon { width: 18px; height: 18px; background: #22c55e; border-radius: 4px; }
+.zone-label-icon svg { width: 12px; height: 12px; }
+Zone Filter Popover
+.zone-filter-popover .ant-popover-inner {
+  border: 0 !important; border-color: transparent !important;
+  box-shadow: 0 6px 16px 0 rgba(0,0,0,0.08), 0 3px 6px -4px rgba(0,0,0,0.12), 0 9px 28px 8px rgba(0,0,0,0.05) !important;
+  border-radius: 20px !important; overflow: hidden; min-width: 0 !important;
+}
+.zone-filter-popover .ant-popover-arrow { display: none !important; }
+.zone-filter-popover .ant-popover-content { padding: 0 !important; }
+Scrollbar Global
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+Font Override
+* { font-family: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important; }
+Fullscreen & Animations
+.fullscreen-mode { overflow: hidden; }
+@keyframes slide-up {
+  from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+.animate-slide-up { animation: slide-up 0.3s ease-out; }
+16. RESUMEN RÁPIDO DE TODOS LOS COLORES CLAVE
+AZUL PRIMARIO APP:           #3b82f6
+AZUL INTERACTIVO/LINKS:      #1867ff
+AZUL LINK HOVER:             #0047cc
+AZUL OSCURO NAVY:            #042d7a
+AZUL LABEL SELECCIONADO:     #030852
+VERDE ACTIVO:                #22c55e
+VERDE MARCADOR:              #48bc19
+VERDE SELECCIONADO:          #3fd000
+VERDE STATUS DOT:            #52c41a
+NARANJA MARCADOR:            #f9a314
+ROJO MARCADOR:               #ff4446
+ROJO BADGE:                  #ff4d4f
+CYAN INDICADOR:              #36CFC9
+CYAN PULSE:                  #14B8A6
+PÚRPURA STOP DIALOG:         #7c3aed
+FONDO LAYOUT:                #f5f5f5
+FONDO HEADER:                #ffffff
+FONDO SIDEBAR:               bg-gray-50
+FONDO SELECTED ROW:          #e4edff
+FONDO SELECTED MENU:         #e2f6ff
+FONDO HOVER NOTIF:           #e6f4ff
+BORDER PRINCIPAL:            #f0f0f0
+BORDER SIDEBAR:              #d9d9d9
+BORDER TOOLBAR:              #d7dde5
+BORDER SELECTED:             #1f6bff
+TEXTO PRIMARIO:              #111827 / #262626
+TEXTO SECUNDARIO:            #6b7280 / #595959
+TEXTO TERCIARIO:             #9ca3af
+TEXTO CUATERNARIO:           #d1d5db
+TEXTO MUTED:                 #8c8c8c / #bfbfbf

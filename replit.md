@@ -163,6 +163,20 @@ attached_assets/  # Design specifications and prompts
   - Step 3: Hide columns where field permission = 'hidden' for current profile
   - If relationship field itself is hidden, entire section is hidden
 
+### Monitoring Module (Monitoreo)
+- **Page**: `client/src/pages/monitoring/MonitoringPage.tsx` — Leaflet map with vehicle/event/zone markers
+- **Sidebar**: `MonitoringSidebar.tsx` — 450px panel with Unidades/Eventos/Zonas sections, 60px row heights
+- **Menu**: `CollapsibleMenu.tsx` — 56px icon nav (Unidades/Eventos/Zonas), active state #e2f6ff/#1867ff
+- **Toolbar**: `MapToolbar.tsx` — 48x48px grouped buttons with border-radius 12px groups, exact Phosphor SVG icons
+- **Store**: `client/src/lib/monitoringStore.ts` — Zustand store for selection, layers, labels, trail, follow
+- **Mock Data**: `mockData.ts` — 15 units, 30 events, 11 zones with Guadalajara coordinates
+- **Color Tokens**: Primary #1867ff, Navy #042d7a, Selected vehicle #3fd000, Selected label #030852, Orange #f9a314, Red #ff4446
+- **Vehicle Markers**: 36x36px circle, 3px border, directional arrow/pause/stop SVG icons, label pills (80x32 selected, 72-120x31 normal)
+- **Event Markers**: Octagonal SVG path (26x26 base), severity-colored (Alta=warning, Baja=monitor icons)
+- **Zone Labels**: inline-flex, 6px 10px padding, 18x18px icon badge with border-radius 4px, uppercase 12px
+- **Font**: 'Source Sans 3', sans-serif throughout monitoring module
+- **CSS**: Comprehensive leaflet overrides in index.css (popup styles, tooltip styles, scrollbar, animations)
+
 ### Support Tickets Module (Nivel 2 + 3)
 - **Store**: `client/src/lib/supportSessionsStore.ts` — Zustand store with SupportSession, TicketImpact, MockUnit types; CRUD: addSession, updateSession, addMessage, addLog, logTicketChange; computeImpact() for incident analysis
 - **Admin Pages** (config/): SupportSessionsList (table), SupportSessionNew (form with Contexto/Impacto), SupportSessionDetail (full admin view with consent management)
