@@ -301,6 +301,7 @@ const ConnectivityHeatmap: React.FC = () => {
         </div>
       </div>
 
+      <div style={{ borderTop: '1px solid #e5e7eb', marginTop: 12, paddingTop: 12 }} />
       <div style={{ overflowX: 'auto', overflowY: 'auto' }} data-testid="connectivity-heatmap">
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', marginLeft: DAY_LABEL_W, marginBottom: 4 }}>
