@@ -39,6 +39,7 @@ interface ConnectivityCell {
   slotEnd: string;
   state: 'realtime' | 'historical' | 'empty' | 'future';
   eventsCount: number;
+  messagesCount: number;
   firstDeviceTimestamp?: string;
   lastDeviceTimestamp?: string;
   firstServerTimestamp?: string;
@@ -109,7 +110,7 @@ const generateConnectivityData = (numDays: number): ConnectivityCell[][] => {
         : '00:00';
 
       if (isToday && s > currentSlot) {
-        slots.push({ date: dateStr, fullDate: fullDateStr, slotStart, slotEnd, state: 'future', eventsCount: 0 });
+        slots.push({ date: dateStr, fullDate: fullDateStr, slotStart, slotEnd, state: 'future', eventsCount: 0, messagesCount: 0 });
         continue;
       }
 
@@ -134,6 +135,8 @@ const generateConnectivityData = (numDays: number): ConnectivityCell[][] => {
       const firstSrv = new Date(slotDate.getTime() + (state === 'historical' ? 600000 : (seed(d, s + 400) % 120000))).toISOString();
       const lastSrv = new Date(new Date(lastDev).getTime() + (state === 'historical' ? 900000 : (seed(d, s + 500) % 180000))).toISOString();
 
+      const messagesCount = state !== 'empty' ? eventsCount + (seed(d, s + 600) % 4) : 0;
+
       slots.push({
         date: dateStr,
         fullDate: fullDateStr,
@@ -141,6 +144,7 @@ const generateConnectivityData = (numDays: number): ConnectivityCell[][] => {
         slotEnd,
         state,
         eventsCount,
+        messagesCount,
         firstDeviceTimestamp: state !== 'empty' ? firstDev : undefined,
         lastDeviceTimestamp: state !== 'empty' ? lastDev : undefined,
         firstServerTimestamp: state !== 'empty' ? firstSrv : undefined,
@@ -253,6 +257,7 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
             {cell.lastServerTimestamp && (
               <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px', textAlign: 'left' }}><span style={labelStyle}>Último:</span> {formatShortTime(cell.lastServerTimestamp)}</div>
             )}
+            <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px', textAlign: 'left' }}><span style={labelStyle}>Mensajes:</span> {cell.messagesCount}</div>
           </div>
 
           {delay && (
