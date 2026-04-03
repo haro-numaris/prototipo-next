@@ -423,8 +423,9 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
       styles={{ body: { padding: 0 } }}
       data-testid="modal-device-console"
     >
+      <div style={{ borderTop: '1px solid #e5e7eb' }} />
       <div style={{ display: 'flex', minHeight: 480, fontFamily: "'Source Sans 3', sans-serif" }}>
-        <div style={{ width: 200, borderRight: '1px solid #f0f0f0', padding: '16px 0', flexShrink: 0 }}>
+        <div style={{ width: 200, background: '#f9fafb', borderRight: '1px solid #f0f0f0', padding: '16px 0', flexShrink: 0 }}>
           <div style={{ padding: '0 16px', marginBottom: 4 }}>
             <a style={{ color: '#1867FF', fontWeight: 400, fontSize: 13, textDecoration: 'none' }} data-testid="link-device-id">
               {displayDeviceId}
@@ -446,11 +447,13 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
             style={{
               display: 'flex', alignItems: 'center', gap: 8,
               padding: '8px 16px', cursor: 'pointer',
-              background: activeTab === 'activity' ? '#F0F5FF' : 'transparent',
-              color: activeTab === 'activity' ? '#1867FF' : '#344054',
+              background: activeTab === 'activity' ? '#e8e8e8' : 'transparent',
+              color: '#344054',
               fontWeight: activeTab === 'activity' ? 500 : 400,
               fontSize: 14,
-              borderLeft: activeTab === 'activity' ? '2px solid #1867FF' : '2px solid transparent',
+              borderRadius: 4,
+              margin: '0 8px',
+              paddingLeft: 8,
             }}
           >
             <Monitor size={16} />
@@ -462,11 +465,13 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
             style={{
               display: 'flex', alignItems: 'center', gap: 8,
               padding: '8px 16px', cursor: 'pointer',
-              background: activeTab === 'commands' ? '#F0F5FF' : 'transparent',
-              color: activeTab === 'commands' ? '#1867FF' : '#344054',
+              background: activeTab === 'commands' ? '#e8e8e8' : 'transparent',
+              color: '#344054',
               fontWeight: activeTab === 'commands' ? 500 : 400,
               fontSize: 14,
-              borderLeft: activeTab === 'commands' ? '2px solid #1867FF' : '2px solid transparent',
+              borderRadius: 4,
+              margin: '0 8px',
+              paddingLeft: 8,
             }}
           >
             <Send size={16} />
@@ -478,11 +483,13 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
             style={{
               display: 'flex', alignItems: 'flex-start', gap: 8,
               padding: '8px 16px', cursor: 'pointer',
-              background: activeTab === 'connectivity' ? '#F0F5FF' : 'transparent',
-              color: activeTab === 'connectivity' ? '#1867FF' : '#344054',
+              background: activeTab === 'connectivity' ? '#e8e8e8' : 'transparent',
+              color: '#344054',
               fontWeight: activeTab === 'connectivity' ? 500 : 400,
               fontSize: 14,
-              borderLeft: activeTab === 'connectivity' ? '2px solid #1867FF' : '2px solid transparent',
+              borderRadius: 4,
+              margin: '0 8px',
+              paddingLeft: 8,
             }}
           >
             <Wifi size={16} style={{ marginTop: 3, flexShrink: 0 }} />
@@ -491,6 +498,7 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
         </div>
 
         <div style={{ flex: 1, padding: '20px 24px', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <div style={{ flex: 1, border: '1px solid #e5e7eb', borderRadius: 8, padding: '20px', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           {activeTab === 'activity' && (
             <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden' }}>
               <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 16, color: '#1f2937' }}>Actividad</div>
@@ -697,6 +705,7 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
               </div>
             </div>
           )}
+          </div>
         </div>
       </div>
     </Modal>
