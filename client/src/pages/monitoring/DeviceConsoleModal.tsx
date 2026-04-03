@@ -410,7 +410,7 @@ const ConnectivityHeatmap: React.FC = () => {
                         flex: 1,
                         minWidth: cellSize,
                         height: 12,
-                        borderRadius: 2,
+                        borderRadius: slotIdx === 0 ? '6px 0 0 6px' : slotIdx === 47 ? '0 6px 6px 0' : 0,
                         background: CELL_COLORS[cell.state],
                         opacity: cell.state === 'future' ? 0.35 : 1,
                         cursor: cell.state !== 'future' ? 'pointer' : 'default',
