@@ -206,7 +206,7 @@ const formatDelay = (firstDevTs?: string, firstSrvTs?: string, lastDevTs?: strin
 
 const labelStyle: React.CSSProperties = { color: '#8c8c8c' };
 const groupTitleStyle: React.CSSProperties = { fontWeight: 600, fontSize: 13, color: '#344054', marginTop: 10, marginBottom: 2 };
-const subItemStyle: React.CSSProperties = { paddingLeft: 12 };
+const subItemStyle: React.CSSProperties = { paddingLeft: 0 };
 
 const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell }) => {
   const hasData = cell.state === 'realtime' || cell.state === 'historical';
