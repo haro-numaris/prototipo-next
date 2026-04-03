@@ -454,7 +454,7 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
             data-testid="tab-connectivity"
             onClick={() => setActiveTab('connectivity')}
             style={{
-              display: 'flex', alignItems: 'center', gap: 8,
+              display: 'flex', alignItems: 'flex-start', gap: 8,
               padding: '8px 16px', cursor: 'pointer',
               background: activeTab === 'connectivity' ? '#F0F5FF' : 'transparent',
               color: activeTab === 'connectivity' ? '#1867FF' : '#344054',
@@ -463,7 +463,7 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
               borderLeft: activeTab === 'connectivity' ? '2px solid #1867FF' : '2px solid transparent',
             }}
           >
-            <Wifi size={16} />
+            <Wifi size={16} style={{ marginTop: 3, flexShrink: 0 }} />
             Histórico de conectividad
           </div>
         </div>
