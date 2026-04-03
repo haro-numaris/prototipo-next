@@ -608,38 +608,36 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
 
           {activeTab === 'commands' && (
             <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-              <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 16, color: '#1f2937' }}>Comandos</div>
+              <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 12, color: '#1f2937' }}>Comandos</div>
 
-              <div style={{ marginBottom: 20 }}>
-                <div style={{ fontSize: 13, color: '#344054', marginBottom: 6 }}>Enviar comando</div>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <Select
-                    placeholder="Seleccionar comando"
-                    style={{ flex: 1 }}
-                    value={selectedCommand}
-                    onChange={setSelectedCommand}
-                    allowClear
-                    data-testid="select-command"
-                    optionRender={(option) => {
-                      const cmd = AVAILABLE_COMMANDS.find(c => c.name === option.value);
-                      return (
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span>{option.label}</span>
-                          {cmd && (
-                            <Tooltip title={cmd.description}>
-                              <InfoCircleOutlined style={{ color: '#8c8c8c', fontSize: 14 }} />
-                            </Tooltip>
-                          )}
-                        </div>
-                      );
-                    }}
-                    options={AVAILABLE_COMMANDS.map(c => ({ label: c.name, value: c.name }))}
-                  />
-                  <Button type="primary" data-testid="button-send-command"
-                    style={{ borderRadius: 20, paddingLeft: 24, paddingRight: 24, height: 36, fontWeight: 500 }}>
-                    Enviar
-                  </Button>
-                </div>
+              <div style={{ fontSize: 13, color: '#344054', marginBottom: 6, fontWeight: 500 }}>Enviar comando</div>
+              <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
+                <Select
+                  placeholder="Seleccionar comando"
+                  style={{ flex: 1 }}
+                  value={selectedCommand}
+                  onChange={setSelectedCommand}
+                  allowClear
+                  data-testid="select-command"
+                  optionRender={(option) => {
+                    const cmd = AVAILABLE_COMMANDS.find(c => c.name === option.value);
+                    return (
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span>{option.label}</span>
+                        {cmd && (
+                          <Tooltip title={cmd.description}>
+                            <InfoCircleOutlined style={{ color: '#8c8c8c', fontSize: 14 }} />
+                          </Tooltip>
+                        )}
+                      </div>
+                    );
+                  }}
+                  options={AVAILABLE_COMMANDS.map(c => ({ label: c.name, value: c.name }))}
+                />
+                <Button type="primary" data-testid="button-send-command"
+                  style={{ borderRadius: 20, paddingLeft: 24, paddingRight: 24, height: 36, fontWeight: 500 }}>
+                  Enviar
+                </Button>
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
@@ -660,13 +658,11 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
                 </Dropdown>
               </div>
 
-              <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, flex: 1, overflow: 'auto' }}>
+              <div style={{ border: '1px solid #e5e7eb', borderRadius: 8, flex: 1, overflow: 'auto' }}>
                 <div style={{
-                  display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                  padding: '8px 16px', background: '#fafafa',
-                  borderBottom: '1px solid #f0f0f0', fontSize: 13, fontWeight: 500, color: '#344054',
+                  display: 'flex', justifyContent: 'flex-end', alignItems: 'center',
+                  padding: '8px 12px',
                 }}>
-                  <span>31 de Marzo de 2026</span>
                   <Button type="text" icon={<ReloadOutlined />} size="small" data-testid="button-reload-commands" />
                 </div>
 
@@ -712,8 +708,8 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
                 ))}
 
                 {filteredCommands.length === 0 && (
-                  <div style={{ padding: 40, textAlign: 'center' }}>
-                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Sin registros" />
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, padding: 40, textAlign: 'center' }}>
+                    <span style={{ fontSize: 13, color: '#98a2b3', fontStyle: 'italic' }}>No hay comandos ejecutados en esta unidad.</span>
                   </div>
                 )}
               </div>
