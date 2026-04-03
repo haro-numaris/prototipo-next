@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { Modal, Button, Select, Dropdown, Tooltip, Empty, Popover } from 'antd';
+import { Modal, Button, Select, Dropdown, Tooltip, Empty, Popover, ConfigProvider } from 'antd';
 import {
   CloseOutlined,
   InfoCircleOutlined,
@@ -409,6 +409,19 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
   const displayDeviceId = deviceId || '860896050410562';
 
   return (
+    <ConfigProvider
+      theme={{
+        components: {
+          Modal: {
+            contentBg: '#ffffff',
+            paddingMD: 0,
+            paddingContentHorizontalLG: 0,
+            padding: 0,
+            paddingLG: 0,
+          },
+        },
+      }}
+    >
     <Modal
       open={open}
       onCancel={onClose}
@@ -423,6 +436,8 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
       className="device-console-modal"
       rootClassName="device-console-modal-root"
       styles={{
+        content: { padding: 0, overflow: 'hidden', borderRadius: 12 },
+        header: { padding: '20px 20px 16px 20px', margin: 0, borderBottom: '1px solid #e5e7eb' },
         body: { padding: 0 },
       }}
       data-testid="modal-device-console"
@@ -716,6 +731,7 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
         </div>
       </div>
     </Modal>
+    </ConfigProvider>
   );
 };
 
