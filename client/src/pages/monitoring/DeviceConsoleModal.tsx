@@ -321,7 +321,7 @@ const ConnectivityHeatmap: React.FC = () => {
               <div key={i} style={{
                 width: (cellSize * 2) + CELL_GAP,
                 marginRight: CELL_GAP,
-                fontSize: 9,
+                fontSize: 12,
                 color: '#8c8c8c',
                 textAlign: 'center',
                 fontFamily: "'Source Sans 3', sans-serif",
@@ -337,7 +337,7 @@ const ConnectivityHeatmap: React.FC = () => {
             <div key={dayIdx} style={{ display: 'flex', alignItems: 'center', marginBottom: CELL_GAP }}>
               <div style={{
                 width: DAY_LABEL_W, flexShrink: 0,
-                fontSize: 11, color: '#667085', fontWeight: 500,
+                fontSize: 12, color: '#667085', fontWeight: 500,
                 whiteSpace: 'nowrap',
                 fontFamily: "'Source Sans 3', sans-serif",
               }}>
@@ -521,7 +521,7 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
               <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 4, color: '#1f2937' }}>
                 Conectividad
               </div>
-              <div style={{ fontSize: 12, color: '#667085', lineHeight: 1.5 }}>
+              <div style={{ fontSize: 14, color: '#667085', lineHeight: 1.5 }}>
                 Visualiza si el dispositivo transmitió información en tiempo real por intervalo de 30 minutos.
               </div>
             </div>
