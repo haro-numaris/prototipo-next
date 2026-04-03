@@ -7,7 +7,7 @@ import {
   DownOutlined,
   ClockCircleOutlined,
 } from '@ant-design/icons';
-import { Monitor, Send, Crosshair, SlidersHorizontal, Wifi } from 'lucide-react';
+import { Monitor, Send, Crosshair, SlidersHorizontal, Wifi, Clock } from 'lucide-react';
 
 interface ActivityRecord {
   id: string;
@@ -214,11 +214,15 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
 
   return (
     <div style={{ fontSize: 13, lineHeight: 1.8, maxWidth: 280, fontFamily: "'Source Sans 3', sans-serif", color: '#344054' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, marginBottom: 4, color: '#1f2937', fontSize: 14 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: 2, color: '#1f2937', fontSize: 13, fontWeight: 400 }}>
         <div style={{ width: 10, height: 10, borderRadius: 2, background: CELL_COLORS[cell.state], flexShrink: 0 }} />
         {STATE_LABELS[cell.state]}
       </div>
-      <div style={{ color: '#1f2937', fontWeight: 600, fontSize: 14 }}>{cell.date} de {cell.slotStart} – {cell.slotEnd}</div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, color: '#1f2937', fontWeight: 700, fontSize: 20, marginBottom: 2 }}>
+        <Clock size={18} style={{ color: '#8c8c8c' }} />
+        {cell.slotStart} – {cell.slotEnd}
+      </div>
+      <div style={{ textAlign: 'center', color: '#667085', fontSize: 13, marginBottom: 6 }}>{cell.date}</div>
       <div><span style={labelStyle}>Eventos:</span> {cell.eventsCount}</div>
 
       {hasData && (
