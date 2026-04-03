@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { Modal, Button, Select, Dropdown, Tooltip, Empty, Popover } from 'antd';
 import {
   CloseOutlined,
@@ -249,11 +249,29 @@ const ConnectivityHeatmap: React.FC = () => {
     return labels;
   }, []);
 
-  const CELL_SIZE = 11;
-  const CELL_GAP = 2;
+  const CELL_GAP = 3;
+  const TIME_LABEL_W = 40;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [cellSize, setCellSize] = useState(11);
+
+  const measureCells = useCallback(() => {
+    if (!containerRef.current) return;
+    const availW = containerRef.current.clientWidth - TIME_LABEL_W;
+    const numDays = connectivityData.length;
+    const colGap = CELL_GAP * (numDays - 1);
+    const maxCellW = Math.floor((availW - colGap) / numDays);
+    setCellSize(Math.max(11, Math.min(maxCellW, 28)));
+  }, [connectivityData.length]);
+
+  useEffect(() => {
+    measureCells();
+    const ro = new ResizeObserver(measureCells);
+    if (containerRef.current) ro.observe(containerRef.current);
+    return () => ro.disconnect();
+  }, [measureCells]);
 
   return (
-    <div>
+    <div ref={containerRef}>
       <div style={{
         display: 'flex', gap: 24, marginBottom: 12, fontSize: 13, color: '#344054',
         fontFamily: "'Source Sans 3', sans-serif",
@@ -288,16 +306,16 @@ const ConnectivityHeatmap: React.FC = () => {
         ))}
       </div>
 
-      <div style={{ overflowX: 'auto', overflowY: 'auto', maxHeight: 340 }} data-testid="connectivity-heatmap">
+      <div style={{ overflowX: 'auto', overflowY: 'auto' }} data-testid="connectivity-heatmap">
         <div style={{ display: 'flex' }}>
           <div style={{
-            width: 48, flexShrink: 0,
-            paddingTop: CELL_SIZE + CELL_GAP + 4,
+            width: TIME_LABEL_W, flexShrink: 0,
+            paddingTop: 20 + CELL_GAP,
           }}>
             {timeLabels.filter((_, i) => i % 4 === 0).map((label, i) => (
               <div key={i} style={{
-                height: (CELL_SIZE + CELL_GAP) * 4,
-                fontSize: 9,
+                height: (cellSize + CELL_GAP) * 4,
+                fontSize: 11,
                 color: '#8c8c8c',
                 display: 'flex',
                 alignItems: 'flex-start',
@@ -309,19 +327,19 @@ const ConnectivityHeatmap: React.FC = () => {
             ))}
           </div>
 
-          <div style={{ display: 'flex', gap: CELL_GAP }}>
+          <div style={{ display: 'flex', gap: CELL_GAP, flex: 1 }}>
             {connectivityData.map((day, dayIdx) => (
-              <div key={dayIdx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <div key={dayIdx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1 }}>
                 <div style={{
-                  fontSize: 10, color: '#667085', fontWeight: 500,
+                  fontSize: 11, color: '#667085', fontWeight: 500,
                   marginBottom: 4, whiteSpace: 'nowrap',
                   fontFamily: "'Source Sans 3', sans-serif",
-                  height: CELL_SIZE,
+                  height: 16,
                   display: 'flex', alignItems: 'center',
                 }}>
                   {day[0]?.date}
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: CELL_GAP }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: CELL_GAP, alignItems: 'center', width: '100%' }}>
                   {day.map((cell, slotIdx) => (
                     <Popover
                       key={slotIdx}
@@ -334,13 +352,13 @@ const ConnectivityHeatmap: React.FC = () => {
                       <div
                         data-testid={`cell-${dayIdx}-${slotIdx}`}
                         style={{
-                          width: CELL_SIZE,
-                          height: CELL_SIZE,
-                          borderRadius: 2,
+                          width: cellSize,
+                          height: cellSize,
+                          borderRadius: 3,
                           background: CELL_COLORS[cell.state],
                           opacity: cell.state === 'future' ? 0.35 : 1,
                           cursor: cell.state !== 'future' ? 'pointer' : 'default',
-                          transition: 'opacity 0.15s',
+                          transition: 'all 0.15s',
                         }}
                       />
                     </Popover>
