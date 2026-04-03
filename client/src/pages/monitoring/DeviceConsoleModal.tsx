@@ -460,24 +460,6 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
           </div>
 
           <div
-            data-testid="tab-activity"
-            onClick={() => setActiveTab('activity')}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 8,
-              padding: '8px 16px', cursor: 'pointer',
-              background: activeTab === 'activity' ? '#e8e8e8' : 'transparent',
-              color: '#344054',
-              fontWeight: activeTab === 'activity' ? 500 : 400,
-              fontSize: 14,
-              borderRadius: 4,
-              margin: '0 8px',
-              paddingLeft: 8,
-            }}
-          >
-            <Monitor size={16} />
-            Actividad
-          </div>
-          <div
             data-testid="tab-commands"
             onClick={() => setActiveTab('commands')}
             style={{
@@ -494,6 +476,24 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
           >
             <Send size={16} />
             Comandos
+          </div>
+          <div
+            data-testid="tab-activity"
+            onClick={() => setActiveTab('activity')}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 8,
+              padding: '8px 16px', cursor: 'pointer',
+              background: activeTab === 'activity' ? '#e8e8e8' : 'transparent',
+              color: '#344054',
+              fontWeight: activeTab === 'activity' ? 500 : 400,
+              fontSize: 14,
+              borderRadius: 4,
+              margin: '0 8px',
+              paddingLeft: 8,
+            }}
+          >
+            <Monitor size={16} />
+            Actividad
           </div>
           <div
             data-testid="tab-connectivity"
