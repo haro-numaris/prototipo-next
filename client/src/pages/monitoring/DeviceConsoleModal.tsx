@@ -216,7 +216,7 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
   const delay = hasData ? formatDelay(cell.firstDeviceTimestamp, cell.firstServerTimestamp, cell.lastDeviceTimestamp, cell.lastServerTimestamp) : null;
 
   return (
-    <div style={{ fontSize: 13, lineHeight: 1.8, maxWidth: 280, fontFamily: "'Source Sans 3', sans-serif", color: '#344054' }}>
+    <div style={{ fontSize: 13, lineHeight: 1.8, width: 280, fontFamily: "'Source Sans 3', sans-serif", color: '#344054' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: 2, color: '#1f2937', fontSize: 13, fontWeight: 400, lineHeight: 1.4 }}>
         <div style={{ width: 10, height: 10, borderRadius: 2, background: CELL_COLORS[cell.state], flexShrink: 0 }} />
         {STATE_LABELS[cell.state]}
