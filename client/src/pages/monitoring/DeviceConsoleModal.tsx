@@ -311,10 +311,15 @@ const ConnectivityHeatmap: React.FC = () => {
   const CELL_GAP = 2;
   const DAY_LABEL_W = 52;
   const containerRef = useRef<HTMLDivElement>(null);
-  const cellSize = 8;
-  const cellHeight = 24;
+  const [cellSize, setCellSize] = useState(10);
 
   const measureCells = useCallback(() => {
+    if (!containerRef.current) return;
+    const availW = containerRef.current.clientWidth - DAY_LABEL_W - 4;
+    const numSlots = 48;
+    const totalGap = CELL_GAP * (numSlots - 1);
+    const maxCellW = Math.floor((availW - totalGap) / numSlots);
+    setCellSize(Math.max(8, Math.min(maxCellW, 18)));
   }, []);
 
   useEffect(() => {
@@ -400,8 +405,8 @@ const ConnectivityHeatmap: React.FC = () => {
                       style={{
                         flex: 1,
                         minWidth: cellSize,
-                        height: cellHeight,
-                        borderRadius: 0,
+                        height: cellSize,
+                        borderRadius: 2,
                         background: CELL_COLORS[cell.state],
                         opacity: cell.state === 'future' ? 0.35 : 1,
                         cursor: cell.state !== 'future' ? 'pointer' : 'default',
