@@ -333,7 +333,7 @@ const ConnectivityHeatmap: React.FC = () => {
             ))}
           </div>
 
-          {connectivityData.map((day, dayIdx) => (
+          {[...connectivityData].reverse().map((day, dayIdx) => (
             <div key={dayIdx} style={{ display: 'flex', alignItems: 'center', marginBottom: CELL_GAP }}>
               <div style={{
                 width: DAY_LABEL_W, flexShrink: 0,
