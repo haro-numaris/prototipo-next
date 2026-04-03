@@ -308,7 +308,7 @@ const ConnectivityHeatmap: React.FC = () => {
     return labels;
   }, []);
 
-  const CELL_GAP = 2;
+  const CELL_GAP = 1;
   const DAY_LABEL_W = 52;
   const containerRef = useRef<HTMLDivElement>(null);
   const [cellSize, setCellSize] = useState(10);
@@ -405,7 +405,7 @@ const ConnectivityHeatmap: React.FC = () => {
                       style={{
                         flex: 1,
                         minWidth: cellSize,
-                        height: cellSize + 4,
+                        height: cellSize + 6,
                         borderRadius: 2,
                         background: CELL_COLORS[cell.state],
                         opacity: cell.state === 'future' ? 0.35 : 1,
