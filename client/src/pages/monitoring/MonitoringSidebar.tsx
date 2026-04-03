@@ -129,9 +129,11 @@ const MotorIcon: React.FC<{ color: string }> = ({ color }) => (
 );
 
 const ReportingIcon: React.FC<{ color: string }> = ({ color }) => (
-  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-    <path d="M7.00003 9.18773C8.20815 9.18773 9.18753 8.20835 9.18753 7.00023C9.18753 5.79211 8.20815 4.81273 7.00003 4.81273C5.7919 4.81273 4.81253 5.79211 4.81253 7.00023C4.81253 8.20835 5.7919 9.18773 7.00003 9.18773Z" fill={color}/>
-    <path d="M13.5 7.50003C13.5 7.22389 13.2762 7.00003 13 7.00003H12.6875C12.4114 7.00003 12.1875 6.77618 12.1875 6.50003C12.1875 6.22389 12.4114 6.00003 12.6875 6.00003H13C13.2762 6.00003 13.5 5.77618 13.5 5.50003C13.5 5.22389 13.2762 5.00003 13 5.00003H12.25C11.9739 5.00003 11.75 4.77618 11.75 4.50003C11.75 4.22389 11.9739 4.00003 12.25 4.00003H12.6875" fill={color}/>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+    <circle cx="12" cy="18" r="2" fill={color} />
+    <path d="M8.5 14.5C9.4 13.6 10.6 13 12 13C13.4 13 14.6 13.6 15.5 14.5" stroke={color} strokeWidth="2" strokeLinecap="round" />
+    <path d="M5.5 11.5C7.2 9.8 9.5 8.8 12 8.8C14.5 8.8 16.8 9.8 18.5 11.5" stroke={color} strokeWidth="2" strokeLinecap="round" />
+    <path d="M2.5 8.5C5 6 8.3 4.5 12 4.5C15.7 4.5 19 6 21.5 8.5" stroke={color} strokeWidth="2" strokeLinecap="round" />
   </svg>
 );
 
