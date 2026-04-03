@@ -232,22 +232,22 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
       {hasData && (
         <>
           <div style={groupTitleStyle}>Eventos ocurridos en el dispositivo</div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', background: '#f9fafb', borderRadius: 6, padding: '4px 8px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0, background: '#f9fafb', borderRadius: 6, padding: '4px 8px' }}>
             {cell.firstDeviceTimestamp && (
-              <div style={subItemStyle}><span style={labelStyle}>Primero:</span> {formatShortTime(cell.firstDeviceTimestamp)}</div>
+              <div style={{ textAlign: 'left' }}><span style={labelStyle}>Primero:</span> {formatShortTime(cell.firstDeviceTimestamp)}</div>
             )}
             {cell.lastDeviceTimestamp && (
-              <div style={subItemStyle}><span style={labelStyle}>Último:</span> {formatShortTime(cell.lastDeviceTimestamp)}</div>
+              <div style={{ textAlign: 'left' }}><span style={labelStyle}>Último:</span> {formatShortTime(cell.lastDeviceTimestamp)}</div>
             )}
           </div>
 
           <div style={groupTitleStyle}>Mensajes recibidos por servidor</div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', background: '#f9fafb', borderRadius: 6, padding: '4px 8px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0, background: '#f9fafb', borderRadius: 6, padding: '4px 8px' }}>
             {cell.firstServerTimestamp && (
-              <div style={subItemStyle}><span style={labelStyle}>Primero:</span> {formatShortTime(cell.firstServerTimestamp)}</div>
+              <div style={{ textAlign: 'left' }}><span style={labelStyle}>Primero:</span> {formatShortTime(cell.firstServerTimestamp)}</div>
             )}
             {cell.lastServerTimestamp && (
-              <div style={subItemStyle}><span style={labelStyle}>Último:</span> {formatShortTime(cell.lastServerTimestamp)}</div>
+              <div style={{ textAlign: 'left' }}><span style={labelStyle}>Último:</span> {formatShortTime(cell.lastServerTimestamp)}</div>
             )}
           </div>
 
