@@ -785,6 +785,17 @@ button.ant-btn {
   border-radius: 12px;
 }
 
-.device-console-modal > div {
+.device-console-modal .ant-modal-header {
+  padding: 20px 20px 16px 20px !important;
+  margin: 0 !important;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.device-console-modal .ant-modal-body {
   padding: 0 !important;
+}
+
+.device-console-modal .ant-modal-close {
+  top: 16px;
+  right: 16px;
 }
