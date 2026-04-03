@@ -256,7 +256,7 @@ const ConnectivityHeatmap: React.FC = () => {
 
   const measureCells = useCallback(() => {
     if (!containerRef.current) return;
-    const availW = containerRef.current.clientWidth - DAY_LABEL_W;
+    const availW = containerRef.current.clientWidth - DAY_LABEL_W - 4;
     const numSlots = 48;
     const totalGap = CELL_GAP * (numSlots - 1);
     const maxCellW = Math.floor((availW - totalGap) / numSlots);
@@ -340,11 +340,10 @@ const ConnectivityHeatmap: React.FC = () => {
                 fontSize: 11, color: '#667085', fontWeight: 500,
                 whiteSpace: 'nowrap',
                 fontFamily: "'Source Sans 3', sans-serif",
-                paddingRight: 8,
               }}>
                 {day[0]?.date}
               </div>
-              <div style={{ display: 'flex', gap: CELL_GAP }}>
+              <div style={{ display: 'flex', gap: CELL_GAP, flex: 1 }}>
                 {day.map((cell, slotIdx) => (
                   <Popover
                     key={slotIdx}
@@ -357,7 +356,8 @@ const ConnectivityHeatmap: React.FC = () => {
                     <div
                       data-testid={`cell-${dayIdx}-${slotIdx}`}
                       style={{
-                        width: cellSize,
+                        flex: 1,
+                        minWidth: cellSize,
                         height: cellSize,
                         borderRadius: 2,
                         background: CELL_COLORS[cell.state],
