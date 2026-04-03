@@ -518,8 +518,11 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
         <div style={{ flex: 1, padding: '20px 24px', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           {activeTab === 'connectivity' && (
             <div style={{ marginBottom: 16 }}>
-              <div style={{ fontSize: 16, fontWeight: 600, color: '#1f2937' }}>
+              <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 4, color: '#1f2937' }}>
                 Conectividad
+              </div>
+              <div style={{ fontSize: 12, color: '#667085', lineHeight: 1.5 }}>
+                Visualiza si el dispositivo transmitió información en tiempo real por intervalo de 30 minutos.
               </div>
             </div>
           )}
@@ -718,7 +721,6 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
                 <div style={{ fontSize: 14, fontWeight: 600, color: '#1f2937', marginBottom: 12 }}>Histórico de Conectividad</div>
                 <ConnectivityHeatmap />
                 <div style={{ fontSize: 12, color: '#667085', lineHeight: 1.5, marginTop: 16 }}>
-                  Visualiza si el dispositivo transmitió información en tiempo real por intervalo de 30 minutos.
                   La información histórica recuperada no cuenta como conectividad en tiempo real.
                 </div>
               </div>
