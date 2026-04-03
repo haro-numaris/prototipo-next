@@ -784,3 +784,7 @@ button.ant-btn {
   overflow: hidden;
   border-radius: 12px;
 }
+
+.device-console-modal > div {
+  padding: 0 !important;
+}
