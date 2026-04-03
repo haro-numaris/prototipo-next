@@ -214,8 +214,9 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
 
   return (
     <div style={{ fontSize: 13, lineHeight: 1.8, maxWidth: 280, fontFamily: "'Source Sans 3', sans-serif", color: '#344054' }}>
-      <div style={{ fontWeight: 600, marginBottom: 4, color: CELL_COLORS[cell.state] === '#e8e8e8' ? '#667085' : CELL_COLORS[cell.state], fontSize: 14 }}>
-        <span style={labelStyle}>Estado:</span> {STATE_LABELS[cell.state]}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, marginBottom: 4, color: '#1f2937', fontSize: 14 }}>
+        <div style={{ width: 10, height: 10, borderRadius: 2, background: CELL_COLORS[cell.state], flexShrink: 0 }} />
+        {STATE_LABELS[cell.state]}
       </div>
       <div><span style={labelStyle}>Día:</span> {cell.date}</div>
       <div><span style={labelStyle}>Intervalo:</span> {cell.slotStart}–{cell.slotEnd}</div>
