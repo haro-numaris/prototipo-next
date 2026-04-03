@@ -312,7 +312,7 @@ const ConnectivityHeatmap: React.FC = () => {
   const DAY_LABEL_W = 52;
   const containerRef = useRef<HTMLDivElement>(null);
   const cellSize = 10;
-  const cellHeight = 20;
+  const cellHeight = 30;
 
   const measureCells = useCallback(() => {
   }, []);
