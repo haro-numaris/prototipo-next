@@ -218,7 +218,7 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
         <div style={{ width: 10, height: 10, borderRadius: 2, background: CELL_COLORS[cell.state], flexShrink: 0 }} />
         {STATE_LABELS[cell.state]}
       </div>
-      <div style={{ color: '#667085' }}>{cell.date} de {cell.slotStart} – {cell.slotEnd}</div>
+      <div style={{ color: '#1f2937', fontWeight: 600, fontSize: 14 }}>{cell.date} de {cell.slotStart} – {cell.slotEnd}</div>
       <div><span style={labelStyle}>Eventos:</span> {cell.eventsCount}</div>
 
       {hasData && (
