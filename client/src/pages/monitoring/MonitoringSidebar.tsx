@@ -757,7 +757,7 @@ const UnitRowMenu: React.FC<{ unitId: string; unitName: string }> = ({ unitId, u
         trigger="click"
         open={open}
         onOpenChange={setOpen}
-        placement="bottomRight"
+        placement="rightTop"
         arrow={false}
         overlayInnerStyle={{ padding: 0, background: 'transparent', boxShadow: 'none', border: 'none' }}
       >
