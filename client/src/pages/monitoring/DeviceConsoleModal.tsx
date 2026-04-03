@@ -420,12 +420,14 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
         </span>
       }
       closeIcon={<CloseOutlined />}
-      styles={{ body: { padding: 0 } }}
+      styles={{
+        header: { borderBottom: '1px solid #e5e7eb', marginBottom: 0, paddingBottom: 16 },
+        body: { padding: 0 },
+      }}
       data-testid="modal-device-console"
     >
-      <div style={{ borderTop: '1px solid #e5e7eb' }} />
       <div style={{ display: 'flex', minHeight: 480, fontFamily: "'Source Sans 3', sans-serif" }}>
-        <div style={{ width: 200, background: '#f9fafb', borderRight: '1px solid #f0f0f0', padding: '16px 0', flexShrink: 0 }}>
+        <div style={{ width: 200, background: '#f9fafb', borderRight: '1px solid #f0f0f0', padding: '16px 0', flexShrink: 0, borderBottomLeftRadius: 8 }}>
           <div style={{ padding: '0 16px', marginBottom: 4 }}>
             <a style={{ color: '#1867FF', fontWeight: 400, fontSize: 13, textDecoration: 'none' }} data-testid="link-device-id">
               {displayDeviceId}
