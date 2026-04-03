@@ -750,7 +750,7 @@ const UnitRowMenu: React.FC<{ unitId: string; unitName: string }> = ({ unitId, u
   );
 
   return (
-    <>
+    <div onClick={(e) => e.stopPropagation()} style={{ display: 'inline-flex' }}>
       <Popover
         content={menuContent}
         trigger="click"
@@ -792,7 +792,7 @@ const UnitRowMenu: React.FC<{ unitId: string; unitName: string }> = ({ unitId, u
         unitLabel={unitName}
         defaultTab={consoleTab}
       />
-    </>
+    </div>
   );
 };
 
