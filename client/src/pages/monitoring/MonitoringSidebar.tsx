@@ -1,6 +1,6 @@
 import React, { useState, useMemo, CSSProperties } from 'react';
 import { Input, Button, Tag, DatePicker, Empty, Popover, Switch, Select, Typography } from 'antd';
-import { Search, Filter, Plus, ChevronLeft, ChevronRight, MapPin, CheckCircle, AlertCircle, Tag as TagIcon, Eye, EyeOff, MoreVertical, Route, ExternalLink, Monitor, Send, Terminal } from 'lucide-react';
+import { Search, Filter, Plus, ChevronLeft, ChevronRight, MapPin, CheckCircle, AlertCircle, Tag as TagIcon, Eye, EyeOff, MoreVertical, Route, ExternalLink, Monitor, Send, Terminal, Wifi } from 'lucide-react';
 import { Link } from 'wouter';
 import dayjs from 'dayjs';
 import { useMonitoringStore } from '../../lib/monitoringStore';
@@ -683,9 +683,9 @@ const HistorialTab: React.FC<{
 const UnitRowMenu: React.FC<{ unitId: string; unitName: string }> = ({ unitId, unitName }) => {
   const [open, setOpen] = useState(false);
   const [consoleOpen, setConsoleOpen] = useState(false);
-  const [consoleTab, setConsoleTab] = useState<'activity' | 'commands'>('activity');
+  const [consoleTab, setConsoleTab] = useState<'activity' | 'commands' | 'connectivity'>('activity');
 
-  const openConsole = (tab: 'activity' | 'commands') => {
+  const openConsole = (tab: 'activity' | 'commands' | 'connectivity') => {
     setConsoleTab(tab);
     setConsoleOpen(true);
     setOpen(false);
@@ -729,6 +729,7 @@ const UnitRowMenu: React.FC<{ unitId: string; unitName: string }> = ({ unitId, u
       {[
         { icon: <Send size={16} strokeWidth={1.5} />, label: 'Enviar comando', action: () => openConsole('commands') },
         { icon: <Terminal size={16} strokeWidth={1.5} />, label: 'Actividad del dispositivo', action: () => openConsole('activity') },
+        { icon: <Wifi size={16} strokeWidth={1.5} />, label: 'Histórico de conectividad', action: () => openConsole('connectivity') },
       ].map((sub, idx) => (
         <div
           key={sub.label}
