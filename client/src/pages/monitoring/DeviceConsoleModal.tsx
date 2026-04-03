@@ -185,39 +185,76 @@ const STATE_LABELS: Record<string, string> = {
   future: 'Futuro',
 };
 
-const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell }) => (
-  <div style={{ fontSize: 13, lineHeight: 1.7, maxWidth: 260, fontFamily: "'Source Sans 3', sans-serif", color: '#344054' }}>
-    <div style={{ fontWeight: 600, marginBottom: 6, color: CELL_COLORS[cell.state] === '#e8e8e8' ? '#667085' : CELL_COLORS[cell.state], fontSize: 14 }}>
-      {STATE_LABELS[cell.state]}
-    </div>
-    <div><span style={{ color: '#8c8c8c' }}>Día:</span> {cell.date}</div>
-    <div><span style={{ color: '#8c8c8c' }}>Intervalo:</span> {cell.slotStart} – {cell.slotEnd}</div>
-    {cell.state === 'realtime' && (
-      <>
-        <div><span style={{ color: '#8c8c8c' }}>Eventos:</span> {cell.eventsCount}</div>
-        <div><span style={{ color: '#8c8c8c' }}>Primer disp.:</span> {cell.firstDeviceTimestamp ? formatShortTime(cell.firstDeviceTimestamp) : '—'}</div>
-        <div><span style={{ color: '#8c8c8c' }}>Último disp.:</span> {cell.lastDeviceTimestamp ? formatShortTime(cell.lastDeviceTimestamp) : '—'}</div>
-        <div><span style={{ color: '#8c8c8c' }}>Primer serv.:</span> {cell.firstServerTimestamp ? formatShortTime(cell.firstServerTimestamp) : '—'}</div>
-        <div><span style={{ color: '#8c8c8c' }}>Último serv.:</span> {cell.lastServerTimestamp ? formatShortTime(cell.lastServerTimestamp) : '—'}</div>
-      </>
-    )}
-    {cell.state === 'historical' && (
-      <>
-        <div><span style={{ color: '#8c8c8c' }}>Eventos hist.:</span> {cell.eventsCount}</div>
-        <div><span style={{ color: '#8c8c8c' }}>Primer disp.:</span> {cell.firstDeviceTimestamp ? formatShortTime(cell.firstDeviceTimestamp) : '—'}</div>
-        <div><span style={{ color: '#8c8c8c' }}>Último serv.:</span> {cell.lastServerTimestamp ? formatShortTime(cell.lastServerTimestamp) : '—'}</div>
-        <div style={{ marginTop: 6, color: '#b37feb', fontStyle: 'italic', fontSize: 12 }}>
-          La información fue recibida fuera del intervalo real esperado
-        </div>
-      </>
-    )}
-    {cell.state === 'empty' && (
-      <div style={{ marginTop: 4, color: '#8c8c8c', fontStyle: 'italic', fontSize: 12 }}>
-        No se recibieron eventos para este periodo
+const formatDelay = (firstDevTs?: string, firstSrvTs?: string, lastDevTs?: string, lastSrvTs?: string): string | null => {
+  if (!firstDevTs || !firstSrvTs) return null;
+  const delayFirst = Math.abs(new Date(firstSrvTs).getTime() - new Date(firstDevTs).getTime());
+  const delayLast = lastDevTs && lastSrvTs ? Math.abs(new Date(lastSrvTs).getTime() - new Date(lastDevTs).getTime()) : delayFirst;
+  const minDelay = Math.min(delayFirst, delayLast);
+  const maxDelay = Math.max(delayFirst, delayLast);
+  const fmt = (ms: number) => {
+    const totalSec = Math.round(ms / 1000);
+    if (totalSec < 60) return `${totalSec} s`;
+    const totalMin = Math.round(totalSec / 60);
+    if (totalMin < 60) return `${totalMin} min`;
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    return m > 0 ? `${h} h ${m} min` : `${h} h`;
+  };
+  if (Math.abs(maxDelay - minDelay) < 30000) return fmt(minDelay);
+  return `${fmt(minDelay)}–${fmt(maxDelay)}`;
+};
+
+const labelStyle: React.CSSProperties = { color: '#8c8c8c' };
+const groupTitleStyle: React.CSSProperties = { fontWeight: 600, fontSize: 13, color: '#344054', marginTop: 10, marginBottom: 2 };
+const subItemStyle: React.CSSProperties = { paddingLeft: 12 };
+
+const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell }) => {
+  const hasData = cell.state === 'realtime' || cell.state === 'historical';
+  const delay = hasData ? formatDelay(cell.firstDeviceTimestamp, cell.firstServerTimestamp, cell.lastDeviceTimestamp, cell.lastServerTimestamp) : null;
+
+  return (
+    <div style={{ fontSize: 13, lineHeight: 1.8, maxWidth: 280, fontFamily: "'Source Sans 3', sans-serif", color: '#344054' }}>
+      <div style={{ fontWeight: 600, marginBottom: 4, color: CELL_COLORS[cell.state] === '#e8e8e8' ? '#667085' : CELL_COLORS[cell.state], fontSize: 14 }}>
+        <span style={labelStyle}>Estado:</span> {STATE_LABELS[cell.state]}
       </div>
-    )}
-  </div>
-);
+      <div><span style={labelStyle}>Día:</span> {cell.date}</div>
+      <div><span style={labelStyle}>Intervalo:</span> {cell.slotStart}–{cell.slotEnd}</div>
+      <div><span style={labelStyle}>Eventos:</span> {cell.eventsCount}</div>
+
+      {hasData && (
+        <>
+          <div style={groupTitleStyle}>Dispositivo</div>
+          {cell.firstDeviceTimestamp && (
+            <div style={subItemStyle}><span style={labelStyle}>Primer evento:</span> {formatShortTime(cell.firstDeviceTimestamp)}</div>
+          )}
+          {cell.lastDeviceTimestamp && (
+            <div style={subItemStyle}><span style={labelStyle}>Último evento:</span> {formatShortTime(cell.lastDeviceTimestamp)}</div>
+          )}
+
+          <div style={groupTitleStyle}>Servidor</div>
+          {cell.firstServerTimestamp && (
+            <div style={subItemStyle}><span style={labelStyle}>Primer recibido:</span> {formatShortTime(cell.firstServerTimestamp)}</div>
+          )}
+          {cell.lastServerTimestamp && (
+            <div style={subItemStyle}><span style={labelStyle}>Último recibido:</span> {formatShortTime(cell.lastServerTimestamp)}</div>
+          )}
+
+          {delay && (
+            <div style={{ marginTop: 8, borderTop: '1px solid #f0f0f0', paddingTop: 6 }}>
+              <span style={labelStyle}>Retraso aprox.:</span> {delay}
+            </div>
+          )}
+
+          {cell.state === 'historical' && (
+            <div style={{ marginTop: 6, color: '#b37feb', fontStyle: 'italic', fontSize: 12 }}>
+              Nota: la información fue recibida posteriormente
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
 
 const ConnectivityHeatmap: React.FC = () => {
   const NUM_DAYS = 10;

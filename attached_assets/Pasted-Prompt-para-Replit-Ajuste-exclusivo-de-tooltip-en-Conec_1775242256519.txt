@@ -1,0 +1,225 @@
+Prompt para Replit — Ajuste exclusivo de tooltip en Conectividad
+
+Actúa como dev del prototipo de Next / Numaris.
+
+Necesitamos hacer un cambio puntual en la sección de Conectividad dentro de Consola de Dispositivo > Actividad.
+
+Alcance estricto
+
+Haz solo el ajuste de contenido y estructura del tooltip de cada celda del heatmap de conectividad.
+
+No modificar:
+
+layout general del heatmap
+colores de estados
+lógica de clasificación de celdas
+tabla de actividad
+modal de Consola de Dispositivo
+sección de Comandos
+estilos globales
+navegación
+estructura de otras pantallas
+Objetivo del cambio
+
+Actualizar la información del tooltip para que sea más clara y fácil de entender.
+
+La versión actual usa labels abreviados tipo:
+
+Primer disp.
+Último disp.
+Primer serv.
+Último serv.
+
+Eso debe cambiar a una estructura más clara, agrupada por Dispositivo y Servidor.
+
+Nueva estructura del tooltip
+Para una celda con estado En tiempo real
+
+Mostrar exactamente esta jerarquía de información:
+
+Estado: En tiempo real
+Día: 3 abr
+Intervalo: 04:00–04:30
+Eventos: 5
+
+Dispositivo
+- Primer evento: 04:00:00
+- Último evento: 04:16:48
+
+Servidor
+- Primer recibido: 04:01:32
+- Último recibido: 04:17:52
+
+Retraso aprox.: 1–2 min
+Significado esperado
+Estado: clasificación final de la celda
+Día: fecha de la columna
+Intervalo: bloque de 30 minutos
+Eventos: cantidad de eventos dentro del bloque
+Dispositivo: horas según el reloj del dispositivo
+Servidor: horas en que la plataforma recibió esos eventos
+Retraso aprox.: resumen legible de la diferencia entre timestamps de dispositivo y servidor
+Reglas de contenido por estado
+1) Estado: En tiempo real
+
+Mostrar:
+
+Estado: En tiempo real
+Día: ...
+Intervalo: ...
+Eventos: ...
+
+Bloque:
+
+Dispositivo
+Primer evento: ...
+Último evento: ...
+
+Bloque:
+
+Servidor
+Primer recibido: ...
+Último recibido: ...
+
+Línea final:
+
+Retraso aprox.: ...
+2) Estado: Histórico recuperado
+
+Usar la misma estructura base:
+
+Estado: Histórico recuperado
+Día: 3 abr
+Intervalo: 04:00–04:30
+Eventos: 5
+
+Dispositivo
+- Primer evento: 04:00:00
+- Último evento: 04:16:48
+
+Servidor
+- Primer recibido: 06:18:10
+- Último recibido: 06:26:42
+
+Retraso aprox.: 2 h 10 min
+
+Opcional al final, si ya existe soporte visual para una nota breve:
+
+Nota: la información fue recibida posteriormente
+
+No agregar explicaciones largas.
+
+3) Estado: Sin información
+
+Simplificar el tooltip y no mostrar bloques vacíos de Dispositivo/Servidor.
+
+Debe quedar así:
+
+Estado: Sin información
+Día: 3 abr
+Intervalo: 04:00–04:30
+Eventos: 0
+
+No mostrar:
+
+Dispositivo
+Servidor
+Retraso aprox.
+4) Estado: Futuro / no aplicable
+
+Si actualmente existe tooltip para este caso, mantenerlo mínimo:
+
+Estado: Futuro
+Día: 3 abr
+Intervalo: 04:00–04:30
+
+Si no existe tooltip para celdas futuras, no agregar interacción nueva.
+
+Reglas de copy
+
+Usar estos labels exactos:
+
+Estado:
+Día:
+Intervalo:
+Eventos:
+
+Encabezados de bloque:
+
+Dispositivo
+Servidor
+
+Subitems:
+
+Primer evento:
+Último evento:
+Primer recibido:
+Último recibido:
+
+Línea final:
+
+Retraso aprox.:
+Importante
+
+Eliminar labels abreviados o técnicos como:
+
+Primer disp.
+Último disp.
+Primer serv.
+Último serv.
+Reglas de presentación visual
+
+Mantener el tooltip con el estilo actual del prototipo, pero ajustar el contenido para que tenga mejor jerarquía visual.
+
+Requerimientos
+Estado debe seguir siendo el elemento principal y visualmente más destacado
+Día, Intervalo y Eventos deben ir en formato de texto simple
+Dispositivo y Servidor deben verse como subtítulos de grupo
+Las líneas internas pueden mostrarse con indentación visual o separación vertical clara
+Retraso aprox. debe quedar al final como línea de cierre
+No hacer
+No convertir esto en una tabla
+No agregar iconos nuevos
+No agregar badges nuevos
+No cambiar tamaños generales del heatmap
+No tocar posición del tooltip salvo que sea necesario para que el contenido respire bien
+Reglas funcionales
+Retraso aprox.
+
+Si ya existe cálculo de diferencia entre deviceTimestamp y serverTimestamp, reutilizarlo para mostrar un valor legible.
+
+Formato esperado:
+
+45 s
+2 min
+1–2 min
+12 min
+2 h 10 min
+
+Si el cálculo actual usa primer y último evento para generar un rango, mostrar rango.
+Si no, mostrar un valor aproximado simple y consistente.
+
+Eventos sin datos completos
+
+Si por alguna razón falta uno de los timestamps:
+
+no romper el tooltip
+mostrar solo los campos disponibles
+evitar labels vacíos o valores undefined/null
+Criterios de aceptación
+
+El cambio se considera correcto si:
+
+Solo se modificó la información del tooltip
+El tooltip ya no usa abreviaciones tipo disp. o serv.
+La información está agrupada en:
+Dispositivo
+Servidor
+Se muestra Retraso aprox.
+En Sin información el tooltip se simplifica y no muestra bloques vacíos
+No hubo cambios fuera del tooltip de conectividad
+Entrega esperada
+
+Implementa el cambio directamente en el prototipo, manteniendo intacta la lógica y UI general de la sección.
+
+Si hay un componente reutilizable del tooltip, ajustarlo ahí para que el cambio quede ordenado y mantenible.
