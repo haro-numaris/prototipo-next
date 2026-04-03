@@ -310,11 +310,17 @@ const ConnectivityHeatmap: React.FC = () => {
 
   const CELL_GAP = 1;
   const DAY_LABEL_W = 52;
-  const CELL_W = 20;
-  const CELL_H = 10;
   const containerRef = useRef<HTMLDivElement>(null);
+  const [cellSize, setCellSize] = useState(10);
 
-  const measureCells = useCallback(() => {}, []);
+  const measureCells = useCallback(() => {
+    if (!containerRef.current) return;
+    const availW = containerRef.current.clientWidth - DAY_LABEL_W - 4;
+    const numSlots = 48;
+    const totalGap = CELL_GAP * (numSlots - 1);
+    const maxCellW = Math.floor((availW - totalGap) / numSlots);
+    setCellSize(Math.max(8, Math.min(maxCellW, 18)));
+  }, []);
 
   useEffect(() => {
     measureCells();
@@ -360,7 +366,7 @@ const ConnectivityHeatmap: React.FC = () => {
           <div style={{ display: 'flex', marginLeft: DAY_LABEL_W, marginBottom: 4 }}>
             {hourLabels.map((label, i) => (
               <div key={i} style={{
-                width: (CELL_W * 2) + CELL_GAP,
+                width: (cellSize * 2) + CELL_GAP,
                 marginRight: CELL_GAP,
                 fontSize: 12,
                 color: '#8c8c8c',
@@ -397,9 +403,9 @@ const ConnectivityHeatmap: React.FC = () => {
                     <div
                       data-testid={`cell-${dayIdx}-${slotIdx}`}
                       style={{
-                        width: CELL_W,
-                        minWidth: CELL_W,
-                        height: CELL_H,
+                        flex: 1,
+                        minWidth: cellSize,
+                        height: cellSize + 6,
                         borderRadius: 2,
                         background: CELL_COLORS[cell.state],
                         opacity: cell.state === 'future' ? 0.35 : 1,
