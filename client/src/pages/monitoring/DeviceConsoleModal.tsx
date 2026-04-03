@@ -381,7 +381,7 @@ const ConnectivityHeatmap: React.FC = () => {
           </div>
 
           {[...connectivityData].reverse().map((day, dayIdx) => (
-            <div key={dayIdx} style={{ display: 'flex', alignItems: 'center', marginBottom: CELL_GAP + 2 }}>
+            <div key={dayIdx} style={{ display: 'flex', alignItems: 'center', marginBottom: CELL_GAP }}>
               <div style={{
                 width: DAY_LABEL_W, flexShrink: 0,
                 fontSize: 12, color: '#667085', fontWeight: 500,
@@ -405,7 +405,7 @@ const ConnectivityHeatmap: React.FC = () => {
                       style={{
                         flex: 1,
                         minWidth: cellSize,
-                        height: cellSize,
+                        height: cellSize + 4,
                         borderRadius: 2,
                         background: CELL_COLORS[cell.state],
                         opacity: cell.state === 'future' ? 0.35 : 1,
