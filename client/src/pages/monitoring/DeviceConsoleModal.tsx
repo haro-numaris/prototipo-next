@@ -363,21 +363,25 @@ const ConnectivityHeatmap: React.FC = () => {
       <div style={{ borderTop: '1px solid #e5e7eb', marginTop: 12, paddingTop: 12, marginLeft: -20, marginRight: -20, paddingLeft: 20, paddingRight: 20 }} />
       <div style={{ overflowX: 'auto', overflowY: 'auto' }} data-testid="connectivity-heatmap">
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', marginLeft: DAY_LABEL_W, marginBottom: 4 }}>
-            {hourLabels.map((label, i) => (
-              <div key={i} style={{
-                width: (cellSize * 2) + CELL_GAP,
-                marginRight: CELL_GAP,
-                fontSize: 12,
-                color: '#8c8c8c',
-                textAlign: 'center',
-                fontFamily: "'Source Sans 3', sans-serif",
-                whiteSpace: 'nowrap',
-                visibility: i % 2 === 0 ? 'visible' : 'hidden',
-              }}>
-                {label}
-              </div>
-            ))}
+          <div style={{ display: 'flex', marginLeft: DAY_LABEL_W, marginBottom: 4, gap: CELL_GAP }}>
+            {timeLabels.map((_, slotIdx) => {
+              const isEvenHour = slotIdx % 4 === 0;
+              return (
+                <div key={slotIdx} style={{
+                  flex: 1,
+                  minWidth: cellSize,
+                  fontSize: 12,
+                  color: '#8c8c8c',
+                  textAlign: 'left',
+                  fontFamily: "'Source Sans 3', sans-serif",
+                  whiteSpace: 'nowrap',
+                  overflow: 'visible',
+                  visibility: isEvenHour ? 'visible' : 'hidden',
+                }}>
+                  {isEvenHour ? `${String(Math.floor(slotIdx / 2)).padStart(2, '0')}:00` : ''}
+                </div>
+              );
+            })}
           </div>
 
           {[...connectivityData].reverse().map((day, dayIdx) => (
