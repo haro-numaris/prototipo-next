@@ -7,7 +7,7 @@ import {
   DownOutlined,
   ClockCircleOutlined,
 } from '@ant-design/icons';
-import { Monitor, Send, Crosshair, SlidersHorizontal } from 'lucide-react';
+import { Monitor, Send, Crosshair, SlidersHorizontal, Wifi } from 'lucide-react';
 
 interface ActivityRecord {
   id: string;
@@ -358,11 +358,11 @@ interface DeviceConsoleModalProps {
   unitName: string;
   unitLabel?: string;
   deviceId?: string;
-  defaultTab?: 'activity' | 'commands';
+  defaultTab?: 'activity' | 'commands' | 'connectivity';
 }
 
 const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, unitName, unitLabel, deviceId, defaultTab = 'activity' }) => {
-  const [activeTab, setActiveTab] = useState<'activity' | 'commands'>(defaultTab);
+  const [activeTab, setActiveTab] = useState<'activity' | 'commands' | 'connectivity'>(defaultTab);
   useEffect(() => { if (open) setActiveTab(defaultTab); }, [open, defaultTab]);
   const [selectedCommand, setSelectedCommand] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterType>('all');
@@ -447,6 +447,22 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
             <Send size={16} />
             Comandos
           </div>
+          <div
+            data-testid="tab-connectivity"
+            onClick={() => setActiveTab('connectivity')}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 8,
+              padding: '8px 16px', cursor: 'pointer',
+              background: activeTab === 'connectivity' ? '#F0F5FF' : 'transparent',
+              color: activeTab === 'connectivity' ? '#1867FF' : '#344054',
+              fontWeight: activeTab === 'connectivity' ? 500 : 400,
+              fontSize: 14,
+              borderLeft: activeTab === 'connectivity' ? '2px solid #1867FF' : '2px solid transparent',
+            }}
+          >
+            <Wifi size={16} />
+            Histórico de conectividad
+          </div>
         </div>
 
         <div style={{ flex: 1, padding: '20px 24px', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
@@ -523,18 +539,6 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
                     </table>
                   </div>
 
-                  <div style={{
-                    borderTop: '1px solid #f0f0f0', paddingTop: 20,
-                  }}>
-                    <div style={{ fontSize: 15, fontWeight: 600, color: '#1f2937', marginBottom: 4 }}>
-                      Conectividad
-                    </div>
-                    <div style={{ fontSize: 12, color: '#667085', marginBottom: 16, lineHeight: 1.5 }}>
-                      Visualiza si el dispositivo transmitió información en tiempo real por intervalo de 30 minutos.
-                      La información histórica recuperada no cuenta como conectividad en tiempo real.
-                    </div>
-                    <ConnectivityHeatmap />
-                  </div>
                 </div>
               )}
             </div>
@@ -650,6 +654,21 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
                     <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Sin registros" />
                   </div>
                 )}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'connectivity' && (
+            <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden' }}>
+              <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 4, color: '#1f2937' }}>
+                Conectividad
+              </div>
+              <div style={{ fontSize: 12, color: '#667085', marginBottom: 16, lineHeight: 1.5 }}>
+                Visualiza si el dispositivo transmitió información en tiempo real por intervalo de 30 minutos.
+                La información histórica recuperada no cuenta como conectividad en tiempo real.
+              </div>
+              <div style={{ flex: 1, overflow: 'auto' }}>
+                <ConnectivityHeatmap />
               </div>
             </div>
           )}
