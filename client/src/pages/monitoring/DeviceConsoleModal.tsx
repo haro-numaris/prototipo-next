@@ -93,7 +93,7 @@ const generateConnectivityData = (numDays: number): ConnectivityCell[][] => {
     const dayDate = new Date(now);
     dayDate.setDate(dayDate.getDate() - (numDays - 1 - d));
     const dateStr = dayDate.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
-    const fullDateStr = dayDate.toLocaleDateString('es-MX', { day: 'numeric', month: 'long' });
+    const fullDateStr = dayDate.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
     const isToday = d === numDays - 1;
     const slots: ConnectivityCell[] = [];
 
