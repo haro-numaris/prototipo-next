@@ -231,21 +231,25 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
 
       {hasData && (
         <>
-          <div style={groupTitleStyle}>Dispositivo</div>
-          {cell.firstDeviceTimestamp && (
-            <div style={subItemStyle}><span style={labelStyle}>Primer evento:</span> {formatShortTime(cell.firstDeviceTimestamp)}</div>
-          )}
-          {cell.lastDeviceTimestamp && (
-            <div style={subItemStyle}><span style={labelStyle}>Último evento:</span> {formatShortTime(cell.lastDeviceTimestamp)}</div>
-          )}
+          <div style={groupTitleStyle}>Eventos ocurridos en el dispositivo</div>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            {cell.firstDeviceTimestamp && (
+              <div style={subItemStyle}><span style={labelStyle}>Primero:</span> {formatShortTime(cell.firstDeviceTimestamp)}</div>
+            )}
+            {cell.lastDeviceTimestamp && (
+              <div style={subItemStyle}><span style={labelStyle}>Último:</span> {formatShortTime(cell.lastDeviceTimestamp)}</div>
+            )}
+          </div>
 
-          <div style={groupTitleStyle}>Servidor</div>
-          {cell.firstServerTimestamp && (
-            <div style={subItemStyle}><span style={labelStyle}>Primer recibido:</span> {formatShortTime(cell.firstServerTimestamp)}</div>
-          )}
-          {cell.lastServerTimestamp && (
-            <div style={subItemStyle}><span style={labelStyle}>Último recibido:</span> {formatShortTime(cell.lastServerTimestamp)}</div>
-          )}
+          <div style={groupTitleStyle}>Mensajes recibidos por servidor</div>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            {cell.firstServerTimestamp && (
+              <div style={subItemStyle}><span style={labelStyle}>Primero:</span> {formatShortTime(cell.firstServerTimestamp)}</div>
+            )}
+            {cell.lastServerTimestamp && (
+              <div style={subItemStyle}><span style={labelStyle}>Último:</span> {formatShortTime(cell.lastServerTimestamp)}</div>
+            )}
+          </div>
 
           {delay && (
             <div style={{ marginTop: 8, borderTop: '1px solid #f0f0f0', paddingTop: 6 }}>
