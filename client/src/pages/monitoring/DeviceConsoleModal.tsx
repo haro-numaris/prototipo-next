@@ -527,7 +527,7 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
               </div>
             </div>
           )}
-          <div style={{ flex: 1, border: '1px solid #e5e7eb', borderRadius: 8, padding: '20px', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           {activeTab === 'activity' && (
             <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden' }}>
               <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 16, color: '#1f2937' }}>Actividad</div>
