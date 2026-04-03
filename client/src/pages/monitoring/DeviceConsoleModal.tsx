@@ -693,19 +693,23 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
 
           {activeTab === 'connectivity' && (
             <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden' }}>
-              <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 4, color: '#1f2937' }}>
-                Conectividad
-              </div>
-              <div style={{ fontSize: 12, color: '#667085', marginBottom: 16, lineHeight: 1.5 }}>
-                Visualiza si el dispositivo transmitió información en tiempo real por intervalo de 30 minutos.
-                La información histórica recuperada no cuenta como conectividad en tiempo real.
-              </div>
               <div style={{ flex: 1, overflow: 'auto' }}>
                 <ConnectivityHeatmap />
               </div>
             </div>
           )}
           </div>
+          {activeTab === 'connectivity' && (
+            <div style={{ marginTop: 12 }}>
+              <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 4, color: '#1f2937' }}>
+                Conectividad
+              </div>
+              <div style={{ fontSize: 12, color: '#667085', lineHeight: 1.5 }}>
+                Visualiza si el dispositivo transmitió información en tiempo real por intervalo de 30 minutos.
+                La información histórica recuperada no cuenta como conectividad en tiempo real.
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </Modal>
