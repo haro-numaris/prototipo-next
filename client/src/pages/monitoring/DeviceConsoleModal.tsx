@@ -404,16 +404,16 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
       <div style={{ display: 'flex', minHeight: 480, fontFamily: "'Source Sans 3', sans-serif" }}>
         <div style={{ width: 200, borderRight: '1px solid #f0f0f0', padding: '16px 0', flexShrink: 0 }}>
           <div style={{ padding: '0 16px', marginBottom: 4 }}>
-            <a style={{ color: '#1867FF', fontWeight: 500, fontSize: 14 }} data-testid="link-device-id">
+            <a style={{ color: '#1867FF', fontWeight: 400, fontSize: 13, textDecoration: 'none' }} data-testid="link-device-id">
               {displayDeviceId}
             </a>
           </div>
-          <div style={{ padding: '0 16px', marginBottom: 16, color: '#667085', fontSize: 13 }}>
+          <div style={{ padding: '0 16px', marginBottom: 16, color: '#1f2937', fontSize: 14, fontWeight: 400 }}>
             {unitLabel || unitName}
           </div>
 
           <div style={{ padding: '0 16px', marginBottom: 8 }}>
-            <span style={{ fontSize: 12, fontWeight: 600, color: '#344054', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+            <span style={{ fontSize: 13, fontWeight: 600, color: '#1f2937' }}>
               Herramientas
             </span>
           </div>
