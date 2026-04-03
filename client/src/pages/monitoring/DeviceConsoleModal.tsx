@@ -326,6 +326,7 @@ const ConnectivityHeatmap: React.FC = () => {
                 textAlign: 'center',
                 fontFamily: "'Source Sans 3', sans-serif",
                 whiteSpace: 'nowrap',
+                visibility: i % 2 === 0 ? 'visible' : 'hidden',
               }}>
                 {label}
               </div>
