@@ -420,10 +420,10 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
         </span>
       }
       closeIcon={<CloseOutlined />}
+      className="device-console-modal"
       styles={{
         header: { borderBottom: '1px solid #e5e7eb', margin: '0 20px', paddingTop: 20, paddingBottom: 16 },
         body: { padding: 0 },
-        content: { padding: 0, overflow: 'hidden', borderRadius: 12 },
       }}
       data-testid="modal-device-console"
     >
