@@ -421,6 +421,7 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
       }
       closeIcon={<CloseOutlined />}
       className="device-console-modal"
+      rootClassName="device-console-modal-root"
       styles={{
         body: { padding: 0 },
       }}

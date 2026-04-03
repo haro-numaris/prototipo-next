@@ -779,23 +779,44 @@ button.ant-btn {
   animation: slide-up 0.3s ease-out;
 }
 
-.device-console-modal .ant-modal-content {
+.device-console-modal.ant-modal .ant-modal-content,
+.device-console-modal .ant-modal-content,
+div.device-console-modal .ant-modal-content {
   padding: 0 !important;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 12px !important;
 }
 
+.device-console-modal.ant-modal .ant-modal-header,
 .device-console-modal .ant-modal-header {
   padding: 20px 20px 16px 20px !important;
   margin: 0 !important;
   border-bottom: 1px solid #e5e7eb;
 }
 
+.device-console-modal.ant-modal .ant-modal-body,
 .device-console-modal .ant-modal-body {
   padding: 0 !important;
 }
 
+.device-console-modal.ant-modal .ant-modal-close,
 .device-console-modal .ant-modal-close {
-  top: 16px;
-  right: 16px;
+  top: 16px !important;
+  right: 16px !important;
+}
+
+[class*="device-console-modal"] > div {
+  padding: 0 !important;
+}
+
+.device-console-modal-root .ant-modal {
+  padding: 0 !important;
+}
+
+.device-console-modal-root .ant-modal-wrap .device-console-modal {
+  padding: 0 !important;
+}
+
+.device-console-modal {
+  padding: 0 !important;
 }
