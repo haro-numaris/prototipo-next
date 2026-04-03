@@ -1,0 +1,312 @@
+Prompt para Replit — Consola de Dispositivo / Sección de Actividad / Conectividad
+
+Actúa como dev del prototipo de Next / Numaris.
+Necesitamos implementar una nueva subsección dentro de la Consola de Dispositivo, específicamente solo dentro de la herramienta “Actividad”.
+No hagas cambios fuera de esa sección.
+
+Objetivo
+
+Agregar una visualización de conectividad en tiempo real del dispositivo, inspirada en el patrón de Navixy:
+
+Cada día se divide en 48 bloques de 30 minutos.
+Si el dispositivo reportó en tiempo real dentro de ese bloque, el bloque se pinta en verde.
+Si no reportó en tiempo real, el bloque no debe ponerse verde, aunque después llegue información histórica/backfill correspondiente a ese periodo.
+Si después se recuperó información histórica de ese periodo, ese bloque puede mostrarse con un estado visual distinto.
+Esto debe servir para diagnosticar si el dispositivo estuvo funcionando y transmitiendo en tiempo real, no solo si eventualmente subió datos.
+Alcance estricto
+
+Haz cambios solamente en:
+
+Modal Consola de Dispositivo
+Herramienta Actividad
+Contenido interno del panel derecho de Actividad
+
+No modificar:
+
+Sidebar izquierda del modal
+Tab/Herramienta Comandos
+Encabezado general del modal
+Diseño global del mapa o plataforma
+Navegación externa
+Otros módulos del prototipo
+Qué debe implementarse
+1) Nueva subsección dentro de “Actividad”
+
+Dentro del panel de Actividad, conservar la tabla/listado actual existente y agregar debajo una nueva sección llamada:
+
+Conectividad
+
+Subtítulo o helper text:
+
+Visualiza si el dispositivo transmitió información en tiempo real por intervalo de 30 minutos.
+La información histórica recuperada no cuenta como conectividad en tiempo real.
+
+2) Componente visual principal
+
+Implementar una matriz/heatmap de conectividad con estas reglas:
+
+Estructura
+Columnas = días
+Filas = 48 intervalos de 30 min por día
+Cada celda representa un bloque de 30 minutos
+Vista inicial
+Mostrar por defecto 10 días
+El día más reciente debe quedar al extremo derecho
+Las columnas deben mostrar encabezado tipo:
+1 abr
+2 abr
+3 abr
+Las filas deben mostrar intervalos tipo:
+00:00–00:30
+00:30–01:00
+01:00–01:30
+etc.
+Layout
+La matriz debe ser claramente legible dentro del ancho del modal actual
+Puede tener scroll horizontal si es necesario, pero intenta que 10 días sean visibles sin romper el modal
+Mantener estética sobria y consistente con el prototipo actual
+No usar visuales recargados ni tarjetas innecesarias
+3) Estados de las celdas
+
+Implementar estos estados visuales:
+
+Estado 1 — Tiempo real
+
+Color: verde
+Significado: hubo al menos un mensaje recibido en tiempo real en ese intervalo.
+
+Tooltip:
+
+Estado: En tiempo real
+Día
+Intervalo
+Cantidad de eventos
+Primer/último timestamp del dispositivo
+Primer/último timestamp del servidor
+Estado 2 — Histórico recuperado
+
+Color: lila / gris violáceo suave
+Significado: no hubo transmisión en tiempo real en ese intervalo, pero sí llegó después información histórica correspondiente a ese periodo.
+
+Tooltip:
+
+Estado: Histórico recuperado
+Día
+Intervalo
+Cantidad de eventos históricos
+Primer/último timestamp del dispositivo
+Primer/último timestamp del servidor
+Nota: “La información fue recibida fuera del intervalo real esperado”
+Estado 3 — Sin información
+
+Color: gris claro
+Significado: no hay evidencia de información para ese intervalo.
+
+Tooltip:
+
+Estado: Sin información
+Día
+Intervalo
+Nota: “No se recibieron eventos para este periodo”
+Estado 4 — Futuro / no aplicable
+
+Color: muy tenue / casi transparente
+Significado: intervalo futuro respecto al momento actual o fuera del rango aplicable.
+
+4) Regla funcional más importante
+
+Nunca convertir un bloque a verde solo porque llegó información histórica después.
+
+Regla explícita:
+
+Si un bloque no tuvo transmisión en tiempo real, debe quedar:
+lila si hubo recuperación histórica posterior
+gris si no hubo nada
+Prioridad de estados por celda
+
+Si hay múltiples eventos en un mismo bloque:
+
+Verde si existe al menos un evento en tiempo real
+Lila si no hubo tiempo real, pero sí histórico recuperado
+Gris si no hubo nada
+5) Lógica técnica para clasificar eventos
+
+Para el prototipo, usar como base los timestamps existentes o mockear la lógica con datos de actividad.
+
+Cada evento idealmente debe manejar:
+
+deviceTimestamp
+serverTimestamp
+isHistorical o una forma derivada de inferirlo
+gsmSignal opcional
+movementStatus opcional
+Regla sugerida para “tiempo real”
+
+Un evento cuenta como tiempo real si:
+
+su serverTimestamp cae dentro del mismo bloque de 30 min que el deviceTimestamp, o
+la diferencia entre serverTimestamp y deviceTimestamp está dentro de un umbral pequeño
+
+Usar para el prototipo este umbral:
+
+5 minutos
+Regla sugerida para “histórico recuperado”
+
+Un evento cuenta como histórico recuperado si:
+
+el deviceTimestamp pertenece a un bloque, pero
+el serverTimestamp llega fuera del umbral de 5 minutos, o
+el evento ya viene marcado como histórico/buffered/backfill
+6) Datos mock necesarios para el prototipo
+
+Como es prototipo, si aún no existe backend para esto:
+
+Crear estructura mock por dispositivo
+
+Agregar mock local solo para esta sección, sin afectar otras vistas.
+
+Ejemplo de estructura sugerida:
+
+type ConnectivityEvent = {
+  id: string;
+  deviceTimestamp: string;
+  serverTimestamp: string;
+  isHistorical?: boolean;
+  movementStatus?: string;
+  gsmSignal?: number;
+};
+
+type ConnectivityDayCell = {
+  date: string;
+  slotStart: string;
+  slotEnd: string;
+  state: "realtime" | "historical" | "empty" | "future";
+  eventsCount: number;
+  firstDeviceTimestamp?: string;
+  lastDeviceTimestamp?: string;
+  firstServerTimestamp?: string;
+  lastServerTimestamp?: string;
+};
+Generación de matriz
+
+Construir una función que:
+
+tome los eventos del dispositivo
+genere los 48 bloques por cada día visible
+clasifique cada bloque según las reglas anteriores
+devuelva una matriz lista para renderizar
+7) Comportamiento esperado del UI
+Interacción
+Hover sobre cada celda debe mostrar tooltip
+Tooltip debe ser simple, limpio y útil para diagnóstico
+No abrir modal adicional
+No agregar interacción compleja en V1
+Leyenda
+
+Agregar una leyenda compacta arriba o debajo del heatmap:
+
+Verde = En tiempo real
+Lila = Histórico recuperado
+Gris = Sin información
+Resumen superior
+
+Arriba del heatmap agregar un mini resumen del rango visible:
+
+% bloques en tiempo real
+% bloques con histórico recuperado
+% bloques sin información
+
+Esto puede ser en texto simple o pequeños indicadores, sin meter gráficas extra.
+
+Ejemplo:
+
+Tiempo real: 82%
+Histórico recuperado: 6%
+Sin información: 12%
+8) Integración con la UI actual
+
+En la herramienta Actividad, respetar la jerarquía actual del panel.
+
+Orden sugerido dentro de Actividad:
+
+Tabla/listado actual de actividad
+Separación visual sutil
+Título Conectividad
+Texto ayuda
+Resumen porcentual
+Leyenda
+Heatmap
+Importante
+
+No reemplazar la tabla actual.
+La conectividad es una subsección adicional, no un sustituto del listado existente.
+
+9) Especificaciones visuales
+
+Seguir el lenguaje visual ya presente en el prototipo:
+
+Bordes suaves
+Fondos claros
+Tipografía consistente con el modal actual
+Espaciado limpio
+Sin sombras pesadas
+Sin colores saturados fuera del verde/lila/gris funcional
+Recomendaciones de estilo
+Celdas cuadradas o casi cuadradas
+Separación mínima entre celdas para buena lectura
+Encabezados sticky si ayuda, pero sin complicar demasiado
+Etiquetas de tiempo discretas para no saturar la vista
+Días claramente diferenciados
+Accesibilidad
+No depender solo del color; el tooltip debe aclarar el estado
+Asegurar contraste suficiente
+Estados visuales deben ser distinguibles incluso con baja saturación
+10) Requisitos de usabilidad
+
+La sección debe responder a estas preguntas rápidamente:
+
+¿El dispositivo estuvo transmitiendo en tiempo real?
+¿Hubo periodos sin conectividad?
+¿Esos vacíos se recuperaron después o no?
+¿Hay patrones claros de desconexión?
+Por lo tanto:
+Debe ser escaneable visualmente
+Debe priorizar diagnóstico rápido
+Debe evitar sobrecarga de información
+Debe dejar muy clara la diferencia entre:
+tiempo real
+histórico recuperado
+sin información
+11) Restricciones de implementación
+No tocar rutas ni navegación externa
+No alterar estructuras de otras pantallas
+No modificar Comandos
+No rehacer el modal completo
+No introducir dependencias pesadas innecesarias
+No convertir esto en una gráfica compleja de librería si puede resolverse con render simple de grid
+
+Usar la solución más simple, mantenible y visualmente consistente con el prototipo actual.
+
+12) Criterios de aceptación
+
+La implementación se considera correcta si:
+
+En Actividad aparece una subsección nueva llamada Conectividad
+Se muestra una matriz de 48 bloques por día
+Los bloques verdes representan solo transmisión en tiempo real
+La información histórica recuperada no pinta verde retroactivamente
+Existe un estado visual separado para histórico recuperado
+Existe leyenda visible
+Existe tooltip por celda
+Existe resumen porcentual del rango visible
+No hubo cambios fuera de la sección Actividad de la Consola de Dispositivo
+La UI se ve coherente con el prototipo actual
+13) Entrega esperada
+
+Implementa el cambio directamente en el prototipo y deja el código organizado para que después podamos:
+
+cambiar el rango de días
+ajustar el umbral de tiempo real
+conectar la matriz a datos reales de backend
+
+Si necesitas crear mocks, utilízalos solo para esta sección y déjalos claramente aislados
