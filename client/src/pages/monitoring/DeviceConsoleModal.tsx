@@ -510,8 +510,8 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
               paddingLeft: 8,
             }}
           >
-            <Wifi size={16} style={{ marginTop: 3, flexShrink: 0 }} />
-            Histórico de conectividad
+            <Wifi size={16} style={{ flexShrink: 0 }} />
+            Conectividad
           </div>
         </div>
 
