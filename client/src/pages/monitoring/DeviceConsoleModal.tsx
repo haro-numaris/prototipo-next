@@ -409,7 +409,7 @@ const ConnectivityHeatmap: React.FC = () => {
                       style={{
                         flex: 1,
                         minWidth: cellSize,
-                        height: cellSize,
+                        height: 12,
                         borderRadius: 2,
                         background: CELL_COLORS[cell.state],
                         opacity: cell.state === 'future' ? 0.35 : 1,
