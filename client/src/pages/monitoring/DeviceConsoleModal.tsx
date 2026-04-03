@@ -34,6 +34,7 @@ interface CommandDefinition {
 
 interface ConnectivityCell {
   date: string;
+  fullDate: string;
   slotStart: string;
   slotEnd: string;
   state: 'realtime' | 'historical' | 'empty' | 'future';
@@ -92,6 +93,7 @@ const generateConnectivityData = (numDays: number): ConnectivityCell[][] => {
     const dayDate = new Date(now);
     dayDate.setDate(dayDate.getDate() - (numDays - 1 - d));
     const dateStr = dayDate.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+    const fullDateStr = dayDate.toLocaleDateString('es-MX', { day: 'numeric', month: 'long' });
     const isToday = d === numDays - 1;
     const slots: ConnectivityCell[] = [];
 
@@ -107,7 +109,7 @@ const generateConnectivityData = (numDays: number): ConnectivityCell[][] => {
         : '00:00';
 
       if (isToday && s > currentSlot) {
-        slots.push({ date: dateStr, slotStart, slotEnd, state: 'future', eventsCount: 0 });
+        slots.push({ date: dateStr, fullDate: fullDateStr, slotStart, slotEnd, state: 'future', eventsCount: 0 });
         continue;
       }
 
@@ -134,6 +136,7 @@ const generateConnectivityData = (numDays: number): ConnectivityCell[][] => {
 
       slots.push({
         date: dateStr,
+        fullDate: fullDateStr,
         slotStart,
         slotEnd,
         state,
@@ -214,15 +217,15 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
 
   return (
     <div style={{ fontSize: 13, lineHeight: 1.8, maxWidth: 280, fontFamily: "'Source Sans 3', sans-serif", color: '#344054' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: 2, color: '#1f2937', fontSize: 13, fontWeight: 400 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: 0, color: '#1f2937', fontSize: 13, fontWeight: 400, lineHeight: 1.3 }}>
         <div style={{ width: 10, height: 10, borderRadius: 2, background: CELL_COLORS[cell.state], flexShrink: 0 }} />
         {STATE_LABELS[cell.state]}
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, color: '#1f2937', fontWeight: 700, fontSize: 20, marginBottom: 2 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, color: '#1f2937', fontWeight: 700, fontSize: 20, marginBottom: 0, lineHeight: 1.3 }}>
         <Clock size={18} style={{ color: '#8c8c8c' }} />
         {cell.slotStart} – {cell.slotEnd}
       </div>
-      <div style={{ textAlign: 'center', color: '#667085', fontSize: 13, marginBottom: 8 }}>{cell.date}</div>
+      <div style={{ textAlign: 'center', color: '#667085', fontSize: 13, marginBottom: 8, lineHeight: 1.3 }}>{cell.fullDate}</div>
       <div style={{ borderTop: '1px solid #f0f0f0', marginBottom: 6 }} />
       <div><span style={labelStyle}>Eventos:</span> {cell.eventsCount}</div>
 
