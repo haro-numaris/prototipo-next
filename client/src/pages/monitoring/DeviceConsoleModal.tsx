@@ -1,14 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Modal, Button, Select, Dropdown, Tooltip, Empty } from 'antd';
 import {
   CloseOutlined,
   InfoCircleOutlined,
   ReloadOutlined,
   DownOutlined,
-  DesktopOutlined,
-  SendOutlined,
 } from '@ant-design/icons';
-import { Monitor, Terminal } from 'lucide-react';
+import { Monitor, Terminal, Crosshair, SlidersHorizontal } from 'lucide-react';
+
+interface ActivityRecord {
+  id: string;
+  deviceTimestamp: string;
+  serverTimestamp: string;
+  movementStatus: string;
+  gsmSignal: number;
+  isHistorical: boolean;
+}
 
 interface CommandRecord {
   id: string;
@@ -22,6 +29,18 @@ interface CommandRecord {
 interface CommandDefinition {
   name: string;
   description: string;
+}
+
+interface ConnectivityCell {
+  date: string;
+  slotStart: string;
+  slotEnd: string;
+  state: 'realtime' | 'historical' | 'empty' | 'future';
+  eventsCount: number;
+  firstDeviceTimestamp?: string;
+  lastDeviceTimestamp?: string;
+  firstServerTimestamp?: string;
+  lastServerTimestamp?: string;
 }
 
 const AVAILABLE_COMMANDS: CommandDefinition[] = [
@@ -40,6 +59,95 @@ const MOCK_COMMANDS: CommandRecord[] = [
   { id: '5', time: '10:40:05 pm', command: 'Version_de_firmware', sentBy: 'mariana.manzo+test@numaris.com', status: 'cancelled' },
 ];
 
+const generateMockActivity = (): ActivityRecord[] => {
+  const records: ActivityRecord[] = [];
+  const now = new Date();
+  const statuses = ['Detenido', 'En movimiento', 'Ralentí', 'Detenido'];
+  for (let i = 0; i < 8; i++) {
+    const dt = new Date(now.getTime() - i * 35 * 60000);
+    const serverDt = new Date(dt.getTime() + Math.floor(Math.random() * 180000));
+    const isHist = i > 5 ? true : false;
+    records.push({
+      id: `act-${i}`,
+      deviceTimestamp: dt.toISOString(),
+      serverTimestamp: serverDt.toISOString(),
+      movementStatus: statuses[i % statuses.length],
+      gsmSignal: [100, 85, 92, 100, 78, 95, 88, 100][i],
+      isHistorical: isHist,
+    });
+  }
+  return records;
+};
+
+const generateConnectivityData = (numDays: number): ConnectivityCell[][] => {
+  const now = new Date();
+  const currentHour = now.getHours();
+  const currentSlot = currentHour * 2 + (now.getMinutes() >= 30 ? 1 : 0);
+  const days: ConnectivityCell[][] = [];
+
+  const seed = (d: number, s: number) => ((d * 48 + s) * 2654435761) >>> 0;
+
+  for (let d = 0; d < numDays; d++) {
+    const dayDate = new Date(now);
+    dayDate.setDate(dayDate.getDate() - (numDays - 1 - d));
+    const dateStr = dayDate.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+    const isToday = d === numDays - 1;
+    const slots: ConnectivityCell[] = [];
+
+    for (let s = 0; s < 48; s++) {
+      const h = Math.floor(s / 2);
+      const m = (s % 2) * 30;
+      const slotStart = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      const nextS = s + 1;
+      const nh = Math.floor(nextS / 2);
+      const nm = (nextS % 2) * 30;
+      const slotEnd = nextS < 48
+        ? `${String(nh).padStart(2, '0')}:${String(nm).padStart(2, '0')}`
+        : '00:00';
+
+      if (isToday && s > currentSlot) {
+        slots.push({ date: dateStr, slotStart, slotEnd, state: 'future', eventsCount: 0 });
+        continue;
+      }
+
+      const rng = seed(d, s) % 100;
+      let state: ConnectivityCell['state'];
+      let eventsCount = 0;
+
+      if (rng < 72) {
+        state = 'realtime';
+        eventsCount = 1 + (seed(d, s + 100) % 8);
+      } else if (rng < 82) {
+        state = 'historical';
+        eventsCount = 1 + (seed(d, s + 200) % 3);
+      } else {
+        state = 'empty';
+      }
+
+      const slotDate = new Date(dayDate);
+      slotDate.setHours(h, m, 0, 0);
+      const firstDev = slotDate.toISOString();
+      const lastDev = new Date(slotDate.getTime() + (seed(d, s + 300) % 1800000)).toISOString();
+      const firstSrv = new Date(slotDate.getTime() + (state === 'historical' ? 600000 : (seed(d, s + 400) % 120000))).toISOString();
+      const lastSrv = new Date(new Date(lastDev).getTime() + (state === 'historical' ? 900000 : (seed(d, s + 500) % 180000))).toISOString();
+
+      slots.push({
+        date: dateStr,
+        slotStart,
+        slotEnd,
+        state,
+        eventsCount,
+        firstDeviceTimestamp: state !== 'empty' ? firstDev : undefined,
+        lastDeviceTimestamp: state !== 'empty' ? lastDev : undefined,
+        firstServerTimestamp: state !== 'empty' ? firstSrv : undefined,
+        lastServerTimestamp: state !== 'empty' ? lastSrv : undefined,
+      });
+    }
+    days.push(slots);
+  }
+  return days;
+};
+
 type FilterType = 'all' | 'pending' | 'sent' | 'error' | 'cancelled' | 'responses';
 
 const FILTER_OPTIONS: { key: FilterType; label: string }[] = [
@@ -51,18 +159,214 @@ const FILTER_OPTIONS: { key: FilterType; label: string }[] = [
   { key: 'responses', label: 'Respuestas de comandos' },
 ];
 
+const formatDateTime = (iso: string) => {
+  const d = new Date(iso);
+  return d.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' })
+    + ', ' + d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false });
+};
+
+const formatShortTime = (iso: string) => {
+  const d = new Date(iso);
+  return d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+};
+
+const CELL_COLORS: Record<string, string> = {
+  realtime: '#52c41a',
+  historical: '#b37feb',
+  empty: '#e8e8e8',
+  future: '#f5f5f5',
+};
+
+const STATE_LABELS: Record<string, string> = {
+  realtime: 'En tiempo real',
+  historical: 'Histórico recuperado',
+  empty: 'Sin información',
+  future: 'Futuro',
+};
+
+const ConnectivityTooltipContent: React.FC<{ cell: ConnectivityCell }> = ({ cell }) => (
+  <div style={{ fontSize: 12, lineHeight: 1.6, maxWidth: 240, fontFamily: "'Source Sans 3', sans-serif" }}>
+    <div style={{ fontWeight: 600, marginBottom: 4 }}>{STATE_LABELS[cell.state]}</div>
+    <div><span style={{ color: '#8c8c8c' }}>Día:</span> {cell.date}</div>
+    <div><span style={{ color: '#8c8c8c' }}>Intervalo:</span> {cell.slotStart} – {cell.slotEnd}</div>
+    {cell.state === 'realtime' && (
+      <>
+        <div><span style={{ color: '#8c8c8c' }}>Eventos:</span> {cell.eventsCount}</div>
+        <div><span style={{ color: '#8c8c8c' }}>Primer disp.:</span> {cell.firstDeviceTimestamp ? formatShortTime(cell.firstDeviceTimestamp) : '—'}</div>
+        <div><span style={{ color: '#8c8c8c' }}>Último disp.:</span> {cell.lastDeviceTimestamp ? formatShortTime(cell.lastDeviceTimestamp) : '—'}</div>
+        <div><span style={{ color: '#8c8c8c' }}>Primer serv.:</span> {cell.firstServerTimestamp ? formatShortTime(cell.firstServerTimestamp) : '—'}</div>
+        <div><span style={{ color: '#8c8c8c' }}>Último serv.:</span> {cell.lastServerTimestamp ? formatShortTime(cell.lastServerTimestamp) : '—'}</div>
+      </>
+    )}
+    {cell.state === 'historical' && (
+      <>
+        <div><span style={{ color: '#8c8c8c' }}>Eventos hist.:</span> {cell.eventsCount}</div>
+        <div><span style={{ color: '#8c8c8c' }}>Primer disp.:</span> {cell.firstDeviceTimestamp ? formatShortTime(cell.firstDeviceTimestamp) : '—'}</div>
+        <div><span style={{ color: '#8c8c8c' }}>Último serv.:</span> {cell.lastServerTimestamp ? formatShortTime(cell.lastServerTimestamp) : '—'}</div>
+        <div style={{ marginTop: 4, color: '#8c8c8c', fontStyle: 'italic', fontSize: 11 }}>
+          La información fue recibida fuera del intervalo real esperado
+        </div>
+      </>
+    )}
+    {cell.state === 'empty' && (
+      <div style={{ marginTop: 4, color: '#8c8c8c', fontStyle: 'italic', fontSize: 11 }}>
+        No se recibieron eventos para este periodo
+      </div>
+    )}
+  </div>
+);
+
+const ConnectivityHeatmap: React.FC = () => {
+  const NUM_DAYS = 10;
+  const connectivityData = useMemo(() => generateConnectivityData(NUM_DAYS), []);
+
+  const stats = useMemo(() => {
+    let rt = 0, hist = 0, empty = 0, total = 0;
+    connectivityData.forEach(day => day.forEach(cell => {
+      if (cell.state === 'future') return;
+      total++;
+      if (cell.state === 'realtime') rt++;
+      else if (cell.state === 'historical') hist++;
+      else empty++;
+    }));
+    return {
+      realtime: total ? Math.round((rt / total) * 100) : 0,
+      historical: total ? Math.round((hist / total) * 100) : 0,
+      empty: total ? Math.round((empty / total) * 100) : 0,
+    };
+  }, [connectivityData]);
+
+  const timeLabels = useMemo(() => {
+    const labels: string[] = [];
+    for (let s = 0; s < 48; s++) {
+      const h = Math.floor(s / 2);
+      const m = (s % 2) * 30;
+      labels.push(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+    }
+    return labels;
+  }, []);
+
+  const CELL_SIZE = 11;
+  const CELL_GAP = 2;
+
+  return (
+    <div>
+      <div style={{
+        display: 'flex', gap: 24, marginBottom: 12, fontSize: 13, color: '#344054',
+        fontFamily: "'Source Sans 3', sans-serif",
+      }}>
+        <div>
+          <span style={{ fontWeight: 600, color: '#52c41a' }}>{stats.realtime}%</span>
+          <span style={{ color: '#667085', marginLeft: 4 }}>Tiempo real</span>
+        </div>
+        <div>
+          <span style={{ fontWeight: 600, color: '#b37feb' }}>{stats.historical}%</span>
+          <span style={{ color: '#667085', marginLeft: 4 }}>Histórico</span>
+        </div>
+        <div>
+          <span style={{ fontWeight: 600, color: '#bfbfbf' }}>{stats.empty}%</span>
+          <span style={{ color: '#667085', marginLeft: 4 }}>Sin info</span>
+        </div>
+      </div>
+
+      <div style={{
+        display: 'flex', gap: 12, marginBottom: 10, fontSize: 11, color: '#667085',
+        fontFamily: "'Source Sans 3', sans-serif",
+      }}>
+        {[
+          { color: '#52c41a', label: 'En tiempo real' },
+          { color: '#b37feb', label: 'Histórico recuperado' },
+          { color: '#e8e8e8', label: 'Sin información' },
+        ].map(l => (
+          <div key={l.label} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <div style={{ width: 10, height: 10, borderRadius: 2, background: l.color, flexShrink: 0 }} />
+            <span>{l.label}</span>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ overflowX: 'auto', overflowY: 'auto', maxHeight: 340 }} data-testid="connectivity-heatmap">
+        <div style={{ display: 'flex' }}>
+          <div style={{
+            width: 48, flexShrink: 0,
+            paddingTop: CELL_SIZE + CELL_GAP + 4,
+          }}>
+            {timeLabels.filter((_, i) => i % 4 === 0).map((label, i) => (
+              <div key={i} style={{
+                height: (CELL_SIZE + CELL_GAP) * 4,
+                fontSize: 9,
+                color: '#8c8c8c',
+                display: 'flex',
+                alignItems: 'flex-start',
+                lineHeight: '1',
+                fontFamily: "'Source Sans 3', sans-serif",
+              }}>
+                {label}
+              </div>
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', gap: CELL_GAP }}>
+            {connectivityData.map((day, dayIdx) => (
+              <div key={dayIdx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                <div style={{
+                  fontSize: 10, color: '#667085', fontWeight: 500,
+                  marginBottom: 4, whiteSpace: 'nowrap',
+                  fontFamily: "'Source Sans 3', sans-serif",
+                  height: CELL_SIZE,
+                  display: 'flex', alignItems: 'center',
+                }}>
+                  {day[0]?.date}
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: CELL_GAP }}>
+                  {day.map((cell, slotIdx) => (
+                    <Tooltip
+                      key={slotIdx}
+                      title={<ConnectivityTooltipContent cell={cell} />}
+                      placement="top"
+                      color="#1F1F1F"
+                      overlayStyle={{ maxWidth: 280 }}
+                    >
+                      <div
+                        data-testid={`cell-${dayIdx}-${slotIdx}`}
+                        style={{
+                          width: CELL_SIZE,
+                          height: CELL_SIZE,
+                          borderRadius: 2,
+                          background: CELL_COLORS[cell.state],
+                          opacity: cell.state === 'future' ? 0.35 : 1,
+                          cursor: cell.state !== 'future' ? 'pointer' : 'default',
+                          transition: 'opacity 0.15s',
+                        }}
+                      />
+                    </Tooltip>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 interface DeviceConsoleModalProps {
   open: boolean;
   onClose: () => void;
   unitName: string;
   unitLabel?: string;
+  deviceId?: string;
 }
 
-const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, unitName, unitLabel }) => {
-  const [activeTab, setActiveTab] = useState<'activity' | 'commands'>('commands');
+const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, unitName, unitLabel, deviceId }) => {
+  const [activeTab, setActiveTab] = useState<'activity' | 'commands'>('activity');
   const [selectedCommand, setSelectedCommand] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterType>('all');
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
+
+  const mockActivity = useMemo(() => generateMockActivity(), []);
+  const hasActivity = mockActivity.length > 0;
 
   const filteredCommands = MOCK_COMMANDS.filter(cmd => {
     if (filter === 'all') return true;
@@ -74,28 +378,32 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
     return true;
   });
 
+  const displayDeviceId = deviceId || '860896050410562';
+
   return (
     <Modal
       open={open}
       onCancel={onClose}
       footer={null}
-      width={780}
+      width={880}
       title={
-        <span style={{ fontSize: 16, fontWeight: 600 }}>Consola de Dispositivo</span>
+        <span style={{ fontSize: 16, fontWeight: 600, fontFamily: "'Source Sans 3', sans-serif" }}>
+          Consola de Dispositivo
+        </span>
       }
       closeIcon={<CloseOutlined />}
       styles={{ body: { padding: 0 } }}
       data-testid="modal-device-console"
     >
-      <div style={{ display: 'flex', minHeight: 420 }}>
-        <div style={{ width: 200, borderRight: '1px solid #f0f0f0', padding: '16px 0' }}>
+      <div style={{ display: 'flex', minHeight: 480, fontFamily: "'Source Sans 3', sans-serif" }}>
+        <div style={{ width: 200, borderRight: '1px solid #f0f0f0', padding: '16px 0', flexShrink: 0 }}>
           <div style={{ padding: '0 16px', marginBottom: 4 }}>
-            <a style={{ color: '#1867FF', fontWeight: 500, fontSize: 14 }} data-testid="link-device-name">
-              {unitLabel || unitName}
+            <a style={{ color: '#1867FF', fontWeight: 500, fontSize: 14 }} data-testid="link-device-id">
+              {displayDeviceId}
             </a>
           </div>
           <div style={{ padding: '0 16px', marginBottom: 16, color: '#667085', fontSize: 13 }}>
-            {unitName}
+            {unitLabel || unitName}
           </div>
 
           <div style={{ padding: '0 16px', marginBottom: 8 }}>
@@ -108,15 +416,13 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
             data-testid="tab-activity"
             onClick={() => setActiveTab('activity')}
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              padding: '8px 16px',
-              cursor: 'pointer',
+              display: 'flex', alignItems: 'center', gap: 8,
+              padding: '8px 16px', cursor: 'pointer',
               background: activeTab === 'activity' ? '#F0F5FF' : 'transparent',
               color: activeTab === 'activity' ? '#1867FF' : '#344054',
               fontWeight: activeTab === 'activity' ? 500 : 400,
               fontSize: 14,
+              borderLeft: activeTab === 'activity' ? '2px solid #1867FF' : '2px solid transparent',
             }}
           >
             <Monitor size={16} />
@@ -126,15 +432,13 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
             data-testid="tab-commands"
             onClick={() => setActiveTab('commands')}
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              padding: '8px 16px',
-              cursor: 'pointer',
+              display: 'flex', alignItems: 'center', gap: 8,
+              padding: '8px 16px', cursor: 'pointer',
               background: activeTab === 'commands' ? '#F0F5FF' : 'transparent',
               color: activeTab === 'commands' ? '#1867FF' : '#344054',
               fontWeight: activeTab === 'commands' ? 500 : 400,
               fontSize: 14,
+              borderLeft: activeTab === 'commands' ? '2px solid #1867FF' : '2px solid transparent',
             }}
           >
             <Terminal size={16} />
@@ -142,22 +446,100 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
           </div>
         </div>
 
-        <div style={{ flex: 1, padding: '20px 24px', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ flex: 1, padding: '20px 24px', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           {activeTab === 'activity' && (
-            <div>
-              <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 16 }}>Actividad</div>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 280 }}>
-                <Empty
-                  image={Empty.PRESENTED_IMAGE_SIMPLE}
-                  description={<span style={{ color: '#667085' }}>No hay actividad disponible</span>}
-                />
-              </div>
+            <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden' }}>
+              <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 16, color: '#1f2937' }}>Actividad</div>
+
+              {!hasActivity ? (
+                <div style={{
+                  border: '1px solid #f0f0f0', borderRadius: 8, flex: 1,
+                  display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                }}>
+                  <Empty
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                    description={<span style={{ color: '#667085' }}>No hay actividad disponible</span>}
+                  />
+                </div>
+              ) : (
+                <div style={{ flex: 1, overflow: 'auto' }}>
+                  <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, overflow: 'hidden', marginBottom: 24 }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+                      <thead>
+                        <tr style={{ background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
+                          <th style={{
+                            padding: '10px 12px', textAlign: 'left', fontWeight: 500, color: '#667085',
+                            width: 32,
+                          }}>
+                            <Crosshair size={14} color="#667085" />
+                          </th>
+                          <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: 500, color: '#667085' }}>
+                            Fecha del dispositivo
+                          </th>
+                          <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: 500, color: '#667085' }}>
+                            Fecha del servidor
+                          </th>
+                          <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: 500, color: '#667085' }}>
+                            Estado de movimiento
+                          </th>
+                          <th style={{ padding: '10px 12px', textAlign: 'left', fontWeight: 500, color: '#667085' }}>
+                            Señal GSM
+                          </th>
+                          <th style={{ padding: '10px 8px', textAlign: 'center', fontWeight: 500, color: '#667085', width: 36 }}>
+                            <SlidersHorizontal size={14} color="#667085" />
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {mockActivity.map((record) => (
+                          <tr key={record.id} style={{ borderBottom: '1px solid #f5f5f5' }}
+                            data-testid={`activity-row-${record.id}`}>
+                            <td style={{ padding: '10px 12px' }}>
+                              <div style={{
+                                width: 10, height: 10, borderRadius: '50%',
+                                background: record.isHistorical ? '#b37feb' : '#52c41a',
+                              }} />
+                            </td>
+                            <td style={{ padding: '10px 12px', color: '#344054' }}>
+                              {formatDateTime(record.deviceTimestamp)}
+                            </td>
+                            <td style={{ padding: '10px 12px', color: '#344054' }}>
+                              {formatDateTime(record.serverTimestamp)}
+                            </td>
+                            <td style={{ padding: '10px 12px', color: '#344054' }}>
+                              {record.movementStatus}
+                            </td>
+                            <td style={{ padding: '10px 12px', color: '#344054' }}>
+                              {record.gsmSignal} %
+                            </td>
+                            <td style={{ padding: '10px 8px', textAlign: 'center' }}>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div style={{
+                    borderTop: '1px solid #f0f0f0', paddingTop: 20,
+                  }}>
+                    <div style={{ fontSize: 15, fontWeight: 600, color: '#1f2937', marginBottom: 4 }}>
+                      Conectividad
+                    </div>
+                    <div style={{ fontSize: 12, color: '#667085', marginBottom: 16, lineHeight: 1.5 }}>
+                      Visualiza si el dispositivo transmitió información en tiempo real por intervalo de 30 minutos.
+                      La información histórica recuperada no cuenta como conectividad en tiempo real.
+                    </div>
+                    <ConnectivityHeatmap />
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
           {activeTab === 'commands' && (
             <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-              <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 16 }}>Comandos</div>
+              <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 16, color: '#1f2937' }}>Comandos</div>
 
               <div style={{ marginBottom: 20 }}>
                 <div style={{ fontSize: 13, color: '#344054', marginBottom: 6 }}>Enviar comando</div>
@@ -210,15 +592,9 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
 
               <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, flex: 1, overflow: 'auto' }}>
                 <div style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: '8px 16px',
-                  background: '#fafafa',
-                  borderBottom: '1px solid #f0f0f0',
-                  fontSize: 13,
-                  fontWeight: 500,
-                  color: '#344054',
+                  display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                  padding: '8px 16px', background: '#fafafa',
+                  borderBottom: '1px solid #f0f0f0', fontSize: 13, fontWeight: 500, color: '#344054',
                 }}>
                   <span>31 de Marzo de 2026</span>
                   <Button type="text" icon={<ReloadOutlined />} size="small" data-testid="button-reload-commands" />
@@ -228,12 +604,9 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
                   <div key={cmd.id}>
                     <div
                       style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        padding: '10px 16px',
-                        borderBottom: '1px solid #f5f5f5',
-                        fontSize: 13,
-                        gap: 12,
+                        display: 'flex', alignItems: 'center',
+                        padding: '10px 16px', borderBottom: '1px solid #f5f5f5',
+                        fontSize: 13, gap: 12,
                       }}
                       data-testid={`command-row-${cmd.id}`}
                     >
@@ -243,10 +616,7 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
                       </span>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
                         {cmd.chainCommands && (
-                          <Button
-                            type="link"
-                            size="small"
-                            style={{ fontSize: 12, padding: 0 }}
+                          <Button type="link" size="small" style={{ fontSize: 12, padding: 0 }}
                             onClick={() => setExpandedRow(expandedRow === cmd.id ? null : cmd.id)}
                             data-testid={`button-toggle-chain-${cmd.id}`}
                           >
