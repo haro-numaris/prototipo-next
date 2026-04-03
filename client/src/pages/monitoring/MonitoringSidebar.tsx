@@ -141,7 +141,7 @@ const StatusIcons: React.FC<{ estado: Unidad['estado'] }> = ({ estado }) => {
   const reportColor = isActive ? '#22c55e' : '#ef4444';
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
       {estado === 'Activo' || estado === 'En ruta' ? <PlayIcon /> :
        estado === 'Detenido' ? <StopIcon /> : <PauseIcon />}
       <MotorIcon color={motorColor} />
