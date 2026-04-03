@@ -425,7 +425,7 @@ const ConnectivityHeatmap: React.FC = () => {
         </div>
       </div>
 
-      <div style={{ borderTop: '1px solid #e5e7eb', marginTop: 16, paddingTop: 10, paddingBottom: 10, marginLeft: -20, marginRight: -20, paddingLeft: 20, paddingRight: 20 }}>
+      <div style={{ borderTop: '1px solid #e5e7eb', marginTop: 16, paddingTop: 10, paddingBottom: 0, marginLeft: -20, marginRight: -20, paddingLeft: 20, paddingRight: 20 }}>
         <div style={{
           display: 'flex', gap: 16, fontSize: 14, color: '#667085',
           fontFamily: "'Source Sans 3', sans-serif",
