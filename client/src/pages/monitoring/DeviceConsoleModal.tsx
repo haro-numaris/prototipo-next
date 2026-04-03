@@ -726,9 +726,9 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
             <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden' }}>
               <div style={{ flex: 1, overflow: 'auto', border: '1px solid #e5e7eb', borderRadius: 8, padding: 20 }}>
                 <ConnectivityHeatmap />
-                <div style={{ fontSize: 14, color: '#667085', lineHeight: 1.5, marginTop: 16, textAlign: 'center' }}>
-                  La información histórica recuperada no cuenta como conectividad en tiempo real.
-                </div>
+              </div>
+              <div style={{ fontSize: 14, color: '#667085', lineHeight: 1.5, marginTop: 12, textAlign: 'left' }}>
+                La información histórica recuperada no cuenta como conectividad en tiempo real.
               </div>
             </div>
           )}
