@@ -257,7 +257,6 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
             {cell.lastServerTimestamp && (
               <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px', textAlign: 'left' }}><span style={labelStyle}>Último:</span> {formatShortTime(cell.lastServerTimestamp)}</div>
             )}
-            <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px', textAlign: 'left' }}><span style={labelStyle}>Mensajes:</span> {cell.messagesCount}</div>
           </div>
 
           {delay && (
