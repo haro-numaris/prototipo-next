@@ -9,6 +9,7 @@ import {
   getEstadoBadge, getSeveridadColor, getStatusColor,
   formatLastReport,
 } from './mockData';
+import DeviceConsoleModal from './DeviceConsoleModal';
 
 const { Text } = Typography;
 
@@ -681,6 +682,14 @@ const HistorialTab: React.FC<{
 
 const UnitRowMenu: React.FC<{ unitId: string; unitName: string }> = ({ unitId, unitName }) => {
   const [open, setOpen] = useState(false);
+  const [consoleOpen, setConsoleOpen] = useState(false);
+  const [consoleTab, setConsoleTab] = useState<'activity' | 'commands'>('activity');
+
+  const openConsole = (tab: 'activity' | 'commands') => {
+    setConsoleTab(tab);
+    setConsoleOpen(true);
+    setOpen(false);
+  };
 
   const menuContent = (
     <div style={{
@@ -695,19 +704,19 @@ const UnitRowMenu: React.FC<{ unitId: string; unitName: string }> = ({ unitId, u
       {[
         { icon: <Route size={18} strokeWidth={2} />, label: 'Ver recorrido de hoy', divider: true },
         { icon: <ExternalLink size={18} strokeWidth={2} />, label: 'Compartir ubicación', divider: true },
-        { icon: <Monitor size={18} strokeWidth={1.5} />, label: 'Consola del dispositivo', disabled: true, suffixIcon: <ExternalLink size={14} strokeWidth={1.5} />, divider: true },
+        { icon: <Monitor size={18} strokeWidth={1.5} />, label: 'Consola del dispositivo', suffixIcon: <ExternalLink size={14} strokeWidth={1.5} />, divider: true, action: () => openConsole('activity') },
       ].map((action, idx) => (
         <React.Fragment key={action.label}>
           <div
             data-testid={`menu-action-${unitId}-${idx}`}
-            onClick={(e) => { e.stopPropagation(); if (!action.disabled) setOpen(false); }}
+            onClick={(e) => { e.stopPropagation(); if (action.action) action.action(); else setOpen(false); }}
             style={{
               display: 'flex', alignItems: 'center', gap: 12, padding: '10px 16px',
-              cursor: action.disabled ? 'default' : 'pointer',
-              color: action.disabled ? '#c0c4cc' : '#1f2937',
+              cursor: 'pointer',
+              color: '#1f2937',
               fontSize: 14, fontWeight: 400, transition: 'background 0.12s',
             }}
-            onMouseEnter={e => { if (!action.disabled) e.currentTarget.style.backgroundColor = '#f5f7fa'; }}
+            onMouseEnter={e => { e.currentTarget.style.backgroundColor = '#f5f7fa'; }}
             onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; }}
           >
             <span style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>{action.icon}</span>
@@ -718,17 +727,20 @@ const UnitRowMenu: React.FC<{ unitId: string; unitName: string }> = ({ unitId, u
         </React.Fragment>
       ))}
       {[
-        { icon: <Send size={16} strokeWidth={1.5} />, label: 'Enviar comando' },
-        { icon: <Terminal size={16} strokeWidth={1.5} />, label: 'Actividad del dispositivo' },
+        { icon: <Send size={16} strokeWidth={1.5} />, label: 'Enviar comando', action: () => openConsole('commands') },
+        { icon: <Terminal size={16} strokeWidth={1.5} />, label: 'Actividad del dispositivo', action: () => openConsole('activity') },
       ].map((sub, idx) => (
         <div
           key={sub.label}
           data-testid={`menu-sub-${unitId}-${idx}`}
-          onClick={(e) => e.stopPropagation()}
+          onClick={(e) => { e.stopPropagation(); sub.action(); }}
           style={{
             display: 'flex', alignItems: 'center', gap: 10, padding: '8px 16px 8px 44px',
-            cursor: 'default', color: '#c0c4cc', fontSize: 13, fontWeight: 400,
+            cursor: 'pointer', color: '#667085', fontSize: 13, fontWeight: 400,
+            transition: 'background 0.12s',
           }}
+          onMouseEnter={e => { e.currentTarget.style.backgroundColor = '#f5f7fa'; }}
+          onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; }}
         >
           <span style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>{sub.icon}</span>
           <span>{sub.label}</span>
@@ -738,40 +750,49 @@ const UnitRowMenu: React.FC<{ unitId: string; unitName: string }> = ({ unitId, u
   );
 
   return (
-    <Popover
-      content={menuContent}
-      trigger="click"
-      open={open}
-      onOpenChange={setOpen}
-      placement="bottomRight"
-      arrow={false}
-      overlayInnerStyle={{ padding: 0, background: 'transparent', boxShadow: 'none', border: 'none' }}
-    >
-      <button
-        type="button"
-        data-testid={`button-ellipsis-${unitId}`}
-        onClick={(e) => { e.stopPropagation(); setOpen(!open); }}
-        style={{
-          width: 28,
-          height: 28,
-          border: 'none',
-          background: 'transparent',
-          borderRadius: 6,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          cursor: 'pointer',
-          color: '#9ca3af',
-          padding: 0,
-          flexShrink: 0,
-          transition: 'background 0.15s, color 0.15s',
-        }}
-        onMouseEnter={e => { e.currentTarget.style.background = '#f3f4f6'; e.currentTarget.style.color = '#4b5563'; }}
-        onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#9ca3af'; }}
+    <>
+      <Popover
+        content={menuContent}
+        trigger="click"
+        open={open}
+        onOpenChange={setOpen}
+        placement="bottomRight"
+        arrow={false}
+        overlayInnerStyle={{ padding: 0, background: 'transparent', boxShadow: 'none', border: 'none' }}
       >
-        <MoreVertical size={16} />
-      </button>
-    </Popover>
+        <button
+          type="button"
+          data-testid={`button-ellipsis-${unitId}`}
+          onClick={(e) => { e.stopPropagation(); setOpen(!open); }}
+          style={{
+            width: 28,
+            height: 28,
+            border: 'none',
+            background: 'transparent',
+            borderRadius: 6,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            color: '#9ca3af',
+            padding: 0,
+            flexShrink: 0,
+            transition: 'background 0.15s, color 0.15s',
+          }}
+          onMouseEnter={e => { e.currentTarget.style.background = '#f3f4f6'; e.currentTarget.style.color = '#4b5563'; }}
+          onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#9ca3af'; }}
+        >
+          <MoreVertical size={16} />
+        </button>
+      </Popover>
+      <DeviceConsoleModal
+        open={consoleOpen}
+        onClose={() => setConsoleOpen(false)}
+        unitName={unitName}
+        unitLabel={unitName}
+        defaultTab={consoleTab}
+      />
+    </>
   );
 };
 

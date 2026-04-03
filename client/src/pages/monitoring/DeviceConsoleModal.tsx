@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Modal, Button, Select, Dropdown, Tooltip, Empty } from 'antd';
 import {
   CloseOutlined,
@@ -357,10 +357,12 @@ interface DeviceConsoleModalProps {
   unitName: string;
   unitLabel?: string;
   deviceId?: string;
+  defaultTab?: 'activity' | 'commands';
 }
 
-const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, unitName, unitLabel, deviceId }) => {
-  const [activeTab, setActiveTab] = useState<'activity' | 'commands'>('activity');
+const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, unitName, unitLabel, deviceId, defaultTab = 'activity' }) => {
+  const [activeTab, setActiveTab] = useState<'activity' | 'commands'>(defaultTab);
+  useEffect(() => { if (open) setActiveTab(defaultTab); }, [open, defaultTab]);
   const [selectedCommand, setSelectedCommand] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterType>('all');
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
