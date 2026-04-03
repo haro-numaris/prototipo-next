@@ -308,7 +308,7 @@ const ConnectivityHeatmap: React.FC = () => {
     return labels;
   }, []);
 
-  const CELL_GAP = 1;
+  const CELL_GAP = 2;
   const DAY_LABEL_W = 52;
   const containerRef = useRef<HTMLDivElement>(null);
   const cellSize = 10;
