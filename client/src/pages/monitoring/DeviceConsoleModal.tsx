@@ -227,7 +227,10 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
       </div>
       <div style={{ textAlign: 'center', color: '#667085', fontSize: 13, marginBottom: 10, lineHeight: 1.5 }}>{cell.fullDate}</div>
       <div style={{ borderTop: '1px solid #f0f0f0', marginBottom: 6 }} />
-      <div><span style={labelStyle}>Eventos:</span> {cell.eventsCount}</div>
+
+      {!hasData && (
+        <div><span style={labelStyle}>Eventos:</span> {cell.eventsCount}</div>
+      )}
 
       {hasData && (
         <>
@@ -239,6 +242,7 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
             {cell.lastDeviceTimestamp && (
               <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px', textAlign: 'left' }}><span style={labelStyle}>Último:</span> {formatShortTime(cell.lastDeviceTimestamp)}</div>
             )}
+            <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px', textAlign: 'left' }}><span style={labelStyle}>Eventos:</span> {cell.eventsCount}</div>
           </div>
 
           <div style={groupTitleStyle}>Mensajes recibidos por servidor</div>
