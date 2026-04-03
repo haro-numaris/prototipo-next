@@ -225,9 +225,11 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
         <div style={{ width: 10, height: 10, borderRadius: 2, background: CELL_COLORS[cell.state], flexShrink: 0 }} />
         {STATE_LABELS[cell.state]}
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, color: '#1f2937', fontWeight: 700, fontSize: 20, marginBottom: 4, lineHeight: 1.5, background: '#f9fafb', borderRadius: 6, padding: '6px 4px' }}>
-        <Clock size={18} style={{ color: '#8c8c8c' }} />
-        {cell.slotStart} – {cell.slotEnd}
+      <div style={{ textAlign: 'center', marginBottom: 4 }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#1f2937', fontWeight: 700, fontSize: 20, lineHeight: 1.5, background: '#f9fafb', borderRadius: 6, padding: '6px 8px' }}>
+          <Clock size={18} style={{ color: '#8c8c8c' }} />
+          {cell.slotStart} – {cell.slotEnd}
+        </span>
       </div>
       <div style={{ textAlign: 'center', color: '#667085', fontSize: 13, marginBottom: 10, lineHeight: 1.5 }}>{cell.fullDate}</div>
       <div style={{ borderTop: '1px solid #f0f0f0', marginBottom: 6 }} />
