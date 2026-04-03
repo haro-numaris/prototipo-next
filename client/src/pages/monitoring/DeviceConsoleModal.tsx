@@ -249,19 +249,19 @@ const ConnectivityHeatmap: React.FC = () => {
     return labels;
   }, []);
 
-  const CELL_GAP = 3;
-  const TIME_LABEL_W = 40;
+  const CELL_GAP = 2;
+  const DAY_LABEL_W = 52;
   const containerRef = useRef<HTMLDivElement>(null);
-  const [cellSize, setCellSize] = useState(11);
+  const [cellSize, setCellSize] = useState(10);
 
   const measureCells = useCallback(() => {
     if (!containerRef.current) return;
-    const availW = containerRef.current.clientWidth - TIME_LABEL_W;
-    const numDays = connectivityData.length;
-    const colGap = CELL_GAP * (numDays - 1);
-    const maxCellW = Math.floor((availW - colGap) / numDays);
-    setCellSize(Math.max(11, Math.min(maxCellW, 28)));
-  }, [connectivityData.length]);
+    const availW = containerRef.current.clientWidth - DAY_LABEL_W;
+    const numSlots = 48;
+    const totalGap = CELL_GAP * (numSlots - 1);
+    const maxCellW = Math.floor((availW - totalGap) / numSlots);
+    setCellSize(Math.max(8, Math.min(maxCellW, 18)));
+  }, []);
 
   useEffect(() => {
     measureCells();
@@ -269,6 +269,14 @@ const ConnectivityHeatmap: React.FC = () => {
     if (containerRef.current) ro.observe(containerRef.current);
     return () => ro.disconnect();
   }, [measureCells]);
+
+  const hourLabels = useMemo(() => {
+    const labels: string[] = [];
+    for (let h = 0; h < 24; h++) {
+      labels.push(`${String(h).padStart(2, '0')}:00`);
+    }
+    return labels;
+  }, []);
 
   return (
     <div ref={containerRef}>
@@ -307,66 +315,61 @@ const ConnectivityHeatmap: React.FC = () => {
       </div>
 
       <div style={{ overflowX: 'auto', overflowY: 'auto' }} data-testid="connectivity-heatmap">
-        <div style={{ display: 'flex' }}>
-          <div style={{
-            width: TIME_LABEL_W, flexShrink: 0,
-            paddingTop: 20 + CELL_GAP,
-          }}>
-            {timeLabels.filter((_, i) => i % 4 === 0).map((label, i) => (
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', marginLeft: DAY_LABEL_W, marginBottom: 4 }}>
+            {hourLabels.map((label, i) => (
               <div key={i} style={{
-                height: (cellSize + CELL_GAP) * 4,
-                fontSize: 11,
+                width: (cellSize * 2) + CELL_GAP,
+                marginRight: CELL_GAP,
+                fontSize: 9,
                 color: '#8c8c8c',
-                display: 'flex',
-                alignItems: 'flex-start',
-                lineHeight: '1',
+                textAlign: 'center',
                 fontFamily: "'Source Sans 3', sans-serif",
+                whiteSpace: 'nowrap',
               }}>
                 {label}
               </div>
             ))}
           </div>
 
-          <div style={{ display: 'flex', gap: CELL_GAP, flex: 1 }}>
-            {connectivityData.map((day, dayIdx) => (
-              <div key={dayIdx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1 }}>
-                <div style={{
-                  fontSize: 11, color: '#667085', fontWeight: 500,
-                  marginBottom: 4, whiteSpace: 'nowrap',
-                  fontFamily: "'Source Sans 3', sans-serif",
-                  height: 16,
-                  display: 'flex', alignItems: 'center',
-                }}>
-                  {day[0]?.date}
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: CELL_GAP, alignItems: 'center', width: '100%' }}>
-                  {day.map((cell, slotIdx) => (
-                    <Popover
-                      key={slotIdx}
-                      content={<ConnectivityPopoverContent cell={cell} />}
-                      trigger="hover"
-                      placement="right"
-                      arrow={true}
-                      overlayInnerStyle={{ padding: '12px 16px', borderRadius: 10, boxShadow: '0 6px 24px rgba(0,0,0,0.12)' }}
-                    >
-                      <div
-                        data-testid={`cell-${dayIdx}-${slotIdx}`}
-                        style={{
-                          width: cellSize,
-                          height: cellSize,
-                          borderRadius: 3,
-                          background: CELL_COLORS[cell.state],
-                          opacity: cell.state === 'future' ? 0.35 : 1,
-                          cursor: cell.state !== 'future' ? 'pointer' : 'default',
-                          transition: 'all 0.15s',
-                        }}
-                      />
-                    </Popover>
-                  ))}
-                </div>
+          {connectivityData.map((day, dayIdx) => (
+            <div key={dayIdx} style={{ display: 'flex', alignItems: 'center', marginBottom: CELL_GAP }}>
+              <div style={{
+                width: DAY_LABEL_W, flexShrink: 0,
+                fontSize: 11, color: '#667085', fontWeight: 500,
+                whiteSpace: 'nowrap',
+                fontFamily: "'Source Sans 3', sans-serif",
+                paddingRight: 8,
+              }}>
+                {day[0]?.date}
               </div>
-            ))}
-          </div>
+              <div style={{ display: 'flex', gap: CELL_GAP }}>
+                {day.map((cell, slotIdx) => (
+                  <Popover
+                    key={slotIdx}
+                    content={<ConnectivityPopoverContent cell={cell} />}
+                    trigger="hover"
+                    placement="top"
+                    arrow={true}
+                    overlayInnerStyle={{ padding: '12px 16px', borderRadius: 10, boxShadow: '0 6px 24px rgba(0,0,0,0.12)' }}
+                  >
+                    <div
+                      data-testid={`cell-${dayIdx}-${slotIdx}`}
+                      style={{
+                        width: cellSize,
+                        height: cellSize,
+                        borderRadius: 2,
+                        background: CELL_COLORS[cell.state],
+                        opacity: cell.state === 'future' ? 0.35 : 1,
+                        cursor: cell.state !== 'future' ? 'pointer' : 'default',
+                        transition: 'all 0.15s',
+                      }}
+                    />
+                  </Popover>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>
