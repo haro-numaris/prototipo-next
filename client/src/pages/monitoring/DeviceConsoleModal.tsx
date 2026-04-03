@@ -301,22 +301,6 @@ const ConnectivityHeatmap: React.FC = () => {
         </div>
       </div>
 
-      <div style={{
-        display: 'flex', gap: 12, marginBottom: 10, fontSize: 14, color: '#667085',
-        fontFamily: "'Source Sans 3', sans-serif",
-      }}>
-        {[
-          { color: '#52c41a', label: 'En tiempo real' },
-          { color: '#b37feb', label: 'Histórico recuperado' },
-          { color: '#e8e8e8', label: 'Sin información' },
-        ].map(l => (
-          <div key={l.label} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <div style={{ width: 10, height: 10, borderRadius: 2, background: l.color, flexShrink: 0 }} />
-            <span>{l.label}</span>
-          </div>
-        ))}
-      </div>
-
       <div style={{ overflowX: 'auto', overflowY: 'auto' }} data-testid="connectivity-heatmap">
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', marginLeft: DAY_LABEL_W, marginBottom: 4 }}>
@@ -372,6 +356,24 @@ const ConnectivityHeatmap: React.FC = () => {
                   </Popover>
                 ))}
               </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ borderTop: '1px solid #e5e7eb', marginTop: 16, paddingTop: 12 }}>
+        <div style={{
+          display: 'flex', gap: 16, fontSize: 14, color: '#667085',
+          fontFamily: "'Source Sans 3', sans-serif",
+        }}>
+          {[
+            { color: '#52c41a', label: 'En tiempo real' },
+            { color: '#b37feb', label: 'Histórico recuperado' },
+            { color: '#e8e8e8', label: 'Sin información' },
+          ].map(l => (
+            <div key={l.label} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <div style={{ width: 10, height: 10, borderRadius: 2, background: l.color, flexShrink: 0 }} />
+              <span>{l.label}</span>
             </div>
           ))}
         </div>
