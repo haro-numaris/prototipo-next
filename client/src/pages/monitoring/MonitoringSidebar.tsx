@@ -1085,7 +1085,6 @@ const ZonasSectionSidebar: React.FC<{ zonas: Zona[]; onToggle: (id: string) => v
         color: 'rgba(37, 37, 37, 0.88)', flexShrink: 0, position: 'relative',
       }}>
         <div style={{ flex: 1 }}>Zona</div>
-        <div style={{ width: '80px', textAlign: 'center' }}>Visible</div>
         <button
           type="button"
           style={{
@@ -1119,19 +1118,9 @@ const ZonasSectionSidebar: React.FC<{ zonas: Zona[]; onToggle: (id: string) => v
               <div style={{ width: 28, height: 28, borderRadius: 6, backgroundColor: zona.color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <MapPin size={16} color="white" fill="white" />
               </div>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 600, fontSize: 14, color: '#2563eb', textTransform: 'uppercase', letterSpacing: 0.3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {zona.nombre}
-                </div>
-                <div style={{ fontSize: 12, color: '#9ca3af', display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                  {zona.etiquetas.slice(0, 3).map(t => (
-                    <span key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 4, backgroundColor: '#dbeafe', color: '#2563eb', fontSize: 13, fontWeight: 500 }}>{t}</span>
-                  ))}
-                </div>
+              <div style={{ fontWeight: 600, fontSize: 14, color: '#2563eb', textTransform: 'uppercase', letterSpacing: 0.3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {zona.nombre}
               </div>
-            </div>
-            <div style={{ width: 80, display: 'flex', justifyContent: 'center' }}>
-              <Switch size="small" checked={zona.visible} onChange={() => onToggle(zona.id)} data-testid={`toggle-zone-${zona.id}`} />
             </div>
           </div>
         ))}
