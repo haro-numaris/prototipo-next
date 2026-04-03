@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Modal, Button, Select, Dropdown, Tooltip, Empty } from 'antd';
+import { Modal, Button, Select, Dropdown, Tooltip, Empty, Popover } from 'antd';
 import {
   CloseOutlined,
   InfoCircleOutlined,
@@ -185,9 +185,11 @@ const STATE_LABELS: Record<string, string> = {
   future: 'Futuro',
 };
 
-const ConnectivityTooltipContent: React.FC<{ cell: ConnectivityCell }> = ({ cell }) => (
-  <div style={{ fontSize: 12, lineHeight: 1.6, maxWidth: 240, fontFamily: "'Source Sans 3', sans-serif" }}>
-    <div style={{ fontWeight: 600, marginBottom: 4 }}>{STATE_LABELS[cell.state]}</div>
+const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell }) => (
+  <div style={{ fontSize: 13, lineHeight: 1.7, maxWidth: 260, fontFamily: "'Source Sans 3', sans-serif", color: '#344054' }}>
+    <div style={{ fontWeight: 600, marginBottom: 6, color: CELL_COLORS[cell.state] === '#e8e8e8' ? '#667085' : CELL_COLORS[cell.state], fontSize: 14 }}>
+      {STATE_LABELS[cell.state]}
+    </div>
     <div><span style={{ color: '#8c8c8c' }}>Día:</span> {cell.date}</div>
     <div><span style={{ color: '#8c8c8c' }}>Intervalo:</span> {cell.slotStart} – {cell.slotEnd}</div>
     {cell.state === 'realtime' && (
@@ -204,13 +206,13 @@ const ConnectivityTooltipContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
         <div><span style={{ color: '#8c8c8c' }}>Eventos hist.:</span> {cell.eventsCount}</div>
         <div><span style={{ color: '#8c8c8c' }}>Primer disp.:</span> {cell.firstDeviceTimestamp ? formatShortTime(cell.firstDeviceTimestamp) : '—'}</div>
         <div><span style={{ color: '#8c8c8c' }}>Último serv.:</span> {cell.lastServerTimestamp ? formatShortTime(cell.lastServerTimestamp) : '—'}</div>
-        <div style={{ marginTop: 4, color: '#8c8c8c', fontStyle: 'italic', fontSize: 11 }}>
+        <div style={{ marginTop: 6, color: '#b37feb', fontStyle: 'italic', fontSize: 12 }}>
           La información fue recibida fuera del intervalo real esperado
         </div>
       </>
     )}
     {cell.state === 'empty' && (
-      <div style={{ marginTop: 4, color: '#8c8c8c', fontStyle: 'italic', fontSize: 11 }}>
+      <div style={{ marginTop: 4, color: '#8c8c8c', fontStyle: 'italic', fontSize: 12 }}>
         No se recibieron eventos para este periodo
       </div>
     )}
@@ -321,12 +323,13 @@ const ConnectivityHeatmap: React.FC = () => {
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: CELL_GAP }}>
                   {day.map((cell, slotIdx) => (
-                    <Tooltip
+                    <Popover
                       key={slotIdx}
-                      title={<ConnectivityTooltipContent cell={cell} />}
-                      placement="top"
-                      color="#1F1F1F"
-                      overlayStyle={{ maxWidth: 280 }}
+                      content={<ConnectivityPopoverContent cell={cell} />}
+                      trigger="hover"
+                      placement="right"
+                      arrow={true}
+                      overlayInnerStyle={{ padding: '12px 16px', borderRadius: 10, boxShadow: '0 6px 24px rgba(0,0,0,0.12)' }}
                     >
                       <div
                         data-testid={`cell-${dayIdx}-${slotIdx}`}
@@ -340,7 +343,7 @@ const ConnectivityHeatmap: React.FC = () => {
                           transition: 'opacity 0.15s',
                         }}
                       />
-                    </Tooltip>
+                    </Popover>
                   ))}
                 </div>
               </div>
