@@ -5,8 +5,9 @@ import {
   InfoCircleOutlined,
   ReloadOutlined,
   DownOutlined,
+  ClockCircleOutlined,
 } from '@ant-design/icons';
-import { Monitor, Terminal, Crosshair, SlidersHorizontal } from 'lucide-react';
+import { Monitor, Send, Crosshair, SlidersHorizontal } from 'lucide-react';
 
 interface ActivityRecord {
   id: string;
@@ -443,7 +444,7 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
               borderLeft: activeTab === 'commands' ? '2px solid #1867FF' : '2px solid transparent',
             }}
           >
-            <Terminal size={16} />
+            <Send size={16} />
             Comandos
           </div>
         </div>
@@ -568,7 +569,8 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
                     }}
                     options={AVAILABLE_COMMANDS.map(c => ({ label: c.name, value: c.name }))}
                   />
-                  <Button type="primary" data-testid="button-send-command">
+                  <Button type="primary" data-testid="button-send-command"
+                    style={{ borderRadius: 20, paddingLeft: 24, paddingRight: 24, height: 36, fontWeight: 500 }}>
                     Enviar
                   </Button>
                 </div>
@@ -616,20 +618,16 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
                       <span style={{ flex: 1, color: '#344054' }}>
                         {cmd.command} enviado por {cmd.sentBy}
                       </span>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-                        {cmd.chainCommands && (
-                          <Button type="link" size="small" style={{ fontSize: 12, padding: 0 }}
-                            onClick={() => setExpandedRow(expandedRow === cmd.id ? null : cmd.id)}
-                            data-testid={`button-toggle-chain-${cmd.id}`}
-                          >
-                            {expandedRow === cmd.id ? 'Ver menos' : 'Ver más'}
-                          </Button>
-                        )}
-                        <Button type="link" danger size="small" style={{ fontSize: 12, padding: 0 }} data-testid={`button-cancel-${cmd.id}`}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
+                        <span
+                          style={{ fontSize: 13, color: '#ff4d4f', cursor: 'pointer' }}
+                          onClick={(e) => e.stopPropagation()}
+                          data-testid={`button-cancel-${cmd.id}`}
+                        >
                           Cancelar
-                        </Button>
-                        <Tooltip title={`Comando: ${cmd.command}`}>
-                          <InfoCircleOutlined style={{ color: '#8c8c8c', cursor: 'pointer' }} />
+                        </span>
+                        <Tooltip title={`Enviado: ${cmd.time}`}>
+                          <ClockCircleOutlined style={{ color: '#8c8c8c', fontSize: 14, cursor: 'pointer' }} />
                         </Tooltip>
                       </div>
                     </div>
