@@ -558,82 +558,74 @@ const EventosTab: React.FC<{ eventos: Evento[]; unidadId: string | null }> = ({ 
         activeFilterCount={activeFilterCount}
       />
       <ActiveSearchBanner searchText={search} onClear={() => setSearch('')} />
-      <div style={{
-        boxSizing: 'border-box', display: 'flex', flexDirection: 'row', alignItems: 'center',
-        padding: '0 18px', height: '40px', background: '#fafafa',
-        borderBottom: '1px solid #f0f0f0', fontSize: '14px', fontWeight: 600,
-        color: 'rgba(37, 37, 37, 0.88)', flexShrink: 0, position: 'relative',
-      }}>
-        <div style={{ width: '64px', minWidth: '64px', flexShrink: 0, textAlign: 'center', padding: '0 8px' }}>Sev.</div>
-        <div style={{ width: '160px', minWidth: '160px', flexShrink: 0, paddingLeft: 0, paddingRight: '8px' }}>Evento</div>
-        <div style={{ flex: 1, padding: '0 8px' }}>Estado</div>
-        <button
-          type="button"
-          style={{
-            position: 'absolute', right: 0, top: 0, width: '40px', height: '40px',
-            background: '#fafafa', border: 'none', borderBottom: '1px solid rgba(0, 0, 0, 0.04)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            cursor: 'pointer', padding: 0, color: '#4b5563', transition: 'background 0.18s, color 0.18s',
-          }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = '#e8f0ff'; e.currentTarget.style.color = '#2563eb'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = '#fafafa'; e.currentTarget.style.color = '#4b5563'; }}
-          data-testid="button-config-events"
-        >
-          <TableSettingsIcon size={14} />
-        </button>
-      </div>
-      <div style={{ flex: 1, overflowY: 'auto', overflowX: 'auto', scrollbarWidth: 'thin', scrollbarColor: '#cbd5e1 #f1f5f9', position: 'relative' }}>
-        {filtered.length === 0 ? (
-          <Empty description="Sin eventos" style={{ marginTop: 40 }} image={Empty.PRESENTED_IMAGE_SIMPLE} />
-        ) : (
-          filtered.map(evt => {
-            const sev = getSeveridadColor(evt.severidad);
-            const st = getStatusColor(evt.status);
-            return (
-              <div
-                key={evt.id}
-                data-testid={`event-row-${evt.id}`}
-                style={{
-                  display: 'flex', height: ROW_HEIGHT_PX, alignItems: 'center',
-                  borderBottom: '1px solid #f0f0f0', cursor: 'pointer', transition: 'background 0.15s',
-                  padding: '0 18px',
-                }}
-                onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#f9fafb')}
-                onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#fff')}
-              >
-                <div style={{ width: 64, minWidth: 64, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 8px' }}>
-                  <svg width="32" height="32" viewBox="-2 -2 30 30">
-                    <path d={OCTAGON_PATH} fill={sev.bg} stroke="transparent" strokeWidth="2"/>
-                  </svg>
-                </div>
-                <div style={{ width: 160, minWidth: 160, flexShrink: 0, paddingLeft: 0, paddingRight: 8 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: ACTION_BLUE, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+      <div style={{ flex: 1, overflow: 'auto', scrollbarWidth: 'thin', scrollbarColor: '#cbd5e1 #f1f5f9' }}>
+        <div style={{ minWidth: 520 }}>
+          <div style={{
+            boxSizing: 'border-box', display: 'flex', flexDirection: 'row', alignItems: 'center',
+            padding: '0 18px', height: '36px', background: '#fafafa',
+            borderBottom: '1px solid #f0f0f0', fontSize: '13px', fontWeight: 600,
+            color: 'rgba(37, 37, 37, 0.88)', flexShrink: 0, position: 'sticky', top: 0, zIndex: 1,
+          }}>
+            <div style={{ width: 44, minWidth: 44, flexShrink: 0, textAlign: 'center' }}>Sev.</div>
+            <div style={{ width: 140, minWidth: 140, flexShrink: 0, paddingLeft: 4 }}>Evento</div>
+            <div style={{ width: 110, minWidth: 110, flexShrink: 0, paddingLeft: 4 }}>Fecha</div>
+            <div style={{ width: 90, minWidth: 90, flexShrink: 0, paddingLeft: 4 }}>Severidad</div>
+            <div style={{ flex: 1, paddingLeft: 4 }}>Estado</div>
+            <div style={{ width: 32, minWidth: 32, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <TableSettingsIcon size={14} />
+            </div>
+          </div>
+          {filtered.length === 0 ? (
+            <Empty description="Sin eventos" style={{ marginTop: 40 }} image={Empty.PRESENTED_IMAGE_SIMPLE} />
+          ) : (
+            filtered.map(evt => {
+              const sev = getSeveridadColor(evt.severidad);
+              const st = getStatusColor(evt.status);
+              return (
+                <div
+                  key={evt.id}
+                  data-testid={`event-row-${evt.id}`}
+                  style={{
+                    display: 'flex', height: ROW_HEIGHT_PX, alignItems: 'center',
+                    borderBottom: '1px solid #f0f0f0', cursor: 'pointer', transition: 'background 0.15s',
+                    padding: '0 18px', whiteSpace: 'nowrap',
+                  }}
+                  onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#f9fafb')}
+                  onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#fff')}
+                >
+                  <div style={{ width: 44, minWidth: 44, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <svg width="28" height="28" viewBox="-2 -2 30 30">
+                      <path d={OCTAGON_PATH} fill={sev.bg} stroke="transparent" strokeWidth="2"/>
+                    </svg>
+                  </div>
+                  <div style={{ width: 140, minWidth: 140, flexShrink: 0, paddingLeft: 4, fontSize: 13, fontWeight: 600, color: ACTION_BLUE, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {evt.evento}
                   </div>
-                  <div style={{ fontSize: 12, color: '#8c8c8c' }}>
+                  <div style={{ width: 110, minWidth: 110, flexShrink: 0, paddingLeft: 4, fontSize: 12, color: '#8c8c8c' }}>
                     {dayjs(evt.fechaCreacion).format('DD/MM/YYYY HH:mm')}
                   </div>
-                </div>
-                <div style={{ flex: 1, padding: '0 8px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  <Tag style={{
-                    background: sev.bg, color: sev.text,
-                    border: 'none', fontSize: 12, fontWeight: 400,
-                    borderRadius: 12, padding: '4px 12px',
-                    lineHeight: '16px', width: 'fit-content',
-                  }}>
-                    {evt.severidad}
-                  </Tag>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <svg width="12" height="12" viewBox="0 0 22 22">
+                  <div style={{ width: 90, minWidth: 90, flexShrink: 0, paddingLeft: 4 }}>
+                    <Tag style={{
+                      background: sev.bg, color: sev.text,
+                      border: 'none', fontSize: 11, fontWeight: 400,
+                      borderRadius: 12, padding: '2px 10px',
+                      lineHeight: '16px',
+                    }}>
+                      {evt.severidad}
+                    </Tag>
+                  </div>
+                  <div style={{ flex: 1, paddingLeft: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <svg width="10" height="10" viewBox="0 0 22 22">
                       <rect width="22" height="22" rx="4" fill={st.dot} />
                     </svg>
-                    <span style={{ fontSize: 14, fontWeight: 400, color: '#252525' }}>{evt.status}</span>
+                    <span style={{ fontSize: 13, fontWeight: 400, color: '#252525' }}>{evt.status}</span>
                   </div>
+                  <div style={{ width: 32, minWidth: 32, flexShrink: 0 }} />
                 </div>
-              </div>
-            );
-          })
-        )}
+              );
+            })
+          )}
+        </div>
       </div>
     </div>
   );
