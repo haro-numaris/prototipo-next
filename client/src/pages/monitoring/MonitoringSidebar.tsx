@@ -13,7 +13,7 @@ import DeviceConsoleModal from './DeviceConsoleModal';
 
 const { Text } = Typography;
 
-const ROW_HEIGHT_PX = 60;
+const ROW_HEIGHT_PX = 44;
 const SELECTED_ROW_BG = '#e4edff';
 const SELECTED_ROW_BORDER = '#1f6bff';
 const ACTION_BLUE = '#1867ff';
