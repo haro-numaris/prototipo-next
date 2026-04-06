@@ -190,7 +190,7 @@ const STATE_LABELS: Record<string, string> = {
   realtime: 'En tiempo real',
   historical: 'Histórico recuperado',
   empty: 'Sin información',
-  future: 'Futuro',
+  future: 'Aún no disponible',
 };
 
 const formatDelay = (firstDevTs?: string, firstSrvTs?: string, lastDevTs?: string, lastSrvTs?: string): string | null => {
