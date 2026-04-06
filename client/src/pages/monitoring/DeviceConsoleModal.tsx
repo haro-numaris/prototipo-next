@@ -232,15 +232,11 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
           {cell.slotStart} – {cell.slotEnd}
         </span>
       </div>
-      <div style={{ textAlign: 'center', color: '#667085', fontSize: 13, marginBottom: 10, lineHeight: 1.5 }}>{cell.fullDate}</div>
-      <div style={{ borderTop: '1px solid #f0f0f0', marginBottom: 6 }} />
-
-      {!hasData && (
-        <div><span style={labelStyle}>Eventos:</span> {cell.eventsCount}</div>
-      )}
+      <div style={{ textAlign: 'center', color: '#667085', fontSize: 13, marginBottom: hasData ? 10 : 0, lineHeight: 1.5 }}>{cell.fullDate}</div>
 
       {hasData && (
         <>
+          <div style={{ borderTop: '1px solid #f0f0f0', marginBottom: 6 }} />
           <div style={groupTitleStyle}>Eventos en el dispositivo</div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
             {cell.firstDeviceTimestamp && (
