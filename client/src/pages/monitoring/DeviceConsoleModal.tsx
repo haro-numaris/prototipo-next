@@ -278,9 +278,37 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
   );
 };
 
+type HeatmapVariant = 'A' | 'B';
+
+const mergeHourCells = (day: ConnectivityCell[]): ConnectivityCell[] => {
+  const merged: ConnectivityCell[] = [];
+  for (let h = 0; h < 24; h++) {
+    const a = day[h * 2];
+    const b = day[h * 2 + 1];
+    if (!a || !b) continue;
+    const priority: Record<string, number> = { realtime: 3, historical: 2, empty: 1, future: 0 };
+    const state = priority[a.state] >= priority[b.state] ? a.state : b.state;
+    merged.push({
+      date: a.date,
+      fullDate: a.fullDate,
+      slotStart: a.slotStart,
+      slotEnd: b.slotEnd,
+      state,
+      eventsCount: a.eventsCount + b.eventsCount,
+      messagesCount: a.messagesCount + b.messagesCount,
+      firstDeviceTimestamp: a.firstDeviceTimestamp || b.firstDeviceTimestamp,
+      lastDeviceTimestamp: b.lastDeviceTimestamp || a.lastDeviceTimestamp,
+      firstServerTimestamp: a.firstServerTimestamp || b.firstServerTimestamp,
+      lastServerTimestamp: b.lastServerTimestamp || a.lastServerTimestamp,
+    });
+  }
+  return merged;
+};
+
 const ConnectivityHeatmap: React.FC = () => {
   const NUM_DAYS = 10;
   const connectivityData = useMemo(() => generateConnectivityData(NUM_DAYS), []);
+  const [variant, setVariant] = useState<HeatmapVariant>('A');
 
   const stats = useMemo(() => {
     let rt = 0, hist = 0, empty = 0, total = 0;
@@ -316,11 +344,11 @@ const ConnectivityHeatmap: React.FC = () => {
   const measureCells = useCallback(() => {
     if (!containerRef.current) return;
     const availW = containerRef.current.clientWidth - DAY_LABEL_W - 4;
-    const numSlots = 48;
+    const numSlots = variant === 'A' ? 48 : 12;
     const totalGap = CELL_GAP * (numSlots - 1);
     const maxCellW = Math.floor((availW - totalGap) / numSlots);
-    setCellSize(Math.max(8, Math.min(maxCellW, 18)));
-  }, []);
+    setCellSize(variant === 'A' ? Math.max(8, Math.min(maxCellW, 18)) : Math.max(12, Math.min(maxCellW, 32)));
+  }, [variant]);
 
   useEffect(() => {
     measureCells();
@@ -337,13 +365,50 @@ const ConnectivityHeatmap: React.FC = () => {
     return labels;
   }, []);
 
+  const mergedData = useMemo(() => {
+    if (variant === 'A') return null;
+    return connectivityData.map(day => mergeHourCells(day));
+  }, [connectivityData, variant]);
+
+  const popoverProps = {
+    trigger: 'hover' as const,
+    placement: 'top' as const,
+    arrow: true,
+    overlayInnerStyle: { padding: '12px 16px', borderRadius: 10, boxShadow: '0 6px 24px rgba(0,0,0,0.12)' },
+  };
+
   return (
     <div ref={containerRef}>
       <div style={{
         display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12,
         fontFamily: "'Source Sans 3', sans-serif",
       }}>
-        <div style={{ fontSize: 14, fontWeight: 600, color: '#1f2937' }}>Histórico de Conectividad</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ fontSize: 14, fontWeight: 600, color: '#1f2937' }}>Histórico de Conectividad</div>
+          <div style={{ display: 'flex', background: '#f3f4f6', borderRadius: 6, padding: 2 }}>
+            {(['A', 'B'] as HeatmapVariant[]).map(v => (
+              <button
+                key={v}
+                data-testid={`heatmap-variant-${v}`}
+                onClick={() => setVariant(v)}
+                style={{
+                  padding: '2px 10px',
+                  fontSize: 12,
+                  fontWeight: variant === v ? 600 : 400,
+                  color: variant === v ? '#fff' : '#667085',
+                  background: variant === v ? '#1867ff' : 'transparent',
+                  border: 'none',
+                  borderRadius: 4,
+                  cursor: 'pointer',
+                  fontFamily: "'Source Sans 3', sans-serif",
+                  transition: 'all 0.15s',
+                }}
+              >
+                {v}
+              </button>
+            ))}
+          </div>
+        </div>
         <div style={{ display: 'flex', gap: 24, fontSize: 14, color: '#344054' }}>
           <div>
             <span style={{ fontWeight: 600, color: '#52c41a' }}>{stats.realtime}%</span>
@@ -361,69 +426,147 @@ const ConnectivityHeatmap: React.FC = () => {
       </div>
 
       <div style={{ borderTop: '1px solid #e5e7eb', marginTop: 12, paddingTop: 12, marginLeft: -20, marginRight: -20, paddingLeft: 20, paddingRight: 20 }} />
-      <div style={{ overflowX: 'auto', overflowY: 'auto' }} data-testid="connectivity-heatmap">
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', marginLeft: DAY_LABEL_W, marginBottom: 4, gap: CELL_GAP }}>
-            {timeLabels.map((_, slotIdx) => {
-              const isEvenHour = slotIdx % 4 === 0;
-              return (
-                <div key={slotIdx} style={{
+
+      {variant === 'A' && (
+        <div style={{ overflowX: 'auto', overflowY: 'auto' }} data-testid="connectivity-heatmap">
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <div style={{ display: 'flex', marginLeft: DAY_LABEL_W, marginBottom: 4, gap: CELL_GAP }}>
+              {timeLabels.map((_, slotIdx) => {
+                const isEvenHour = slotIdx % 4 === 0;
+                return (
+                  <div key={slotIdx} style={{
+                    flex: 1,
+                    minWidth: cellSize,
+                    fontSize: 12,
+                    color: '#8c8c8c',
+                    textAlign: 'left',
+                    fontFamily: "'Source Sans 3', sans-serif",
+                    whiteSpace: 'nowrap',
+                    overflow: 'visible',
+                    visibility: isEvenHour ? 'visible' : 'hidden',
+                  }}>
+                    {isEvenHour ? `${String(Math.floor(slotIdx / 2)).padStart(2, '0')}:00` : ''}
+                  </div>
+                );
+              })}
+            </div>
+
+            {[...connectivityData].reverse().map((day, dayIdx) => (
+              <div key={dayIdx} style={{ display: 'flex', alignItems: 'center', marginBottom: CELL_GAP }}>
+                <div style={{
+                  width: DAY_LABEL_W, flexShrink: 0,
+                  fontSize: 12, color: '#667085', fontWeight: 500,
+                  whiteSpace: 'nowrap',
+                  fontFamily: "'Source Sans 3', sans-serif",
+                }}>
+                  {day[0]?.date}
+                </div>
+                <div style={{ display: 'flex', gap: CELL_GAP, flex: 1 }}>
+                  {day.map((cell, slotIdx) => (
+                    <Popover key={slotIdx} content={<ConnectivityPopoverContent cell={cell} />} {...popoverProps}>
+                      <div
+                        data-testid={`cell-${dayIdx}-${slotIdx}`}
+                        style={{
+                          flex: 1,
+                          minWidth: cellSize,
+                          height: cellSize,
+                          borderRadius: 2,
+                          background: CELL_COLORS[cell.state],
+                          opacity: cell.state === 'future' ? 0.35 : 1,
+                          cursor: cell.state !== 'future' ? 'pointer' : 'default',
+                          transition: 'all 0.15s',
+                        }}
+                      />
+                    </Popover>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {variant === 'B' && mergedData && (
+        <div style={{ overflowX: 'auto', overflowY: 'auto' }} data-testid="connectivity-heatmap-b">
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <div style={{ display: 'flex', marginLeft: DAY_LABEL_W, marginBottom: 4, gap: CELL_GAP }}>
+              {Array.from({ length: 12 }, (_, i) => (
+                <div key={i} style={{
                   flex: 1,
                   minWidth: cellSize,
                   fontSize: 12,
                   color: '#8c8c8c',
-                  textAlign: 'left',
+                  textAlign: 'center',
                   fontFamily: "'Source Sans 3', sans-serif",
                   whiteSpace: 'nowrap',
-                  overflow: 'visible',
-                  visibility: isEvenHour ? 'visible' : 'hidden',
                 }}>
-                  {isEvenHour ? `${String(Math.floor(slotIdx / 2)).padStart(2, '0')}:00` : ''}
+                  {i + 1}
+                </div>
+              ))}
+            </div>
+
+            {[...mergedData].reverse().map((day, dayIdx) => {
+              const amCells = day.slice(0, 12);
+              const pmCells = day.slice(12, 24);
+              return (
+                <div key={dayIdx} style={{ marginBottom: CELL_GAP + 2 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', marginBottom: CELL_GAP }}>
+                    <div style={{
+                      width: DAY_LABEL_W, flexShrink: 0,
+                      fontSize: 12, color: '#667085', fontWeight: 500,
+                      whiteSpace: 'nowrap',
+                      fontFamily: "'Source Sans 3', sans-serif",
+                    }}>
+                      {day[0]?.date}
+                    </div>
+                    <div style={{ display: 'flex', gap: CELL_GAP, flex: 1 }}>
+                      {amCells.map((cell, i) => (
+                        <Popover key={i} content={<ConnectivityPopoverContent cell={cell} />} {...popoverProps}>
+                          <div
+                            data-testid={`cell-b-${dayIdx}-am-${i}`}
+                            style={{
+                              flex: 1,
+                              minWidth: cellSize,
+                              height: cellSize,
+                              borderRadius: 3,
+                              background: CELL_COLORS[cell.state],
+                              opacity: cell.state === 'future' ? 0.35 : 1,
+                              cursor: cell.state !== 'future' ? 'pointer' : 'default',
+                              transition: 'all 0.15s',
+                            }}
+                          />
+                        </Popover>
+                      ))}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center' }}>
+                    <div style={{ width: DAY_LABEL_W, flexShrink: 0 }} />
+                    <div style={{ display: 'flex', gap: CELL_GAP, flex: 1 }}>
+                      {pmCells.map((cell, i) => (
+                        <Popover key={i} content={<ConnectivityPopoverContent cell={cell} />} {...popoverProps}>
+                          <div
+                            data-testid={`cell-b-${dayIdx}-pm-${i}`}
+                            style={{
+                              flex: 1,
+                              minWidth: cellSize,
+                              height: cellSize,
+                              borderRadius: 3,
+                              background: CELL_COLORS[cell.state],
+                              opacity: cell.state === 'future' ? 0.35 : 1,
+                              cursor: cell.state !== 'future' ? 'pointer' : 'default',
+                              transition: 'all 0.15s',
+                            }}
+                          />
+                        </Popover>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               );
             })}
           </div>
-
-          {[...connectivityData].reverse().map((day, dayIdx) => (
-            <div key={dayIdx} style={{ display: 'flex', alignItems: 'center', marginBottom: CELL_GAP }}>
-              <div style={{
-                width: DAY_LABEL_W, flexShrink: 0,
-                fontSize: 12, color: '#667085', fontWeight: 500,
-                whiteSpace: 'nowrap',
-                fontFamily: "'Source Sans 3', sans-serif",
-              }}>
-                {day[0]?.date}
-              </div>
-              <div style={{ display: 'flex', gap: CELL_GAP, flex: 1 }}>
-                {day.map((cell, slotIdx) => (
-                  <Popover
-                    key={slotIdx}
-                    content={<ConnectivityPopoverContent cell={cell} />}
-                    trigger="hover"
-                    placement="top"
-                    arrow={true}
-                    overlayInnerStyle={{ padding: '12px 16px', borderRadius: 10, boxShadow: '0 6px 24px rgba(0,0,0,0.12)' }}
-                  >
-                    <div
-                      data-testid={`cell-${dayIdx}-${slotIdx}`}
-                      style={{
-                        flex: 1,
-                        minWidth: cellSize,
-                        height: cellSize,
-                        borderRadius: 2,
-                        background: CELL_COLORS[cell.state],
-                        opacity: cell.state === 'future' ? 0.35 : 1,
-                        cursor: cell.state !== 'future' ? 'pointer' : 'default',
-                        transition: 'all 0.15s',
-                      }}
-                    />
-                  </Popover>
-                ))}
-              </div>
-            </div>
-          ))}
         </div>
-      </div>
+      )}
 
       <div style={{ borderTop: '1px solid #e5e7eb', marginTop: 16, paddingTop: 14, paddingBottom: 0, marginLeft: -20, marginRight: -20, paddingLeft: 20, paddingRight: 20 }}>
         <div style={{
