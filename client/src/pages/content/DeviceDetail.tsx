@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Typography, Button, Tabs, Input, Dropdown, Table, Avatar, Modal, Select, Checkbox, Radio, Spin } from 'antd';
 import { ArrowLeftOutlined, EditOutlined, MoreOutlined, PlusOutlined, DownOutlined, ExclamationCircleFilled, ClockCircleOutlined, SettingOutlined, LinkOutlined, SwapOutlined, CopyOutlined, DeleteOutlined, DesktopOutlined, ReloadOutlined, SendOutlined, FileTextOutlined } from '@ant-design/icons';
+import DeviceConsoleModal from '../monitoring/DeviceConsoleModal';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ModulePanel } from '../../components/common/ModuleComponents';
 import { Device } from './DevicesList';
@@ -105,7 +106,6 @@ const DeviceDetail: React.FC = () => {
   const [systemSensorInvert, setSystemSensorInvert] = useState(false);
   
   const [consoleModalOpen, setConsoleModalOpen] = useState(false);
-  const [consoleActiveTab, setConsoleActiveTab] = useState<'activity' | 'commands'>('activity');
   const [selectedCommand, setSelectedCommand] = useState<string | null>(null);
 
   const [device, setDevice] = useState<Device | null>(null);
@@ -755,146 +755,13 @@ const DeviceDetail: React.FC = () => {
         </div>
       </Modal>
 
-      <Modal
-        title="Consola de Dispositivo"
+      <DeviceConsoleModal
         open={consoleModalOpen}
-        onCancel={() => setConsoleModalOpen(false)}
-        footer={null}
-        width={700}
-      >
-        <div style={{ display: 'flex', gap: 24 }}>
-          <div style={{ width: 200, borderRight: '1px solid #f0f0f0', paddingRight: 16 }}>
-            <a style={{ color: '#1867FF', display: 'block', marginBottom: 4 }}>{device?.identifier}</a>
-            <Text style={{ color: '#8c8c8c', display: 'block', marginBottom: 16 }}>{device?.unitName || '-'}</Text>
-            
-            <Text strong style={{ display: 'block', marginBottom: 8, color: '#8c8c8c', fontSize: 12 }}>
-              Herramientas
-            </Text>
-            
-            <div
-              onClick={() => setConsoleActiveTab('activity')}
-              style={{
-                padding: '8px 12px',
-                cursor: 'pointer',
-                borderRadius: 6,
-                background: consoleActiveTab === 'activity' ? '#f5f5f5' : 'transparent',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                marginBottom: 4
-              }}
-            >
-              <FileTextOutlined style={{ color: consoleActiveTab === 'activity' ? '#262626' : '#8c8c8c' }} />
-              <Text style={{ color: consoleActiveTab === 'activity' ? '#262626' : '#595959' }}>Actividad</Text>
-            </div>
-            
-            <div
-              onClick={() => setConsoleActiveTab('commands')}
-              style={{
-                padding: '8px 12px',
-                cursor: 'pointer',
-                borderRadius: 6,
-                background: consoleActiveTab === 'commands' ? '#f5f5f5' : 'transparent',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8
-              }}
-            >
-              <SendOutlined style={{ color: consoleActiveTab === 'commands' ? '#262626' : '#8c8c8c' }} />
-              <Text style={{ color: consoleActiveTab === 'commands' ? '#262626' : '#595959' }}>Comandos</Text>
-            </div>
-          </div>
-          
-          <div style={{ flex: 1 }}>
-            {consoleActiveTab === 'activity' && (
-              <div>
-                <Title level={5} style={{ margin: '0 0 16px 0', fontWeight: 600 }}>Actividad</Title>
-                <div style={{ 
-                  display: 'flex', 
-                  flexDirection: 'column', 
-                  alignItems: 'center', 
-                  justifyContent: 'center',
-                  padding: '60px 20px',
-                  color: '#8c8c8c'
-                }}>
-                  <div style={{ 
-                    width: 80, 
-                    height: 80, 
-                    background: '#f5f5f5', 
-                    borderRadius: '50%', 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    justifyContent: 'center',
-                    marginBottom: 16
-                  }}>
-                    <FileTextOutlined style={{ fontSize: 32, color: '#bfbfbf' }} />
-                  </div>
-                  <Text style={{ color: '#8c8c8c' }}>No hay actividad disponible</Text>
-                </div>
-              </div>
-            )}
-            
-            {consoleActiveTab === 'commands' && (
-              <div>
-                <Title level={5} style={{ margin: '0 0 16px 0', fontWeight: 600 }}>Comandos</Title>
-                
-                <div style={{ marginBottom: 24 }}>
-                  <Text style={{ display: 'block', marginBottom: 8, color: '#3F3F3F' }}>
-                    Enviar comando
-                  </Text>
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    <Select
-                      style={{ flex: 1 }}
-                      placeholder="Seleccionar comando"
-                      value={selectedCommand}
-                      onChange={setSelectedCommand}
-                      options={[
-                        { value: 'reboot', label: 'Reiniciar dispositivo' },
-                        { value: 'status', label: 'Consultar estado' },
-                        { value: 'config', label: 'Configurar parámetros' },
-                      ]}
-                    />
-                    <Button type="primary" disabled={!selectedCommand}>Enviar</Button>
-                  </div>
-                </div>
-                
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                  <Text style={{ color: '#3F3F3F' }}>Historial de comandos</Text>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Dropdown
-                      menu={{
-                        items: [
-                          { key: 'all', label: 'Todos los registros' },
-                          { key: 'success', label: 'Exitosos' },
-                          { key: 'failed', label: 'Fallidos' },
-                        ]
-                      }}
-                      trigger={['click']}
-                    >
-                      <Button type="text" size="small" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                        Todos los registros <DownOutlined style={{ fontSize: 10 }} />
-                      </Button>
-                    </Dropdown>
-                    <Button type="text" size="small" icon={<ReloadOutlined />} />
-                  </div>
-                </div>
-                
-                <div style={{ 
-                  border: '1px solid #f0f0f0', 
-                  borderRadius: 8, 
-                  padding: '60px 20px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}>
-                  <Text style={{ color: '#8c8c8c' }}>No hay comandos ejecutados en esta unidad.</Text>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </Modal>
+        onClose={() => setConsoleModalOpen(false)}
+        unitName={device?.unitName || ''}
+        unitLabel={device?.unitName || '-'}
+        deviceId={device?.identifier || ''}
+      />
     </div>
   );
 };
