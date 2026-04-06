@@ -279,6 +279,54 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
   );
 };
 
+const HeatmapDevToggle: React.FC = () => {
+  const heatmapVariant = useMonitoringStore(s => s.heatmapVariant);
+  const setHeatmapVariant = useMonitoringStore(s => s.setHeatmapVariant);
+  return (
+    <div
+      data-testid="dev-heatmap-toggle"
+      style={{
+        position: 'fixed',
+        bottom: 16,
+        left: 16,
+        zIndex: 99999,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 8,
+        background: '#1f1f1f',
+        borderRadius: 8,
+        padding: '6px 10px',
+        boxShadow: '0 4px 16px rgba(0,0,0,0.3)',
+        fontFamily: "'Source Sans 3', sans-serif",
+      }}
+    >
+      <span style={{ fontSize: 11, color: '#a0a0a0', fontWeight: 500, letterSpacing: 0.5, textTransform: 'uppercase' }}>Heatmap</span>
+      <div style={{ display: 'flex', background: '#333', borderRadius: 4, padding: 2 }}>
+        {(['A', 'B'] as const).map(v => (
+          <button
+            key={v}
+            onClick={() => setHeatmapVariant(v)}
+            style={{
+              padding: '2px 12px',
+              fontSize: 12,
+              fontWeight: heatmapVariant === v ? 600 : 400,
+              color: heatmapVariant === v ? '#1f1f1f' : '#888',
+              background: heatmapVariant === v ? '#fff' : 'transparent',
+              border: 'none',
+              borderRadius: 3,
+              cursor: 'pointer',
+              fontFamily: "'Source Sans 3', sans-serif",
+              transition: 'all 0.15s',
+            }}
+          >
+            {v}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 const ConnectivityHeatmap: React.FC = () => {
   const NUM_DAYS = 10;
   const connectivityData = useMemo(() => generateConnectivityData(NUM_DAYS), []);
@@ -898,6 +946,9 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
         </div>
       </div>
     </Modal>
+    {open && (
+      <HeatmapDevToggle />
+    )}
     </ConfigProvider>
   );
 };
