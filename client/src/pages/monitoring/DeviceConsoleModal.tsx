@@ -353,19 +353,19 @@ const ConnectivityHeatmap: React.FC = () => {
         fontFamily: "'Source Sans 3', sans-serif",
       }}>
         <div style={{ fontSize: 14, fontWeight: 600, color: '#1f2937' }}>Histórico de Conectividad</div>
-        <div style={{ display: 'flex', gap: 24, fontSize: 14, color: '#344054' }}>
-          <div>
-            <span style={{ fontWeight: 600, color: '#52c41a' }}>{stats.realtime}%</span>
-            <span style={{ color: '#667085', marginLeft: 4 }}>Tiempo real</span>
-          </div>
-          <div>
-            <span style={{ fontWeight: 600, color: '#b37feb' }}>{stats.historical}%</span>
-            <span style={{ color: '#667085', marginLeft: 4 }}>Histórico</span>
-          </div>
-          <div>
-            <span style={{ fontWeight: 600, color: '#bfbfbf' }}>{stats.empty}%</span>
-            <span style={{ color: '#667085', marginLeft: 4 }}>Sin info</span>
-          </div>
+        <div style={{ display: 'flex', gap: 16, fontSize: 14, color: '#344054', alignItems: 'center' }}>
+          {[
+            { color: '#52c41a', pct: stats.realtime, label: 'En tiempo real' },
+            { color: '#b37feb', pct: stats.historical, label: 'Histórico recuperado' },
+            { color: '#d9d9d9', pct: stats.empty, label: 'Sin información' },
+          ].map((item, idx) => (
+            <Tooltip key={idx} title={item.label}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, cursor: 'default' }}>
+                <div style={{ width: 10, height: 10, borderRadius: 2, background: item.color, flexShrink: 0 }} />
+                <span style={{ fontWeight: 600, color: '#1f2937' }}>{item.pct}%</span>
+              </div>
+            </Tooltip>
+          ))}
         </div>
       </div>
 
