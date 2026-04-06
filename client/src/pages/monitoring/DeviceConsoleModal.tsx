@@ -595,6 +595,7 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
       onCancel={onClose}
       footer={null}
       width={880}
+      centered
       title={
         <span style={{ fontSize: 16, fontWeight: 600, fontFamily: "'Source Sans 3', sans-serif" }}>
           Consola de Dispositivo
