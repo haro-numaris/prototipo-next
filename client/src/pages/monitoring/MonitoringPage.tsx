@@ -376,7 +376,7 @@ const MonitoringPage: React.FC = () => {
         style={{
           position: 'fixed',
           bottom: 16,
-          right: 16,
+          left: 16,
           zIndex: 9999,
           display: 'flex',
           alignItems: 'center',
