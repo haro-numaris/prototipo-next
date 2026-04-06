@@ -8,6 +8,7 @@ import {
   ClockCircleOutlined,
 } from '@ant-design/icons';
 import { Monitor, Send, Crosshair, SlidersHorizontal, Wifi, Clock } from 'lucide-react';
+import { useMonitoringStore } from '../../lib/monitoringStore';
 
 interface ActivityRecord {
   id: string;
@@ -278,8 +279,6 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
   );
 };
 
-type HeatmapVariant = 'A' | 'B';
-
 const mergeHourCells = (day: ConnectivityCell[]): ConnectivityCell[] => {
   const merged: ConnectivityCell[] = [];
   for (let h = 0; h < 24; h++) {
@@ -308,7 +307,7 @@ const mergeHourCells = (day: ConnectivityCell[]): ConnectivityCell[] => {
 const ConnectivityHeatmap: React.FC = () => {
   const NUM_DAYS = 10;
   const connectivityData = useMemo(() => generateConnectivityData(NUM_DAYS), []);
-  const [variant, setVariant] = useState<HeatmapVariant>('A');
+  const variant = useMonitoringStore(s => s.heatmapVariant);
 
   const stats = useMemo(() => {
     let rt = 0, hist = 0, empty = 0, total = 0;
@@ -383,32 +382,7 @@ const ConnectivityHeatmap: React.FC = () => {
         display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12,
         fontFamily: "'Source Sans 3', sans-serif",
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ fontSize: 14, fontWeight: 600, color: '#1f2937' }}>Histórico de Conectividad</div>
-          <div style={{ display: 'flex', background: '#f3f4f6', borderRadius: 6, padding: 2 }}>
-            {(['A', 'B'] as HeatmapVariant[]).map(v => (
-              <button
-                key={v}
-                data-testid={`heatmap-variant-${v}`}
-                onClick={() => setVariant(v)}
-                style={{
-                  padding: '2px 10px',
-                  fontSize: 12,
-                  fontWeight: variant === v ? 600 : 400,
-                  color: variant === v ? '#fff' : '#667085',
-                  background: variant === v ? '#1867ff' : 'transparent',
-                  border: 'none',
-                  borderRadius: 4,
-                  cursor: 'pointer',
-                  fontFamily: "'Source Sans 3', sans-serif",
-                  transition: 'all 0.15s',
-                }}
-              >
-                {v}
-              </button>
-            ))}
-          </div>
-        </div>
+        <div style={{ fontSize: 14, fontWeight: 600, color: '#1f2937' }}>Histórico de Conectividad</div>
         <div style={{ display: 'flex', gap: 24, fontSize: 14, color: '#344054' }}>
           <div>
             <span style={{ fontWeight: 600, color: '#52c41a' }}>{stats.realtime}%</span>
