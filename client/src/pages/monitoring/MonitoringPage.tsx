@@ -371,7 +371,7 @@ const MonitoringPage: React.FC = () => {
         unitName={consoleUnitName}
       />
 
-      <div
+      {consoleModalOpen && <div
         data-testid="dev-heatmap-toggle"
         style={{
           position: 'fixed',
@@ -411,7 +411,7 @@ const MonitoringPage: React.FC = () => {
             </button>
           ))}
         </div>
-      </div>
+      </div>}
     </Layout>
   );
 };
