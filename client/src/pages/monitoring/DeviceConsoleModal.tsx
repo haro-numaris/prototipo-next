@@ -279,31 +279,6 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
   );
 };
 
-const mergeHourCells = (day: ConnectivityCell[]): ConnectivityCell[] => {
-  const merged: ConnectivityCell[] = [];
-  for (let h = 0; h < 24; h++) {
-    const a = day[h * 2];
-    const b = day[h * 2 + 1];
-    if (!a || !b) continue;
-    const priority: Record<string, number> = { realtime: 3, historical: 2, empty: 1, future: 0 };
-    const state = priority[a.state] >= priority[b.state] ? a.state : b.state;
-    merged.push({
-      date: a.date,
-      fullDate: a.fullDate,
-      slotStart: a.slotStart,
-      slotEnd: b.slotEnd,
-      state,
-      eventsCount: a.eventsCount + b.eventsCount,
-      messagesCount: a.messagesCount + b.messagesCount,
-      firstDeviceTimestamp: a.firstDeviceTimestamp || b.firstDeviceTimestamp,
-      lastDeviceTimestamp: b.lastDeviceTimestamp || a.lastDeviceTimestamp,
-      firstServerTimestamp: a.firstServerTimestamp || b.firstServerTimestamp,
-      lastServerTimestamp: b.lastServerTimestamp || a.lastServerTimestamp,
-    });
-  }
-  return merged;
-};
-
 const ConnectivityHeatmap: React.FC = () => {
   const NUM_DAYS = 10;
   const connectivityData = useMemo(() => generateConnectivityData(NUM_DAYS), []);
@@ -343,10 +318,10 @@ const ConnectivityHeatmap: React.FC = () => {
   const measureCells = useCallback(() => {
     if (!containerRef.current) return;
     const availW = containerRef.current.clientWidth - DAY_LABEL_W - 4;
-    const numSlots = variant === 'A' ? 48 : 12;
+    const numSlots = variant === 'A' ? 48 : 24;
     const totalGap = CELL_GAP * (numSlots - 1);
     const maxCellW = Math.floor((availW - totalGap) / numSlots);
-    setCellSize(variant === 'A' ? Math.max(8, Math.min(maxCellW, 18)) : Math.max(12, Math.min(maxCellW, 32)));
+    setCellSize(variant === 'A' ? Math.max(8, Math.min(maxCellW, 18)) : Math.max(10, Math.min(maxCellW, 24)));
   }, [variant]);
 
   useEffect(() => {
@@ -363,11 +338,6 @@ const ConnectivityHeatmap: React.FC = () => {
     }
     return labels;
   }, []);
-
-  const mergedData = useMemo(() => {
-    if (variant === 'A') return null;
-    return connectivityData.map(day => mergeHourCells(day));
-  }, [connectivityData, variant]);
 
   const popoverProps = {
     trigger: 'hover' as const,
@@ -460,28 +430,39 @@ const ConnectivityHeatmap: React.FC = () => {
         </div>
       )}
 
-      {variant === 'B' && mergedData && (
+      {variant === 'B' && (
         <div style={{ overflowX: 'auto', overflowY: 'auto' }} data-testid="connectivity-heatmap-b">
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', marginLeft: DAY_LABEL_W, marginBottom: 4, gap: CELL_GAP }}>
-              {Array.from({ length: 12 }, (_, i) => (
+              {Array.from({ length: 24 }, (_, i) => (
                 <div key={i} style={{
                   flex: 1,
                   minWidth: cellSize,
-                  fontSize: 12,
-                  color: '#8c8c8c',
-                  textAlign: 'center',
-                  fontFamily: "'Source Sans 3', sans-serif",
-                  whiteSpace: 'nowrap',
+                  height: 16,
+                  position: 'relative',
                 }}>
-                  {i + 1}
+                  {i % 2 === 0 && (
+                    <span style={{
+                      position: 'absolute',
+                      left: '50%',
+                      width: cellSize * 2 + CELL_GAP,
+                      textAlign: 'center',
+                      transform: 'translateX(-50%) translateX(' + ((cellSize + CELL_GAP) / 2) + 'px)',
+                      fontSize: 12,
+                      color: '#8c8c8c',
+                      fontFamily: "'Source Sans 3', sans-serif",
+                      whiteSpace: 'nowrap',
+                    }}>
+                      {i / 2 + 1}
+                    </span>
+                  )}
                 </div>
               ))}
             </div>
 
-            {[...mergedData].reverse().map((day, dayIdx) => {
-              const amCells = day.slice(0, 12);
-              const pmCells = day.slice(12, 24);
+            {[...connectivityData].reverse().map((day, dayIdx) => {
+              const amCells = day.slice(0, 24);
+              const pmCells = day.slice(24, 48);
               return (
                 <div key={dayIdx} style={{ marginBottom: CELL_GAP + 2 }}>
                   <div style={{ display: 'flex', alignItems: 'center', marginBottom: CELL_GAP }}>
