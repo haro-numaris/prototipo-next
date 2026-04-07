@@ -174,11 +174,6 @@ const formatDateTime = (iso: string) => {
     + ', ' + d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false });
 };
 
-const formatShortTime = (iso: string) => {
-  const d = new Date(iso);
-  return d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-};
-
 const CELL_COLORS: Record<string, string> = {
   realtime: '#52c41a',
   historical: '#b37feb',
@@ -193,35 +188,36 @@ const STATE_LABELS: Record<string, string> = {
   future: 'Aún no disponible',
 };
 
-const formatDelay = (firstDevTs?: string, firstSrvTs?: string, lastDevTs?: string, lastSrvTs?: string): string | null => {
-  if (!firstDevTs || !firstSrvTs) return null;
-  const delayFirst = Math.abs(new Date(firstSrvTs).getTime() - new Date(firstDevTs).getTime());
-  const delayLast = lastDevTs && lastSrvTs ? Math.abs(new Date(lastSrvTs).getTime() - new Date(lastDevTs).getTime()) : delayFirst;
-  const minDelay = Math.min(delayFirst, delayLast);
-  const maxDelay = Math.max(delayFirst, delayLast);
-  const fmt = (ms: number) => {
-    const totalSec = Math.round(ms / 1000);
-    if (totalSec < 60) return `${totalSec} s`;
-    const totalMin = Math.round(totalSec / 60);
-    if (totalMin < 60) return `${totalMin} min`;
-    const h = Math.floor(totalMin / 60);
-    const m = totalMin % 60;
-    return m > 0 ? `${h} h ${m} min` : `${h} h`;
-  };
-  if (Math.abs(maxDelay - minDelay) < 30000) return fmt(minDelay);
-  return `${fmt(minDelay)}–${fmt(maxDelay)}`;
+const fmtLatency = (ms: number): string => {
+  const totalSec = Math.round(ms / 1000);
+  if (totalSec < 60) return `${totalSec} s`;
+  const totalMin = Math.round(totalSec / 60);
+  if (totalMin < 60) return `${totalMin} min`;
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return m > 0 ? `${h} h ${m} min` : `${h} h`;
 };
 
-const labelStyle: React.CSSProperties = { color: '#8c8c8c' };
-const groupTitleStyle: React.CSSProperties = { fontWeight: 600, fontSize: 14, color: '#344054', marginTop: 10, marginBottom: 2 };
-const subItemStyle: React.CSSProperties = { paddingLeft: 0 };
+const computeLatencies = (cell: ConnectivityCell): { latency: string; maxLatency: string } | null => {
+  if (!cell.firstDeviceTimestamp || !cell.firstServerTimestamp) return null;
+  const delayFirst = Math.abs(new Date(cell.firstServerTimestamp).getTime() - new Date(cell.firstDeviceTimestamp).getTime());
+  const delayLast = cell.lastDeviceTimestamp && cell.lastServerTimestamp
+    ? Math.abs(new Date(cell.lastServerTimestamp).getTime() - new Date(cell.lastDeviceTimestamp).getTime())
+    : delayFirst;
+  const minDelay = Math.min(delayFirst, delayLast);
+  const maxDelay = Math.max(delayFirst, delayLast);
+  return { latency: fmtLatency(minDelay), maxLatency: fmtLatency(maxDelay) };
+};
+
+const tooltipLabelStyle: React.CSSProperties = { color: '#8c8c8c', marginRight: 4 };
 
 const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell }) => {
   const hasData = cell.state === 'realtime' || cell.state === 'historical';
-  const delay = hasData ? formatDelay(cell.firstDeviceTimestamp, cell.firstServerTimestamp, cell.lastDeviceTimestamp, cell.lastServerTimestamp) : null;
+  const showEvents = cell.state !== 'future';
+  const latencies = hasData ? computeLatencies(cell) : null;
 
   return (
-    <div style={{ fontSize: 14, lineHeight: 1.8, width: 280, fontFamily: "'Source Sans 3', sans-serif", color: '#344054' }}>
+    <div style={{ fontSize: 14, lineHeight: 1.8, width: 240, fontFamily: "'Source Sans 3', sans-serif", color: '#344054' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: 4, color: '#1f2937', fontSize: 13, fontWeight: 400, lineHeight: 1.5 }}>
         <div style={{ width: 10, height: 10, borderRadius: 2, background: CELL_COLORS[cell.state], flexShrink: 0 }} />
         {STATE_LABELS[cell.state]}
@@ -232,40 +228,22 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
           {cell.slotStart} – {cell.slotEnd}
         </span>
       </div>
-      <div style={{ textAlign: 'center', color: '#667085', fontSize: 13, marginBottom: hasData ? 10 : 0, lineHeight: 1.5 }}>{cell.fullDate}</div>
+      <div style={{ textAlign: 'center', color: '#667085', fontSize: 13, marginBottom: 6, lineHeight: 1.5 }}>{cell.fullDate}</div>
 
-      {hasData && (
+      {(showEvents || latencies) && (
         <>
-          <div style={{ borderTop: '1px solid #f0f0f0', marginBottom: 6 }} />
-          <div style={groupTitleStyle}>Eventos en el dispositivo</div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-            {cell.firstDeviceTimestamp && (
-              <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px', textAlign: 'left' }}><span style={labelStyle}>Primero:</span> {formatShortTime(cell.firstDeviceTimestamp)}</div>
-            )}
-            {cell.lastDeviceTimestamp && (
-              <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px', textAlign: 'left' }}><span style={labelStyle}>Último:</span> {formatShortTime(cell.lastDeviceTimestamp)}</div>
-            )}
-            <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px', textAlign: 'left' }}><span style={labelStyle}>Eventos:</span> {cell.eventsCount}</div>
-          </div>
-
-          <div style={groupTitleStyle}>Mensajes recibidos por el servidor</div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-            {cell.firstServerTimestamp && (
-              <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px', textAlign: 'left' }}><span style={labelStyle}>Primero:</span> {formatShortTime(cell.firstServerTimestamp)}</div>
-            )}
-            {cell.lastServerTimestamp && (
-              <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px', textAlign: 'left' }}><span style={labelStyle}>Último:</span> {formatShortTime(cell.lastServerTimestamp)}</div>
-            )}
-          </div>
-
-          {delay && (
-            <div style={{ marginTop: 8, borderTop: '1px solid #f0f0f0', paddingTop: 6 }}>
-              <span style={labelStyle}>Retraso aprox.:</span> {delay}
-            </div>
+          <div style={{ borderTop: '1px solid #f0f0f0', marginTop: 4, marginBottom: 6 }} />
+          {showEvents && (
+            <div><span style={tooltipLabelStyle}>Eventos:</span> {cell.eventsCount}</div>
           )}
-
+          {latencies && (
+            <>
+              <div><span style={tooltipLabelStyle}>Latencia:</span> {latencies.latency}</div>
+              <div><span style={tooltipLabelStyle}>Latencia máxima:</span> {latencies.maxLatency}</div>
+            </>
+          )}
           {cell.state === 'historical' && (
-            <div style={{ marginTop: 6, color: '#b37feb', fontStyle: 'italic', fontSize: 12 }}>
+            <div style={{ marginTop: 4, color: '#b37feb', fontStyle: 'italic', fontSize: 12 }}>
               Nota: la información fue recibida posteriormente
             </div>
           )}

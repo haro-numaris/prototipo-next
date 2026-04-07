@@ -1,0 +1,217 @@
+Prompt para Replit — Simplificar tooltip de Conectividad
+
+Actúa como dev del prototipo de Next / Numaris.
+
+Necesitamos hacer un ajuste puntual en la sección de Conectividad dentro de Consola de Dispositivo > Actividad.
+
+Alcance estricto
+
+Haz cambios únicamente en el contenido del tooltip de las celdas del heatmap de conectividad.
+
+No modificar:
+
+layout general del heatmap
+lógica de clasificación de celdas
+colores de estados
+tabla/listado de actividad
+encabezado del modal
+sección de Comandos
+estilos globales
+navegación
+otros módulos o pantallas
+Objetivo del cambio
+
+Simplificar el tooltip para priorizar lectura rápida y reducir carga visual.
+
+Cambio solicitado
+
+Eliminar por completo los bloques:
+
+Eventos en el dispositivo
+Mensajes recibidos por el servidor
+
+El tooltip debe quedarse solo con esta información:
+
+Estado
+Intervalo
+Fecha
+Eventos
+Latencia
+Latencia máxima
+Nueva estructura del tooltip
+1) Estado: En tiempo real
+
+Mostrar únicamente este contenido:
+
+Estado: En tiempo real
+Intervalo: 10:00–10:30
+Fecha: 30 de marzo de 2026
+Eventos: 1
+Latencia: 33 s
+Latencia máxima: 2 min
+2) Estado: Histórico recuperado
+
+Mostrar únicamente este contenido:
+
+Estado: Histórico recuperado
+Intervalo: 02:00–02:30
+Fecha: 1 de abril de 2026
+Eventos: 1
+Latencia: 10 min
+Latencia máxima: 15 min
+
+Opcional, si ya existe soporte visual para una nota breve al pie:
+
+Nota: la información fue recibida posteriormente
+
+No agregar explicaciones largas.
+
+3) Estado: Sin información
+
+Mostrar versión simplificada:
+
+Estado: Sin información
+Intervalo: 02:00–02:30
+Fecha: 28 de marzo de 2026
+Eventos: 0
+Regla
+
+En este estado no mostrar:
+
+Latencia
+Latencia máxima
+4) Estado: Aún no disponible
+
+Si actualmente existe tooltip para este estado, mantenerlo mínimo:
+
+Estado: Aún no disponible
+Intervalo: 02:00–02:30
+Fecha: 3 de abril de 2026
+
+Si hoy no existe tooltip para estas celdas, no agregar interacción nueva.
+
+Reglas de copy
+
+Usar estos labels exactos:
+
+Estado:
+Intervalo:
+Fecha:
+Eventos:
+Latencia:
+Latencia máxima:
+Importante
+
+Eliminar del tooltip cualquier referencia a:
+
+Primero
+Último
+Primer evento
+Último evento
+Primer recibido
+Último recibido
+Eventos en el dispositivo
+Mensajes recibidos por el servidor
+Importante
+
+El estado que antes se mostraba como “Futuro” ahora debe mostrarse como:
+
+Estado: Aún no disponible
+
+Ese copy debe reemplazarse en esta sección.
+
+Reglas funcionales
+Eventos
+
+Eventos debe representar la cantidad de registros asociados a la celda según la lógica actual del heatmap.
+
+No cambiar el cálculo actual; solo simplificar lo que se muestra.
+
+Latencia
+
+Latencia debe mostrar el menor retraso observado en la celda, en formato legible.
+
+Ejemplos válidos:
+
+33 s
+1 min
+10 min
+Latencia máxima
+
+Latencia máxima debe mostrar el mayor retraso observado en la celda, en formato legible.
+
+Ejemplos válidos:
+
+2 min
+15 min
+1 h 10 min
+Si existe un solo valor de latencia
+
+Si la celda solo tiene un evento o solo una latencia calculable:
+
+Latencia y Latencia máxima pueden mostrar el mismo valor
+no inventar rangos
+
+Ejemplo:
+
+Latencia: 45 s
+Latencia máxima: 45 s
+Si no hay datos suficientes
+
+Si faltan datos para calcular latencia en una celda con eventos:
+
+no romper el tooltip
+mostrar solo los campos disponibles
+nunca mostrar undefined, null o placeholders rotos
+Reglas de presentación visual
+
+Mantener el estilo actual del tooltip y del prototipo.
+
+Requerimientos
+Estado debe seguir siendo el elemento principal y más destacado
+Intervalo debe conservar su jerarquía visual actual
+Fecha debe mantenerse visible y clara
+Eventos, Latencia y Latencia máxima deben mostrarse como líneas simples de información
+El tooltip debe verse más compacto que la versión anterior
+No hacer
+No agregar bloques nuevos
+No agregar tablas
+No agregar badges nuevos
+No agregar iconos extra
+No cambiar el comportamiento del hover
+No rediseñar el heatmap
+Objetivo UX
+
+Con este cambio, el tooltip debe responder rápido:
+
+¿Qué estado tuvo este bloque?
+¿A qué fecha e intervalo corresponde?
+¿Cuántos eventos hubo?
+¿Con qué latencia llegó la información?
+¿Cuál fue la peor latencia observada?
+
+El tooltip ya no debe servir para auditoría detallada de timestamps, sino para diagnóstico rápido.
+
+Criterios de aceptación
+
+El cambio se considera correcto si:
+
+El tooltip muestra solo:
+Estado
+Intervalo
+Fecha
+Eventos
+Latencia
+Latencia máxima
+Se eliminan por completo los bloques de:
+Eventos en el dispositivo
+Mensajes recibidos por el servidor
+En Sin información, el tooltip se simplifica y no muestra latencias
+El estado antes llamado “Futuro” ahora se muestra como “Aún no disponible”
+No hubo cambios fuera del tooltip de conectividad
+La UI se ve más compacta y limpia que la versión anterior
+Entrega esperada
+
+Implementa el ajuste directamente en el prototipo, manteniendo intacta la lógica actual del heatmap y sus estados.
+
+Si el tooltip vive en un componente reutilizable, aplicar el cambio ahí para que quede ordenado y mantenible.
