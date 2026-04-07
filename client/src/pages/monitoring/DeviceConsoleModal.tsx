@@ -192,10 +192,10 @@ const fmtLatency = (ms: number): string => {
   const totalSec = Math.round(ms / 1000);
   if (totalSec < 60) return `${totalSec} s`;
   const totalMin = Math.round(totalSec / 60);
-  if (totalMin < 60) return `${totalMin} min`;
+  if (totalMin < 60) return `${totalMin} m`;
   const h = Math.floor(totalMin / 60);
   const m = totalMin % 60;
-  return m > 0 ? `${h} h ${m} min` : `${h} h`;
+  return m > 0 ? `${h} h ${m} m` : `${h} h`;
 };
 
 const computeLatencies = (cell: ConnectivityCell): { latency: string; maxLatency: string } | null => {
