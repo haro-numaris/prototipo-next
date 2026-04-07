@@ -1,7 +1,5 @@
 import { create } from 'zustand';
 
-type HeatmapVariant = 'A' | 'B';
-
 interface MonitoringState {
   selectedUnidadId: string | null;
   activeSection: 'unidades' | 'eventos' | 'zonas';
@@ -15,7 +13,6 @@ interface MonitoringState {
   showTrail: boolean;
   followUnit: boolean;
   sidebarCollapsed: boolean;
-  heatmapVariant: HeatmapVariant;
 
   setSelectedUnidadId: (id: string | null) => void;
   setActiveSection: (section: 'unidades' | 'eventos' | 'zonas') => void;
@@ -29,7 +26,6 @@ interface MonitoringState {
   setShowTrail: (v: boolean) => void;
   setFollowUnit: (v: boolean) => void;
   setSidebarCollapsed: (v: boolean) => void;
-  setHeatmapVariant: (v: HeatmapVariant) => void;
 }
 
 export const useMonitoringStore = create<MonitoringState>((set) => ({
@@ -45,7 +41,6 @@ export const useMonitoringStore = create<MonitoringState>((set) => ({
   showTrail: false,
   followUnit: false,
   sidebarCollapsed: false,
-  heatmapVariant: 'A',
 
   setSelectedUnidadId: (id) => set({ selectedUnidadId: id }),
   setActiveSection: (section) => set({ activeSection: section }),
@@ -59,5 +54,4 @@ export const useMonitoringStore = create<MonitoringState>((set) => ({
   setShowTrail: (v) => set({ showTrail: v }),
   setFollowUnit: (v) => set({ followUnit: v }),
   setSidebarCollapsed: (v) => set({ sidebarCollapsed: v }),
-  setHeatmapVariant: (v) => set({ heatmapVariant: v }),
 }));

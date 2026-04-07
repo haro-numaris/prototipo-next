@@ -8,7 +8,6 @@ import {
   ClockCircleOutlined,
 } from '@ant-design/icons';
 import { Monitor, Send, Crosshair, SlidersHorizontal, Wifi, Clock } from 'lucide-react';
-import { useMonitoringStore } from '../../lib/monitoringStore';
 
 interface ActivityRecord {
   id: string;
@@ -251,58 +250,9 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
   );
 };
 
-const HeatmapDevToggle: React.FC = () => {
-  const heatmapVariant = useMonitoringStore(s => s.heatmapVariant);
-  const setHeatmapVariant = useMonitoringStore(s => s.setHeatmapVariant);
-  return (
-    <div
-      data-testid="dev-heatmap-toggle"
-      style={{
-        position: 'fixed',
-        bottom: 16,
-        left: 16,
-        zIndex: 99999,
-        display: 'flex',
-        alignItems: 'center',
-        gap: 8,
-        background: '#1f1f1f',
-        borderRadius: 8,
-        padding: '6px 10px',
-        boxShadow: '0 4px 16px rgba(0,0,0,0.3)',
-        fontFamily: "'Source Sans 3', sans-serif",
-      }}
-    >
-      <span style={{ fontSize: 11, color: '#a0a0a0', fontWeight: 500, letterSpacing: 0.5, textTransform: 'uppercase' }}>Heatmap</span>
-      <div style={{ display: 'flex', background: '#333', borderRadius: 4, padding: 2 }}>
-        {(['A', 'B'] as const).map(v => (
-          <button
-            key={v}
-            onClick={() => setHeatmapVariant(v)}
-            style={{
-              padding: '2px 12px',
-              fontSize: 12,
-              fontWeight: heatmapVariant === v ? 600 : 400,
-              color: heatmapVariant === v ? '#1f1f1f' : '#888',
-              background: heatmapVariant === v ? '#fff' : 'transparent',
-              border: 'none',
-              borderRadius: 3,
-              cursor: 'pointer',
-              fontFamily: "'Source Sans 3', sans-serif",
-              transition: 'all 0.15s',
-            }}
-          >
-            {v}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-};
-
 const ConnectivityHeatmap: React.FC = () => {
   const NUM_DAYS = 10;
   const connectivityData = useMemo(() => generateConnectivityData(NUM_DAYS), []);
-  const variant = useMonitoringStore(s => s.heatmapVariant);
 
   const stats = useMemo(() => {
     let rt = 0, hist = 0, empty = 0, total = 0;
@@ -338,11 +288,11 @@ const ConnectivityHeatmap: React.FC = () => {
   const measureCells = useCallback(() => {
     if (!containerRef.current) return;
     const availW = containerRef.current.clientWidth - DAY_LABEL_W - 4;
-    const numSlots = variant === 'A' ? 48 : 24;
+    const numSlots = 48;
     const totalGap = CELL_GAP * (numSlots - 1);
     const maxCellW = Math.floor((availW - totalGap) / numSlots);
-    setCellSize(variant === 'A' ? Math.max(8, Math.min(maxCellW, 18)) : Math.max(10, Math.min(maxCellW, 24)));
-  }, [variant]);
+    setCellSize(Math.max(8, Math.min(maxCellW, 18)));
+  }, []);
 
   useEffect(() => {
     measureCells();
@@ -391,7 +341,6 @@ const ConnectivityHeatmap: React.FC = () => {
 
       <div style={{ borderTop: '1px solid #e5e7eb', marginTop: 12, paddingTop: 12, marginLeft: -20, marginRight: -20, paddingLeft: 20, paddingRight: 20 }} />
 
-      {variant === 'A' && (
         <div style={{ overflowX: 'auto', overflowY: 'auto' }} data-testid="connectivity-heatmap">
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', marginLeft: DAY_LABEL_W, marginBottom: 4, gap: CELL_GAP }}>
@@ -448,100 +397,6 @@ const ConnectivityHeatmap: React.FC = () => {
             ))}
           </div>
         </div>
-      )}
-
-      {variant === 'B' && (
-        <div style={{ overflowX: 'auto', overflowY: 'auto' }} data-testid="connectivity-heatmap-b">
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'flex', marginLeft: DAY_LABEL_W, marginBottom: 4, gap: CELL_GAP }}>
-              {Array.from({ length: 24 }, (_, i) => (
-                <div key={i} style={{
-                  flex: 1,
-                  minWidth: cellSize,
-                  height: 16,
-                  position: 'relative',
-                }}>
-                  {i % 2 === 0 && (
-                    <span style={{
-                      position: 'absolute',
-                      left: '50%',
-                      width: cellSize * 2 + CELL_GAP,
-                      textAlign: 'center',
-                      transform: 'translateX(-50%) translateX(' + ((cellSize + CELL_GAP) / 2) + 'px)',
-                      fontSize: 12,
-                      color: '#8c8c8c',
-                      fontFamily: "'Source Sans 3', sans-serif",
-                      whiteSpace: 'nowrap',
-                    }}>
-                      {i / 2 + 1}
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            {[...connectivityData].reverse().map((day, dayIdx) => {
-              const amCells = day.slice(0, 24);
-              const pmCells = day.slice(24, 48);
-              return (
-                <div key={dayIdx} style={{ marginBottom: CELL_GAP + 2 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', marginBottom: CELL_GAP }}>
-                    <div style={{
-                      width: DAY_LABEL_W, flexShrink: 0,
-                      fontSize: 12, color: '#667085', fontWeight: 500,
-                      whiteSpace: 'nowrap',
-                      fontFamily: "'Source Sans 3', sans-serif",
-                    }}>
-                      {day[0]?.date}
-                    </div>
-                    <div style={{ display: 'flex', gap: CELL_GAP, flex: 1 }}>
-                      {amCells.map((cell, i) => (
-                        <Popover key={i} content={<ConnectivityPopoverContent cell={cell} />} {...popoverProps}>
-                          <div
-                            data-testid={`cell-b-${dayIdx}-am-${i}`}
-                            style={{
-                              flex: 1,
-                              minWidth: cellSize,
-                              height: cellSize,
-                              borderRadius: 3,
-                              background: CELL_COLORS[cell.state],
-                              opacity: cell.state === 'future' ? 0.35 : 1,
-                              cursor: cell.state !== 'future' ? 'pointer' : 'default',
-                              transition: 'all 0.15s',
-                            }}
-                          />
-                        </Popover>
-                      ))}
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center' }}>
-                    <div style={{ width: DAY_LABEL_W, flexShrink: 0 }} />
-                    <div style={{ display: 'flex', gap: CELL_GAP, flex: 1 }}>
-                      {pmCells.map((cell, i) => (
-                        <Popover key={i} content={<ConnectivityPopoverContent cell={cell} />} {...popoverProps}>
-                          <div
-                            data-testid={`cell-b-${dayIdx}-pm-${i}`}
-                            style={{
-                              flex: 1,
-                              minWidth: cellSize,
-                              height: cellSize,
-                              borderRadius: 3,
-                              background: CELL_COLORS[cell.state],
-                              opacity: cell.state === 'future' ? 0.35 : 1,
-                              cursor: cell.state !== 'future' ? 'pointer' : 'default',
-                              transition: 'all 0.15s',
-                            }}
-                          />
-                        </Popover>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
       <div style={{ borderTop: '1px solid #e5e7eb', marginTop: 16, paddingTop: 14, paddingBottom: 0, marginLeft: -20, marginRight: -20, paddingLeft: 20, paddingRight: 20 }}>
         <div style={{
@@ -918,9 +773,6 @@ const DeviceConsoleModal: React.FC<DeviceConsoleModalProps> = ({ open, onClose, 
         </div>
       </div>
     </Modal>
-    {open && (
-      <HeatmapDevToggle />
-    )}
     </ConfigProvider>
   );
 };
