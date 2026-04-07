@@ -213,7 +213,7 @@ const tooltipLabelStyle: React.CSSProperties = { color: '#8c8c8c', marginRight: 
 
 const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell }) => {
   const hasData = cell.state === 'realtime' || cell.state === 'historical';
-  const showEvents = cell.state !== 'future';
+  const showEvents = hasData;
   const latencies = hasData ? computeLatencies(cell) : null;
 
   return (
