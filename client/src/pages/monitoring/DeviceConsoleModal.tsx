@@ -236,8 +236,8 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
             {latencies && (
               <>
-                <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px' }}><span style={tooltipLabelStyle}>Latencia:</span> <strong>{latencies.latency}</strong></div>
-                <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px' }}><span style={tooltipLabelStyle}>Lat. máx.:</span> <strong>{latencies.maxLatency}</strong></div>
+                <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px', whiteSpace: 'nowrap' }}><span style={tooltipLabelStyle}>Latencia:</span> <strong>{latencies.latency}</strong></div>
+                <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px', whiteSpace: 'nowrap' }}><span style={tooltipLabelStyle}>Lat. máx.:</span> <strong>{latencies.maxLatency}</strong></div>
               </>
             )}
             {showEvents && (
