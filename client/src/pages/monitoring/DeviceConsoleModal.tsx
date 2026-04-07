@@ -234,14 +234,14 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
         <>
           <div style={{ borderTop: '1px solid #f0f0f0', marginTop: 4, marginBottom: 6 }} />
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-            {showEvents && (
-              <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px' }}><span style={tooltipLabelStyle}>Eventos:</span> <strong>{cell.eventsCount}</strong></div>
-            )}
             {latencies && (
               <>
                 <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px' }}><span style={tooltipLabelStyle}>Latencia:</span> <strong>{latencies.latency}</strong></div>
-                <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px', gridColumn: showEvents ? 'auto' : '1' }}><span style={tooltipLabelStyle}>Lat. máx.:</span> <strong>{latencies.maxLatency}</strong></div>
+                <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px' }}><span style={tooltipLabelStyle}>Lat. máx.:</span> <strong>{latencies.maxLatency}</strong></div>
               </>
+            )}
+            {showEvents && (
+              <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px' }}><span style={tooltipLabelStyle}>Eventos:</span> <strong>{cell.eventsCount}</strong></div>
             )}
           </div>
           {cell.state === 'historical' && (
