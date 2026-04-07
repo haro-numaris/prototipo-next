@@ -213,7 +213,6 @@ const tooltipLabelStyle: React.CSSProperties = { color: '#8c8c8c', marginRight: 
 
 const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell }) => {
   const hasData = cell.state === 'realtime' || cell.state === 'historical';
-  const showEvents = hasData;
   const latencies = hasData ? computeLatencies(cell) : null;
 
   return (
@@ -230,18 +229,15 @@ const ConnectivityPopoverContent: React.FC<{ cell: ConnectivityCell }> = ({ cell
       </div>
       <div style={{ textAlign: 'center', color: '#667085', fontSize: 13, marginBottom: 6, lineHeight: 1.5 }}>{cell.fullDate}</div>
 
-      {(showEvents || latencies) && (
+      {latencies && (
         <>
           <div style={{ borderTop: '1px solid #f0f0f0', marginTop: 4, marginBottom: 6 }} />
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
             {latencies && (
               <>
-                <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px', whiteSpace: 'nowrap' }}><span style={tooltipLabelStyle}>Latencia:</span> <strong>{latencies.latency}</strong></div>
+                <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px', whiteSpace: 'nowrap' }}><span style={tooltipLabelStyle}>Lat. mín.:</span> <strong>{latencies.latency}</strong></div>
                 <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px', whiteSpace: 'nowrap' }}><span style={tooltipLabelStyle}>Lat. máx.:</span> <strong>{latencies.maxLatency}</strong></div>
               </>
-            )}
-            {showEvents && (
-              <div style={{ background: '#f9fafb', borderRadius: 6, padding: '4px 8px' }}><span style={tooltipLabelStyle}>Eventos:</span> <strong>{cell.eventsCount}</strong></div>
             )}
           </div>
           {cell.state === 'historical' && (
