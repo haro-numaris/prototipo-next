@@ -6,3 +6,9 @@ id = "d7AN1iBkeHc2NxCdZEsOi"
 uri = "file://attached_assets/PRD-Conectividad-Consola-Dispositivo-V1.md"
 type = "text"
 title = "PRD — Conectividad en Consola de Dispositivo — V1"
+
+[[outputs]]
+id = "rWIOJeIUq7OCBZLofZSl9"
+uri = "file://attached_assets/PROMPT-DeviceConsoleModal-Integration.md"
+type = "text"
+title = "Prompt de integración — Consola de Dispositivo (pixel-perfect)"
